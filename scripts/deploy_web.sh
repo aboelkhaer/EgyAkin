@@ -20,7 +20,13 @@ SSH_HOST="${SSH_HOST:-hostinger}"
 
 case "$ENV_NAME" in
   dev)  API_HOST="https://test.egyakin.com"; REMOTE_DIR="domains/egyakin.com/future-web-app/dev";  SITE="https://app-dev.egyakin.com"; ROBOTS='Header always set X-Robots-Tag "noindex, nofollow, noarchive"' ;;
-  prod) API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://app.egyakin.com";     ROBOTS='' ;;
+  prod)
+    if [ "${ALLOW_PROD:-}" != "1" ]; then
+      echo "app.egyakin.com is not wired to future-web-app/prod yet (it still serves Hostinger's placeholder)," >&2
+      echo "and prod /storage has no CORS for app.egyakin.com. Wire those first, then run with ALLOW_PROD=1." >&2
+      exit 1
+    fi
+    API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://app.egyakin.com";     ROBOTS='' ;;
   *) echo "usage: $0 dev|prod" >&2; exit 1 ;;
 esac
 
@@ -60,6 +66,9 @@ DirectoryIndex index.html
 
 <IfModule mod_headers.c>
 ${ROBOTS}
+<FilesMatch "\.(json|bin)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
 <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|flutter\.js|version\.json|manifest\.json)$">
 Header set Cache-Control "no-cache, no-store, must-revalidate"
 </FilesMatch>
@@ -75,7 +84,7 @@ RewriteRule ^ index.html [L]
 </IfModule>
 HTACCESS
 
-rsync -az --delete -e "ssh" ./ "${SSH_HOST}:${REMOTE_DIR}/"
+rsync -az --delete --exclude ".well-known/" -e "ssh" ./ "${SSH_HOST}:${REMOTE_DIR}/"
 
 echo "Deployed ${ENV_NAME} (API ${API_HOST}) -> ${SITE}"
 curl -s -o /dev/null -w "index: %{http_code}\n" "${SITE}/"
