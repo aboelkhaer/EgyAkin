@@ -37,6 +37,13 @@ _$QuestionModelImpl _$$QuestionModelImplFromJson(Map<String, dynamic> json) =>
       mandatory: json['mandatory'] as bool?,
       updatedAt: json['updated_at'] as String?,
       answer: questionAnswerFromJson(json['answer']),
+      dependsOnQuestionId: (json['depends_on_question_id'] as num?)?.toInt(),
+      valuesByParent: _valuesByParentFromJson(json['values_by_parent']),
+      optionCodes: _optionCodesFromJson(json['option_codes']),
+      optionLabels: _optionLabelsFromJson(json['option_labels']),
+      validation: _mapFromJson(json['validation']),
+      validationByParent:
+          _validationByParentFromJson(json['validation_by_parent']),
     );
 
 Map<String, dynamic> _$$QuestionModelImplToJson(_$QuestionModelImpl instance) =>
@@ -49,4 +56,10 @@ Map<String, dynamic> _$$QuestionModelImplToJson(_$QuestionModelImpl instance) =>
       'mandatory': instance.mandatory,
       'updated_at': instance.updatedAt,
       'answer': questionAnswerToJson(instance.answer),
+      'depends_on_question_id': instance.dependsOnQuestionId,
+      'values_by_parent': instance.valuesByParent,
+      'option_codes': instance.optionCodes,
+      'option_labels': instance.optionLabels,
+      'validation': instance.validation,
+      'validation_by_parent': instance.validationByParent,
     };

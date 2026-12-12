@@ -38,6 +38,12 @@ class ChatPendingSendStore {
   }
 
   Future<void> _load() async {
+    // Web picks are blob URLs that die with the page: the queue stays in
+    // memory there.
+    if (kIsWeb) {
+      _loaded = true;
+      return;
+    }
     try {
       final support = await getApplicationSupportDirectory();
       _rootDir = Directory('${support.path}/chat_pending_sends');
@@ -141,6 +147,7 @@ class ChatPendingSendStore {
     required int contextId,
     required ChatPendingSendEntry entry,
   }) async {
+    if (kIsWeb) return;
     try {
       await ensureLoaded();
       final key = _chatKey(chatType, contextId);
@@ -189,6 +196,7 @@ class ChatPendingSendStore {
     required String chatKey,
     required String tempId,
   }) async {
+    if (kIsWeb) return;
     try {
       await ensureLoaded();
       final root = await _ensureRoot();

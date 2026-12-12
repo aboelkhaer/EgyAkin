@@ -57,12 +57,8 @@ mixin _$HomeModelResponse {
       throw _privateConstructorUsedError;
   HomeDataModelResponse? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this HomeModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $HomeModelResponseCopyWith<HomeModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -118,8 +114,6 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -223,8 +217,6 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
     ) as $Val);
   }
 
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ResearchInsightsModelCopyWith<$Res>? get researchInsights {
@@ -238,8 +230,6 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
     });
   }
 
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $HomeDataModelResponseCopyWith<$Res>? get data {
@@ -306,8 +296,6 @@ class __$$HomeModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$HomeModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -550,7 +538,7 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hashAll([
         runtimeType,
@@ -575,9 +563,7 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
         data
       ]);
 
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$HomeModelResponseImplCopyWith<_$HomeModelResponseImpl> get copyWith =>
@@ -681,11 +667,8 @@ abstract class _HomeModelResponse implements HomeModelResponse {
   ResearchInsightsModel? get researchInsights;
   @override
   HomeDataModelResponse? get data;
-
-  /// Create a copy of HomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$HomeModelResponseImplCopyWith<_$HomeModelResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -731,12 +714,8 @@ mixin _$HomeDataModelResponse {
   ResearchInsightsModel? get researchInsights =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this HomeDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $HomeDataModelResponseCopyWith<HomeDataModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -782,8 +761,6 @@ class _$HomeDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -862,8 +839,6 @@ class _$HomeDataModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $WeekRecapModelCopyWith<$Res>? get weekRecap {
@@ -876,8 +851,6 @@ class _$HomeDataModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ResearchInsightsModelCopyWith<$Res>? get researchInsights {
@@ -936,8 +909,6 @@ class __$$HomeDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$HomeDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1235,7 +1206,7 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
                 other.researchInsights == researchInsights));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1254,9 +1225,7 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
       weekRecap,
       researchInsights);
 
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$HomeDataModelResponseImplCopyWith<_$HomeDataModelResponseImpl>
@@ -1323,10 +1292,10 @@ abstract class _HomeDataModelResponse implements HomeDataModelResponse {
   @override
   @JsonKey(name: 'pending_outcomes')
   List<PatientHomeDataModel>? get pendingOutcomes;
+  @override
 
   /// Dedicated draft patients when the API provides them; otherwise derive
   /// from [currentPatients] where submit_status is not true.
-  @override
   @JsonKey(name: 'drafts')
   List<PatientHomeDataModel>? get drafts;
   @override
@@ -1340,11 +1309,8 @@ abstract class _HomeDataModelResponse implements HomeDataModelResponse {
   @override
   @JsonKey(name: 'research_insights')
   ResearchInsightsModel? get researchInsights;
-
-  /// Create a copy of HomeDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$HomeDataModelResponseImplCopyWith<_$HomeDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1372,12 +1338,8 @@ mixin _$ResearchInsightsModel {
   @JsonKey(name: 'computed_at')
   String? get computedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ResearchInsightsModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ResearchInsightsModelCopyWith<ResearchInsightsModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1418,8 +1380,6 @@ class _$ResearchInsightsModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1468,8 +1428,6 @@ class _$ResearchInsightsModelCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ResearchPopulationModelCopyWith<$Res>? get population {
@@ -1521,8 +1479,6 @@ class __$$ResearchInsightsModelImplCopyWithImpl<$Res>
       $Res Function(_$ResearchInsightsModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1647,7 +1603,7 @@ class _$ResearchInsightsModelImpl implements _ResearchInsightsModel {
                 other.computedAt == computedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1660,9 +1616,7 @@ class _$ResearchInsightsModelImpl implements _ResearchInsightsModel {
       avgEgfrAtAdmissionDelta,
       computedAt);
 
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ResearchInsightsModelImplCopyWith<_$ResearchInsightsModelImpl>
@@ -1721,11 +1675,8 @@ abstract class _ResearchInsightsModel implements ResearchInsightsModel {
   @override
   @JsonKey(name: 'computed_at')
   String? get computedAt;
-
-  /// Create a copy of ResearchInsightsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ResearchInsightsModelImplCopyWith<_$ResearchInsightsModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1742,12 +1693,8 @@ mixin _$ResearchPopulationModel {
   @JsonKey(name: 'hospital_count', fromJson: _flexibleNumFromJson)
   num? get hospitalCount => throw _privateConstructorUsedError;
 
-  /// Serializes this ResearchPopulationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ResearchPopulationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ResearchPopulationModelCopyWith<ResearchPopulationModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1776,8 +1723,6 @@ class _$ResearchPopulationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ResearchPopulationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1823,8 +1768,6 @@ class __$$ResearchPopulationModelImplCopyWithImpl<$Res>
       $Res Function(_$ResearchPopulationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ResearchPopulationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1879,13 +1822,11 @@ class _$ResearchPopulationModelImpl implements _ResearchPopulationModel {
                 other.hospitalCount == hospitalCount));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, patientCount, hospitalCount);
 
-  /// Create a copy of ResearchPopulationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ResearchPopulationModelImplCopyWith<_$ResearchPopulationModelImpl>
@@ -1916,11 +1857,8 @@ abstract class _ResearchPopulationModel implements ResearchPopulationModel {
   @override
   @JsonKey(name: 'hospital_count', fromJson: _flexibleNumFromJson)
   num? get hospitalCount;
-
-  /// Create a copy of ResearchPopulationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ResearchPopulationModelImplCopyWith<_$ResearchPopulationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1945,12 +1883,8 @@ mixin _$WeekRecapModel {
       fromJson: _flexibleIntFromJson)
   int? get pointsEarned => throw _privateConstructorUsedError;
 
-  /// Serializes this WeekRecapModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of WeekRecapModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $WeekRecapModelCopyWith<WeekRecapModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1987,8 +1921,6 @@ class _$WeekRecapModelCopyWithImpl<$Res, $Val extends WeekRecapModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of WeekRecapModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2060,8 +1992,6 @@ class __$$WeekRecapModelImplCopyWithImpl<$Res>
       _$WeekRecapModelImpl _value, $Res Function(_$WeekRecapModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of WeekRecapModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2164,14 +2094,12 @@ class _$WeekRecapModelImpl implements _WeekRecapModel {
                 other.pointsEarned == pointsEarned));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, from, to, patientsAdded,
       allPatientsAdded, outcomesSubmitted, pointsEarned);
 
-  /// Create a copy of WeekRecapModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$WeekRecapModelImplCopyWith<_$WeekRecapModelImpl> get copyWith =>
@@ -2224,11 +2152,8 @@ abstract class _WeekRecapModel implements WeekRecapModel {
       readValue: _readPointsEarned,
       fromJson: _flexibleIntFromJson)
   int? get pointsEarned;
-
-  /// Create a copy of WeekRecapModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$WeekRecapModelImplCopyWith<_$WeekRecapModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2265,12 +2190,8 @@ mixin _$PatientHomeDataModel {
   @JsonKey(name: 'next_section')
   NextSectionModel? get nextSection => throw _privateConstructorUsedError;
 
-  /// Serializes this PatientHomeDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PatientHomeDataModelCopyWith<PatientHomeDataModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2316,8 +2237,6 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2401,8 +2320,6 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctor {
@@ -2415,8 +2332,6 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $SectionHomeDataModelCopyWith<$Res>? get sections {
@@ -2429,8 +2344,6 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $NextSectionModelCopyWith<$Res>? get nextSection {
@@ -2487,8 +2400,6 @@ class __$$PatientHomeDataModelImplCopyWithImpl<$Res>
       $Res Function(_$PatientHomeDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2675,7 +2586,7 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
                 other.nextSection == nextSection));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -2695,9 +2606,7 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
       sectionsLastUpdatedAt,
       nextSection);
 
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PatientHomeDataModelImplCopyWith<_$PatientHomeDataModelImpl>
@@ -2778,11 +2687,8 @@ abstract class _PatientHomeDataModel implements PatientHomeDataModel {
   @override
   @JsonKey(name: 'next_section')
   NextSectionModel? get nextSection;
-
-  /// Create a copy of PatientHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PatientHomeDataModelImplCopyWith<_$PatientHomeDataModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -2796,12 +2702,8 @@ mixin _$NextSectionModel {
   int? get id => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
 
-  /// Serializes this NextSectionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of NextSectionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $NextSectionModelCopyWith<NextSectionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2825,8 +2727,6 @@ class _$NextSectionModelCopyWithImpl<$Res, $Val extends NextSectionModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of NextSectionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2865,8 +2765,6 @@ class __$$NextSectionModelImplCopyWithImpl<$Res>
       $Res Function(_$NextSectionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of NextSectionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2913,13 +2811,11 @@ class _$NextSectionModelImpl implements _NextSectionModel {
             (identical(other.name, name) || other.name == name));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, name);
 
-  /// Create a copy of NextSectionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$NextSectionModelImplCopyWith<_$NextSectionModelImpl> get copyWith =>
@@ -2945,11 +2841,8 @@ abstract class _NextSectionModel implements NextSectionModel {
   int? get id;
   @override
   String? get name;
-
-  /// Create a copy of NextSectionModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$NextSectionModelImplCopyWith<_$NextSectionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2967,12 +2860,8 @@ mixin _$SectionHomeDataModel {
   @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
   bool? get outcomeStatus => throw _privateConstructorUsedError;
 
-  /// Serializes this SectionHomeDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SectionHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SectionHomeDataModelCopyWith<SectionHomeDataModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3002,8 +2891,6 @@ class _$SectionHomeDataModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SectionHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3052,8 +2939,6 @@ class __$$SectionHomeDataModelImplCopyWithImpl<$Res>
       $Res Function(_$SectionHomeDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SectionHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3119,14 +3004,12 @@ class _$SectionHomeDataModelImpl implements _SectionHomeDataModel {
                 other.outcomeStatus == outcomeStatus));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, patientId, submitStatus, outcomeStatus);
 
-  /// Create a copy of SectionHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SectionHomeDataModelImplCopyWith<_$SectionHomeDataModelImpl>
@@ -3162,11 +3045,8 @@ abstract class _SectionHomeDataModel implements SectionHomeDataModel {
   @override
   @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
   bool? get outcomeStatus;
-
-  /// Create a copy of SectionHomeDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SectionHomeDataModelImplCopyWith<_$SectionHomeDataModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -3184,12 +3064,8 @@ mixin _$HomeActivityModel {
   String? get at => throw _privateConstructorUsedError;
   bool? get read => throw _privateConstructorUsedError;
 
-  /// Serializes this HomeActivityModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $HomeActivityModelCopyWith<HomeActivityModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3222,8 +3098,6 @@ class _$HomeActivityModelCopyWithImpl<$Res, $Val extends HomeActivityModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3262,8 +3136,6 @@ class _$HomeActivityModelCopyWithImpl<$Res, $Val extends HomeActivityModel>
     ) as $Val);
   }
 
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $HomeActivityActorModelCopyWith<$Res>? get actor {
@@ -3276,8 +3148,6 @@ class _$HomeActivityModelCopyWithImpl<$Res, $Val extends HomeActivityModel>
     });
   }
 
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $HomeActivityTargetModelCopyWith<$Res>? get target {
@@ -3321,8 +3191,6 @@ class __$$HomeActivityModelImplCopyWithImpl<$Res>
       $Res Function(_$HomeActivityModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3402,14 +3270,12 @@ class _$HomeActivityModelImpl implements _HomeActivityModel {
             (identical(other.read, read) || other.read == read));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, actor, verb, target, at, read);
 
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$HomeActivityModelImplCopyWith<_$HomeActivityModelImpl> get copyWith =>
@@ -3448,11 +3314,8 @@ abstract class _HomeActivityModel implements HomeActivityModel {
   String? get at;
   @override
   bool? get read;
-
-  /// Create a copy of HomeActivityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$HomeActivityModelImplCopyWith<_$HomeActivityModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3473,12 +3336,8 @@ mixin _$HomeActivityActorModel {
   String? get avatar => throw _privateConstructorUsedError;
   String? get isSyndicateCardRequired => throw _privateConstructorUsedError;
 
-  /// Serializes this HomeActivityActorModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of HomeActivityActorModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $HomeActivityActorModelCopyWith<HomeActivityActorModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3509,8 +3368,6 @@ class _$HomeActivityActorModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HomeActivityActorModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3578,8 +3435,6 @@ class __$$HomeActivityActorModelImplCopyWithImpl<$Res>
       $Res Function(_$HomeActivityActorModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HomeActivityActorModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3670,14 +3525,12 @@ class _$HomeActivityActorModelImpl implements _HomeActivityActorModel {
                 other.isSyndicateCardRequired == isSyndicateCardRequired));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, firstName, lastName, image,
       avatar, isSyndicateCardRequired);
 
-  /// Create a copy of HomeActivityActorModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$HomeActivityActorModelImplCopyWith<_$HomeActivityActorModelImpl>
@@ -3718,11 +3571,8 @@ abstract class _HomeActivityActorModel implements HomeActivityActorModel {
   String? get avatar;
   @override
   String? get isSyndicateCardRequired;
-
-  /// Create a copy of HomeActivityActorModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$HomeActivityActorModelImplCopyWith<_$HomeActivityActorModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -3745,12 +3595,8 @@ mixin _$HomeActivityTargetModel {
   Map<String, dynamic>? get localizationParams =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this HomeActivityTargetModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of HomeActivityTargetModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $HomeActivityTargetModelCopyWith<HomeActivityTargetModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3781,8 +3627,6 @@ class _$HomeActivityTargetModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of HomeActivityTargetModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3845,8 +3689,6 @@ class __$$HomeActivityTargetModelImplCopyWithImpl<$Res>
       $Res Function(_$HomeActivityTargetModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of HomeActivityTargetModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3939,7 +3781,7 @@ class _$HomeActivityTargetModelImpl implements _HomeActivityTargetModel {
                 .equals(other._localizationParams, _localizationParams));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -3949,9 +3791,7 @@ class _$HomeActivityTargetModelImpl implements _HomeActivityTargetModel {
       localizationKey,
       const DeepCollectionEquality().hash(_localizationParams));
 
-  /// Create a copy of HomeActivityTargetModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$HomeActivityTargetModelImplCopyWith<_$HomeActivityTargetModelImpl>
@@ -3993,11 +3833,8 @@ abstract class _HomeActivityTargetModel implements HomeActivityTargetModel {
   @override
   @JsonKey(name: 'localization_params')
   Map<String, dynamic>? get localizationParams;
-
-  /// Create a copy of HomeActivityTargetModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$HomeActivityTargetModelImplCopyWith<_$HomeActivityTargetModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

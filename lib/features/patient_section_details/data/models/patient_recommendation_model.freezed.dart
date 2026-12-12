@@ -30,12 +30,8 @@ mixin _$PatientRecommendationModel {
   String? get type => throw _privateConstructorUsedError;
   String? get content => throw _privateConstructorUsedError;
 
-  /// Serializes this PatientRecommendationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PatientRecommendationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PatientRecommendationModelCopyWith<PatientRecommendationModel>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -69,8 +65,6 @@ class _$PatientRecommendationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PatientRecommendationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -150,8 +144,6 @@ class __$$PatientRecommendationModelImplCopyWithImpl<$Res>
       $Res Function(_$PatientRecommendationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PatientRecommendationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -258,14 +250,12 @@ class _$PatientRecommendationModelImpl implements _PatientRecommendationModel {
             (identical(other.content, content) || other.content == content));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, doseName, dose, route,
       frequency, duration, type, content);
 
-  /// Create a copy of PatientRecommendationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PatientRecommendationModelImplCopyWith<_$PatientRecommendationModelImpl>
@@ -311,11 +301,8 @@ abstract class _PatientRecommendationModel
   String? get type;
   @override
   String? get content;
-
-  /// Create a copy of PatientRecommendationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PatientRecommendationModelImplCopyWith<_$PatientRecommendationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

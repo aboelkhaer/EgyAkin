@@ -1,12 +1,12 @@
 {
-    "name": "egy_akin",
-    "short_name": "egy_akin",
+    "name": "EgyAkin",
+    "short_name": "EgyAkin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FFFFFF",
+    "theme_color": "#6b47e6",
+    "description": "Analysis of kidney disease data in Egypt. Patients, consultations, community and chat for doctors.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

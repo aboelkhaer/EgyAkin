@@ -856,7 +856,7 @@ class _CoverPreview extends StatelessWidget {
       );
     }
     if (cubit.imagePickedForGroupHeader != null) {
-      return Image.file(
+      return LocalFiles.image(
         cubit.imagePickedForGroupHeader!,
         fit: BoxFit.cover,
         width: double.infinity,
@@ -909,7 +909,7 @@ class _AvatarPreview extends StatelessWidget {
       );
     }
     if (cubit.imagePickedForGroupImage != null) {
-      return Image.file(
+      return LocalFiles.image(
         cubit.imagePickedForGroupImage!,
         fit: BoxFit.cover,
         width: double.infinity,

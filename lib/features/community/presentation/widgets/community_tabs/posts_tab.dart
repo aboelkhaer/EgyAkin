@@ -92,9 +92,8 @@ class _PostsTabState extends State<PostsTab> {
 
         return Container(
           decoration: BoxDecoration(
-            color: isDarkMode
-                ? AppColors.darkScaffoldBG
-                : const Color(0xFFF5F5F7),
+            color:
+                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF5F5F7),
           ),
           child: BlocBuilder<CommunityCubit, CommunityState>(
             buildWhen: (previous, current) {
@@ -105,10 +104,17 @@ class _PostsTabState extends State<PostsTab> {
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () {
-                  return Padding(
-                    padding: EdgeInsets.only(top: chromeInset),
-                    child: const ShimmerLoadingFeeds(
-                      numberOfShimmer: 5,
+                  return CenteredScrollPadding(
+                    maxWidth: ContentWidth.feed,
+                    builder: (context, gutter) => Padding(
+                      padding: EdgeInsets.only(
+                        top: chromeInset,
+                        left: gutter,
+                        right: gutter,
+                      ),
+                      child: const ShimmerLoadingFeeds(
+                        numberOfShimmer: 5,
+                      ),
                     ),
                   );
                 },
@@ -132,95 +138,108 @@ class _PostsTabState extends State<PostsTab> {
                           onRefresh: () async {
                             await cubit.getAllFeeds();
                           },
-                          child: feeds.isEmpty
-                              ? SingleChildScrollView(
-                                  controller: widget.feedsScrollController,
-                                  physics: const BouncingScrollPhysics(
-                                    parent: AlwaysScrollableScrollPhysics(),
-                                  ),
-                                  padding: EdgeInsets.only(top: chromeInset),
-                                  child: Column(
-                                    children: [
-                                      if (widget.listHeader != null)
-                                        widget.listHeader!,
-                                      SizedBox(height: 80.h),
-                                      DashboardEmptyState(
-                                        isDark: isDarkMode,
-                                        icon: Icons.article_outlined,
-                                        title: context.tr(AppStrings.noPostsYet),
-                                        subtitle: context.tr(
-                                          AppStrings.communityPostsWillShowHere,
+                          child: CenteredScrollPadding(
+                            maxWidth: ContentWidth.feed,
+                            builder: (context, gutter) => feeds.isEmpty
+                                ? SingleChildScrollView(
+                                    controller: widget.feedsScrollController,
+                                    physics: const BouncingScrollPhysics(
+                                      parent: AlwaysScrollableScrollPhysics(),
+                                    ),
+                                    padding: EdgeInsets.only(
+                                      top: chromeInset,
+                                      left: gutter,
+                                      right: gutter,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        if (widget.listHeader != null)
+                                          widget.listHeader!,
+                                        SizedBox(height: 80.h),
+                                        DashboardEmptyState(
+                                          isDark: isDarkMode,
+                                          icon: Icons.article_outlined,
+                                          title:
+                                              context.tr(AppStrings.noPostsYet),
+                                          subtitle: context.tr(
+                                            AppStrings
+                                                .communityPostsWillShowHere,
+                                          ),
+                                          hint: context.tr(
+                                            AppStrings.pullDownToRefreshFeed,
+                                          ),
+                                          hintIcon: Icons.refresh_rounded,
                                         ),
-                                        hint: context.tr(
-                                          AppStrings.pullDownToRefreshFeed,
-                                        ),
-                                        hintIcon: Icons.refresh_rounded,
-                                      ),
-                                      SizedBox(height: 80.h),
-                                    ],
-                                  ),
-                                )
-                              : ListView.builder(
-                                  itemCount: headerCount +
-                                      feeds.length +
-                                      (isSeeMore ? 1 : 0),
-                                  controller: widget.feedsScrollController,
-                                  physics: const BouncingScrollPhysics(
-                                    parent: AlwaysScrollableScrollPhysics(),
-                                  ),
-                                  // Prefetch off-screen items for Facebook-like smoothness.
-                                  cacheExtent: 900,
-                                  keyboardDismissBehavior:
-                                      ScrollViewKeyboardDismissBehavior.onDrag,
-                                  padding: EdgeInsets.only(
-                                    top: chromeInset,
-                                    bottom: 60.h +
-                                        MediaQuery.viewInsetsOf(context).bottom,
-                                  ),
-                                  itemBuilder: (context, index) {
-                                    if (headerCount == 1 && index == 0) {
-                                      return widget.listHeader!;
-                                    }
+                                        SizedBox(height: 80.h),
+                                      ],
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    itemCount: headerCount +
+                                        feeds.length +
+                                        (isSeeMore ? 1 : 0),
+                                    controller: widget.feedsScrollController,
+                                    physics: const BouncingScrollPhysics(
+                                      parent: AlwaysScrollableScrollPhysics(),
+                                    ),
+                                    // Prefetch off-screen items for Facebook-like smoothness.
+                                    cacheExtent: 900,
+                                    keyboardDismissBehavior:
+                                        ScrollViewKeyboardDismissBehavior
+                                            .onDrag,
+                                    padding: EdgeInsets.only(
+                                      top: chromeInset,
+                                      left: gutter,
+                                      right: gutter,
+                                      bottom: 60.h +
+                                          MediaQuery.viewInsetsOf(context)
+                                              .bottom,
+                                    ),
+                                    itemBuilder: (context, index) {
+                                      if (headerCount == 1 && index == 0) {
+                                        return widget.listHeader!;
+                                      }
 
-                                    final feedIndex = index - headerCount;
+                                      final feedIndex = index - headerCount;
 
-                                    if (feedIndex == feeds.length) {
-                                      return Container(
-                                        padding: EdgeInsets.symmetric(
-                                            vertical: 20.h),
-                                        child: const Center(
-                                          child: SizedBox(
-                                            height: 20,
-                                            width: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
+                                      if (feedIndex == feeds.length) {
+                                        return Container(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 20.h),
+                                          child: const Center(
+                                            child: SizedBox(
+                                              height: 20,
+                                              width: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
                                             ),
+                                          ),
+                                        );
+                                      }
+
+                                      final feed = feeds[feedIndex];
+                                      final postId = feed.id.toString();
+                                      return RepaintBoundary(
+                                        child: PostRemovalAnimator(
+                                          key: ValueKey('feed_$postId'),
+                                          animateOut: cubit.removingPostIds
+                                              .contains(postId),
+                                          onExitComplete: () =>
+                                              cubit.finishRemovingPost(postId),
+                                          child: PostCard(
+                                            feed: feed,
+                                            homeDataModel: widget.homeDataModel,
+                                            currentDoctorModel:
+                                                widget.currentDoctorModel,
+                                            showPostFrom:
+                                                ShowPostFromEnum.feedsTab.name,
                                           ),
                                         ),
                                       );
-                                    }
-
-                                    final feed = feeds[feedIndex];
-                                    final postId = feed.id.toString();
-                                    return RepaintBoundary(
-                                      child: PostRemovalAnimator(
-                                        key: ValueKey('feed_$postId'),
-                                        animateOut: cubit.removingPostIds
-                                            .contains(postId),
-                                        onExitComplete: () =>
-                                            cubit.finishRemovingPost(postId),
-                                        child: PostCard(
-                                          feed: feed,
-                                          homeDataModel: widget.homeDataModel,
-                                          currentDoctorModel:
-                                              widget.currentDoctorModel,
-                                          showPostFrom:
-                                              ShowPostFromEnum.feedsTab.name,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
+                                    },
+                                  ),
+                          ),
                         ),
                       ),
                     ],

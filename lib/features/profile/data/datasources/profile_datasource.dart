@@ -16,7 +16,8 @@ class ProfileDataSourceImpl implements ProfileDataSource {
   @override
   Future<UploadProfileImageModelResponse> uploadProfileImage(
       {required File image}) async {
-    return await _apiServices.uploadProfileImage(image);
+    return await _apiServices
+        .uploadProfileImage(await LocalFiles.toMultipart(image));
   }
 
   @override

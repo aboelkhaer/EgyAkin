@@ -22,6 +22,14 @@ class _WebViewScreenState extends State<WebViewScreen> {
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) {
+      // webview_flutter has no browser implementation; use a real tab.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        openInNewTab(widget.url);
+        if (mounted) Navigator.of(context).maybePop();
+      });
+      return;
+    }
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white) // Will be updated in build method
@@ -65,6 +73,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return const Scaffold();
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;

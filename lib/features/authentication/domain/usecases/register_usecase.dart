@@ -10,22 +10,12 @@ class RegisterUsecase
   @override
   Future<Either<Failure, AuthenticationModelResponse>> execute(
       RegisterUsecaseInput input) async {
-    return await repository.register(
-      doctorModel: input.doctorModel,
-      inviteCode: input.inviteCode,
-      inviteToken: input.inviteToken,
-    );
+    return await repository.register(body: input.body);
   }
 }
 
 class RegisterUsecaseInput {
-  final DoctorModel doctorModel;
-  final String? inviteCode;
-  final String? inviteToken;
+  final Map<String, dynamic> body;
 
-  RegisterUsecaseInput({
-    required this.doctorModel,
-    this.inviteCode,
-    this.inviteToken,
-  });
+  RegisterUsecaseInput({required this.body});
 }

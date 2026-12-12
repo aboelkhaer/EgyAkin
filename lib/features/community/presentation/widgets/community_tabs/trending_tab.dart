@@ -98,153 +98,160 @@ class _TrendingTabState extends State<TrendingTab>
               );
             },
             builder: (context, state) {
-              return state.maybeWhen(
-                orElse: () => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(20, chromeInset + 20, 20, 20),
-                  child: const LoadingForGroupRow(
-                    count: 12,
-                    isTrends: true,
+              return CenteredScrollPadding(
+                maxWidth: ContentWidth.feed,
+                builder: (context, gutter) => state.maybeWhen(
+                  orElse: () => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(20, chromeInset + 20, 20, 20) +
+                        EdgeInsets.symmetric(horizontal: gutter),
+                    child: const LoadingForGroupRow(
+                      count: 12,
+                      isTrends: true,
+                    ),
                   ),
-                ),
-                error: (_) => RefreshIndicator(
-                  onRefresh: _onRefresh,
-                  color: primary,
-                  edgeOffset: chromeInset,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    padding: EdgeInsets.fromLTRB(
-                      24.w,
-                      chromeInset + 40.h,
-                      24.w,
-                      40.h,
-                    ),
-                    children: [
-                      SizedBox(
-                        height: MediaQuery.sizeOf(context).height * 0.55,
-                        child: _TrendingEmptyState(
-                          isDark: isDark,
-                          isError: true,
-                        ),
+                  error: (_) => RefreshIndicator(
+                    onRefresh: _onRefresh,
+                    color: primary,
+                    edgeOffset: chromeInset,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
                       ),
-                    ],
+                      padding: EdgeInsets.fromLTRB(
+                            24.w,
+                            chromeInset + 40.h,
+                            24.w,
+                            40.h,
+                          ) +
+                          EdgeInsets.symmetric(horizontal: gutter),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.55,
+                          child: _TrendingEmptyState(
+                            isDark: isDark,
+                            isError: true,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                loaded: (_, __, response, isSeeMore) {
-                  final trends = response.data ?? const <TrendModel>[];
-                  if (trends.isEmpty) {
+                  loaded: (_, __, response, isSeeMore) {
+                    final trends = response.data ?? const <TrendModel>[];
+                    if (trends.isEmpty) {
+                      return RefreshIndicator(
+                        onRefresh: _onRefresh,
+                        color: primary,
+                        edgeOffset: chromeInset,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          padding: EdgeInsets.fromLTRB(
+                                24.w,
+                                chromeInset + 40.h,
+                                24.w,
+                                40.h,
+                              ) +
+                              EdgeInsets.symmetric(horizontal: gutter),
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.sizeOf(context).height * 0.55,
+                              child: _TrendingEmptyState(
+                                isDark: isDark,
+                                isError: false,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    final topics = TrendingTopicUi.fromTrends(trends);
+                    final featured = topics.first;
+                    final rest = topics.skip(1).toList();
+
+                    final cardBg =
+                        isDark ? const Color(0xFF161B22) : Colors.white;
+                    final border = isDark
+                        ? Colors.white.withOpacity(0.06)
+                        : const Color(0xFFE5E7EB);
+                    final muted =
+                        isDark ? Colors.white54 : const Color(0xFF6B7280);
+                    final title =
+                        isDark ? Colors.white : const Color(0xFF111827);
+
                     return RefreshIndicator(
                       onRefresh: _onRefresh,
                       color: primary,
                       edgeOffset: chromeInset,
                       child: ListView(
+                        controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(
                           parent: BouncingScrollPhysics(),
                         ),
                         padding: EdgeInsets.fromLTRB(
-                          24.w,
-                          chromeInset + 40.h,
-                          24.w,
-                          40.h,
-                        ),
+                              14.w,
+                              chromeInset + 6.h,
+                              14.w,
+                              100.h,
+                            ) +
+                            EdgeInsets.symmetric(horizontal: gutter),
                         children: [
-                          SizedBox(
-                            height: MediaQuery.sizeOf(context).height * 0.55,
-                            child: _TrendingEmptyState(
-                              isDark: isDark,
-                              isError: false,
-                            ),
+                          _FeaturedRow(
+                            topic: featured,
+                            isDark: isDark,
+                            onTap: () => _openSearch(featured.searchQuery),
                           ),
+                          if (rest.isNotEmpty) ...[
+                            SizedBox(height: 10.h),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: cardBg,
+                                borderRadius: BorderRadius.circular(18.r),
+                                border: Border.all(color: border),
+                              ),
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < rest.length; i++) ...[
+                                    if (i > 0)
+                                      Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        indent: 56.w,
+                                        color: border,
+                                      ),
+                                    _RankedListRow(
+                                      topic: rest[i],
+                                      isDark: isDark,
+                                      titleColor: title,
+                                      mutedColor: muted,
+                                      onTap: () =>
+                                          _openSearch(rest[i].searchQuery),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (isSeeMore) ...[
+                            SizedBox(height: 16.h),
+                            Center(
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: primary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     );
-                  }
-
-                  final topics = TrendingTopicUi.fromTrends(trends);
-                  final featured = topics.first;
-                  final rest = topics.skip(1).toList();
-
-                  final cardBg =
-                      isDark ? const Color(0xFF161B22) : Colors.white;
-                  final border = isDark
-                      ? Colors.white.withOpacity(0.06)
-                      : const Color(0xFFE5E7EB);
-                  final muted =
-                      isDark ? Colors.white54 : const Color(0xFF6B7280);
-                  final title =
-                      isDark ? Colors.white : const Color(0xFF111827);
-
-                  return RefreshIndicator(
-                    onRefresh: _onRefresh,
-                    color: primary,
-                    edgeOffset: chromeInset,
-                    child: ListView(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: EdgeInsets.fromLTRB(
-                        14.w,
-                        chromeInset + 6.h,
-                        14.w,
-                        100.h,
-                      ),
-                      children: [
-                        _FeaturedRow(
-                          topic: featured,
-                          isDark: isDark,
-                          onTap: () => _openSearch(featured.searchQuery),
-                        ),
-                        if (rest.isNotEmpty) ...[
-                          SizedBox(height: 10.h),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: cardBg,
-                              borderRadius: BorderRadius.circular(18.r),
-                              border: Border.all(color: border),
-                            ),
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < rest.length; i++) ...[
-                                  if (i > 0)
-                                    Divider(
-                                      height: 1,
-                                      thickness: 1,
-                                      indent: 56.w,
-                                      color: border,
-                                    ),
-                                  _RankedListRow(
-                                    topic: rest[i],
-                                    isDark: isDark,
-                                    titleColor: title,
-                                    mutedColor: muted,
-                                    onTap: () =>
-                                        _openSearch(rest[i].searchQuery),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                        if (isSeeMore) ...[
-                          SizedBox(height: 16.h),
-                          Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  );
-                },
+                  },
+                ),
               );
             },
           ),
@@ -269,9 +276,8 @@ class _TrendingEmptyState extends StatelessWidget {
     final title = HomeDashboardColors.title(isDark);
     final subtitle = HomeDashboardColors.subtitle(isDark);
     final cardBg = isDark ? const Color(0xFF161B22) : Colors.white;
-    final border = isDark
-        ? Colors.white.withOpacity(0.07)
-        : const Color(0xFFE5E7EB);
+    final border =
+        isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE5E7EB);
     final accent = isError ? const Color(0xFFEF4444) : primary;
 
     return Center(
@@ -358,9 +364,7 @@ class _TrendingEmptyState extends StatelessWidget {
           SizedBox(height: 22.h),
           Text(
             context.tr(
-              isError
-                  ? AppStrings.couldNotLoadTrends
-                  : AppStrings.noTrendsYet,
+              isError ? AppStrings.couldNotLoadTrends : AppStrings.noTrendsYet,
             ),
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -654,9 +658,8 @@ class _RankedListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final growth = topic.growthPercent;
-    final growthColor = topic.isRising
-        ? const Color(0xFF22C55E)
-        : const Color(0xFFEF4444);
+    final growthColor =
+        topic.isRising ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
 
     return Material(
       color: Colors.transparent,
@@ -727,8 +730,7 @@ class _RankedListRow extends StatelessWidget {
               if (growth != null) ...[
                 SizedBox(width: 8.w),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
                   decoration: BoxDecoration(
                     color: growthColor.withOpacity(isDark ? 0.16 : 0.10),
                     borderRadius: BorderRadius.circular(20.r),
@@ -745,9 +747,7 @@ class _RankedListRow extends StatelessWidget {
                       ),
                       SizedBox(width: 2.w),
                       Text(
-                        topic.isRising
-                            ? '$growth%'
-                            : '${growth.abs()}%',
+                        topic.isRising ? '$growth%' : '${growth.abs()}%',
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w800,

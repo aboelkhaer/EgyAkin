@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_select_question.dart';
 import 'package:egy_akin/app/shared/functions/is_date.dart';
@@ -102,20 +103,41 @@ class _BuildQuestionState extends State<BuildQuestion> {
                 currentDoctorRole: widget.homeDataModel.role.toString(),
                 isAllDataOpen: widget.isAllDataOpen,
               ),
-              textInputFormatter:
-                  cubit.questionModelList[widget.index].question ==
-                          AppStrings.phone
-                      ? [
-                          LengthLimitingTextInputFormatter(11),
-                        ]
-                      : cubit.questionModelList[widget.index].question ==
-                              AppStrings.nationalID
-                          ? [
-                              LengthLimitingTextInputFormatter(14),
-                            ]
-                          : [
-                              LengthLimitingTextInputFormatter(255),
-                            ],
+              textInputFormatter: [
+                LengthLimitingTextInputFormatter(
+                  () {
+                    final q = cubit.questionModelList[widget.index];
+                    final parentId = q.dependsOnQuestionId;
+                    String? country;
+                    if (parentId != null) {
+                      for (final p in cubit.questionModelList) {
+                        if (p.id == parentId) {
+                          final a = p.answer;
+                          if (a is Map) {
+                            country = a['answers']?.toString();
+                          } else if (a != null) {
+                            country = a.toString();
+                          }
+                          break;
+                        }
+                      }
+                    }
+                    final rule = resolveValidationRule(
+                      validationByParent: q.validationByParent,
+                      validation: q.validation,
+                      country: country,
+                    );
+                    if (q.question == AppStrings.nationalID) {
+                      return maxLengthForRule(rule, fallback: 14);
+                    }
+                    if (q.question == AppStrings.phone ||
+                        q.question == AppStrings.mobile) {
+                      return maxLengthForRule(rule, fallback: 11);
+                    }
+                    return rule.maxLength ?? 255;
+                  }(),
+                ),
+              ],
               onChanged: (val) {
                 setState(() {
                   if (questionAnswer != val) {

@@ -171,7 +171,7 @@ class _Thumb extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.file(
+            child: LocalFiles.image(
               file,
               width: 36.w,
               height: 36.w,

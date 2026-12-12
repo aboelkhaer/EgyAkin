@@ -137,6 +137,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       duration: const Duration(milliseconds: 420),
     );
     _fade = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
+    // Right-click opens the go-to-message menu.
+    BrowserContextMenuLock.acquire();
     _mediaScroll = ScrollController()..addListener(_onMediaScroll);
     _voicesScroll = ScrollController()..addListener(_onVoicesScroll);
     _docsScroll = ScrollController()..addListener(_onDocsScroll);
@@ -163,6 +165,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     _mediaScroll.dispose();
     _voicesScroll.dispose();
     _docsScroll.dispose();
+    BrowserContextMenuLock.release();
     super.dispose();
   }
 
@@ -667,8 +670,17 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
   Future<void> _openDoc(_DocEntry doc) async {
     try {
       final a = doc.attachment;
-      if (a.localFile != null) {
-        await OpenFile.open(a.localFile!.path);
+      final local = a.localFile;
+      if (local != null) {
+        if (kIsWeb) {
+          openOrDownloadInBrowser(
+            local.path,
+            fileName: a.originalName ?? LocalFiles.name(local),
+            mimeType: a.mimeType,
+          );
+        } else {
+          await OpenFile.open(local.path);
+        }
         return;
       }
       final resolved = resolveChatAttachmentUrl(a.url);
@@ -681,7 +693,15 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
         originalName: a.originalName,
       );
       if (!mounted) return;
-      await OpenFile.open(file.path);
+      if (kIsWeb) {
+        openOrDownloadInBrowser(
+          file.path,
+          fileName: a.originalName ?? LocalFiles.name(file),
+          mimeType: a.mimeType,
+        );
+      } else {
+        await OpenFile.open(file.path);
+      }
     } catch (_) {
       if (!mounted) return;
       customSnackBar(
@@ -948,6 +968,12 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     }
 
     final sections = _groupMedia();
+    final width = MediaQuery.sizeOf(context).width;
+    // Wider windows fit more tiles of about the phone size, rather than three
+    // huge ones.
+    final columns = width < Breakpoints.medium
+        ? 3
+        : gridColumnsFor(width - 24.w, minCellWidth: 150, maxColumns: 8);
     return CustomScrollView(
       controller: _mediaScroll,
       physics: const BouncingScrollPhysics(
@@ -966,7 +992,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
             padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 8.h),
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
+                crossAxisCount: columns,
                 crossAxisSpacing: 6.w,
                 mainAxisSpacing: 6.w,
               ),
@@ -1465,6 +1491,9 @@ class _MediaTileState extends State<_MediaTile> {
       onLongPressStart: widget.onLongPress == null
           ? null
           : (_) => widget.onLongPress!(_tileRect()),
+      onSecondaryTap: widget.onLongPress == null
+          ? null
+          : () => widget.onLongPress!(_tileRect()),
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1,
         duration: const Duration(milliseconds: 120),
@@ -1566,17 +1595,19 @@ class _DocCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final openMenu = onLongPress == null
+        ? null
+        : () {
+            final box = context.findRenderObject() as RenderBox?;
+            if (box == null || !box.hasSize) return;
+            onLongPress!(box.localToGlobal(Offset.zero) & box.size);
+          };
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        onLongPress: onLongPress == null
-            ? null
-            : () {
-                final box = context.findRenderObject() as RenderBox?;
-                if (box == null || !box.hasSize) return;
-                onLongPress!(box.localToGlobal(Offset.zero) & box.size);
-              },
+        onLongPress: openMenu,
+        onSecondaryTap: openMenu,
         borderRadius: BorderRadius.circular(16.r),
         child: Ink(
           padding: EdgeInsets.all(12.r),
@@ -1772,14 +1803,16 @@ class _VoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final openMenu = onLongPress == null
+        ? null
+        : () {
+            final box = context.findRenderObject() as RenderBox?;
+            if (box == null || !box.hasSize) return;
+            onLongPress!(box.localToGlobal(Offset.zero) & box.size);
+          };
     return GestureDetector(
-      onLongPressStart: onLongPress == null
-          ? null
-          : (_) {
-              final box = context.findRenderObject() as RenderBox?;
-              if (box == null || !box.hasSize) return;
-              onLongPress!(box.localToGlobal(Offset.zero) & box.size);
-            },
+      onLongPressStart: openMenu == null ? null : (_) => openMenu(),
+      onSecondaryTap: openMenu,
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),

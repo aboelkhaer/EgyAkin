@@ -1,5 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
+
 import '../../../../exports.dart';
 
 class BuildSelectValueQuestion extends StatelessWidget {
@@ -42,6 +44,14 @@ class BuildSelectValueQuestion extends StatelessWidget {
   });
 
   String _displayHint() {
+    final lang = LocalizationService.instance.currentLanguageCode;
+    final labels = questionList[index].optionLabels;
+    String localize(Object value) => optionLabelFor(
+          value: value,
+          optionLabels: labels,
+          languageCode: lang,
+        );
+
     final id = questionList[index].id.toString();
     if (formData != null && formData!.containsKey(id)) {
       final raw = formData![id];
@@ -50,14 +60,14 @@ class BuildSelectValueQuestion extends StatelessWidget {
         if (answers != null &&
             answers.toString().trim().isNotEmpty &&
             answers.toString() != AppStrings.empty) {
-          return answers.toString();
+          return localize(answers);
         }
       }
     }
     if (selected != null &&
         selected.toString().trim().isNotEmpty &&
         selected.toString() != AppStrings.empty) {
-      return selected.toString();
+      return localize(selected);
     }
     return AppStrings.choose;
   }
@@ -67,8 +77,38 @@ class BuildSelectValueQuestion extends StatelessWidget {
     return hint == AppStrings.others || hint == 'Others';
   }
 
+  List<dynamic> _optionsForQuestion() {
+    final q = questionList[index];
+    final parentId = q.dependsOnQuestionId;
+    String? parentValue;
+    dynamic savedAnswer = selected ?? q.answer;
+    if (parentId != null) {
+      parentValue = parentAnswerFromForm(formData, parentId);
+      if (parentValue == null) {
+        // Fall back to the parent question's saved answer on edit forms.
+        for (final parent in questionList) {
+          if (parent.id == parentId) {
+            parentValue = parentAnswerFromForm(
+              {parentId.toString(): parent.answer},
+              parentId,
+            );
+            break;
+          }
+        }
+      }
+    }
+    return optionsForParent(
+      byParent: q.valuesByParent,
+      dependsOnQuestionId: parentId,
+      parentValue: parentValue,
+      fallbackValues: q.values,
+      savedAnswer: savedAnswer,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final options = _optionsForQuestion();
     if (isAddPatient) {
       final otherInitial = () {
         final id = questionList[index].id.toString();
@@ -91,12 +131,13 @@ class BuildSelectValueQuestion extends StatelessWidget {
         children: [
           if (showAiFilledBanner) const AiFilledFieldBanner(),
           _OverlaySelectField(
-            values: questionList[index].values ?? const [],
+            values: options,
             selected: selected,
             displayHint: _displayHint(),
             validator: validator,
             overlayLeadingInset: overlayLeadingInset ?? 31.w,
             showFieldBorder: showFieldBorder,
+            optionLabels: questionList[index].optionLabels,
             onChanged: (v) {
               onClearAiFilledMark?.call();
               onChanged?.call(v);
@@ -151,10 +192,18 @@ class BuildSelectValueQuestion extends StatelessWidget {
             ),
             validator: validator,
             value: selected,
-            items: questionList[index].values!.map((value) {
+            items: options.map((value) {
+              final lang =
+                  LocalizationService.instance.currentLanguageCode;
               return DropdownMenuItem<dynamic>(
                 value: value,
-                child: Text(value.toString()),
+                child: Text(
+                  optionLabelFor(
+                    value: value,
+                    optionLabels: questionList[index].optionLabels,
+                    languageCode: lang,
+                  ),
+                ),
               );
             }).toList(),
             onChanged: (v) {
@@ -207,6 +256,7 @@ class _OverlaySelectField extends StatefulWidget {
   final ValueChanged<dynamic> onChanged;
   final double overlayLeadingInset;
   final bool showFieldBorder;
+  final Map<String, Map<String, String>>? optionLabels;
 
   const _OverlaySelectField({
     required this.values,
@@ -216,6 +266,7 @@ class _OverlaySelectField extends StatefulWidget {
     required this.onChanged,
     required this.overlayLeadingInset,
     this.showFieldBorder = false,
+    this.optionLabels,
   });
 
   @override
@@ -358,16 +409,23 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                             itemBuilder: (context, i) {
                               final value = items[i];
                               final isChoose = value == _chooseKey;
+                              final lang = LocalizationService
+                                  .instance.currentLanguageCode;
                               final label = isChoose
                                   ? AppStrings.choose
-                                  : value.toString();
+                                  : optionLabelFor(
+                                      value: value,
+                                      optionLabels: widget.optionLabels,
+                                      languageCode: lang,
+                                    );
                               final nothingSelected = widget.selected == null ||
                                   widget.selected.toString().isEmpty ||
                                   widget.displayHint == AppStrings.choose;
                               final isSelected = isChoose
                                   ? nothingSelected
                                   : (widget.selected == value ||
-                                      widget.displayHint == value.toString());
+                                      widget.displayHint == value.toString() ||
+                                      widget.displayHint == label);
 
                               return InkWell(
                                 onTap: () {

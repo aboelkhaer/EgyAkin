@@ -81,6 +81,7 @@ class _CreatePostInCommunityScreenState
     await Navigator.push(
       context,
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.createPoll),
         builder: (context) => CreatePollScreen(
           onPollCreated: (poll) {
             setState(() => _poll = poll);
@@ -440,7 +441,7 @@ class _CreatePostInCommunityScreenState
                                             _MediaFilmstrip(
                                               palette: palette,
                                               localCount: c.imagesPicked.length,
-                                              localBuilder: (i) => Image.file(
+                                              localBuilder: (i) => LocalFiles.image(
                                                 c.imagesPicked[i],
                                                 fit: BoxFit.cover,
                                                 width: double.infinity,

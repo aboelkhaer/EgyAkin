@@ -24,12 +24,8 @@ mixin _$GetRecommendationsModelResponse {
   List<GetRecommendationsDataModelResponse>? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetRecommendationsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetRecommendationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetRecommendationsModelResponseCopyWith<GetRecommendationsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetRecommendationsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetRecommendationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -94,8 +88,6 @@ class __$$GetRecommendationsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetRecommendationsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetRecommendationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -145,14 +137,12 @@ class _$GetRecommendationsModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of GetRecommendationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetRecommendationsModelResponseImplCopyWith<
@@ -179,11 +169,8 @@ abstract class _GetRecommendationsModelResponse
 
   @override
   List<GetRecommendationsDataModelResponse>? get data;
-
-  /// Create a copy of GetRecommendationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetRecommendationsModelResponseImplCopyWith<
           _$GetRecommendationsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -212,12 +199,8 @@ mixin _$GetRecommendationsDataModelResponse {
   String? get type => throw _privateConstructorUsedError;
   String? get content => throw _privateConstructorUsedError;
 
-  /// Serializes this GetRecommendationsDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetRecommendationsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetRecommendationsDataModelResponseCopyWith<
           GetRecommendationsDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -256,8 +239,6 @@ class _$GetRecommendationsDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetRecommendationsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -355,8 +336,6 @@ class __$$GetRecommendationsDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetRecommendationsDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetRecommendationsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -498,14 +477,12 @@ class _$GetRecommendationsDataModelResponseImpl
             (identical(other.content, content) || other.content == content));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, patientId, doseName,
       createdAt, updatedAt, dose, route, frequency, duration, type, content);
 
-  /// Create a copy of GetRecommendationsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetRecommendationsDataModelResponseImplCopyWith<
@@ -566,11 +543,8 @@ abstract class _GetRecommendationsDataModelResponse
   String? get type;
   @override
   String? get content;
-
-  /// Create a copy of GetRecommendationsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetRecommendationsDataModelResponseImplCopyWith<
           _$GetRecommendationsDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

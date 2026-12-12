@@ -23,12 +23,8 @@ CreateGroupInCommunityModelResponse
 mixin _$CreateGroupInCommunityModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this CreateGroupInCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of CreateGroupInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $CreateGroupInCommunityModelResponseCopyWith<
           CreateGroupInCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -56,8 +52,6 @@ class _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of CreateGroupInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -94,8 +88,6 @@ class __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$CreateGroupInCommunityModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of CreateGroupInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -136,13 +128,11 @@ class _$CreateGroupInCommunityModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of CreateGroupInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$CreateGroupInCommunityModelResponseImplCopyWith<
@@ -169,11 +159,8 @@ abstract class _CreateGroupInCommunityModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of CreateGroupInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$CreateGroupInCommunityModelResponseImplCopyWith<
           _$CreateGroupInCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

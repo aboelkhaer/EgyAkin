@@ -24,12 +24,8 @@ mixin _$AddCommentOnPostModelResponse {
   bool? get value => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AddCommentOnPostModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddCommentOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddCommentOnPostModelResponseCopyWith<AddCommentOnPostModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$AddCommentOnPostModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddCommentOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -99,8 +93,6 @@ class __$$AddCommentOnPostModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AddCommentOnPostModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AddCommentOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -149,13 +141,11 @@ class _$AddCommentOnPostModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message);
 
-  /// Create a copy of AddCommentOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddCommentOnPostModelResponseImplCopyWith<
@@ -184,11 +174,8 @@ abstract class _AddCommentOnPostModelResponse
   bool? get value;
   @override
   String? get message;
-
-  /// Create a copy of AddCommentOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddCommentOnPostModelResponseImplCopyWith<
           _$AddCommentOnPostModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

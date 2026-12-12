@@ -99,11 +99,14 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
                             onTap: () {
+                              final url =
+                                  '${ApiEndPoint.baseUrl}/analytics?user_id=${widget.currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
+                              // Browsers have no in-app web view.
+                              if (kIsWeb) return openInNewTab(url);
                               navigatorKey.currentState?.pushNamed(
                                 AppRoutes.webview,
                                 arguments: AppRoutesArgs.webViewRouteArgs(
-                                  url:
-                                      '${ApiEndPoint.baseUrl}/analytics?user_id=${widget.currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}',
+                                  url: url,
                                   title: context.tr(AppStrings.analytics),
                                 ),
                               );

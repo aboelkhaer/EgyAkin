@@ -12,8 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'exports.dart';
 
+/// Push (FCM + local notifications) is mobile-only: web has no Firebase web
+/// app configured, so every entry point is a no-op there.
 class NotificationServices {
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
@@ -30,6 +32,7 @@ class NotificationServices {
   NotificationServices();
 
   Future<void> createNotificationChannel() async {
+    if (kIsWeb) return;
     AndroidNotificationChannel channel = AndroidNotificationChannel(
       'high_importance_channel',
       'high_importance_channel',
@@ -49,6 +52,7 @@ class NotificationServices {
   }
 
   Future<String?> getDeviceToken() async {
+    if (kIsWeb) return 'No fcmToken';
     try {
       String? token = await _messaging.getToken();
       debugPrint('fcmToken: $token');
@@ -61,12 +65,14 @@ class NotificationServices {
   }
 
   void refreshTokenListener() {
+    if (kIsWeb) return;
     _messaging.onTokenRefresh.listen((event) {
       debugPrint('Token Refreshed: $event');
     });
   }
 
   Future<void> requestNotificationPermissions() async {
+    if (kIsWeb) return;
     NotificationSettings notificationSettings =
         await _messaging.requestPermission(
       alert: true,
@@ -104,7 +110,7 @@ class NotificationServices {
   /// Capture killed→tap payloads as early as possible (before permissions /
   /// splash finish). Queues only — does not navigate until home is ready.
   Future<void> captureColdStartLaunch() async {
-    if (_coldStartCaptureStarted) return;
+    if (kIsWeb || _coldStartCaptureStarted) return;
     _coldStartCaptureStarted = true;
     _bindNonChatOpener();
 
@@ -124,6 +130,7 @@ class NotificationServices {
   Future<void> ensureLocalNotificationsReady({
     bool openLaunchPayload = true,
   }) async {
+    if (kIsWeb) return;
     if (_localNotificationsReady) {
       await _localNotificationsInit;
       return;
@@ -210,7 +217,7 @@ class NotificationServices {
   Future<void> _captureInitialMessageForColdStart() async {
     if (_initialMessageHandled) return;
     try {
-      if (Platform.isIOS) {
+      if (AppPlatform.isIOS) {
         // Give scene / notificationResponse time to land before the one-shot.
         await Future<void>.delayed(const Duration(milliseconds: 700));
       }
@@ -240,8 +247,9 @@ class NotificationServices {
 
   /// Called from home after shell load — pull any late native/prefs payload.
   Future<void> recaptureColdStartIfNeeded() async {
+    if (kIsWeb) return;
     await _captureSharedPrefsColdStartFallback();
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       try {
         final raw = await _iosPushChannel.invokeMethod<dynamic>(
           'takeColdStartPushUserInfo',
@@ -296,7 +304,7 @@ class NotificationServices {
   }
 
   Future<void> _captureIosNativeColdStartFallback() async {
-    if (!Platform.isIOS) return;
+    if (!AppPlatform.isIOS) return;
     try {
       // Retry — channel may register a few hundred ms after launch.
       for (var attempt = 0; attempt < 8; attempt++) {
@@ -337,7 +345,7 @@ class NotificationServices {
   }
 
   void firebaseInit() {
-    if (_firebaseHandlersBound) return;
+    if (kIsWeb || _firebaseHandlersBound) return;
     _firebaseHandlersBound = true;
     _bindNonChatOpener();
 

@@ -25,12 +25,8 @@ mixin _$GetCommentsInCommunityModelResponse {
   PostCommentsData? get data => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this GetCommentsInCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetCommentsInCommunityModelResponseCopyWith<
           GetCommentsInCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -60,8 +56,6 @@ class _$GetCommentsInCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -85,8 +79,6 @@ class _$GetCommentsInCommunityModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PostCommentsDataCopyWith<$Res>? get data {
@@ -125,8 +117,6 @@ class __$$GetCommentsInCommunityModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetCommentsInCommunityModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -184,13 +174,11 @@ class _$GetCommentsInCommunityModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, data, message);
 
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetCommentsInCommunityModelResponseImplCopyWith<
@@ -223,11 +211,8 @@ abstract class _GetCommentsInCommunityModelResponse
   PostCommentsData? get data;
   @override
   String? get message;
-
-  /// Create a copy of GetCommentsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetCommentsInCommunityModelResponseImplCopyWith<
           _$GetCommentsInCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -260,12 +245,8 @@ mixin _$PostCommentsData {
   int? get to => throw _privateConstructorUsedError;
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this PostCommentsData to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PostCommentsData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PostCommentsDataCopyWith<PostCommentsData> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -302,8 +283,6 @@ class _$PostCommentsDataCopyWithImpl<$Res, $Val extends PostCommentsData>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PostCommentsData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -410,8 +389,6 @@ class __$$PostCommentsDataImplCopyWithImpl<$Res>
       $Res Function(_$PostCommentsDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PostCommentsData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -590,7 +567,7 @@ class _$PostCommentsDataImpl implements _PostCommentsData {
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -608,9 +585,7 @@ class _$PostCommentsDataImpl implements _PostCommentsData {
       to,
       total);
 
-  /// Create a copy of PostCommentsData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PostCommentsDataImplCopyWith<_$PostCommentsDataImpl> get copyWith =>
@@ -677,11 +652,8 @@ abstract class _PostCommentsData implements PostCommentsData {
   int? get to;
   @override
   int? get total;
-
-  /// Create a copy of PostCommentsData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PostCommentsDataImplCopyWith<_$PostCommentsDataImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -714,12 +686,8 @@ mixin _$CommentModelInCommunity {
   List<CommentModelInCommunity>? get replies =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this CommentModelInCommunity to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $CommentModelInCommunityCopyWith<CommentModelInCommunity> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -758,8 +726,6 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -828,8 +794,6 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctor {
@@ -880,8 +844,6 @@ class __$$CommentModelInCommunityImplCopyWithImpl<$Res>
       $Res Function(_$CommentModelInCommunityImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1042,7 +1004,7 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
             const DeepCollectionEquality().equals(other._replies, _replies));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1059,9 +1021,7 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
       doctor,
       const DeepCollectionEquality().hash(_replies));
 
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$CommentModelInCommunityImplCopyWith<_$CommentModelInCommunityImpl>
@@ -1126,11 +1086,8 @@ abstract class _CommentModelInCommunity implements CommentModelInCommunity {
   DoctorModel? get doctor;
   @override
   List<CommentModelInCommunity>? get replies;
-
-  /// Create a copy of CommentModelInCommunity
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$CommentModelInCommunityImplCopyWith<_$CommentModelInCommunityImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

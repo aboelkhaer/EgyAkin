@@ -24,12 +24,8 @@ mixin _$RoleModel {
   String get name => throw _privateConstructorUsedError;
   List<PermissionModel> get permissions => throw _privateConstructorUsedError;
 
-  /// Serializes this RoleModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of RoleModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $RoleModelCopyWith<RoleModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -52,8 +48,6 @@ class _$RoleModelCopyWithImpl<$Res, $Val extends RoleModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of RoleModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -97,8 +91,6 @@ class __$$RoleModelImplCopyWithImpl<$Res>
       _$RoleModelImpl _value, $Res Function(_$RoleModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of RoleModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -163,14 +155,12 @@ class _$RoleModelImpl implements _RoleModel {
                 .equals(other._permissions, _permissions));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, id, name, const DeepCollectionEquality().hash(_permissions));
 
-  /// Create a copy of RoleModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$RoleModelImplCopyWith<_$RoleModelImpl> get copyWith =>
@@ -199,11 +189,8 @@ abstract class _RoleModel implements RoleModel {
   String get name;
   @override
   List<PermissionModel> get permissions;
-
-  /// Create a copy of RoleModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$RoleModelImplCopyWith<_$RoleModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -219,12 +206,8 @@ mixin _$PermissionModel {
   String? get category => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
 
-  /// Serializes this PermissionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PermissionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PermissionModelCopyWith<PermissionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -248,8 +231,6 @@ class _$PermissionModelCopyWithImpl<$Res, $Val extends PermissionModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PermissionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -298,8 +279,6 @@ class __$$PermissionModelImplCopyWithImpl<$Res>
       _$PermissionModelImpl _value, $Res Function(_$PermissionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PermissionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -365,13 +344,11 @@ class _$PermissionModelImpl implements _PermissionModel {
                 other.description == description));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, name, category, description);
 
-  /// Create a copy of PermissionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PermissionModelImplCopyWith<_$PermissionModelImpl> get copyWith =>
@@ -404,11 +381,8 @@ abstract class _PermissionModel implements PermissionModel {
   String? get category;
   @override
   String? get description;
-
-  /// Create a copy of PermissionModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PermissionModelImplCopyWith<_$PermissionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

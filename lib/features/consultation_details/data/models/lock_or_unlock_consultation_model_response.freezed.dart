@@ -25,12 +25,8 @@ mixin _$LockOrUnlockConsultationModelResponse {
   LockOrUnlockConsultationModelResponseData? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this LockOrUnlockConsultationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $LockOrUnlockConsultationModelResponseCopyWith<
           LockOrUnlockConsultationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -60,8 +56,6 @@ class _$LockOrUnlockConsultationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -80,8 +74,6 @@ class _$LockOrUnlockConsultationModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $LockOrUnlockConsultationModelResponseDataCopyWith<$Res>? get data {
@@ -121,8 +113,6 @@ class __$$LockOrUnlockConsultationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$LockOrUnlockConsultationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -171,13 +161,11 @@ class _$LockOrUnlockConsultationModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message, data);
 
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$LockOrUnlockConsultationModelResponseImplCopyWith<
@@ -208,11 +196,8 @@ abstract class _LockOrUnlockConsultationModelResponse
   String? get message;
   @override
   LockOrUnlockConsultationModelResponseData? get data;
-
-  /// Create a copy of LockOrUnlockConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$LockOrUnlockConsultationModelResponseImplCopyWith<
           _$LockOrUnlockConsultationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -231,12 +216,8 @@ mixin _$LockOrUnlockConsultationModelResponseData {
   @JsonKey(name: 'is_open')
   bool? get isOpen => throw _privateConstructorUsedError;
 
-  /// Serializes this LockOrUnlockConsultationModelResponseData to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of LockOrUnlockConsultationModelResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $LockOrUnlockConsultationModelResponseDataCopyWith<
           LockOrUnlockConsultationModelResponseData>
       get copyWith => throw _privateConstructorUsedError;
@@ -267,8 +248,6 @@ class _$LockOrUnlockConsultationModelResponseDataCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of LockOrUnlockConsultationModelResponseData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -312,8 +291,6 @@ class __$$LockOrUnlockConsultationModelResponseDataImplCopyWithImpl<$Res>
       $Res Function(_$LockOrUnlockConsultationModelResponseDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of LockOrUnlockConsultationModelResponseData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -367,13 +344,11 @@ class _$LockOrUnlockConsultationModelResponseDataImpl
             (identical(other.isOpen, isOpen) || other.isOpen == isOpen));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, consultationId, isOpen);
 
-  /// Create a copy of LockOrUnlockConsultationModelResponseData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$LockOrUnlockConsultationModelResponseDataImplCopyWith<
@@ -408,11 +383,8 @@ abstract class _LockOrUnlockConsultationModelResponseData
   @override
   @JsonKey(name: 'is_open')
   bool? get isOpen;
-
-  /// Create a copy of LockOrUnlockConsultationModelResponseData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$LockOrUnlockConsultationModelResponseDataImplCopyWith<
           _$LockOrUnlockConsultationModelResponseDataImpl>
       get copyWith => throw _privateConstructorUsedError;

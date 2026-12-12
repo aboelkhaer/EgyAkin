@@ -22,7 +22,7 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
       return;
     }
     final resizedImages = await Future.wait(
-      images.map((e) => _resizeImageTo1024(File(e.path))),
+      images.map((e) => _resizeImageTo1024(LocalFiles.fromXFile(e))),
     );
     emit(state.copyWith(
       selectedImages: resizedImages,
@@ -38,10 +38,8 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
       emit(state.copyWith(isPickingFiles: false));
       return;
     }
-    final files = picked
-        .where((e) => e.path != null)
-        .map((e) => File(e.path!))
-        .toList();
+    final files =
+        picked.map(LocalFiles.fromPlatformFile).whereType<File>().toList();
     emit(state.copyWith(
       selectedFiles: files,
       isPickingFiles: false,
@@ -112,6 +110,8 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
   }
 
   Future<File> _resizeImageTo1024(File originalFile) async {
+    // No isolates or temp directory in the browser.
+    if (kIsWeb) return originalFile;
     try {
       final resizedPath = await compute<String, String?>(
         _resizeImageFilePathTo1024,

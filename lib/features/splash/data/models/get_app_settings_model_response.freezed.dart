@@ -25,13 +25,11 @@ mixin _$GetAppSettingsModelResponse {
   bool? get appFreeze => throw _privateConstructorUsedError;
   @JsonKey(name: 'force_update')
   bool? get forceUpdate => throw _privateConstructorUsedError;
+  @JsonKey(name: 'registration_form_version')
+  String? get registrationFormVersion => throw _privateConstructorUsedError;
 
-  /// Serializes this GetAppSettingsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetAppSettingsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetAppSettingsModelResponseCopyWith<GetAppSettingsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -46,7 +44,9 @@ abstract class $GetAppSettingsModelResponseCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'app_freeze') bool? appFreeze,
-      @JsonKey(name: 'force_update') bool? forceUpdate});
+      @JsonKey(name: 'force_update') bool? forceUpdate,
+      @JsonKey(name: 'registration_form_version')
+      String? registrationFormVersion});
 }
 
 /// @nodoc
@@ -60,13 +60,12 @@ class _$GetAppSettingsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetAppSettingsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? appFreeze = freezed,
     Object? forceUpdate = freezed,
+    Object? registrationFormVersion = freezed,
   }) {
     return _then(_value.copyWith(
       appFreeze: freezed == appFreeze
@@ -77,6 +76,10 @@ class _$GetAppSettingsModelResponseCopyWithImpl<$Res,
           ? _value.forceUpdate
           : forceUpdate // ignore: cast_nullable_to_non_nullable
               as bool?,
+      registrationFormVersion: freezed == registrationFormVersion
+          ? _value.registrationFormVersion
+          : registrationFormVersion // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -92,7 +95,9 @@ abstract class _$$GetAppSettingsModelResponseImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'app_freeze') bool? appFreeze,
-      @JsonKey(name: 'force_update') bool? forceUpdate});
+      @JsonKey(name: 'force_update') bool? forceUpdate,
+      @JsonKey(name: 'registration_form_version')
+      String? registrationFormVersion});
 }
 
 /// @nodoc
@@ -105,13 +110,12 @@ class __$$GetAppSettingsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetAppSettingsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetAppSettingsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
     Object? appFreeze = freezed,
     Object? forceUpdate = freezed,
+    Object? registrationFormVersion = freezed,
   }) {
     return _then(_$GetAppSettingsModelResponseImpl(
       appFreeze: freezed == appFreeze
@@ -122,6 +126,10 @@ class __$$GetAppSettingsModelResponseImplCopyWithImpl<$Res>
           ? _value.forceUpdate
           : forceUpdate // ignore: cast_nullable_to_non_nullable
               as bool?,
+      registrationFormVersion: freezed == registrationFormVersion
+          ? _value.registrationFormVersion
+          : registrationFormVersion // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -132,7 +140,9 @@ class _$GetAppSettingsModelResponseImpl
     implements _GetAppSettingsModelResponse {
   const _$GetAppSettingsModelResponseImpl(
       {@JsonKey(name: 'app_freeze') this.appFreeze,
-      @JsonKey(name: 'force_update') this.forceUpdate});
+      @JsonKey(name: 'force_update') this.forceUpdate,
+      @JsonKey(name: 'registration_form_version')
+      this.registrationFormVersion});
 
   factory _$GetAppSettingsModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -144,10 +154,13 @@ class _$GetAppSettingsModelResponseImpl
   @override
   @JsonKey(name: 'force_update')
   final bool? forceUpdate;
+  @override
+  @JsonKey(name: 'registration_form_version')
+  final String? registrationFormVersion;
 
   @override
   String toString() {
-    return 'GetAppSettingsModelResponse(appFreeze: $appFreeze, forceUpdate: $forceUpdate)';
+    return 'GetAppSettingsModelResponse(appFreeze: $appFreeze, forceUpdate: $forceUpdate, registrationFormVersion: $registrationFormVersion)';
   }
 
   @override
@@ -158,16 +171,18 @@ class _$GetAppSettingsModelResponseImpl
             (identical(other.appFreeze, appFreeze) ||
                 other.appFreeze == appFreeze) &&
             (identical(other.forceUpdate, forceUpdate) ||
-                other.forceUpdate == forceUpdate));
+                other.forceUpdate == forceUpdate) &&
+            (identical(
+                    other.registrationFormVersion, registrationFormVersion) ||
+                other.registrationFormVersion == registrationFormVersion));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, appFreeze, forceUpdate);
+  int get hashCode =>
+      Object.hash(runtimeType, appFreeze, forceUpdate, registrationFormVersion);
 
-  /// Create a copy of GetAppSettingsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetAppSettingsModelResponseImplCopyWith<_$GetAppSettingsModelResponseImpl>
@@ -186,7 +201,9 @@ abstract class _GetAppSettingsModelResponse
     implements GetAppSettingsModelResponse {
   const factory _GetAppSettingsModelResponse(
           {@JsonKey(name: 'app_freeze') final bool? appFreeze,
-          @JsonKey(name: 'force_update') final bool? forceUpdate}) =
+          @JsonKey(name: 'force_update') final bool? forceUpdate,
+          @JsonKey(name: 'registration_form_version')
+          final String? registrationFormVersion}) =
       _$GetAppSettingsModelResponseImpl;
 
   factory _GetAppSettingsModelResponse.fromJson(Map<String, dynamic> json) =
@@ -198,11 +215,11 @@ abstract class _GetAppSettingsModelResponse
   @override
   @JsonKey(name: 'force_update')
   bool? get forceUpdate;
-
-  /// Create a copy of GetAppSettingsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(name: 'registration_form_version')
+  String? get registrationFormVersion;
+  @override
+  @JsonKey(ignore: true)
   _$$GetAppSettingsModelResponseImplCopyWith<_$GetAppSettingsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

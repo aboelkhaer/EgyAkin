@@ -690,9 +690,9 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         return;
       }
       try {
-        pickedFile = await optimizeImage(File(picked.path));
+        pickedFile = await optimizeImage(LocalFiles.fromXFile(picked));
       } catch (_) {
-        pickedFile = File(picked.path);
+        pickedFile = LocalFiles.fromXFile(picked);
       }
     } catch (_) {
       if (mounted) {
@@ -790,7 +790,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                         ),
                       ),
                       child: ClipOval(
-                        child: Image.file(
+                        child: LocalFiles.image(
                           picked,
                           fit: BoxFit.cover,
                           gaplessPlayback: true,
@@ -1034,7 +1034,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               radius: 36.r,
                               backgroundColor: primary.withOpacity(0.12),
                               backgroundImage: _localImageFile != null
-                                  ? FileImage(_localImageFile!)
+                                  ? LocalFiles.imageProvider(_localImageFile!)
                                   : null,
                               child: _localImageFile != null
                                   ? null

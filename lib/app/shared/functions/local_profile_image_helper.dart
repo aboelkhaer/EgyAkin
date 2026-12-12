@@ -89,6 +89,7 @@ class LocalProfileImageHelper {
   }
 
   static Future<File?> getLocalFile({int? userId}) async {
+    if (kIsWeb) return null;
     final savedUserId = await _savedUserId();
     if (userId != null &&
         userId > 0 &&
@@ -120,6 +121,7 @@ class LocalProfileImageHelper {
     String? remoteUrl,
     int? userId,
   }) async {
+    if (kIsWeb) return source;
     final dir = await _docsDir();
     final target = File(
       '${dir.path}/$_filePrefix${DateTime.now().microsecondsSinceEpoch}.jpg',
@@ -144,6 +146,8 @@ class LocalProfileImageHelper {
   /// Never returns another account's cached file: local is reused only when
   /// [userId] (if given) and [remoteUrl] both match what was saved.
   static Future<File?> resolve(String? remoteUrl, {int? userId}) async {
+    // Browsers have no documents folder; avatars load from the network.
+    if (kIsWeb) return null;
     final trimmedRemote = remoteUrl?.trim() ?? '';
     final local = await getLocalFile(userId: userId);
     final savedUrl = await _savedRemoteUrl();

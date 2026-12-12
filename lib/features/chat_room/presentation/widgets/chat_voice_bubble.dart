@@ -199,6 +199,10 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
     } catch (_) {}
 
     if (local != null) {
+      if (kIsWeb) {
+        await player.setUrl(local.path, preload: true);
+        return;
+      }
       if (!await local.exists() || await local.length() == 0) {
         throw StateError('Voice file missing or empty: ${local.path}');
       }
@@ -225,7 +229,9 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
         accept: '*/*',
         fallbackExtension: '.m4a',
       );
-      await player.setFilePath(file.path, preload: true);
+      await (kIsWeb
+          ? player.setUrl(file.path, preload: true)
+          : player.setFilePath(file.path, preload: true));
       return;
     }
 

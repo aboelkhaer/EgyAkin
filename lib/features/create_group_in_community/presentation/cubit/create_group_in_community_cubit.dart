@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:egy_akin/app/utilities/enums.dart';
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/community/data/models/get_groups_tab_model_response.dart';
 import 'package:egy_akin/features/create_group_in_community/domain/usecases/create_group_in_community_usecase.dart';
 import 'package:egy_akin/features/create_group_in_community/domain/usecases/update_group_header_image_in_community_usecase.dart';
@@ -109,7 +110,7 @@ class CreateGroupInCommunityCubit extends Cubit<CreateGroupInCommunityState> {
       return;
     }
 
-    imagePickedForGroupHeader = File(pickedFile.path);
+    imagePickedForGroupHeader = LocalFiles.fromXFile(pickedFile);
     emit(
       state.maybeMap(
         orElse: () => state,
@@ -162,7 +163,7 @@ class CreateGroupInCommunityCubit extends Cubit<CreateGroupInCommunityState> {
       );
       return;
     }
-    imagePickedForGroupImage = File(pickedFile.path);
+    imagePickedForGroupImage = LocalFiles.fromXFile(pickedFile);
     emit(
       state.maybeMap(
         orElse: () => state,

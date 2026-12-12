@@ -32,12 +32,8 @@ mixin _$GetOutcomeModelResponse {
   @JsonKey(name: 'Submitter')
   OutcomeSubmitterModel? get submitter => throw _privateConstructorUsedError;
 
-  /// Serializes this GetOutcomeModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetOutcomeModelResponseCopyWith<GetOutcomeModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -70,8 +66,6 @@ class _$GetOutcomeModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -110,8 +104,6 @@ class _$GetOutcomeModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $OutcomeSubmitterModelCopyWith<$Res>? get submitter {
@@ -156,8 +148,6 @@ class __$$GetOutcomeModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetOutcomeModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -257,7 +247,7 @@ class _$GetOutcomeModelResponseImpl implements _GetOutcomeModelResponse {
                 other.submitter == submitter));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -268,9 +258,7 @@ class _$GetOutcomeModelResponseImpl implements _GetOutcomeModelResponse {
       aiVoiceTime,
       submitter);
 
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetOutcomeModelResponseImplCopyWith<_$GetOutcomeModelResponseImpl>
@@ -314,11 +302,8 @@ abstract class _GetOutcomeModelResponse implements GetOutcomeModelResponse {
   @override
   @JsonKey(name: 'Submitter')
   OutcomeSubmitterModel? get submitter;
-
-  /// Create a copy of GetOutcomeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetOutcomeModelResponseImplCopyWith<_$GetOutcomeModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -334,12 +319,8 @@ mixin _$OutcomeSubmitterModel {
   String? get name => throw _privateConstructorUsedError;
   String? get image => throw _privateConstructorUsedError;
 
-  /// Serializes this OutcomeSubmitterModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of OutcomeSubmitterModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $OutcomeSubmitterModelCopyWith<OutcomeSubmitterModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -364,8 +345,6 @@ class _$OutcomeSubmitterModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of OutcomeSubmitterModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -411,8 +390,6 @@ class __$$OutcomeSubmitterModelImplCopyWithImpl<$Res>
       $Res Function(_$OutcomeSubmitterModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of OutcomeSubmitterModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -467,13 +444,11 @@ class _$OutcomeSubmitterModelImpl implements _OutcomeSubmitterModel {
             (identical(other.image, image) || other.image == image));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, name, image);
 
-  /// Create a copy of OutcomeSubmitterModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$OutcomeSubmitterModelImplCopyWith<_$OutcomeSubmitterModelImpl>
@@ -503,11 +478,8 @@ abstract class _OutcomeSubmitterModel implements OutcomeSubmitterModel {
   String? get name;
   @override
   String? get image;
-
-  /// Create a copy of OutcomeSubmitterModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$OutcomeSubmitterModelImplCopyWith<_$OutcomeSubmitterModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

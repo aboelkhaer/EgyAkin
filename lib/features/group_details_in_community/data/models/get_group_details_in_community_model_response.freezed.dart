@@ -25,12 +25,8 @@ mixin _$GetGroupDetailsInCommunityModelResponse {
   GetGroupDetailsInCommunityDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetGroupDetailsInCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetGroupDetailsInCommunityModelResponseCopyWith<
           GetGroupDetailsInCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -61,8 +57,6 @@ class _$GetGroupDetailsInCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -76,8 +70,6 @@ class _$GetGroupDetailsInCommunityModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetGroupDetailsInCommunityDataModelResponseCopyWith<$Res>? get data {
@@ -117,8 +109,6 @@ class __$$GetGroupDetailsInCommunityModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetGroupDetailsInCommunityModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -159,13 +149,11 @@ class _$GetGroupDetailsInCommunityModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data);
 
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetGroupDetailsInCommunityModelResponseImplCopyWith<
@@ -194,11 +182,8 @@ abstract class _GetGroupDetailsInCommunityModelResponse
 
   @override
   GetGroupDetailsInCommunityDataModelResponse? get data;
-
-  /// Create a copy of GetGroupDetailsInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetGroupDetailsInCommunityModelResponseImplCopyWith<
           _$GetGroupDetailsInCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -216,12 +201,8 @@ mixin _$GetGroupDetailsInCommunityDataModelResponse {
   GetPostsCommunityDataModelResponse? get posts =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetGroupDetailsInCommunityDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetGroupDetailsInCommunityDataModelResponseCopyWith<
           GetGroupDetailsInCommunityDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -253,8 +234,6 @@ class _$GetGroupDetailsInCommunityDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -273,8 +252,6 @@ class _$GetGroupDetailsInCommunityDataModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GroupModelCopyWith<$Res>? get group {
@@ -287,8 +264,6 @@ class _$GetGroupDetailsInCommunityDataModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetPostsCommunityDataModelResponseCopyWith<$Res>? get posts {
@@ -332,8 +307,6 @@ class __$$GetGroupDetailsInCommunityDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetGroupDetailsInCommunityDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -383,13 +356,11 @@ class _$GetGroupDetailsInCommunityDataModelResponseImpl
             (identical(other.posts, posts) || other.posts == posts));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, group, posts);
 
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetGroupDetailsInCommunityDataModelResponseImplCopyWith<
@@ -422,11 +393,8 @@ abstract class _GetGroupDetailsInCommunityDataModelResponse
   GroupModel? get group;
   @override
   GetPostsCommunityDataModelResponse? get posts;
-
-  /// Create a copy of GetGroupDetailsInCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetGroupDetailsInCommunityDataModelResponseImplCopyWith<
           _$GetGroupDetailsInCommunityDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

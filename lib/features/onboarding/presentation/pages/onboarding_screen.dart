@@ -123,153 +123,161 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   ),
                 ),
                 SafeArea(
-                  child: Column(
-                    children: [
-                      FadeTransition(
-                        opacity: _topFade,
-                        child: SlideTransition(
-                          position: _topSlide,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 0),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 36.r,
-                                  height: 36.r,
-                                  padding: EdgeInsets.all(6.r),
-                                  decoration: BoxDecoration(
-                                    color: HomeDashboardColors.cardBg(isDark),
-                                    borderRadius: BorderRadius.circular(11.r),
-                                    border: Border.all(
-                                      color: HomeDashboardColors.border(isDark)
-                                          .withOpacity(0.8),
+                  child: MaxWidthBox(
+                    maxWidth: context.isExpandedWindow ? 880 : ContentWidth.form,
+                    child: Column(
+                      children: [
+                        FadeTransition(
+                          opacity: _topFade,
+                          child: SlideTransition(
+                            position: _topSlide,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 0),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36.r,
+                                    height: 36.r,
+                                    padding: EdgeInsets.all(6.r),
+                                    decoration: BoxDecoration(
+                                      color: HomeDashboardColors.cardBg(isDark),
+                                      borderRadius: BorderRadius.circular(11.r),
+                                      border: Border.all(
+                                        color:
+                                            HomeDashboardColors.border(isDark)
+                                                .withOpacity(0.8),
+                                      ),
+                                    ),
+                                    child: Image.asset(
+                                      AppImages.appIcon,
+                                      fit: BoxFit.contain,
                                     ),
                                   ),
-                                  child: Image.asset(
-                                    AppImages.appIcon,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                SizedBox(width: 10.w),
-                                Text(
-                                  'EgyAkin',
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.2,
-                                    color: HomeDashboardColors.title(isDark),
-                                  ),
-                                ),
-                                const Spacer(),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context)
-                                        .pushNamed(AppRoutes.signIn);
-                                  },
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: primary,
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  child: Text(
-                                    context.tr(AppStrings.signIn),
+                                  SizedBox(width: 10.w),
+                                  Text(
+                                    'EgyAkin',
                                     style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.2,
+                                      color: HomeDashboardColors.title(isDark),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: FadeTransition(
-                          opacity: _contentFade,
-                          child: BlocBuilder<OnboardingCubit, OnboardingState>(
-                            builder: (context, state) {
-                              return CarouselSlider.builder(
-                                itemCount: cubit.onboardingList.length,
-                                carouselController: cubit.carouselController,
-                                itemBuilder: (context, index, pageViewIndex) {
-                                  final item = cubit.onboardingList[index];
-                                  return _OnboardingPage(
-                                    isDark: isDark,
-                                    primary: primary,
-                                    image: item.image,
-                                    title: item.title,
-                                    description: item.description,
-                                    size: size,
-                                  );
-                                },
-                                options: CarouselOptions(
-                                  height: double.infinity,
-                                  viewportFraction: 1,
-                                  initialPage: 0,
-                                  enableInfiniteScroll: true,
-                                  reverse: false,
-                                  onPageChanged: (index, reason) {
-                                    cubit.dotsPosition = index;
-                                    cubit.changeOnboardingDots();
-                                  },
-                                  autoPlay: true,
-                                  autoPlayInterval: const Duration(seconds: 3),
-                                  autoPlayAnimationDuration:
-                                      const Duration(milliseconds: 700),
-                                  autoPlayCurve: Curves.easeOutCubic,
-                                  enlargeCenterPage: false,
-                                  scrollDirection: Axis.horizontal,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      FadeTransition(
-                        opacity: _bottomFade,
-                        child: SlideTransition(
-                          position: _bottomSlide,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
-                            child: Column(
-                              children: [
-                                OnboardingDots(
-                                  cubit: cubit,
-                                  isDark: isDark,
-                                ),
-                                SizedBox(height: 18.h),
-                                _PrimaryCta(
-                                  isDark: isDark,
-                                  label: AppStrings.createAccount,
-                                  onTap: () {
-                                    Navigator.of(context)
-                                        .pushNamed(AppRoutes.register);
-                                  },
-                                ),
-                                SizedBox(height: 10.h),
-                                _SecondaryCta(
-                                  isDark: isDark,
-                                  label: AppStrings.signIn,
-                                  onTap: () {
-                                    Navigator.of(context)
-                                        .pushNamed(AppRoutes.signIn);
-                                  },
-                                ),
-                                SizedBox(height: 12.h),
-                                Text(
-                                  AppStrings.joinUs,
-                                  style: TextStyle(
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: HomeDashboardColors.subtitle(isDark),
+                                  const Spacer(),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context)
+                                          .pushNamed(AppRoutes.signIn);
+                                    },
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: primary,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    child: Text(
+                                      context.tr(AppStrings.signIn),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: FadeTransition(
+                            opacity: _contentFade,
+                            child:
+                                BlocBuilder<OnboardingCubit, OnboardingState>(
+                              builder: (context, state) {
+                                return CarouselSlider.builder(
+                                  itemCount: cubit.onboardingList.length,
+                                  carouselController: cubit.carouselController,
+                                  itemBuilder: (context, index, pageViewIndex) {
+                                    final item = cubit.onboardingList[index];
+                                    return _OnboardingPage(
+                                      isDark: isDark,
+                                      primary: primary,
+                                      image: item.image,
+                                      title: item.title,
+                                      description: item.description,
+                                      size: size,
+                                    );
+                                  },
+                                  options: CarouselOptions(
+                                    height: double.infinity,
+                                    viewportFraction: 1,
+                                    initialPage: 0,
+                                    enableInfiniteScroll: true,
+                                    reverse: false,
+                                    onPageChanged: (index, reason) {
+                                      cubit.dotsPosition = index;
+                                      cubit.changeOnboardingDots();
+                                    },
+                                    autoPlay: true,
+                                    autoPlayInterval:
+                                        const Duration(seconds: 3),
+                                    autoPlayAnimationDuration:
+                                        const Duration(milliseconds: 700),
+                                    autoPlayCurve: Curves.easeOutCubic,
+                                    enlargeCenterPage: false,
+                                    scrollDirection: Axis.horizontal,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        FadeTransition(
+                          opacity: _bottomFade,
+                          child: SlideTransition(
+                            position: _bottomSlide,
+                            child: Padding(
+                              padding:
+                                  EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
+                              child: Column(
+                                children: [
+                                  OnboardingDots(
+                                    cubit: cubit,
+                                    isDark: isDark,
+                                  ),
+                                  SizedBox(height: 18.h),
+                                  _PrimaryCta(
+                                    isDark: isDark,
+                                    label: AppStrings.createAccount,
+                                    onTap: () {
+                                      Navigator.of(context)
+                                          .pushNamed(AppRoutes.register);
+                                    },
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  _SecondaryCta(
+                                    isDark: isDark,
+                                    label: AppStrings.signIn,
+                                    onTap: () {
+                                      Navigator.of(context)
+                                          .pushNamed(AppRoutes.signIn);
+                                    },
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  Text(
+                                    AppStrings.joinUs,
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color:
+                                          HomeDashboardColors.subtitle(isDark),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

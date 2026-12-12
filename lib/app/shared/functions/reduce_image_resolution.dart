@@ -6,6 +6,9 @@ import 'package:image/image.dart' as img;
 import '../../../exports.dart';
 
 Future<File> optimizeImage(File imageFile) async {
+  // Browsers have no isolates or temp directory: decoding here would freeze
+  // the page, so web uploads the picked image as-is.
+  if (kIsWeb) return imageFile;
   final tempDir = await getTemporaryDirectory();
   // Unique path so Image.file / providers don't keep showing a previous pick
   // that wrote to the same fixed filename.

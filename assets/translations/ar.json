@@ -384,8 +384,7 @@
   "Ask a question (optional)": "طرح سؤال (اختياري)",
   "Options": "الخيارات",
   "Please enter an option": "يرجى إدخال خيار",
-  "Option must be at most {count} characters":
-      "يجب ألا يتجاوز الخيار {count} حرفاً",
+  "Option must be at most {count} characters": "يجب ألا يتجاوز الخيار {count} حرفاً",
   "Add another option": "إضافة خيار آخر",
   "Settings": "الإعدادات",
   "Option": "خيار",
@@ -1208,5 +1207,10 @@
   "When the community starts talking, hot topics and hashtags will show up here.": "عندما يبدأ المجتمع في النقاش، ستظهر هنا الموضوعات والوسوم الأكثر تداولاً.",
   "Pull down to refresh": "اسحب للأسفل للتحديث",
   "Couldn’t load trends": "تعذر تحميل الموضوعات الرائجة",
-  "Check your connection, then pull down to try again.": "تحقق من اتصالك، ثم اسحب للأسفل لإعادة المحاولة."
+  "Check your connection, then pull down to try again.": "تحقق من اتصالك، ثم اسحب للأسفل لإعادة المحاولة.",
+  "Select a chat": "اختر محادثة",
+  "Choose a conversation from the list to start messaging.": "اختر محادثة من القائمة لبدء المراسلة.",
+  "Creatinine (µmol/L)": "كرياتينين (ميكرومول/لتر)",
+  "mg/dL": "مليغرام/ديسيلتر",
+  "µmol/L": "ميكرومول/لتر"
 }

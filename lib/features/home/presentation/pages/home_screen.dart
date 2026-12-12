@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/update_dialog.dart';
 import 'package:egy_akin/app/services/app_screen_tracker.dart';
@@ -316,6 +318,48 @@ class _HomeScreenState extends State<HomeScreen>
     return initials.isEmpty ? 'DR' : initials;
   }
 
+  /// Side effects of opening a tab, shared by the bottom bar and the rail.
+  void _onTabSelected(int value) {
+    final homeCubit = cubit;
+    if (homeCubit == null) return;
+    homeCubit.hideHomeHeader(value);
+    if (value == homeCubit.inboxTabIndex) {
+      final userId = homeCubit.currentDoctorModel.id ?? 0;
+      final inbox = context.read<InboxCubit>();
+      inbox.initIfNeeded(currentUserId: userId);
+      inbox.startLiveUpdates(
+        currentUserId: userId,
+        displayName: doctorName(
+          firstName: homeCubit.currentDoctorModel.firstName,
+          lastName: homeCubit.currentDoctorModel.lastName,
+          role: homeCubit.homeDataModel.isSyndicateCardRequired ?? '',
+        ),
+        imageUrl: homeCubit.currentDoctorModel.image,
+      );
+    }
+    if (homeCubit.hideClinicalTabs &&
+        value == homeCubit.notificationsTabIndex) {
+      homeCubit.removeNotificationCount();
+      final notifCubit = context.read<NotificationCubit>();
+      // Avoid full reload on every tab open — use cache
+      // unless there are unread items (or never loaded).
+      final hasUnread = homeCubit.isUnreadNotification ||
+          (int.tryParse(homeCubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0;
+      notifCubit.ensureNotificationsLoaded(force: hasUnread);
+    }
+  }
+
+  void _onRailSelected(int index) {
+    final homeCubit = cubit;
+    if (homeCubit == null) return;
+    if (index == homeCubit.tabsController.index &&
+        index == homeCubit.communityTabIndex) {
+      homeCubit.requestCommunityFeedsScrollToTop();
+    }
+    homeCubit.tabsController.jumpToTab(index);
+    _onTabSelected(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeBloc, ThemeState>(
@@ -327,6 +371,7 @@ class _HomeScreenState extends State<HomeScreen>
           builder: (context, homeState) {
             final homeCubit = cubit!;
             final hideClinical = homeCubit.hideClinicalTabs;
+            final wide = context.isWideWindow;
 
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
@@ -341,254 +386,279 @@ class _HomeScreenState extends State<HomeScreen>
               child: Scaffold(
                 backgroundColor: HomeDashboardColors.scaffold(isDarkMode),
                 resizeToAvoidBottomInset: false,
-                body: Column(
+                body: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    BlocConsumer<HomeCubit, HomeState>(
-                      listener: (context, state) {
-                        state.maybeWhen(
-                          orElse: () {},
-                          loading: (_) {
-                            _clampTabForCurrentNav(homeCubit);
-                          },
-                          loaded: (
-                            homeData,
-                            currentDoctorModel,
-                            dotsPosition,
-                            homeIndex,
-                            isUploadingSyndicateCard,
-                            isUploadedSyndicateCard,
-                            message,
-                            checkUpdateMessageCounter,
-                            isUserBlocked,
-                            changesCounter,
-                          ) {
-                            _clampTabForCurrentNav(homeCubit);
-
-                            if (homeCubit.shouldShowUpdateMessage) {
-                              showUpdateDialog(
-                                context: context,
-                                onDismissed: () {
-                                  homeCubit.setUpdateMessageStatusToLocal();
-                                },
-                              );
-                            }
-
-                            if (homeData.isUserBlocked == true) {
-                              showBlockedDialog(
-                                context: context,
-                                onDismissed: () {
-                                  homeCubit.signOut();
-                                },
-                              );
-                            }
-
-                            // Mark ready immediately so cold-start push can
-                            // flush as soon as the home shell is up.
-                            ChatPushNavigation.markHomeShellReady(flush: false);
-                            Future.delayed(const Duration(milliseconds: 300),
-                                () {
-                              if (mounted) _checkForPendingDeepLinks();
-                            });
-                          },
-                        );
-                      },
-                      builder: (context, state) {
-                        int tabIndex(HomeState current) {
-                          return current.maybeWhen(
-                            loaded: (
-                              _,
-                              __,
-                              ___,
-                              homeIndex,
-                              ____,
-                              _____,
-                              ______,
-                              _______,
-                              ________,
-                              __________,
-                            ) =>
-                                homeIndex,
-                            loading: (index) => index,
-                            orElse: () => homeCubit.tabsController.index,
-                          );
-                        }
-
-                        Widget header(int index) {
-                          if (hideClinical) {
-                            return const SizedBox.shrink();
-                          }
-                          if (index == homeCubit.profileTabIndex ||
-                              index == homeCubit.communityTabIndex ||
-                              index == homeCubit.inboxTabIndex) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return ColoredBox(
-                            color: headerColor,
-                            child: SafeArea(
-                              bottom: false,
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: isDarkMode
-                                        ? [
-                                            HomeDashboardColors.headerDark,
-                                            AppColors.darkScaffoldBG,
-                                          ]
-                                        : [
-                                            HomeDashboardColors.headerLight,
-                                            const Color(0xFFF5F5F7),
-                                          ],
-                                  ),
-                                ),
-                                padding:
-                                    EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 10.h),
-                                child: index == homeCubit.patientsTabIndex
-                                    ? PatientsHeader(cubit: homeCubit)
-                                    : HomeHeader(cubit: homeCubit),
-                              ),
-                            ),
-                          );
-                        }
-
-                        return state.maybeWhen(
-                          orElse: () => header(tabIndex(state)),
-                          loading: (index) => header(index),
-                          loaded: (
-                            homeData,
-                            currentDoctorModel,
-                            dotsPosition,
-                            homeIndex,
-                            isUploadingSyndicateCard,
-                            isUploadedSyndicateCar,
-                            message,
-                            checkUpdateMessageCounter,
-                            isUserBlocked,
-                            changesCounter,
-                          ) {
-                            return header(homeIndex);
-                          },
-                        );
-                      },
-                    ),
+                    if (wide)
+                      _HomeNavigationRail(
+                        controller: homeCubit.tabsController,
+                        // Web/desktop: labelled sidebar; medium tablets stay icon+label rail.
+                        extended: context.windowSize.atLeast(WindowSize.expanded) ||
+                            (kIsWeb && context.isWideWindow),
+                        isDarkMode: isDarkMode,
+                        destinations: _railDestinations(
+                          context,
+                          isDarkMode,
+                          hideClinical: hideClinical,
+                        ),
+                        onSelected: _onRailSelected,
+                      ),
+                    // Keyed so resizing across the breakpoint keeps tab state.
                     Expanded(
-                      child: ValueListenableBuilder<bool>(
-                        valueListenable: homeCubit.hideFloatingNavBar,
-                        builder: (context, hideNav, _) {
-                          return PersistentTabView(
-                            context,
-                            key: ValueKey(
-                              hideClinical ? 'nav_normal' : 'nav_clinical',
-                            ),
-                            controller: homeCubit.tabsController,
-                            items: _navBarsItems(
-                              context,
-                              isDarkMode,
-                              hideClinical: hideClinical,
-                            ),
-                            screens: _screensFor(
-                              homeCubit,
-                              hideClinical: hideClinical,
-                            ),
-                            onItemSelected: (value) {
-                              homeCubit.hideHomeHeader(value);
-                              if (value == homeCubit.inboxTabIndex) {
-                                final userId =
-                                    homeCubit.currentDoctorModel.id ?? 0;
-                                final inbox = context.read<InboxCubit>();
-                                inbox.initIfNeeded(currentUserId: userId);
-                                inbox.startLiveUpdates(
-                                  currentUserId: userId,
-                                  displayName: doctorName(
-                                    firstName:
-                                        homeCubit.currentDoctorModel.firstName,
-                                    lastName:
-                                        homeCubit.currentDoctorModel.lastName,
-                                    role: homeCubit.homeDataModel
-                                            .isSyndicateCardRequired ??
-                                        '',
-                                  ),
-                                  imageUrl: homeCubit.currentDoctorModel.image,
+                      key: const ValueKey('home-content'),
+                      // Tabs size from MediaQuery: give them the area
+                      // beside the rail.
+                      child: LayoutWidthMediaQuery(
+                        child: Column(
+                          children: [
+                            BlocConsumer<HomeCubit, HomeState>(
+                              listener: (context, state) {
+                                state.maybeWhen(
+                                  orElse: () {},
+                                  loading: (_) {
+                                    _clampTabForCurrentNav(homeCubit);
+                                  },
+                                  loaded: (
+                                    homeData,
+                                    currentDoctorModel,
+                                    dotsPosition,
+                                    homeIndex,
+                                    isUploadingSyndicateCard,
+                                    isUploadedSyndicateCard,
+                                    message,
+                                    checkUpdateMessageCounter,
+                                    isUserBlocked,
+                                    changesCounter,
+                                  ) {
+                                    _clampTabForCurrentNav(homeCubit);
+
+                                    if (homeCubit.shouldShowUpdateMessage) {
+                                      showUpdateDialog(
+                                        context: context,
+                                        onDismissed: () {
+                                          homeCubit
+                                              .setUpdateMessageStatusToLocal();
+                                        },
+                                      );
+                                    }
+
+                                    if (homeData.isUserBlocked == true) {
+                                      showBlockedDialog(
+                                        context: context,
+                                        onDismissed: () {
+                                          homeCubit.signOut();
+                                        },
+                                      );
+                                    }
+
+                                    // Mark ready immediately so cold-start push can
+                                    // flush as soon as the home shell is up.
+                                    ChatPushNavigation.markHomeShellReady(
+                                        flush: false);
+                                    Future.delayed(
+                                        const Duration(milliseconds: 300), () {
+                                      if (mounted) _checkForPendingDeepLinks();
+                                    });
+                                  },
                                 );
-                              }
-                              if (hideClinical &&
-                                  value == homeCubit.notificationsTabIndex) {
-                                homeCubit.removeNotificationCount();
-                                final notifCubit =
-                                    context.read<NotificationCubit>();
-                                // Avoid full reload on every tab open — use cache
-                                // unless there are unread items (or never loaded).
-                                final hasUnread =
-                                    homeCubit.isUnreadNotification ||
-                                        (int.tryParse(
-                                                  homeCubit.homeDataModel
-                                                          .unreadCount ??
-                                                      '0',
-                                                ) ??
-                                                0) >
-                                            0;
-                                notifCubit.ensureNotificationsLoaded(
-                                  force: hasUnread,
+                              },
+                              builder: (context, state) {
+                                int tabIndex(HomeState current) {
+                                  return current.maybeWhen(
+                                    loaded: (
+                                      _,
+                                      __,
+                                      ___,
+                                      homeIndex,
+                                      ____,
+                                      _____,
+                                      ______,
+                                      _______,
+                                      ________,
+                                      __________,
+                                    ) =>
+                                        homeIndex,
+                                    loading: (index) => index,
+                                    orElse: () =>
+                                        homeCubit.tabsController.index,
+                                  );
+                                }
+
+                                Widget header(int index) {
+                                  if (hideClinical) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  if (index == homeCubit.profileTabIndex ||
+                                      index == homeCubit.communityTabIndex ||
+                                      index == homeCubit.inboxTabIndex) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return ColoredBox(
+                                    color: headerColor,
+                                    child: SafeArea(
+                                      bottom: false,
+                                      child: Container(
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: isDarkMode
+                                                ? [
+                                                    HomeDashboardColors
+                                                        .headerDark,
+                                                    AppColors.darkScaffoldBG,
+                                                  ]
+                                                : [
+                                                    HomeDashboardColors
+                                                        .headerLight,
+                                                    const Color(0xFFF5F5F7),
+                                                  ],
+                                          ),
+                                        ),
+                                        padding: EdgeInsets.fromLTRB(
+                                            16.w, 6.h, 16.w, 10.h),
+                                        // Lines up with the tab content below.
+                                        child: index ==
+                                                homeCubit.patientsTabIndex
+                                            ? MaxWidthBox(
+                                                maxWidth: ContentWidth.wide,
+                                                child: PatientsHeader(
+                                                    cubit: homeCubit),
+                                              )
+                                            : MaxWidthBox(
+                                                maxWidth:
+                                                    MediaQuery.sizeOf(context)
+                                                                .width >=
+                                                            900
+                                                        ? 1120
+                                                        : ContentWidth.reading,
+                                                child: HomeHeader(
+                                                    cubit: homeCubit),
+                                              ),
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                return state.maybeWhen(
+                                  orElse: () => header(tabIndex(state)),
+                                  loading: (index) => header(index),
+                                  loaded: (
+                                    homeData,
+                                    currentDoctorModel,
+                                    dotsPosition,
+                                    homeIndex,
+                                    isUploadingSyndicateCard,
+                                    isUploadedSyndicateCar,
+                                    message,
+                                    checkUpdateMessageCounter,
+                                    isUserBlocked,
+                                    changesCounter,
+                                  ) {
+                                    return header(homeIndex);
+                                  },
                                 );
-                              }
-                            },
-                            // Keep safe-area padding OUT of the floating pill so
-                            // there is no empty gap under the icons.
-                            confineInSafeArea: false,
-                            backgroundColor: isDarkMode
-                                ? AppColors.darkCardBG
-                                : Colors.white,
-                            popAllScreensOnTapAnyTabs: true,
-                            handleAndroidBackButtonPress: true,
-                            resizeToAvoidBottomInset: false,
-                            stateManagement: true,
-                            hideNavigationBarWhenKeyboardShows: false,
-                            hideNavigationBar: hideNav,
-                            // Content extends under the floating pill (opacity < 1
-                            // on items). Keep margin fixed — only the bar slides.
-                            margin: EdgeInsets.fromLTRB(14.w, 0, 14.w, 20.h),
-                            bottomScreenMargin: 0,
-                            padding: const NavBarPadding.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
+                              },
                             ),
-                            decoration: NavBarDecoration(
-                              borderRadius: BorderRadius.circular(32.r),
-                              colorBehindNavBar:
-                                  HomeDashboardColors.scaffold(isDarkMode),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black
-                                      .withOpacity(isDarkMode ? 0.35 : 0.1),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                              border: Border.all(
-                                color: isDarkMode
-                                    ? AppColors.darkBorder.withOpacity(0.6)
-                                    : const Color(0xFFE8E8EE),
+                            Expanded(
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: homeCubit.hideFloatingNavBar,
+                                builder: (context, hideNav, _) {
+                                  return PersistentTabView(
+                                    context,
+                                    key: ValueKey(
+                                      hideClinical
+                                          ? 'nav_normal'
+                                          : 'nav_clinical',
+                                    ),
+                                    controller: homeCubit.tabsController,
+                                    items: wide
+                                        ? _railOnlyNavBarItems(
+                                            hideClinical: hideClinical,
+                                          )
+                                        : _navBarsItems(
+                                            context,
+                                            isDarkMode,
+                                            hideClinical: hideClinical,
+                                          ),
+                                    screens: _screensFor(
+                                      homeCubit,
+                                      hideClinical: hideClinical,
+                                    ),
+                                    onItemSelected: _onTabSelected,
+                                    // Keep safe-area padding OUT of the floating pill so
+                                    // there is no empty gap under the icons.
+                                    confineInSafeArea: false,
+                                    backgroundColor: isDarkMode
+                                        ? AppColors.darkCardBG
+                                        : Colors.white,
+                                    popAllScreensOnTapAnyTabs: true,
+                                    handleAndroidBackButtonPress: true,
+                                    resizeToAvoidBottomInset: false,
+                                    stateManagement: true,
+                                    hideNavigationBarWhenKeyboardShows: false,
+                                    // Wide windows navigate with the side rail.
+                                    hideNavigationBar: wide || hideNav,
+                                    // Content extends under the floating pill (opacity < 1
+                                    // on items). Keep margin fixed — only the bar slides.
+                                    // The hidden bar slides down by its height
+                                    // only, so on wide windows drop the margin,
+                                    // shadow and border that would peek out.
+                                    margin: wide
+                                        ? EdgeInsets.zero
+                                        : EdgeInsets.fromLTRB(
+                                            14.w, 0, 14.w, 20.h),
+                                    bottomScreenMargin: 0,
+                                    padding: const NavBarPadding.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
+                                    ),
+                                    decoration: NavBarDecoration(
+                                      borderRadius: BorderRadius.circular(32.r),
+                                      colorBehindNavBar:
+                                          HomeDashboardColors.scaffold(
+                                              isDarkMode),
+                                      boxShadow: wide
+                                          ? null
+                                          : [
+                                              BoxShadow(
+                                                color: Colors.black.withOpacity(
+                                                    isDarkMode ? 0.35 : 0.1),
+                                                blurRadius: 14,
+                                                offset: const Offset(0, 4),
+                                              ),
+                                            ],
+                                      border: wide
+                                          ? null
+                                          : Border.all(
+                                              color: isDarkMode
+                                                  ? AppColors.darkBorder
+                                                      .withOpacity(0.6)
+                                                  : const Color(0xFFE8E8EE),
+                                            ),
+                                    ),
+                                    popAllScreensOnTapOfSelectedTab: true,
+                                    itemAnimationProperties:
+                                        const ItemAnimationProperties(
+                                      duration: Duration(milliseconds: 200),
+                                      curve: Curves.ease,
+                                    ),
+                                    screenTransitionAnimation:
+                                        const ScreenTransitionAnimation(
+                                      animateTabTransition: true,
+                                      curve: Curves.ease,
+                                      duration: Duration(milliseconds: 200),
+                                    ),
+                                    navBarStyle: NavBarStyle.style7,
+                                    navBarHeight: 72,
+                                  );
+                                },
                               ),
                             ),
-                            popAllScreensOnTapOfSelectedTab: true,
-                            itemAnimationProperties:
-                                const ItemAnimationProperties(
-                              duration: Duration(milliseconds: 200),
-                              curve: Curves.ease,
-                            ),
-                            screenTransitionAnimation:
-                                const ScreenTransitionAnimation(
-                              animateTabTransition: true,
-                              curve: Curves.ease,
-                              duration: Duration(milliseconds: 200),
-                            ),
-                            navBarStyle: NavBarStyle.style7,
-                            navBarHeight: 72,
-                          );
-                        },
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -850,6 +920,219 @@ class _HomeScreenState extends State<HomeScreen>
       inboxItem,
       profileItem,
     ];
+  }
+
+  /// Wide windows navigate with the rail, but [PersistentTabView] still needs
+  /// one bar item per screen. A hidden bar first paints in place and then
+  /// slides away, so on wide windows its items paint nothing.
+  List<PersistentBottomNavBarItem> _railOnlyNavBarItems({
+    required bool hideClinical,
+  }) {
+    return List.generate(
+      hideClinical ? 4 : 5,
+      (_) => PersistentBottomNavBarItem(
+        icon: const SizedBox.shrink(),
+        activeColorPrimary: Colors.transparent,
+        inactiveColorPrimary: Colors.transparent,
+        inactiveColorSecondary: Colors.transparent,
+        // The bar background is painted at the item's opacity, and below 1
+        // the bar blurs what is behind it unless given a no-op filter.
+        opacity: 0,
+        filter: ImageFilter.blur(),
+      ),
+    );
+  }
+
+  /// Same tabs, order and badges as [_navBarsItems], for the side rail.
+  List<NavigationRailDestination> _railDestinations(
+    BuildContext context,
+    bool isDarkMode, {
+    required bool hideClinical,
+  }) {
+    final activeColor = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
+    final inactiveColor =
+        isDarkMode ? AppColors.darkDescription : const Color(0xFF9CA3AF);
+    final unread = cubit?.homeDataModel.unreadCount?.toString() ?? '0';
+
+    Widget avatar({required bool selected}) => CircleAvatar(
+          radius: 12,
+          backgroundColor:
+              selected ? activeColor : inactiveColor.withOpacity(0.16),
+          child: Text(
+            _doctorInitials(),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              color: selected ? Colors.white : inactiveColor,
+            ),
+          ),
+        );
+
+    final community = NavigationRailDestination(
+      icon: const _CommunityFeatureIcon(filled: false),
+      selectedIcon: const _CommunityFeatureIcon(filled: true),
+      label: Text(context.tr(AppStrings.community)),
+    );
+    final inbox = NavigationRailDestination(
+      icon: const _InboxUnreadBadgeIcon(icon: Icons.forum_outlined),
+      selectedIcon: const _InboxUnreadBadgeIcon(icon: Icons.forum_rounded),
+      label: Text(context.tr(AppStrings.inbox)),
+    );
+    final profile = NavigationRailDestination(
+      icon: avatar(selected: false),
+      selectedIcon: avatar(selected: true),
+      label: Text(context.tr(AppStrings.profile)),
+    );
+
+    if (hideClinical) {
+      return [
+        community,
+        inbox,
+        NavigationRailDestination(
+          icon: _badgeIcon(icon: Icons.notifications_outlined, count: unread),
+          selectedIcon:
+              _badgeIcon(icon: Icons.notifications_rounded, count: unread),
+          label: Text(context.tr(AppStrings.notification)),
+        ),
+        profile,
+      ];
+    }
+
+    return [
+      NavigationRailDestination(
+        icon: const Icon(Icons.home_outlined),
+        selectedIcon: const Icon(Icons.home_rounded),
+        label: Text(context.tr(AppStrings.home)),
+      ),
+      NavigationRailDestination(
+        icon: const Icon(Icons.groups_outlined),
+        selectedIcon: const Icon(Icons.groups_rounded),
+        label: Text(context.tr(AppStrings.patients)),
+      ),
+      community,
+      inbox,
+      profile,
+    ];
+  }
+}
+
+/// Tablet/desktop navigation: a compact rail, or a labelled sidebar when
+/// [extended]. Drives the same [PersistentTabController] as the phone bar.
+class _HomeNavigationRail extends StatelessWidget {
+  final PersistentTabController controller;
+  final List<NavigationRailDestination> destinations;
+  final bool extended;
+  final bool isDarkMode;
+  final ValueChanged<int> onSelected;
+
+  const _HomeNavigationRail({
+    required this.controller,
+    required this.destinations,
+    required this.extended,
+    required this.isDarkMode,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final activeColor = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
+    final inactiveColor =
+        isDarkMode ? AppColors.darkDescription : const Color(0xFF6B7280);
+    final background = isDarkMode ? const Color(0xFF16141C) : Colors.white;
+    final border = isDarkMode ? AppColors.darkBorder : const Color(0xFFE8E8EE);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final sidebarWidth = extended ? 248.0 : 88.0;
+
+    return SizedBox(
+      width: sidebarWidth,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: background,
+          border: BorderDirectional(end: BorderSide(color: border)),
+          boxShadow: kIsWeb
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDarkMode ? 0.35 : 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(2, 0),
+                  ),
+                ]
+              : null,
+        ),
+        child: SafeArea(
+          left: !isRtl,
+          right: isRtl,
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final selected =
+                  controller.index.clamp(0, destinations.length - 1);
+              return NavigationRail(
+                selectedIndex: selected,
+                onDestinationSelected: onSelected,
+                extended: extended,
+                minWidth: 72,
+                minExtendedWidth: 232,
+                labelType: extended
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                backgroundColor: Colors.transparent,
+                indicatorColor: activeColor.withValues(alpha: 0.14),
+                selectedIconTheme: IconThemeData(color: activeColor, size: 22),
+                unselectedIconTheme:
+                    IconThemeData(color: inactiveColor, size: 22),
+                selectedLabelTextStyle: TextStyle(
+                  color: activeColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+                unselectedLabelTextStyle: TextStyle(
+                  color: inactiveColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+                groupAlignment: -0.9,
+                leading: _RailBrand(extended: extended, isDarkMode: isDarkMode),
+                destinations: destinations,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RailBrand extends StatelessWidget {
+  final bool extended;
+  final bool isDarkMode;
+
+  const _RailBrand({required this.extended, required this.isDarkMode});
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = Image.asset(AppImages.appIcon, width: 36, height: 36);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: extended
+          ? SizedBox(
+              width: 200,
+              child: Row(
+                children: [
+                  const SizedBox(width: 8),
+                  logo,
+                  const SizedBox(width: 12),
+                  Image.asset(
+                    isDarkMode
+                        ? AppImages.whiteEgyAkin
+                        : AppImages.blackEgyAkin,
+                    height: 14,
+                  ),
+                ],
+              ),
+            )
+          : logo,
+    );
   }
 }
 

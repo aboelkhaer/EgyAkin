@@ -22,6 +22,11 @@ export 'package:egy_akin/app/shared/custom_elevated_botton.dart';
 export 'package:egy_akin/app/shared/custom_text_form_field.dart';
 export 'package:egy_akin/app/shared/section_status_icon.dart';
 export 'package:egy_akin/app/shared/patient_card.dart';
+export 'package:egy_akin/app/responsive/responsive.dart';
+export 'package:egy_akin/app/utilities/app_platform.dart';
+export 'package:egy_akin/app/utilities/local_files.dart';
+export 'package:egy_akin/app/utilities/browser_download.dart';
+export 'package:egy_akin/app/utilities/browser_context_menu_lock.dart';
 export 'package:egy_akin/app/utilities/enums.dart';
 export 'package:egy_akin/app/utilities/scroll_effect.dart';
 
@@ -41,6 +46,8 @@ export 'app/shared/custom_outline_botton.dart';
 export 'app/utilities/custom_snack_bar.dart';
 
 export 'package:cached_network_image/cached_network_image.dart';
+export 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart'
+    show ImageRenderMethodForWeb;
 export 'package:dots_indicator/dots_indicator.dart';
 export 'package:lottie/lottie.dart';
 export 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';

@@ -16,6 +16,7 @@ _$DoctorInfoViewModelResponseImpl _$$DoctorInfoViewModelResponseImplFromJson(
       data: json['data'] == null
           ? null
           : DoctorModel.fromJson(json['data'] as Map<String, dynamic>),
+      profileFields: profileFieldsFromJson(json['profile_fields']),
     );
 
 Map<String, dynamic> _$$DoctorInfoViewModelResponseImplToJson(
@@ -26,4 +27,5 @@ Map<String, dynamic> _$$DoctorInfoViewModelResponseImplToJson(
       'posts_count': instance.postsCount,
       'saved_posts_count': instance.savedPostsCount,
       'data': instance.data,
+      'profile_fields': instance.profileFields,
     };

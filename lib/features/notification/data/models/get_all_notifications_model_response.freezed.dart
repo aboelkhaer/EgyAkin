@@ -28,12 +28,8 @@ mixin _$GetAllNotificationsModelResponse {
   RecentNotificationForPagenationModel? get recentRecords =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetAllNotificationsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetAllNotificationsModelResponseCopyWith<GetAllNotificationsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -66,8 +62,6 @@ class _$GetAllNotificationsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -96,8 +90,6 @@ class _$GetAllNotificationsModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $RecentNotificationForPagenationModelCopyWith<$Res>? get recentRecords {
@@ -141,8 +133,6 @@ class __$$GetAllNotificationsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetAllNotificationsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -223,14 +213,12 @@ class _$GetAllNotificationsModelResponseImpl
                 other.recentRecords == recentRecords));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, unreadCount,
       const DeepCollectionEquality().hash(_todayRecords), recentRecords);
 
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetAllNotificationsModelResponseImplCopyWith<
@@ -267,11 +255,8 @@ abstract class _GetAllNotificationsModelResponse
   List<NotificationsModel>? get todayRecords;
   @override
   RecentNotificationForPagenationModel? get recentRecords;
-
-  /// Create a copy of GetAllNotificationsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetAllNotificationsModelResponseImplCopyWith<
           _$GetAllNotificationsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -304,12 +289,8 @@ mixin _$RecentNotificationForPagenationModel {
   int? get to => throw _privateConstructorUsedError;
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this RecentNotificationForPagenationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of RecentNotificationForPagenationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $RecentNotificationForPagenationModelCopyWith<
           RecentNotificationForPagenationModel>
       get copyWith => throw _privateConstructorUsedError;
@@ -350,8 +331,6 @@ class _$RecentNotificationForPagenationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of RecentNotificationForPagenationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -461,8 +440,6 @@ class __$$RecentNotificationForPagenationModelImplCopyWithImpl<$Res>
       $Res Function(_$RecentNotificationForPagenationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of RecentNotificationForPagenationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -642,7 +619,7 @@ class _$RecentNotificationForPagenationModelImpl
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -660,9 +637,7 @@ class _$RecentNotificationForPagenationModelImpl
       to,
       total);
 
-  /// Create a copy of RecentNotificationForPagenationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$RecentNotificationForPagenationModelImplCopyWith<
@@ -731,11 +706,8 @@ abstract class _RecentNotificationForPagenationModel
   int? get to;
   @override
   int? get total;
-
-  /// Create a copy of RecentNotificationForPagenationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$RecentNotificationForPagenationModelImplCopyWith<
           _$RecentNotificationForPagenationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -762,12 +734,8 @@ mixin _$NotificationsModel {
   TypeDoctorForNotificationModel? get typeDoctor =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this NotificationsModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $NotificationsModelCopyWith<NotificationsModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -804,8 +772,6 @@ class _$NotificationsModelCopyWithImpl<$Res, $Val extends NotificationsModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -859,8 +825,6 @@ class _$NotificationsModelCopyWithImpl<$Res, $Val extends NotificationsModel>
     ) as $Val);
   }
 
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PatientNotificationModelCopyWith<$Res>? get patient {
@@ -873,8 +837,6 @@ class _$NotificationsModelCopyWithImpl<$Res, $Val extends NotificationsModel>
     });
   }
 
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $TypeDoctorForNotificationModelCopyWith<$Res>? get typeDoctor {
@@ -923,8 +885,6 @@ class __$$NotificationsModelImplCopyWithImpl<$Res>
       $Res Function(_$NotificationsModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1042,14 +1002,12 @@ class _$NotificationsModelImpl implements _NotificationsModel {
                 other.typeDoctor == typeDoctor));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, read, type, content, isOpen,
       typeId, createdAt, patient, typeDoctor);
 
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$NotificationsModelImplCopyWith<_$NotificationsModelImpl> get copyWith =>
@@ -1103,11 +1061,8 @@ abstract class _NotificationsModel implements NotificationsModel {
   @override
   @JsonKey(name: 'type_doctor')
   TypeDoctorForNotificationModel? get typeDoctor;
-
-  /// Create a copy of NotificationsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$NotificationsModelImplCopyWith<_$NotificationsModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1128,12 +1083,8 @@ mixin _$TypeDoctorForNotificationModel {
   String? get image => throw _privateConstructorUsedError;
   String? get isSyndicateCardRequired => throw _privateConstructorUsedError;
 
-  /// Serializes this TypeDoctorForNotificationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of TypeDoctorForNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $TypeDoctorForNotificationModelCopyWith<TypeDoctorForNotificationModel>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1166,8 +1117,6 @@ class _$TypeDoctorForNotificationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of TypeDoctorForNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1235,8 +1184,6 @@ class __$$TypeDoctorForNotificationModelImplCopyWithImpl<$Res>
       $Res Function(_$TypeDoctorForNotificationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of TypeDoctorForNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1330,14 +1277,12 @@ class _$TypeDoctorForNotificationModelImpl
                 other.isSyndicateCardRequired == isSyndicateCardRequired));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, firstName, lastName,
       workingplace, image, isSyndicateCardRequired);
 
-  /// Create a copy of TypeDoctorForNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$TypeDoctorForNotificationModelImplCopyWith<
@@ -1381,11 +1326,8 @@ abstract class _TypeDoctorForNotificationModel
   String? get image;
   @override
   String? get isSyndicateCardRequired;
-
-  /// Create a copy of TypeDoctorForNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$TypeDoctorForNotificationModelImplCopyWith<
           _$TypeDoctorForNotificationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -1406,12 +1348,8 @@ mixin _$PatientNotificationModel {
   SectionsNotificationDataModel? get sections =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this PatientNotificationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PatientNotificationModelCopyWith<PatientNotificationModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1445,8 +1383,6 @@ class _$PatientNotificationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1485,8 +1421,6 @@ class _$PatientNotificationModelCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctor {
@@ -1499,8 +1433,6 @@ class _$PatientNotificationModelCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $SectionsNotificationDataModelCopyWith<$Res>? get sections {
@@ -1548,8 +1480,6 @@ class __$$PatientNotificationModelImplCopyWithImpl<$Res>
       $Res Function(_$PatientNotificationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1637,14 +1567,12 @@ class _$PatientNotificationModelImpl implements _PatientNotificationModel {
                 other.sections == sections));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, id, name, hospital, governorate, doctor, sections);
 
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PatientNotificationModelImplCopyWith<_$PatientNotificationModelImpl>
@@ -1684,11 +1612,8 @@ abstract class _PatientNotificationModel implements PatientNotificationModel {
   DoctorModel? get doctor;
   @override
   SectionsNotificationDataModel? get sections;
-
-  /// Create a copy of PatientNotificationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PatientNotificationModelImplCopyWith<_$PatientNotificationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1707,12 +1632,8 @@ mixin _$SectionsNotificationDataModel {
   bool? get outcomeStatus => throw _privateConstructorUsedError;
   String? get workingplace => throw _privateConstructorUsedError;
 
-  /// Serializes this SectionsNotificationDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SectionsNotificationDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SectionsNotificationDataModelCopyWith<SectionsNotificationDataModel>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1743,8 +1664,6 @@ class _$SectionsNotificationDataModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SectionsNotificationDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1800,8 +1719,6 @@ class __$$SectionsNotificationDataModelImplCopyWithImpl<$Res>
       $Res Function(_$SectionsNotificationDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SectionsNotificationDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1875,14 +1792,12 @@ class _$SectionsNotificationDataModelImpl
                 other.workingplace == workingplace));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, submitStatus, outcomeStatus, workingplace);
 
-  /// Create a copy of SectionsNotificationDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SectionsNotificationDataModelImplCopyWith<
@@ -1919,11 +1834,8 @@ abstract class _SectionsNotificationDataModel
   bool? get outcomeStatus;
   @override
   String? get workingplace;
-
-  /// Create a copy of SectionsNotificationDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SectionsNotificationDataModelImplCopyWith<
           _$SectionsNotificationDataModelImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -1939,12 +1851,8 @@ mixin _$Link {
   String get label => throw _privateConstructorUsedError;
   bool get active => throw _privateConstructorUsedError;
 
-  /// Serializes this Link to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of Link
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $LinkCopyWith<Link> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -1966,8 +1874,6 @@ class _$LinkCopyWithImpl<$Res, $Val extends Link>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of Link
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2009,8 +1915,6 @@ class __$$LinkImplCopyWithImpl<$Res>
   __$$LinkImplCopyWithImpl(_$LinkImpl _value, $Res Function(_$LinkImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of Link
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2066,14 +1970,12 @@ class _$LinkImpl implements _Link {
             (identical(other.active, active) || other.active == active));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, const DeepCollectionEquality().hash(url), label, active);
 
-  /// Create a copy of Link
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$LinkImplCopyWith<_$LinkImpl> get copyWith =>
@@ -2101,11 +2003,8 @@ abstract class _Link implements Link {
   String get label;
   @override
   bool get active;
-
-  /// Create a copy of Link
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$LinkImplCopyWith<_$LinkImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

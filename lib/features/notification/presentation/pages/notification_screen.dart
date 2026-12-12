@@ -131,76 +131,80 @@ class _NotificationScreenState extends State<NotificationScreen>
                     FadeInDown(
                       duration: const Duration(milliseconds: 420),
                       from: 16,
-                      child: _NotificationHeader(
-                        isDark: isDark,
-                        canvas: canvas,
-                        accent: accent,
-                        ink: ink,
-                        muted: muted,
-                        showBack: !widget.isEmbeddedInHomeTab,
-                        onBack: () => Navigator.of(context).maybePop(),
-                        unreadBadge: BlocBuilder<NotificationCubit,
-                            NotificationState>(
-                          builder: (context, state) {
-                            final unread = state.maybeWhen(
-                              orElse: () => 0,
-                              loaded: (data, _) {
-                                final fromApi =
-                                    int.tryParse(data.unreadCount ?? '') ?? 0;
-                                if (fromApi > 0) return fromApi;
-                                final today = data.todayRecords ?? [];
-                                final recent = data.recentRecords?.data ?? [];
-                                return [...today, ...recent]
-                                    .where((n) => n.read == false)
-                                    .length;
-                              },
-                            );
-                            return AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 280),
-                              transitionBuilder: (child, animation) {
-                                return ScaleTransition(
-                                  scale: animation,
-                                  child: FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                                );
-                              },
-                              child: unread <= 0
-                                  ? const SizedBox.shrink(key: ValueKey('none'))
-                                  : Container(
-                                      key: ValueKey('unread-$unread'),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 9.w,
-                                        vertical: 5.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: accent,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: accent.withOpacity(0.35),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
+                      child: MaxWidthBox(
+                        maxWidth: ContentWidth.feed,
+                        child: _NotificationHeader(
+                          isDark: isDark,
+                          canvas: canvas,
+                          accent: accent,
+                          ink: ink,
+                          muted: muted,
+                          showBack: !widget.isEmbeddedInHomeTab,
+                          onBack: () => Navigator.of(context).maybePop(),
+                          unreadBadge:
+                              BlocBuilder<NotificationCubit, NotificationState>(
+                            builder: (context, state) {
+                              final unread = state.maybeWhen(
+                                orElse: () => 0,
+                                loaded: (data, _) {
+                                  final fromApi =
+                                      int.tryParse(data.unreadCount ?? '') ?? 0;
+                                  if (fromApi > 0) return fromApi;
+                                  final today = data.todayRecords ?? [];
+                                  final recent = data.recentRecords?.data ?? [];
+                                  return [...today, ...recent]
+                                      .where((n) => n.read == false)
+                                      .length;
+                                },
+                              );
+                              return AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 280),
+                                transitionBuilder: (child, animation) {
+                                  return ScaleTransition(
+                                    scale: animation,
+                                    child: FadeTransition(
+                                      opacity: animation,
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: unread <= 0
+                                    ? const SizedBox.shrink(
+                                        key: ValueKey('none'))
+                                    : Container(
+                                        key: ValueKey('unread-$unread'),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 9.w,
+                                          vertical: 5.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: accent,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: accent.withOpacity(0.35),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Text(
+                                          unread > 99
+                                              ? context.tr(
+                                                  AppStrings.unreadOverflow,
+                                                )
+                                              : '$unread ${context.tr(AppStrings.unread)}',
+                                          style: TextStyle(
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
                                           ),
-                                        ],
-                                      ),
-                                      child: Text(
-                                        unread > 99
-                                            ? context.tr(
-                                                AppStrings.unreadOverflow,
-                                              )
-                                            : '$unread ${context.tr(AppStrings.unread)}',
-                                        style: TextStyle(
-                                          fontSize: 10.sp,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
                                         ),
                                       ),
-                                    ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
@@ -217,77 +221,161 @@ class _NotificationScreenState extends State<NotificationScreen>
                               );
                             },
                             color: accent,
-                            child: SingleChildScrollView(
-                              controller: _cubit.scrollController,
-                              physics: const AlwaysScrollableScrollPhysics(
-                                parent: BouncingScrollPhysics(),
-                              ),
-                              padding:
-                                  EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 28.h),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  BlocConsumer<NotificationCubit,
-                                      NotificationState>(
-                                    listener: (context, state) {
-                                      state.maybeWhen(
-                                        orElse: () {},
-                                        error: (message) {
-                                          customSnackBar(
-                                            context: context,
-                                            message: message,
-                                          );
-                                        },
-                                        loaded: (notificationData, isSeeMore) {
-                                          context
-                                              .read<HomeCubit>()
-                                              .removeNotificationCount();
-                                        },
-                                      );
-                                    },
-                                    builder: (context, state) {
-                                      return AnimatedSwitcher(
-                                        duration:
-                                            const Duration(milliseconds: 380),
-                                        switchInCurve: Curves.easeOutCubic,
-                                        switchOutCurve: Curves.easeInCubic,
-                                        layoutBuilder: (currentChild,
-                                            previousChildren) {
-                                          return Stack(
-                                            alignment: Alignment.topCenter,
-                                            children: <Widget>[
-                                              ...previousChildren,
-                                              if (currentChild != null)
-                                                currentChild,
-                                            ],
-                                          );
-                                        },
-                                        child: state.maybeWhen(
-                                          orElse: () => NotificationLoadingShimmer(
-                                            key: const ValueKey('loading'),
-                                            isDark: isDark,
-                                          ),
+                            child: CenteredScrollPadding(
+                              maxWidth: ContentWidth.feed,
+                              builder: (context, gutter) =>
+                                  SingleChildScrollView(
+                                controller: _cubit.scrollController,
+                                physics: const AlwaysScrollableScrollPhysics(
+                                  parent: BouncingScrollPhysics(),
+                                ),
+                                padding: EdgeInsets.fromLTRB(
+                                    16.w + gutter, 4.h, 16.w + gutter, 28.h),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    BlocConsumer<NotificationCubit,
+                                        NotificationState>(
+                                      listener: (context, state) {
+                                        state.maybeWhen(
+                                          orElse: () {},
+                                          error: (message) {
+                                            customSnackBar(
+                                              context: context,
+                                              message: message,
+                                            );
+                                          },
                                           loaded:
                                               (notificationData, isSeeMore) {
-                                            final today = notificationData
-                                                    .todayRecords ??
+                                            context
+                                                .read<HomeCubit>()
+                                                .removeNotificationCount();
+                                          },
+                                        );
+                                      },
+                                      builder: (context, state) {
+                                        return AnimatedSwitcher(
+                                          duration:
+                                              const Duration(milliseconds: 380),
+                                          switchInCurve: Curves.easeOutCubic,
+                                          switchOutCurve: Curves.easeInCubic,
+                                          layoutBuilder:
+                                              (currentChild, previousChildren) {
+                                            return Stack(
+                                              alignment: Alignment.topCenter,
+                                              children: <Widget>[
+                                                ...previousChildren,
+                                                if (currentChild != null)
+                                                  currentChild,
+                                              ],
+                                            );
+                                          },
+                                          child: state.maybeWhen(
+                                            orElse: () =>
+                                                NotificationLoadingShimmer(
+                                              key: const ValueKey('loading'),
+                                              isDark: isDark,
+                                            ),
+                                            loaded:
+                                                (notificationData, isSeeMore) {
+                                              final today = notificationData
+                                                      .todayRecords ??
+                                                  [];
+                                              if (today.isEmpty) {
+                                                return const SizedBox.shrink(
+                                                  key: ValueKey('today-empty'),
+                                                );
+                                              }
+                                              return Column(
+                                                key: const ValueKey('today'),
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.stretch,
+                                                children: [
+                                                  FadeInLeft(
+                                                    duration: const Duration(
+                                                        milliseconds: 360),
+                                                    child: _SectionHeader(
+                                                      title: context.tr(
+                                                        AppStrings.todayUpper,
+                                                      ),
+                                                      muted: muted,
+                                                      line: line,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 8.h),
+                                                  NotificationsView(
+                                                    notificationsModel: today,
+                                                    currentDoctorModel: widget
+                                                        .currentDoctorModel,
+                                                    currentDoctorRole: widget
+                                                        .currentDoctorRole,
+                                                    currentDoctorPoints: widget
+                                                        .currentDoctorPoints,
+                                                    accountVerification: widget
+                                                        .accountVerification,
+                                                    isSyndicateCardRequired: widget
+                                                        .isSyndicateCardRequired,
+                                                    homeDataModel:
+                                                        widget.homeDataModel,
+                                                    isDarkMode: isDark,
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(height: 14.h),
+                                    BlocBuilder<NotificationCubit,
+                                        NotificationState>(
+                                      builder: (context, state) {
+                                        return state.maybeWhen(
+                                          orElse: () => const SizedBox.shrink(),
+                                          loaded:
+                                              (notificationData, isSeeMore) {
+                                            final today =
+                                                notificationData.todayRecords ??
+                                                    [];
+                                            final recent = notificationData
+                                                    .recentRecords?.data ??
                                                 [];
-                                            if (today.isEmpty) {
-                                              return const SizedBox.shrink(
-                                                key: ValueKey('today-empty'),
+                                            final isEmpty =
+                                                today.isEmpty && recent.isEmpty;
+
+                                            if (isEmpty) {
+                                              return FadeInUp(
+                                                from: 18,
+                                                duration: const Duration(
+                                                    milliseconds: 450),
+                                                child: _EmptyNotifications(
+                                                  isDark: isDark,
+                                                  ink: ink,
+                                                  muted: muted,
+                                                  accent: accent,
+                                                  sheet: sheet,
+                                                  line: line,
+                                                ),
                                               );
                                             }
+
+                                            if (recent.isEmpty) {
+                                              return const SizedBox.shrink();
+                                            }
+
                                             return Column(
-                                              key: const ValueKey('today'),
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.stretch,
                                               children: [
                                                 FadeInLeft(
                                                   duration: const Duration(
                                                       milliseconds: 360),
+                                                  delay: const Duration(
+                                                      milliseconds: 80),
                                                   child: _SectionHeader(
                                                     title: context.tr(
-                                                      AppStrings.todayUpper,
+                                                      AppStrings.recentUpper,
                                                     ),
                                                     muted: muted,
                                                     line: line,
@@ -295,7 +383,7 @@ class _NotificationScreenState extends State<NotificationScreen>
                                                 ),
                                                 SizedBox(height: 8.h),
                                                 NotificationsView(
-                                                  notificationsModel: today,
+                                                  notificationsModel: recent,
                                                   currentDoctorModel:
                                                       widget.currentDoctorModel,
                                                   currentDoctorRole:
@@ -313,123 +401,46 @@ class _NotificationScreenState extends State<NotificationScreen>
                                               ],
                                             );
                                           },
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  SizedBox(height: 14.h),
-                                  BlocBuilder<NotificationCubit,
-                                      NotificationState>(
-                                    builder: (context, state) {
-                                      return state.maybeWhen(
-                                        orElse: () => const SizedBox.shrink(),
-                                        loaded:
-                                            (notificationData, isSeeMore) {
-                                          final today =
-                                              notificationData.todayRecords ??
-                                                  [];
-                                          final recent = notificationData
-                                                  .recentRecords?.data ??
-                                              [];
-                                          final isEmpty = today.isEmpty &&
-                                              recent.isEmpty;
-
-                                          if (isEmpty) {
-                                            return FadeInUp(
-                                              from: 18,
-                                              duration: const Duration(
-                                                  milliseconds: 450),
-                                              child: _EmptyNotifications(
-                                                isDark: isDark,
-                                                ink: ink,
-                                                muted: muted,
-                                                accent: accent,
-                                                sheet: sheet,
-                                                line: line,
+                                        );
+                                      },
+                                    ),
+                                    BlocBuilder<NotificationCubit,
+                                        NotificationState>(
+                                      builder: (context, state) {
+                                        return state.maybeWhen(
+                                          orElse: () => const SizedBox.shrink(),
+                                          loaded:
+                                              (notificationData, isSeeMore) {
+                                            if (!isSeeMore) {
+                                              return const SizedBox.shrink();
+                                            }
+                                            return Padding(
+                                              padding:
+                                                  EdgeInsets.only(top: 16.h),
+                                              child: Center(
+                                                child: Pulse(
+                                                  infinite: true,
+                                                  duration: const Duration(
+                                                      milliseconds: 900),
+                                                  child: SizedBox(
+                                                    width: 18.w,
+                                                    height: 18.w,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2.2,
+                                                      color: accent,
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
                                             );
-                                          }
-
-                                          if (recent.isEmpty) {
-                                            return const SizedBox.shrink();
-                                          }
-
-                                          return Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              FadeInLeft(
-                                                duration: const Duration(
-                                                    milliseconds: 360),
-                                                delay: const Duration(
-                                                    milliseconds: 80),
-                                                child: _SectionHeader(
-                                                  title: context.tr(
-                                                    AppStrings.recentUpper,
-                                                  ),
-                                                  muted: muted,
-                                                  line: line,
-                                                ),
-                                              ),
-                                              SizedBox(height: 8.h),
-                                              NotificationsView(
-                                                notificationsModel: recent,
-                                                currentDoctorModel:
-                                                    widget.currentDoctorModel,
-                                                currentDoctorRole:
-                                                    widget.currentDoctorRole,
-                                                currentDoctorPoints:
-                                                    widget.currentDoctorPoints,
-                                                accountVerification: widget
-                                                    .accountVerification,
-                                                isSyndicateCardRequired: widget
-                                                    .isSyndicateCardRequired,
-                                                homeDataModel:
-                                                    widget.homeDataModel,
-                                                isDarkMode: isDark,
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  BlocBuilder<NotificationCubit,
-                                      NotificationState>(
-                                    builder: (context, state) {
-                                      return state.maybeWhen(
-                                        orElse: () => const SizedBox.shrink(),
-                                        loaded:
-                                            (notificationData, isSeeMore) {
-                                          if (!isSeeMore) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          return Padding(
-                                            padding:
-                                                EdgeInsets.only(top: 16.h),
-                                            child: Center(
-                                              child: Pulse(
-                                                infinite: true,
-                                                duration: const Duration(
-                                                    milliseconds: 900),
-                                                child: SizedBox(
-                                                  width: 18.w,
-                                                  height: 18.w,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2.2,
-                                                    color: accent,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  SizedBox(height: 24.h),
-                                ],
+                                          },
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(height: 24.h),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -541,24 +552,24 @@ class _NotificationHeader extends StatelessWidget {
                         onTap: onBack,
                         child: Container(
                           width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF3A3645)
-                                : const Color(0xFFE6E2F0),
+                          height: 36.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isDark
+                                  ? const Color(0xFF3A3645)
+                                  : const Color(0xFFE6E2F0),
+                            ),
                           ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16.sp,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF1F2937),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16.sp,
+                            color:
+                                isDark ? Colors.white : const Color(0xFF1F2937),
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   if (showBack) SizedBox(width: 10.w),
                   Expanded(
                     child: Column(

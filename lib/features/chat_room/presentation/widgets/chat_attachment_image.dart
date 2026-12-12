@@ -57,6 +57,9 @@ Map<String, String>? chatProtectedFileHeadersIfCached({
   return Map<String, String>.from(_cachedChatProtectedFileHeaders!);
 }
 
+/// Browsers have no temp directory: downloads stay in memory as blob URLs.
+final Map<String, File> _webChatFiles = {};
+
 /// Downloads a signed `/chat/files/{id}` URL with Bearer auth (same as images /
 /// voice). Caches by [cacheId] under the temp directory.
 Future<File> downloadChatProtectedFile({
@@ -68,14 +71,22 @@ Future<File> downloadChatProtectedFile({
   String accept = '*/*',
   String fallbackExtension = '',
 }) async {
-  final dir = await getTemporaryDirectory();
-  final existing = await _findCachedChatFile(
-    dirPath: dir.path,
-    filePrefix: filePrefix,
-    cacheId: cacheId,
-    originalName: originalName,
-  );
-  if (existing != null) return existing;
+  final webKey = '${filePrefix}_$cacheId';
+  final Directory? dir;
+  if (kIsWeb) {
+    final cached = _webChatFiles[webKey];
+    if (cached != null) return cached;
+    dir = null;
+  } else {
+    dir = await getTemporaryDirectory();
+    final existing = await _findCachedChatFile(
+      dirPath: dir.path,
+      filePrefix: filePrefix,
+      cacheId: cacheId,
+      originalName: originalName,
+    );
+    if (existing != null) return existing;
+  }
 
   final headers = await chatProtectedFileHeaders(accept: accept);
   final dio = Dio();
@@ -115,6 +126,13 @@ Future<File> downloadChatProtectedFile({
         : '.$fallbackExtension';
   }
   final safeName = _safeFileBaseName(originalName) ?? cacheId;
+  if (dir == null) {
+    return _webChatFiles[webKey] = LocalFiles.fromBytes(
+      Uint8List.fromList(bytes),
+      name: '${safeName}_$cacheId$ext',
+      mimeType: response.headers.value('content-type') ?? mimeType,
+    );
+  }
   final out = File('${dir.path}/${filePrefix}_${safeName}_$cacheId$ext');
   await out.writeAsBytes(bytes, flush: true);
   return out;
@@ -323,8 +341,8 @@ class _ChatAttachmentImageState extends State<ChatAttachmentImage> {
             const fit = BoxFit.cover;
             final local = widget.attachment.localFile;
             if (local != null) {
-              return Image.file(
-                local,
+              return Image(
+                image: LocalFiles.imageProvider(local),
                 width: w,
                 height: h,
                 fit: fit,
@@ -357,6 +375,8 @@ class _ChatAttachmentImageState extends State<ChatAttachmentImage> {
       imageUrl: resolved,
       cacheKey: cacheKey,
       httpHeaders: _headers,
+      // An <img> element can't send the Bearer header.
+      imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
       width: w,
       height: h,
       fadeInDuration: Duration.zero,
@@ -535,6 +555,8 @@ class _ChatAuthCachedImageState extends State<ChatAuthCachedImage> {
       imageUrl: resolved,
       cacheKey: 'chat-auth:${resolved.hashCode}',
       httpHeaders: _headers,
+      // An <img> element can't send the Bearer header.
+      imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
       width: widget.width,
       height: widget.height,
       fit: widget.fit,

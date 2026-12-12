@@ -29,12 +29,8 @@ mixin _$GetSearchModelResponse {
   AppliedSortModelResponse? get sort => throw _privateConstructorUsedError;
   GetSearchDataModelResponse? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this GetSearchModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetSearchModelResponseCopyWith<GetSearchModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -66,8 +62,6 @@ class _$GetSearchModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -96,8 +90,6 @@ class _$GetSearchModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $AppliedSortModelResponseCopyWith<$Res>? get sort {
@@ -110,8 +102,6 @@ class _$GetSearchModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetSearchDataModelResponseCopyWith<$Res>? get data {
@@ -156,8 +146,6 @@ class __$$GetSearchModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetSearchModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -237,14 +225,12 @@ class _$GetSearchModelResponseImpl implements _GetSearchModelResponse {
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value,
       const DeepCollectionEquality().hash(_sortOptions), sort, data);
 
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetSearchModelResponseImplCopyWith<_$GetSearchModelResponseImpl>
@@ -280,11 +266,8 @@ abstract class _GetSearchModelResponse implements GetSearchModelResponse {
   AppliedSortModelResponse? get sort;
   @override
   GetSearchDataModelResponse? get data;
-
-  /// Create a copy of GetSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetSearchModelResponseImplCopyWith<_$GetSearchModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -301,12 +284,8 @@ mixin _$GetSearchDataModelResponse {
   List<SearchDataForDosesModelResponse>? get doses =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetSearchDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetSearchDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetSearchDataModelResponseCopyWith<GetSearchDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -334,8 +313,6 @@ class _$GetSearchDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetSearchDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -379,8 +356,6 @@ class __$$GetSearchDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetSearchDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetSearchDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -447,16 +422,14 @@ class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
             const DeepCollectionEquality().equals(other._doses, _doses));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_patients),
       const DeepCollectionEquality().hash(_doses));
 
-  /// Create a copy of GetSearchDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetSearchDataModelResponseImplCopyWith<_$GetSearchDataModelResponseImpl>
@@ -485,11 +458,8 @@ abstract class _GetSearchDataModelResponse
   List<PatientHomeDataModel>? get patients;
   @override
   List<SearchDataForDosesModelResponse>? get doses;
-
-  /// Create a copy of GetSearchDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetSearchDataModelResponseImplCopyWith<_$GetSearchDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -508,12 +478,8 @@ mixin _$SearchDataForDosesModelResponse {
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this SearchDataForDosesModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SearchDataForDosesModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SearchDataForDosesModelResponseCopyWith<SearchDataForDosesModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -545,8 +511,6 @@ class _$SearchDataForDosesModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SearchDataForDosesModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -608,8 +572,6 @@ class __$$SearchDataForDosesModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$SearchDataForDosesModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SearchDataForDosesModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -690,14 +652,12 @@ class _$SearchDataForDosesModelResponseImpl
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, title, description, dose, createdAt);
 
-  /// Create a copy of SearchDataForDosesModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SearchDataForDosesModelResponseImplCopyWith<
@@ -737,11 +697,8 @@ abstract class _SearchDataForDosesModelResponse
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;
-
-  /// Create a copy of SearchDataForDosesModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SearchDataForDosesModelResponseImplCopyWith<
           _$SearchDataForDosesModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

@@ -24,12 +24,8 @@ SendAIConsultationRequestModelResponse
 mixin _$SendAIConsultationRequestModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this SendAIConsultationRequestModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SendAIConsultationRequestModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SendAIConsultationRequestModelResponseCopyWith<
           SendAIConsultationRequestModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -57,8 +53,6 @@ class _$SendAIConsultationRequestModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SendAIConsultationRequestModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -95,8 +89,6 @@ class __$$SendAIConsultationRequestModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$SendAIConsultationRequestModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SendAIConsultationRequestModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -137,13 +129,11 @@ class _$SendAIConsultationRequestModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of SendAIConsultationRequestModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SendAIConsultationRequestModelResponseImplCopyWith<
@@ -171,11 +161,8 @@ abstract class _SendAIConsultationRequestModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of SendAIConsultationRequestModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SendAIConsultationRequestModelResponseImplCopyWith<
           _$SendAIConsultationRequestModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

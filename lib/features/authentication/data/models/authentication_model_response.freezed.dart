@@ -31,12 +31,8 @@ mixin _$AuthenticationModelResponse {
   /// Present when registration redeemed an external consultation invite.
   RegisterInviteInfo? get invite => throw _privateConstructorUsedError;
 
-  /// Serializes this AuthenticationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AuthenticationModelResponseCopyWith<AuthenticationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -72,8 +68,6 @@ class _$AuthenticationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -112,8 +106,6 @@ class _$AuthenticationModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctorModel {
@@ -126,8 +118,6 @@ class _$AuthenticationModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $RegisterInviteInfoCopyWith<$Res>? get invite {
@@ -174,8 +164,6 @@ class __$$AuthenticationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AuthenticationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -276,14 +264,12 @@ class _$AuthenticationModelResponseImpl
             (identical(other.invite, invite) || other.invite == invite));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, token, doctorModel,
       provider, const DeepCollectionEquality().hash(_permissions), invite);
 
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AuthenticationModelResponseImplCopyWith<_$AuthenticationModelResponseImpl>
@@ -322,15 +308,12 @@ abstract class _AuthenticationModelResponse
   String? get provider;
   @override
   List<String>? get permissions;
+  @override
 
   /// Present when registration redeemed an external consultation invite.
-  @override
   RegisterInviteInfo? get invite;
-
-  /// Create a copy of AuthenticationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AuthenticationModelResponseImplCopyWith<_$AuthenticationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -348,12 +331,8 @@ mixin _$RegisterInviteInfo {
   @JsonKey(name: 'consultation_ids')
   List<int>? get consultationIds => throw _privateConstructorUsedError;
 
-  /// Serializes this RegisterInviteInfo to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of RegisterInviteInfo
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $RegisterInviteInfoCopyWith<RegisterInviteInfo> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -381,8 +360,6 @@ class _$RegisterInviteInfoCopyWithImpl<$Res, $Val extends RegisterInviteInfo>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of RegisterInviteInfo
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -435,8 +412,6 @@ class __$$RegisterInviteInfoImplCopyWithImpl<$Res>
       $Res Function(_$RegisterInviteInfoImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of RegisterInviteInfo
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -516,14 +491,12 @@ class _$RegisterInviteInfoImpl implements _RegisterInviteInfo {
                 .equals(other._consultationIds, _consultationIds));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, accepted, trusted,
       syndicateVerified, const DeepCollectionEquality().hash(_consultationIds));
 
-  /// Create a copy of RegisterInviteInfo
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$RegisterInviteInfoImplCopyWith<_$RegisterInviteInfoImpl> get copyWith =>
@@ -559,11 +532,8 @@ abstract class _RegisterInviteInfo implements RegisterInviteInfo {
   @override
   @JsonKey(name: 'consultation_ids')
   List<int>? get consultationIds;
-
-  /// Create a copy of RegisterInviteInfo
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$RegisterInviteInfoImplCopyWith<_$RegisterInviteInfoImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -620,12 +590,8 @@ mixin _$DoctorModel {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this DoctorModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DoctorModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DoctorModelCopyWith<DoctorModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -679,8 +645,6 @@ class _$DoctorModelCopyWithImpl<$Res, $Val extends DoctorModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DoctorModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -889,8 +853,6 @@ class __$$DoctorModelImplCopyWithImpl<$Res>
       _$DoctorModelImpl _value, $Res Function(_$DoctorModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DoctorModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1234,7 +1196,7 @@ class _$DoctorModelImpl implements _DoctorModel {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hashAll([
         runtimeType,
@@ -1270,9 +1232,7 @@ class _$DoctorModelImpl implements _DoctorModel {
         updatedAt
       ]);
 
-  /// Create a copy of DoctorModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DoctorModelImplCopyWith<_$DoctorModelImpl> get copyWith =>
@@ -1400,11 +1360,8 @@ abstract class _DoctorModel implements DoctorModel {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of DoctorModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DoctorModelImplCopyWith<_$DoctorModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

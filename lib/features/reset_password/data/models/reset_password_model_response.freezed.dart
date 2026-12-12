@@ -23,12 +23,8 @@ ResetPasswordModelResponse _$ResetPasswordModelResponseFromJson(
 mixin _$ResetPasswordModelResponse {
   bool? get success => throw _privateConstructorUsedError;
 
-  /// Serializes this ResetPasswordModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ResetPasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ResetPasswordModelResponseCopyWith<ResetPasswordModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -54,8 +50,6 @@ class _$ResetPasswordModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ResetPasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -92,8 +86,6 @@ class __$$ResetPasswordModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ResetPasswordModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ResetPasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -133,13 +125,11 @@ class _$ResetPasswordModelResponseImpl implements _ResetPasswordModelResponse {
             (identical(other.success, success) || other.success == success));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, success);
 
-  /// Create a copy of ResetPasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ResetPasswordModelResponseImplCopyWith<_$ResetPasswordModelResponseImpl>
@@ -164,11 +154,8 @@ abstract class _ResetPasswordModelResponse
 
   @override
   bool? get success;
-
-  /// Create a copy of ResetPasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ResetPasswordModelResponseImplCopyWith<_$ResetPasswordModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

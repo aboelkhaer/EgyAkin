@@ -1,9 +1,11 @@
 import 'dart:developer';
 
+import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_select_question.dart';
 import 'package:egy_akin/app/shared/functions/is_date.dart';
 import 'package:egy_akin/app/shared/functions/multiple_question_has_displayable_answer.dart';
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/outcome_loading_shimmer.dart';
@@ -741,18 +743,31 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
             currentDoctorRole: widget.homeDataModel.role.toString(),
             isAllDataOpen: false,
           ),
-          textInputFormatter: cubit.questionModelList[index].question ==
-                  AppStrings.phone
-              ? [
-                  LengthLimitingTextInputFormatter(11),
-                ]
-              : cubit.questionModelList[index].question == AppStrings.nationalID
-                  ? [
-                      LengthLimitingTextInputFormatter(14),
-                    ]
-                  : [
-                      LengthLimitingTextInputFormatter(255),
-                    ],
+          textInputFormatter: [
+            LengthLimitingTextInputFormatter(
+              () {
+                final q = cubit.questionModelList[index];
+                final parentId = q.dependsOnQuestionId;
+                String? country;
+                if (parentId != null) {
+                  country = parentAnswerFromForm(cubit.formData, parentId);
+                }
+                final rule = resolveValidationRule(
+                  validationByParent: q.validationByParent,
+                  validation: q.validation,
+                  country: country,
+                );
+                if (q.question == AppStrings.nationalID) {
+                  return maxLengthForRule(rule, fallback: 14);
+                }
+                if (q.question == AppStrings.phone ||
+                    q.question == AppStrings.mobile) {
+                  return maxLengthForRule(rule, fallback: 11);
+                }
+                return rule.maxLength ?? 255;
+              }(),
+            ),
+          ],
           onChanged: (val) {
             final qid = cubit.questionModelList[index].id.toString();
             _clearInvalid(cubit, qid);

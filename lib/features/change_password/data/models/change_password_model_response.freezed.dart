@@ -23,12 +23,8 @@ ChangePasswordModelResponse _$ChangePasswordModelResponseFromJson(
 mixin _$ChangePasswordModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this ChangePasswordModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChangePasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChangePasswordModelResponseCopyWith<ChangePasswordModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -55,8 +51,6 @@ class _$ChangePasswordModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChangePasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -93,8 +87,6 @@ class __$$ChangePasswordModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChangePasswordModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChangePasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -135,13 +127,11 @@ class _$ChangePasswordModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of ChangePasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChangePasswordModelResponseImplCopyWith<_$ChangePasswordModelResponseImpl>
@@ -166,11 +156,8 @@ abstract class _ChangePasswordModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of ChangePasswordModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChangePasswordModelResponseImplCopyWith<_$ChangePasswordModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

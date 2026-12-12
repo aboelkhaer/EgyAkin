@@ -25,12 +25,8 @@ mixin _$GetInboxModelResponse {
   String? get message => throw _privateConstructorUsedError;
   InboxDataModel? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this GetInboxModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetInboxModelResponseCopyWith<GetInboxModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -57,8 +53,6 @@ class _$GetInboxModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -82,8 +76,6 @@ class _$GetInboxModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InboxDataModelCopyWith<$Res>? get data {
@@ -121,8 +113,6 @@ class __$$GetInboxModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetInboxModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -177,13 +167,11 @@ class _$GetInboxModelResponseImpl implements _GetInboxModelResponse {
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetInboxModelResponseImplCopyWith<_$GetInboxModelResponseImpl>
@@ -213,11 +201,8 @@ abstract class _GetInboxModelResponse implements GetInboxModelResponse {
   String? get message;
   @override
   InboxDataModel? get data;
-
-  /// Create a copy of GetInboxModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetInboxModelResponseImplCopyWith<_$GetInboxModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -229,6 +214,7 @@ InboxDataModel _$InboxDataModelFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$InboxDataModel {
   String? get filter => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
   InboxCountsModel? get counts => throw _privateConstructorUsedError;
   @JsonKey(name: 'section_counts')
   InboxSectionCountsModel? get sectionCounts =>
@@ -246,12 +232,8 @@ mixin _$InboxDataModel {
   List<InboxItemModel>? get items => throw _privateConstructorUsedError;
   InboxPaginatorMetaModel? get meta => throw _privateConstructorUsedError;
 
-  /// Serializes this InboxDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxDataModelCopyWith<InboxDataModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -264,6 +246,7 @@ abstract class $InboxDataModelCopyWith<$Res> {
   @useResult
   $Res call(
       {String? filter,
+      @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
       InboxCountsModel? counts,
       @JsonKey(name: 'section_counts') InboxSectionCountsModel? sectionCounts,
       @JsonKey(name: 'total_unread', fromJson: _flexibleIntFromJson)
@@ -288,8 +271,6 @@ class _$InboxDataModelCopyWithImpl<$Res, $Val extends InboxDataModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -338,8 +319,6 @@ class _$InboxDataModelCopyWithImpl<$Res, $Val extends InboxDataModel>
     ) as $Val);
   }
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InboxCountsModelCopyWith<$Res>? get counts {
@@ -352,8 +331,6 @@ class _$InboxDataModelCopyWithImpl<$Res, $Val extends InboxDataModel>
     });
   }
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InboxSectionCountsModelCopyWith<$Res>? get sectionCounts {
@@ -367,8 +344,6 @@ class _$InboxDataModelCopyWithImpl<$Res, $Val extends InboxDataModel>
     });
   }
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InboxPaginatorMetaModelCopyWith<$Res>? get meta {
@@ -392,6 +367,7 @@ abstract class _$$InboxDataModelImplCopyWith<$Res>
   @useResult
   $Res call(
       {String? filter,
+      @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
       InboxCountsModel? counts,
       @JsonKey(name: 'section_counts') InboxSectionCountsModel? sectionCounts,
       @JsonKey(name: 'total_unread', fromJson: _flexibleIntFromJson)
@@ -417,8 +393,6 @@ class __$$InboxDataModelImplCopyWithImpl<$Res>
       _$InboxDataModelImpl _value, $Res Function(_$InboxDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -473,6 +447,7 @@ class __$$InboxDataModelImplCopyWithImpl<$Res>
 class _$InboxDataModelImpl implements _InboxDataModel {
   const _$InboxDataModelImpl(
       {this.filter,
+      @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
       this.counts,
       @JsonKey(name: 'section_counts') this.sectionCounts,
       @JsonKey(name: 'total_unread', fromJson: _flexibleIntFromJson)
@@ -491,6 +466,7 @@ class _$InboxDataModelImpl implements _InboxDataModel {
   @override
   final String? filter;
   @override
+  @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
   final InboxCountsModel? counts;
   @override
   @JsonKey(name: 'section_counts')
@@ -564,7 +540,7 @@ class _$InboxDataModelImpl implements _InboxDataModel {
             (identical(other.meta, meta) || other.meta == meta));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -577,9 +553,7 @@ class _$InboxDataModelImpl implements _InboxDataModel {
       const DeepCollectionEquality().hash(_items),
       meta);
 
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxDataModelImplCopyWith<_$InboxDataModelImpl> get copyWith =>
@@ -597,6 +571,7 @@ class _$InboxDataModelImpl implements _InboxDataModel {
 abstract class _InboxDataModel implements InboxDataModel {
   const factory _InboxDataModel(
       {final String? filter,
+      @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
       final InboxCountsModel? counts,
       @JsonKey(name: 'section_counts')
       final InboxSectionCountsModel? sectionCounts,
@@ -613,6 +588,7 @@ abstract class _InboxDataModel implements InboxDataModel {
   @override
   String? get filter;
   @override
+  @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
   InboxCountsModel? get counts;
   @override
   @JsonKey(name: 'section_counts')
@@ -620,31 +596,24 @@ abstract class _InboxDataModel implements InboxDataModel {
   @override
   @JsonKey(name: 'total_unread', fromJson: _flexibleIntFromJson)
   int? get totalUnread;
+  @override
 
   /// Optional localized chip titles from API, e.g. `{"all":"All","doctors":"Doctors"}`.
-  @override
   @JsonKey(name: 'filter_titles')
   Map<String, String>? get filterTitles;
+  @override
 
   /// Optional section headers, e.g. `{"priority":"PRIORITY","earlier":"EARLIER"}`.
-  @override
   @JsonKey(name: 'section_titles')
   Map<String, String>? get sectionTitles;
   @override
   List<InboxItemModel>? get items;
   @override
   InboxPaginatorMetaModel? get meta;
-
-  /// Create a copy of InboxDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxDataModelImplCopyWith<_$InboxDataModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
-}
-
-InboxCountsModel _$InboxCountsModelFromJson(Map<String, dynamic> json) {
-  return _InboxCountsModel.fromJson(json);
 }
 
 /// @nodoc
@@ -664,12 +633,7 @@ mixin _$InboxCountsModel {
   @JsonKey(fromJson: _flexibleIntFromJson)
   int? get consults => throw _privateConstructorUsedError;
 
-  /// Serializes this InboxCountsModel to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxCountsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxCountsModelCopyWith<InboxCountsModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -701,8 +665,6 @@ class _$InboxCountsModelCopyWithImpl<$Res, $Val extends InboxCountsModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -774,8 +736,6 @@ class __$$InboxCountsModelImplCopyWithImpl<$Res>
       $Res Function(_$InboxCountsModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -821,8 +781,8 @@ class __$$InboxCountsModelImplCopyWithImpl<$Res>
 }
 
 /// @nodoc
-@JsonSerializable()
-class _$InboxCountsModelImpl implements _InboxCountsModel {
+
+class _$InboxCountsModelImpl extends _InboxCountsModel {
   const _$InboxCountsModelImpl(
       {@JsonKey(fromJson: _flexibleIntFromJson) this.all,
       @JsonKey(fromJson: _flexibleIntFromJson) this.doctors,
@@ -831,10 +791,8 @@ class _$InboxCountsModelImpl implements _InboxCountsModel {
       @JsonKey(fromJson: _flexibleIntFromJson) this.groups,
       @JsonKey(name: 'social_groups', fromJson: _flexibleIntFromJson)
       this.socialGroups,
-      @JsonKey(fromJson: _flexibleIntFromJson) this.consults});
-
-  factory _$InboxCountsModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$InboxCountsModelImplFromJson(json);
+      @JsonKey(fromJson: _flexibleIntFromJson) this.consults})
+      : super._();
 
   @override
   @JsonKey(fromJson: _flexibleIntFromJson)
@@ -880,29 +838,19 @@ class _$InboxCountsModelImpl implements _InboxCountsModel {
                 other.consults == consults));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, all, doctors, people, patients,
       groups, socialGroups, consults);
 
-  /// Create a copy of InboxCountsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxCountsModelImplCopyWith<_$InboxCountsModelImpl> get copyWith =>
       __$$InboxCountsModelImplCopyWithImpl<_$InboxCountsModelImpl>(
           this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$InboxCountsModelImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _InboxCountsModel implements InboxCountsModel {
+abstract class _InboxCountsModel extends InboxCountsModel {
   const factory _InboxCountsModel(
           {@JsonKey(fromJson: _flexibleIntFromJson) final int? all,
           @JsonKey(fromJson: _flexibleIntFromJson) final int? doctors,
@@ -913,9 +861,7 @@ abstract class _InboxCountsModel implements InboxCountsModel {
           final int? socialGroups,
           @JsonKey(fromJson: _flexibleIntFromJson) final int? consults}) =
       _$InboxCountsModelImpl;
-
-  factory _InboxCountsModel.fromJson(Map<String, dynamic> json) =
-      _$InboxCountsModelImpl.fromJson;
+  const _InboxCountsModel._() : super._();
 
   @override
   @JsonKey(fromJson: _flexibleIntFromJson)
@@ -938,11 +884,8 @@ abstract class _InboxCountsModel implements InboxCountsModel {
   @override
   @JsonKey(fromJson: _flexibleIntFromJson)
   int? get consults;
-
-  /// Create a copy of InboxCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxCountsModelImplCopyWith<_$InboxCountsModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -959,12 +902,8 @@ mixin _$InboxSectionCountsModel {
   @JsonKey(fromJson: _flexibleIntFromJson)
   int? get earlier => throw _privateConstructorUsedError;
 
-  /// Serializes this InboxSectionCountsModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxSectionCountsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxSectionCountsModelCopyWith<InboxSectionCountsModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -991,8 +930,6 @@ class _$InboxSectionCountsModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxSectionCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1036,8 +973,6 @@ class __$$InboxSectionCountsModelImplCopyWithImpl<$Res>
       $Res Function(_$InboxSectionCountsModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxSectionCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1089,13 +1024,11 @@ class _$InboxSectionCountsModelImpl implements _InboxSectionCountsModel {
             (identical(other.earlier, earlier) || other.earlier == earlier));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, priority, earlier);
 
-  /// Create a copy of InboxSectionCountsModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxSectionCountsModelImplCopyWith<_$InboxSectionCountsModelImpl>
@@ -1125,11 +1058,8 @@ abstract class _InboxSectionCountsModel implements InboxSectionCountsModel {
   @override
   @JsonKey(fromJson: _flexibleIntFromJson)
   int? get earlier;
-
-  /// Create a copy of InboxSectionCountsModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxSectionCountsModelImplCopyWith<_$InboxSectionCountsModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1163,12 +1093,8 @@ mixin _$InboxItemModel {
   @JsonKey(name: 'last_activity_at')
   String? get lastActivityAt => throw _privateConstructorUsedError;
 
-  /// Serializes this InboxItemModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxItemModelCopyWith<InboxItemModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1213,8 +1139,6 @@ class _$InboxItemModelCopyWithImpl<$Res, $Val extends InboxItemModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1298,8 +1222,6 @@ class _$InboxItemModelCopyWithImpl<$Res, $Val extends InboxItemModel>
     ) as $Val);
   }
 
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatUserModelCopyWith<$Res>? get counterpart {
@@ -1312,8 +1234,6 @@ class _$InboxItemModelCopyWithImpl<$Res, $Val extends InboxItemModel>
     });
   }
 
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InboxLastMessageModelCopyWith<$Res>? get lastMessage {
@@ -1369,8 +1289,6 @@ class __$$InboxItemModelImplCopyWithImpl<$Res>
       _$InboxItemModelImpl _value, $Res Function(_$InboxItemModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1555,7 +1473,7 @@ class _$InboxItemModelImpl implements _InboxItemModel {
                 other.lastActivityAt == lastActivityAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1575,9 +1493,7 @@ class _$InboxItemModelImpl implements _InboxItemModel {
       direction,
       lastActivityAt);
 
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxItemModelImplCopyWith<_$InboxItemModelImpl> get copyWith =>
@@ -1655,11 +1571,8 @@ abstract class _InboxItemModel implements InboxItemModel {
   @override
   @JsonKey(name: 'last_activity_at')
   String? get lastActivityAt;
-
-  /// Create a copy of InboxItemModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxItemModelImplCopyWith<_$InboxItemModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1684,12 +1597,8 @@ mixin _$InboxLastMessageModel {
   List<ChatAttachmentModel>? get attachments =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this InboxLastMessageModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxLastMessageModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxLastMessageModelCopyWith<InboxLastMessageModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1722,8 +1631,6 @@ class _$InboxLastMessageModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxLastMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1802,8 +1709,6 @@ class __$$InboxLastMessageModelImplCopyWithImpl<$Res>
       $Res Function(_$InboxLastMessageModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxLastMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1920,7 +1825,7 @@ class _$InboxLastMessageModelImpl implements _InboxLastMessageModel {
                 .equals(other._attachments, _attachments));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1933,9 +1838,7 @@ class _$InboxLastMessageModelImpl implements _InboxLastMessageModel {
       createdAt,
       const DeepCollectionEquality().hash(_attachments));
 
-  /// Create a copy of InboxLastMessageModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxLastMessageModelImplCopyWith<_$InboxLastMessageModelImpl>
@@ -1986,11 +1889,8 @@ abstract class _InboxLastMessageModel implements InboxLastMessageModel {
   String? get createdAt;
   @override
   List<ChatAttachmentModel>? get attachments;
-
-  /// Create a copy of InboxLastMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxLastMessageModelImplCopyWith<_$InboxLastMessageModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -2011,12 +1911,8 @@ mixin _$InboxPaginatorMetaModel {
   @JsonKey(name: 'last_page', fromJson: _flexibleIntFromJson)
   int? get lastPage => throw _privateConstructorUsedError;
 
-  /// Serializes this InboxPaginatorMetaModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InboxPaginatorMetaModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InboxPaginatorMetaModelCopyWith<InboxPaginatorMetaModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2047,8 +1943,6 @@ class _$InboxPaginatorMetaModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InboxPaginatorMetaModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2106,8 +2000,6 @@ class __$$InboxPaginatorMetaModelImplCopyWithImpl<$Res>
       $Res Function(_$InboxPaginatorMetaModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InboxPaginatorMetaModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2182,14 +2074,12 @@ class _$InboxPaginatorMetaModelImpl implements _InboxPaginatorMetaModel {
                 other.lastPage == lastPage));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, currentPage, perPage, total, lastPage);
 
-  /// Create a copy of InboxPaginatorMetaModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InboxPaginatorMetaModelImplCopyWith<_$InboxPaginatorMetaModelImpl>
@@ -2229,11 +2119,8 @@ abstract class _InboxPaginatorMetaModel implements InboxPaginatorMetaModel {
   @override
   @JsonKey(name: 'last_page', fromJson: _flexibleIntFromJson)
   int? get lastPage;
-
-  /// Create a copy of InboxPaginatorMetaModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InboxPaginatorMetaModelImplCopyWith<_$InboxPaginatorMetaModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

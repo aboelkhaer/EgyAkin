@@ -137,6 +137,32 @@ class _ApiServices implements ApiServices {
   }
 
   @override
+  Future<Map<String, dynamic>> getRegistrationQuestions() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<Map<String, dynamic>>(Options(
+      method: 'GET',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          'https://api.egyakin.com/api/v3/registration/questions',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    return _result.data ?? <String, dynamic>{};
+  }
+
+  @override
   Future<GetAllDoctorsPatientsModelResponse> getAllPatients(
     int pageNumber,
     String? sort,
@@ -310,34 +336,13 @@ class _ApiServices implements ApiServices {
 
   @override
   Future<UpdateDoctorProfileModelResponse> updateProfile(
-    String firstName,
-    String lastName,
-    String email,
-    String age,
-    String specialty,
-    String workingPlace,
-    String phone,
-    String job,
-    String highestDegree,
-    String registrationNumber,
-    String userType,
+    Map<String, dynamic> body,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = {
-      'name': firstName,
-      'lname': lastName,
-      'email': email,
-      'age': age,
-      'specialty': specialty,
-      'workingplace': workingPlace,
-      'phone': phone,
-      'job': job,
-      'highestdegree': highestDegree,
-      'registration_number': registrationNumber,
-      'user_type': userType,
-    };
+    final _data = <String, dynamic>{};
+    _data.addAll(body);
     final _options = _setStreamType<UpdateDoctorProfileModelResponse>(Options(
       method: 'PUT',
       headers: _headers,
@@ -1250,18 +1255,12 @@ class _ApiServices implements ApiServices {
   }
 
   @override
-  Future<UploadProfileImageModelResponse> uploadProfileImage(File image) async {
+  Future<UploadProfileImageModelResponse> uploadProfileImage(MultipartFile image) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = FormData();
-    _data.files.add(MapEntry(
-      'image',
-      MultipartFile.fromFileSync(
-        image.path,
-        filename: image.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('image', image));
     final _options = _setStreamType<UploadProfileImageModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -1392,18 +1391,12 @@ class _ApiServices implements ApiServices {
 
   @override
   Future<UploadSyndicateCardModelResponse> uploadSyndicateCard(
-      File image) async {
+      MultipartFile image) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = FormData();
-    _data.files.add(MapEntry(
-      'syndicate_card',
-      MultipartFile.fromFileSync(
-        image.path,
-        filename: image.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('syndicate_card', image));
     final _options = _setStreamType<UploadSyndicateCardModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -2983,8 +2976,8 @@ class _ApiServices implements ApiServices {
   @override
   Future<CreateGroupInCommunityModelResponse> createGroupInCommunity(
     String name,
-    File headerImage,
-    File groupImage,
+    MultipartFile headerImage,
+    MultipartFile groupImage,
     String description,
     String privacy,
   ) async {
@@ -2996,20 +2989,8 @@ class _ApiServices implements ApiServices {
       'name',
       name,
     ));
-    _data.files.add(MapEntry(
-      'header_picture',
-      MultipartFile.fromFileSync(
-        headerImage.path,
-        filename: headerImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
-    _data.files.add(MapEntry(
-      'group_image',
-      MultipartFile.fromFileSync(
-        groupImage.path,
-        filename: groupImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('header_picture', headerImage));
+    _data.files.add(MapEntry('group_image', groupImage));
     _data.fields.add(MapEntry(
       'description',
       description,
@@ -3344,7 +3325,7 @@ class _ApiServices implements ApiServices {
   Future<UpdateGroupInCommunityModelResponse> updateGroupHeaderImageInCommunity(
     String groupId,
     String name,
-    File headerImage,
+    MultipartFile headerImage,
     String description,
     String privacy,
   ) async {
@@ -3356,13 +3337,7 @@ class _ApiServices implements ApiServices {
       'name',
       name,
     ));
-    _data.files.add(MapEntry(
-      'header_picture',
-      MultipartFile.fromFileSync(
-        headerImage.path,
-        filename: headerImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('header_picture', headerImage));
     _data.fields.add(MapEntry(
       'description',
       description,
@@ -3404,7 +3379,7 @@ class _ApiServices implements ApiServices {
   Future<UpdateGroupInCommunityModelResponse> updateGroupImageInCommunity(
     String groupId,
     String name,
-    File groupImage,
+    MultipartFile groupImage,
     String description,
     String privacy,
   ) async {
@@ -3416,13 +3391,7 @@ class _ApiServices implements ApiServices {
       'name',
       name,
     ));
-    _data.files.add(MapEntry(
-      'group_image',
-      MultipartFile.fromFileSync(
-        groupImage.path,
-        filename: groupImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('group_image', groupImage));
     _data.fields.add(MapEntry(
       'description',
       description,
@@ -3465,8 +3434,8 @@ class _ApiServices implements ApiServices {
       updateGroupWithHeaderAndGroupImageInCommunity(
     String groupId,
     String name,
-    File groupImage,
-    File headerImage,
+    MultipartFile groupImage,
+    MultipartFile headerImage,
     String description,
     String privacy,
   ) async {
@@ -3478,20 +3447,8 @@ class _ApiServices implements ApiServices {
       'name',
       name,
     ));
-    _data.files.add(MapEntry(
-      'group_image',
-      MultipartFile.fromFileSync(
-        groupImage.path,
-        filename: groupImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
-    _data.files.add(MapEntry(
-      'header_picture',
-      MultipartFile.fromFileSync(
-        headerImage.path,
-        filename: headerImage.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('group_image', groupImage));
+    _data.files.add(MapEntry('header_picture', headerImage));
     _data.fields.add(MapEntry(
       'description',
       description,
@@ -4402,7 +4359,7 @@ class _ApiServices implements ApiServices {
   @override
   Future<ProcessSectionModelResponse> processSection(
     String sectionId,
-    File audio,
+    MultipartFile audio,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -4412,13 +4369,7 @@ class _ApiServices implements ApiServices {
       'section_id',
       sectionId,
     ));
-    _data.files.add(MapEntry(
-      'audio',
-      MultipartFile.fromFileSync(
-        audio.path,
-        filename: audio.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('audio', audio));
     final _options = _setStreamType<ProcessSectionModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -4450,8 +4401,8 @@ class _ApiServices implements ApiServices {
   @override
   Future<ProcessSectionModelResponse> processSectionFiles(
     String sectionId,
-    List<File> images,
-    List<File> files,
+    List<MultipartFile> images,
+    List<MultipartFile> files,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -4461,18 +4412,8 @@ class _ApiServices implements ApiServices {
       'section_id',
       sectionId,
     ));
-    _data.files.addAll(images.map((i) => MapEntry(
-        'images[]',
-        MultipartFile.fromFileSync(
-          i.path,
-          filename: i.path.split(Platform.pathSeparator).last,
-        ))));
-    _data.files.addAll(files.map((i) => MapEntry(
-        'files[]',
-        MultipartFile.fromFileSync(
-          i.path,
-          filename: i.path.split(Platform.pathSeparator).last,
-        ))));
+    _data.files.addAll(images.map((i) => MapEntry('images[]', i)));
+    _data.files.addAll(files.map((i) => MapEntry('files[]', i)));
     final _options = _setStreamType<ProcessSectionModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -4678,10 +4619,10 @@ class _ApiServices implements ApiServices {
     String? content,
     int? replyToId,
     String? isForwarded,
-    List<File> images,
-    List<File> voices,
+    List<MultipartFile> images,
+    List<MultipartFile> voices,
     List<String> voiceDurations,
-    List<File> files,
+    List<MultipartFile> files,
     CancelToken? cancelToken,
   ) async {
     final _extra = <String, dynamic>{};
@@ -4711,27 +4652,12 @@ class _ApiServices implements ApiServices {
         isForwarded,
       ));
     }
-    _data.files.addAll(images.map((i) => MapEntry(
-        'images[]',
-        MultipartFile.fromFileSync(
-          i.path,
-          filename: i.path.split(Platform.pathSeparator).last,
-        ))));
-    _data.files.addAll(voices.map((i) => MapEntry(
-        'voices[]',
-        MultipartFile.fromFileSync(
-          i.path,
-          filename: i.path.split(Platform.pathSeparator).last,
-        ))));
+    _data.files.addAll(images.map((i) => MapEntry('images[]', i)));
+    _data.files.addAll(voices.map((i) => MapEntry('voices[]', i)));
     voiceDurations.forEach((i) {
       _data.fields.add(MapEntry('voice_durations[]', i));
     });
-    _data.files.addAll(files.map((i) => MapEntry(
-        'files[]',
-        MultipartFile.fromFileSync(
-          i.path,
-          filename: i.path.split(Platform.pathSeparator).last,
-        ))));
+    _data.files.addAll(files.map((i) => MapEntry('files[]', i)));
     final _options = _setStreamType<ChatMessageEnvelopeModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -5214,7 +5140,7 @@ class _ApiServices implements ApiServices {
     String chatType,
     String method,
     String chatTypePart,
-    File image,
+    MultipartFile image,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'chat_type': chatType};
@@ -5228,13 +5154,7 @@ class _ApiServices implements ApiServices {
       'chat_type',
       chatTypePart,
     ));
-    _data.files.add(MapEntry(
-      'image',
-      MultipartFile.fromFileSync(
-        image.path,
-        filename: image.path.split(Platform.pathSeparator).last,
-      ),
-    ));
+    _data.files.add(MapEntry('image', image));
     final _options =
         _setStreamType<ChatConversationEnvelopeModelResponse>(Options(
       method: 'POST',

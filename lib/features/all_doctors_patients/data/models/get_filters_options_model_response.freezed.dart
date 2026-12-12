@@ -24,12 +24,8 @@ mixin _$GetFiltersOptionsModelResponse {
   List<GetFiltersOptionsDataModelResponse>? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetFiltersOptionsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetFiltersOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetFiltersOptionsModelResponseCopyWith<GetFiltersOptionsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetFiltersOptionsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetFiltersOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -94,8 +88,6 @@ class __$$GetFiltersOptionsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetFiltersOptionsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetFiltersOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -145,14 +137,12 @@ class _$GetFiltersOptionsModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of GetFiltersOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetFiltersOptionsModelResponseImplCopyWith<
@@ -179,11 +169,8 @@ abstract class _GetFiltersOptionsModelResponse
 
   @override
   List<GetFiltersOptionsDataModelResponse>? get data;
-
-  /// Create a copy of GetFiltersOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetFiltersOptionsModelResponseImplCopyWith<
           _$GetFiltersOptionsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -203,12 +190,8 @@ mixin _$GetFiltersOptionsDataModelResponse {
   @JsonKey(name: 'keyboard_type')
   String? get keyboardType => throw _privateConstructorUsedError;
 
-  /// Serializes this GetFiltersOptionsDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetFiltersOptionsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetFiltersOptionsDataModelResponseCopyWith<
           GetFiltersOptionsDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -241,8 +224,6 @@ class _$GetFiltersOptionsDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetFiltersOptionsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -304,8 +285,6 @@ class __$$GetFiltersOptionsDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetFiltersOptionsDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetFiltersOptionsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -395,14 +374,12 @@ class _$GetFiltersOptionsDataModelResponseImpl
                 other.keyboardType == keyboardType));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, condition,
       const DeepCollectionEquality().hash(_values), type, keyboardType);
 
-  /// Create a copy of GetFiltersOptionsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetFiltersOptionsDataModelResponseImplCopyWith<
@@ -443,11 +420,8 @@ abstract class _GetFiltersOptionsDataModelResponse
   @override
   @JsonKey(name: 'keyboard_type')
   String? get keyboardType;
-
-  /// Create a copy of GetFiltersOptionsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetFiltersOptionsDataModelResponseImplCopyWith<
           _$GetFiltersOptionsDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

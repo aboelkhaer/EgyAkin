@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:ably_flutter/ably_flutter.dart' as ably;
+import 'package:egy_akin/features/chat/data/services/ably/ably.dart' as ably;
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
 

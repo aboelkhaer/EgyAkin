@@ -3,11 +3,14 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:egy_akin/app/constants/app_strings.dart';
+import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_file_utils.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/add_patient/data/models/get_patient_history_for_add_patient.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/patient_recommendation_model.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/get_recommendations_model_response.dart';
@@ -624,25 +627,35 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
             }
           }
           if (question.type == AppStrings.questionTypeString) {
-            if (question.question == 'National ID') {
-              String nationalID = question.answer;
-              if (nationalID.length != 14) {
-                _emitFieldError(
-                  qid,
-                  LocalizationService.instance
-                      .translate(AppStrings.nationalIDShouldHave14Digits),
-                );
-
-                isValid = false;
-                break;
-              }
-              if (int.tryParse(nationalID) == null) {
-                _emitFieldError(
-                  qid,
-                  LocalizationService.instance
-                      .translate(AppStrings.nationalIDShouldHave14Digits),
-                );
-
+            if (question.question == 'National ID' ||
+                question.question == 'Phone' ||
+                question.question == 'Mobile') {
+              final raw = question.answer?.toString() ?? '';
+              final country = _countryForQuestion(question);
+              final rule = resolveValidationRule(
+                validationByParent: question.validationByParent,
+                validation: question.validation,
+                country: country,
+              );
+              final fallback = LocalizationService.instance.translate(
+                question.question == 'National ID'
+                    ? AppStrings.nationalIDShouldHave14Digits
+                    : AppStrings.phoneShouldHave11Digits,
+              );
+              final error = question.question == 'National ID'
+                  ? validateWithRule(
+                      raw,
+                      rule: rule,
+                      fallbackMessage: fallback,
+                    )
+                  : validatePhoneForCountry(
+                      value: raw,
+                      isoCode: _isoCodeForCountry(country),
+                      rule: rule,
+                      fallbackMessage: fallback,
+                    );
+              if (error != null) {
+                _emitFieldError(qid, error);
                 isValid = false;
                 break;
               }
@@ -673,29 +686,6 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
               }
             }
 
-            if (question.question == 'Phone') {
-              String phoneNumber = question.answer;
-
-              if (phoneNumber.length != 11) {
-                _emitFieldError(
-                  qid,
-                  LocalizationService.instance
-                      .translate(AppStrings.phoneShouldHave11Digits),
-                );
-                isValid = false;
-                break;
-              }
-
-              if (int.tryParse(phoneNumber) == null) {
-                _emitFieldError(
-                  qid,
-                  LocalizationService.instance
-                      .translate(AppStrings.phoneShouldHave11Digits),
-                );
-                isValid = false;
-                break;
-              }
-            }
           }
           if (question.type == AppStrings.questionTypeRepeatable) {
             final answer = question.answer;
@@ -941,8 +931,8 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
 
       // Validate each file
       for (var pickedFile in pickedFiles) {
-        File file = File(pickedFile.path!);
-        int fileSize = await file.length(); // Size in bytes
+        File file = LocalFiles.fromPlatformFile(pickedFile)!;
+        int fileSize = await LocalFiles.length(file); // Size in bytes
         double fileSizeInMB = fileSize / (1024 * 1024); // Convert to MB
 
         // Check if individual file exceeds 1MB
@@ -1004,7 +994,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
 
       // Process valid files
       for (var pickedFile in pickedFiles) {
-        File file = File(pickedFile.path!);
+        File file = LocalFiles.fromPlatformFile(pickedFile)!;
         String fileName = pickedFile.name;
 
         // Check if the file is an image by verifying the extension
@@ -1016,7 +1006,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
             fileName.endsWith('.tiff') ||
             fileName.endsWith('.webp')) {
           // Read the image from the file
-          img.Image? image = img.decodeImage(file.readAsBytesSync());
+          img.Image? image = img.decodeImage(await LocalFiles.readBytes(file));
 
           if (image != null) {
             // Compress the image by reducing its quality to 50%
@@ -1029,7 +1019,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
           }
         } else {
           // For non-image files, just read them as normal
-          String fileData = base64Encode(await file.readAsBytes());
+          String fileData = base64Encode(await LocalFiles.readBytes(file));
           filesList.add({'file_name': fileName, 'file_data': fileData});
         }
       }
@@ -1711,5 +1701,32 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
         value.dialogMessage,
       ),
     ));
+  }
+
+  String? _countryForQuestion(QuestionModel question) {
+    final parentId = question.dependsOnQuestionId;
+    if (parentId != null) {
+      for (final q in questionModelList) {
+        if (q.id == parentId) {
+          return parentAnswerFromForm({parentId.toString(): q.answer}, parentId);
+        }
+      }
+    }
+    for (final q in questionModelList) {
+      if (q.question == 'Country') {
+        return parentAnswerFromForm({q.id.toString(): q.answer}, q.id);
+      }
+    }
+    return null;
+  }
+
+  String? _isoCodeForCountry(String? country) {
+    if (country == null || country.isEmpty) return null;
+    for (final q in questionModelList) {
+      if (q.question == 'Country' && q.optionCodes != null) {
+        return q.optionCodes![country];
+      }
+    }
+    return null;
   }
 }

@@ -99,6 +99,52 @@ class GetPatientHistoryForAddPatientModelResponse
       _$GetPatientHistoryForAddPatientModelResponseFromJson(json);
 }
 
+Map<String, List<String>>? _valuesByParentFromJson(Object? json) {
+  if (json is! Map) return null;
+  final out = <String, List<String>>{};
+  json.forEach((key, value) {
+    if (value is List) {
+      out[key.toString()] = value.map((e) => e.toString()).toList();
+    }
+  });
+  return out;
+}
+
+Map<String, String>? _optionCodesFromJson(Object? json) {
+  if (json is! Map) return null;
+  return json.map((k, v) => MapEntry(k.toString(), v.toString()));
+}
+
+Map<String, Map<String, String>>? _optionLabelsFromJson(Object? json) {
+  if (json is! Map) return null;
+  final out = <String, Map<String, String>>{};
+  json.forEach((key, value) {
+    if (value is Map) {
+      out[key.toString()] = value.map(
+        (k, v) => MapEntry(k.toString(), v.toString()),
+      );
+    }
+  });
+  return out;
+}
+
+Map<String, dynamic>? _mapFromJson(Object? json) {
+  if (json is Map<String, dynamic>) return json;
+  if (json is Map) return Map<String, dynamic>.from(json);
+  return null;
+}
+
+Map<String, dynamic>? _validationByParentFromJson(Object? json) {
+  if (json is! Map) return null;
+  final out = <String, dynamic>{};
+  json.forEach((key, value) {
+    if (value is Map) {
+      out[key.toString()] = Map<String, dynamic>.from(value);
+    }
+  });
+  return out;
+}
+
 @freezed
 class QuestionModel with _$QuestionModel {
   const factory QuestionModel({
@@ -111,6 +157,16 @@ class QuestionModel with _$QuestionModel {
     @JsonKey(name: 'updated_at') String? updatedAt,
     @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
     dynamic answer,
+    @JsonKey(name: 'depends_on_question_id') int? dependsOnQuestionId,
+    @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+    Map<String, List<String>>? valuesByParent,
+    @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+    Map<String, String>? optionCodes,
+    @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+    Map<String, Map<String, String>>? optionLabels,
+    @JsonKey(fromJson: _mapFromJson) Map<String, dynamic>? validation,
+    @JsonKey(name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+    Map<String, dynamic>? validationByParent,
   }) = _QuestionModel;
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) =>

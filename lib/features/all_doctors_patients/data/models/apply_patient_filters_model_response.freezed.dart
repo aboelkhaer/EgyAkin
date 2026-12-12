@@ -31,12 +31,8 @@ mixin _$ApplyPatientFiltersModelResponse {
   PaginationFiltersModelResponse? get pagination =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this ApplyPatientFiltersModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ApplyPatientFiltersModelResponseCopyWith<ApplyPatientFiltersModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -71,8 +67,6 @@ class _$ApplyPatientFiltersModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -106,8 +100,6 @@ class _$ApplyPatientFiltersModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $AppliedSortModelResponseCopyWith<$Res>? get sort {
@@ -120,8 +112,6 @@ class _$ApplyPatientFiltersModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PaginationFiltersModelResponseCopyWith<$Res>? get pagination {
@@ -168,8 +158,6 @@ class __$$ApplyPatientFiltersModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ApplyPatientFiltersModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -270,7 +258,7 @@ class _$ApplyPatientFiltersModelResponseImpl
                 other.pagination == pagination));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -280,9 +268,7 @@ class _$ApplyPatientFiltersModelResponseImpl
       const DeepCollectionEquality().hash(_data),
       pagination);
 
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ApplyPatientFiltersModelResponseImplCopyWith<
@@ -325,11 +311,8 @@ abstract class _ApplyPatientFiltersModelResponse
   List<PatientHomeDataModel>? get data;
   @override
   PaginationFiltersModelResponse? get pagination;
-
-  /// Create a copy of ApplyPatientFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ApplyPatientFiltersModelResponseImplCopyWith<
           _$ApplyPatientFiltersModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -346,12 +329,8 @@ mixin _$PaginationFiltersModelResponse {
   @JsonKey(name: 'last_page')
   int? get lastPage => throw _privateConstructorUsedError;
 
-  /// Serializes this PaginationFiltersModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PaginationFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PaginationFiltersModelResponseCopyWith<PaginationFiltersModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -378,8 +357,6 @@ class _$PaginationFiltersModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PaginationFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -421,8 +398,6 @@ class __$$PaginationFiltersModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$PaginationFiltersModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PaginationFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -474,13 +449,11 @@ class _$PaginationFiltersModelResponseImpl
                 other.lastPage == lastPage));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, total, lastPage);
 
-  /// Create a copy of PaginationFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PaginationFiltersModelResponseImplCopyWith<
@@ -510,11 +483,8 @@ abstract class _PaginationFiltersModelResponse
   @override
   @JsonKey(name: 'last_page')
   int? get lastPage;
-
-  /// Create a copy of PaginationFiltersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PaginationFiltersModelResponseImplCopyWith<
           _$PaginationFiltersModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

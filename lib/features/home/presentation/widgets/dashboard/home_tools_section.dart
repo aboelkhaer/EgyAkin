@@ -68,11 +68,17 @@ class HomeToolsSection extends StatelessWidget {
         );
         break;
       case 'analytics':
+        final url =
+            '${ApiEndPoint.baseUrl}/analytics?user_id=${currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
+        // Browsers have no in-app web view.
+        if (kIsWeb) {
+          openInNewTab(url);
+          break;
+        }
         navigatorKey.currentState?.pushNamed(
           AppRoutes.webview,
           arguments: AppRoutesArgs.webViewRouteArgs(
-            url:
-                '${ApiEndPoint.baseUrl}/analytics?user_id=${currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}',
+            url: url,
             title: context.tr(AppStrings.analytics),
           ),
         );

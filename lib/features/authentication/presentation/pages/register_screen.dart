@@ -1,5 +1,7 @@
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/responsive/auth_split_layout.dart';
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
 
@@ -85,182 +87,121 @@ class _RegisterScreenState extends State<RegisterScreen>
         final primary = HomeDashboardColors.primary(isDark);
         final scaffold = HomeDashboardColors.scaffold(isDark);
 
+        final split = context.isExpandedWindow;
+        final topBar = Padding(
+          padding: EdgeInsets.fromLTRB(split ? 24 : 8.w, 4.h, 16.w, 0),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18.sp,
+                  color: HomeDashboardColors.title(isDark),
+                ),
+              ),
+              Text(
+                context.tr(AppStrings.register),
+                style: TextStyle(
+                  fontSize: split ? 18 : 16.sp,
+                  fontWeight: FontWeight.w800,
+                  color: HomeDashboardColors.title(isDark),
+                ),
+              ),
+            ],
+          ),
+        );
+
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value:
               isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: scaffold,
-            body: Stack(
-              children: [
-                Positioned(
-                  top: -80,
-                  left: -50,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 220.w,
-                      height: 220.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            primary.withOpacity(isDark ? 0.22 : 0.14),
-                            primary.withOpacity(0),
-                          ],
-                        ),
-                      ),
-                    ),
+            body: AuthSplitLayout(
+              isDark: isDark,
+              topBar: topBar,
+              formMaxWidth: split ? 560 : ContentWidth.form,
+              brand: FadeTransition(
+                opacity: _heroFade,
+                child: SlideTransition(
+                  position: _heroSlide,
+                  child: _RegisterHero(
+                    isDark: isDark,
+                    primary: primary,
+                    expanded: split,
                   ),
                 ),
-                Positioned(
-                  bottom: 60,
-                  right: -70,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 200.w,
-                      height: 200.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            primary.withOpacity(isDark ? 0.12 : 0.08),
-                            primary.withOpacity(0),
-                          ],
+              ),
+              form: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!split) ...[
+                    const SizedBox(height: 8),
+                  ],
+                  FadeTransition(
+                    opacity: _cardFade,
+                    child: SlideTransition(
+                      position: _cardSlide,
+                      child: Container(
+                        padding: EdgeInsets.fromLTRB(
+                          split ? 28 : 16.w,
+                          split ? 24 : 16.h,
+                          split ? 28 : 16.w,
+                          split ? 24 : 16.h,
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-                SafeArea(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(8.w, 4.h, 16.w, 0),
-                        child: Row(
+                        decoration: HomeDashboardDecor.card(isDark).copyWith(
+                          borderRadius:
+                              BorderRadius.circular(split ? 16 : 20.r),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            IconButton(
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              icon: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 18.sp,
-                                color: HomeDashboardColors.title(isDark),
-                              ),
-                            ),
                             Text(
-                              context.tr(AppStrings.register),
+                              context.tr(AppStrings.createYourAccount),
                               style: TextStyle(
-                                fontSize: 16.sp,
+                                fontSize: split ? 22 : 15.sp,
                                 fontWeight: FontWeight.w800,
                                 color: HomeDashboardColors.title(isDark),
                               ),
                             ),
+                            SizedBox(height: split ? 6 : 4.h),
+                            Text(
+                              context.tr(
+                                AppStrings.joinClinicalCollaborationNetwork,
+                              ),
+                              style: TextStyle(
+                                fontSize: split ? 14 : 11.sp,
+                                fontWeight: FontWeight.w500,
+                                color: HomeDashboardColors.subtitle(isDark),
+                              ),
+                            ),
+                            SizedBox(height: split ? 18 : 14.h),
+                            RegisterForm(
+                              cubit: cubit,
+                              isDark: isDark,
+                            ),
+                            SizedBox(height: split ? 16 : 12.h),
+                            _PrivacyAgreementRow(
+                              cubit: cubit,
+                              isDark: isDark,
+                            ),
+                            SizedBox(height: split ? 18 : 14.h),
+                            RegisterBotton(
+                              cubit: cubit,
+                              isDark: isDark,
+                            ),
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: Center(
-                          child: SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: 420.w),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  FadeTransition(
-                                    opacity: _heroFade,
-                                    child: SlideTransition(
-                                      position: _heroSlide,
-                                      child: _RegisterHero(
-                                        isDark: isDark,
-                                        primary: primary,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 18.h),
-                                  FadeTransition(
-                                    opacity: _cardFade,
-                                    child: SlideTransition(
-                                      position: _cardSlide,
-                                      child: Container(
-                                        padding: EdgeInsets.fromLTRB(
-                                          16.w,
-                                          16.h,
-                                          16.w,
-                                          16.h,
-                                        ),
-                                        decoration:
-                                            HomeDashboardDecor.card(isDark)
-                                                .copyWith(
-                                          borderRadius:
-                                              BorderRadius.circular(20.r),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            Text(
-                                              context.tr(
-                                                AppStrings.createYourAccount,
-                                              ),
-                                              style: TextStyle(
-                                                fontSize: 15.sp,
-                                                fontWeight: FontWeight.w800,
-                                                color:
-                                                    HomeDashboardColors.title(
-                                                  isDark,
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(height: 4.h),
-                                            Text(
-                                              context.tr(
-                                                AppStrings
-                                                    .joinClinicalCollaborationNetwork,
-                                              ),
-                                              style: TextStyle(
-                                                fontSize: 11.sp,
-                                                fontWeight: FontWeight.w500,
-                                                color: HomeDashboardColors
-                                                    .subtitle(isDark),
-                                              ),
-                                            ),
-                                            SizedBox(height: 14.h),
-                                            RegisterForm(
-                                              cubit: cubit,
-                                              isDark: isDark,
-                                            ),
-                                            SizedBox(height: 12.h),
-                                            _PrivacyAgreementRow(
-                                              cubit: cubit,
-                                              isDark: isDark,
-                                            ),
-                                            SizedBox(height: 14.h),
-                                            RegisterBotton(
-                                              cubit: cubit,
-                                              isDark: isDark,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 16.h),
-                                  FadeTransition(
-                                    opacity: _footerFade,
-                                    child: AlreadyHaveAnAccountLine(
-                                      isDark: isDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  SizedBox(height: split ? 20 : 16.h),
+                  FadeTransition(
+                    opacity: _footerFade,
+                    child: AlreadyHaveAnAccountLine(isDark: isDark),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -272,29 +213,33 @@ class _RegisterScreenState extends State<RegisterScreen>
 class _RegisterHero extends StatelessWidget {
   final bool isDark;
   final Color primary;
+  final bool expanded;
 
   const _RegisterHero({
     required this.isDark,
     required this.primary,
+    this.expanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = expanded ? 88.0 : 68.r;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 68.r,
-          height: 68.r,
-          padding: EdgeInsets.all(11.r),
+          width: iconSize,
+          height: iconSize,
+          padding: EdgeInsets.all(expanded ? 16 : 11.r),
           decoration: BoxDecoration(
             color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(expanded ? 28 : 20.r),
             border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.8),
+              color: HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
             ),
             boxShadow: [
               BoxShadow(
-                color: primary.withOpacity(isDark ? 0.28 : 0.16),
+                color: primary.withValues(alpha: isDark ? 0.28 : 0.16),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -305,28 +250,35 @@ class _RegisterHero extends StatelessWidget {
             fit: BoxFit.contain,
           ),
         ),
-        SizedBox(height: 14.h),
+        SizedBox(height: expanded ? 28 : 14.h),
         Text(
           context.tr(AppStrings.getStarted),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 22.sp,
+            fontSize: expanded ? 36.0 : 22.sp,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            letterSpacing: -0.6,
             color: HomeDashboardColors.title(isDark),
           ),
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: expanded ? 12 : 6.h),
         Text(
           context.tr(AppStrings.createAccountToCollaborate),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 12.sp,
-            height: 1.4,
+            fontSize: expanded ? 15.0 : 12.sp,
+            height: 1.45,
             fontWeight: FontWeight.w500,
             color: HomeDashboardColors.subtitle(isDark),
           ),
         ),
+        if (expanded) ...[
+          const SizedBox(height: 28),
+          Image.asset(
+            isDark ? AppImages.whiteEgyAkin : AppImages.blackEgyAkin,
+            height: 18,
+          ),
+        ],
       ],
     );
   }

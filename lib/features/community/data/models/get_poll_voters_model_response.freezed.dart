@@ -24,12 +24,8 @@ mixin _$GetPollVotersModelResponse {
   List<DoctorModel>? get data => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPollVotersModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPollVotersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPollVotersModelResponseCopyWith<GetPollVotersModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -55,8 +51,6 @@ class _$GetPollVotersModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPollVotersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -98,8 +92,6 @@ class __$$GetPollVotersModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPollVotersModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPollVotersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -157,14 +149,12 @@ class _$GetPollVotersModelResponseImpl implements _GetPollVotersModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, const DeepCollectionEquality().hash(_data), message);
 
-  /// Create a copy of GetPollVotersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPollVotersModelResponseImplCopyWith<_$GetPollVotersModelResponseImpl>
@@ -192,11 +182,8 @@ abstract class _GetPollVotersModelResponse
   List<DoctorModel>? get data;
   @override
   String? get message;
-
-  /// Create a copy of GetPollVotersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPollVotersModelResponseImplCopyWith<_$GetPollVotersModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

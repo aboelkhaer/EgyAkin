@@ -50,9 +50,7 @@ mixin _$OnboardingState {
   }) =>
       throw _privateConstructorUsedError;
 
-  /// Create a copy of OnboardingState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $OnboardingStateCopyWith<OnboardingState> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -76,8 +74,6 @@ class _$OnboardingStateCopyWithImpl<$Res, $Val extends OnboardingState>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of OnboardingState
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -111,8 +107,6 @@ class __$$ChangedImplCopyWithImpl<$Res>
       _$ChangedImpl _value, $Res Function(_$ChangedImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of OnboardingState
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -152,9 +146,7 @@ class _$ChangedImpl implements _Changed {
   @override
   int get hashCode => Object.hash(runtimeType, dotsPosition);
 
-  /// Create a copy of OnboardingState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChangedImplCopyWith<_$ChangedImpl> get copyWith =>
@@ -222,11 +214,8 @@ abstract class _Changed implements OnboardingState {
 
   @override
   int get dotsPosition;
-
-  /// Create a copy of OnboardingState
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChangedImplCopyWith<_$ChangedImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

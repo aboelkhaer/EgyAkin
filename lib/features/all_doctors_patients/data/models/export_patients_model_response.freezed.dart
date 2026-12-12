@@ -27,12 +27,8 @@ mixin _$ExportPatientsModelResponse {
   @JsonKey(name: 'patient_count')
   int? get patientCount => throw _privateConstructorUsedError;
 
-  /// Serializes this ExportPatientsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ExportPatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ExportPatientsModelResponseCopyWith<ExportPatientsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -62,8 +58,6 @@ class _$ExportPatientsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ExportPatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -113,8 +107,6 @@ class __$$ExportPatientsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ExportPatientsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ExportPatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -177,13 +169,11 @@ class _$ExportPatientsModelResponseImpl
                 other.patientCount == patientCount));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message, fileUrl, patientCount);
 
-  /// Create a copy of ExportPatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ExportPatientsModelResponseImplCopyWith<_$ExportPatientsModelResponseImpl>
@@ -217,11 +207,8 @@ abstract class _ExportPatientsModelResponse
   @override
   @JsonKey(name: 'patient_count')
   int? get patientCount;
-
-  /// Create a copy of ExportPatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ExportPatientsModelResponseImplCopyWith<_$ExportPatientsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

@@ -14,7 +14,7 @@ class SlideFromRightPageRoute<T> extends PageRouteBuilder<T> {
           transitionDuration: duration,
           reverseTransitionDuration: reverseDuration,
           pageBuilder: (context, animation, secondaryAnimation) {
-            return EdgeSwipeBack(child: builder(context));
+            return framedRoutePage(context, builder);
           },
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             final curved = CurvedAnimation(

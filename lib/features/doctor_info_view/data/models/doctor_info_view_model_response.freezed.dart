@@ -30,13 +30,12 @@ mixin _$DoctorInfoViewModelResponse {
   @JsonKey(name: 'saved_posts_count')
   String? get savedPostsCount => throw _privateConstructorUsedError;
   DoctorModel? get data => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields =>
+      throw _privateConstructorUsedError;
 
-  /// Serializes this DoctorInfoViewModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DoctorInfoViewModelResponseCopyWith<DoctorInfoViewModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -54,7 +53,9 @@ abstract class $DoctorInfoViewModelResponseCopyWith<$Res> {
       @JsonKey(name: 'score_value') String? scoreValue,
       @JsonKey(name: 'posts_count') String? postsCount,
       @JsonKey(name: 'saved_posts_count') String? savedPostsCount,
-      DoctorModel? data});
+      DoctorModel? data,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      List<RegistrationFieldModel>? profileFields});
 
   $DoctorModelCopyWith<$Res>? get data;
 }
@@ -70,8 +71,6 @@ class _$DoctorInfoViewModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -80,6 +79,7 @@ class _$DoctorInfoViewModelResponseCopyWithImpl<$Res,
     Object? postsCount = freezed,
     Object? savedPostsCount = freezed,
     Object? data = freezed,
+    Object? profileFields = freezed,
   }) {
     return _then(_value.copyWith(
       patientCount: freezed == patientCount
@@ -102,11 +102,13 @@ class _$DoctorInfoViewModelResponseCopyWithImpl<$Res,
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
               as DoctorModel?,
+      profileFields: freezed == profileFields
+          ? _value.profileFields
+          : profileFields // ignore: cast_nullable_to_non_nullable
+              as List<RegistrationFieldModel>?,
     ) as $Val);
   }
 
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get data {
@@ -134,7 +136,9 @@ abstract class _$$DoctorInfoViewModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'score_value') String? scoreValue,
       @JsonKey(name: 'posts_count') String? postsCount,
       @JsonKey(name: 'saved_posts_count') String? savedPostsCount,
-      DoctorModel? data});
+      DoctorModel? data,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      List<RegistrationFieldModel>? profileFields});
 
   @override
   $DoctorModelCopyWith<$Res>? get data;
@@ -150,8 +154,6 @@ class __$$DoctorInfoViewModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$DoctorInfoViewModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -160,6 +162,7 @@ class __$$DoctorInfoViewModelResponseImplCopyWithImpl<$Res>
     Object? postsCount = freezed,
     Object? savedPostsCount = freezed,
     Object? data = freezed,
+    Object? profileFields = freezed,
   }) {
     return _then(_$DoctorInfoViewModelResponseImpl(
       patientCount: freezed == patientCount
@@ -182,6 +185,10 @@ class __$$DoctorInfoViewModelResponseImplCopyWithImpl<$Res>
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
               as DoctorModel?,
+      profileFields: freezed == profileFields
+          ? _value._profileFields
+          : profileFields // ignore: cast_nullable_to_non_nullable
+              as List<RegistrationFieldModel>?,
     ));
   }
 }
@@ -195,7 +202,10 @@ class _$DoctorInfoViewModelResponseImpl
       @JsonKey(name: 'score_value') this.scoreValue,
       @JsonKey(name: 'posts_count') this.postsCount,
       @JsonKey(name: 'saved_posts_count') this.savedPostsCount,
-      this.data});
+      this.data,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      final List<RegistrationFieldModel>? profileFields})
+      : _profileFields = profileFields;
 
   factory _$DoctorInfoViewModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -215,10 +225,20 @@ class _$DoctorInfoViewModelResponseImpl
   final String? savedPostsCount;
   @override
   final DoctorModel? data;
+  final List<RegistrationFieldModel>? _profileFields;
+  @override
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields {
+    final value = _profileFields;
+    if (value == null) return null;
+    if (_profileFields is EqualUnmodifiableListView) return _profileFields;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   @override
   String toString() {
-    return 'DoctorInfoViewModelResponse(patientCount: $patientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, data: $data)';
+    return 'DoctorInfoViewModelResponse(patientCount: $patientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, data: $data, profileFields: $profileFields)';
   }
 
   @override
@@ -234,17 +254,23 @@ class _$DoctorInfoViewModelResponseImpl
                 other.postsCount == postsCount) &&
             (identical(other.savedPostsCount, savedPostsCount) ||
                 other.savedPostsCount == savedPostsCount) &&
-            (identical(other.data, data) || other.data == data));
+            (identical(other.data, data) || other.data == data) &&
+            const DeepCollectionEquality()
+                .equals(other._profileFields, _profileFields));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, patientCount, scoreValue, postsCount, savedPostsCount, data);
+      runtimeType,
+      patientCount,
+      scoreValue,
+      postsCount,
+      savedPostsCount,
+      data,
+      const DeepCollectionEquality().hash(_profileFields));
 
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DoctorInfoViewModelResponseImplCopyWith<_$DoctorInfoViewModelResponseImpl>
@@ -262,11 +288,14 @@ class _$DoctorInfoViewModelResponseImpl
 abstract class _DoctorInfoViewModelResponse
     implements DoctorInfoViewModelResponse {
   const factory _DoctorInfoViewModelResponse(
-      {@JsonKey(name: 'patient_count') final String? patientCount,
-      @JsonKey(name: 'score_value') final String? scoreValue,
-      @JsonKey(name: 'posts_count') final String? postsCount,
-      @JsonKey(name: 'saved_posts_count') final String? savedPostsCount,
-      final DoctorModel? data}) = _$DoctorInfoViewModelResponseImpl;
+          {@JsonKey(name: 'patient_count') final String? patientCount,
+          @JsonKey(name: 'score_value') final String? scoreValue,
+          @JsonKey(name: 'posts_count') final String? postsCount,
+          @JsonKey(name: 'saved_posts_count') final String? savedPostsCount,
+          final DoctorModel? data,
+          @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+          final List<RegistrationFieldModel>? profileFields}) =
+      _$DoctorInfoViewModelResponseImpl;
 
   factory _DoctorInfoViewModelResponse.fromJson(Map<String, dynamic> json) =
       _$DoctorInfoViewModelResponseImpl.fromJson;
@@ -285,11 +314,11 @@ abstract class _DoctorInfoViewModelResponse
   String? get savedPostsCount;
   @override
   DoctorModel? get data;
-
-  /// Create a copy of DoctorInfoViewModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields;
+  @override
+  @JsonKey(ignore: true)
   _$$DoctorInfoViewModelResponseImplCopyWith<_$DoctorInfoViewModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

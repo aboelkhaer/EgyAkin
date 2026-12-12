@@ -24,12 +24,8 @@ mixin _$PostCommentsModelResponse {
   bool? get value => throw _privateConstructorUsedError;
   List<CommentModel>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this PostCommentsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PostCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PostCommentsModelResponseCopyWith<PostCommentsModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -54,8 +50,6 @@ class _$PostCommentsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PostCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -97,8 +91,6 @@ class __$$PostCommentsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$PostCommentsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PostCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -154,14 +146,12 @@ class _$PostCommentsModelResponseImpl implements _PostCommentsModelResponse {
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, value, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of PostCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PostCommentsModelResponseImplCopyWith<_$PostCommentsModelResponseImpl>
@@ -188,11 +178,8 @@ abstract class _PostCommentsModelResponse implements PostCommentsModelResponse {
   bool? get value;
   @override
   List<CommentModel>? get data;
-
-  /// Create a copy of PostCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PostCommentsModelResponseImplCopyWith<_$PostCommentsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -209,12 +196,8 @@ mixin _$CommentModel {
   String? get updatedAt => throw _privateConstructorUsedError;
   DoctorModel? get doctor => throw _privateConstructorUsedError;
 
-  /// Serializes this CommentModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $CommentModelCopyWith<CommentModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -244,8 +227,6 @@ class _$CommentModelCopyWithImpl<$Res, $Val extends CommentModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -274,8 +255,6 @@ class _$CommentModelCopyWithImpl<$Res, $Val extends CommentModel>
     ) as $Val);
   }
 
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctor {
@@ -315,8 +294,6 @@ class __$$CommentModelImplCopyWithImpl<$Res>
       _$CommentModelImpl _value, $Res Function(_$CommentModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -385,13 +362,11 @@ class _$CommentModelImpl implements _CommentModel {
             (identical(other.doctor, doctor) || other.doctor == doctor));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, content, updatedAt, doctor);
 
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$CommentModelImplCopyWith<_$CommentModelImpl> get copyWith =>
@@ -424,11 +399,8 @@ abstract class _CommentModel implements CommentModel {
   String? get updatedAt;
   @override
   DoctorModel? get doctor;
-
-  /// Create a copy of CommentModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$CommentModelImplCopyWith<_$CommentModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

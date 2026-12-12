@@ -23,12 +23,8 @@ JoinGroupModelResponse _$JoinGroupModelResponseFromJson(
 mixin _$JoinGroupModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this JoinGroupModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of JoinGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $JoinGroupModelResponseCopyWith<JoinGroupModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -53,8 +49,6 @@ class _$JoinGroupModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of JoinGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -91,8 +85,6 @@ class __$$JoinGroupModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$JoinGroupModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of JoinGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -131,13 +123,11 @@ class _$JoinGroupModelResponseImpl implements _JoinGroupModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of JoinGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$JoinGroupModelResponseImplCopyWith<_$JoinGroupModelResponseImpl>
@@ -161,11 +151,8 @@ abstract class _JoinGroupModelResponse implements JoinGroupModelResponse {
 
   @override
   String? get message;
-
-  /// Create a copy of JoinGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$JoinGroupModelResponseImplCopyWith<_$JoinGroupModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

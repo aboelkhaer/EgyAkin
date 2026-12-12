@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:egy_akin/features/all_doctors_patients/domain/usecases/export_patients_usecase.dart';
+import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
 import 'package:egy_akin/features/chat_room/data/datasources/chat_room_datasource.dart';
@@ -206,12 +207,19 @@ Future<void> diInit() async {
   final sharedPrefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
   sl.registerLazySingleton<AppPreferences>(() => AppPreferences(sl()));
+  sl.registerLazySingleton<RegistrationFormCache>(
+    () => RegistrationFormCache(sl()),
+  );
   sl.registerLazySingleton<DioFactory>(() => DioFactory(appPreferences: sl()));
   Dio dio = await sl<DioFactory>().getDio();
   sl.registerLazySingleton(() => dio);
   sl.registerLazySingleton<ApiServices>(() => ApiServices(dio));
-  sl.registerLazySingleton(() => InternetConnectionChecker());
-  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+  if (kIsWeb) {
+    sl.registerLazySingleton<NetworkInfo>(() => BrowserNetworkInfo());
+  } else {
+    sl.registerLazySingleton(() => InternetConnectionChecker());
+    sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+  }
   sl.registerLazySingleton<NotificationServices>(() => NotificationServices());
 
   //! Cubit

@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
+import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -36,45 +38,51 @@ class InformationTab extends StatelessWidget {
                 changesCounter,
               ) {
                 final data = doctorInfo?.data;
-                final rows = <_InfoRowData>[
-                  _InfoRowData(
-                    icon: Icons.work_outline_rounded,
-                    accent: const Color(0xFF8B5CF6),
-                    label: context.tr(AppStrings.job),
-                    value: data?.job ?? context.tr(AppStrings.noData),
-                  ),
-                  _InfoRowData(
-                    icon: Icons.apartment_rounded,
-                    accent: const Color(0xFF0EA5E9),
-                    label: context.tr(AppStrings.workPlace),
-                    value: data?.workingplace ?? context.tr(AppStrings.noData),
-                  ),
-                  _InfoRowData(
-                    icon: Icons.biotech_outlined,
-                    accent: const Color(0xFF14B8A6),
-                    label: context.tr(AppStrings.specialty),
-                    value: data?.specialty ?? context.tr(AppStrings.noData),
-                  ),
-                  _InfoRowData(
-                    icon: Icons.school_outlined,
-                    accent: const Color(0xFFF59E0B),
-                    label: context.tr(AppStrings.highestDegree),
-                    value:
-                        data?.highestdegree ?? context.tr(AppStrings.noData),
-                  ),
-                  _InfoRowData(
-                    icon: Icons.mail_outline_rounded,
-                    accent: const Color(0xFF3B82F6),
-                    label: context.tr(AppStrings.email),
-                    value: data?.email ?? context.tr(AppStrings.noData),
-                  ),
-                  _InfoRowData(
-                    icon: Icons.phone_outlined,
-                    accent: const Color(0xFF22C55E),
-                    label: context.tr(AppStrings.phone),
-                    value: data?.phone ?? context.tr(AppStrings.noData),
-                  ),
-                ];
+                final lang = LocalizationService.instance.currentLanguageCode;
+                final profileFields = doctorInfo?.profileFields;
+                final rows = (profileFields != null && profileFields.isNotEmpty)
+                    ? _rowsFromProfileFields(context, profileFields, lang)
+                    : <_InfoRowData>[
+                        _InfoRowData(
+                          icon: Icons.work_outline_rounded,
+                          accent: const Color(0xFF8B5CF6),
+                          label: context.tr(AppStrings.job),
+                          value: data?.job ?? context.tr(AppStrings.noData),
+                        ),
+                        _InfoRowData(
+                          icon: Icons.apartment_rounded,
+                          accent: const Color(0xFF0EA5E9),
+                          label: context.tr(AppStrings.workPlace),
+                          value:
+                              data?.workingplace ?? context.tr(AppStrings.noData),
+                        ),
+                        _InfoRowData(
+                          icon: Icons.biotech_outlined,
+                          accent: const Color(0xFF14B8A6),
+                          label: context.tr(AppStrings.specialty),
+                          value:
+                              data?.specialty ?? context.tr(AppStrings.noData),
+                        ),
+                        _InfoRowData(
+                          icon: Icons.school_outlined,
+                          accent: const Color(0xFFF59E0B),
+                          label: context.tr(AppStrings.highestDegree),
+                          value: data?.highestdegree ??
+                              context.tr(AppStrings.noData),
+                        ),
+                        _InfoRowData(
+                          icon: Icons.mail_outline_rounded,
+                          accent: const Color(0xFF3B82F6),
+                          label: context.tr(AppStrings.email),
+                          value: data?.email ?? context.tr(AppStrings.noData),
+                        ),
+                        _InfoRowData(
+                          icon: Icons.phone_outlined,
+                          accent: const Color(0xFF22C55E),
+                          label: context.tr(AppStrings.phone),
+                          value: data?.phone ?? context.tr(AppStrings.noData),
+                        ),
+                      ];
 
                 final content = Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
@@ -128,6 +136,84 @@ class InformationTab extends StatelessWidget {
         );
       },
     );
+  }
+
+  List<_InfoRowData> _rowsFromProfileFields(
+    BuildContext context,
+    List<RegistrationFieldModel> fields,
+    String lang,
+  ) {
+    const accents = <Color>[
+      Color(0xFF8B5CF6),
+      Color(0xFF0EA5E9),
+      Color(0xFF14B8A6),
+      Color(0xFFF59E0B),
+      Color(0xFF3B82F6),
+      Color(0xFF22C55E),
+      Color(0xFFEF4444),
+      Color(0xFF64748B),
+    ];
+    const icons = <IconData>[
+      Icons.work_outline_rounded,
+      Icons.apartment_rounded,
+      Icons.biotech_outlined,
+      Icons.school_outlined,
+      Icons.mail_outline_rounded,
+      Icons.phone_outlined,
+      Icons.badge_outlined,
+      Icons.info_outline_rounded,
+    ];
+
+    final rows = <_InfoRowData>[];
+    var i = 0;
+    for (final field in fields) {
+      // Skip account-type switch and password-like keys on the info tab.
+      final key = field.key ?? '';
+      if (key == 'user_type' ||
+          key == 'password' ||
+          key == 'password_confirmation') {
+        continue;
+      }
+      if (field.showInProfile == false) continue;
+
+      final raw = field.value;
+      String display;
+      if (raw == null || raw.toString().trim().isEmpty) {
+        display = context.tr(AppStrings.noData);
+      } else if ((field.type ?? '').toLowerCase() == 'select' ||
+          (field.type ?? '').toLowerCase() == 'multiple') {
+        if (raw is List) {
+          display = raw
+              .map(
+                (v) => optionLabelFor(
+                  value: v,
+                  optionLabels: field.optionLabels,
+                  languageCode: lang,
+                ),
+              )
+              .join(', ');
+        } else {
+          display = optionLabelFor(
+            value: raw,
+            optionLabels: field.optionLabels,
+            languageCode: lang,
+          );
+        }
+      } else {
+        display = raw.toString();
+      }
+
+      rows.add(
+        _InfoRowData(
+          icon: icons[i % icons.length],
+          accent: accents[i % accents.length],
+          label: field.labelFor(lang),
+          value: display,
+        ),
+      );
+      i++;
+    }
+    return rows;
   }
 }
 

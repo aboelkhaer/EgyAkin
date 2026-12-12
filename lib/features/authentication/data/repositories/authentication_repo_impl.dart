@@ -38,16 +38,12 @@ class AuthenticationRepositoryImpl extends AuthenticationRepository {
 
   @override
   Future<Either<Failure, AuthenticationModelResponse>> register({
-    required DoctorModel doctorModel,
-    String? inviteCode,
-    String? inviteToken,
+    required Map<String, dynamic> body,
   }) async {
     if (await networkInfo.isConnected) {
       try {
         final response = await authenticationRemoteDataSource.register(
-          doctorModel: doctorModel,
-          inviteCode: inviteCode,
-          inviteToken: inviteToken,
+          body: body,
         );
         await sl<AppPreferences>()
             .setData(AppLocalStrings.keyToken, response.token ?? '');

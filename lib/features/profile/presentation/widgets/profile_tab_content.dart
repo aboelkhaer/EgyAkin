@@ -122,139 +122,154 @@ class ProfileTabContent extends StatelessWidget {
             doctor: effectiveDoctor,
           );
 
-          return CustomScrollView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
-            slivers: [
-              SliverToBoxAdapter(
-                child: _ProfileHeader(
-                  isDark: isDark,
-                  primary: primary,
-                  initials: _initials,
-                  imageUrl: imageUrl,
-                  userId: doctorFromCubit.id ?? currentDoctorModel.id,
-                  imageRevision: cubit.imageRevision,
-                  displayName: _displayName,
-                  specialtyLine: _specialtyLine,
-                  isVerified: _isVerified,
-                  isCameraBusy: isCameraBusy,
-                  onAvatarTap: () => _openDoctorInfo(),
-                  onCameraTap: isCameraBusy
-                      ? null
-                      : () => _onChangeProfilePhoto(context, cubit),
-                ),
+          final wide = context.isWideWindow;
+          return CenteredScrollPadding(
+            maxWidth: ContentWidth.reading,
+            builder: (context, gutter) => CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
-              if (bothVerified)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                    child: _VerificationCard(isDark: isDark),
-                  ),
-                )
-              else
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                    child: ProfileEmailVerificationStatus(
-                      isDark: isDark,
-                      isVerified: emailVerified,
-                      email: effectiveDoctor.email ??
-                          doctorFromCubit.email ??
-                          currentDoctorModel.email,
-                      onTap: () {
-                        navigatorKey.currentState?.pushNamed(
-                          AppRoutes.emailVerification,
-                          arguments:
-                              AppRoutesArgs.emailVerificationRouteArgs(
-                            currentDoctorModel: effectiveDoctor,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              if (needsSyndicateCardVerification(
-                doctor: effectiveDoctor,
-                homeData: effectiveHome,
-              ))
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
-                    child: BlocBuilder<HomeCubit, HomeState>(
-                      builder: (context, homeState) {
-                        final isUploading = homeState.maybeWhen(
-                          loaded: (
-                            _,
-                            __,
-                            ___,
-                            ____,
-                            isUploadingSyndicateCard,
-                            _____,
-                            ______,
-                            _______,
-                            ________,
-                            _________,
-                          ) =>
-                              isUploadingSyndicateCard,
-                          orElse: () => false,
-                        );
-                        return ProfileSyndicateCardStatus(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: gutter),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _ProfileHeader(
                           isDark: isDark,
-                          isPending:
-                              isSyndicateCardPending(effectiveHome),
-                          isUploading: isUploading,
-                          onTap: () {
-                            context.read<HomeCubit>().uploadSyndicateCard();
-                          },
-                        );
-                      },
-                    ),
+                          primary: primary,
+                          initials: _initials,
+                          imageUrl: imageUrl,
+                          userId: doctorFromCubit.id ?? currentDoctorModel.id,
+                          imageRevision: cubit.imageRevision,
+                          displayName: _displayName,
+                          specialtyLine: _specialtyLine,
+                          isVerified: _isVerified,
+                          isCameraBusy: isCameraBusy,
+                          onAvatarTap: () => _openDoctorInfo(),
+                          onCameraTap: isCameraBusy
+                              ? null
+                              : () => _onChangeProfilePhoto(context, cubit),
+                        ),
+                      ),
+                      if (bothVerified)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                            child: _VerificationCard(isDark: isDark),
+                          ),
+                        )
+                      else
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                            child: ProfileEmailVerificationStatus(
+                              isDark: isDark,
+                              isVerified: emailVerified,
+                              email: effectiveDoctor.email ??
+                                  doctorFromCubit.email ??
+                                  currentDoctorModel.email,
+                              onTap: () {
+                                navigatorKey.currentState?.pushNamed(
+                                  AppRoutes.emailVerification,
+                                  arguments:
+                                      AppRoutesArgs.emailVerificationRouteArgs(
+                                    currentDoctorModel: effectiveDoctor,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      if (needsSyndicateCardVerification(
+                        doctor: effectiveDoctor,
+                        homeData: effectiveHome,
+                      ))
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
+                            child: BlocBuilder<HomeCubit, HomeState>(
+                              builder: (context, homeState) {
+                                final isUploading = homeState.maybeWhen(
+                                  loaded: (
+                                    _,
+                                    __,
+                                    ___,
+                                    ____,
+                                    isUploadingSyndicateCard,
+                                    _____,
+                                    ______,
+                                    _______,
+                                    ________,
+                                    _________,
+                                  ) =>
+                                      isUploadingSyndicateCard,
+                                  orElse: () => false,
+                                );
+                                return ProfileSyndicateCardStatus(
+                                  isDark: isDark,
+                                  isPending:
+                                      isSyndicateCardPending(effectiveHome),
+                                  isUploading: isUploading,
+                                  onTap: () {
+                                    context
+                                        .read<HomeCubit>()
+                                        .uploadSyndicateCard();
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
+                          child: _StatsGrid(
+                            isDark: isDark,
+                            showClinicalStats: isResearchUser,
+                            patients: homeCubit.myPlusMarkedPatientsCount,
+                            score: context.read<HomeCubit>().doctorScore ??
+                                currentDoctorPoints.toString(),
+                            savedPosts: effectiveHome.savedPosts ?? '0',
+                            allPosts: effectiveHome.postsCount ?? '0',
+                            onPatients: () => _openPatients(context),
+                            onScore: () => _openScore(context),
+                            onSaved: () => _openSavedPosts(context),
+                            onAllPosts: () => _openAllPosts(context),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
+                          child: _MenuCard(
+                            isDark: isDark,
+                            items: _menuItems(
+                              context,
+                              showResearchFeatures: isResearchUser,
+                              homeData: effectiveHome,
+                              doctor: effectiveDoctor,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          // Phones clear the floating bottom nav.
+                          padding: EdgeInsets.fromLTRB(
+                              16.w, 12.h, 16.w, wide ? 24.h : 100.h),
+                          child: _SignOutCard(
+                            isDark: isDark,
+                            loading: signingOut,
+                            onTap: signingOut ? null : () => cubit.signOut(),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                  child: _StatsGrid(
-                    isDark: isDark,
-                    showClinicalStats: isResearchUser,
-                    patients: homeCubit.myPlusMarkedPatientsCount,
-                    score: context.read<HomeCubit>().doctorScore ??
-                        currentDoctorPoints.toString(),
-                    savedPosts: effectiveHome.savedPosts ?? '0',
-                    allPosts: effectiveHome.postsCount ?? '0',
-                    onPatients: () => _openPatients(context),
-                    onScore: () => _openScore(context),
-                    onSaved: () => _openSavedPosts(context),
-                    onAllPosts: () => _openAllPosts(context),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                  child: _MenuCard(
-                    isDark: isDark,
-                    items: _menuItems(
-                      context,
-                      showResearchFeatures: isResearchUser,
-                      homeData: effectiveHome,
-                      doctor: effectiveDoctor,
-                    ),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 100.h),
-                  child: _SignOutCard(
-                    isDark: isDark,
-                    loading: signingOut,
-                    onTap: signingOut ? null : () => cubit.signOut(),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -340,6 +355,7 @@ class ProfileTabContent extends StatelessWidget {
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
+              settings: const RouteSettings(name: AppRoutes.more),
               builder: (_) => BlocProvider(
                 create: (_) => sl<MoreCubit>(),
                 child: MoreScreen(
@@ -506,7 +522,7 @@ class ProfileTabContent extends StatelessWidget {
                         ),
                       ),
                       child: ClipOval(
-                        child: Image.file(
+                        child: LocalFiles.image(
                           picked,
                           fit: BoxFit.cover,
                           gaplessPlayback: true,
@@ -542,8 +558,7 @@ class ProfileTabContent extends StatelessWidget {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             child: Text(
                               context.tr(AppStrings.cancel),
@@ -566,8 +581,7 @@ class ProfileTabContent extends StatelessWidget {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             child: Text(
                               context.tr(AppStrings.confirm),
@@ -800,7 +814,8 @@ class _ProfileHeader extends StatelessWidget {
                                       boxShadow: [
                                         BoxShadow(
                                           color: const Color(0xFF22D3EE)
-                                              .withOpacity(isDark ? 0.35 : 0.28),
+                                              .withOpacity(
+                                                  isDark ? 0.35 : 0.28),
                                           blurRadius: 14,
                                           offset: const Offset(0, 4),
                                         ),
@@ -1100,8 +1115,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
               final ay =
                   -0.55 + (i % 3) * 0.4 + drift * 0.06 * (i.isEven ? 1 : -1);
               return Align(
-                alignment:
-                    Alignment(ax.clamp(-1.0, 0.4), ay.clamp(-0.85, 0.7)),
+                alignment: Alignment(ax.clamp(-1.0, 0.4), ay.clamp(-0.85, 0.7)),
                 child: IgnorePointer(
                   child: Container(
                     width: 4 + (i % 3).toDouble(),

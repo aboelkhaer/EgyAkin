@@ -5,6 +5,7 @@ import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/community/data/models/get_posts_community_model_response.dart';
 import 'package:egy_akin/features/create_post_in_community/data/models/poll_model.dart';
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/creat_post_with_text_in_community_usecase.dart';
@@ -149,7 +150,7 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
         return;
       }
 
-      imagesPicked.addAll(pickedFiles.map((x) => File(x.path)));
+      imagesPicked.addAll(pickedFiles.map(LocalFiles.fromXFile));
       emit(loadedState());
     } catch (e) {
       debugPrint('Error picking images: $e');
@@ -205,6 +206,9 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
   /// Prepares files based on [uploadMode] right before upload.
   Future<List<File>> _filesForUpload() async {
     if (imagesPicked.isEmpty) return const [];
+    // Browsers have no isolates or temp directory: re-encoding here would
+    // freeze the page, so web uploads the picked images as-is.
+    if (kIsWeb) return List.of(imagesPicked);
 
     if (uploadMode == PostImageUploadMode.fast) {
       return Future.wait(imagesPicked.map(_optimizeImage));
@@ -394,16 +398,8 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
     }
   }
 
-  Future<List<MultipartFile>> convertFilesToMultipart(List<File> files) async {
-    return Future.wait(
-      files.map((file) async {
-        return await MultipartFile.fromFile(
-          file.path,
-          filename: file.path.split('/').last,
-        );
-      }),
-    );
-  }
+  Future<List<MultipartFile>> convertFilesToMultipart(List<File> files) =>
+      LocalFiles.toMultipartList(files);
 
   Future<void> createPostWithImageInCommunity(String? groupId) async {
     emit(

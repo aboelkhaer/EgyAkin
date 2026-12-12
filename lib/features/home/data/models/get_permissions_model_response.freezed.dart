@@ -25,12 +25,8 @@ mixin _$GetPermissionsModelResponse {
   String? get message => throw _privateConstructorUsedError;
   List<String>? get permissions => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPermissionsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPermissionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPermissionsModelResponseCopyWith<GetPermissionsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -57,8 +53,6 @@ class _$GetPermissionsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPermissionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -105,8 +99,6 @@ class __$$GetPermissionsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPermissionsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPermissionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -173,14 +165,12 @@ class _$GetPermissionsModelResponseImpl
                 .equals(other._permissions, _permissions));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message,
       const DeepCollectionEquality().hash(_permissions));
 
-  /// Create a copy of GetPermissionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPermissionsModelResponseImplCopyWith<_$GetPermissionsModelResponseImpl>
@@ -211,11 +201,8 @@ abstract class _GetPermissionsModelResponse
   String? get message;
   @override
   List<String>? get permissions;
-
-  /// Create a copy of GetPermissionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPermissionsModelResponseImplCopyWith<_$GetPermissionsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

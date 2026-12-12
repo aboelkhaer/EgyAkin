@@ -5,6 +5,7 @@ import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/utilities/base_usecase.dart';
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/authentication/data/models/authentication_model_response.dart';
 import 'package:egy_akin/features/consultation/presentation/cubit/consultation_cubit.dart';
 import 'package:egy_akin/features/home/presentation/cubit/home_cubit.dart';
@@ -68,7 +69,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       }
 
       try {
-        imagePicked = await optimizeImage(File(pickedImage.path));
+        imagePicked = await optimizeImage(LocalFiles.fromXFile(pickedImage));
       } catch (e) {
         isPickingImage = false;
         imagePicked = null;

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
+import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynamic_profile_edit_fields.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -139,6 +140,13 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                               physics: const BouncingScrollPhysics(),
                               padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 24.h),
                               children: [
+                                if (cubit.hasDynamicProfileFields) ...[
+                                  DynamicProfileEditFields(
+                                    cubit: cubit,
+                                    isDark: isDark,
+                                    primary: primary,
+                                  ),
+                                ] else ...[
                                 _RoleToggle(
                                   isDark: isDark,
                                   primary: primary,
@@ -435,6 +443,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                       ),
                                     ],
                                   ),
+                                ],
                                 ],
                                 SizedBox(height: 20.h),
                                 if (currentDoctorModel.email.toString() ==

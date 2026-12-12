@@ -49,13 +49,12 @@ mixin _$UserMeResponse {
   bool? get permissionsChanged => throw _privateConstructorUsedError;
   List<String>? get permissions => throw _privateConstructorUsedError;
   UserMeProfile? get profile => throw _privateConstructorUsedError;
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields =>
+      throw _privateConstructorUsedError;
 
-  /// Serializes this UserMeResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $UserMeResponseCopyWith<UserMeResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -90,7 +89,9 @@ abstract class $UserMeResponseCopyWith<$Res> {
       @JsonKey(name: 'user_type') String? userType,
       @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
       List<String>? permissions,
-      UserMeProfile? profile});
+      UserMeProfile? profile,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      List<RegistrationFieldModel>? profileFields});
 
   $UserMeProfileCopyWith<$Res>? get profile;
 }
@@ -105,8 +106,6 @@ class _$UserMeResponseCopyWithImpl<$Res, $Val extends UserMeResponse>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -127,6 +126,7 @@ class _$UserMeResponseCopyWithImpl<$Res, $Val extends UserMeResponse>
     Object? permissionsChanged = freezed,
     Object? permissions = freezed,
     Object? profile = freezed,
+    Object? profileFields = freezed,
   }) {
     return _then(_value.copyWith(
       value: freezed == value
@@ -197,11 +197,13 @@ class _$UserMeResponseCopyWithImpl<$Res, $Val extends UserMeResponse>
           ? _value.profile
           : profile // ignore: cast_nullable_to_non_nullable
               as UserMeProfile?,
+      profileFields: freezed == profileFields
+          ? _value.profileFields
+          : profileFields // ignore: cast_nullable_to_non_nullable
+              as List<RegistrationFieldModel>?,
     ) as $Val);
   }
 
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $UserMeProfileCopyWith<$Res>? get profile {
@@ -247,7 +249,9 @@ abstract class _$$UserMeResponseImplCopyWith<$Res>
       @JsonKey(name: 'user_type') String? userType,
       @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
       List<String>? permissions,
-      UserMeProfile? profile});
+      UserMeProfile? profile,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      List<RegistrationFieldModel>? profileFields});
 
   @override
   $UserMeProfileCopyWith<$Res>? get profile;
@@ -261,8 +265,6 @@ class __$$UserMeResponseImplCopyWithImpl<$Res>
       _$UserMeResponseImpl _value, $Res Function(_$UserMeResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -283,6 +285,7 @@ class __$$UserMeResponseImplCopyWithImpl<$Res>
     Object? permissionsChanged = freezed,
     Object? permissions = freezed,
     Object? profile = freezed,
+    Object? profileFields = freezed,
   }) {
     return _then(_$UserMeResponseImpl(
       value: freezed == value
@@ -353,6 +356,10 @@ class __$$UserMeResponseImplCopyWithImpl<$Res>
           ? _value.profile
           : profile // ignore: cast_nullable_to_non_nullable
               as UserMeProfile?,
+      profileFields: freezed == profileFields
+          ? _value._profileFields
+          : profileFields // ignore: cast_nullable_to_non_nullable
+              as List<RegistrationFieldModel>?,
     ));
   }
 }
@@ -383,8 +390,11 @@ class _$UserMeResponseImpl implements _UserMeResponse {
       @JsonKey(name: 'user_type') this.userType,
       @JsonKey(name: 'permissions_changed') this.permissionsChanged,
       final List<String>? permissions,
-      this.profile})
-      : _permissions = permissions;
+      this.profile,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      final List<RegistrationFieldModel>? profileFields})
+      : _permissions = permissions,
+        _profileFields = profileFields;
 
   factory _$UserMeResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserMeResponseImplFromJson(json);
@@ -443,10 +453,20 @@ class _$UserMeResponseImpl implements _UserMeResponse {
 
   @override
   final UserMeProfile? profile;
+  final List<RegistrationFieldModel>? _profileFields;
+  @override
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields {
+    final value = _profileFields;
+    if (value == null) return null;
+    if (_profileFields is EqualUnmodifiableListView) return _profileFields;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   @override
   String toString() {
-    return 'UserMeResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, isUserBlocked: $isUserBlocked, doctorPatientCount: $doctorPatientCount, markedPatientCount: $markedPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, appUpdateMessage: $appUpdateMessage, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, permissions: $permissions, profile: $profile)';
+    return 'UserMeResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, isUserBlocked: $isUserBlocked, doctorPatientCount: $doctorPatientCount, markedPatientCount: $markedPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, appUpdateMessage: $appUpdateMessage, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, permissions: $permissions, profile: $profile, profileFields: $profileFields)';
   }
 
   @override
@@ -485,10 +505,12 @@ class _$UserMeResponseImpl implements _UserMeResponse {
                 other.permissionsChanged == permissionsChanged) &&
             const DeepCollectionEquality()
                 .equals(other._permissions, _permissions) &&
-            (identical(other.profile, profile) || other.profile == profile));
+            (identical(other.profile, profile) || other.profile == profile) &&
+            const DeepCollectionEquality()
+                .equals(other._profileFields, _profileFields));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -508,11 +530,10 @@ class _$UserMeResponseImpl implements _UserMeResponse {
       userType,
       permissionsChanged,
       const DeepCollectionEquality().hash(_permissions),
-      profile);
+      profile,
+      const DeepCollectionEquality().hash(_profileFields));
 
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$UserMeResponseImplCopyWith<_$UserMeResponseImpl> get copyWith =>
@@ -552,7 +573,10 @@ abstract class _UserMeResponse implements UserMeResponse {
       @JsonKey(name: 'user_type') final String? userType,
       @JsonKey(name: 'permissions_changed') final bool? permissionsChanged,
       final List<String>? permissions,
-      final UserMeProfile? profile}) = _$UserMeResponseImpl;
+      final UserMeProfile? profile,
+      @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+      final List<RegistrationFieldModel>?
+          profileFields}) = _$UserMeResponseImpl;
 
   factory _UserMeResponse.fromJson(Map<String, dynamic> json) =
       _$UserMeResponseImpl.fromJson;
@@ -603,11 +627,11 @@ abstract class _UserMeResponse implements UserMeResponse {
   List<String>? get permissions;
   @override
   UserMeProfile? get profile;
-
-  /// Create a copy of UserMeResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+  List<RegistrationFieldModel>? get profileFields;
+  @override
+  @JsonKey(ignore: true)
   _$$UserMeResponseImplCopyWith<_$UserMeResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -652,12 +676,8 @@ mixin _$UserMeProfile {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this UserMeProfile to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of UserMeProfile
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $UserMeProfileCopyWith<UserMeProfile> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -705,8 +725,6 @@ class _$UserMeProfileCopyWithImpl<$Res, $Val extends UserMeProfile>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of UserMeProfile
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -879,8 +897,6 @@ class __$$UserMeProfileImplCopyWithImpl<$Res>
       _$UserMeProfileImpl _value, $Res Function(_$UserMeProfileImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of UserMeProfile
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1148,7 +1164,7 @@ class _$UserMeProfileImpl implements _UserMeProfile {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hashAll([
         runtimeType,
@@ -1178,9 +1194,7 @@ class _$UserMeProfileImpl implements _UserMeProfile {
         updatedAt
       ]);
 
-  /// Create a copy of UserMeProfile
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$UserMeProfileImplCopyWith<_$UserMeProfileImpl> get copyWith =>
@@ -1282,11 +1296,8 @@ abstract class _UserMeProfile implements UserMeProfile {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of UserMeProfile
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$UserMeProfileImplCopyWith<_$UserMeProfileImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

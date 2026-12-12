@@ -69,18 +69,21 @@ void main() async {
     return true; // Return true to prevent app from crashing
   };
 
-  try {
-    await _ensureFirebaseInitialized()
-        .timeout(const Duration(seconds: 8));
-  } catch (e) {
-    debugPrint('Firebase init skipped/failed at startup: $e');
-  }
+  // Push is mobile-only; there is no Firebase web app configured.
+  if (!kIsWeb) {
+    try {
+      await _ensureFirebaseInitialized()
+          .timeout(const Duration(seconds: 8));
+    } catch (e) {
+      debugPrint('Firebase init skipped/failed at startup: $e');
+    }
 
-  // Register BEFORE runApp (backend requirement for delivery receipts).
-  try {
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    debugPrint('FCM background handler register failed: $e');
+    // Register BEFORE runApp (backend requirement for delivery receipts).
+    try {
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    } catch (e) {
+      debugPrint('FCM background handler register failed: $e');
+    }
   }
 
   try {
@@ -195,9 +198,22 @@ class _MyAppState extends State<MyApp> {
     _themeBloc.add(InitializeTheme());
   }
 
+  bool _orientationApplied = false;
+
+  /// Phones stay portrait; tablets may rotate. Browsers can't lock.
+  void _applyOrientationPolicy() {
+    if (_orientationApplied || kIsWeb) return;
+    _orientationApplied = true;
+    final display = View.of(context).display;
+    final shortestSide = display.size.shortestSide / display.devicePixelRatio;
+    SystemChrome.setPreferredOrientations(
+      shortestSide < 600 ? const [DeviceOrientation.portraitUp] : const [],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    _applyOrientationPolicy();
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: Colors.transparent,
       statusBarBrightness: Brightness.light,
@@ -213,7 +229,7 @@ class _MyAppState extends State<MyApp> {
           return BlocBuilder<ThemeBloc, ThemeState>(
             builder: (context, themeState) {
               return ScreenUtilInit(
-                designSize: const Size(360, 640),
+                designSize: responsiveDesignSize(MediaQuery.sizeOf(context)),
                 minTextAdapt: true,
                 splitScreenMode: true,
                 child: MediaQuery(
@@ -246,6 +262,12 @@ class _MyAppState extends State<MyApp> {
                         GlobalWidgetsLocalizations.delegate,
                         GlobalCupertinoLocalizations.delegate,
                       ],
+                      scrollBehavior: const AppScrollBehavior(),
+                      builder: (context, child) =>
+                          WebShellTheme(child: child!),
+                      onGenerateInitialRoutes: (initialRoute) => [
+                        RouteGenerator.getInitialRoute(initialRoute),
+                      ],
                       onGenerateRoute: (settings) {
                         debugPrint('Route requested: ${settings.name}');
                         return RouteGenerator.getRoute(settings);
@@ -261,3 +283,4 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
+

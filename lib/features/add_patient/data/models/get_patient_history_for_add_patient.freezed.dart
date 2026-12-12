@@ -29,12 +29,8 @@ mixin _$GetPatientHistoryForAddPatientModelResponse {
   int? get aiVoiceTime => throw _privateConstructorUsedError;
   List<QuestionModel>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPatientHistoryForAddPatientModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPatientHistoryForAddPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPatientHistoryForAddPatientModelResponseCopyWith<
           GetPatientHistoryForAddPatientModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -67,8 +63,6 @@ class _$GetPatientHistoryForAddPatientModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPatientHistoryForAddPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -126,8 +120,6 @@ class __$$GetPatientHistoryForAddPatientModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPatientHistoryForAddPatientModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPatientHistoryForAddPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -207,14 +199,12 @@ class _$GetPatientHistoryForAddPatientModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, aiHint, aiVoiceTime,
       const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of GetPatientHistoryForAddPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPatientHistoryForAddPatientModelResponseImplCopyWith<
@@ -255,11 +245,8 @@ abstract class _GetPatientHistoryForAddPatientModelResponse
   int? get aiVoiceTime;
   @override
   List<QuestionModel>? get data;
-
-  /// Create a copy of GetPatientHistoryForAddPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPatientHistoryForAddPatientModelResponseImplCopyWith<
           _$GetPatientHistoryForAddPatientModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -282,13 +269,24 @@ mixin _$QuestionModel {
   String? get updatedAt => throw _privateConstructorUsedError;
   @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
   dynamic get answer => throw _privateConstructorUsedError;
+  @JsonKey(name: 'depends_on_question_id')
+  int? get dependsOnQuestionId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+  Map<String, List<String>>? get valuesByParent =>
+      throw _privateConstructorUsedError;
+  @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+  Map<String, String>? get optionCodes => throw _privateConstructorUsedError;
+  @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+  Map<String, Map<String, String>>? get optionLabels =>
+      throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _mapFromJson)
+  Map<String, dynamic>? get validation => throw _privateConstructorUsedError;
+  @JsonKey(name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+  Map<String, dynamic>? get validationByParent =>
+      throw _privateConstructorUsedError;
 
-  /// Serializes this QuestionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $QuestionModelCopyWith<QuestionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -308,7 +306,18 @@ abstract class $QuestionModelCopyWith<$Res> {
       bool? mandatory,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
-      dynamic answer});
+      dynamic answer,
+      @JsonKey(name: 'depends_on_question_id') int? dependsOnQuestionId,
+      @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+      Map<String, List<String>>? valuesByParent,
+      @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+      Map<String, String>? optionCodes,
+      @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+      Map<String, Map<String, String>>? optionLabels,
+      @JsonKey(fromJson: _mapFromJson) Map<String, dynamic>? validation,
+      @JsonKey(
+          name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+      Map<String, dynamic>? validationByParent});
 }
 
 /// @nodoc
@@ -321,8 +330,6 @@ class _$QuestionModelCopyWithImpl<$Res, $Val extends QuestionModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -334,6 +341,12 @@ class _$QuestionModelCopyWithImpl<$Res, $Val extends QuestionModel>
     Object? mandatory = freezed,
     Object? updatedAt = freezed,
     Object? answer = freezed,
+    Object? dependsOnQuestionId = freezed,
+    Object? valuesByParent = freezed,
+    Object? optionCodes = freezed,
+    Object? optionLabels = freezed,
+    Object? validation = freezed,
+    Object? validationByParent = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -368,6 +381,30 @@ class _$QuestionModelCopyWithImpl<$Res, $Val extends QuestionModel>
           ? _value.answer
           : answer // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      dependsOnQuestionId: freezed == dependsOnQuestionId
+          ? _value.dependsOnQuestionId
+          : dependsOnQuestionId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      valuesByParent: freezed == valuesByParent
+          ? _value.valuesByParent
+          : valuesByParent // ignore: cast_nullable_to_non_nullable
+              as Map<String, List<String>>?,
+      optionCodes: freezed == optionCodes
+          ? _value.optionCodes
+          : optionCodes // ignore: cast_nullable_to_non_nullable
+              as Map<String, String>?,
+      optionLabels: freezed == optionLabels
+          ? _value.optionLabels
+          : optionLabels // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, String>>?,
+      validation: freezed == validation
+          ? _value.validation
+          : validation // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      validationByParent: freezed == validationByParent
+          ? _value.validationByParent
+          : validationByParent // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ) as $Val);
   }
 }
@@ -389,7 +426,18 @@ abstract class _$$QuestionModelImplCopyWith<$Res>
       bool? mandatory,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
-      dynamic answer});
+      dynamic answer,
+      @JsonKey(name: 'depends_on_question_id') int? dependsOnQuestionId,
+      @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+      Map<String, List<String>>? valuesByParent,
+      @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+      Map<String, String>? optionCodes,
+      @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+      Map<String, Map<String, String>>? optionLabels,
+      @JsonKey(fromJson: _mapFromJson) Map<String, dynamic>? validation,
+      @JsonKey(
+          name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+      Map<String, dynamic>? validationByParent});
 }
 
 /// @nodoc
@@ -400,8 +448,6 @@ class __$$QuestionModelImplCopyWithImpl<$Res>
       _$QuestionModelImpl _value, $Res Function(_$QuestionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -413,6 +459,12 @@ class __$$QuestionModelImplCopyWithImpl<$Res>
     Object? mandatory = freezed,
     Object? updatedAt = freezed,
     Object? answer = freezed,
+    Object? dependsOnQuestionId = freezed,
+    Object? valuesByParent = freezed,
+    Object? optionCodes = freezed,
+    Object? optionLabels = freezed,
+    Object? validation = freezed,
+    Object? validationByParent = freezed,
   }) {
     return _then(_$QuestionModelImpl(
       id: freezed == id
@@ -447,6 +499,30 @@ class __$$QuestionModelImplCopyWithImpl<$Res>
           ? _value.answer
           : answer // ignore: cast_nullable_to_non_nullable
               as dynamic,
+      dependsOnQuestionId: freezed == dependsOnQuestionId
+          ? _value.dependsOnQuestionId
+          : dependsOnQuestionId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      valuesByParent: freezed == valuesByParent
+          ? _value._valuesByParent
+          : valuesByParent // ignore: cast_nullable_to_non_nullable
+              as Map<String, List<String>>?,
+      optionCodes: freezed == optionCodes
+          ? _value._optionCodes
+          : optionCodes // ignore: cast_nullable_to_non_nullable
+              as Map<String, String>?,
+      optionLabels: freezed == optionLabels
+          ? _value._optionLabels
+          : optionLabels // ignore: cast_nullable_to_non_nullable
+              as Map<String, Map<String, String>>?,
+      validation: freezed == validation
+          ? _value._validation
+          : validation // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      validationByParent: freezed == validationByParent
+          ? _value._validationByParent
+          : validationByParent // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
     ));
   }
 }
@@ -463,8 +539,24 @@ class _$QuestionModelImpl implements _QuestionModel {
       this.mandatory,
       @JsonKey(name: 'updated_at') this.updatedAt,
       @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
-      this.answer})
-      : _values = values;
+      this.answer,
+      @JsonKey(name: 'depends_on_question_id') this.dependsOnQuestionId,
+      @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+      final Map<String, List<String>>? valuesByParent,
+      @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+      final Map<String, String>? optionCodes,
+      @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+      final Map<String, Map<String, String>>? optionLabels,
+      @JsonKey(fromJson: _mapFromJson) final Map<String, dynamic>? validation,
+      @JsonKey(
+          name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+      final Map<String, dynamic>? validationByParent})
+      : _values = values,
+        _valuesByParent = valuesByParent,
+        _optionCodes = optionCodes,
+        _optionLabels = optionLabels,
+        _validation = validation,
+        _validationByParent = validationByParent;
 
   factory _$QuestionModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$QuestionModelImplFromJson(json);
@@ -496,10 +588,68 @@ class _$QuestionModelImpl implements _QuestionModel {
   @override
   @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
   final dynamic answer;
+  @override
+  @JsonKey(name: 'depends_on_question_id')
+  final int? dependsOnQuestionId;
+  final Map<String, List<String>>? _valuesByParent;
+  @override
+  @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+  Map<String, List<String>>? get valuesByParent {
+    final value = _valuesByParent;
+    if (value == null) return null;
+    if (_valuesByParent is EqualUnmodifiableMapView) return _valuesByParent;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final Map<String, String>? _optionCodes;
+  @override
+  @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+  Map<String, String>? get optionCodes {
+    final value = _optionCodes;
+    if (value == null) return null;
+    if (_optionCodes is EqualUnmodifiableMapView) return _optionCodes;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final Map<String, Map<String, String>>? _optionLabels;
+  @override
+  @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+  Map<String, Map<String, String>>? get optionLabels {
+    final value = _optionLabels;
+    if (value == null) return null;
+    if (_optionLabels is EqualUnmodifiableMapView) return _optionLabels;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final Map<String, dynamic>? _validation;
+  @override
+  @JsonKey(fromJson: _mapFromJson)
+  Map<String, dynamic>? get validation {
+    final value = _validation;
+    if (value == null) return null;
+    if (_validation is EqualUnmodifiableMapView) return _validation;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final Map<String, dynamic>? _validationByParent;
+  @override
+  @JsonKey(name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+  Map<String, dynamic>? get validationByParent {
+    final value = _validationByParent;
+    if (value == null) return null;
+    if (_validationByParent is EqualUnmodifiableMapView)
+      return _validationByParent;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
 
   @override
   String toString() {
-    return 'QuestionModel(id: $id, question: $question, values: $values, type: $type, keyboardType: $keyboardType, mandatory: $mandatory, updatedAt: $updatedAt, answer: $answer)';
+    return 'QuestionModel(id: $id, question: $question, values: $values, type: $type, keyboardType: $keyboardType, mandatory: $mandatory, updatedAt: $updatedAt, answer: $answer, dependsOnQuestionId: $dependsOnQuestionId, valuesByParent: $valuesByParent, optionCodes: $optionCodes, optionLabels: $optionLabels, validation: $validation, validationByParent: $validationByParent)';
   }
 
   @override
@@ -518,10 +668,22 @@ class _$QuestionModelImpl implements _QuestionModel {
                 other.mandatory == mandatory) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
-            const DeepCollectionEquality().equals(other.answer, answer));
+            const DeepCollectionEquality().equals(other.answer, answer) &&
+            (identical(other.dependsOnQuestionId, dependsOnQuestionId) ||
+                other.dependsOnQuestionId == dependsOnQuestionId) &&
+            const DeepCollectionEquality()
+                .equals(other._valuesByParent, _valuesByParent) &&
+            const DeepCollectionEquality()
+                .equals(other._optionCodes, _optionCodes) &&
+            const DeepCollectionEquality()
+                .equals(other._optionLabels, _optionLabels) &&
+            const DeepCollectionEquality()
+                .equals(other._validation, _validation) &&
+            const DeepCollectionEquality()
+                .equals(other._validationByParent, _validationByParent));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -532,11 +694,15 @@ class _$QuestionModelImpl implements _QuestionModel {
       keyboardType,
       mandatory,
       updatedAt,
-      const DeepCollectionEquality().hash(answer));
+      const DeepCollectionEquality().hash(answer),
+      dependsOnQuestionId,
+      const DeepCollectionEquality().hash(_valuesByParent),
+      const DeepCollectionEquality().hash(_optionCodes),
+      const DeepCollectionEquality().hash(_optionLabels),
+      const DeepCollectionEquality().hash(_validation),
+      const DeepCollectionEquality().hash(_validationByParent));
 
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
@@ -560,7 +726,18 @@ abstract class _QuestionModel implements QuestionModel {
       final bool? mandatory,
       @JsonKey(name: 'updated_at') final String? updatedAt,
       @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
-      final dynamic answer}) = _$QuestionModelImpl;
+      final dynamic answer,
+      @JsonKey(name: 'depends_on_question_id') final int? dependsOnQuestionId,
+      @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+      final Map<String, List<String>>? valuesByParent,
+      @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+      final Map<String, String>? optionCodes,
+      @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+      final Map<String, Map<String, String>>? optionLabels,
+      @JsonKey(fromJson: _mapFromJson) final Map<String, dynamic>? validation,
+      @JsonKey(
+          name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+      final Map<String, dynamic>? validationByParent}) = _$QuestionModelImpl;
 
   factory _QuestionModel.fromJson(Map<String, dynamic> json) =
       _$QuestionModelImpl.fromJson;
@@ -584,11 +761,26 @@ abstract class _QuestionModel implements QuestionModel {
   @override
   @JsonKey(fromJson: questionAnswerFromJson, toJson: questionAnswerToJson)
   dynamic get answer;
-
-  /// Create a copy of QuestionModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(name: 'depends_on_question_id')
+  int? get dependsOnQuestionId;
+  @override
+  @JsonKey(name: 'values_by_parent', fromJson: _valuesByParentFromJson)
+  Map<String, List<String>>? get valuesByParent;
+  @override
+  @JsonKey(name: 'option_codes', fromJson: _optionCodesFromJson)
+  Map<String, String>? get optionCodes;
+  @override
+  @JsonKey(name: 'option_labels', fromJson: _optionLabelsFromJson)
+  Map<String, Map<String, String>>? get optionLabels;
+  @override
+  @JsonKey(fromJson: _mapFromJson)
+  Map<String, dynamic>? get validation;
+  @override
+  @JsonKey(name: 'validation_by_parent', fromJson: _validationByParentFromJson)
+  Map<String, dynamic>? get validationByParent;
+  @override
+  @JsonKey(ignore: true)
   _$$QuestionModelImplCopyWith<_$QuestionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

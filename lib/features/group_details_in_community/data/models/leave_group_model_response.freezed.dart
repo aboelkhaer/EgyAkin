@@ -23,12 +23,8 @@ LeaveGroupModelResponse _$LeaveGroupModelResponseFromJson(
 mixin _$LeaveGroupModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this LeaveGroupModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of LeaveGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $LeaveGroupModelResponseCopyWith<LeaveGroupModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -53,8 +49,6 @@ class _$LeaveGroupModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of LeaveGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -91,8 +85,6 @@ class __$$LeaveGroupModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$LeaveGroupModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of LeaveGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -131,13 +123,11 @@ class _$LeaveGroupModelResponseImpl implements _LeaveGroupModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of LeaveGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$LeaveGroupModelResponseImplCopyWith<_$LeaveGroupModelResponseImpl>
@@ -161,11 +151,8 @@ abstract class _LeaveGroupModelResponse implements LeaveGroupModelResponse {
 
   @override
   String? get message;
-
-  /// Create a copy of LeaveGroupModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$LeaveGroupModelResponseImplCopyWith<_$LeaveGroupModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

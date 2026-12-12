@@ -25,12 +25,8 @@ mixin _$AddOptionInPollModelResponse {
       throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AddOptionInPollModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddOptionInPollModelResponseCopyWith<AddOptionInPollModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$AddOptionInPollModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -79,8 +73,6 @@ class _$AddOptionInPollModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $AddOptionInPollDataModelResponseCopyWith<$Res>? get data {
@@ -120,8 +112,6 @@ class __$$AddOptionInPollModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AddOptionInPollModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -170,13 +160,11 @@ class _$AddOptionInPollModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data, message);
 
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddOptionInPollModelResponseImplCopyWith<
@@ -205,11 +193,8 @@ abstract class _AddOptionInPollModelResponse
   AddOptionInPollDataModelResponse? get data;
   @override
   String? get message;
-
-  /// Create a copy of AddOptionInPollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddOptionInPollModelResponseImplCopyWith<
           _$AddOptionInPollModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -232,12 +217,8 @@ mixin _$AddOptionInPollDataModelResponse {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this AddOptionInPollDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddOptionInPollDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddOptionInPollDataModelResponseCopyWith<AddOptionInPollDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -269,8 +250,6 @@ class _$AddOptionInPollDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddOptionInPollDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -332,8 +311,6 @@ class __$$AddOptionInPollDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AddOptionInPollDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AddOptionInPollDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -417,14 +394,12 @@ class _$AddOptionInPollDataModelResponseImpl
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, pollId, option, createdAt, updatedAt);
 
-  /// Create a copy of AddOptionInPollDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddOptionInPollDataModelResponseImplCopyWith<
@@ -468,11 +443,8 @@ abstract class _AddOptionInPollDataModelResponse
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of AddOptionInPollDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddOptionInPollDataModelResponseImplCopyWith<
           _$AddOptionInPollDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

@@ -158,139 +158,161 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   ),
                 ),
                 SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 20.h),
-                    child: Column(
-                      children: [
-                        FadeTransition(
-                          opacity: _logoFade,
-                          child: ScaleTransition(
-                            scale: _logoScale,
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 42.r,
-                                  height: 42.r,
-                                  padding: EdgeInsets.all(7.r),
-                                  decoration: BoxDecoration(
-                                    color: HomeDashboardColors.cardBg(isDark),
-                                    borderRadius: BorderRadius.circular(13.r),
-                                    border: Border.all(
-                                      color: HomeDashboardColors.border(isDark)
-                                          .withOpacity(0.8),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: context.isExpandedWindow ? 720 : ContentWidth.form,
+                      ),
+                      child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        context.isExpandedWindow ? 40 : 20.w,
+                        context.isExpandedWindow ? 32 : 18.h,
+                        context.isExpandedWindow ? 40 : 20.w,
+                        context.isExpandedWindow ? 32 : 20.h,
+                      ),
+                      child: Column(
+                        children: [
+                          FadeTransition(
+                            opacity: _logoFade,
+                            child: ScaleTransition(
+                              scale: _logoScale,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: context.isExpandedWindow ? 52 : 42.r,
+                                    height: context.isExpandedWindow ? 52 : 42.r,
+                                    padding: EdgeInsets.all(
+                                      context.isExpandedWindow ? 10 : 7.r,
                                     ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: primary.withOpacity(
-                                          isDark ? 0.25 : 0.14,
-                                        ),
-                                        blurRadius: 14,
-                                        offset: const Offset(0, 6),
+                                    decoration: BoxDecoration(
+                                      color: HomeDashboardColors.cardBg(isDark),
+                                      borderRadius: BorderRadius.circular(13.r),
+                                      border: Border.all(
+                                        color:
+                                            HomeDashboardColors.border(isDark)
+                                                .withValues(alpha: 0.8),
                                       ),
-                                    ],
-                                  ),
-                                  child: Image.asset(
-                                    AppImages.appIcon,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                SizedBox(width: 10.w),
-                                Text(
-                                  'EgyAkin',
-                                  style: TextStyle(
-                                    fontSize: 17.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.2,
-                                    color: HomeDashboardColors.title(isDark),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const Spacer(flex: 2),
-                        FadeTransition(
-                          opacity: _titleFade,
-                          child: SlideTransition(
-                            position: _titleSlide,
-                            child: Column(
-                              children: [
-                                Text(
-                                  AppStrings.welcomeTitle,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 26.sp,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                    color: HomeDashboardColors.title(isDark),
-                                  ),
-                                ),
-                                SizedBox(height: 10.h),
-                                Text(
-                                  AppStrings.welcomeDescription,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13.sp,
-                                    height: 1.45,
-                                    fontWeight: FontWeight.w500,
-                                    color: HomeDashboardColors.subtitle(isDark),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 24.h),
-                        FadeTransition(
-                          opacity: _imageFade,
-                          child: SlideTransition(
-                            position: _imageSlide,
-                            child: Container(
-                              width: double.infinity,
-                              height: 240.h,
-                              padding: EdgeInsets.all(16.w),
-                              decoration: BoxDecoration(
-                                color: HomeDashboardColors.cardBg(isDark),
-                                borderRadius: BorderRadius.circular(24.r),
-                                border: Border.all(
-                                  color: HomeDashboardColors.border(isDark)
-                                      .withOpacity(0.8),
-                                ),
-                                boxShadow: isDark
-                                    ? null
-                                    : [
+                                      boxShadow: [
                                         BoxShadow(
-                                          color: primary.withOpacity(0.08),
-                                          blurRadius: 24,
-                                          offset: const Offset(0, 10),
+                                          color: primary.withValues(
+                                            alpha: isDark ? 0.25 : 0.14,
+                                          ),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 6),
                                         ),
                                       ],
-                              ),
-                              child: Image.asset(
-                                AppImages.welcomeImage,
-                                fit: BoxFit.contain,
+                                    ),
+                                    child: Image.asset(
+                                      AppImages.appIcon,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Text(
+                                    'EgyAkin',
+                                    style: TextStyle(
+                                      fontSize: context.isExpandedWindow
+                                          ? 22
+                                          : 17.sp,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.2,
+                                      color: HomeDashboardColors.title(isDark),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        ),
-                        const Spacer(flex: 3),
-                        FadeTransition(
-                          opacity: _ctaFade,
-                          child: SlideTransition(
-                            position: _ctaSlide,
-                            child: Column(
-                              children: [
-                                WeclomeBotton(
-                                  cubit: cubit,
-                                  isDark: isDark,
+                          const Spacer(flex: 2),
+                          FadeTransition(
+                            opacity: _titleFade,
+                            child: SlideTransition(
+                              position: _titleSlide,
+                              child: Column(
+                                children: [
+                                  Text(
+                                    AppStrings.welcomeTitle,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: context.isExpandedWindow
+                                          ? 40
+                                          : 26.sp,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.4,
+                                      color: HomeDashboardColors.title(isDark),
+                                    ),
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  Text(
+                                    AppStrings.welcomeDescription,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: context.isExpandedWindow
+                                          ? 16
+                                          : 13.sp,
+                                      height: 1.45,
+                                      fontWeight: FontWeight.w500,
+                                      color:
+                                          HomeDashboardColors.subtitle(isDark),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 24.h),
+                          FadeTransition(
+                            opacity: _imageFade,
+                            child: SlideTransition(
+                              position: _imageSlide,
+                              child: Container(
+                                width: double.infinity,
+                                height: 240.h,
+                                padding: EdgeInsets.all(16.w),
+                                decoration: BoxDecoration(
+                                  color: HomeDashboardColors.cardBg(isDark),
+                                  borderRadius: BorderRadius.circular(24.r),
+                                  border: Border.all(
+                                    color: HomeDashboardColors.border(isDark)
+                                        .withOpacity(0.8),
+                                  ),
+                                  boxShadow: isDark
+                                      ? null
+                                      : [
+                                          BoxShadow(
+                                            color: primary.withOpacity(0.08),
+                                            blurRadius: 24,
+                                            offset: const Offset(0, 10),
+                                          ),
+                                        ],
                                 ),
-                                SizedBox(height: 12.h),
-                                YouCanStartRightAwayLine(isDark: isDark),
-                              ],
+                                child: Image.asset(
+                                  AppImages.welcomeImage,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                          const Spacer(flex: 3),
+                          FadeTransition(
+                            opacity: _ctaFade,
+                            child: SlideTransition(
+                              position: _ctaSlide,
+                              child: Column(
+                                children: [
+                                  WeclomeBotton(
+                                    cubit: cubit,
+                                    isDark: isDark,
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  YouCanStartRightAwayLine(isDark: isDark),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     ),
                   ),
                 ),

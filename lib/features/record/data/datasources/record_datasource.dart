@@ -25,7 +25,8 @@ class RecordDataSourceImpl implements RecordDataSource {
     required String sectionId,
     required File audioFile,
   }) async {
-    return await _apiServices.processSection(sectionId, audioFile);
+    return await _apiServices.processSection(
+        sectionId, await LocalFiles.toMultipart(audioFile));
   }
 
   @override
@@ -39,13 +40,7 @@ class RecordDataSourceImpl implements RecordDataSource {
 
     for (final image in imageFiles) {
       formData.files.add(
-        MapEntry(
-          'images[]',
-          await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split(Platform.pathSeparator).last,
-          ),
-        ),
+        MapEntry('images[]', await LocalFiles.toMultipart(image)),
       );
     }
 

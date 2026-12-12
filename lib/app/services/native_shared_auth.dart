@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:egy_akin/app/constants/api_end_point.dart';
+import 'package:egy_akin/app/utilities/app_platform.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +12,7 @@ class NativeSharedAuth {
 
   /// Empty / null [token] clears the shared copy (logout).
   static Future<void> save(String? token) async {
-    if (kIsWeb || !Platform.isIOS) return;
+    if (!AppPlatform.isIOS) return;
     final value = token?.trim() ?? '';
     try {
       if (value.isEmpty) {

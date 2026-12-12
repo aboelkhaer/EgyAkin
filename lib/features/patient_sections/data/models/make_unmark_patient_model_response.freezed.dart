@@ -23,12 +23,8 @@ MakeUnMarkPatientModelResponse _$MakeUnMarkPatientModelResponseFromJson(
 mixin _$MakeUnMarkPatientModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this MakeUnMarkPatientModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of MakeUnMarkPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $MakeUnMarkPatientModelResponseCopyWith<MakeUnMarkPatientModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -55,8 +51,6 @@ class _$MakeUnMarkPatientModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of MakeUnMarkPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -93,8 +87,6 @@ class __$$MakeUnMarkPatientModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$MakeUnMarkPatientModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of MakeUnMarkPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -135,13 +127,11 @@ class _$MakeUnMarkPatientModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of MakeUnMarkPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$MakeUnMarkPatientModelResponseImplCopyWith<
@@ -167,11 +157,8 @@ abstract class _MakeUnMarkPatientModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of MakeUnMarkPatientModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$MakeUnMarkPatientModelResponseImplCopyWith<
           _$MakeUnMarkPatientModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

@@ -24,12 +24,8 @@ mixin _$GetPostByIdModelResponse {
   bool? get value => throw _privateConstructorUsedError;
   PostCommunityModel? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPostByIdModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPostByIdModelResponseCopyWith<GetPostByIdModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetPostByIdModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -76,8 +70,6 @@ class _$GetPostByIdModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PostCommunityModelCopyWith<$Res>? get data {
@@ -116,8 +108,6 @@ class __$$GetPostByIdModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPostByIdModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -164,13 +154,11 @@ class _$GetPostByIdModelResponseImpl implements _GetPostByIdModelResponse {
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, data);
 
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPostByIdModelResponseImplCopyWith<_$GetPostByIdModelResponseImpl>
@@ -197,11 +185,8 @@ abstract class _GetPostByIdModelResponse implements GetPostByIdModelResponse {
   bool? get value;
   @override
   PostCommunityModel? get data;
-
-  /// Create a copy of GetPostByIdModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPostByIdModelResponseImplCopyWith<_$GetPostByIdModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

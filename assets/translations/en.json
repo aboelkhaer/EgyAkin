@@ -378,8 +378,7 @@
   "Ask a question (optional)": "Ask a question (optional)",
   "Options": "Options",
   "Please enter an option": "Please enter an option",
-  "Option must be at most {count} characters":
-      "Option must be at most {count} characters",
+  "Option must be at most {count} characters": "Option must be at most {count} characters",
   "Add another option": "Add another option",
   "Settings": "Settings",
   "Option": "Option",
@@ -1201,5 +1200,10 @@
   "When the community starts talking, hot topics and hashtags will show up here.": "When the community starts talking, hot topics and hashtags will show up here.",
   "Pull down to refresh": "Pull down to refresh",
   "Couldn’t load trends": "Couldn’t load trends",
-  "Check your connection, then pull down to try again.": "Check your connection, then pull down to try again."
+  "Check your connection, then pull down to try again.": "Check your connection, then pull down to try again.",
+  "Select a chat": "Select a chat",
+  "Choose a conversation from the list to start messaging.": "Choose a conversation from the list to start messaging.",
+  "Creatinine (µmol/L)": "Creatinine (µmol/L)",
+  "mg/dL": "mg/dL",
+  "µmol/L": "µmol/L"
 }

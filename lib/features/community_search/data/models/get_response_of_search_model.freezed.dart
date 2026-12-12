@@ -24,12 +24,8 @@ mixin _$GetResponseOfSearchModel {
   GetPostsCommunityDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetResponseOfSearchModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetResponseOfSearchModelCopyWith<GetResponseOfSearchModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetResponseOfSearchModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -71,8 +65,6 @@ class _$GetResponseOfSearchModelCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetPostsCommunityDataModelResponseCopyWith<$Res>? get data {
@@ -112,8 +104,6 @@ class __$$GetResponseOfSearchModelImplCopyWithImpl<$Res>
       $Res Function(_$GetResponseOfSearchModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -152,13 +142,11 @@ class _$GetResponseOfSearchModelImpl implements _GetResponseOfSearchModel {
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data);
 
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetResponseOfSearchModelImplCopyWith<_$GetResponseOfSearchModelImpl>
@@ -183,11 +171,8 @@ abstract class _GetResponseOfSearchModel implements GetResponseOfSearchModel {
 
   @override
   GetPostsCommunityDataModelResponse? get data;
-
-  /// Create a copy of GetResponseOfSearchModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetResponseOfSearchModelImplCopyWith<_$GetResponseOfSearchModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

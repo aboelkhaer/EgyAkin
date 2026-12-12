@@ -18,6 +18,7 @@ import 'package:egy_akin/app/shared/functions/app_update_message_utils.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
 import 'package:egy_akin/app/shared/functions/reduce_image_resolution.dart';
 import 'package:egy_akin/app/utilities/base_usecase.dart';
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'dart:convert';
 import 'package:egy_akin/features/authentication/data/models/authentication_model_response.dart';
 import 'package:egy_akin/features/home/data/models/home_model_response.dart';
@@ -982,7 +983,7 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       final pickedImage = await picker.pickImage(source: ImageSource.gallery);
       if (pickedImage != null) {
-        final pickedImageFile = File(pickedImage.path);
+        final pickedImageFile = LocalFiles.fromXFile(pickedImage);
         imagePicked = pickedImageFile;
 
         // Optimize the image before uploading

@@ -23,12 +23,8 @@ DeletePostModelResponse _$DeletePostModelResponseFromJson(
 mixin _$DeletePostModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this DeletePostModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DeletePostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DeletePostModelResponseCopyWith<DeletePostModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -53,8 +49,6 @@ class _$DeletePostModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DeletePostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -91,8 +85,6 @@ class __$$DeletePostModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$DeletePostModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DeletePostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -131,13 +123,11 @@ class _$DeletePostModelResponseImpl implements _DeletePostModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of DeletePostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DeletePostModelResponseImplCopyWith<_$DeletePostModelResponseImpl>
@@ -161,11 +151,8 @@ abstract class _DeletePostModelResponse implements DeletePostModelResponse {
 
   @override
   String? get message;
-
-  /// Create a copy of DeletePostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DeletePostModelResponseImplCopyWith<_$DeletePostModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

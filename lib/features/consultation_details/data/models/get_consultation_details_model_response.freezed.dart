@@ -46,12 +46,8 @@ mixin _$GetConsultationDetailsModelResponse {
   @JsonKey(name: 'is_open')
   bool? get isOpen => throw _privateConstructorUsedError;
 
-  /// Serializes this GetConsultationDetailsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetConsultationDetailsModelResponseCopyWith<
           GetConsultationDetailsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -94,8 +90,6 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -169,8 +163,6 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PatientHomeDataModelCopyWith<$Res>? get patientModel {
@@ -222,8 +214,6 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetConsultationDetailsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -403,7 +393,7 @@ class _$GetConsultationDetailsModelResponseImpl
             (identical(other.isOpen, isOpen) || other.isOpen == isOpen));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -421,9 +411,7 @@ class _$GetConsultationDetailsModelResponseImpl
       const DeepCollectionEquality().hash(_consultationDoctors),
       isOpen);
 
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetConsultationDetailsModelResponseImplCopyWith<
@@ -497,11 +485,8 @@ abstract class _GetConsultationDetailsModelResponse
   @override
   @JsonKey(name: 'is_open')
   bool? get isOpen;
-
-  /// Create a copy of GetConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetConsultationDetailsModelResponseImplCopyWith<
           _$GetConsultationDetailsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -535,12 +520,8 @@ mixin _$DoctorsConsultationDetailsModelResponse {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this DoctorsConsultationDetailsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DoctorsConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DoctorsConsultationDetailsModelResponseCopyWith<
           DoctorsConsultationDetailsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -581,8 +562,6 @@ class _$DoctorsConsultationDetailsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DoctorsConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -686,8 +665,6 @@ class __$$DoctorsConsultationDetailsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$DoctorsConsultationDetailsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DoctorsConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -844,7 +821,7 @@ class _$DoctorsConsultationDetailsModelResponseImpl
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -861,9 +838,7 @@ class _$DoctorsConsultationDetailsModelResponseImpl
       createdAt,
       updatedAt);
 
-  /// Create a copy of DoctorsConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DoctorsConsultationDetailsModelResponseImplCopyWith<
@@ -932,11 +907,8 @@ abstract class _DoctorsConsultationDetailsModelResponse
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of DoctorsConsultationDetailsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DoctorsConsultationDetailsModelResponseImplCopyWith<
           _$DoctorsConsultationDetailsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

@@ -31,6 +31,8 @@ class GFRCalculatorHistoryModelResponse
     String? weight,
     String? height,
     String? equationType,
+    /// `mg/dL` or `umol/L`. Null means mg/dL (older saved entries).
+    String? creatinineUnit,
   }) = _GFRCalculatorHistoryModelResponse;
   factory GFRCalculatorHistoryModelResponse.fromJson(
           Map<String, dynamic> json) =>

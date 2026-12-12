@@ -41,12 +41,16 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
   String get _displayName {
     final name = widget.attachment.originalName?.trim();
     if (name != null && name.isNotEmpty) return name;
-    final local = widget.attachment.localFile?.path;
-    if (local != null && local.isNotEmpty) {
-      return local.split(Platform.pathSeparator).last;
-    }
+    final local = widget.attachment.localFile;
+    if (local != null && local.path.isNotEmpty) return LocalFiles.name(local);
     return 'File';
   }
+
+  void _openInBrowser(File file) => openOrDownloadInBrowser(
+        file.path,
+        fileName: _displayName,
+        mimeType: widget.attachment.mimeType,
+      );
 
   String get _subtitle {
     final mime = widget.attachment.mimeType?.trim();
@@ -69,6 +73,10 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
     setState(() => _loading = true);
     try {
       final local = widget.attachment.localFile;
+      if (local != null && kIsWeb) {
+        _openInBrowser(local);
+        return;
+      }
       if (local != null && await local.exists()) {
         await OpenFile.open(local.path);
         return;
@@ -94,6 +102,10 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
         accept: accept,
       );
       if (!mounted) return;
+      if (kIsWeb) {
+        _openInBrowser(file);
+        return;
+      }
       final result = await OpenFile.open(file.path);
       if (!mounted) return;
       if (result.type != ResultType.done) {

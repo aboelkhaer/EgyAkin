@@ -287,11 +287,11 @@ class _SelectedFileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fileName = file.path.split(Platform.pathSeparator).last;
+    final fileName = LocalFiles.name(file);
     final extension = fileName.contains('.')
         ? fileName.split('.').last.toUpperCase()
         : 'FILE';
-    final fileSizeKb = (file.lengthSync() / 1024);
+    final fileSizeKb = (LocalFiles.lengthSync(file) ?? 0) / 1024;
     final fileSizeLabel = fileSizeKb >= 1024
         ? '${(fileSizeKb / 1024).toStringAsFixed(2)} MB'
         : '${fileSizeKb.toStringAsFixed(0)} KB';
@@ -416,7 +416,7 @@ class _ImagePreviewCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.file(
+            LocalFiles.image(
               file,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(

@@ -1,4 +1,6 @@
 import '../../../../exports.dart';
+import '../../../../app/shared/functions/country_field_validation.dart';
+import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 
 class OutcomeCubit extends Cubit<OutcomeState> {
@@ -366,14 +368,35 @@ class OutcomeCubit extends Cubit<OutcomeState> {
 
         if (question.type == AppStrings.questionTypeString) {
           final rawAnswer = formData[questionId] ?? question.answer;
-          if (question.question == 'National ID') {
-            String nationalID = rawAnswer?.toString() ?? '';
-            if (nationalID.length != 14 || int.tryParse(nationalID) == null) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.nationalIDShouldHave14Digits),
-              );
+          if (question.question == 'National ID' ||
+              question.question == 'Phone' ||
+              question.question == 'Mobile') {
+            final raw = rawAnswer?.toString() ?? '';
+            final country = _countryForQuestion(question);
+            final rule = resolveValidationRule(
+              validationByParent: question.validationByParent,
+              validation: question.validation,
+              country: country,
+            );
+            final fallback = LocalizationService.instance.translate(
+              question.question == 'National ID'
+                  ? AppStrings.nationalIDShouldHave14Digits
+                  : AppStrings.phoneShouldHave11Digits,
+            );
+            final error = question.question == 'National ID'
+                ? validateWithRule(
+                    raw,
+                    rule: rule,
+                    fallbackMessage: fallback,
+                  )
+                : validatePhoneForCountry(
+                    value: raw,
+                    isoCode: _isoCodeForCountry(country),
+                    rule: rule,
+                    fallbackMessage: fallback,
+                  );
+            if (error != null) {
+              _emitFieldError(questionId, error);
               isValid = false;
               break;
             }
@@ -387,20 +410,6 @@ class OutcomeCubit extends Cubit<OutcomeState> {
                 questionId,
                 LocalizationService.instance
                     .translate(AppStrings.ageShouldBeLessThan120),
-              );
-              isValid = false;
-              break;
-            }
-          }
-
-          if (question.question == 'Phone') {
-            String phoneNumber = rawAnswer?.toString() ?? '';
-            if (phoneNumber.length != 11 ||
-                int.tryParse(phoneNumber) == null) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.phoneShouldHave11Digits),
               );
               isValid = false;
               break;
@@ -481,5 +490,40 @@ class OutcomeCubit extends Cubit<OutcomeState> {
         },
       );
     }
+  }
+
+  String? _countryForQuestion(QuestionModel question) {
+    final parentId = question.dependsOnQuestionId;
+    if (parentId != null) {
+      return parentAnswerFromForm(formData, parentId) ??
+          _savedAnswerForQuestionId(parentId);
+    }
+    for (final q in questionModelList) {
+      if (q.question == 'Country') {
+        return parentAnswerFromForm(formData, q.id) ??
+            _savedAnswerForQuestionId(q.id);
+      }
+    }
+    return null;
+  }
+
+  String? _savedAnswerForQuestionId(int? id) {
+    if (id == null) return null;
+    for (final q in questionModelList) {
+      if (q.id == id) {
+        return parentAnswerFromForm({id.toString(): q.answer}, id);
+      }
+    }
+    return null;
+  }
+
+  String? _isoCodeForCountry(String? country) {
+    if (country == null || country.isEmpty) return null;
+    for (final q in questionModelList) {
+      if (q.question == 'Country' && q.optionCodes != null) {
+        return q.optionCodes![country];
+      }
+    }
+    return null;
   }
 }

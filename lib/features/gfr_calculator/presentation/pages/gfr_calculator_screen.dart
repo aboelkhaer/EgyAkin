@@ -215,6 +215,10 @@ class _NkfBiomarkerSection extends StatelessWidget {
               if (cubit.showNkfCreatinineField ||
                   cubit.showNkfCystatinField) ...[
                 SizedBox(height: 14.h),
+                if (cubit.showNkfCreatinineField) ...[
+                  _CreatinineUnitSelector(cubit: cubit),
+                  SizedBox(height: 10.h),
+                ],
                 if (cubit.showNkfCreatinineField && cubit.showNkfCystatinField)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +226,7 @@ class _NkfBiomarkerSection extends StatelessWidget {
                       Expanded(
                         child: CustomTextFormField(
                           fillColor: GfrCalculatorTheme.of(context).inputFill,
-                          title: context.tr(AppStrings.creatinineMgDl),
+                          title: cubit.creatinineFieldTitle(context),
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -261,7 +265,7 @@ class _NkfBiomarkerSection extends StatelessWidget {
                 else if (cubit.showNkfCreatinineField)
                   CustomTextFormField(
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
-                    title: context.tr(AppStrings.creatinineMgDl),
+                    title: cubit.creatinineFieldTitle(context),
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -471,12 +475,14 @@ class _PatientInputsSection extends StatelessWidget {
                   children: [
                     GfrSectionHeader(
                       icon: Icons.science_outlined,
-                      title: context.tr(AppStrings.creatinineMgDl),
+                      title: cubit.creatinineFieldTitle(context),
                     ),
                     SizedBox(height: 12.h),
+                    _CreatinineUnitSelector(cubit: cubit),
+                    SizedBox(height: 10.h),
                     CustomTextFormField(
                       fillColor: GfrCalculatorTheme.of(context).inputFill,
-                      title: context.tr(AppStrings.creatinineMgDl),
+                      title: cubit.creatinineFieldTitle(context),
                       textInputType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
@@ -497,6 +503,37 @@ class _PatientInputsSection extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _CreatinineUnitSelector extends StatelessWidget {
+  const _CreatinineUnitSelector({required this.cubit});
+
+  final GfrCalculatorCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: GfrChoiceChip(
+            label: context.tr(AppStrings.creatinineUnitMgDl),
+            selected: cubit.creatinineUnit == GfrCalculatorCubit.unitMgDl,
+            onTap: () =>
+                cubit.changeCreatinineUnit(GfrCalculatorCubit.unitMgDl),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: GfrChoiceChip(
+            label: context.tr(AppStrings.creatinineUnitUmolL),
+            selected: cubit.creatinineUnit == GfrCalculatorCubit.unitUmolL,
+            onTap: () =>
+                cubit.changeCreatinineUnit(GfrCalculatorCubit.unitUmolL),
+          ),
+        ),
+      ],
     );
   }
 }

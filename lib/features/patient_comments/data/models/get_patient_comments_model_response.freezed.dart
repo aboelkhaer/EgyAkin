@@ -24,12 +24,8 @@ mixin _$GetPatientCommentsModelResponse {
   bool? get value => throw _privateConstructorUsedError;
   List<CommentModel>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPatientCommentsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPatientCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPatientCommentsModelResponseCopyWith<GetPatientCommentsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetPatientCommentsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPatientCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -99,8 +93,6 @@ class __$$GetPatientCommentsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPatientCommentsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPatientCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -158,14 +150,12 @@ class _$GetPatientCommentsModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, value, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of GetPatientCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPatientCommentsModelResponseImplCopyWith<
@@ -194,11 +184,8 @@ abstract class _GetPatientCommentsModelResponse
   bool? get value;
   @override
   List<CommentModel>? get data;
-
-  /// Create a copy of GetPatientCommentsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPatientCommentsModelResponseImplCopyWith<
           _$GetPatientCommentsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

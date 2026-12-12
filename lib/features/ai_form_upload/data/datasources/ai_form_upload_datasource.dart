@@ -23,8 +23,8 @@ class AiFormUploadDatasourceImpl implements AiFormUploadDatasource {
   }) async {
     final raw = await _apiServices.processSectionFiles(
       sectionId,
-      imageFiles,
-      attachmentFiles,
+      await LocalFiles.toMultipartList(imageFiles),
+      await LocalFiles.toMultipartList(attachmentFiles),
     );
     return AiFormUploadAnalysisModelResponse(
       extractedText: raw.extractedText,

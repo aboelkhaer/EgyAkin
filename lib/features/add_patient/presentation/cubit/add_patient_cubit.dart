@@ -1,3 +1,5 @@
+import '../../../../app/shared/functions/country_field_validation.dart';
+import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 import '../../../../app/shared/functions/multiple_question_has_displayable_answer.dart';
 import '../../../../exports.dart';
@@ -219,68 +221,52 @@ class AddPatientCubit extends Cubit<AddPatientState> {
             }
           }
         }
-        if (question.question == 'National ID') {
+        if (question.question == 'National ID' ||
+            question.question == 'Phone' ||
+            question.question == 'Mobile') {
           if (formData.containsKey(questionId)) {
-            final rawId = formData[questionId];
-            if (rawId is! String) {
+            final raw = formData[questionId];
+            if (raw is! String) {
               _emitFieldError(
                 questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.nationalIDShouldHave14Digits),
+                LocalizationService.instance.translate(
+                  question.question == 'National ID'
+                      ? AppStrings.nationalIDShouldHave14Digits
+                      : AppStrings.phoneShouldHave11Digits,
+                ),
               );
               isValid = false;
               break;
             }
-            final nationalID = rawId;
-            if (nationalID.length != 14) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.nationalIDShouldHave14Digits),
+            final country = _countryForQuestion(question);
+            final rule = resolveValidationRule(
+              validationByParent: question.validationByParent,
+              validation: question.validation,
+              country: country,
+            );
+            final fallback = LocalizationService.instance.translate(
+              question.question == 'National ID'
+                  ? AppStrings.nationalIDShouldHave14Digits
+                  : AppStrings.phoneShouldHave11Digits,
+            );
+            final String? error;
+            if (question.question == 'National ID') {
+              error = validateWithRule(
+                raw,
+                rule: rule,
+                fallbackMessage: fallback,
               );
-              isValid = false;
-              break;
+            } else {
+              final iso = _isoCodeForCountry(country);
+              error = validatePhoneForCountry(
+                value: raw,
+                isoCode: iso,
+                rule: rule,
+                fallbackMessage: fallback,
+              );
             }
-            if (int.tryParse(nationalID) == null) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.nationalIDShouldHave14Digits),
-              );
-              isValid = false;
-              break;
-            }
-          }
-        }
-
-        if (question.question == 'Phone') {
-          if (formData.containsKey(questionId)) {
-            final rawPhone = formData[questionId];
-            if (rawPhone is! String) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.phoneShouldHave11Digits),
-              );
-              isValid = false;
-              break;
-            }
-            final phoneNumber = rawPhone;
-            if (phoneNumber.length != 11) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.phoneShouldHave11Digits),
-              );
-              isValid = false;
-              break;
-            }
-            if (int.tryParse(phoneNumber) == null) {
-              _emitFieldError(
-                questionId,
-                LocalizationService.instance
-                    .translate(AppStrings.phoneShouldHave11Digits),
-              );
+            if (error != null) {
+              _emitFieldError(questionId, error);
               isValid = false;
               break;
             }
@@ -477,6 +463,81 @@ class AddPatientCubit extends Cubit<AddPatientState> {
 
   void clearAiFilledMark(String questionId) {
     if (!aiFilledQuestionIds.remove(questionId)) return;
+    emit(state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => AddPatientState.loaded(
+        value.questions,
+        value.isAddedPatientSuccessfully,
+        value.patientId,
+        value.isAddPatientLoading,
+        value.message,
+        value.snackbarErrorCounter + 1,
+      ),
+    ));
+  }
+
+  /// Country answer for a dependent field (National ID / Phone / Governorate).
+  String? _countryForQuestion(QuestionModel question) {
+    final parentId = question.dependsOnQuestionId;
+    if (parentId != null) {
+      return parentAnswerFromForm(formData, parentId) ??
+          _savedAnswerForQuestionId(parentId);
+    }
+    for (final q in questionModelList ?? const <QuestionModel>[]) {
+      if (q.question == 'Country') {
+        return parentAnswerFromForm(formData, q.id) ??
+            _savedAnswerForQuestionId(q.id);
+      }
+    }
+    return null;
+  }
+
+  String? _savedAnswerForQuestionId(int? id) {
+    if (id == null) return null;
+    for (final q in questionModelList ?? const <QuestionModel>[]) {
+      if (q.id == id) {
+        return parentAnswerFromForm({id.toString(): q.answer}, id);
+      }
+    }
+    return null;
+  }
+
+  String? _isoCodeForCountry(String? country) {
+    if (country == null || country.isEmpty) return null;
+    for (final q in questionModelList ?? const <QuestionModel>[]) {
+      if (q.question == 'Country' && q.optionCodes != null) {
+        return q.optionCodes![country];
+      }
+    }
+    return null;
+  }
+
+  /// When Country changes, clear dependent selects whose value is no longer valid.
+  void clearInvalidDependentAnswers(int parentQuestionId, String? newCountry) {
+    final list = questionModelList;
+    if (list == null) return;
+    var changed = false;
+    for (final q in list) {
+      if (q.dependsOnQuestionId != parentQuestionId) continue;
+      final depId = q.id.toString();
+      final options = optionsForParent(
+        byParent: q.valuesByParent,
+        dependsOnQuestionId: q.dependsOnQuestionId,
+        parentValue: newCountry,
+        fallbackValues: q.values,
+      );
+      final current = parentAnswerFromForm(formData, depId);
+      if (current == null || current.isEmpty) continue;
+      final allowed = options.map((e) => e.toString()).toSet();
+      if (!allowed.contains(current)) {
+        formData[depId] = {
+          AppStrings.answers: '',
+          AppStrings.otherField: AppStrings.empty,
+        };
+        changed = true;
+      }
+    }
+    if (!changed) return;
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => AddPatientState.loaded(

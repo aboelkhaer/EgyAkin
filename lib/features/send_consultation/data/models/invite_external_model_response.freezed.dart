@@ -25,12 +25,8 @@ mixin _$InviteExternalModelResponse {
   String? get message => throw _privateConstructorUsedError;
   InviteExternalData? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this InviteExternalModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InviteExternalModelResponseCopyWith<InviteExternalModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$InviteExternalModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -84,8 +78,6 @@ class _$InviteExternalModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $InviteExternalDataCopyWith<$Res>? get data {
@@ -124,8 +116,6 @@ class __$$InviteExternalModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$InviteExternalModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -183,13 +173,11 @@ class _$InviteExternalModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InviteExternalModelResponseImplCopyWith<_$InviteExternalModelResponseImpl>
@@ -220,11 +208,8 @@ abstract class _InviteExternalModelResponse
   String? get message;
   @override
   InviteExternalData? get data;
-
-  /// Create a copy of InviteExternalModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InviteExternalModelResponseImplCopyWith<_$InviteExternalModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -247,12 +232,8 @@ mixin _$InviteExternalData {
   @JsonKey(name: 'existing_user_id')
   int? get existingUserId => throw _privateConstructorUsedError;
 
-  /// Serializes this InviteExternalData to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of InviteExternalData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $InviteExternalDataCopyWith<InviteExternalData> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -281,8 +262,6 @@ class _$InviteExternalDataCopyWithImpl<$Res, $Val extends InviteExternalData>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of InviteExternalData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -341,8 +320,6 @@ class __$$InviteExternalDataImplCopyWithImpl<$Res>
       $Res Function(_$InviteExternalDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of InviteExternalData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -428,14 +405,12 @@ class _$InviteExternalDataImpl implements _InviteExternalData {
                 other.existingUserId == existingUserId));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, inviteId, consultationId, email, expiresAt, existingUserId);
 
-  /// Create a copy of InviteExternalData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$InviteExternalDataImplCopyWith<_$InviteExternalDataImpl> get copyWith =>
@@ -473,16 +448,13 @@ abstract class _InviteExternalData implements InviteExternalData {
   @override
   @JsonKey(name: 'expires_at')
   String? get expiresAt;
+  @override
 
   /// Present on 409 when the email already has an account.
-  @override
   @JsonKey(name: 'existing_user_id')
   int? get existingUserId;
-
-  /// Create a copy of InviteExternalData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$InviteExternalDataImplCopyWith<_$InviteExternalDataImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

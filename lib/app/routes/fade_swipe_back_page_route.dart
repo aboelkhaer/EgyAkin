@@ -1,4 +1,14 @@
+import 'package:egy_akin/app/responsive/responsive_page_frame.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:flutter/material.dart';
+
+/// [builder]'s page, framed for wide windows like [MaterialPageRoute] pages.
+Widget framedRoutePage(BuildContext context, WidgetBuilder builder) {
+  return ResponsivePageFrame(
+    maxWidth: RouteLayout.maxWidthForRoute(ModalRoute.of(context)),
+    child: EdgeSwipeBack(child: builder(context)),
+  );
+}
 
 /// Fades the page in/out, and supports iOS-style swipe-from-left to pop.
 ///
@@ -15,7 +25,7 @@ class FadeSwipeBackPageRoute<T> extends PageRouteBuilder<T> {
           transitionDuration: fadeDuration,
           reverseTransitionDuration: fadeDuration,
           pageBuilder: (context, animation, secondaryAnimation) {
-            return EdgeSwipeBack(child: builder(context));
+            return framedRoutePage(context, builder);
           },
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(

@@ -577,14 +577,28 @@ class PostCard extends StatelessWidget {
                             child: Row(
                               children: [
                                 Flexible(
-                                  child: HashtagText(
-                                    content: feed.content.toString(),
-                                    trimLines: 4,
-                                    currentDoctorModel: currentDoctorModel,
-                                    homeDataModel: homeDataModel,
-                                    highlightWord: highlightWord,
-                                    trimCollapsedText:
-                                        context.tr(AppStrings.seeMore),
+                                  child: GestureDetector(
+                                    onLongPress: () async {
+                                      final text = feed.content.toString();
+                                      await Clipboard.setData(
+                                        ClipboardData(text: text),
+                                      );
+                                      if (!context.mounted) return;
+                                      customSnackBar(
+                                        context: context,
+                                        message: context
+                                            .tr(AppStrings.messageCopied),
+                                      );
+                                    },
+                                    child: HashtagText(
+                                      content: feed.content.toString(),
+                                      trimLines: 4,
+                                      currentDoctorModel: currentDoctorModel,
+                                      homeDataModel: homeDataModel,
+                                      highlightWord: highlightWord,
+                                      trimCollapsedText:
+                                          context.tr(AppStrings.seeMore),
+                                    ),
                                   ),
                                 ),
                               ],

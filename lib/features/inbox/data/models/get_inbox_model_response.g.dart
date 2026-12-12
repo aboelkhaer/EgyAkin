@@ -27,9 +27,7 @@ Map<String, dynamic> _$$GetInboxModelResponseImplToJson(
 _$InboxDataModelImpl _$$InboxDataModelImplFromJson(Map<String, dynamic> json) =>
     _$InboxDataModelImpl(
       filter: json['filter'] as String?,
-      counts: json['counts'] == null
-          ? null
-          : InboxCountsModel.fromJson(json['counts'] as Map<String, dynamic>),
+      counts: _inboxCountsFromJson(json['counts']),
       sectionCounts: json['section_counts'] == null
           ? null
           : InboxSectionCountsModel.fromJson(
@@ -54,37 +52,13 @@ Map<String, dynamic> _$$InboxDataModelImplToJson(
         _$InboxDataModelImpl instance) =>
     <String, dynamic>{
       'filter': instance.filter,
-      'counts': instance.counts,
+      'counts': _inboxCountsToJson(instance.counts),
       'section_counts': instance.sectionCounts,
       'total_unread': instance.totalUnread,
       'filter_titles': instance.filterTitles,
       'section_titles': instance.sectionTitles,
       'items': instance.items,
       'meta': instance.meta,
-    };
-
-_$InboxCountsModelImpl _$$InboxCountsModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$InboxCountsModelImpl(
-      all: _flexibleIntFromJson(json['all']),
-      doctors: _flexibleIntFromJson(json['doctors']),
-      people: _flexibleIntFromJson(json['people']),
-      patients: _flexibleIntFromJson(json['patients']),
-      groups: _flexibleIntFromJson(json['groups']),
-      socialGroups: _flexibleIntFromJson(json['social_groups']),
-      consults: _flexibleIntFromJson(json['consults']),
-    );
-
-Map<String, dynamic> _$$InboxCountsModelImplToJson(
-        _$InboxCountsModelImpl instance) =>
-    <String, dynamic>{
-      'all': instance.all,
-      'doctors': instance.doctors,
-      'people': instance.people,
-      'patients': instance.patients,
-      'groups': instance.groups,
-      'social_groups': instance.socialGroups,
-      'consults': instance.consults,
     };
 
 _$InboxSectionCountsModelImpl _$$InboxSectionCountsModelImplFromJson(

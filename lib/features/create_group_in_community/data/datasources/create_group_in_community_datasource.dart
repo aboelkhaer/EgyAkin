@@ -56,8 +56,8 @@ class CreateGroupInCommunityDatasourceImpl
       String privacy) async {
     return await _apiServices.createGroupInCommunity(
       name,
-      headerImage!,
-      groupImage!,
+      await LocalFiles.toMultipart(headerImage!),
+      await LocalFiles.toMultipart(groupImage!),
       description!,
       privacy,
     );
@@ -70,8 +70,8 @@ class CreateGroupInCommunityDatasourceImpl
       String name,
       String? description,
       String privacy) async {
-    return await _apiServices.updateGroupHeaderImageInCommunity(
-        groupId, name, headerImage!, description!, privacy);
+    return await _apiServices.updateGroupHeaderImageInCommunity(groupId, name,
+        await LocalFiles.toMultipart(headerImage!), description!, privacy);
   }
 
   @override
@@ -81,8 +81,8 @@ class CreateGroupInCommunityDatasourceImpl
       String name,
       String? description,
       String privacy) async {
-    return await _apiServices.updateGroupImageInCommunity(
-        groupId, name, groupImage!, description!, privacy);
+    return await _apiServices.updateGroupImageInCommunity(groupId, name,
+        await LocalFiles.toMultipart(groupImage!), description!, privacy);
   }
 
   @override
@@ -102,6 +102,11 @@ class CreateGroupInCommunityDatasourceImpl
           String? description,
           String privacy) async {
     return await _apiServices.updateGroupWithHeaderAndGroupImageInCommunity(
-        groupId, name, groupImage, headerImage, description!, privacy);
+        groupId,
+        name,
+        await LocalFiles.toMultipart(groupImage),
+        await LocalFiles.toMultipart(headerImage),
+        description!,
+        privacy);
   }
 }

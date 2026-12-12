@@ -1,4 +1,6 @@
 import 'dart:developer';
+import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/multiple_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_select_question.dart';
@@ -185,6 +187,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   Future<void> _openVoice(AddPatientCubit cubit) async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.voiceRecord),
         builder: (_) => BlocProvider(
           create: (_) => sl<RecordCubit>(),
           child: RecordScreen(
@@ -815,6 +818,37 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     );
   }
 
+  int _inputMaxLength(QuestionModel question, AddPatientCubit cubit) {
+    if (question.question == 'Age') return 3;
+    final needsCountryRule = question.question == AppStrings.nationalID ||
+        question.question == AppStrings.phone ||
+        question.question == AppStrings.mobile;
+    if (!needsCountryRule) {
+      return FieldValidationRule.fromJson(question.validation).maxLength ?? 200;
+    }
+    final parentId = question.dependsOnQuestionId;
+    String? country;
+    if (parentId != null) {
+      country = parentAnswerFromForm(cubit.formData, parentId);
+    } else {
+      for (final q in cubit.questionModelList ?? const <QuestionModel>[]) {
+        if (q.question == 'Country') {
+          country = parentAnswerFromForm(cubit.formData, q.id);
+          break;
+        }
+      }
+    }
+    final rule = resolveValidationRule(
+      validationByParent: question.validationByParent,
+      validation: question.validation,
+      country: country,
+    );
+    return maxLengthForRule(
+      rule,
+      fallback: question.question == AppStrings.nationalID ? 14 : 11,
+    );
+  }
+
   Widget buildQuestionWidget(List<QuestionModel> questionList, int index,
       Size size, AddPatientCubit cubit) {
     switch (questionList[index].type) {
@@ -834,23 +868,11 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           compact: true,
           showAiFilledBanner: false,
           onClearAiFilledMark: () => cubit.clearAiFilledMark(qid),
-          textInputFormatter:
-              questionList[index].question == AppStrings.phone ||
-                      questionList[index].question == AppStrings.mobile
-                  ? [
-                      LengthLimitingTextInputFormatter(11),
-                    ]
-                  : questionList[index].question == AppStrings.nationalID
-                      ? [
-                          LengthLimitingTextInputFormatter(14),
-                        ]
-                      : questionList[index].question == 'Age'
-                          ? [
-                              LengthLimitingTextInputFormatter(3),
-                            ]
-                          : [
-                              LengthLimitingTextInputFormatter(200),
-                            ],
+          textInputFormatter: [
+            LengthLimitingTextInputFormatter(
+              _inputMaxLength(questionList[index], cubit),
+            ),
+          ],
           onChanged: (val) {
             cubit.clearInvalidHighlight(questionList[index].id.toString());
             _invalidHighlightId.value = null;
@@ -903,7 +925,16 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           selected: initialValueInSelectQuestion(
             questionAnswer: storedAnswer ?? modelAnswer,
             selectedValue: storedAnswer,
-            values: questionList[index].values!,
+            values: optionsForParent(
+              byParent: questionList[index].valuesByParent,
+              dependsOnQuestionId: questionList[index].dependsOnQuestionId,
+              parentValue: parentAnswerFromForm(
+                cubit.formData,
+                questionList[index].dependsOnQuestionId,
+              ),
+              fallbackValues: questionList[index].values ?? const [],
+              savedAnswer: storedAnswer ?? modelAnswer,
+            ),
           ),
           validator: (val) {
             final answers = answerMapForSelect[AppStrings.answers];
@@ -927,6 +958,15 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 answerMapForSelect,
               );
             });
+            final q = questionList[index];
+            if (q.id != null &&
+                (q.question == 'Country' ||
+                    questionList.any((d) => d.dependsOnQuestionId == q.id))) {
+              cubit.clearInvalidDependentAnswers(
+                q.id!,
+                (val ?? '').toString(),
+              );
+            }
             debugPrint('onChanged: ${cubit.formData}');
           },
           onChangedForOtherField: (value) {

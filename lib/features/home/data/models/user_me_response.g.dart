@@ -30,6 +30,7 @@ _$UserMeResponseImpl _$$UserMeResponseImplFromJson(Map<String, dynamic> json) =>
       profile: json['profile'] == null
           ? null
           : UserMeProfile.fromJson(json['profile'] as Map<String, dynamic>),
+      profileFields: profileFieldsFromJson(json['profile_fields']),
     );
 
 Map<String, dynamic> _$$UserMeResponseImplToJson(
@@ -52,6 +53,7 @@ Map<String, dynamic> _$$UserMeResponseImplToJson(
       'permissions_changed': instance.permissionsChanged,
       'permissions': instance.permissions,
       'profile': instance.profile,
+      'profile_fields': instance.profileFields,
     };
 
 _$UserMeProfileImpl _$$UserMeProfileImplFromJson(Map<String, dynamic> json) =>

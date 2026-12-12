@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/export_patients_model_response.dart';
 import 'package:egy_akin/features/authentication/data/models/authentication_with_google_model_response.dart';
@@ -47,6 +45,10 @@ abstract class ApiServices {
     @Body() Map<String, dynamic> doctorModel,
   );
 
+  /// Public form schema for sign-up / profile (no token required).
+  @GET(ApiEndPoint.registrationQuestions)
+  Future<Map<String, dynamic>> getRegistrationQuestions();
+
   @GET(ApiEndPoint.allPatients)
   Future<GetAllDoctorsPatientsModelResponse> getAllPatients(
     @Query('page') int pageNumber,
@@ -76,19 +78,10 @@ abstract class ApiServices {
     @Field('sort') String? sort,
     @Field('direction') String? direction,
   );
+  /// Dynamic edit-profile body. Always include `"dynamic_form": true`.
   @PUT(ApiEndPoint.updateProfile)
   Future<UpdateDoctorProfileModelResponse> updateProfile(
-    @Field('name') String firstName,
-    @Field('lname') String lastName,
-    @Field('email') String email,
-    @Field('age') String age,
-    @Field('specialty') String specialty,
-    @Field('workingplace') String workingPlace,
-    @Field('phone') String phone,
-    @Field('job') String job,
-    @Field('highestdegree') String highestDegree,
-    @Field('registration_number') String registrationNumber,
-    @Field('user_type') String userType,
+    @Body() Map<String, dynamic> body,
   );
 
   @GET('${ApiEndPoint.sections}/{patientId}')
@@ -221,7 +214,7 @@ abstract class ApiServices {
   @POST(ApiEndPoint.uploadProfileImage)
   @MultiPart()
   Future<UploadProfileImageModelResponse> uploadProfileImage(
-    @Part() File image,
+    @Part() MultipartFile image,
   );
 
   @GET('${ApiEndPoint.getDoctorInfoView}/{doctorId}')
@@ -240,7 +233,7 @@ abstract class ApiServices {
   @POST(ApiEndPoint.uploadSyndicateCard)
   @MultiPart()
   Future<UploadSyndicateCardModelResponse> uploadSyndicateCard(
-    @Part(name: 'syndicate_card') File image,
+    @Part(name: 'syndicate_card') MultipartFile image,
   );
 
   @POST(ApiEndPoint.changePasswordFeature)
@@ -504,8 +497,8 @@ abstract class ApiServices {
   @MultiPart()
   Future<CreateGroupInCommunityModelResponse> createGroupInCommunity(
     @Part(name: 'name') String name,
-    @Part(name: 'header_picture') File headerImage,
-    @Part(name: 'group_image') File groupImage,
+    @Part(name: 'header_picture') MultipartFile headerImage,
+    @Part(name: 'group_image') MultipartFile groupImage,
     @Part(name: 'description') String description,
     @Part(name: 'privacy') String privacy,
   );
@@ -561,7 +554,7 @@ abstract class ApiServices {
   Future<UpdateGroupInCommunityModelResponse> updateGroupHeaderImageInCommunity(
     @Path('groupId') String groupId,
     @Part(name: 'name') String name,
-    @Part(name: 'header_picture') File headerImage,
+    @Part(name: 'header_picture') MultipartFile headerImage,
     @Part(name: 'description') String description,
     @Part(name: 'privacy') String privacy,
   );
@@ -571,7 +564,7 @@ abstract class ApiServices {
   Future<UpdateGroupInCommunityModelResponse> updateGroupImageInCommunity(
     @Path('groupId') String groupId,
     @Part(name: 'name') String name,
-    @Part(name: 'group_image') File groupImage,
+    @Part(name: 'group_image') MultipartFile groupImage,
     @Part(name: 'description') String description,
     @Part(name: 'privacy') String privacy,
   );
@@ -582,8 +575,8 @@ abstract class ApiServices {
       updateGroupWithHeaderAndGroupImageInCommunity(
     @Path('groupId') String groupId,
     @Part(name: 'name') String name,
-    @Part(name: 'group_image') File groupImage,
-    @Part(name: 'header_picture') File headerImage,
+    @Part(name: 'group_image') MultipartFile groupImage,
+    @Part(name: 'header_picture') MultipartFile headerImage,
     @Part(name: 'description') String description,
     @Part(name: 'privacy') String privacy,
   );
@@ -731,15 +724,15 @@ abstract class ApiServices {
   @MultiPart()
   Future<ProcessSectionModelResponse> processSection(
     @Part(name: 'section_id') String sectionId,
-    @Part(name: 'audio') File audio,
+    @Part(name: 'audio') MultipartFile audio,
   );
 
   @POST(ApiEndPoint.processSection)
   @MultiPart()
   Future<ProcessSectionModelResponse> processSectionFiles(
     @Part(name: 'section_id') String sectionId,
-    @Part(name: 'images[]') List<File> images,
-    @Part(name: 'files[]') List<File> files,
+    @Part(name: 'images[]') List<MultipartFile> images,
+    @Part(name: 'files[]') List<MultipartFile> files,
   );
 
   // Chat & Inbox (V3)
@@ -786,10 +779,10 @@ abstract class ApiServices {
     @Part(name: 'content') String? content,
     @Part(name: 'reply_to_id') int? replyToId,
     @Part(name: 'is_forwarded') String? isForwarded,
-    @Part(name: 'images[]') List<File> images,
-    @Part(name: 'voices[]') List<File> voices,
+    @Part(name: 'images[]') List<MultipartFile> images,
+    @Part(name: 'voices[]') List<MultipartFile> voices,
     @Part(name: 'voice_durations[]') List<String> voiceDurations,
-    @Part(name: 'files[]') List<File> files,
+    @Part(name: 'files[]') List<MultipartFile> files,
     @CancelRequest() CancelToken? cancelToken,
   );
 
@@ -897,7 +890,7 @@ abstract class ApiServices {
     @Query('chat_type') String chatType,
     @Part(name: '_method') String method,
     @Part(name: 'chat_type') String chatTypePart,
-    @Part(name: 'image') File image,
+    @Part(name: 'image') MultipartFile image,
   );
 
   @POST('${ApiEndPoint.chatConversations}/{id}/participants')

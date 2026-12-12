@@ -37,7 +37,10 @@ void customSnackBar({required BuildContext context, required String message}) {
     backgroundColor: isDarkMode ? AppColors.darkCardBG : AppColors.darkCardBG,
     duration: const Duration(seconds: AppStrings.snackBarDelay),
     // Fixed pins flush to the scaffold bottom (above the sheet content).
-    behavior: SnackBarBehavior.fixed,
+    // Wide windows use the theme's floating, width-capped style.
+    behavior: Theme.of(context).snackBarTheme.width != null
+        ? null
+        : SnackBarBehavior.fixed,
     action: SnackBarAction(
       label: context.tr(AppStrings.ok),
       textColor: isDarkMode ? AppColors.darkPrimary : Colors.white,

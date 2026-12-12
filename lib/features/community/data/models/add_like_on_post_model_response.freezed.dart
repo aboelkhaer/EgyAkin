@@ -23,12 +23,8 @@ AddLikeOnPostModelResponse _$AddLikeOnPostModelResponseFromJson(
 mixin _$AddLikeOnPostModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AddLikeOnPostModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddLikeOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddLikeOnPostModelResponseCopyWith<AddLikeOnPostModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -54,8 +50,6 @@ class _$AddLikeOnPostModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddLikeOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -92,8 +86,6 @@ class __$$AddLikeOnPostModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AddLikeOnPostModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AddLikeOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -133,13 +125,11 @@ class _$AddLikeOnPostModelResponseImpl implements _AddLikeOnPostModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of AddLikeOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddLikeOnPostModelResponseImplCopyWith<_$AddLikeOnPostModelResponseImpl>
@@ -164,11 +154,8 @@ abstract class _AddLikeOnPostModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of AddLikeOnPostModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddLikeOnPostModelResponseImplCopyWith<_$AddLikeOnPostModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

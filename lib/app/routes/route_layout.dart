@@ -1,0 +1,84 @@
+import 'package:egy_akin/app/responsive/breakpoints.dart';
+import 'package:egy_akin/app/routes/app_routes.dart';
+import 'package:flutter/widgets.dart';
+
+/// How wide each pushed page is on tablet/desktop windows (see
+/// `ResponsivePageFrame`). Routes not listed here fill the window: splash,
+/// home, the web view, deep-link redirects, and the onboarding/welcome/sign-in
+/// /register pages, which center their own content over a full-bleed
+/// background.
+abstract final class RouteLayout {
+  static const Map<String, double> _maxWidths = {
+    // Short forms.
+    AppRoutes.resetPassword: ContentWidth.form,
+    AppRoutes.emailVerification: ContentWidth.form,
+    AppRoutes.changePassword: ContentWidth.form,
+    AppRoutes.contactUs: ContentWidth.form,
+
+    // Feeds.
+    AppRoutes.community: ContentWidth.feed,
+    AppRoutes.showSingleFeed: ContentWidth.feed,
+    AppRoutes.postDetails: ContentWidth.feed,
+    AppRoutes.comments: ContentWidth.feed,
+    AppRoutes.notification: ContentWidth.feed,
+    AppRoutes.savedPosts: ContentWidth.feed,
+    AppRoutes.allDoctorPosts: ContentWidth.feed,
+    AppRoutes.communitySearch: ContentWidth.feed,
+
+    // Lists, details and editors.
+    AppRoutes.currentPatients: ContentWidth.reading,
+    AppRoutes.allPatients: ContentWidth.reading,
+    AppRoutes.profilePatients: ContentWidth.reading,
+    AppRoutes.markedPatients: ContentWidth.reading,
+    AppRoutes.search: ContentWidth.reading,
+    AppRoutes.doctorProfile: ContentWidth.reading,
+    AppRoutes.doctorInfoView: ContentWidth.reading,
+    AppRoutes.patientSections: ContentWidth.reading,
+    AppRoutes.patientSectionDetails: ContentWidth.reading,
+    AppRoutes.addPatient: ContentWidth.reading,
+    AppRoutes.outcome: ContentWidth.reading,
+    AppRoutes.gfrCalculator: ContentWidth.reading,
+    AppRoutes.aboutUs: ContentWidth.reading,
+    AppRoutes.sendConsultation: ContentWidth.reading,
+    AppRoutes.consultation: ContentWidth.reading,
+    AppRoutes.consultationDetails: ContentWidth.reading,
+    AppRoutes.consultationFromAi: ContentWidth.reading,
+    AppRoutes.createPostInCommunity: ContentWidth.reading,
+    AppRoutes.groupDetailsInCommunity: ContentWidth.reading,
+    AppRoutes.allGroupsInCommunity: ContentWidth.reading,
+    AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.reading,
+    AppRoutes.createGroupInCommunity: ContentWidth.reading,
+    AppRoutes.chatRoom: ContentWidth.reading,
+    AppRoutes.chatInfo: ContentWidth.reading,
+    AppRoutes.chatMediaGallery: ContentWidth.reading,
+    AppRoutes.chatAddMembers: ContentWidth.reading,
+    AppRoutes.chatForward: ContentWidth.reading,
+    AppRoutes.chatSearch: ContentWidth.reading,
+    AppRoutes.inboxMemberSearch: ContentWidth.reading,
+    AppRoutes.inboxGroupCreate: ContentWidth.reading,
+    AppRoutes.inboxArchived: ContentWidth.reading,
+    AppRoutes.inboxGlobalSearch: ContentWidth.reading,
+    AppRoutes.blockedUsers: ContentWidth.reading,
+    AppRoutes.voiceRecord: ContentWidth.reading,
+    AppRoutes.aiFormUpload: ContentWidth.reading,
+    AppRoutes.createPoll: ContentWidth.reading,
+    AppRoutes.more: ContentWidth.reading,
+  };
+
+  static double? maxWidthFor(String? routeName) => _maxWidths[routeName];
+
+  static double? maxWidthForRoute(Route<dynamic>? route) =>
+      maxWidthFor(nameOf(route));
+
+  /// Most generated routes don't pass their [RouteSettings] on, so their own
+  /// `settings.name` is null; [tag] keeps the name they were requested with.
+  static final Expando<String> _requestedNames = Expando('requestedRouteName');
+
+  static Route<T> tag<T>(Route<T> route, String? name) {
+    if (name != null) _requestedNames[route] = name;
+    return route;
+  }
+
+  static String? nameOf(Route<dynamic>? route) =>
+      route == null ? null : route.settings.name ?? _requestedNames[route];
+}

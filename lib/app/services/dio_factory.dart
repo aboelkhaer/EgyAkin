@@ -28,6 +28,9 @@ class DioFactory {
         options.baseUrl = ApiEndPoint.baseUrl;
         options.headers[accept] = applicationJson;
         options.headers[authorization] = 'Bearer $token';
+        // Validation messages and `message` follow the app language.
+        options.headers[defaultLanguage] =
+            LocalizationService.instance.currentLanguageCode;
 
         // Never force JSON content-type onto multipart chat uploads
         // (images/voices/files) — that drops attachments on the server.
@@ -40,7 +43,11 @@ class DioFactory {
           options.headers.remove(contentType);
         }
 
-        options.sendTimeout = const Duration(seconds: AppStrings.apiTimeOut);
+        // Browser XHR only applies sendTimeout while uploading a body; setting
+        // it on GET/HEAD dumps a Dio warning on every call.
+        options.sendTimeout = options.data == null
+            ? null
+            : const Duration(seconds: AppStrings.apiTimeOut);
         options.receiveTimeout = const Duration(seconds: AppStrings.apiTimeOut);
 
         return handler.next(options);

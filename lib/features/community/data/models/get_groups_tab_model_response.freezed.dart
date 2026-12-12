@@ -24,12 +24,8 @@ mixin _$GetGroupsTabModelResponse {
   LatestGroupsData? get data => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this GetGroupsTabModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetGroupsTabModelResponseCopyWith<GetGroupsTabModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$GetGroupsTabModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -76,8 +70,6 @@ class _$GetGroupsTabModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $LatestGroupsDataCopyWith<$Res>? get data {
@@ -116,8 +108,6 @@ class __$$GetGroupsTabModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetGroupsTabModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -164,13 +154,11 @@ class _$GetGroupsTabModelResponseImpl implements _GetGroupsTabModelResponse {
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data, message);
 
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetGroupsTabModelResponseImplCopyWith<_$GetGroupsTabModelResponseImpl>
@@ -197,11 +185,8 @@ abstract class _GetGroupsTabModelResponse implements GetGroupsTabModelResponse {
   LatestGroupsData? get data;
   @override
   String? get message;
-
-  /// Create a copy of GetGroupsTabModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetGroupsTabModelResponseImplCopyWith<_$GetGroupsTabModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -218,12 +203,8 @@ mixin _$LatestGroupsData {
   GetPostsCommunityDataModelResponse? get randomPosts =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this LatestGroupsData to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $LatestGroupsDataCopyWith<LatestGroupsData> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -252,8 +233,6 @@ class _$LatestGroupsDataCopyWithImpl<$Res, $Val extends LatestGroupsData>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -272,8 +251,6 @@ class _$LatestGroupsDataCopyWithImpl<$Res, $Val extends LatestGroupsData>
     ) as $Val);
   }
 
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetPostsCommunityDataModelResponseCopyWith<$Res>? get randomPosts {
@@ -313,8 +290,6 @@ class __$$LatestGroupsDataImplCopyWithImpl<$Res>
       $Res Function(_$LatestGroupsDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -376,14 +351,12 @@ class _$LatestGroupsDataImpl implements _LatestGroupsData {
                 other.randomPosts == randomPosts));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType,
       const DeepCollectionEquality().hash(_latestGroups), randomPosts);
 
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$LatestGroupsDataImplCopyWith<_$LatestGroupsDataImpl> get copyWith =>
@@ -414,11 +387,8 @@ abstract class _LatestGroupsData implements LatestGroupsData {
   @override
   @JsonKey(name: 'random_posts')
   GetPostsCommunityDataModelResponse? get randomPosts;
-
-  /// Create a copy of LatestGroupsData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$LatestGroupsDataImplCopyWith<_$LatestGroupsDataImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -453,12 +423,8 @@ mixin _$GroupModel {
   String? get userStatus => throw _privateConstructorUsedError;
   DoctorModel? get owner => throw _privateConstructorUsedError;
 
-  /// Serializes this GroupModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GroupModelCopyWith<GroupModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -498,8 +464,6 @@ class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -578,8 +542,6 @@ class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
     ) as $Val);
   }
 
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get owner {
@@ -629,8 +591,6 @@ class __$$GroupModelImplCopyWithImpl<$Res>
       _$GroupModelImpl _value, $Res Function(_$GroupModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -806,7 +766,7 @@ class _$GroupModelImpl implements _GroupModel {
             (identical(other.owner, owner) || other.owner == owner));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -825,9 +785,7 @@ class _$GroupModelImpl implements _GroupModel {
       userStatus,
       owner);
 
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GroupModelImplCopyWith<_$GroupModelImpl> get copyWith =>
@@ -899,11 +857,8 @@ abstract class _GroupModel implements GroupModel {
   String? get userStatus;
   @override
   DoctorModel? get owner;
-
-  /// Create a copy of GroupModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GroupModelImplCopyWith<_$GroupModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

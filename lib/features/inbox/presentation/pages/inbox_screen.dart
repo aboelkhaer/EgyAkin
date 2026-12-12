@@ -30,12 +30,19 @@ class InboxScreen extends StatefulWidget {
 }
 
 class _InboxScreenState extends State<InboxScreen> {
+  /// From this width the open chat shows beside the list instead of being
+  /// pushed over it.
+  static const double _twoPaneMinWidth = 760;
+
   final GlobalKey _composeButtonKey = GlobalKey();
   bool _composeOverlayOpen = false;
   Rect? _composeOverlayAnchor;
   late final InboxCubit _inboxCubit;
   /// 0..1 while the user pulls; drives the tabs bar before refresh starts.
   double _pullProgress = 0;
+  bool _isTwoPane = false;
+  /// Chat shown in the side pane (two-pane layout only).
+  InboxThread? _paneThread;
 
   @override
   void initState() {
@@ -86,27 +93,21 @@ class _InboxScreenState extends State<InboxScreen> {
       context.read<InboxCubit>().markConversationRead(thread.conversationId!);
     }
 
+    if (_isTwoPane) {
+      final previous = _paneThread;
+      if (previous?.id == thread.id) return;
+      setState(() => _paneThread = thread);
+      if (previous != null) _refreshAfterPaneClosed(previous);
+      return;
+    }
+    _pushThread(thread);
+  }
+
+  void _pushThread(InboxThread thread) {
     navigatorKey.currentState
         ?.pushNamed(
       AppRoutes.chatRoom,
-      arguments: AppRoutesArgs.chatRoomRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        peerDisplayName: thread.title,
-        peerInitials: thread.initials,
-        peerVerified: thread.isVerified,
-        peerIsOnline: thread.isGroupLike ? false : thread.isOnline,
-        chatType: thread.isGroupLike
-            ? (thread.resolvedChatType == 'group' ||
-                    thread.resolvedChatType == 'social_group' ||
-                    thread.resolvedChatType == 'case_group'
-                ? thread.resolvedChatType
-                : 'case_group')
-            : thread.resolvedChatType,
-        contextId: thread.resolvedContextId,
-        conversationId: thread.conversationId,
-        peerImageUrl: thread.isGroupLike ? null : thread.imageUrl,
-      ),
+      arguments: _chatRoomArgs(thread),
     )
         .then((_) {
       if (!mounted) return;
@@ -116,12 +117,52 @@ class _InboxScreenState extends State<InboxScreen> {
           GetIt.I<ChatRealtimeService>().clearActiveChat();
         }
       } catch (_) {}
-      context.read<InboxCubit>().silentRefresh(
-            currentUserId: widget.currentDoctorModel.id,
-            forceReadConversationId: thread.conversationId,
-            bypassThrottle: true,
-          );
+      _refreshAfterChatClosed(thread);
     });
+  }
+
+  Map<String, dynamic> _chatRoomArgs(InboxThread thread) {
+    return AppRoutesArgs.chatRoomRouteArgs(
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      peerDisplayName: thread.title,
+      peerInitials: thread.initials,
+      peerVerified: thread.isVerified,
+      peerIsOnline: thread.isGroupLike ? false : thread.isOnline,
+      chatType: thread.isGroupLike
+          ? (thread.resolvedChatType == 'group' ||
+                  thread.resolvedChatType == 'social_group' ||
+                  thread.resolvedChatType == 'case_group'
+              ? thread.resolvedChatType
+              : 'case_group')
+          : thread.resolvedChatType,
+      contextId: thread.resolvedContextId,
+      conversationId: thread.conversationId,
+      peerImageUrl: thread.isGroupLike ? null : thread.imageUrl,
+    );
+  }
+
+  void _refreshAfterChatClosed(InboxThread thread) {
+    context.read<InboxCubit>().silentRefresh(
+          currentUserId: widget.currentDoctorModel.id,
+          forceReadConversationId: thread.conversationId,
+          bypassThrottle: true,
+        );
+  }
+
+  /// Refresh once the pane's chat room has been disposed (it releases the
+  /// active chat), so the list shows that chat as read.
+  void _refreshAfterPaneClosed(InboxThread thread) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refreshAfterChatClosed(thread);
+    });
+  }
+
+  void _closePaneThread() {
+    final thread = _paneThread;
+    if (thread == null) return;
+    setState(() => _paneThread = null);
+    _refreshAfterPaneClosed(thread);
   }
 
   OverlayEntry? _composeOverlayEntry;
@@ -394,8 +435,84 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 
+  final GlobalKey _listKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoPane = constraints.maxWidth >= _twoPaneMinWidth;
+        if (twoPane != _isTwoPane) {
+          _isTwoPane = twoPane;
+          final open = _paneThread;
+          if (!twoPane && open != null) {
+            // Window got narrow with a chat open: keep it open, as a route.
+            _paneThread = null;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _pushThread(open);
+            });
+          }
+        }
+        // Keyed so crossing the breakpoint keeps the list's scroll state.
+        final list = KeyedSubtree(
+          key: _listKey,
+          child: InboxSelectedThread(
+            threadId: twoPane ? _paneThread?.id : null,
+            child: _buildList(context),
+          ),
+        );
+        if (!twoPane) return list;
+        // Each pane reports its own width, so bubbles and rows size to it.
+        return Row(
+          children: [
+            SizedBox(
+              width: constraints.maxWidth >= 1100 ? 400 : 360,
+              child: LayoutWidthMediaQuery(child: list),
+            ),
+            Expanded(child: LayoutWidthMediaQuery(child: _buildChatPane())),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildChatPane() {
+    final homeCubit = context.read<HomeCubit>();
+    return BlocBuilder<ThemeBloc, ThemeState>(
+      builder: (context, themeState) {
+        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: HomeDashboardColors.border(isDark)),
+            ),
+          ),
+          // Only while the Chats tab is on screen: a mounted room counts as
+          // the active chat, which marks new messages read.
+          child: ListenableBuilder(
+            listenable: homeCubit.tabsController,
+            builder: (context, _) {
+              final thread = _paneThread;
+              final onInboxTab =
+                  homeCubit.tabsController.index == homeCubit.inboxTabIndex;
+              if (thread == null || !onInboxTab) {
+                return _ChatPanePlaceholder(isDark: isDark);
+              }
+              return KeyedSubtree(
+                key: ValueKey('chat-pane-${thread.id}'),
+                child: RouteGenerator.buildChatRoomPage(
+                  _chatRoomArgs(thread),
+                  onClose: _closePaneThread,
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
     return BlocBuilder<InboxCubit, InboxState>(
       builder: (context, inboxState) {
         return BlocBuilder<ThemeBloc, ThemeState>(
@@ -921,6 +1038,58 @@ class _InboxScreenState extends State<InboxScreen> {
           },
         );
       },
+    );
+  }
+}
+
+/// Chat pane before a conversation is picked (two-pane layout).
+class _ChatPanePlaceholder extends StatelessWidget {
+  final bool isDark;
+
+  const _ChatPanePlaceholder({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = HomeDashboardColors.primary(isDark);
+    return ColoredBox(
+      color: isDark ? const Color(0xFF15111F) : const Color(0xFFF7F5FF),
+      child: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.r),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64.r,
+                height: 64.r,
+                decoration: BoxDecoration(
+                  color: primary.withOpacity(isDark ? 0.22 : 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.forum_outlined, size: 28.sp, color: primary),
+              ),
+              SizedBox(height: 14.h),
+              Text(
+                context.tr(AppStrings.selectAChat),
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                  color: HomeDashboardColors.title(isDark),
+                ),
+              ),
+              SizedBox(height: 6.h),
+              Text(
+                context.tr(AppStrings.selectAChatSubtitle),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: HomeDashboardColors.subtitle(isDark),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

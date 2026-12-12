@@ -25,12 +25,8 @@ mixin _$SendOTPForEmailVerificationModelResponse {
   bool? get success => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this SendOTPForEmailVerificationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SendOTPForEmailVerificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SendOTPForEmailVerificationModelResponseCopyWith<
           SendOTPForEmailVerificationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -59,8 +55,6 @@ class _$SendOTPForEmailVerificationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SendOTPForEmailVerificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -102,8 +96,6 @@ class __$$SendOTPForEmailVerificationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$SendOTPForEmailVerificationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SendOTPForEmailVerificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -153,13 +145,11 @@ class _$SendOTPForEmailVerificationModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, success, message);
 
-  /// Create a copy of SendOTPForEmailVerificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SendOTPForEmailVerificationModelResponseImplCopyWith<
@@ -190,11 +180,8 @@ abstract class _SendOTPForEmailVerificationModelResponse
   bool? get success;
   @override
   String? get message;
-
-  /// Create a copy of SendOTPForEmailVerificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SendOTPForEmailVerificationModelResponseImplCopyWith<
           _$SendOTPForEmailVerificationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

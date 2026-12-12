@@ -41,6 +41,7 @@ _$GFRCalculatorHistoryModelResponseImpl
           weight: json['weight'] as String?,
           height: json['height'] as String?,
           equationType: json['equationType'] as String?,
+          creatinineUnit: json['creatinineUnit'] as String?,
         );
 
 Map<String, dynamic> _$$GFRCalculatorHistoryModelResponseImplToJson(
@@ -55,4 +56,5 @@ Map<String, dynamic> _$$GFRCalculatorHistoryModelResponseImplToJson(
       'weight': instance.weight,
       'height': instance.height,
       'equationType': instance.equationType,
+      'creatinineUnit': instance.creatinineUnit,
     };

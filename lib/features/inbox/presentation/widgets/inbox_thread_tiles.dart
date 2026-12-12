@@ -75,6 +75,29 @@ String _inboxDisplayTime(InboxThread thread) {
   return thread.timeLabel;
 }
 
+/// The thread whose chat is open beside the list (two-pane inbox); its card
+/// is highlighted.
+class InboxSelectedThread extends InheritedWidget {
+  final String? threadId;
+
+  const InboxSelectedThread({
+    super.key,
+    required this.threadId,
+    required super.child,
+  });
+
+  static bool isSelected(BuildContext context, InboxThread thread) {
+    final id = context
+        .dependOnInheritedWidgetOfExactType<InboxSelectedThread>()
+        ?.threadId;
+    return id != null && id == thread.id;
+  }
+
+  @override
+  bool updateShouldNotify(InboxSelectedThread oldWidget) =>
+      threadId != oldWidget.threadId;
+}
+
 class InboxThreadCard extends StatelessWidget {
   final InboxThread thread;
   final bool isDark;
@@ -155,13 +178,20 @@ class InboxThreadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (GetIt.I.isRegistered<ChatBlockService>()) {
-      return ValueListenableBuilder<int>(
-        valueListenable: GetIt.I<ChatBlockService>().revision,
-        builder: (context, _, __) => _buildCard(context),
-      );
-    }
-    return _buildCard(context);
+    final card = GetIt.I.isRegistered<ChatBlockService>()
+        ? ValueListenableBuilder<int>(
+            valueListenable: GetIt.I<ChatBlockService>().revision,
+            builder: (context, _, __) => _buildCard(context),
+          )
+        : _buildCard(context);
+    if (!InboxSelectedThread.isSelected(context, thread)) return card;
+    return Container(
+      foregroundDecoration: BoxDecoration(
+        color: primary.withOpacity(isDark ? 0.16 : 0.08),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: card,
+    );
   }
 
   Widget _buildCard(BuildContext context) {

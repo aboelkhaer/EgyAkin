@@ -30,12 +30,8 @@ mixin _$GetProfilePatientsModelResponse {
   GetProfilePatientsDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetProfilePatientsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetProfilePatientsModelResponseCopyWith<GetProfilePatientsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -69,8 +65,6 @@ class _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -99,8 +93,6 @@ class _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $AppliedSortModelResponseCopyWith<$Res>? get sort {
@@ -113,8 +105,6 @@ class _$GetProfilePatientsModelResponseCopyWithImpl<$Res,
     });
   }
 
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetProfilePatientsDataModelResponseCopyWith<$Res>? get data {
@@ -160,8 +150,6 @@ class __$$GetProfilePatientsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetProfilePatientsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -243,14 +231,12 @@ class _$GetProfilePatientsModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value,
       const DeepCollectionEquality().hash(_sortOptions), sort, data);
 
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetProfilePatientsModelResponseImplCopyWith<
@@ -289,11 +275,8 @@ abstract class _GetProfilePatientsModelResponse
   AppliedSortModelResponse? get sort;
   @override
   GetProfilePatientsDataModelResponse? get data;
-
-  /// Create a copy of GetProfilePatientsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetProfilePatientsModelResponseImplCopyWith<
           _$GetProfilePatientsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -326,12 +309,8 @@ mixin _$GetProfilePatientsDataModelResponse {
   int? get to => throw _privateConstructorUsedError;
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this GetProfilePatientsDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetProfilePatientsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetProfilePatientsDataModelResponseCopyWith<
           GetProfilePatientsDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -372,8 +351,6 @@ class _$GetProfilePatientsDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetProfilePatientsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -483,8 +460,6 @@ class __$$GetProfilePatientsDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetProfilePatientsDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetProfilePatientsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -664,7 +639,7 @@ class _$GetProfilePatientsDataModelResponseImpl
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -682,9 +657,7 @@ class _$GetProfilePatientsDataModelResponseImpl
       to,
       total);
 
-  /// Create a copy of GetProfilePatientsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetProfilePatientsDataModelResponseImplCopyWith<
@@ -753,11 +726,8 @@ abstract class _GetProfilePatientsDataModelResponse
   int? get to;
   @override
   int? get total;
-
-  /// Create a copy of GetProfilePatientsDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetProfilePatientsDataModelResponseImplCopyWith<
           _$GetProfilePatientsDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

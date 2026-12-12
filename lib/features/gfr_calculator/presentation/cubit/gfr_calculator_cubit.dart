@@ -23,6 +23,11 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
   static const String nkfBiomarkerCystatin = 'cystatin';
   static const String nkfBiomarkerBoth = 'both';
 
+  /// Equations expect mg/dL; divide µmol/L by this before computing.
+  static const double creatinineUmolPerMgDl = 88.4;
+  static const String unitMgDl = 'mg/dL';
+  static const String unitUmolL = 'umol/L';
+
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   String ageForm = '';
   String creatinineForm = '';
@@ -34,7 +39,22 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
   int changesCounter = 0;
   String isBlackForm = 'No';
   String nkfBiomarkerMode = nkfBiomarkerCreatinine;
+  /// Stored as [unitMgDl] or [unitUmolL].
+  String creatinineUnit = unitMgDl;
   List<GFRCalculatorHistoryModelResponse> gfrHistory = [];
+
+  bool get isCreatinineUmol => creatinineUnit == unitUmolL;
+
+  String creatinineFieldTitle(BuildContext context) => context.tr(
+        isCreatinineUmol
+            ? AppStrings.creatinineUmolL
+            : AppStrings.creatinineMgDl,
+      );
+
+  void changeCreatinineUnit(String unit) {
+    creatinineUnit = unit == unitUmolL ? unitUmolL : unitMgDl;
+    emit(GfrCalculatorState.initial(changesCounter += 1));
+  }
 
   Future<void> loadHistory() async {
     gfrHistory = await _historyStorage.load(_preferences);
@@ -204,7 +224,12 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
       try {
         final age = int.parse(data.age!);
         final isFemale = data.gender == 'Female';
-        final creatinine = _parseOptionalDouble(creatinineForm);
+        final rawCreatinine = _parseOptionalDouble(creatinineForm);
+        final creatinine = rawCreatinine == null
+            ? null
+            : (creatinineUnit == unitUmolL
+                ? rawCreatinine / creatinineUmolPerMgDl
+                : rawCreatinine);
         final cystatin = _parseOptionalDouble(cystatinForm);
 
         if (equationType == equationNkfEgfr) {
@@ -226,7 +251,8 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
           await _appendHistoryEntry(
             GFRCalculatorHistoryModelResponse(
               age: age.toString(),
-              creatinine: creatinine?.toString() ?? '—',
+              creatinine: rawCreatinine?.toString() ?? '—',
+              creatinineUnit: creatinineUnit,
               cystatin: cystatin?.toString(),
               gender: genderForm,
               result: encodeNkfHistoryResult(results),
@@ -278,7 +304,8 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
         await _appendHistoryEntry(
           GFRCalculatorHistoryModelResponse(
             age: age.toString(),
-            creatinine: creatinine.toString(),
+            creatinine: rawCreatinine?.toString() ?? creatinine.toString(),
+            creatinineUnit: creatinineUnit,
             gender: genderForm,
             result: gfr.toStringAsFixed(1),
             date: DateTime.now().toString(),
@@ -314,6 +341,8 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
     genderForm = 'Male';
     equationType = equationNkfEgfr;
     nkfBiomarkerMode = nkfBiomarkerCreatinine;
+    creatinineUnit = unitMgDl;
     formKey.currentState?.reset();
+    emit(GfrCalculatorState.initial(changesCounter += 1));
   }
 }

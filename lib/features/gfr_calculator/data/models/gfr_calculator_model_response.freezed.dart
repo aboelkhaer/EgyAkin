@@ -28,12 +28,8 @@ mixin _$GFRCalculatorModelResponse {
   String? get weight => throw _privateConstructorUsedError;
   String? get height => throw _privateConstructorUsedError;
 
-  /// Serializes this GFRCalculatorModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GFRCalculatorModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GFRCalculatorModelResponseCopyWith<GFRCalculatorModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -65,8 +61,6 @@ class _$GFRCalculatorModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GFRCalculatorModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -134,8 +128,6 @@ class __$$GFRCalculatorModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GFRCalculatorModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GFRCalculatorModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -223,14 +215,12 @@ class _$GFRCalculatorModelResponseImpl implements _GFRCalculatorModelResponse {
             (identical(other.height, height) || other.height == height));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, age, creatinine, gender, equationType, weight, height);
 
-  /// Create a copy of GFRCalculatorModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GFRCalculatorModelResponseImplCopyWith<_$GFRCalculatorModelResponseImpl>
@@ -270,11 +260,8 @@ abstract class _GFRCalculatorModelResponse
   String? get weight;
   @override
   String? get height;
-
-  /// Create a copy of GFRCalculatorModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GFRCalculatorModelResponseImplCopyWith<_$GFRCalculatorModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -296,12 +283,11 @@ mixin _$GFRCalculatorHistoryModelResponse {
   String? get height => throw _privateConstructorUsedError;
   String? get equationType => throw _privateConstructorUsedError;
 
-  /// Serializes this GFRCalculatorHistoryModelResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  /// `mg/dL` or `umol/L`. Null means mg/dL (older saved entries).
+  String? get creatinineUnit => throw _privateConstructorUsedError;
 
-  /// Create a copy of GFRCalculatorHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
   $GFRCalculatorHistoryModelResponseCopyWith<GFRCalculatorHistoryModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -323,7 +309,8 @@ abstract class $GFRCalculatorHistoryModelResponseCopyWith<$Res> {
       String? date,
       String? weight,
       String? height,
-      String? equationType});
+      String? equationType,
+      String? creatinineUnit});
 }
 
 /// @nodoc
@@ -337,8 +324,6 @@ class _$GFRCalculatorHistoryModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GFRCalculatorHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -351,6 +336,7 @@ class _$GFRCalculatorHistoryModelResponseCopyWithImpl<$Res,
     Object? weight = freezed,
     Object? height = freezed,
     Object? equationType = freezed,
+    Object? creatinineUnit = freezed,
   }) {
     return _then(_value.copyWith(
       age: freezed == age
@@ -389,6 +375,10 @@ class _$GFRCalculatorHistoryModelResponseCopyWithImpl<$Res,
           ? _value.equationType
           : equationType // ignore: cast_nullable_to_non_nullable
               as String?,
+      creatinineUnit: freezed == creatinineUnit
+          ? _value.creatinineUnit
+          : creatinineUnit // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -411,7 +401,8 @@ abstract class _$$GFRCalculatorHistoryModelResponseImplCopyWith<$Res>
       String? date,
       String? weight,
       String? height,
-      String? equationType});
+      String? equationType,
+      String? creatinineUnit});
 }
 
 /// @nodoc
@@ -424,8 +415,6 @@ class __$$GFRCalculatorHistoryModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GFRCalculatorHistoryModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GFRCalculatorHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -438,6 +427,7 @@ class __$$GFRCalculatorHistoryModelResponseImplCopyWithImpl<$Res>
     Object? weight = freezed,
     Object? height = freezed,
     Object? equationType = freezed,
+    Object? creatinineUnit = freezed,
   }) {
     return _then(_$GFRCalculatorHistoryModelResponseImpl(
       age: freezed == age
@@ -476,6 +466,10 @@ class __$$GFRCalculatorHistoryModelResponseImplCopyWithImpl<$Res>
           ? _value.equationType
           : equationType // ignore: cast_nullable_to_non_nullable
               as String?,
+      creatinineUnit: freezed == creatinineUnit
+          ? _value.creatinineUnit
+          : creatinineUnit // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -493,7 +487,8 @@ class _$GFRCalculatorHistoryModelResponseImpl
       this.date,
       this.weight,
       this.height,
-      this.equationType});
+      this.equationType,
+      this.creatinineUnit});
 
   factory _$GFRCalculatorHistoryModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -518,9 +513,13 @@ class _$GFRCalculatorHistoryModelResponseImpl
   @override
   final String? equationType;
 
+  /// `mg/dL` or `umol/L`. Null means mg/dL (older saved entries).
+  @override
+  final String? creatinineUnit;
+
   @override
   String toString() {
-    return 'GFRCalculatorHistoryModelResponse(age: $age, creatinine: $creatinine, cystatin: $cystatin, gender: $gender, result: $result, date: $date, weight: $weight, height: $height, equationType: $equationType)';
+    return 'GFRCalculatorHistoryModelResponse(age: $age, creatinine: $creatinine, cystatin: $cystatin, gender: $gender, result: $result, date: $date, weight: $weight, height: $height, equationType: $equationType, creatinineUnit: $creatinineUnit)';
   }
 
   @override
@@ -539,17 +538,17 @@ class _$GFRCalculatorHistoryModelResponseImpl
             (identical(other.weight, weight) || other.weight == weight) &&
             (identical(other.height, height) || other.height == height) &&
             (identical(other.equationType, equationType) ||
-                other.equationType == equationType));
+                other.equationType == equationType) &&
+            (identical(other.creatinineUnit, creatinineUnit) ||
+                other.creatinineUnit == creatinineUnit));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, age, creatinine, cystatin,
-      gender, result, date, weight, height, equationType);
+      gender, result, date, weight, height, equationType, creatinineUnit);
 
-  /// Create a copy of GFRCalculatorHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GFRCalculatorHistoryModelResponseImplCopyWith<
@@ -576,7 +575,8 @@ abstract class _GFRCalculatorHistoryModelResponse
       final String? date,
       final String? weight,
       final String? height,
-      final String? equationType}) = _$GFRCalculatorHistoryModelResponseImpl;
+      final String? equationType,
+      final String? creatinineUnit}) = _$GFRCalculatorHistoryModelResponseImpl;
 
   factory _GFRCalculatorHistoryModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -600,11 +600,12 @@ abstract class _GFRCalculatorHistoryModelResponse
   String? get height;
   @override
   String? get equationType;
-
-  /// Create a copy of GFRCalculatorHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+
+  /// `mg/dL` or `umol/L`. Null means mg/dL (older saved entries).
+  String? get creatinineUnit;
+  @override
+  @JsonKey(ignore: true)
   _$$GFRCalculatorHistoryModelResponseImplCopyWith<
           _$GFRCalculatorHistoryModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

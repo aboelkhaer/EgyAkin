@@ -110,7 +110,7 @@ class ProfileImage extends StatelessWidget {
                         return cubit.imagePicked != null
                             ? ClipRRect(
                                 borderRadius: BorderRadius.circular(80.r),
-                                child: Image.file(
+                                child: LocalFiles.image(
                                   cubit.imagePicked!,
                                   fit: BoxFit.cover,
                                   width: 100.w,

@@ -128,11 +128,16 @@ class _FullScreenImageState extends State<FullScreenImage>
         url,
         cacheKey: cacheKey,
         headers: widget.httpHeaders,
+        // An <img> element can't send the Bearer header.
+        imageRenderMethodForWeb: widget.httpHeaders == null
+            ? ImageRenderMethodForWeb.HtmlImage
+            : ImageRenderMethodForWeb.HttpGet,
       );
     }
-    // Chat previews pass absolute file paths; assets stay as AssetImage.
-    if (widget.isLocal || url.startsWith('/')) {
-      return FileImage(File(url));
+    // Chat previews pass absolute file paths (blob URLs on web); assets stay
+    // as AssetImage.
+    if (widget.isLocal || url.startsWith('/') || url.startsWith('blob:')) {
+      return LocalFiles.imageProvider(File(url));
     }
     return AssetImage(url);
   }
@@ -234,6 +239,7 @@ class _FullScreenImageState extends State<FullScreenImage>
 
     if (!(url.startsWith('http://') || url.startsWith('https://'))) {
       final file = File(url);
+      if (kIsWeb) return file;
       return await file.exists() ? file : null;
     }
 
@@ -243,7 +249,6 @@ class _FullScreenImageState extends State<FullScreenImage>
     );
     if (res.statusCode < 200 || res.statusCode >= 300) return null;
 
-    final dir = await getTemporaryDirectory();
     final lower = url.toLowerCase();
     final ext = lower.contains('.png')
         ? 'png'
@@ -252,9 +257,10 @@ class _FullScreenImageState extends State<FullScreenImage>
             : lower.contains('.gif')
                 ? 'gif'
                 : 'jpg';
-    final file = File(
-      '${dir.path}/egyakin_media_${DateTime.now().millisecondsSinceEpoch}.$ext',
-    );
+    final name = 'egyakin_media_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    if (kIsWeb) return LocalFiles.fromBytes(res.bodyBytes, name: name);
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/$name');
     await file.writeAsBytes(res.bodyBytes);
     return file;
   }
@@ -301,6 +307,11 @@ class _FullScreenImageState extends State<FullScreenImage>
       if (!mounted) return;
       if (file == null) {
         _toast(context.tr(AppStrings.failedToSaveImage));
+        return;
+      }
+      if (kIsWeb) {
+        downloadInBrowser(file.path, fileName: LocalFiles.name(file));
+        _toast(context.tr(AppStrings.imageSaved));
         return;
       }
       final hasAccess = await Gal.hasAccess();
@@ -557,10 +568,13 @@ class _MediaActionsSheet extends StatelessWidget {
         imageUrl,
         cacheKey: cacheKey,
         headers: httpHeaders,
+        imageRenderMethodForWeb: httpHeaders == null
+            ? ImageRenderMethodForWeb.HtmlImage
+            : ImageRenderMethodForWeb.HttpGet,
       );
     }
-    if (isLocal || imageUrl.startsWith('/')) {
-      return FileImage(File(imageUrl));
+    if (isLocal || imageUrl.startsWith('/') || imageUrl.startsWith('blob:')) {
+      return LocalFiles.imageProvider(File(imageUrl));
     }
     return AssetImage(imageUrl);
   }

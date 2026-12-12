@@ -24,12 +24,8 @@ mixin _$GetPostsCommunityModelResponse {
   GetPostsCommunityDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetPostsCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPostsCommunityModelResponseCopyWith<GetPostsCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -58,8 +54,6 @@ class _$GetPostsCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -73,8 +67,6 @@ class _$GetPostsCommunityModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetPostsCommunityDataModelResponseCopyWith<$Res>? get data {
@@ -114,8 +106,6 @@ class __$$GetPostsCommunityModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPostsCommunityModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -156,13 +146,11 @@ class _$GetPostsCommunityModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data);
 
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPostsCommunityModelResponseImplCopyWith<
@@ -189,11 +177,8 @@ abstract class _GetPostsCommunityModelResponse
 
   @override
   GetPostsCommunityDataModelResponse? get data;
-
-  /// Create a copy of GetPostsCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPostsCommunityModelResponseImplCopyWith<
           _$GetPostsCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -229,12 +214,8 @@ mixin _$GetPostsCommunityDataModelResponse {
   @JsonKey(fromJson: _parseInt)
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this GetPostsCommunityDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetPostsCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetPostsCommunityDataModelResponseCopyWith<
           GetPostsCommunityDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -274,8 +255,6 @@ class _$GetPostsCommunityDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetPostsCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -379,8 +358,6 @@ class __$$GetPostsCommunityDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetPostsCommunityDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetPostsCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -546,7 +523,7 @@ class _$GetPostsCommunityDataModelResponseImpl
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -563,9 +540,7 @@ class _$GetPostsCommunityDataModelResponseImpl
       to,
       total);
 
-  /// Create a copy of GetPostsCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetPostsCommunityDataModelResponseImplCopyWith<
@@ -637,11 +612,8 @@ abstract class _GetPostsCommunityDataModelResponse
   @override
   @JsonKey(fromJson: _parseInt)
   int? get total;
-
-  /// Create a copy of GetPostsCommunityDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetPostsCommunityDataModelResponseImplCopyWith<
           _$GetPostsCommunityDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -679,12 +651,8 @@ mixin _$PostCommunityModel {
   DoctorModel? get doctor => throw _privateConstructorUsedError;
   PollModelResponse? get poll => throw _privateConstructorUsedError;
 
-  /// Serializes this PostCommunityModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PostCommunityModelCopyWith<PostCommunityModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -727,8 +695,6 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -812,8 +778,6 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
     ) as $Val);
   }
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GroupDetailsCopyWith<$Res>? get group {
@@ -826,8 +790,6 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
     });
   }
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctor {
@@ -840,8 +802,6 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
     });
   }
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $PollModelResponseCopyWith<$Res>? get poll {
@@ -896,8 +856,6 @@ class __$$PostCommunityModelImplCopyWithImpl<$Res>
       $Res Function(_$PostCommunityModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1101,7 +1059,7 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
             (identical(other.poll, poll) || other.poll == poll));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1121,9 +1079,7 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
       doctor,
       poll);
 
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PostCommunityModelImplCopyWith<_$PostCommunityModelImpl> get copyWith =>
@@ -1201,11 +1157,8 @@ abstract class _PostCommunityModel implements PostCommunityModel {
   DoctorModel? get doctor;
   @override
   PollModelResponse? get poll;
-
-  /// Create a copy of PostCommunityModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PostCommunityModelImplCopyWith<_$PostCommunityModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1233,12 +1186,8 @@ mixin _$PollModelResponse {
   List<PollOptionsModelResponse>? get options =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this PollModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PollModelResponseCopyWith<PollModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1271,8 +1220,6 @@ class _$PollModelResponseCopyWithImpl<$Res, $Val extends PollModelResponse>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1355,8 +1302,6 @@ class __$$PollModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$PollModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1488,7 +1433,7 @@ class _$PollModelResponseImpl implements _PollModelResponse {
             const DeepCollectionEquality().equals(other._options, _options));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -1502,9 +1447,7 @@ class _$PollModelResponseImpl implements _PollModelResponse {
       updatedAt,
       const DeepCollectionEquality().hash(_options));
 
-  /// Create a copy of PollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PollModelResponseImplCopyWith<_$PollModelResponseImpl> get copyWith =>
@@ -1558,11 +1501,8 @@ abstract class _PollModelResponse implements PollModelResponse {
   String? get updatedAt;
   @override
   List<PollOptionsModelResponse>? get options;
-
-  /// Create a copy of PollModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PollModelResponseImplCopyWith<_$PollModelResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1589,12 +1529,8 @@ mixin _$PollOptionsModelResponse {
   @JsonKey(name: 'is_voted')
   bool? get isVoted => throw _privateConstructorUsedError;
 
-  /// Serializes this PollOptionsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PollOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PollOptionsModelResponseCopyWith<PollOptionsModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1626,8 +1562,6 @@ class _$PollOptionsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PollOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1701,8 +1635,6 @@ class __$$PollOptionsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$PollOptionsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PollOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1807,14 +1739,12 @@ class _$PollOptionsModelResponseImpl implements _PollOptionsModelResponse {
             (identical(other.isVoted, isVoted) || other.isVoted == isVoted));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, pollId, optionText,
       createdAt, updatedAt, votesCount, isVoted);
 
-  /// Create a copy of PollOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PollOptionsModelResponseImplCopyWith<_$PollOptionsModelResponseImpl>
@@ -1864,11 +1794,8 @@ abstract class _PollOptionsModelResponse implements PollOptionsModelResponse {
   @override
   @JsonKey(name: 'is_voted')
   bool? get isVoted;
-
-  /// Create a copy of PollOptionsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PollOptionsModelResponseImplCopyWith<_$PollOptionsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1883,12 +1810,8 @@ mixin _$GroupDetails {
   int? get id => throw _privateConstructorUsedError;
   String? get name => throw _privateConstructorUsedError;
 
-  /// Serializes this GroupDetails to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GroupDetails
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GroupDetailsCopyWith<GroupDetails> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1912,8 +1835,6 @@ class _$GroupDetailsCopyWithImpl<$Res, $Val extends GroupDetails>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GroupDetails
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1952,8 +1873,6 @@ class __$$GroupDetailsImplCopyWithImpl<$Res>
       _$GroupDetailsImpl _value, $Res Function(_$GroupDetailsImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GroupDetails
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2001,13 +1920,11 @@ class _$GroupDetailsImpl implements _GroupDetails {
             (identical(other.name, name) || other.name == name));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, name);
 
-  /// Create a copy of GroupDetails
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GroupDetailsImplCopyWith<_$GroupDetailsImpl> get copyWith =>
@@ -2034,11 +1951,8 @@ abstract class _GroupDetails implements GroupDetails {
   int? get id;
   @override
   String? get name;
-
-  /// Create a copy of GroupDetails
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GroupDetailsImplCopyWith<_$GroupDetailsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -57,6 +57,7 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
   Future<void> _openVoice(OutcomeCubit outcomeCubit) async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.voiceRecord),
         builder: (_) => BlocProvider(
           create: (_) => sl<RecordCubit>(),
           child: RecordScreen(

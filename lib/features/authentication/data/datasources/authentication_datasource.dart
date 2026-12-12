@@ -10,9 +10,7 @@ abstract class AuthenticationDataSource {
     required String deviceId,
   });
   Future<AuthenticationModelResponse> register({
-    required DoctorModel doctorModel,
-    String? inviteCode,
-    String? inviteToken,
+    required Map<String, dynamic> body,
   });
   Future<SendFCMTokenModelResponse> sendFCMToken({
     required String? fcmToken,
@@ -47,20 +45,18 @@ class AuthenticationDataSourceImpl implements AuthenticationDataSource {
 
   @override
   Future<AuthenticationModelResponse> register({
-    required DoctorModel doctorModel,
-    String? inviteCode,
-    String? inviteToken,
+    required Map<String, dynamic> body,
   }) async {
-    final body = Map<String, dynamic>.from(doctorModel.toJson());
-    final code = inviteCode?.trim();
-    final token = inviteToken?.trim();
-    if (code != null && code.isNotEmpty) {
-      body['invite_code'] = code;
-    }
-    if (token != null && token.isNotEmpty) {
-      body['invite_token'] = token;
-    }
-    return await _apiServices.register(body);
+    final payload = Map<String, dynamic>.from(body);
+    payload['dynamic_form'] = true;
+    payload['locale'] =
+        LocalizationService.instance.currentLanguageCode;
+    // Drop empty optional keys rather than sending "".
+    payload.removeWhere(
+      (key, value) =>
+          value == null || (value is String && value.trim().isEmpty),
+    );
+    return await _apiServices.register(payload);
   }
 
   @override

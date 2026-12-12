@@ -1,6 +1,48 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../../exports.dart';
+import '../responsive/web_page_transitions.dart';
+import '../routes/route_layout.dart';
 
 class Themes {
+  /// Keeps dialogs a readable width on tablets and desktop browsers.
+  static const _dialogTheme = DialogThemeData(
+    constraints: BoxConstraints(minWidth: 280, maxWidth: 560),
+  );
+
+  static PageTransitionsBuilder _framed(PageTransitionsBuilder inner) =>
+      FramedPageTransitionsBuilder(inner, RouteLayout.maxWidthForRoute);
+
+  /// Web uses a short fade/rise so framed pages don't slide like a phone.
+  /// Native keeps platform-default transitions inside the same frame wrapper.
+  static PageTransitionsTheme get _pageTransitions {
+    if (kIsWeb) {
+      const web = WebPageTransitionsBuilder();
+      return PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: FramedPageTransitionsBuilder(
+              web,
+              RouteLayout.maxWidthForRoute,
+            ),
+        },
+      );
+    }
+    return PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _framed(
+          const PredictiveBackPageTransitionsBuilder(),
+        ),
+        TargetPlatform.iOS: _framed(const CupertinoPageTransitionsBuilder()),
+        TargetPlatform.macOS: _framed(const CupertinoPageTransitionsBuilder()),
+        TargetPlatform.windows: _framed(const ZoomPageTransitionsBuilder()),
+        TargetPlatform.linux: _framed(const ZoomPageTransitionsBuilder()),
+        TargetPlatform.fuchsia: _framed(const ZoomPageTransitionsBuilder()),
+      },
+    );
+  }
+
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
@@ -39,6 +81,8 @@ class Themes {
             borderRadius: BorderRadius.circular(8),
           ),
         ),
+        dialogTheme: _dialogTheme,
+        pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(
           textColor: AppColors.title,
           iconColor: AppColors.description,
@@ -105,6 +149,8 @@ class Themes {
             borderRadius: BorderRadius.circular(8),
           ),
         ),
+        dialogTheme: _dialogTheme,
+        pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(
           textColor: AppColors.darkTitle,
           iconColor: AppColors.darkDescription,

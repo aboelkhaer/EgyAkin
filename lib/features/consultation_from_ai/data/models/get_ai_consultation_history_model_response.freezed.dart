@@ -29,12 +29,8 @@ mixin _$GetAiConsultationHistoryModelResponse {
   String? get resetDate => throw _privateConstructorUsedError;
   ConsultationHistory? get history => throw _privateConstructorUsedError;
 
-  /// Serializes this GetAiConsultationHistoryModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetAiConsultationHistoryModelResponseCopyWith<
           GetAiConsultationHistoryModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -69,8 +65,6 @@ class _$GetAiConsultationHistoryModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -104,8 +98,6 @@ class _$GetAiConsultationHistoryModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ConsultationHistoryCopyWith<$Res>? get history {
@@ -149,8 +141,6 @@ class __$$GetAiConsultationHistoryModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetAiConsultationHistoryModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -232,14 +222,12 @@ class _$GetAiConsultationHistoryModelResponseImpl
             (identical(other.history, history) || other.history == history));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, value, message, trialCount, resetDate, history);
 
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetAiConsultationHistoryModelResponseImplCopyWith<
@@ -281,11 +269,8 @@ abstract class _GetAiConsultationHistoryModelResponse
   String? get resetDate;
   @override
   ConsultationHistory? get history;
-
-  /// Create a copy of GetAiConsultationHistoryModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetAiConsultationHistoryModelResponseImplCopyWith<
           _$GetAiConsultationHistoryModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -304,12 +289,8 @@ mixin _$ConsultationHistory {
   @JsonKey(name: 'last_page')
   int? get lastPage => throw _privateConstructorUsedError;
 
-  /// Serializes this ConsultationHistory to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ConsultationHistory
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ConsultationHistoryCopyWith<ConsultationHistory> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -337,8 +318,6 @@ class _$ConsultationHistoryCopyWithImpl<$Res, $Val extends ConsultationHistory>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ConsultationHistory
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -391,8 +370,6 @@ class __$$ConsultationHistoryImplCopyWithImpl<$Res>
       $Res Function(_$ConsultationHistoryImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ConsultationHistory
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -472,14 +449,12 @@ class _$ConsultationHistoryImpl implements _ConsultationHistory {
                 other.lastPage == lastPage));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, currentPage,
       const DeepCollectionEquality().hash(_data), total, lastPage);
 
-  /// Create a copy of ConsultationHistory
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ConsultationHistoryImplCopyWith<_$ConsultationHistoryImpl> get copyWith =>
@@ -515,11 +490,8 @@ abstract class _ConsultationHistory implements ConsultationHistory {
   @override
   @JsonKey(name: 'last_page')
   int? get lastPage;
-
-  /// Create a copy of ConsultationHistory
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ConsultationHistoryImplCopyWith<_$ConsultationHistoryImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -540,12 +512,8 @@ mixin _$ConsultationData {
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ConsultationData to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ConsultationData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ConsultationDataCopyWith<ConsultationData> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -575,8 +543,6 @@ class _$ConsultationDataCopyWithImpl<$Res, $Val extends ConsultationData>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ConsultationData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -641,8 +607,6 @@ class __$$ConsultationDataImplCopyWithImpl<$Res>
       $Res Function(_$ConsultationDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ConsultationData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -735,14 +699,12 @@ class _$ConsultationDataImpl implements _ConsultationData {
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, id, doctorId, patientId, question, response, createdAt);
 
-  /// Create a copy of ConsultationData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ConsultationDataImplCopyWith<_$ConsultationDataImpl> get copyWith =>
@@ -785,11 +747,8 @@ abstract class _ConsultationData implements ConsultationData {
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;
-
-  /// Create a copy of ConsultationData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ConsultationDataImplCopyWith<_$ConsultationDataImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

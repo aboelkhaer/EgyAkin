@@ -1,5 +1,6 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/cubit/gfr_calculator_cubit.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
@@ -365,6 +366,13 @@ bool _hasBiomarkerValue(String? value) {
   return value != '—';
 }
 
+String _creatinineUnitLabel(BuildContext context, String? unit) {
+  if (unit == GfrCalculatorCubit.unitUmolL) {
+    return context.tr(AppStrings.creatinineUmolL);
+  }
+  return context.tr(AppStrings.creatinineMgDl);
+}
+
 class _HistoryEntryCard extends StatelessWidget {
   final GFRCalculatorHistoryModelResponse entry;
   final GfrCalculatorTheme theme;
@@ -503,7 +511,7 @@ class _HistoryEntryCard extends StatelessWidget {
             _HistoryMetaChip(
               icon: Icons.science_outlined,
               text:
-                  '${context.tr(AppStrings.creatinineMgDl)}: ${entry.creatinine}',
+                  '${_creatinineUnitLabel(context, entry.creatinineUnit)}: ${entry.creatinine}',
               theme: theme,
             ),
           ],

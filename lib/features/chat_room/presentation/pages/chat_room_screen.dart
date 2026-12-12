@@ -42,6 +42,9 @@ class ChatRoomScreen extends StatefulWidget {
   final String? peerImageUrl;
   /// When set, scrolls to and flashes this message after the room loads.
   final String? focusMessageId;
+  /// Set when the room is a pane beside the inbox list (wide windows) rather
+  /// than a pushed route; closing calls this instead of popping.
+  final VoidCallback? onClose;
 
   const ChatRoomScreen({
     super.key,
@@ -56,6 +59,7 @@ class ChatRoomScreen extends StatefulWidget {
     this.conversationId,
     this.peerImageUrl,
     this.focusMessageId,
+    this.onClose,
   });
 
   bool get usesApi => chatType != null && contextId != null;
@@ -86,7 +90,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   final FocusNode _messageFocusNode = FocusNode();
   late List<ChatMessageItem> _messages = [];
   int? _overlayMessageIndex;
+
+  /// In [_overlayHostKey] coordinates.
   Rect? _overlayAnchorRect;
+
+  /// Stack the message overlay paints in. It starts at the window origin only
+  /// on phones; the inbox pane and tablet page frame offset it.
+  final GlobalKey _overlayHostKey = GlobalKey();
   bool _attachmentPanelOpen = false;
   bool _emojiPanelOpen = false;
 
@@ -175,6 +185,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   @override
   void initState() {
     super.initState();
+    // Right-click opens the message menu; the browser's menu would cover it.
+    BrowserContextMenuLock.acquire();
     WidgetsBinding.instance.addObserver(this);
     _messageFocusNode.addListener(_onComposerFocusChanged);
     _chromeController = AnimationController(
@@ -449,6 +461,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       ..dispose();
     _messageFocusNode.dispose();
     _messageController.dispose();
+    BrowserContextMenuLock.release();
     super.dispose();
   }
 
@@ -631,7 +644,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         for (final x in images) {
           final path = x.path;
           if (_pendingImages.any((f) => f.path == path)) continue;
-          _pendingImages.add(File(path));
+          _pendingImages.add(LocalFiles.fromXFile(x));
         }
       });
       _messageFocusNode.requestFocus();
@@ -653,7 +666,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         requestFullMetadata: false,
       );
       if (!mounted || image == null) return;
-      setState(() => _pendingImages.add(File(image.path)));
+      setState(() => _pendingImages.add(LocalFiles.fromXFile(image)));
       _messageFocusNode.requestFocus();
     } catch (_) {
       if (!mounted) return;
@@ -694,8 +707,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       );
       if (!mounted || files.isEmpty) return;
       final paths = files
-          .where((f) => f.path != null && f.path!.isNotEmpty)
-          .map((f) => File(f.path!))
+          .map(LocalFiles.fromPlatformFile)
+          .whereType<File>()
+          .where((f) => f.path.isNotEmpty)
           .toList(growable: false);
       if (paths.isEmpty) return;
       await _sendAttachments(paths);
@@ -724,9 +738,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     // One unsupported or oversized file would fail the whole message
     // (photos included) — drop it here and say why.
     for (final file in picked) {
-      final name = file.uri.pathSegments.isEmpty
-          ? file.path
-          : file.uri.pathSegments.last;
+      final name = LocalFiles.name(file);
       final dot = name.lastIndexOf('.');
       final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
       final List<File> bucket;
@@ -746,7 +758,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       }
       int bytes;
       try {
-        bytes = await file.length();
+        bytes = await LocalFiles.length(file);
       } catch (_) {
         continue;
       }
@@ -830,10 +842,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     _keyboardInsetAtOverlayOpen = keyboardInset;
     _overlayLockPosition = messages.length > 1 && index < messages.length - 2;
     _overlayAnchorFromBottom = index == messages.length - 1;
+    final host =
+        _overlayHostKey.currentContext?.findRenderObject() as RenderBox?;
+    final hostOrigin = host != null && host.hasSize
+        ? host.localToGlobal(Offset.zero)
+        : Offset.zero;
 
     setState(() {
       _overlayMessageIndex = index;
-      _overlayAnchorRect = anchorRect;
+      _overlayAnchorRect = anchorRect.shift(-hostOrigin);
     });
 
     _dismissKeyboard();
@@ -1500,6 +1517,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                   _isGroupChat ? _groupMembersSubtitle(messages) : null,
               peerActivity: peerActivity,
               typingName: peerTypingName,
+              onClose: widget.onClose,
               onInfo: () {
                 final msgs = messages;
                 final isGroup = _isGroupChat;
@@ -1526,7 +1544,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                   );
                   if (!mounted) return;
                   if (result == 'left_group') {
-                    navigatorKey.currentState?.pop();
+                    if (widget.onClose != null) {
+                      widget.onClose!();
+                    } else {
+                      navigatorKey.currentState?.pop();
+                    }
                     return;
                   }
                   if (result is Map) {
@@ -1690,6 +1712,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                     body: ChatRoomBackground(
                       isDark: isDarkMode,
                       child: Stack(
+                        key: _overlayHostKey,
             children: [
                           Column(
                   children: [

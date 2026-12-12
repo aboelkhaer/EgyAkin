@@ -350,6 +350,7 @@ class _PatientSectionDetailsScreenState
   Future<void> _openVoice(PatientSectionDetailsCubit cubit) async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.voiceRecord),
         builder: (_) => BlocProvider(
           create: (_) => sl<RecordCubit>(),
           child: RecordScreen(
@@ -372,6 +373,7 @@ class _PatientSectionDetailsScreenState
   Future<void> _openImageAi(PatientSectionDetailsCubit cubit) async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
+        settings: const RouteSettings(name: AppRoutes.aiFormUpload),
         builder: (_) => AiFormUploadScreen(
           sectionId: widget.sectionModel.sectionId.toString(),
         ),

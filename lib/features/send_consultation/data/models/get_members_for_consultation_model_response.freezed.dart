@@ -26,12 +26,8 @@ mixin _$GetMembersForConsultationModelResponse {
   List<DoctorModelInConsultationModelResponse>? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetMembersForConsultationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetMembersForConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetMembersForConsultationModelResponseCopyWith<
           GetMembersForConsultationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -59,8 +55,6 @@ class _$GetMembersForConsultationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetMembersForConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -102,8 +96,6 @@ class __$$GetMembersForConsultationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetMembersForConsultationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetMembersForConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -161,14 +153,12 @@ class _$GetMembersForConsultationModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, value, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of GetMembersForConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetMembersForConsultationModelResponseImplCopyWith<
@@ -200,11 +190,8 @@ abstract class _GetMembersForConsultationModelResponse
   bool? get value;
   @override
   List<DoctorModelInConsultationModelResponse>? get data;
-
-  /// Create a copy of GetMembersForConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetMembersForConsultationModelResponseImplCopyWith<
           _$GetMembersForConsultationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

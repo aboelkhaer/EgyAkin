@@ -25,12 +25,8 @@ mixin _$SearchForDoseInMedicationSectionModelResponse {
   SearchForDoseInMedicationSectionDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this SearchForDoseInMedicationSectionModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SearchForDoseInMedicationSectionModelResponseCopyWith<
           SearchForDoseInMedicationSectionModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -61,8 +57,6 @@ class _$SearchForDoseInMedicationSectionModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -76,8 +70,6 @@ class _$SearchForDoseInMedicationSectionModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $SearchForDoseInMedicationSectionDataModelResponseCopyWith<$Res>? get data {
@@ -120,8 +112,6 @@ class __$$SearchForDoseInMedicationSectionModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$SearchForDoseInMedicationSectionModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -162,13 +152,11 @@ class _$SearchForDoseInMedicationSectionModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data);
 
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SearchForDoseInMedicationSectionModelResponseImplCopyWith<
@@ -198,11 +186,8 @@ abstract class _SearchForDoseInMedicationSectionModelResponse
 
   @override
   SearchForDoseInMedicationSectionDataModelResponse? get data;
-
-  /// Create a copy of SearchForDoseInMedicationSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SearchForDoseInMedicationSectionModelResponseImplCopyWith<
           _$SearchForDoseInMedicationSectionModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -218,12 +203,8 @@ SearchForDoseInMedicationSectionDataModelResponse
 mixin _$SearchForDoseInMedicationSectionDataModelResponse {
   List<DoseModelInSearch>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this SearchForDoseInMedicationSectionDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SearchForDoseInMedicationSectionDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SearchForDoseInMedicationSectionDataModelResponseCopyWith<
           SearchForDoseInMedicationSectionDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -255,8 +236,6 @@ class _$SearchForDoseInMedicationSectionDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SearchForDoseInMedicationSectionDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -300,8 +279,6 @@ class __$$SearchForDoseInMedicationSectionDataModelResponseImplCopyWithImpl<
           _then)
       : super(_value, _then);
 
-  /// Create a copy of SearchForDoseInMedicationSectionDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -351,14 +328,12 @@ class _$SearchForDoseInMedicationSectionDataModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of SearchForDoseInMedicationSectionDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SearchForDoseInMedicationSectionDataModelResponseImplCopyWith<
@@ -388,11 +363,8 @@ abstract class _SearchForDoseInMedicationSectionDataModelResponse
 
   @override
   List<DoseModelInSearch>? get data;
-
-  /// Create a copy of SearchForDoseInMedicationSectionDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SearchForDoseInMedicationSectionDataModelResponseImplCopyWith<
           _$SearchForDoseInMedicationSectionDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -409,12 +381,8 @@ mixin _$DoseModelInSearch {
   String? get description => throw _privateConstructorUsedError;
   String? get dose => throw _privateConstructorUsedError;
 
-  /// Serializes this DoseModelInSearch to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of DoseModelInSearch
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $DoseModelInSearchCopyWith<DoseModelInSearch> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -438,8 +406,6 @@ class _$DoseModelInSearchCopyWithImpl<$Res, $Val extends DoseModelInSearch>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of DoseModelInSearch
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -488,8 +454,6 @@ class __$$DoseModelInSearchImplCopyWithImpl<$Res>
       $Res Function(_$DoseModelInSearchImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of DoseModelInSearch
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -554,13 +518,11 @@ class _$DoseModelInSearchImpl implements _DoseModelInSearch {
             (identical(other.dose, dose) || other.dose == dose));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, title, description, dose);
 
-  /// Create a copy of DoseModelInSearch
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$DoseModelInSearchImplCopyWith<_$DoseModelInSearchImpl> get copyWith =>
@@ -593,11 +555,8 @@ abstract class _DoseModelInSearch implements DoseModelInSearch {
   String? get description;
   @override
   String? get dose;
-
-  /// Create a copy of DoseModelInSearch
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$DoseModelInSearchImplCopyWith<_$DoseModelInSearchImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

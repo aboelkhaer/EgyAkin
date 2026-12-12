@@ -260,6 +260,9 @@ class AppStrings {
   static const String no = 'No';
   static const String pleaseEnterAge = 'Please enter age';
   static const String creatinineMgDl = 'Creatinine (mg/dL)';
+  static const String creatinineUmolL = 'Creatinine (µmol/L)';
+  static const String creatinineUnitMgDl = 'mg/dL';
+  static const String creatinineUnitUmolL = 'µmol/L';
   static const String cystatinCMgL = 'Cystatin C (mg/L)';
   static const String pleaseEnterCreatinineLevel =
       'Please enter creatinine level';
@@ -1069,6 +1072,9 @@ class AppStrings {
   static const String socialGroup = 'Social Groups';
   static const String noMessages = 'No messages';
   static const String noMessagesYet = 'No messages yet';
+  static const String selectAChat = 'Select a chat';
+  static const String selectAChatSubtitle =
+      'Choose a conversation from the list to start messaging.';
   static const String sendFirstMessage =
       'Send the first message to start the conversation.';
   static const String sendFirstMessageInGroup =

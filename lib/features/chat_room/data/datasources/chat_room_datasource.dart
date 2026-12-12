@@ -183,17 +183,17 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
     List<int> voiceDurationsSeconds = const [],
     List<File> files = const [],
     CancelToken? cancelToken,
-  }) {
+  }) async {
     return _apiServices.sendChatMessage(
       contextId,
       chatType,
       (content != null && content.isNotEmpty) ? content : null,
       replyToId,
       isForwarded ? '1' : null,
-      images,
-      voices,
+      await LocalFiles.toMultipartList(images),
+      await LocalFiles.toMultipartList(voices),
       voiceDurationsSeconds.map((s) => s.toString()).toList(growable: false),
-      files,
+      await LocalFiles.toMultipartList(files),
       cancelToken,
     );
   }
@@ -327,14 +327,14 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
     required String chatType,
     String? name,
     File? image,
-  }) {
+  }) async {
     if (image != null) {
       return _apiServices.updateChatConversationMedia(
         contextId,
         chatType,
         'PUT',
         chatType,
-        image,
+        await LocalFiles.toMultipart(image),
       );
     }
     return _apiServices.updateChatConversation(

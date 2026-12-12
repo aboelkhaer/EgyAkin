@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:egy_akin/exports.dart';
@@ -700,9 +701,10 @@ class _LiveMessageBubbleBody extends StatelessWidget {
     // Cap width so long AR/EN text wraps. Image/link cards use a compact
     // WhatsApp-style width — must match the grid so rows never overflow.
     final screenW = MediaQuery.sizeOf(context).width;
+    // Wide panes cap text bubbles at a readable line length.
     final maxBubbleWidth = (linkEdgeBleed || imageEdgeBleed)
         ? (screenW * 0.70).clamp(220.0, 292.0)
-        : screenW * 0.78;
+        : math.min(screenW * 0.78, 560.0);
 
     final rawCard = Container(
       clipBehavior: Clip.antiAlias,
@@ -1342,14 +1344,20 @@ class _BubbleLongPressTarget extends StatelessWidget {
 
     return Builder(
       builder: (targetContext) {
+        void open() {
+          final box = targetContext.findRenderObject() as RenderBox?;
+          if (box == null || !box.hasSize) return;
+          final offset = box.localToGlobal(Offset.zero);
+          onLongPress!(offset & box.size);
+        }
+
         return GestureDetector(
           onLongPress: () {
             HapticFeedback.lightImpact();
-            final box = targetContext.findRenderObject() as RenderBox?;
-            if (box == null || !box.hasSize) return;
-            final offset = box.localToGlobal(Offset.zero);
-            onLongPress!(offset & box.size);
+            open();
           },
+          // Right-click opens the same menu with a mouse.
+          onSecondaryTap: open,
           behavior: HitTestBehavior.opaque,
           child: child,
         );

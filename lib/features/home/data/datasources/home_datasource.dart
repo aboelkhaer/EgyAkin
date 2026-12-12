@@ -28,7 +28,8 @@ class HomeDataSourceImpl implements HomeDataSource {
   @override
   Future<UploadSyndicateCardModelResponse> uploadSyndicateCard(
       {required File image}) async {
-    return await _apiServices.uploadSyndicateCard(image);
+    return await _apiServices
+        .uploadSyndicateCard(await LocalFiles.toMultipart(image));
   }
 
   @override

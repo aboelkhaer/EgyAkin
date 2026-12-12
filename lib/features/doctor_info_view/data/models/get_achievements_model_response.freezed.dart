@@ -31,12 +31,8 @@ mixin _$GetAchievementsModelResponse {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this GetAchievementsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetAchievementsModelResponseCopyWith<GetAchievementsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -70,8 +66,6 @@ class _$GetAchievementsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -145,8 +139,6 @@ class __$$GetAchievementsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetAchievementsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -247,14 +239,12 @@ class _$GetAchievementsModelResponseImpl
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, id, name, description, score, image, createdAt, updatedAt);
 
-  /// Create a copy of GetAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetAchievementsModelResponseImplCopyWith<
@@ -301,11 +291,8 @@ abstract class _GetAchievementsModelResponse
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of GetAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetAchievementsModelResponseImplCopyWith<
           _$GetAchievementsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -328,12 +315,8 @@ mixin _$PivotAchievementsModelResponse {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this PivotAchievementsModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PivotAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PivotAchievementsModelResponseCopyWith<PivotAchievementsModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -365,8 +348,6 @@ class _$PivotAchievementsModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PivotAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -428,8 +409,6 @@ class __$$PivotAchievementsModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$PivotAchievementsModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PivotAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -515,14 +494,12 @@ class _$PivotAchievementsModelResponseImpl
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, userId, achievementId, achieved, createdAt, updatedAt);
 
-  /// Create a copy of PivotAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PivotAchievementsModelResponseImplCopyWith<
@@ -565,11 +542,8 @@ abstract class _PivotAchievementsModelResponse
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of PivotAchievementsModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PivotAchievementsModelResponseImplCopyWith<
           _$PivotAchievementsModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

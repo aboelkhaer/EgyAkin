@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:egy_akin/app/utilities/app_platform.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
@@ -8,13 +7,13 @@ class DeviceIdService {
   static Future<String> getPersistentDeviceId() async {
     try {
       // For Android
-      if (Platform.isAndroid) {
+      if (AppPlatform.isAndroid) {
         final androidInfo = await DeviceInfoPlugin().androidInfo;
         // Use ANDROID_ID (persistent across installs but can change on factory reset)
         return androidInfo.id;
       }
       // For iOS
-      else if (Platform.isIOS) {
+      else if (AppPlatform.isIOS) {
         final iosInfo = await DeviceInfoPlugin().iosInfo;
         // Use identifierForVendor (persistent for vendor apps)
         return iosInfo.identifierForVendor ?? await _generateFallbackId();

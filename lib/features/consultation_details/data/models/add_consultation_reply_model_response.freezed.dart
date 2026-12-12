@@ -23,12 +23,8 @@ AddConsultationReplyModelResponse _$AddConsultationReplyModelResponseFromJson(
 mixin _$AddConsultationReplyModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AddConsultationReplyModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddConsultationReplyModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddConsultationReplyModelResponseCopyWith<AddConsultationReplyModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -55,8 +51,6 @@ class _$AddConsultationReplyModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddConsultationReplyModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -93,8 +87,6 @@ class __$$AddConsultationReplyModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AddConsultationReplyModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AddConsultationReplyModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -135,13 +127,11 @@ class _$AddConsultationReplyModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of AddConsultationReplyModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddConsultationReplyModelResponseImplCopyWith<
@@ -168,11 +158,8 @@ abstract class _AddConsultationReplyModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of AddConsultationReplyModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddConsultationReplyModelResponseImplCopyWith<
           _$AddConsultationReplyModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

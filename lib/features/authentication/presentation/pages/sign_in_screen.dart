@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/responsive/auth_split_layout.dart';
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -76,147 +78,92 @@ class _SignInScreenState extends State<SignInScreen>
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
         final scaffold = HomeDashboardColors.scaffold(isDark);
+        final split = context.isExpandedWindow;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: scaffold,
-            body: Stack(
-              children: [
-                Positioned(
-                  top: -80,
-                  right: -40,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 220.w,
-                      height: 220.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            primary.withOpacity(isDark ? 0.22 : 0.14),
-                            primary.withOpacity(0),
-                          ],
-                        ),
-                      ),
-                    ),
+            body: AuthSplitLayout(
+              isDark: isDark,
+              brand: FadeTransition(
+                opacity: _heroFade,
+                child: SlideTransition(
+                  position: _heroSlide,
+                  child: _SignInHero(
+                    isDark: isDark,
+                    primary: primary,
+                    expanded: split,
                   ),
                 ),
-                Positioned(
-                  bottom: 40,
-                  left: -70,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 200.w,
-                      height: 200.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            primary.withOpacity(isDark ? 0.12 : 0.08),
-                            primary.withOpacity(0),
-                          ],
+              ),
+              form: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FadeTransition(
+                    opacity: _cardFade,
+                    child: SlideTransition(
+                      position: _cardSlide,
+                      child: Container(
+                        padding: EdgeInsets.fromLTRB(
+                          split ? 28 : 16.w,
+                          split ? 28 : 18.h,
+                          split ? 28 : 16.w,
+                          split ? 24 : 16.h,
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-                SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: 420.w),
+                        decoration: HomeDashboardDecor.card(isDark).copyWith(
+                          borderRadius: BorderRadius.circular(split ? 16 : 20.r),
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            FadeTransition(
-                              opacity: _heroFade,
-                              child: SlideTransition(
-                                position: _heroSlide,
-                                child: _SignInHero(
-                                  isDark: isDark,
-                                  primary: primary,
-                                ),
+                            Text(
+                              context.tr(AppStrings.signIn),
+                              style: TextStyle(
+                                fontSize: split ? 22 : 16.sp,
+                                fontWeight: FontWeight.w800,
+                                color: HomeDashboardColors.title(isDark),
                               ),
                             ),
-                            SizedBox(height: 22.h),
-                            FadeTransition(
-                              opacity: _cardFade,
-                              child: SlideTransition(
-                                position: _cardSlide,
-                                child: Container(
-                                  padding: EdgeInsets.fromLTRB(
-                                    16.w,
-                                    18.h,
-                                    16.w,
-                                    16.h,
-                                  ),
-                                  decoration: HomeDashboardDecor.card(isDark)
-                                      .copyWith(
-                                    borderRadius: BorderRadius.circular(20.r),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(
-                                        context.tr(AppStrings.signIn),
-                                        style: TextStyle(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.w800,
-                                          color: HomeDashboardColors.title(
-                                            isDark,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 4.h),
-                                      Text(
-                                        context.tr(
-                                          AppStrings.accessYourClinicalWorkspace,
-                                        ),
-                                        style: TextStyle(
-                                          fontSize: 11.sp,
-                                          fontWeight: FontWeight.w500,
-                                          color: HomeDashboardColors.subtitle(
-                                            isDark,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 16.h),
-                                      SignInForm(
-                                        cubit: cubit,
-                                        isDark: isDark,
-                                      ),
-                                      SizedBox(height: 16.h),
-                                      SignInBotton(
-                                        cubit: cubit,
-                                        isDark: isDark,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                            SizedBox(height: split ? 6 : 4.h),
+                            Text(
+                              context.tr(
+                                AppStrings.accessYourClinicalWorkspace,
+                              ),
+                              style: TextStyle(
+                                fontSize: split ? 14 : 11.sp,
+                                fontWeight: FontWeight.w500,
+                                color: HomeDashboardColors.subtitle(isDark),
                               ),
                             ),
-                            SizedBox(height: 18.h),
-                            FadeTransition(
-                              opacity: _footerFade,
-                              child: Column(
-                                children: [
-                                  SocialLoginButtons(isDark: isDark),
-                                  SizedBox(height: 18.h),
-                                  DontHaveAnAccountLine(isDark: isDark),
-                                ],
-                              ),
+                            SizedBox(height: split ? 22 : 16.h),
+                            SignInForm(
+                              cubit: cubit,
+                              isDark: isDark,
+                            ),
+                            SizedBox(height: split ? 20 : 16.h),
+                            SignInBotton(
+                              cubit: cubit,
+                              isDark: isDark,
                             ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: split ? 22 : 18.h),
+                  FadeTransition(
+                    opacity: _footerFade,
+                    child: Column(
+                      children: [
+                        SocialLoginButtons(isDark: isDark),
+                        SizedBox(height: split ? 20 : 18.h),
+                        DontHaveAnAccountLine(isDark: isDark),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -228,29 +175,36 @@ class _SignInScreenState extends State<SignInScreen>
 class _SignInHero extends StatelessWidget {
   final bool isDark;
   final Color primary;
+  final bool expanded;
 
   const _SignInHero({
     required this.isDark,
     required this.primary,
+    this.expanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final titleSize = expanded ? 36.0 : 24.sp;
+    final bodySize = expanded ? 15.0 : 12.sp;
+    final iconSize = expanded ? 88.0 : 72.r;
+
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 72.r,
-          height: 72.r,
-          padding: EdgeInsets.all(12.r),
+          width: iconSize,
+          height: iconSize,
+          padding: EdgeInsets.all(expanded ? 16 : 12.r),
           decoration: BoxDecoration(
             color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(22.r),
+            borderRadius: BorderRadius.circular(expanded ? 28 : 22.r),
             border: Border.all(
-              color: HomeDashboardColors.border(isDark).withOpacity(0.8),
+              color: HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
             ),
             boxShadow: [
               BoxShadow(
-                color: primary.withOpacity(isDark ? 0.28 : 0.16),
+                color: primary.withValues(alpha: isDark ? 0.28 : 0.16),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -261,28 +215,35 @@ class _SignInHero extends StatelessWidget {
             fit: BoxFit.contain,
           ),
         ),
-        SizedBox(height: 16.h),
+        SizedBox(height: expanded ? 28 : 16.h),
         Text(
           context.tr(AppStrings.welcomeBack),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24.sp,
+            fontSize: titleSize,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
+            letterSpacing: -0.6,
             color: HomeDashboardColors.title(isDark),
           ),
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: expanded ? 12 : 6.h),
         Text(
           context.tr(AppStrings.signInToContinueCollaborating),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 12.sp,
-            height: 1.4,
+            fontSize: bodySize,
+            height: 1.45,
             fontWeight: FontWeight.w500,
             color: HomeDashboardColors.subtitle(isDark),
           ),
         ),
+        if (expanded) ...[
+          const SizedBox(height: 28),
+          Image.asset(
+            isDark ? AppImages.whiteEgyAkin : AppImages.blackEgyAkin,
+            height: 18,
+          ),
+        ],
       ],
     );
   }

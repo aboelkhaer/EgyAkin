@@ -25,12 +25,8 @@ mixin _$ProcessSectionModelResponse {
   String? get extractedText => throw _privateConstructorUsedError;
   List<QuestionModel>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ProcessSectionModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ProcessSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ProcessSectionModelResponseCopyWith<ProcessSectionModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$ProcessSectionModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ProcessSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -104,8 +98,6 @@ class __$$ProcessSectionModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ProcessSectionModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ProcessSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -166,14 +158,12 @@ class _$ProcessSectionModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, extractedText, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of ProcessSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ProcessSectionModelResponseImplCopyWith<_$ProcessSectionModelResponseImpl>
@@ -202,11 +192,8 @@ abstract class _ProcessSectionModelResponse
   String? get extractedText;
   @override
   List<QuestionModel>? get data;
-
-  /// Create a copy of ProcessSectionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ProcessSectionModelResponseImplCopyWith<_$ProcessSectionModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

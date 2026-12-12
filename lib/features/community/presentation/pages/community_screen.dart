@@ -368,42 +368,48 @@ class _CommunityScreenState extends State<CommunityScreen>
                     horizontalInset,
                     8.h,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!widget.isEmbeddedInHomeTab)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => navigatorKey.currentState?.pop(),
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 18.sp,
-                              color: HomeDashboardColors.title(isDark),
+                  // Lines up with the centered feed column on wide windows.
+                  child: MaxWidthBox(
+                    maxWidth: ContentWidth.feed - 2 * horizontalInset,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!widget.isEmbeddedInHomeTab)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed: () =>
+                                  navigatorKey.currentState?.pop(),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 18.sp,
+                                color: HomeDashboardColors.title(isDark),
+                              ),
                             ),
                           ),
+                        if (!widget.isEmbeddedInHomeTab)
+                          SizedBox(height: 8.h),
+                        SizedBox(
+                          width: double.infinity,
+                          child: _CommunitySearchBar(
+                            isDark: isDark,
+                            onTap: _openSearch,
+                          ),
                         ),
-                      if (!widget.isEmbeddedInHomeTab) SizedBox(height: 8.h),
-                      SizedBox(
-                        width: double.infinity,
-                        child: _CommunitySearchBar(
-                          isDark: isDark,
-                          onTap: _openSearch,
+                        SizedBox(height: 12.h),
+                        SizedBox(
+                          width: double.infinity,
+                          child: _CommunityTabs(
+                            controller: _tabController,
+                            isDark: isDark,
+                            primary: primary,
+                            onTabTap: _onFeedsTabTapped,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 12.h),
-                      SizedBox(
-                        width: double.infinity,
-                        child: _CommunityTabs(
-                          controller: _tabController,
-                          isDark: isDark,
-                          primary: primary,
-                          onTabTap: _onFeedsTabTapped,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],

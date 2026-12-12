@@ -195,109 +195,114 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
                   },
                 );
               },
-              child: ListView(
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                padding: EdgeInsets.fromLTRB(0, chromeInset + 8.h, 0, 110.h),
-                children: [
-                  _SectionHeader(
-                    title: context.tr(AppStrings.yourGroups),
-                    isDark: isDark,
-                    primary: primary,
-                    onSeeAll: _openAllGroups,
+              child: CenteredScrollPadding(
+                maxWidth: ContentWidth.feed,
+                builder: (context, gutter) => ListView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
                   ),
-                  SizedBox(height: 12.h),
-                  if (_isRefreshing)
-                    _YourGroupsLoading(isDark: isDark)
-                  else
-                    BlocBuilder<MyGroupsInCommunityCubit,
-                        MyGroupsInCommunityState>(
-                      builder: (context, state) {
-                        return state.maybeWhen(
-                          orElse: () => _YourGroupsLoading(isDark: isDark),
-                          error: (_) => _YourGroupsEmpty(isDark: isDark),
-                          loaded: (response, _, __, ___) {
-                            final groups = response.data?.data ?? [];
-                            if (groups.isEmpty) {
-                              return _YourGroupsEmpty(isDark: isDark);
-                            }
-                            return SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.symmetric(horizontal: 16.w),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  for (var i = 0; i < groups.length; i++) ...[
-                                    if (i > 0) SizedBox(width: 12.w),
-                                    _YourGroupCard(
-                                      key: ValueKey(
-                                        'your-group-${groups[i].id}',
-                                      ),
-                                      group: groups[i],
-                                      isDark: isDark,
-                                      primary: primary,
-                                      onTap: () => _openGroup(groups[i]),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      },
+                  padding: EdgeInsets.fromLTRB(
+                      gutter, chromeInset + 8.h, gutter, 110.h),
+                  children: [
+                    _SectionHeader(
+                      title: context.tr(AppStrings.yourGroups),
+                      isDark: isDark,
+                      primary: primary,
+                      onSeeAll: _openAllGroups,
                     ),
-                  SizedBox(height: 22.h),
-                  _SectionHeader(
-                    title: context.tr(AppStrings.discoverGroups),
-                    isDark: isDark,
-                    primary: primary,
-                    onSeeAll: () => _openAllGroups(initialTab: 2),
-                  ),
-                  SizedBox(height: 12.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: _isRefreshing
-                        ? _DiscoverLoading(isDark: isDark)
-                        : BlocBuilder<GroupsCubit, GroupsState>(
-                            builder: (context, state) {
-                              return state.maybeWhen(
-                                orElse: () => _DiscoverLoading(isDark: isDark),
-                                error: (_) => _DiscoverEmpty(isDark: isDark),
-                                loaded: (response, _, __, ___, ____) {
-                                  final groups =
-                                      response.data?.latestGroups ?? [];
-                                  if (groups.isEmpty) {
-                                    return _DiscoverEmpty(isDark: isDark);
-                                  }
-                                  return Column(
-                                    children: [
-                                      for (var i = 0;
-                                          i < groups.length;
-                                          i++) ...[
-                                        if (i > 0) SizedBox(height: 10.h),
-                                        _DiscoverGroupRow(
-                                          key: ValueKey(
-                                            'discover-group-${groups[i].id}',
-                                          ),
-                                          group: groups[i],
-                                          isDark: isDark,
-                                          primary: primary,
-                                          accent: _accentFor(groups[i]),
-                                          canJoin: _canJoin(groups[i]),
-                                          onTap: () => _openGroup(groups[i]),
-                                          onJoin: () => _onJoin(groups[i]),
+                    SizedBox(height: 12.h),
+                    if (_isRefreshing)
+                      _YourGroupsLoading(isDark: isDark)
+                    else
+                      BlocBuilder<MyGroupsInCommunityCubit,
+                          MyGroupsInCommunityState>(
+                        builder: (context, state) {
+                          return state.maybeWhen(
+                            orElse: () => _YourGroupsLoading(isDark: isDark),
+                            error: (_) => _YourGroupsEmpty(isDark: isDark),
+                            loaded: (response, _, __, ___) {
+                              final groups = response.data?.data ?? [];
+                              if (groups.isEmpty) {
+                                return _YourGroupsEmpty(isDark: isDark);
+                              }
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    for (var i = 0; i < groups.length; i++) ...[
+                                      if (i > 0) SizedBox(width: 12.w),
+                                      _YourGroupCard(
+                                        key: ValueKey(
+                                          'your-group-${groups[i].id}',
                                         ),
-                                      ],
+                                        group: groups[i],
+                                        isDark: isDark,
+                                        primary: primary,
+                                        onTap: () => _openGroup(groups[i]),
+                                      ),
                                     ],
-                                  );
-                                },
+                                  ],
+                                ),
                               );
                             },
-                          ),
-                  ),
-                ],
+                          );
+                        },
+                      ),
+                    SizedBox(height: 22.h),
+                    _SectionHeader(
+                      title: context.tr(AppStrings.discoverGroups),
+                      isDark: isDark,
+                      primary: primary,
+                      onSeeAll: () => _openAllGroups(initialTab: 2),
+                    ),
+                    SizedBox(height: 12.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: _isRefreshing
+                          ? _DiscoverLoading(isDark: isDark)
+                          : BlocBuilder<GroupsCubit, GroupsState>(
+                              builder: (context, state) {
+                                return state.maybeWhen(
+                                  orElse: () =>
+                                      _DiscoverLoading(isDark: isDark),
+                                  error: (_) => _DiscoverEmpty(isDark: isDark),
+                                  loaded: (response, _, __, ___, ____) {
+                                    final groups =
+                                        response.data?.latestGroups ?? [];
+                                    if (groups.isEmpty) {
+                                      return _DiscoverEmpty(isDark: isDark);
+                                    }
+                                    return Column(
+                                      children: [
+                                        for (var i = 0;
+                                            i < groups.length;
+                                            i++) ...[
+                                          if (i > 0) SizedBox(height: 10.h),
+                                          _DiscoverGroupRow(
+                                            key: ValueKey(
+                                              'discover-group-${groups[i].id}',
+                                            ),
+                                            group: groups[i],
+                                            isDark: isDark,
+                                            primary: primary,
+                                            accent: _accentFor(groups[i]),
+                                            canJoin: _canJoin(groups[i]),
+                                            onTap: () => _openGroup(groups[i]),
+                                            onJoin: () => _onJoin(groups[i]),
+                                          ),
+                                        ],
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -842,10 +847,8 @@ class _ShimmerBoxState extends State<_ShimmerBox>
 
   @override
   Widget build(BuildContext context) {
-    final base =
-        widget.isDark ? AppColors.darkSurface : Colors.grey[300]!;
-    final highlight =
-        widget.isDark ? AppColors.darkBorder : Colors.grey[100]!;
+    final base = widget.isDark ? AppColors.darkSurface : Colors.grey[300]!;
+    final highlight = widget.isDark ? AppColors.darkBorder : Colors.grey[100]!;
 
     return AnimatedBuilder(
       animation: _t,

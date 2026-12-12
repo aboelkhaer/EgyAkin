@@ -17,6 +17,7 @@ import 'package:egy_akin/features/inbox/presentation/pages/inbox_member_search_s
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/marked_patients/presentation/pages/marked_patients_screen.dart';
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/routes/slide_from_right_page_route.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -85,6 +86,12 @@ class AppRoutes {
   static const String chatForward = '/chatForward';
   static const String chatSearch = '/chatSearch';
   static const String chatMediaGallery = '/chatMediaGallery';
+
+  // Pushed directly with a MaterialPageRoute; named only for RouteLayout.
+  static const String voiceRecord = '/voiceRecord';
+  static const String aiFormUpload = '/aiFormUpload';
+  static const String createPoll = '/createPoll';
+  static const String more = '/more';
 }
 
 class RouteGenerator {
@@ -96,7 +103,79 @@ class RouteGenerator {
     });
   }
 
-  static Route<dynamic> getRoute(RouteSettings settings) {
+  /// The chat room for [AppRoutesArgs.chatRoomRouteArgs]. The inbox also
+  /// embeds it beside the chat list on wide windows, passing [onClose].
+  static Widget buildChatRoomPage(
+    Map<String, dynamic> args, {
+    VoidCallback? onClose,
+  }) {
+    final doctor = args['currentDoctorModel'] as DoctorModel;
+    final rawChatType = args['chatType'] as String?;
+    final chatType = ChatApiType.fromApi(rawChatType) ?? rawChatType;
+    final contextId = args['contextId'] as int?;
+    // Use create (not .value) so the factory cubit is closed on pop —
+    // otherwise Ably listeners + cubit state leak and can crash on
+    // push-notification / repeated chat opens.
+    return BlocProvider(
+      create: (_) {
+        final cubit = di.sl<ChatRoomCubit>();
+        if (chatType != null && contextId != null) {
+          var userId = doctor.id;
+          if (userId == null || userId == 0) {
+            userId = di.sl<HomeCubit>().currentDoctorModel.id;
+          }
+          final myName = [
+            doctor.firstName,
+            doctor.lastName,
+          ].where((p) => (p ?? '').trim().isNotEmpty).join(' ').trim();
+          cubit.init(
+            contextId: contextId,
+            chatType: chatType,
+            currentUserId: userId ?? 0,
+            conversationId: args['conversationId'] as int?,
+            peerDisplayName: args['peerDisplayName'] as String?,
+            myDisplayName: myName.isEmpty ? null : myName,
+            myImageUrl: doctor.image,
+            peerIsOnline: args['peerIsOnline'] as bool?,
+            initialParticipants:
+                args['initialParticipants'] as List<ChatUserModel>?,
+          );
+        }
+        return cubit;
+      },
+      child: ChatRoomScreen(
+        currentDoctorModel: doctor,
+        homeDataModel: args['homeDataModel'] as HomeModelResponse,
+        peerDisplayName: args['peerDisplayName'] as String?,
+        peerInitials: args['peerInitials'] as String?,
+        peerVerified: args['peerVerified'] as bool?,
+        peerIsOnline: args['peerIsOnline'] as bool?,
+        chatType: chatType,
+        contextId: contextId,
+        conversationId: args['conversationId'] as int?,
+        peerImageUrl: args['peerImageUrl'] as String?,
+        focusMessageId: args['focusMessageId'] as String?,
+        onClose: onClose,
+      ),
+    );
+  }
+
+  static final RegExp _deepLinkRoute =
+      RegExp(r'^/(\d+|post/\d+|invite/[^/]+/?)$');
+
+  /// A browser can open (or refresh) the app on any route, but routes need
+  /// arguments only an in-app push provides. Start at splash unless the URL is
+  /// a deep link.
+  static Route<dynamic> getInitialRoute(String routeName) {
+    return getRoute(RouteSettings(
+      name: _deepLinkRoute.hasMatch(routeName) ? routeName : AppRoutes.splash,
+    ));
+  }
+
+  static Route<dynamic> getRoute(RouteSettings settings) =>
+      RouteLayout.tag(_buildRoute(settings), settings.name);
+
+  static Route<dynamic> _buildRoute(RouteSettings settings) {
     // Check if this is a deep link pattern (just a number or /post/number)
     final routeName = settings.name;
     if (routeName != null) {
@@ -188,6 +267,7 @@ class RouteGenerator {
         );
       case AppRoutes.resetPassword:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => BlocProvider<ResetPasswordCubit>(
             create: (context) => di.sl<ResetPasswordCubit>(),
             child: const ResetPasswordScreen(),
@@ -546,6 +626,7 @@ class RouteGenerator {
 
       case AppRoutes.doctorProfile:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => MultiBlocProvider(
             providers: [
               BlocProvider<DoctorProfileViewCubit>(
@@ -606,6 +687,7 @@ class RouteGenerator {
         }
       case AppRoutes.contactUs:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => BlocProvider<ContactUsCubit>(
             create: (context) => di.sl<ContactUsCubit>(),
             child: const ContactUsScreen(),
@@ -635,6 +717,7 @@ class RouteGenerator {
 
       case AppRoutes.changePassword:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => BlocProvider<ChangePasswordCubit>(
             create: (context) => di.sl<ChangePasswordCubit>(),
             child: const ChangePasswordScreen(),
@@ -689,6 +772,7 @@ class RouteGenerator {
 
       case AppRoutes.aboutUs:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => BlocProvider<AboutUsCubit>(
             create: (context) => di.sl<AboutUsCubit>(),
             child: const AboutUsScreen(),
@@ -861,7 +945,7 @@ class RouteGenerator {
               settings.arguments as Map<String, dynamic>;
           if (args.containsKey('currentDoctorModel') &&
               args.containsKey('homeDataModel')) {
-            return CupertinoPageRoute(
+            return MaterialPageRoute(
               settings: settings,
               builder: (context) {
                 return MultiBlocProvider(
@@ -1226,59 +1310,8 @@ class RouteGenerator {
               settings.arguments as Map<String, dynamic>;
           if (args.containsKey('currentDoctorModel') &&
               args.containsKey('homeDataModel')) {
-            final doctor = args['currentDoctorModel'] as DoctorModel;
-            final rawChatType = args['chatType'] as String?;
-            final chatType = ChatApiType.fromApi(rawChatType) ?? rawChatType;
-            final contextId = args['contextId'] as int?;
-            // Use create (not .value) so the factory cubit is closed on pop —
-            // otherwise Ably listeners + cubit state leak and can crash on
-            // push-notification / repeated chat opens.
             return MaterialPageRoute(
-              builder: (_) => BlocProvider(
-                create: (_) {
-                  final cubit = di.sl<ChatRoomCubit>();
-                  if (chatType != null && contextId != null) {
-                    var userId = doctor.id;
-                    if (userId == null || userId == 0) {
-                      userId = di.sl<HomeCubit>().currentDoctorModel.id;
-                    }
-                    final myName = [
-                      doctor.firstName,
-                      doctor.lastName,
-                    ]
-                        .where((p) => (p ?? '').trim().isNotEmpty)
-                        .join(' ')
-                        .trim();
-                    cubit.init(
-                      contextId: contextId,
-                      chatType: chatType,
-                      currentUserId: userId ?? 0,
-                      conversationId: args['conversationId'] as int?,
-                      peerDisplayName: args['peerDisplayName'] as String?,
-                      myDisplayName: myName.isEmpty ? null : myName,
-                      myImageUrl: doctor.image,
-                      peerIsOnline: args['peerIsOnline'] as bool?,
-                      initialParticipants:
-                          args['initialParticipants'] as List<ChatUserModel>?,
-                    );
-                  }
-                  return cubit;
-                },
-                child: ChatRoomScreen(
-                  currentDoctorModel:
-                      args['currentDoctorModel'] as DoctorModel,
-                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
-                  peerDisplayName: args['peerDisplayName'] as String?,
-                  peerInitials: args['peerInitials'] as String?,
-                  peerVerified: args['peerVerified'] as bool?,
-                  peerIsOnline: args['peerIsOnline'] as bool?,
-                  chatType: chatType,
-                  contextId: args['contextId'] as int?,
-                  conversationId: args['conversationId'] as int?,
-                  peerImageUrl: args['peerImageUrl'] as String?,
-                  focusMessageId: args['focusMessageId'] as String?,
-                ),
-              ),
+              builder: (_) => buildChatRoomPage(args),
             );
           } else {
             return unDefinedRoute();

@@ -24,12 +24,8 @@ mixin _$UpdateNotificationModelResponse {
   bool? get value => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this UpdateNotificationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of UpdateNotificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $UpdateNotificationModelResponseCopyWith<UpdateNotificationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -56,8 +52,6 @@ class _$UpdateNotificationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of UpdateNotificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -99,8 +93,6 @@ class __$$UpdateNotificationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$UpdateNotificationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of UpdateNotificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -149,13 +141,11 @@ class _$UpdateNotificationModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message);
 
-  /// Create a copy of UpdateNotificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$UpdateNotificationModelResponseImplCopyWith<
@@ -184,11 +174,8 @@ abstract class _UpdateNotificationModelResponse
   bool? get value;
   @override
   String? get message;
-
-  /// Create a copy of UpdateNotificationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$UpdateNotificationModelResponseImplCopyWith<
           _$UpdateNotificationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

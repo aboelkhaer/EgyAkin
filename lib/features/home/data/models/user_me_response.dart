@@ -1,5 +1,7 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/app/shared/functions/profile_fields_parser.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'user_me_response.freezed.dart';
@@ -43,6 +45,8 @@ class UserMeResponse with _$UserMeResponse {
     @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
     List<String>? permissions,
     UserMeProfile? profile,
+    @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
+    List<RegistrationFieldModel>? profileFields,
   }) = _UserMeResponse;
 
   factory UserMeResponse.fromJson(Map<String, dynamic> json) =>

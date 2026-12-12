@@ -1,6 +1,4 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
+import 'package:egy_akin/app/utilities/app_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,8 +8,7 @@ class NativeThemeSync {
   static const _channel = MethodChannel('com.incode.EgyAkin/theme');
 
   static Future<void> sync(ThemeMode mode) async {
-    if (kIsWeb) return;
-    if (!(Platform.isAndroid || Platform.isIOS)) return;
+    if (!AppPlatform.isMobileApp) return;
 
     final brightness = switch (mode) {
       ThemeMode.dark => 'dark',

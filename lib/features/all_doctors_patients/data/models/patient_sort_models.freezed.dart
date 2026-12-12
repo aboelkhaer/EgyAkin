@@ -26,12 +26,8 @@ mixin _$SortOptionModelResponse {
   @JsonKey(name: 'default_direction')
   String? get defaultDirection => throw _privateConstructorUsedError;
 
-  /// Serializes this SortOptionModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of SortOptionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $SortOptionModelResponseCopyWith<SortOptionModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$SortOptionModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of SortOptionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -110,8 +104,6 @@ class __$$SortOptionModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$SortOptionModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of SortOptionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -171,13 +163,11 @@ class _$SortOptionModelResponseImpl implements _SortOptionModelResponse {
                 other.defaultDirection == defaultDirection));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, key, label, defaultDirection);
 
-  /// Create a copy of SortOptionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$SortOptionModelResponseImplCopyWith<_$SortOptionModelResponseImpl>
@@ -209,11 +199,8 @@ abstract class _SortOptionModelResponse implements SortOptionModelResponse {
   @override
   @JsonKey(name: 'default_direction')
   String? get defaultDirection;
-
-  /// Create a copy of SortOptionModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$SortOptionModelResponseImplCopyWith<_$SortOptionModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -228,12 +215,8 @@ mixin _$AppliedSortModelResponse {
   String? get key => throw _privateConstructorUsedError;
   String? get direction => throw _privateConstructorUsedError;
 
-  /// Serializes this AppliedSortModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AppliedSortModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AppliedSortModelResponseCopyWith<AppliedSortModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -258,8 +241,6 @@ class _$AppliedSortModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AppliedSortModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -301,8 +282,6 @@ class __$$AppliedSortModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AppliedSortModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AppliedSortModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -350,13 +329,11 @@ class _$AppliedSortModelResponseImpl implements _AppliedSortModelResponse {
                 other.direction == direction));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, key, direction);
 
-  /// Create a copy of AppliedSortModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AppliedSortModelResponseImplCopyWith<_$AppliedSortModelResponseImpl>
@@ -383,11 +360,8 @@ abstract class _AppliedSortModelResponse implements AppliedSortModelResponse {
   String? get key;
   @override
   String? get direction;
-
-  /// Create a copy of AppliedSortModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AppliedSortModelResponseImplCopyWith<_$AppliedSortModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

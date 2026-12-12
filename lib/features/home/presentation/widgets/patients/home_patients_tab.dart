@@ -450,8 +450,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
               if (_usingFilteredResults) {
                 _filterCubit.selectedSort = selection.key;
                 _filterCubit.selectedDirection = selection.direction;
-                await _filterCubit
-                    .applyPatientFilters(isMy ? 'true' : 'false');
+                await _filterCubit.applyPatientFilters(isMy ? 'true' : 'false');
               } else if (isMy) {
                 await _myPatientsCubit.changeSort(
                   selection.key,
@@ -804,85 +803,114 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
 
                   return Material(
                     color: HomeDashboardColors.scaffold(isDark),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _PatientsSearchField(isDark: isDark),
-                              SizedBox(height: 12.h),
-                              HomePatientsToggle(
-                                isDark: isDark,
-                                showMyPatients: _showMyOnly,
-                                myPatientsCount: myCount,
-                                allPatientsCount: allCount,
-                                showAllPatientsTab: _canViewAllPatients,
-                                onChanged: _onToggleChanged,
-                              ),
-                              SizedBox(height: 12.h),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      showClearFilters
-                                          ? (isPendingOutcomeFilter
-                                              ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
-                                              : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
-                                          : '$selectedLabel$selectedCountLabel',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w700,
-                                        color:
-                                            HomeDashboardColors.title(isDark),
-                                      ),
-                                    ),
-                                  ),
-                                  if (showClearFilters) ...[
-                                    GestureDetector(
-                                      onTap: _clearFilters,
+                    child: MaxWidthBox(
+                      maxWidth: ContentWidth.wide,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _PatientsSearchField(isDark: isDark),
+                                SizedBox(height: 12.h),
+                                HomePatientsToggle(
+                                  isDark: isDark,
+                                  showMyPatients: _showMyOnly,
+                                  myPatientsCount: myCount,
+                                  allPatientsCount: allCount,
+                                  showAllPatientsTab: _canViewAllPatients,
+                                  onChanged: _onToggleChanged,
+                                ),
+                                SizedBox(height: 12.h),
+                                Row(
+                                  children: [
+                                    Expanded(
                                       child: Text(
-                                        context.tr(AppStrings.clear),
+                                        showClearFilters
+                                            ? (isPendingOutcomeFilter
+                                                ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
+                                                : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
+                                            : '$selectedLabel$selectedCountLabel',
                                         style: TextStyle(
                                           fontSize: 12.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: HomeDashboardColors.subtitle(
-                                              isDark),
+                                          fontWeight: FontWeight.w700,
+                                          color:
+                                              HomeDashboardColors.title(isDark),
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 12.w),
-                                  ],
-                                  if (showDownloadButton) ...[
-                                    GestureDetector(
-                                      onTap: (isExportLoading ||
-                                              isApplyFilterLoading ||
-                                              isLoadingAllPatients ||
-                                              patients.isEmpty)
-                                          ? null
-                                          : _downloadPatients,
-                                      child: Row(
-                                        children: [
-                                          if (isExportLoading)
-                                            SizedBox(
-                                              width: 14.sp,
-                                              height: 14.sp,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
+                                    if (showClearFilters) ...[
+                                      GestureDetector(
+                                        onTap: _clearFilters,
+                                        child: Text(
+                                          context.tr(AppStrings.clear),
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: HomeDashboardColors.subtitle(
+                                                isDark),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 12.w),
+                                    ],
+                                    if (showDownloadButton) ...[
+                                      GestureDetector(
+                                        onTap: (isExportLoading ||
+                                                isApplyFilterLoading ||
+                                                isLoadingAllPatients ||
+                                                patients.isEmpty)
+                                            ? null
+                                            : _downloadPatients,
+                                        child: Row(
+                                          children: [
+                                            if (isExportLoading)
+                                              SizedBox(
+                                                width: 14.sp,
+                                                height: 14.sp,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: primary,
+                                                ),
+                                              )
+                                            else
+                                              Icon(
+                                                Icons.download_rounded,
+                                                size: 16.sp,
                                                 color: primary,
                                               ),
-                                            )
-                                          else
-                                            Icon(
-                                              Icons.download_rounded,
-                                              size: 16.sp,
-                                              color: primary,
+                                            SizedBox(width: 4.w),
+                                            Text(
+                                              context.tr(AppStrings.download),
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: primary,
+                                              ),
                                             ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: 12.w),
+                                    ],
+                                    GestureDetector(
+                                      onTap: (_preparingFilters ||
+                                              isApplyFilterLoading)
+                                          ? null
+                                          : _openSort,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.sort_rounded,
+                                            size: 16.sp,
+                                            color: primary,
+                                          ),
                                           SizedBox(width: 4.w),
                                           Text(
-                                            context.tr(AppStrings.download),
+                                            context.tr(AppStrings.sort),
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               fontWeight: FontWeight.w600,
@@ -893,152 +921,128 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       ),
                                     ),
                                     SizedBox(width: 12.w),
-                                  ],
-                                  GestureDetector(
-                                    onTap: (_preparingFilters ||
-                                            isApplyFilterLoading)
-                                        ? null
-                                        : _openSort,
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.sort_rounded,
-                                          size: 16.sp,
-                                          color: primary,
-                                        ),
-                                        SizedBox(width: 4.w),
-                                        Text(
-                                          context.tr(AppStrings.sort),
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: primary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  GestureDetector(
-                                    onTap: (_preparingFilters ||
-                                            isApplyFilterLoading)
-                                        ? null
-                                        : _openFilter,
-                                    child: Row(
-                                      children: [
-                                        if (_preparingFilters ||
-                                            isApplyFilterLoading)
-                                          SizedBox(
-                                            width: 14.sp,
-                                            height: 14.sp,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
+                                    GestureDetector(
+                                      onTap: (_preparingFilters ||
+                                              isApplyFilterLoading)
+                                          ? null
+                                          : _openFilter,
+                                      child: Row(
+                                        children: [
+                                          if (_preparingFilters ||
+                                              isApplyFilterLoading)
+                                            SizedBox(
+                                              width: 14.sp,
+                                              height: 14.sp,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: primary,
+                                              ),
+                                            )
+                                          else
+                                            Icon(
+                                              Icons.tune_rounded,
+                                              size: 16.sp,
                                               color: primary,
                                             ),
-                                          )
-                                        else
-                                          Icon(
-                                            Icons.tune_rounded,
-                                            size: 16.sp,
-                                            color: primary,
+                                          SizedBox(width: 4.w),
+                                          Text(
+                                            context.tr(AppStrings.filter),
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: primary,
+                                            ),
                                           ),
-                                        SizedBox(width: 4.w),
-                                        Text(
-                                          context.tr(AppStrings.filter),
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: primary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_isSorting) ...[
-                                SizedBox(height: 10.h),
-                                _SortingStatusBanner(
-                                  isDark: isDark,
-                                  primary: primary,
-                                ),
-                              ],
-                              SizedBox(height: 12.h),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: _canViewAllPatients
-                              ? IndexedStack(
-                                  index: _showMyOnly ? 0 : 1,
-                                  sizing: StackFit.expand,
-                                  children: [
-                                    _PatientsRefreshList(
-                                      key: const PageStorageKey(
-                                          'my_patients_list'),
-                                      isDark: isDark,
-                                      primary: primary,
-                                      scrollController: _myScrollController,
-                                      onRefresh: _onRefreshMyPatients,
-                                      isInitialLoading: _isSorting ||
-                                          isLoadingMyPatients ||
-                                          isLoadingFilteredMyPatients,
-                                      patients: _showMyOnly
-                                          ? patients
-                                          : (_usingFilteredResults
-                                              ? filteredPatients
-                                              : myApiPatients),
-                                      showLoadMoreFooter:
-                                          _showMyOnly && showLoadMoreFooter,
-                                      showClearFilters: showClearFilters,
-                                      onOpenPatient: _openPatientSections,
-                                      onOpenOutcome: _openOutcome,
-                                      onOpenComments: _openComments,
-                                      onOpenDoctor: _openDoctorProfile,
-                                    ),
-                                    _PatientsRefreshList(
-                                      key: const PageStorageKey(
-                                          'all_patients_list'),
-                                      isDark: isDark,
-                                      primary: primary,
-                                      scrollController: _allScrollController,
-                                      onRefresh: _onRefreshAllPatients,
-                                      isInitialLoading:
-                                          _isSorting || isLoadingAllPatients,
-                                      patients: !_showMyOnly
-                                          ? patients
-                                          : (_usingFilteredResults
-                                              ? filteredPatients
-                                              : allApiPatients),
-                                      showLoadMoreFooter:
-                                          !_showMyOnly && showLoadMoreFooter,
-                                      showClearFilters: showClearFilters,
-                                      onOpenPatient: _openPatientSections,
-                                      onOpenOutcome: _openOutcome,
-                                      onOpenComments: _openComments,
-                                      onOpenDoctor: _openDoctorProfile,
+                                        ],
+                                      ),
                                     ),
                                   ],
-                                )
-                              : _PatientsRefreshList(
-                                  key: const PageStorageKey('my_patients_list'),
-                                  isDark: isDark,
-                                  primary: primary,
-                                  scrollController: _myScrollController,
-                                  onRefresh: _onRefreshMyPatients,
-                                  isInitialLoading: _isSorting ||
-                                      isLoadingMyPatients ||
-                                      isLoadingFilteredMyPatients,
-                                  patients: patients,
-                                  showLoadMoreFooter: showLoadMoreFooter,
-                                  showClearFilters: showClearFilters,
-                                  onOpenPatient: _openPatientSections,
-                                  onOpenOutcome: _openOutcome,
-                                  onOpenComments: _openComments,
-                                  onOpenDoctor: _openDoctorProfile,
                                 ),
-                        ),
-                      ],
+                                if (_isSorting) ...[
+                                  SizedBox(height: 10.h),
+                                  _SortingStatusBanner(
+                                    isDark: isDark,
+                                    primary: primary,
+                                  ),
+                                ],
+                                SizedBox(height: 12.h),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: _canViewAllPatients
+                                ? IndexedStack(
+                                    index: _showMyOnly ? 0 : 1,
+                                    sizing: StackFit.expand,
+                                    children: [
+                                      _PatientsRefreshList(
+                                        key: const PageStorageKey(
+                                            'my_patients_list'),
+                                        isDark: isDark,
+                                        primary: primary,
+                                        scrollController: _myScrollController,
+                                        onRefresh: _onRefreshMyPatients,
+                                        isInitialLoading: _isSorting ||
+                                            isLoadingMyPatients ||
+                                            isLoadingFilteredMyPatients,
+                                        patients: _showMyOnly
+                                            ? patients
+                                            : (_usingFilteredResults
+                                                ? filteredPatients
+                                                : myApiPatients),
+                                        showLoadMoreFooter:
+                                            _showMyOnly && showLoadMoreFooter,
+                                        showClearFilters: showClearFilters,
+                                        onOpenPatient: _openPatientSections,
+                                        onOpenOutcome: _openOutcome,
+                                        onOpenComments: _openComments,
+                                        onOpenDoctor: _openDoctorProfile,
+                                      ),
+                                      _PatientsRefreshList(
+                                        key: const PageStorageKey(
+                                            'all_patients_list'),
+                                        isDark: isDark,
+                                        primary: primary,
+                                        scrollController: _allScrollController,
+                                        onRefresh: _onRefreshAllPatients,
+                                        isInitialLoading:
+                                            _isSorting || isLoadingAllPatients,
+                                        patients: !_showMyOnly
+                                            ? patients
+                                            : (_usingFilteredResults
+                                                ? filteredPatients
+                                                : allApiPatients),
+                                        showLoadMoreFooter:
+                                            !_showMyOnly && showLoadMoreFooter,
+                                        showClearFilters: showClearFilters,
+                                        onOpenPatient: _openPatientSections,
+                                        onOpenOutcome: _openOutcome,
+                                        onOpenComments: _openComments,
+                                        onOpenDoctor: _openDoctorProfile,
+                                      ),
+                                    ],
+                                  )
+                                : _PatientsRefreshList(
+                                    key: const PageStorageKey(
+                                        'my_patients_list'),
+                                    isDark: isDark,
+                                    primary: primary,
+                                    scrollController: _myScrollController,
+                                    onRefresh: _onRefreshMyPatients,
+                                    isInitialLoading: _isSorting ||
+                                        isLoadingMyPatients ||
+                                        isLoadingFilteredMyPatients,
+                                    patients: patients,
+                                    showLoadMoreFooter: showLoadMoreFooter,
+                                    showClearFilters: showClearFilters,
+                                    onOpenPatient: _openPatientSections,
+                                    onOpenOutcome: _openOutcome,
+                                    onOpenComments: _openComments,
+                                    onOpenDoctor: _openDoctorProfile,
+                                  ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -1160,58 +1164,84 @@ class _PatientsRefreshList extends StatelessWidget {
     required this.onOpenDoctor,
   });
 
+  Widget _card(BuildContext context, int index) {
+    final patient = patients[index];
+    return HomePatientCard(
+      isDark: isDark,
+      patient: patient,
+      onTap: () => onOpenPatient(patient),
+      onOutcomeTap: () => onOpenOutcome(patient),
+      onAddCommentTap: () => onOpenComments(patient),
+      onDoctorTap: () => onOpenDoctor(patient),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final wide = context.isWideWindow;
     return RefreshIndicator(
       onRefresh: onRefresh,
       color: primary,
       displacement: 40,
-      child: ListView.builder(
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
-        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 100.h),
-        itemCount: (patients.isEmpty ? 1 : patients.length) +
-            (showLoadMoreFooter ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (patients.isEmpty && index == 0) {
-            if (isInitialLoading) {
-              return HomePatientsLoadingList(isDark: isDark);
-            }
-            return SizedBox(
-              height: MediaQuery.sizeOf(context).height * 0.5,
-              child: Center(
-                child: Text(
-                  showClearFilters
-                      ? context.tr(AppStrings.noPatientsMatchThisFilter)
-                      : context.tr(AppStrings.noPatientsYet),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: HomeDashboardColors.subtitle(isDark),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = wide
+              ? gridColumnsFor(
+                  constraints.maxWidth - 32.w,
+                  minCellWidth: 340,
+                  maxColumns: 3,
+                )
+              : 1;
+          final rowCount = gridRowCount(patients.length, columns);
+          return ListView.builder(
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            // Phones clear the floating bottom nav.
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, wide ? 24.h : 100.h),
+            itemCount: (patients.isEmpty ? 1 : rowCount) +
+                (showLoadMoreFooter ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (patients.isEmpty && index == 0) {
+                if (isInitialLoading) {
+                  return HomePatientsLoadingList(isDark: isDark);
+                }
+                return SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.5,
+                  child: Center(
+                    child: Text(
+                      showClearFilters
+                          ? context.tr(AppStrings.noPatientsMatchThisFilter)
+                          : context.tr(AppStrings.noPatientsYet),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: HomeDashboardColors.subtitle(isDark),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            );
-          }
+                );
+              }
 
-          if (index < patients.length) {
-            final patient = patients[index];
-            return Padding(
-              padding: EdgeInsets.only(bottom: 12.h),
-              child: HomePatientCard(
-                isDark: isDark,
-                patient: patient,
-                onTap: () => onOpenPatient(patient),
-                onOutcomeTap: () => onOpenOutcome(patient),
-                onAddCommentTap: () => onOpenComments(patient),
-                onDoctorTap: () => onOpenDoctor(patient),
-              ),
-            );
-          }
+              if (index < rowCount) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  child: columns == 1
+                      ? _card(context, index)
+                      : GridRow(
+                          rowIndex: index,
+                          columns: columns,
+                          itemCount: patients.length,
+                          spacing: 12.w,
+                          itemBuilder: _card,
+                        ),
+                );
+              }
 
-          return HomePatientsLoadMoreFooter(isDark: isDark);
+              return HomePatientsLoadMoreFooter(isDark: isDark);
+            },
+          );
         },
       ),
     );

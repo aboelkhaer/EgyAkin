@@ -25,12 +25,8 @@ mixin _$AuthenticationWithGoogleModelResponse {
   AuthenticationWithGoogleDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this AuthenticationWithGoogleModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AuthenticationWithGoogleModelResponseCopyWith<
           AuthenticationWithGoogleModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -60,8 +56,6 @@ class _$AuthenticationWithGoogleModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -80,8 +74,6 @@ class _$AuthenticationWithGoogleModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $AuthenticationWithGoogleDataModelResponseCopyWith<$Res>? get data {
@@ -121,8 +113,6 @@ class __$$AuthenticationWithGoogleModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AuthenticationWithGoogleModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -171,13 +161,11 @@ class _$AuthenticationWithGoogleModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message, data);
 
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AuthenticationWithGoogleModelResponseImplCopyWith<
@@ -208,11 +196,8 @@ abstract class _AuthenticationWithGoogleModelResponse
   String? get message;
   @override
   AuthenticationWithGoogleDataModelResponse? get data;
-
-  /// Create a copy of AuthenticationWithGoogleModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AuthenticationWithGoogleModelResponseImplCopyWith<
           _$AuthenticationWithGoogleModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -232,12 +217,8 @@ mixin _$AuthenticationWithGoogleDataModelResponse {
   String? get provider => throw _privateConstructorUsedError;
   List<String>? get permissions => throw _privateConstructorUsedError;
 
-  /// Serializes this AuthenticationWithGoogleDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AuthenticationWithGoogleDataModelResponseCopyWith<
           AuthenticationWithGoogleDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -272,8 +253,6 @@ class _$AuthenticationWithGoogleDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -302,8 +281,6 @@ class _$AuthenticationWithGoogleDataModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get doctorModel {
@@ -346,8 +323,6 @@ class __$$AuthenticationWithGoogleDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AuthenticationWithGoogleDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -428,14 +403,12 @@ class _$AuthenticationWithGoogleDataModelResponseImpl
                 .equals(other._permissions, _permissions));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, doctorModel, token, provider,
       const DeepCollectionEquality().hash(_permissions));
 
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AuthenticationWithGoogleDataModelResponseImplCopyWith<
@@ -475,11 +448,8 @@ abstract class _AuthenticationWithGoogleDataModelResponse
   String? get provider;
   @override
   List<String>? get permissions;
-
-  /// Create a copy of AuthenticationWithGoogleDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AuthenticationWithGoogleDataModelResponseImplCopyWith<
           _$AuthenticationWithGoogleDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

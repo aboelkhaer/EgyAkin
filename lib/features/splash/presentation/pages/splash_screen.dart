@@ -31,7 +31,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   String currentUserVersion = '';
   bool _isConnected = true;
-  StreamSubscription<InternetConnectionStatus>? _connectivitySub;
+  StreamSubscription<bool>? _connectivitySub;
   Timer? _connectivityPoll;
   bool _restoringConnectivity = false;
 
@@ -130,6 +130,8 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     try {
+      // No store builds on web — always the latest deployed version.
+      if (kIsWeb) return;
       if (Theme.of(context).platform == TargetPlatform.android) {
         await _checkForAndroidUpdate();
       } else if (Theme.of(context).platform == TargetPlatform.iOS) {
@@ -245,25 +247,25 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkConnection() async {
-    final checker = sl<InternetConnectionChecker>();
-    _isConnected = await checker.hasConnection;
+    final networkInfo = sl<NetworkInfo>();
+    _isConnected = await networkInfo.isConnected;
     if (mounted) setState(() {});
     if (!_isConnected) {
-      _startConnectivityWatch(checker);
+      _startConnectivityWatch(networkInfo);
     }
   }
 
-  void _startConnectivityWatch(InternetConnectionChecker checker) {
+  void _startConnectivityWatch(NetworkInfo networkInfo) {
     _stopConnectivityWatch();
-    _connectivitySub = checker.onStatusChange.listen((status) {
-      if (status == InternetConnectionStatus.connected) {
+    _connectivitySub = networkInfo.onConnectivityChanged.listen((online) {
+      if (online) {
         unawaited(_onConnectivityRestored());
       }
     });
     // Backup poll — some devices are slow / silent on status change.
     _connectivityPoll = Timer.periodic(const Duration(seconds: 2), (_) async {
       if (!mounted || _isConnected || _restoringConnectivity) return;
-      final ok = await checker.hasConnection;
+      final ok = await networkInfo.isConnected;
       if (ok) unawaited(_onConnectivityRestored());
     });
   }
@@ -299,7 +301,7 @@ class _SplashScreenState extends State<SplashScreen>
     _appFreeze = isAppFreeze;
 
     // Backend force_update only applies when the store version is actually newer.
-    if (isForceUpdate) {
+    if (isForceUpdate && !kIsWeb) {
       _storeUrl ??= Theme.of(context).platform == TargetPlatform.android
           ? kAndroidPlayStoreUrl
           : kIosAppStoreUrl;

@@ -27,12 +27,8 @@ mixin _$PollModel {
   @JsonKey(name: 'allow_add_options')
   bool? get allowAddOptions => throw _privateConstructorUsedError;
 
-  /// Serializes this PollModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of PollModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $PollModelCopyWith<PollModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$PollModelCopyWithImpl<$Res, $Val extends PollModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of PollModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -113,8 +107,6 @@ class __$$PollModelImplCopyWithImpl<$Res>
       _$PollModelImpl _value, $Res Function(_$PollModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of PollModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -195,7 +187,7 @@ class _$PollModelImpl implements _PollModel {
                 other.allowAddOptions == allowAddOptions));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -204,9 +196,7 @@ class _$PollModelImpl implements _PollModel {
       allowMultipleChoices,
       allowAddOptions);
 
-  /// Create a copy of PollModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$PollModelImplCopyWith<_$PollModelImpl> get copyWith =>
@@ -241,11 +231,8 @@ abstract class _PollModel implements PollModel {
   @override
   @JsonKey(name: 'allow_add_options')
   bool? get allowAddOptions;
-
-  /// Create a copy of PollModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$PollModelImplCopyWith<_$PollModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -124,12 +124,21 @@ class _RecordScreenState extends State<RecordScreen> {
       return;
     }
 
-    final tempDir = await getTemporaryDirectory();
-    final path =
-        '${tempDir.path}/record_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    // Browsers record into a blob URL and ignore the path.
+    final path = kIsWeb
+        ? ''
+        : '${(await getTemporaryDirectory()).path}/record_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
     await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 128000),
+      // Browser MP4 recordings sniff as video/mp4, so web sends WAV at a
+      // speech sample rate.
+      kIsWeb
+          ? const RecordConfig(
+              encoder: AudioEncoder.wav,
+              sampleRate: 16000,
+              numChannels: 1,
+            )
+          : const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 128000),
       path: path,
     );
 
@@ -233,7 +242,7 @@ class _RecordScreenState extends State<RecordScreen> {
 
   Future<void> _initPlayer(String? path) async {
     if (path == null || path.isEmpty) return;
-    await _player.setFilePath(path);
+    await (kIsWeb ? _player.setUrl(path) : _player.setFilePath(path));
     _positionSub?.cancel();
     _durationSub?.cancel();
     _playerStateSub?.cancel();
@@ -396,7 +405,7 @@ class _RecordScreenState extends State<RecordScreen> {
       return;
     }
 
-    if (!File(_recordFilePath!).existsSync()) {
+    if (!kIsWeb && !File(_recordFilePath!).existsSync()) {
       customSnackBar(context: context, message: 'Recorded file was not found.');
       return;
     }

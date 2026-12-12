@@ -41,12 +41,8 @@ mixin _$GetTrendingTabInCommunityModelResponse {
   int? get to => throw _privateConstructorUsedError;
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this GetTrendingTabInCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetTrendingTabInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetTrendingTabInCommunityModelResponseCopyWith<
           GetTrendingTabInCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -86,8 +82,6 @@ class _$GetTrendingTabInCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetTrendingTabInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -191,8 +185,6 @@ class __$$GetTrendingTabInCommunityModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetTrendingTabInCommunityModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetTrendingTabInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -354,7 +346,7 @@ class _$GetTrendingTabInCommunityModelResponseImpl
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -371,9 +363,7 @@ class _$GetTrendingTabInCommunityModelResponseImpl
       to,
       total);
 
-  /// Create a copy of GetTrendingTabInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetTrendingTabInCommunityModelResponseImplCopyWith<
@@ -440,11 +430,8 @@ abstract class _GetTrendingTabInCommunityModelResponse
   int? get to;
   @override
   int? get total;
-
-  /// Create a copy of GetTrendingTabInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetTrendingTabInCommunityModelResponseImplCopyWith<
           _$GetTrendingTabInCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -465,12 +452,8 @@ mixin _$TrendModel {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this TrendModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of TrendModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $TrendModelCopyWith<TrendModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -499,8 +482,6 @@ class _$TrendModelCopyWithImpl<$Res, $Val extends TrendModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of TrendModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -559,8 +540,6 @@ class __$$TrendModelImplCopyWithImpl<$Res>
       _$TrendModelImpl _value, $Res Function(_$TrendModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of TrendModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -642,14 +621,12 @@ class _$TrendModelImpl implements _TrendModel {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, tag, usageCount, createdAt, updatedAt);
 
-  /// Create a copy of TrendModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$TrendModelImplCopyWith<_$TrendModelImpl> get copyWith =>
@@ -687,11 +664,8 @@ abstract class _TrendModel implements TrendModel {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of TrendModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$TrendModelImplCopyWith<_$TrendModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

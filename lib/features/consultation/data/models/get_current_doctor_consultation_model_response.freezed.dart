@@ -47,12 +47,8 @@ mixin _$GetCurrentDoctorConsultationModelResponse {
   @JsonKey(name: 'is_open')
   bool? get isOpen => throw _privateConstructorUsedError;
 
-  /// Serializes this GetCurrentDoctorConsultationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetCurrentDoctorConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetCurrentDoctorConsultationModelResponseCopyWith<
           GetCurrentDoctorConsultationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -95,8 +91,6 @@ class _$GetCurrentDoctorConsultationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetCurrentDoctorConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -212,8 +206,6 @@ class __$$GetCurrentDoctorConsultationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetCurrentDoctorConsultationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetCurrentDoctorConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -392,7 +384,7 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
             (identical(other.isOpen, isOpen) || other.isOpen == isOpen));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -411,9 +403,7 @@ class _$GetCurrentDoctorConsultationModelResponseImpl
       consultMessage,
       isOpen);
 
-  /// Create a copy of GetCurrentDoctorConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetCurrentDoctorConsultationModelResponseImplCopyWith<
@@ -492,11 +482,8 @@ abstract class _GetCurrentDoctorConsultationModelResponse
   @override
   @JsonKey(name: 'is_open')
   bool? get isOpen;
-
-  /// Create a copy of GetCurrentDoctorConsultationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetCurrentDoctorConsultationModelResponseImplCopyWith<
           _$GetCurrentDoctorConsultationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

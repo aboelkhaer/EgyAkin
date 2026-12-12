@@ -24,12 +24,8 @@ mixin _$ChatEnvelopeModel {
   String? get message => throw _privateConstructorUsedError;
   dynamic get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatEnvelopeModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatEnvelopeModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatEnvelopeModelCopyWith<ChatEnvelopeModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -53,8 +49,6 @@ class _$ChatEnvelopeModelCopyWithImpl<$Res, $Val extends ChatEnvelopeModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatEnvelopeModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -98,8 +92,6 @@ class __$$ChatEnvelopeModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatEnvelopeModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatEnvelopeModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -154,14 +146,12 @@ class _$ChatEnvelopeModelImpl implements _ChatEnvelopeModel {
             const DeepCollectionEquality().equals(other.data, data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, value, message, const DeepCollectionEquality().hash(data));
 
-  /// Create a copy of ChatEnvelopeModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatEnvelopeModelImplCopyWith<_$ChatEnvelopeModelImpl> get copyWith =>
@@ -191,11 +181,8 @@ abstract class _ChatEnvelopeModel implements ChatEnvelopeModel {
   String? get message;
   @override
   dynamic get data;
-
-  /// Create a copy of ChatEnvelopeModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatEnvelopeModelImplCopyWith<_$ChatEnvelopeModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -220,12 +207,8 @@ mixin _$ChatUserModel {
   @JsonKey(name: 'mute_notifications', fromJson: _flexibleBoolFromJson)
   bool? get muteNotifications => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatUserModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatUserModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatUserModelCopyWith<ChatUserModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -260,8 +243,6 @@ class _$ChatUserModelCopyWithImpl<$Res, $Val extends ChatUserModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatUserModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -351,8 +332,6 @@ class __$$ChatUserModelImplCopyWithImpl<$Res>
       _$ChatUserModelImpl _value, $Res Function(_$ChatUserModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatUserModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -483,7 +462,7 @@ class _$ChatUserModelImpl implements _ChatUserModel {
                 other.muteNotifications == muteNotifications));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -498,9 +477,7 @@ class _$ChatUserModelImpl implements _ChatUserModel {
       joinedAt,
       muteNotifications);
 
-  /// Create a copy of ChatUserModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatUserModelImplCopyWith<_$ChatUserModelImpl> get copyWith =>
@@ -555,11 +532,8 @@ abstract class _ChatUserModel implements ChatUserModel {
   @override
   @JsonKey(name: 'mute_notifications', fromJson: _flexibleBoolFromJson)
   bool? get muteNotifications;
-
-  /// Create a copy of ChatUserModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatUserModelImplCopyWith<_$ChatUserModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -583,12 +557,8 @@ mixin _$ChatAttachmentModel {
   @JsonKey(fromJson: _attachmentUrlFromJson)
   String? get url => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatAttachmentModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatAttachmentModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatAttachmentModelCopyWith<ChatAttachmentModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -621,8 +591,6 @@ class _$ChatAttachmentModelCopyWithImpl<$Res, $Val extends ChatAttachmentModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatAttachmentModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -695,8 +663,6 @@ class __$$ChatAttachmentModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatAttachmentModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatAttachmentModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -801,14 +767,12 @@ class _$ChatAttachmentModelImpl implements _ChatAttachmentModel {
             (identical(other.url, url) || other.url == url));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, type, originalName, mimeType,
       sizeBytes, durationSeconds, url);
 
-  /// Create a copy of ChatAttachmentModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatAttachmentModelImplCopyWith<_$ChatAttachmentModelImpl> get copyWith =>
@@ -858,11 +822,8 @@ abstract class _ChatAttachmentModel implements ChatAttachmentModel {
   @override
   @JsonKey(fromJson: _attachmentUrlFromJson)
   String? get url;
-
-  /// Create a copy of ChatAttachmentModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatAttachmentModelImplCopyWith<_$ChatAttachmentModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -878,12 +839,8 @@ mixin _$ChatReactionModel {
   int? get count => throw _privateConstructorUsedError;
   List<ChatUserModel>? get users => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatReactionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatReactionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatReactionModelCopyWith<ChatReactionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -910,8 +867,6 @@ class _$ChatReactionModelCopyWithImpl<$Res, $Val extends ChatReactionModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatReactionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -958,8 +913,6 @@ class __$$ChatReactionModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatReactionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatReactionModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1026,14 +979,12 @@ class _$ChatReactionModelImpl implements _ChatReactionModel {
             const DeepCollectionEquality().equals(other._users, _users));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, emoji, count, const DeepCollectionEquality().hash(_users));
 
-  /// Create a copy of ChatReactionModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatReactionModelImplCopyWith<_$ChatReactionModelImpl> get copyWith =>
@@ -1064,11 +1015,8 @@ abstract class _ChatReactionModel implements ChatReactionModel {
   int? get count;
   @override
   List<ChatUserModel>? get users;
-
-  /// Create a copy of ChatReactionModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatReactionModelImplCopyWith<_$ChatReactionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1086,12 +1034,8 @@ mixin _$ChatReplyToModel {
   int? get senderId => throw _privateConstructorUsedError;
   ChatUserModel? get sender => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatReplyToModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatReplyToModelCopyWith<ChatReplyToModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1122,8 +1066,6 @@ class _$ChatReplyToModelCopyWithImpl<$Res, $Val extends ChatReplyToModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1157,8 +1099,6 @@ class _$ChatReplyToModelCopyWithImpl<$Res, $Val extends ChatReplyToModel>
     ) as $Val);
   }
 
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatUserModelCopyWith<$Res>? get sender {
@@ -1199,8 +1139,6 @@ class __$$ChatReplyToModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatReplyToModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1278,14 +1216,12 @@ class _$ChatReplyToModelImpl implements _ChatReplyToModel {
             (identical(other.sender, sender) || other.sender == sender));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, id, type, content, senderId, sender);
 
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatReplyToModelImplCopyWith<_$ChatReplyToModelImpl> get copyWith =>
@@ -1323,11 +1259,8 @@ abstract class _ChatReplyToModel implements ChatReplyToModel {
   int? get senderId;
   @override
   ChatUserModel? get sender;
-
-  /// Create a copy of ChatReplyToModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatReplyToModelImplCopyWith<_$ChatReplyToModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1352,12 +1285,8 @@ mixin _$ChatDeliveryReceiptModel {
   @JsonKey(name: 'read_at')
   String? get readAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatDeliveryReceiptModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatDeliveryReceiptModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatDeliveryReceiptModelCopyWith<ChatDeliveryReceiptModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1391,8 +1320,6 @@ class _$ChatDeliveryReceiptModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatDeliveryReceiptModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1478,8 +1405,6 @@ class __$$ChatDeliveryReceiptModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatDeliveryReceiptModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatDeliveryReceiptModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1599,14 +1524,12 @@ class _$ChatDeliveryReceiptModelImpl implements _ChatDeliveryReceiptModel {
             (identical(other.readAt, readAt) || other.readAt == readAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, name, lname, image,
       specialty, workingplace, isSyndicateCardRequired, deliveredAt, readAt);
 
-  /// Create a copy of ChatDeliveryReceiptModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatDeliveryReceiptModelImplCopyWith<_$ChatDeliveryReceiptModelImpl>
@@ -1659,11 +1582,8 @@ abstract class _ChatDeliveryReceiptModel implements ChatDeliveryReceiptModel {
   @override
   @JsonKey(name: 'read_at')
   String? get readAt;
-
-  /// Create a copy of ChatDeliveryReceiptModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatDeliveryReceiptModelImplCopyWith<_$ChatDeliveryReceiptModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -1708,12 +1628,8 @@ mixin _$ChatMessageModel {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatMessageModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessageModelCopyWith<ChatMessageModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -1767,8 +1683,6 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -1877,8 +1791,6 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
     ) as $Val);
   }
 
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatUserModelCopyWith<$Res>? get sender {
@@ -1891,8 +1803,6 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
     });
   }
 
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatReplyToModelCopyWith<$Res>? get replyTo {
@@ -1957,8 +1867,6 @@ class __$$ChatMessageModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessageModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2235,7 +2143,7 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hashAll([
         runtimeType,
@@ -2261,9 +2169,7 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
         updatedAt
       ]);
 
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessageModelImplCopyWith<_$ChatMessageModelImpl> get copyWith =>
@@ -2363,11 +2269,8 @@ abstract class _ChatMessageModel implements ChatMessageModel {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of ChatMessageModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessageModelImplCopyWith<_$ChatMessageModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -2387,12 +2290,8 @@ mixin _$ChatMessagesListModelResponse {
   @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
   int? get conversationId => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatMessagesListModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatMessagesListModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessagesListModelResponseCopyWith<ChatMessagesListModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -2425,8 +2324,6 @@ class _$ChatMessagesListModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessagesListModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2489,8 +2386,6 @@ class __$$ChatMessagesListModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessagesListModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessagesListModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2581,14 +2476,12 @@ class _$ChatMessagesListModelResponseImpl
                 other.conversationId == conversationId));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message,
       const DeepCollectionEquality().hash(_data), hasMore, conversationId);
 
-  /// Create a copy of ChatMessagesListModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessagesListModelResponseImplCopyWith<
@@ -2630,11 +2523,8 @@ abstract class _ChatMessagesListModelResponse
   @override
   @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
   int? get conversationId;
-
-  /// Create a copy of ChatMessagesListModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessagesListModelResponseImplCopyWith<
           _$ChatMessagesListModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -2651,12 +2541,8 @@ mixin _$ChatMessageEnvelopeModelResponse {
   String? get message => throw _privateConstructorUsedError;
   ChatMessageModel? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatMessageEnvelopeModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessageEnvelopeModelResponseCopyWith<ChatMessageEnvelopeModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -2685,8 +2571,6 @@ class _$ChatMessageEnvelopeModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2710,8 +2594,6 @@ class _$ChatMessageEnvelopeModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatMessageModelCopyWith<$Res>? get data {
@@ -2750,8 +2632,6 @@ class __$$ChatMessageEnvelopeModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessageEnvelopeModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2809,13 +2689,11 @@ class _$ChatMessageEnvelopeModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessageEnvelopeModelResponseImplCopyWith<
@@ -2848,11 +2726,8 @@ abstract class _ChatMessageEnvelopeModelResponse
   String? get message;
   @override
   ChatMessageModel? get data;
-
-  /// Create a copy of ChatMessageEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessageEnvelopeModelResponseImplCopyWith<
           _$ChatMessageEnvelopeModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -2869,12 +2744,8 @@ mixin _$ChatReactionsEnvelopeModelResponse {
   String? get message => throw _privateConstructorUsedError;
   ChatReactionsDataModel? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatReactionsEnvelopeModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatReactionsEnvelopeModelResponseCopyWith<
           ChatReactionsEnvelopeModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -2904,8 +2775,6 @@ class _$ChatReactionsEnvelopeModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -2929,8 +2798,6 @@ class _$ChatReactionsEnvelopeModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatReactionsDataModelCopyWith<$Res>? get data {
@@ -2969,8 +2836,6 @@ class __$$ChatReactionsEnvelopeModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatReactionsEnvelopeModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3028,13 +2893,11 @@ class _$ChatReactionsEnvelopeModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatReactionsEnvelopeModelResponseImplCopyWith<
@@ -3068,11 +2931,8 @@ abstract class _ChatReactionsEnvelopeModelResponse
   String? get message;
   @override
   ChatReactionsDataModel? get data;
-
-  /// Create a copy of ChatReactionsEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatReactionsEnvelopeModelResponseImplCopyWith<
           _$ChatReactionsEnvelopeModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -3087,12 +2947,8 @@ ChatReactionsDataModel _$ChatReactionsDataModelFromJson(
 mixin _$ChatReactionsDataModel {
   List<ChatReactionModel>? get reactions => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatReactionsDataModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatReactionsDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatReactionsDataModelCopyWith<ChatReactionsDataModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3117,8 +2973,6 @@ class _$ChatReactionsDataModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatReactionsDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3155,8 +3009,6 @@ class __$$ChatReactionsDataModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatReactionsDataModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatReactionsDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3204,14 +3056,12 @@ class _$ChatReactionsDataModelImpl implements _ChatReactionsDataModel {
                 .equals(other._reactions, _reactions));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, const DeepCollectionEquality().hash(_reactions));
 
-  /// Create a copy of ChatReactionsDataModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatReactionsDataModelImplCopyWith<_$ChatReactionsDataModelImpl>
@@ -3236,11 +3086,8 @@ abstract class _ChatReactionsDataModel implements ChatReactionsDataModel {
 
   @override
   List<ChatReactionModel>? get reactions;
-
-  /// Create a copy of ChatReactionsDataModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatReactionsDataModelImplCopyWith<_$ChatReactionsDataModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -3256,12 +3103,8 @@ mixin _$ChatUsersSearchModelResponse {
   String? get message => throw _privateConstructorUsedError;
   List<ChatUserModel>? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatUsersSearchModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatUsersSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatUsersSearchModelResponseCopyWith<ChatUsersSearchModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -3288,8 +3131,6 @@ class _$ChatUsersSearchModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatUsersSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3336,8 +3177,6 @@ class __$$ChatUsersSearchModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatUsersSearchModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatUsersSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3403,14 +3242,12 @@ class _$ChatUsersSearchModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, value, message, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of ChatUsersSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatUsersSearchModelResponseImplCopyWith<
@@ -3442,11 +3279,8 @@ abstract class _ChatUsersSearchModelResponse
   String? get message;
   @override
   List<ChatUserModel>? get data;
-
-  /// Create a copy of ChatUsersSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatUsersSearchModelResponseImplCopyWith<
           _$ChatUsersSearchModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -3467,12 +3301,8 @@ mixin _$ChatPaginatorMeta {
   @JsonKey(name: 'last_page', fromJson: _flexibleIntFromJson)
   int? get lastPage => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatPaginatorMeta to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatPaginatorMeta
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatPaginatorMetaCopyWith<ChatPaginatorMeta> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3502,8 +3332,6 @@ class _$ChatPaginatorMetaCopyWithImpl<$Res, $Val extends ChatPaginatorMeta>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatPaginatorMeta
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3558,8 +3386,6 @@ class __$$ChatPaginatorMetaImplCopyWithImpl<$Res>
       $Res Function(_$ChatPaginatorMetaImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatPaginatorMeta
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3634,14 +3460,12 @@ class _$ChatPaginatorMetaImpl implements _ChatPaginatorMeta {
                 other.lastPage == lastPage));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode =>
       Object.hash(runtimeType, currentPage, perPage, total, lastPage);
 
-  /// Create a copy of ChatPaginatorMeta
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatPaginatorMetaImplCopyWith<_$ChatPaginatorMetaImpl> get copyWith =>
@@ -3681,11 +3505,8 @@ abstract class _ChatPaginatorMeta implements ChatPaginatorMeta {
   @override
   @JsonKey(name: 'last_page', fromJson: _flexibleIntFromJson)
   int? get lastPage;
-
-  /// Create a copy of ChatPaginatorMeta
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatPaginatorMetaImplCopyWith<_$ChatPaginatorMetaImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3711,12 +3532,8 @@ mixin _$ChatMessageSearchHit {
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatMessageSearchHit to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessageSearchHitCopyWith<ChatMessageSearchHit> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -3754,8 +3571,6 @@ class _$ChatMessageSearchHitCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3804,8 +3619,6 @@ class _$ChatMessageSearchHitCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatUserModelCopyWith<$Res>? get sender {
@@ -3852,8 +3665,6 @@ class __$$ChatMessageSearchHitImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessageSearchHitImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -3971,14 +3782,12 @@ class _$ChatMessageSearchHitImpl implements _ChatMessageSearchHit {
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, messageId, conversationId,
       chatType, contextId, conversationTitle, sender, content, createdAt);
 
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessageSearchHitImplCopyWith<_$ChatMessageSearchHitImpl>
@@ -4034,11 +3843,8 @@ abstract class _ChatMessageSearchHit implements ChatMessageSearchHit {
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;
-
-  /// Create a copy of ChatMessageSearchHit
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessageSearchHitImplCopyWith<_$ChatMessageSearchHitImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -4048,9 +3854,7 @@ mixin _$ChatMessageSearchData {
   List<ChatMessageSearchHit>? get items => throw _privateConstructorUsedError;
   ChatPaginatorMeta? get meta => throw _privateConstructorUsedError;
 
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessageSearchDataCopyWith<ChatMessageSearchData> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -4077,8 +3881,6 @@ class _$ChatMessageSearchDataCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4097,8 +3899,6 @@ class _$ChatMessageSearchDataCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatPaginatorMetaCopyWith<$Res>? get meta {
@@ -4136,8 +3936,6 @@ class __$$ChatMessageSearchDataImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessageSearchDataImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4195,9 +3993,7 @@ class _$ChatMessageSearchDataImpl implements _ChatMessageSearchData {
   int get hashCode => Object.hash(
       runtimeType, const DeepCollectionEquality().hash(_items), meta);
 
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessageSearchDataImplCopyWith<_$ChatMessageSearchDataImpl>
@@ -4214,11 +4010,8 @@ abstract class _ChatMessageSearchData implements ChatMessageSearchData {
   List<ChatMessageSearchHit>? get items;
   @override
   ChatPaginatorMeta? get meta;
-
-  /// Create a copy of ChatMessageSearchData
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessageSearchDataImplCopyWith<_$ChatMessageSearchDataImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -4229,9 +4022,7 @@ mixin _$ChatMessageSearchModelResponse {
   String? get message => throw _privateConstructorUsedError;
   ChatMessageSearchData? get data => throw _privateConstructorUsedError;
 
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatMessageSearchModelResponseCopyWith<ChatMessageSearchModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -4260,8 +4051,6 @@ class _$ChatMessageSearchModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4285,8 +4074,6 @@ class _$ChatMessageSearchModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatMessageSearchDataCopyWith<$Res>? get data {
@@ -4325,8 +4112,6 @@ class __$$ChatMessageSearchModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatMessageSearchModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4383,9 +4168,7 @@ class _$ChatMessageSearchModelResponseImpl
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatMessageSearchModelResponseImplCopyWith<
@@ -4408,11 +4191,8 @@ abstract class _ChatMessageSearchModelResponse
   String? get message;
   @override
   ChatMessageSearchData? get data;
-
-  /// Create a copy of ChatMessageSearchModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatMessageSearchModelResponseImplCopyWith<
           _$ChatMessageSearchModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -4443,12 +4223,8 @@ mixin _$ChatConversationModel {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatConversationModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatConversationModelCopyWith<ChatConversationModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -4489,8 +4265,6 @@ class _$ChatConversationModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4559,8 +4333,6 @@ class _$ChatConversationModelCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatUserModelCopyWith<$Res>? get creator {
@@ -4612,8 +4384,6 @@ class __$$ChatConversationModelImplCopyWithImpl<$Res>
       $Res Function(_$ChatConversationModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4774,7 +4544,7 @@ class _$ChatConversationModelImpl implements _ChatConversationModel {
                 other.updatedAt == updatedAt));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -4791,9 +4561,7 @@ class _$ChatConversationModelImpl implements _ChatConversationModel {
       createdAt,
       updatedAt);
 
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatConversationModelImplCopyWith<_$ChatConversationModelImpl>
@@ -4858,11 +4626,8 @@ abstract class _ChatConversationModel implements ChatConversationModel {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
-
-  /// Create a copy of ChatConversationModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatConversationModelImplCopyWith<_$ChatConversationModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -4878,12 +4643,8 @@ mixin _$ChatConversationEnvelopeModelResponse {
   String? get message => throw _privateConstructorUsedError;
   ChatConversationModel? get data => throw _privateConstructorUsedError;
 
-  /// Serializes this ChatConversationEnvelopeModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $ChatConversationEnvelopeModelResponseCopyWith<
           ChatConversationEnvelopeModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -4913,8 +4674,6 @@ class _$ChatConversationEnvelopeModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -4938,8 +4697,6 @@ class _$ChatConversationEnvelopeModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $ChatConversationModelCopyWith<$Res>? get data {
@@ -4978,8 +4735,6 @@ class __$$ChatConversationEnvelopeModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$ChatConversationEnvelopeModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -5037,13 +4792,11 @@ class _$ChatConversationEnvelopeModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, message, data);
 
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$ChatConversationEnvelopeModelResponseImplCopyWith<
@@ -5077,11 +4830,8 @@ abstract class _ChatConversationEnvelopeModelResponse
   String? get message;
   @override
   ChatConversationModel? get data;
-
-  /// Create a copy of ChatConversationEnvelopeModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$ChatConversationEnvelopeModelResponseImplCopyWith<
           _$ChatConversationEnvelopeModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -5104,12 +4854,8 @@ mixin _$AblyTokenRequestModel {
   String? get nonce => throw _privateConstructorUsedError;
   String? get mac => throw _privateConstructorUsedError;
 
-  /// Serializes this AblyTokenRequestModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AblyTokenRequestModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AblyTokenRequestModelCopyWith<AblyTokenRequestModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -5141,8 +4887,6 @@ class _$AblyTokenRequestModelCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AblyTokenRequestModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -5215,8 +4959,6 @@ class __$$AblyTokenRequestModelImplCopyWithImpl<$Res>
       $Res Function(_$AblyTokenRequestModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AblyTokenRequestModel
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -5315,14 +5057,12 @@ class _$AblyTokenRequestModelImpl implements _AblyTokenRequestModel {
             (identical(other.mac, mac) || other.mac == mac));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, keyName, ttl, capability, clientId, timestamp, nonce, mac);
 
-  /// Create a copy of AblyTokenRequestModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AblyTokenRequestModelImplCopyWith<_$AblyTokenRequestModelImpl>
@@ -5366,11 +5106,8 @@ abstract class _AblyTokenRequestModel implements AblyTokenRequestModel {
   String? get nonce;
   @override
   String? get mac;
-
-  /// Create a copy of AblyTokenRequestModel
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AblyTokenRequestModelImplCopyWith<_$AblyTokenRequestModelImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

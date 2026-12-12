@@ -160,6 +160,29 @@ class _ChatInputBarState extends State<ChatInputBar>
     setState(() => _textDirection = next);
   }
 
+  /// Desktop keyboards send with Enter and add a line with Shift+Enter, like
+  /// WhatsApp Desktop. Touch keyboards (phones, tablets, mobile browsers)
+  /// keep Enter as a new line.
+  KeyEventResult _onComposerKey(FocusNode node, KeyEvent event) {
+    final desktop = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
+        true,
+      _ => false,
+    };
+    final enter = event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!desktop ||
+        !enter ||
+        event is KeyUpEvent ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        // An IME uses Enter to confirm what it's composing.
+        widget.controller.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent && widget.hasText) widget.onSendText();
+    return KeyEventResult.handled;
+  }
+
   void _onComposerTextChanged() {
     final url = firstChatUrl(widget.controller.text);
     if (url == null) {
@@ -219,7 +242,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     try {
       if (await _recorder.isRecording()) {
         final path = await _recorder.stop();
-        if (path != null) {
+        if (path != null && !kIsWeb) {
           final file = File(path);
           if (await file.exists()) await file.delete();
         }
@@ -260,34 +283,27 @@ class _ChatInputBarState extends State<ChatInputBar>
 
       await ChatAudioSession.prepareRecording();
 
-      final dir = await getTemporaryDirectory();
-      final path =
-          '${dir.path}/chat_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      // Browsers record into a blob URL and ignore the path.
+      final path = kIsWeb
+          ? ''
+          : '${(await getTemporaryDirectory()).path}/chat_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      // Browser MP4 recordings sniff as video/mp4, which the API rejects as a
+      // voice; WAV is accepted.
+      const config = RecordConfig(
+        encoder: kIsWeb ? AudioEncoder.wav : AudioEncoder.aacLc,
+        bitRate: 128000,
+        sampleRate: 44100,
+        numChannels: 1,
+      );
 
       try {
-        await _recorder.start(
-          const RecordConfig(
-            encoder: AudioEncoder.aacLc,
-            bitRate: 128000,
-            sampleRate: 44100,
-            numChannels: 1,
-          ),
-          path: path,
-        );
+        await _recorder.start(config, path: path);
       } catch (e) {
         // Session races (permission dialog / soft audio interrupt) — one retry.
         debugPrint('Chat voice start retry after: $e');
         await _safeStopAndDiscard();
         await ChatAudioSession.prepareRecording();
-        await _recorder.start(
-          const RecordConfig(
-            encoder: AudioEncoder.aacLc,
-            bitRate: 128000,
-            sampleRate: 44100,
-            numChannels: 1,
-          ),
-          path: path,
-        );
+        await _recorder.start(config, path: path);
       }
 
       _path = path;
@@ -416,11 +432,12 @@ class _ChatInputBarState extends State<ChatInputBar>
 
       if (path == null || path.isEmpty) return;
       var file = File(path);
-      if (!await file.exists()) return;
+      // On web [path] is a blob URL: nothing to check, copy or delete.
+      if (!kIsWeb && !await file.exists()) return;
 
       if (!send || elapsed < _minDuration) {
         try {
-          if (await file.exists()) await file.delete();
+          if (!kIsWeb && await file.exists()) await file.delete();
         } catch (_) {}
         if (send && mounted && elapsed < _minDuration) {
           customSnackBar(
@@ -431,21 +448,23 @@ class _ChatInputBarState extends State<ChatInputBar>
         return;
       }
 
-      // Prefer a stable copy, but don't stall send on long iOS flush waits.
-      try {
-        if (await file.length() == 0) {
-          await Future<void>.delayed(const Duration(milliseconds: 80));
-        }
-        final dir = await getTemporaryDirectory();
-        final stable =
-            '${dir.path}/chat_voice_ready_${DateTime.now().millisecondsSinceEpoch}.m4a';
-        file = await file.copy(stable);
+      if (!kIsWeb) {
+        // Prefer a stable copy, but don't stall send on long iOS flush waits.
         try {
-          await File(path).delete();
+          if (await file.length() == 0) {
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+          }
+          final dir = await getTemporaryDirectory();
+          final stable =
+              '${dir.path}/chat_voice_ready_${DateTime.now().millisecondsSinceEpoch}.m4a';
+          file = await file.copy(stable);
+          try {
+            await File(path).delete();
+          } catch (_) {}
         } catch (_) {}
-      } catch (_) {}
 
-      if (!await file.exists() || await file.length() == 0) return;
+        if (!await file.exists() || await file.length() == 0) return;
+      }
 
       // Fire-and-forget so upload never blocks the composer.
       final cb = widget.onVoiceRecorded;
@@ -676,96 +695,101 @@ class _ChatInputBarState extends State<ChatInputBar>
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Expanded(
-                                child: TextField(
-                                  controller: widget.controller,
-                                  focusNode: widget.focusNode,
-                                  onTap:
-                                      (widget.attachmentPanelOpen ||
-                                          widget.emojiPanelOpen)
-                                      ? widget.onOpenKeyboard
-                                      : null,
-                                  onChanged: (value) {
-                                    _syncTextDirection();
-                                    widget.onChanged?.call(value);
-                                  },
-                                  onSubmitted: (_) {
-                                    if (widget.hasText) {
-                                      widget.onSendText();
-                                    }
-                                  },
-                                  textInputAction: TextInputAction.newline,
-                                  keyboardType: TextInputType.multiline,
-                                  minLines: 1,
-                                  maxLines: _maxInputLines,
-                                  textDirection: textDir,
-                                  // start follows textDirection (RTL/LTR) so
-                                  // mixed Arabic + emoji stay tightly packed.
-                                  textAlign: TextAlign.start,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  cursorOpacityAnimates: true,
-                                  enableSuggestions: true,
-                                  contextMenuBuilder: (context, editableTextState) {
-                                    if (SystemContextMenu.isSupported(
-                                      context,
-                                    )) {
-                                      return SystemContextMenu.editableText(
-                                        editableTextState: editableTextState,
-                                      );
-                                    }
-                                    final items =
-                                        List<ContextMenuButtonItem>.of(
-                                          editableTextState
-                                              .contextMenuButtonItems,
+                                child: Focus(
+                                  canRequestFocus: false,
+                                  skipTraversal: true,
+                                  onKeyEvent: _onComposerKey,
+                                  child: TextField(
+                                    controller: widget.controller,
+                                    focusNode: widget.focusNode,
+                                    onTap:
+                                        (widget.attachmentPanelOpen ||
+                                            widget.emojiPanelOpen)
+                                        ? widget.onOpenKeyboard
+                                        : null,
+                                    onChanged: (value) {
+                                      _syncTextDirection();
+                                      widget.onChanged?.call(value);
+                                    },
+                                    onSubmitted: (_) {
+                                      if (widget.hasText) {
+                                        widget.onSendText();
+                                      }
+                                    },
+                                    textInputAction: TextInputAction.newline,
+                                    keyboardType: TextInputType.multiline,
+                                    minLines: 1,
+                                    maxLines: _maxInputLines,
+                                    textDirection: textDir,
+                                    // start follows textDirection (RTL/LTR) so
+                                    // mixed Arabic + emoji stay tightly packed.
+                                    textAlign: TextAlign.start,
+                                    textAlignVertical: TextAlignVertical.center,
+                                    cursorOpacityAnimates: true,
+                                    enableSuggestions: true,
+                                    contextMenuBuilder: (context, editableTextState) {
+                                      if (SystemContextMenu.isSupported(
+                                        context,
+                                      )) {
+                                        return SystemContextMenu.editableText(
+                                          editableTextState: editableTextState,
                                         );
-                                    final hasPaste = items.any(
-                                      (item) =>
-                                          item.type ==
-                                          ContextMenuButtonType.paste,
-                                    );
-                                    if (!hasPaste) {
-                                      items.insert(
-                                        0,
-                                        ContextMenuButtonItem(
-                                          type: ContextMenuButtonType.paste,
-                                          onPressed: () {
-                                            editableTextState.pasteText(
-                                              SelectionChangedCause.toolbar,
-                                            );
-                                          },
-                                        ),
+                                      }
+                                      final items =
+                                          List<ContextMenuButtonItem>.of(
+                                            editableTextState
+                                                .contextMenuButtonItems,
+                                          );
+                                      final hasPaste = items.any(
+                                        (item) =>
+                                            item.type ==
+                                            ContextMenuButtonType.paste,
                                       );
-                                    }
-                                    return AdaptiveTextSelectionToolbar.buttonItems(
-                                      anchors:
-                                          editableTextState.contextMenuAnchors,
-                                      buttonItems: items,
-                                    );
-                                  },
-                                  style: fieldStyle,
-                                  strutStyle: StrutStyle(
-                                    fontSize: 15.sp,
-                                    height: 1.25,
-                                    forceStrutHeight: true,
-                                    leadingDistribution:
-                                        TextLeadingDistribution.even,
-                                  ),
-                                  cursorColor: AppColors.primary,
-                                  decoration: InputDecoration(
-                                    isCollapsed: true,
-                                    isDense: true,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    disabledBorder: InputBorder.none,
-                                    filled: false,
-                                    hintText: null,
-                                    // Equal top/bottom so glyphs sit centered
-                                    // inside the fixed pill height.
-                                    contentPadding: EdgeInsets.fromLTRB(
-                                      12.w,
-                                      verticalPad,
-                                      4.w,
-                                      verticalPad,
+                                      if (!hasPaste) {
+                                        items.insert(
+                                          0,
+                                          ContextMenuButtonItem(
+                                            type: ContextMenuButtonType.paste,
+                                            onPressed: () {
+                                              editableTextState.pasteText(
+                                                SelectionChangedCause.toolbar,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      }
+                                      return AdaptiveTextSelectionToolbar.buttonItems(
+                                        anchors:
+                                            editableTextState.contextMenuAnchors,
+                                        buttonItems: items,
+                                      );
+                                    },
+                                    style: fieldStyle,
+                                    strutStyle: StrutStyle(
+                                      fontSize: 15.sp,
+                                      height: 1.25,
+                                      forceStrutHeight: true,
+                                      leadingDistribution:
+                                          TextLeadingDistribution.even,
+                                    ),
+                                    cursorColor: AppColors.primary,
+                                    decoration: InputDecoration(
+                                      isCollapsed: true,
+                                      isDense: true,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      disabledBorder: InputBorder.none,
+                                      filled: false,
+                                      hintText: null,
+                                      // Equal top/bottom so glyphs sit centered
+                                      // inside the fixed pill height.
+                                      contentPadding: EdgeInsets.fromLTRB(
+                                        12.w,
+                                        verticalPad,
+                                        4.w,
+                                        verticalPad,
+                                      ),
                                     ),
                                   ),
                                 ),

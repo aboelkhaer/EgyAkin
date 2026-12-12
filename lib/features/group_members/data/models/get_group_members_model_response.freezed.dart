@@ -24,12 +24,8 @@ mixin _$GetGroupMembersModelResponse {
   GetGroupMembersDataModelResponse? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetGroupMembersModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetGroupMembersModelResponseCopyWith<GetGroupMembersModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -58,8 +54,6 @@ class _$GetGroupMembersModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -73,8 +67,6 @@ class _$GetGroupMembersModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $GetGroupMembersDataModelResponseCopyWith<$Res>? get data {
@@ -114,8 +106,6 @@ class __$$GetGroupMembersModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetGroupMembersModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -156,13 +146,11 @@ class _$GetGroupMembersModelResponseImpl
             (identical(other.data, data) || other.data == data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, data);
 
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetGroupMembersModelResponseImplCopyWith<
@@ -189,11 +177,8 @@ abstract class _GetGroupMembersModelResponse
 
   @override
   GetGroupMembersDataModelResponse? get data;
-
-  /// Create a copy of GetGroupMembersModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetGroupMembersModelResponseImplCopyWith<
           _$GetGroupMembersModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -211,12 +196,8 @@ mixin _$GetGroupMembersDataModelResponse {
   List<DoctorModel>? get pendingInvitations =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this GetGroupMembersDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $GetGroupMembersDataModelResponseCopyWith<GetGroupMembersDataModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -248,8 +229,6 @@ class _$GetGroupMembersDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -268,8 +247,6 @@ class _$GetGroupMembersDataModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $MembersDataModelResponseCopyWith<$Res>? get members {
@@ -311,8 +288,6 @@ class __$$GetGroupMembersDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$GetGroupMembersDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -375,14 +350,12 @@ class _$GetGroupMembersDataModelResponseImpl
                 .equals(other._pendingInvitations, _pendingInvitations));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, members,
       const DeepCollectionEquality().hash(_pendingInvitations));
 
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$GetGroupMembersDataModelResponseImplCopyWith<
@@ -415,11 +388,8 @@ abstract class _GetGroupMembersDataModelResponse
   @override
   @JsonKey(name: 'pending_invitations')
   List<DoctorModel>? get pendingInvitations;
-
-  /// Create a copy of GetGroupMembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$GetGroupMembersDataModelResponseImplCopyWith<
           _$GetGroupMembersDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
@@ -452,12 +422,8 @@ mixin _$MembersDataModelResponse {
   int? get to => throw _privateConstructorUsedError;
   int? get total => throw _privateConstructorUsedError;
 
-  /// Serializes this MembersDataModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of MembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $MembersDataModelResponseCopyWith<MembersDataModelResponse> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -495,8 +461,6 @@ class _$MembersDataModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of MembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -606,8 +570,6 @@ class __$$MembersDataModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$MembersDataModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of MembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -785,7 +747,7 @@ class _$MembersDataModelResponseImpl implements _MembersDataModelResponse {
             (identical(other.total, total) || other.total == total));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType,
@@ -803,9 +765,7 @@ class _$MembersDataModelResponseImpl implements _MembersDataModelResponse {
       to,
       total);
 
-  /// Create a copy of MembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$MembersDataModelResponseImplCopyWith<_$MembersDataModelResponseImpl>
@@ -871,11 +831,8 @@ abstract class _MembersDataModelResponse implements MembersDataModelResponse {
   int? get to;
   @override
   int? get total;
-
-  /// Create a copy of MembersDataModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$MembersDataModelResponseImplCopyWith<_$MembersDataModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

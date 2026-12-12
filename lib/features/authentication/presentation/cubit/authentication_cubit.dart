@@ -4,8 +4,12 @@ import 'dart:developer';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:egy_akin/app/shared/functions/device_info_helper.dart';
+import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
+import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
 
@@ -113,8 +117,28 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   bool isMedicalStatistics = false;
   int registerErrorValid = 0;
 
+  /// Cached `GET /registration/questions` schema (null while loading / missing).
+  List<RegistrationFieldModel> registrationFields = [];
+  final Map<String, dynamic> registerValues = {};
+  final Map<String, String?> registerFieldErrors = {};
+  bool registrationFormLoading = false;
+  bool registrationFormFailed = false;
+  bool get hasDynamicRegistrationForm => registrationFields.isNotEmpty;
+
+  String get selectedUserType =>
+      isMedicalStatistics ? 'medical_statistics' : 'normal';
+
   void toggleMedicalStatistics(bool value) {
     isMedicalStatistics = value;
+    registerValues['user_type'] = selectedUserType;
+    // Clear dependent values that no longer apply to the new type.
+    for (final field in registrationFields) {
+      final key = field.key;
+      if (key == null || key == 'user_type') continue;
+      if (!fieldVisibleForUserType(field, selectedUserType)) {
+        registerValues.remove(key);
+      }
+    }
     refreshScreen();
   }
 
@@ -123,13 +147,183 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     registerInviteToken = token.trim();
     if (email != null && email.trim().isNotEmpty) {
       registerEmail = email.trim();
+      registerValues['email'] = registerEmail;
       inviteEmailLocked = true;
     }
     refreshScreen();
   }
 
+  Future<void> loadRegistrationForm({bool forceNetwork = false}) async {
+    registrationFormLoading = true;
+    registrationFormFailed = false;
+    refreshScreen();
+    try {
+      RegistrationQuestionsResponse? form =
+          await RegistrationFormCache.instance.getStoredForm();
+      if (forceNetwork || form == null || form.data.isEmpty) {
+        final raw = await sl<ApiServices>().getRegistrationQuestions();
+        form = RegistrationQuestionsResponse.fromJson(raw);
+        if (form.data.isNotEmpty || form.version != null) {
+          await RegistrationFormCache.instance.save(form);
+        }
+      }
+      registrationFields = List<RegistrationFieldModel>.from(form.data);
+      registerValues.putIfAbsent('user_type', () => selectedUserType);
+      if (registerEmail.isNotEmpty) {
+        registerValues['email'] = registerEmail;
+      }
+      registrationFormFailed = registrationFields.isEmpty;
+    } catch (e) {
+      debugPrint('loadRegistrationForm failed: $e');
+      registrationFormFailed = registrationFields.isEmpty;
+    } finally {
+      registrationFormLoading = false;
+      refreshScreen();
+    }
+  }
+
+  void setRegisterValue(String key, dynamic value) {
+    registerValues[key] = value;
+    registerFieldErrors.remove(key);
+    _syncLegacyRegisterField(key, value);
+
+    // Clear dependent selects when parent changes.
+    for (final field in registrationFields) {
+      if (field.dependsOnKey == key) {
+        final childKey = field.key;
+        if (childKey == null) continue;
+        final options = optionsForParent(
+          byParent: field.valuesByParent,
+          dependsOnQuestionId: field.dependsOnQuestionId,
+          parentValue: value?.toString(),
+          fallbackValues: field.values,
+          savedAnswer: registerValues[childKey],
+        );
+        final current = registerValues[childKey]?.toString();
+        if (current != null &&
+            current.isNotEmpty &&
+            !options.map((e) => e.toString()).contains(current)) {
+          registerValues.remove(childKey);
+        }
+      }
+    }
+    refreshScreen();
+  }
+
+  void _syncLegacyRegisterField(String key, dynamic value) {
+    final text = value?.toString() ?? '';
+    switch (key) {
+      case 'name':
+        registerFirstName = text;
+        break;
+      case 'lname':
+        registerLastName = text;
+        break;
+      case 'email':
+        registerEmail = text;
+        break;
+      case 'password':
+        if (registerPasswordController.text != text) {
+          registerPasswordController.text = text;
+        }
+        break;
+      case 'password_confirmation':
+        registerPasswordConformation = text;
+        break;
+      case 'phone':
+        registerPhone = text;
+        break;
+      case 'age':
+        registerAge = text;
+        break;
+      case 'job':
+        registerJop = text;
+        break;
+      case 'workingplace':
+        registerWorkplace = text;
+        break;
+      case 'registration_number':
+        registerRegistrationNumber = text;
+        break;
+      case 'specialty':
+        registerSpecialty = text;
+        break;
+      case 'highestdegree':
+        registerHighestDegree = text;
+        break;
+      case 'user_type':
+        isMedicalStatistics = text == 'medical_statistics';
+        break;
+    }
+  }
+
+  List<RegistrationFieldModel> visibleRegistrationFields() {
+    return registrationFields
+        .where((f) => fieldVisibleForUserType(f, selectedUserType))
+        .where((f) => f.key != null && f.key!.isNotEmpty)
+        .toList();
+  }
+
+  Map<String, dynamic> _buildRegisterBody(String deviceId) {
+    final body = <String, dynamic>{
+      'dynamic_form': true,
+      'user_type': selectedUserType,
+      'fcmToken': fcmToken == 'No fcmToken' ? null : fcmToken,
+      'deviceId': deviceId,
+      'password_confirmation': registerPasswordConformation.isNotEmpty
+          ? registerPasswordConformation
+          : registerValues['password_confirmation'],
+    };
+
+    if (hasDynamicRegistrationForm) {
+      for (final field in visibleRegistrationFields()) {
+        final key = field.key!;
+        if (key == 'user_type') continue;
+        // Confirm password stays outside the schema payload key set.
+        if (key == 'password_confirmation') continue;
+        final value = registerValues[key];
+        if (value == null) continue;
+        if (value is String && value.trim().isEmpty) continue;
+        if (value is List && value.isEmpty) continue;
+        body[key] = value;
+      }
+      // Password may be held in the text controller.
+      final password = registerPasswordController.text.trim().isNotEmpty
+          ? registerPasswordController.text
+          : registerValues['password']?.toString();
+      if (password != null && password.isNotEmpty) {
+        body['password'] = password;
+      }
+    } else {
+      body.addAll({
+        'name': registerFirstName,
+        'lname': registerLastName,
+        'email': registerEmail,
+        'password': registerPasswordController.text,
+        if (isMedicalStatistics) ...{
+          if (registerPhone.isNotEmpty) 'phone': registerPhone,
+          if (registerAge.isNotEmpty) 'age': registerAge,
+          if (registerJop.isNotEmpty) 'job': registerJop,
+          if (registerWorkplace.isNotEmpty) 'workingplace': registerWorkplace,
+          if (registerRegistrationNumber.isNotEmpty)
+            'registration_number': registerRegistrationNumber,
+          if (registerSpecialty.isNotEmpty) 'specialty': registerSpecialty,
+          if (registerHighestDegree.isNotEmpty)
+            'highestdegree': registerHighestDegree,
+        },
+      });
+    }
+
+    final code = registerInviteCode.trim();
+    final token = registerInviteToken?.trim();
+    if (code.isNotEmpty) body['invite_code'] = code;
+    if (token != null && token.isNotEmpty) body['invite_token'] = token;
+    return body;
+  }
+
   Future register(context) async {
     if (isConfirmationChecked) {
+      registerErrorValid = 1;
       if (registerFormKey.currentState!.validate()) {
         emit(const AuthenticationState.loading());
         final String deviceId = await DeviceIdService.getPersistentDeviceId();
@@ -137,34 +331,11 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
             milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
         debugPrint(deviceId);
         final result = await _registerUsecase.execute(
-          RegisterUsecaseInput(
-            doctorModel: DoctorModel(
-              firstName: registerFirstName,
-              lastName: registerLastName,
-              email: registerEmail,
-              password: registerPasswordController.text,
-              passwordConfirmation: registerPasswordConformation,
-              phone: isMedicalStatistics ? registerPhone : null,
-              age: isMedicalStatistics ? registerAge : null,
-              job: isMedicalStatistics ? registerJop : null,
-              workingplace: isMedicalStatistics ? registerWorkplace : null,
-              registrationNumber:
-                  isMedicalStatistics ? registerRegistrationNumber : null,
-              specialty: isMedicalStatistics ? registerSpecialty : null,
-              highestdegree: isMedicalStatistics ? registerHighestDegree : null,
-              fcmToken: fcmToken == 'No fcmToken' ? null : fcmToken,
-              deviceId: deviceId,
-              userType: isMedicalStatistics ? 'medical_statistics' : 'normal',
-            ),
-            inviteCode:
-                registerInviteCode.trim().isEmpty ? null : registerInviteCode.trim(),
-            inviteToken: registerInviteToken?.trim().isEmpty == true
-                ? null
-                : registerInviteToken?.trim(),
-          ),
+          RegisterUsecaseInput(body: _buildRegisterBody(deviceId)),
         );
         result.fold(
           (l) {
+            _applyRegisterFieldErrors(l.message);
             emit(AuthenticationState.error(l.message));
           },
           (response) async {
@@ -195,6 +366,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
             emit(AuthenticationState.loaded(response, false, true));
           },
         );
+      } else {
+        refreshScreen();
       }
     } else {
       customSnackBar(
@@ -202,6 +375,11 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
           message: LocalizationService.instance
               .translate(AppStrings.youMustAgreeToThePrivacyPolicy));
     }
+  }
+
+  void _applyRegisterFieldErrors(String message) {
+    registerFieldErrors.clear();
+    refreshScreen();
   }
   //! ---------------
 

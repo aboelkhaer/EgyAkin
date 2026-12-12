@@ -23,12 +23,8 @@ AcceptOrDeclineMemberModelResponse _$AcceptOrDeclineMemberModelResponseFromJson(
 mixin _$AcceptOrDeclineMemberModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AcceptOrDeclineMemberModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AcceptOrDeclineMemberModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AcceptOrDeclineMemberModelResponseCopyWith<
           AcceptOrDeclineMemberModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -56,8 +52,6 @@ class _$AcceptOrDeclineMemberModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AcceptOrDeclineMemberModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -94,8 +88,6 @@ class __$$AcceptOrDeclineMemberModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$AcceptOrDeclineMemberModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of AcceptOrDeclineMemberModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -136,13 +128,11 @@ class _$AcceptOrDeclineMemberModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of AcceptOrDeclineMemberModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AcceptOrDeclineMemberModelResponseImplCopyWith<
@@ -169,11 +159,8 @@ abstract class _AcceptOrDeclineMemberModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of AcceptOrDeclineMemberModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AcceptOrDeclineMemberModelResponseImplCopyWith<
           _$AcceptOrDeclineMemberModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

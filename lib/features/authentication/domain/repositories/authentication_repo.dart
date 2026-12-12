@@ -11,9 +11,7 @@ abstract class AuthenticationRepository {
     required String deviceId,
   });
   Future<Either<Failure, AuthenticationModelResponse>> register({
-    required DoctorModel doctorModel,
-    String? inviteCode,
-    String? inviteToken,
+    required Map<String, dynamic> body,
   });
   Future<Either<Failure, SendFCMTokenModelResponse>> sendFCMToken({
     required String? fcmToken,

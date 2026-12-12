@@ -37,10 +37,22 @@ class GetInboxModelResponse with _$GetInboxModelResponse {
       _$GetInboxModelResponseFromJson(json);
 }
 
+InboxCountsModel? _inboxCountsFromJson(Object? json) {
+  if (json is Map<String, dynamic>) return InboxCountsModel.fromJson(json);
+  if (json is Map) {
+    return InboxCountsModel.fromJson(Map<String, dynamic>.from(json));
+  }
+  return null;
+}
+
+Map<String, dynamic>? _inboxCountsToJson(InboxCountsModel? counts) =>
+    counts?.toJson();
+
 @freezed
 class InboxDataModel with _$InboxDataModel {
   const factory InboxDataModel({
     String? filter,
+    @JsonKey(fromJson: _inboxCountsFromJson, toJson: _inboxCountsToJson)
     InboxCountsModel? counts,
     @JsonKey(name: 'section_counts') InboxSectionCountsModel? sectionCounts,
     @JsonKey(name: 'total_unread', fromJson: _flexibleIntFromJson)
@@ -59,6 +71,8 @@ class InboxDataModel with _$InboxDataModel {
 
 @freezed
 class InboxCountsModel with _$InboxCountsModel {
+  const InboxCountsModel._();
+
   const factory InboxCountsModel({
     @JsonKey(fromJson: _flexibleIntFromJson) int? all,
     @JsonKey(fromJson: _flexibleIntFromJson) int? doctors,
@@ -87,6 +101,16 @@ class InboxCountsModel with _$InboxCountsModel {
       consults: _flexibleIntFromJson(json['consults']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'all': all,
+        'doctors': doctors,
+        'people': people,
+        'patients': patients,
+        'groups': groups,
+        'social_groups': socialGroups,
+        'consults': consults,
+      };
 }
 
 @freezed

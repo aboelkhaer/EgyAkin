@@ -1,9 +1,9 @@
 class ApiEndPoint {
   //! test url
-  // static const baseUrl = 'https://test.egyakin.com';
+  static const baseUrl = 'https://test.egyakin.com';
 
   //! production url
-  static const baseUrl = 'https://api.egyakin.com';
+  // static const baseUrl = 'https://api.egyakin.com';
 
   // versioning
   static const versioning = 'v3';
@@ -11,6 +11,8 @@ class ApiEndPoint {
   static const home = '$baseUrl/api/$versioning/homeNew';
   static const signIn = '$baseUrl/api/$versioning/login';
   static const register = '$baseUrl/api/$versioning/register';
+  static const registrationQuestions =
+      '$baseUrl/api/$versioning/registration/questions';
   static const signOut = '$baseUrl/api/$versioning/logout';
   static const allPatients = '$baseUrl/api/$versioning/allPatientsNew';
   static const currentPatientsHome =

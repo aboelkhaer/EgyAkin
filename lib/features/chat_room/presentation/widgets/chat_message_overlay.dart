@@ -108,6 +108,15 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
     if (mounted) action();
   }
 
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    _animateOut(widget.onDismiss);
+    return KeyEventResult.handled;
+  }
+
   /// Uses the long-press rect for size and horizontal alignment only.
   Rect _effectiveAnchor(BuildContext context) => widget.anchorRect;
 
@@ -181,114 +190,123 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
             : anchor.left.clamp(12.0, size.width - 12);
         final bottomLimit = _bottomLimit(size, padding);
 
-        return AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            final maxColumnHeight =
-                (bottomLimit - columnTop).clamp(0.0, size.height);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: () => _animateOut(widget.onDismiss),
-                    behavior: HitTestBehavior.opaque,
-                    child: Opacity(
-                      opacity: _blurFade.value,
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(
-                          sigmaX: 10 * _blurFade.value + 2,
-                          sigmaY: 10 * _blurFade.value + 2,
-                        ),
-                        child: ColoredBox(
-                          color: Colors.black.withValues(
-                            alpha: (isDarkMode ? 0.45 : 0.3) * _blurFade.value,
+        return Focus(
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final maxColumnHeight =
+                  (bottomLimit - columnTop).clamp(0.0, size.height);
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTap: () => _animateOut(widget.onDismiss),
+                      behavior: HitTestBehavior.opaque,
+                      child: Opacity(
+                        opacity: _blurFade.value,
+                        // Unclipped, the blur spreads past the chat pane
+                        // (over the inbox list beside it).
+                        child: ClipRect(
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(
+                              sigmaX: 10 * _blurFade.value + 2,
+                              sigmaY: 10 * _blurFade.value + 2,
+                            ),
+                            child: ColoredBox(
+                              color: Colors.black.withValues(
+                                alpha:
+                                    (isDarkMode ? 0.45 : 0.3) * _blurFade.value,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  top: columnTop,
-                  left: isOutgoing ? null : horizontalInset,
-                  right: isOutgoing ? horizontalInset : null,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: (size.width - horizontalInset - 12)
-                            .clamp(120.0, size.width),
-                      ),
-                      child: Transform.scale(
-                        scale: 0.96 + (_contentScale.value * 0.04),
-                        alignment: isOutgoing
-                            ? Alignment.topRight
-                            : Alignment.topLeft,
-                        child: Opacity(
-                          opacity: _contentFade.value.clamp(0.0, 1.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: isOutgoing
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
-                            children: [
-                              _EmojiReactionBar(
-                                emojis: _quickEmojis,
-                                selectedEmoji: widget.selectedEmoji,
-                                onEmoji: (emoji) => _animateOut(
-                                  () => widget.onEmojiSelected(emoji),
+                  Positioned(
+                    top: columnTop,
+                    left: isOutgoing ? null : horizontalInset,
+                    right: isOutgoing ? horizontalInset : null,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: (size.width - horizontalInset - 12)
+                              .clamp(120.0, size.width),
+                        ),
+                        child: Transform.scale(
+                          scale: 0.96 + (_contentScale.value * 0.04),
+                          alignment: isOutgoing
+                              ? Alignment.topRight
+                              : Alignment.topLeft,
+                          child: Opacity(
+                            opacity: _contentFade.value.clamp(0.0, 1.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: isOutgoing
+                                  ? CrossAxisAlignment.end
+                                  : CrossAxisAlignment.start,
+                              children: [
+                                _EmojiReactionBar(
+                                  emojis: _quickEmojis,
+                                  selectedEmoji: widget.selectedEmoji,
+                                  onEmoji: (emoji) => _animateOut(
+                                    () => widget.onEmojiSelected(emoji),
+                                  ),
+                                  staggerController: _controller,
                                 ),
-                                staggerController: _controller,
-                              ),
-                              SizedBox(height: kEmojiGap.h),
-                              Builder(
-                                builder: (context) {
-                                  final reserved = _emojiBarHeight() +
-                                      kEmojiGap.h +
-                                      kMenuGap.h +
-                                      _menuHeightEstimate() +
-                                      8.h;
-                                  final maxBubbleH = (maxColumnHeight - reserved)
-                                      .clamp(80.0, maxColumnHeight);
-                                  return ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxHeight: maxBubbleH,
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(14.r),
-                                      child: ChatMessageBubbleContent(
-                                        message: widget.message,
-                                        peerInitials: widget.peerInitials,
-                                        peerImageUrl: widget.peerImageUrl,
-                                        isGroup: widget.isGroup,
-                                        inOverlay: true,
+                                SizedBox(height: kEmojiGap.h),
+                                Builder(
+                                  builder: (context) {
+                                    final reserved = _emojiBarHeight() +
+                                        kEmojiGap.h +
+                                        kMenuGap.h +
+                                        _menuHeightEstimate() +
+                                        8.h;
+                                    final maxBubbleH = (maxColumnHeight - reserved)
+                                        .clamp(80.0, maxColumnHeight);
+                                    return ConstrainedBox(
+                                      constraints: BoxConstraints(
                                         maxHeight: maxBubbleH,
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              SizedBox(height: kMenuGap.h),
-                              _MessageActionMenu(
-                                message: widget.message,
-                                isGroup: widget.isGroup,
-                                onAction: (action) => _animateOut(
-                                  () => widget.onAction(action),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(14.r),
+                                        child: ChatMessageBubbleContent(
+                                          message: widget.message,
+                                          peerInitials: widget.peerInitials,
+                                          peerImageUrl: widget.peerImageUrl,
+                                          isGroup: widget.isGroup,
+                                          inOverlay: true,
+                                          maxHeight: maxBubbleH,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
-                                staggerController: _controller,
-                              ),
-                              SizedBox(height: 8.h),
-                            ],
+                                SizedBox(height: kMenuGap.h),
+                                _MessageActionMenu(
+                                  message: widget.message,
+                                  isGroup: widget.isGroup,
+                                  onAction: (action) => _animateOut(
+                                    () => widget.onAction(action),
+                                  ),
+                                  staggerController: _controller,
+                                ),
+                                SizedBox(height: 8.h),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         );
       },
     );

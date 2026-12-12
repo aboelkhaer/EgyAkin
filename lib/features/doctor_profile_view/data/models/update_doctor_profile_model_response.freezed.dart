@@ -25,12 +25,8 @@ mixin _$UpdateDoctorProfileModelResponse {
   DoctorModel? get data => throw _privateConstructorUsedError;
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this UpdateDoctorProfileModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $UpdateDoctorProfileModelResponseCopyWith<UpdateDoctorProfileModelResponse>
       get copyWith => throw _privateConstructorUsedError;
 }
@@ -59,8 +55,6 @@ class _$UpdateDoctorProfileModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -84,8 +78,6 @@ class _$UpdateDoctorProfileModelResponseCopyWithImpl<$Res,
     ) as $Val);
   }
 
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
   @pragma('vm:prefer-inline')
   $DoctorModelCopyWith<$Res>? get data {
@@ -124,8 +116,6 @@ class __$$UpdateDoctorProfileModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$UpdateDoctorProfileModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -183,13 +173,11 @@ class _$UpdateDoctorProfileModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, value, data, message);
 
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$UpdateDoctorProfileModelResponseImplCopyWith<
@@ -222,11 +210,8 @@ abstract class _UpdateDoctorProfileModelResponse
   DoctorModel? get data;
   @override
   String? get message;
-
-  /// Create a copy of UpdateDoctorProfileModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$UpdateDoctorProfileModelResponseImplCopyWith<
           _$UpdateDoctorProfileModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

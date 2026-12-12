@@ -26,12 +26,8 @@ mixin _$CreatePatientRecommendationModelResponse {
   List<GetRecommendationsDataModelResponse>? get data =>
       throw _privateConstructorUsedError;
 
-  /// Serializes this CreatePatientRecommendationModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of CreatePatientRecommendationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $CreatePatientRecommendationModelResponseCopyWith<
           CreatePatientRecommendationModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -60,8 +56,6 @@ class _$CreatePatientRecommendationModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of CreatePatientRecommendationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -103,8 +97,6 @@ class __$$CreatePatientRecommendationModelResponseImplCopyWithImpl<$Res>
       $Res Function(_$CreatePatientRecommendationModelResponseImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of CreatePatientRecommendationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -162,14 +154,12 @@ class _$CreatePatientRecommendationModelResponseImpl
             const DeepCollectionEquality().equals(other._data, _data));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
       runtimeType, message, const DeepCollectionEquality().hash(_data));
 
-  /// Create a copy of CreatePatientRecommendationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$CreatePatientRecommendationModelResponseImplCopyWith<
@@ -201,11 +191,8 @@ abstract class _CreatePatientRecommendationModelResponse
   String? get message;
   @override
   List<GetRecommendationsDataModelResponse>? get data;
-
-  /// Create a copy of CreatePatientRecommendationModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$CreatePatientRecommendationModelResponseImplCopyWith<
           _$CreatePatientRecommendationModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

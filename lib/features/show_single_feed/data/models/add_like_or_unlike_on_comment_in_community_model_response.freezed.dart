@@ -24,12 +24,8 @@ AddLikeOrUnlikeOnCommentInCommunityModelResponse
 mixin _$AddLikeOrUnlikeOnCommentInCommunityModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
-  /// Serializes this AddLikeOrUnlikeOnCommentInCommunityModelResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-
-  /// Create a copy of AddLikeOrUnlikeOnCommentInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   $AddLikeOrUnlikeOnCommentInCommunityModelResponseCopyWith<
           AddLikeOrUnlikeOnCommentInCommunityModelResponse>
       get copyWith => throw _privateConstructorUsedError;
@@ -59,8 +55,6 @@ class _$AddLikeOrUnlikeOnCommentInCommunityModelResponseCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of AddLikeOrUnlikeOnCommentInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -102,8 +96,6 @@ class __$$AddLikeOrUnlikeOnCommentInCommunityModelResponseImplCopyWithImpl<$Res>
           _then)
       : super(_value, _then);
 
-  /// Create a copy of AddLikeOrUnlikeOnCommentInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -144,13 +136,11 @@ class _$AddLikeOrUnlikeOnCommentInCommunityModelResponseImpl
             (identical(other.message, message) || other.message == message));
   }
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, message);
 
-  /// Create a copy of AddLikeOrUnlikeOnCommentInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$AddLikeOrUnlikeOnCommentInCommunityModelResponseImplCopyWith<
@@ -180,11 +170,8 @@ abstract class _AddLikeOrUnlikeOnCommentInCommunityModelResponse
 
   @override
   String? get message;
-
-  /// Create a copy of AddLikeOrUnlikeOnCommentInCommunityModelResponse
-  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$AddLikeOrUnlikeOnCommentInCommunityModelResponseImplCopyWith<
           _$AddLikeOrUnlikeOnCommentInCommunityModelResponseImpl>
       get copyWith => throw _privateConstructorUsedError;

@@ -18,6 +18,9 @@ class ChatRoomHeader extends StatelessWidget {
   final String? typingName;
   final VoidCallback? onCall;
   final VoidCallback? onInfo;
+  /// Embedded chat pane: the leading button closes the pane (✕) instead of
+  /// popping the route.
+  final VoidCallback? onClose;
 
   const ChatRoomHeader({
     super.key,
@@ -32,6 +35,7 @@ class ChatRoomHeader extends StatelessWidget {
     this.typingName,
     this.onCall,
     this.onInfo,
+    this.onClose,
   });
 
   @override
@@ -103,13 +107,18 @@ class ChatRoomHeader extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: onClose ?? () => Navigator.of(context).pop(),
                     padding: EdgeInsets.zero,
                     constraints:
                         BoxConstraints(minWidth: 32.w, minHeight: 32.h),
                     visualDensity: VisualDensity.compact,
+                    tooltip: onClose != null
+                        ? MaterialLocalizations.of(context).closeButtonTooltip
+                        : null,
                     icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
+                      onClose != null
+                          ? Icons.close_rounded
+                          : Icons.arrow_back_ios_new_rounded,
                       color: AppColors.primary,
                       size: 18.sp,
                     ),
