@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 
 import '../../../../exports.dart';
@@ -64,9 +66,174 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
     }
   }
 
+  int get _points => int.tryParse(widget.homeDataModel.scoreValue ?? '') ?? 0;
+
+  void _openPatient(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.patientSections,
+      arguments: AppRoutesArgs.patientSectionsRouteArguments(
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        currentDoctorPoints: _points,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        homeDataModel: widget.homeDataModel,
+        isAllDataOpen: false,
+      ),
+    );
+  }
+
+  void _openOutcome(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.outcome,
+      arguments: AppRoutesArgs.outcomeRouteArgs(
+        verified: widget.homeDataModel.verified ?? false,
+        outcomeStatus: patient.sections?.outcomeStatus ?? false,
+        patientName: patient.name.toString(),
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        doctorId: patient.doctor?.id.toString() ?? '',
+        isSyndicateCardRequired:
+            widget.homeDataModel.isSyndicateCardRequired ?? '',
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        currentDoctorPoints: _points,
+        homeDataModel: widget.homeDataModel,
+      ),
+    );
+  }
+
+  void _openComments(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.comments,
+      arguments: AppRoutesArgs.patientCommentsRouteArgs(
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        verified: widget.homeDataModel.verified ?? false,
+        patientName: patient.name.toString(),
+        currentDoctorPoints: _points,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        isSyndicateCardRequired:
+            widget.homeDataModel.isSyndicateCardRequired ?? '',
+        homeDataModel: widget.homeDataModel,
+      ),
+    );
+  }
+
+  Future<void> _openDoctor(PatientHomeDataModel patient) async {
+    final doctorId = patient.doctor?.id?.toString();
+    if (doctorId == null || doctorId.isEmpty) return;
+    final isOwnProfile = widget.currentDoctorModel.id.toString() == doctorId;
+    final hasPermission = await PermissionHelper.hasPermission(
+      AppPermissions.viewDoctorProfile,
+    );
+    if (!mounted) return;
+    if (!hasPermission && !isOwnProfile) {
+      showCustomDialog(
+        context: context,
+        title: context.tr(AppStrings.attention),
+        description: context.tr(
+          AppStrings.youDontHavePermissionToViewDoctorProfiles,
+        ),
+        coloredButtonText: context.tr(AppStrings.ok),
+        coloredButtonOnTap: () => navigatorKey.currentState?.pop(),
+        isNoColorShow: false,
+      );
+      return;
+    }
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.doctorInfoView,
+      arguments: AppRoutesArgs.doctorInfoViewRouteArgs(
+        doctorId: doctorId,
+        currentDoctorModel: widget.currentDoctorModel,
+        isSyndicateCardRequired:
+            widget.homeDataModel.isSyndicateCardRequired ?? '',
+        accountVerification: widget.homeDataModel.verified ?? false,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        currentDoctorPoints: _points,
+        homeDataModel: widget.homeDataModel,
+        initialIndex: 0,
+        isNavigateToTheButtonOfInformationTab: false,
+      ),
+    );
+  }
+
+  void _openSearch() {
+    final homeData = widget.homeDataModel;
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.search,
+      arguments: AppRoutesArgs.searchRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        verified: homeData.verified ?? false,
+        isSyndicateCardRequired: homeData.isSyndicateCardRequired ?? 'Required',
+        currentDoctorRole: homeData.role.toString(),
+        currentDoctorPoints: _points,
+        homeDataModel: homeData,
+        patientsOnly: true,
+      ),
+    );
+  }
+
+  /// Desktop: the patients table from the Patients page, Marked only.
+  Widget _buildDesktop(MarkedPatientsCubit cubit) {
+    return Scaffold(
+      body: BlocConsumer<MarkedPatientsCubit, MarkedPatientsState>(
+        listener: (context, state) {
+          state.maybeWhen(
+            orElse: () {},
+            error: (message) =>
+                customSnackBar(context: context, message: message),
+          );
+        },
+        builder: (context, state) {
+          final rows = state.maybeWhen(
+            loaded: (response, _) =>
+                response.data?.data ?? const <PatientHomeDataModel>[],
+            orElse: () => const <PatientHomeDataModel>[],
+          );
+          final total = state.maybeWhen(
+            loaded: (response, _) => response.data?.total,
+            orElse: () => null,
+          );
+          return DesktopPatientsList(
+            scope: DesktopPatientScope.marked,
+            scopes: const [DesktopPatientScope.marked],
+            counts: {
+              if (total != null) DesktopPatientScope.marked: total,
+            },
+            onScope: (_) {},
+            onSearch: _openSearch,
+            patients: rows,
+            rowActions: DesktopPatientRowActions(
+              onOpen: _openPatient,
+              onOutcome: _openOutcome,
+              onComment: _openComments,
+              onDoctor: _openDoctor,
+            ),
+            isLoading: state.maybeWhen(
+              loading: () => true,
+              initial: () => true,
+              orElse: () => false,
+            ),
+            totalCount: total,
+            hasMore: !cubit.isLastPage && rows.isNotEmpty,
+            isLoadingMore: state.maybeWhen(
+              loaded: (_, isSeeMore) => isSeeMore,
+              orElse: () => false,
+            ),
+            onLoadMore: cubit.loadMoreMarkedPatients,
+            emptyMessage: state.maybeWhen(
+              error: (message) => message,
+              orElse: () => context.tr(AppStrings.noMarkedPatients),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     MarkedPatientsCubit cubit = MarkedPatientsCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
     Size size = MediaQuery.of(context).size;
 
     return Scaffold(
