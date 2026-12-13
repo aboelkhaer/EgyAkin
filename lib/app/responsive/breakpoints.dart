@@ -39,8 +39,14 @@ abstract final class ContentWidth {
   /// Sign-in, short forms, confirmation pages.
   static const double form = 520;
 
+  /// Account forms (change password, email verification, contact us).
+  static const double account = 600;
+
   /// Feeds and single-column lists (posts, notifications, comments).
   static const double feed = 680;
+
+  /// Composers and profile forms (create post or group, edit profile).
+  static const double compose = 720;
 
   /// Detail and settings pages.
   static const double reading = 800;
