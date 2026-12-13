@@ -1594,4 +1594,8 @@ class AppStrings {
   // Desktop notifications
   static const String likeTag = 'Like';
   static const String achievementTag = 'Achievement';
+
+  // Desktop profile
+  static const String changePhoto = 'Change photo';
+  static const String seeAllPosts = 'See all posts';
 }

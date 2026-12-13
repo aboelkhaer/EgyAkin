@@ -1,11 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/more/presentation/pages/more_screen.dart';
+import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_tabs.dart';
+import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_view.dart';
+import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
 
 import '../../../../exports.dart';
 
@@ -122,6 +127,20 @@ class ProfileTabContent extends StatelessWidget {
             doctor: effectiveDoctor,
           );
 
+          if (context.isDesktopLayout) {
+            return _buildDesktop(
+              context,
+              homeCubit: homeCubit,
+              home: effectiveHome,
+              doctor: effectiveDoctor,
+              doctorFromCubit: doctorFromCubit,
+              imageUrl: imageUrl,
+              emailVerified: emailVerified,
+              isResearchUser: isResearchUser,
+              signingOut: signingOut,
+            );
+          }
+
           final wide = context.isWideWindow;
           return CenteredScrollPadding(
             maxWidth: ContentWidth.reading,
@@ -163,21 +182,11 @@ class ProfileTabContent extends StatelessWidget {
                         SliverToBoxAdapter(
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-                            child: ProfileEmailVerificationStatus(
-                              isDark: isDark,
-                              isVerified: emailVerified,
-                              email: effectiveDoctor.email ??
-                                  doctorFromCubit.email ??
-                                  currentDoctorModel.email,
-                              onTap: () {
-                                navigatorKey.currentState?.pushNamed(
-                                  AppRoutes.emailVerification,
-                                  arguments:
-                                      AppRoutesArgs.emailVerificationRouteArgs(
-                                    currentDoctorModel: effectiveDoctor,
-                                  ),
-                                );
-                              },
+                            child: _emailNotice(
+                              context,
+                              effectiveDoctor,
+                              doctorFromCubit,
+                              emailVerified,
                             ),
                           ),
                         ),
@@ -188,37 +197,7 @@ class ProfileTabContent extends StatelessWidget {
                         SliverToBoxAdapter(
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
-                            child: BlocBuilder<HomeCubit, HomeState>(
-                              builder: (context, homeState) {
-                                final isUploading = homeState.maybeWhen(
-                                  loaded: (
-                                    _,
-                                    __,
-                                    ___,
-                                    ____,
-                                    isUploadingSyndicateCard,
-                                    _____,
-                                    ______,
-                                    _______,
-                                    ________,
-                                    _________,
-                                  ) =>
-                                      isUploadingSyndicateCard,
-                                  orElse: () => false,
-                                );
-                                return ProfileSyndicateCardStatus(
-                                  isDark: isDark,
-                                  isPending:
-                                      isSyndicateCardPending(effectiveHome),
-                                  isUploading: isUploading,
-                                  onTap: () {
-                                    context
-                                        .read<HomeCubit>()
-                                        .uploadSyndicateCard();
-                                  },
-                                );
-                              },
-                            ),
+                            child: _syndicateNotice(effectiveHome),
                           ),
                         ),
                       SliverToBoxAdapter(
@@ -276,6 +255,267 @@ class ProfileTabContent extends StatelessWidget {
     );
   }
 
+  /// Desktop layout (≥ 900px): same data and flows as the phone page.
+  Widget _buildDesktop(
+    BuildContext context, {
+    required HomeCubit homeCubit,
+    required HomeModelResponse home,
+    required DoctorModel doctor,
+    required DoctorModel doctorFromCubit,
+    required String? imageUrl,
+    required bool emailVerified,
+    required bool isResearchUser,
+    required bool signingOut,
+  }) {
+    final doctorId = (doctorFromCubit.id ?? currentDoctorModel.id).toString();
+    final stats = <DesktopProfileStat>[
+      if (isResearchUser) ...[
+        DesktopProfileStat(
+          value: homeCubit.myPlusMarkedPatientsCount,
+          label: context.tr(AppStrings.patients),
+          onTap: () => _openPatients(context),
+        ),
+        DesktopProfileStat(
+          value: homeCubit.doctorScore ?? currentDoctorPoints.toString(),
+          label: context.tr(AppStrings.score),
+          onTap: () => _openScore(context),
+        ),
+      ],
+      DesktopProfileStat(
+        value: home.postsCount ?? '0',
+        label: context.tr(AppStrings.posts),
+        onTap: () => _openAllPosts(context),
+      ),
+      DesktopProfileStat(
+        value: home.savedPosts ?? '0',
+        label: context.tr(AppStrings.savedPosts),
+        onTap: () => _openSavedPosts(context),
+      ),
+      if (isResearchUser)
+        DesktopProfileStat(
+          value: home.markedPatientsCount ?? '0',
+          label: context.tr(AppStrings.markedPatients),
+          onTap: () => HomeActions.openMarkedPatients(
+            currentDoctorModel: doctor,
+            homeDataModel: home,
+          ),
+        ),
+    ];
+    final menu = [
+      for (final item in _menuItems(
+        context,
+        showResearchFeatures: isResearchUser,
+        homeData: home,
+        doctor: doctor,
+      ))
+        DesktopProfileMenuItem(
+          icon: item.icon,
+          title: item.title,
+          subtitle: item.subtitle,
+          onTap: item.onTap,
+        ),
+    ];
+    final allPostsCubit = sl<AllDoctorPostsCubit>();
+    final savedCubit = resolveSavedPostsCubit();
+    final tabs = <DesktopProfileTab>[
+      if (isResearchUser)
+        DesktopProfileTab(
+          label: context.tr(AppStrings.patients),
+          builder: (_) => DesktopProfilePatientsTab(
+            doctorId: doctorId,
+            onSeeAll: () => _openPatients(context),
+            onPatientTap: (patient) {
+              navigatorKey.currentState?.pushNamed(
+                AppRoutes.patientSections,
+                arguments: AppRoutesArgs.patientSectionsRouteArguments(
+                  patientId: patient.id.toString(),
+                  currentDoctorRole: currentDoctorRole,
+                  currentDoctorPoints: currentDoctorPoints,
+                  currentDoctorModel: doctor,
+                  homeDataModel: home,
+                  isAllDataOpen: false,
+                ),
+              );
+            },
+          ),
+        ),
+      DesktopProfileTab(
+        label: context.tr(AppStrings.posts),
+        builder: (_) => DesktopProfileLoadOnce(
+          onInit: () => allPostsCubit.getAllDoctorPosts(doctorId),
+          child: BlocBuilder<AllDoctorPostsCubit, AllDoctorPostsState>(
+            bloc: allPostsCubit,
+            builder: (context, state) => DesktopProfilePostsTab(
+              posts: state.maybeWhen(
+                loaded: (response, _, __, ___, ____, _____, ______) =>
+                    response.data?.data ?? const [],
+                orElse: () => null,
+              ),
+              isLoading: state.maybeWhen(
+                error: (_) => false,
+                orElse: () => true,
+              ),
+              emptyMessage: context.tr(AppStrings.noPostsYet),
+              seeAllLabel: context.tr(AppStrings.seeAllPosts),
+              onSeeAll: () => _openAllPosts(context),
+              onPostTap: (post) => _openPost(
+                post,
+                ShowPostFromEnum.allDoctorPosts,
+                home,
+              ),
+            ),
+          ),
+        ),
+      ),
+      DesktopProfileTab(
+        label: context.tr(AppStrings.saved),
+        builder: (_) => DesktopProfileLoadOnce(
+          onInit: () => savedCubit.ensureSavedPostsLoaded(doctorId),
+          child: BlocBuilder<SavedPostsCubit, SavedPostsState>(
+            bloc: savedCubit,
+            builder: (context, state) => DesktopProfilePostsTab(
+              posts: state.maybeWhen(
+                loaded: (response, _, __, ___, ____, _____, ______) =>
+                    response.data?.data ?? const [],
+                orElse: () => null,
+              ),
+              isLoading: state.maybeWhen(
+                error: (_) => false,
+                orElse: () => true,
+              ),
+              emptyMessage: context.tr(AppStrings.noSavedPostsYet),
+              seeAllLabel: context.tr(AppStrings.savedPosts),
+              onSeeAll: () => _openSavedPosts(context),
+              onPostTap: (post) => _openPost(
+                post,
+                ShowPostFromEnum.savedPosts,
+                home,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+
+    final needsSyndicate = needsSyndicateCardVerification(
+      doctor: doctor,
+      homeData: home,
+    );
+    return DesktopProfileView(
+      displayName: _displayName,
+      specialtyLine: _specialtyLine,
+      initials: _initials,
+      imageUrl: imageUrl,
+      userId: doctorFromCubit.id ?? currentDoctorModel.id,
+      imageRevision: cubit.imageRevision,
+      isVerified: _isVerified,
+      isCameraBusy: cubit.isCameraBusy,
+      onAvatarTap: _openDoctorInfo,
+      onChangePhoto: cubit.isCameraBusy
+          ? null
+          : () => _onChangeProfilePhoto(context, cubit),
+      onEditProfile: () =>
+          navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile),
+      stats: stats,
+      menu: menu,
+      onSignOut: () => cubit.signOut(),
+      signingOut: signingOut,
+      tabs: tabs,
+      notices: [
+        if (!emailVerified)
+          _emailNotice(context, doctor, doctorFromCubit, emailVerified),
+        if (needsSyndicate) _syndicateNotice(home),
+      ],
+    );
+  }
+
+  void _openPost(
+    PostCommunityModel post,
+    ShowPostFromEnum from,
+    HomeModelResponse home,
+  ) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.showSingleFeed,
+      arguments: AppRoutesArgs.showSingleFeedRouteArgs(
+        homeDataModel: home,
+        currentDoctorModel: currentDoctorModel,
+        feed: post,
+        isComeFromNotification: false,
+        feedId: post.id.toString(),
+        showPostFrom: from.name,
+      ),
+    );
+  }
+
+  /// Bottom sheet on phones, side panel on desktop.
+  void _showSheetOrPanel(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    required double heightFactor,
+  }) {
+    if (context.isDesktopLayout) {
+      showAppSidePanel<void>(context: context, width: 480, builder: builder);
+      return;
+    }
+    showCustomBottomSheet(
+      context: context,
+      heightFactor: heightFactor,
+      builder: builder,
+    );
+  }
+
+  Widget _emailNotice(
+    BuildContext context,
+    DoctorModel effectiveDoctor,
+    DoctorModel doctorFromCubit,
+    bool emailVerified,
+  ) {
+    return ProfileEmailVerificationStatus(
+      isDark: isDark,
+      isVerified: emailVerified,
+      email: effectiveDoctor.email ??
+          doctorFromCubit.email ??
+          currentDoctorModel.email,
+      onTap: () {
+        navigatorKey.currentState?.pushNamed(
+          AppRoutes.emailVerification,
+          arguments: AppRoutesArgs.emailVerificationRouteArgs(
+            currentDoctorModel: effectiveDoctor,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _syndicateNotice(HomeModelResponse effectiveHome) {
+    return BlocBuilder<HomeCubit, HomeState>(
+      builder: (context, homeState) {
+        final isUploading = homeState.maybeWhen(
+          loaded: (
+            _,
+            __,
+            ___,
+            ____,
+            isUploadingSyndicateCard,
+            _____,
+            ______,
+            _______,
+            ________,
+            _________,
+          ) =>
+              isUploadingSyndicateCard,
+          orElse: () => false,
+        );
+        return ProfileSyndicateCardStatus(
+          isDark: isDark,
+          isPending: isSyndicateCardPending(effectiveHome),
+          isUploading: isUploading,
+          onTap: () => context.read<HomeCubit>().uploadSyndicateCard(),
+        );
+      },
+    );
+  }
+
   List<_MenuItemData> _menuItems(
     BuildContext context, {
     required bool showResearchFeatures,
@@ -327,8 +567,8 @@ class ProfileTabContent extends StatelessWidget {
           title: context.tr(AppStrings.achievements),
           subtitle: context.tr(AppStrings.exploreYourAccomplishments),
           onTap: () {
-            showCustomBottomSheet(
-              context: context,
+            _showSheetOrPanel(
+              context,
               heightFactor: 0.78,
               builder: (context) {
                 return BlocProvider(
@@ -409,8 +649,8 @@ class ProfileTabContent extends StatelessWidget {
   }
 
   void _openScore(BuildContext context) {
-    showCustomBottomSheet(
-      context: context,
+    _showSheetOrPanel(
+      context,
       heightFactor: 0.72,
       builder: (context) {
         return BlocProvider(
