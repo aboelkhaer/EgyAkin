@@ -16,7 +16,6 @@ abstract final class RouteLayout {
     AppRoutes.contactUs: ContentWidth.form,
 
     // Feeds.
-    AppRoutes.community: ContentWidth.feed,
     AppRoutes.showSingleFeed: ContentWidth.feed,
     AppRoutes.postDetails: ContentWidth.feed,
     AppRoutes.comments: ContentWidth.feed,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
@@ -46,13 +47,24 @@ class PostCard extends StatelessWidget {
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
 
+        final desktop = context.isDesktopLayout;
+        final tokens = context.tokens;
         return Container(
-          margin: EdgeInsets.only(
-            bottom: isGroupPosts ? 0 : 12.h,
-            left: isGroupPosts ? 0 : 20,
-            right: isGroupPosts ? 0 : 20,
-          ),
-          decoration: BoxDecoration(
+          margin: desktop
+              ? EdgeInsets.only(bottom: isGroupPosts ? 0 : AppSpace.lg)
+              : EdgeInsets.only(
+                  bottom: isGroupPosts ? 0 : 12.h,
+                  left: isGroupPosts ? 0 : 20,
+                  right: isGroupPosts ? 0 : 20,
+                ),
+          // Desktop: the same flat card as the rest of the desktop kit.
+          decoration: desktop
+              ? BoxDecoration(
+                  color: tokens.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: tokens.border),
+                )
+              : BoxDecoration(
             color: isDarkMode ? AppColors.darkCardBG : Colors.white,
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(

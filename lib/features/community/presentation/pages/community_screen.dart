@@ -1,6 +1,8 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
 
 class CommunityScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -169,6 +171,8 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   void _applyScrollDelta(double delta, double pixels, double maxExtent) {
+    // The desktop header stays in place.
+    if (context.isDesktopLayout) return;
     if (pixels <= _showNearTop) {
       _scrollAcc = 0;
       _showChrome();
@@ -233,7 +237,7 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   void _hideChrome() {
-    if (!mounted) return;
+    if (!mounted || context.isDesktopLayout) return;
     if (_chromeController.value == 0.0 &&
         !_chromeController.isAnimating) {
       _homeCubit?.setHideFloatingNavBar(true);
@@ -315,8 +319,126 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
+  void _openSavedPosts() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.savedPosts,
+      arguments: AppRoutesArgs.savedPostsRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        doctorId: widget.currentDoctorModel.id.toString(),
+        doctorName: doctorName(
+          firstName: widget.currentDoctorModel.firstName.toString(),
+          lastName: widget.currentDoctorModel.lastName.toString(),
+          role: widget.homeDataModel.isSyndicateCardRequired.toString(),
+        ),
+      ),
+    );
+  }
+
+  void _openTrend(String query) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.communitySearch,
+      arguments: AppRoutesArgs.communitySearchRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        initialValueInSearch: query,
+      ),
+    );
+  }
+
+  void _openGroup(GroupModel group) {
+    if (group.id == null) return;
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.groupDetailsInCommunity,
+      arguments: AppRoutesArgs.groupDetailsInCommunityRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        groupId: group.id.toString(),
+      ),
+    );
+  }
+
+  void _openAllGroups() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.allGroupsInCommunity,
+      arguments: AppRoutesArgs.allGroupsInCommunityRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        initialTab: 0,
+      ),
+    );
+  }
+
+  void _onDesktopTab(int index) {
+    // Saved has no tab of its own: it opens the saved posts page.
+    if (index == 3) {
+      _openSavedPosts();
+      return;
+    }
+    _onFeedsTabTapped(index);
+    if (_tabController.index != index) _tabController.animateTo(index);
+  }
+
+  Widget _communityTabs({required Widget feedHeader}) {
+    return TabBarView(
+      controller: _tabController,
+      children: [
+        PostsTab(
+          homeDataModel: widget.homeDataModel,
+          currentDoctorModel: widget.currentDoctorModel,
+          feedsScrollController: feedsScrollController,
+          listHeader: feedHeader,
+        ),
+        TrendingTab(
+          homeDataModel: widget.homeDataModel,
+          currentDoctorModel: widget.currentDoctorModel,
+        ),
+        GroupsTab(
+          key: ValueKey(
+            'community_groups_${widget.currentDoctorModel.id}',
+          ),
+          homeDataModel: widget.homeDataModel,
+          currentDoctorModel: widget.currentDoctorModel,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktop(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.tokens.page,
+      resizeToAvoidBottomInset: false,
+      body: CommunityChromeScope(
+        scrollTopInset: 0,
+        child: DesktopCommunityLayout(
+          tabIndex: _tabController.index,
+          onTab: _onDesktopTab,
+          onSearch: _openSearch,
+          onBack: widget.isEmbeddedInHomeTab
+              ? null
+              : () => navigatorKey.currentState?.pop(),
+          body: _communityTabs(
+            feedHeader: DesktopCommunityComposer(
+              doctor: widget.currentDoctorModel,
+              onTap: _openCreatePost,
+            ),
+          ),
+          side: DesktopCommunitySideColumn(
+            myGroups: resolveMyGroupsInCommunityCubit(),
+            savedCount: widget.homeDataModel.savedPosts,
+            onOpenTrend: _openTrend,
+            onOpenGroup: _openGroup,
+            onBrowseGroups: _openAllGroups,
+            onOpenSaved: _openSavedPosts,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -440,40 +562,21 @@ class _CommunityScreenState extends State<CommunityScreen>
                     color: scaffold,
                     child: NotificationListener<ScrollNotification>(
                       onNotification: _onScrollNotification,
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          PostsTab(
-                            homeDataModel: widget.homeDataModel,
-                            currentDoctorModel: widget.currentDoctorModel,
-                            feedsScrollController: feedsScrollController,
-                            listHeader: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                horizontalInset,
-                                4.h,
-                                horizontalInset,
-                                8.h,
-                              ),
-                              child: _CreatePostStrip(
-                                isDark: isDark,
-                                primary: primary,
-                                doctor: widget.currentDoctorModel,
-                                onTap: _openCreatePost,
-                              ),
-                            ),
+                      child: _communityTabs(
+                        feedHeader: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalInset,
+                            4.h,
+                            horizontalInset,
+                            8.h,
                           ),
-                          TrendingTab(
-                            homeDataModel: widget.homeDataModel,
-                            currentDoctorModel: widget.currentDoctorModel,
+                          child: _CreatePostStrip(
+                            isDark: isDark,
+                            primary: primary,
+                            doctor: widget.currentDoctorModel,
+                            onTap: _openCreatePost,
                           ),
-                          GroupsTab(
-                            key: ValueKey(
-                              'community_groups_${widget.currentDoctorModel.id}',
-                            ),
-                            homeDataModel: widget.homeDataModel,
-                            currentDoctorModel: widget.currentDoctorModel,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

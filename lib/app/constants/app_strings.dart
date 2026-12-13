@@ -939,6 +939,9 @@ class AppStrings {
   static const String filledLabel = 'filled';
   static const String missingLabel = 'Missing';
   static const String createPatientAndContinue = 'Create patient and continue';
+
+  // Desktop community
+  static const String browse = 'Browse';
   static const String errorOpeningFile = 'Error opening file';
   static const String markedPatients = 'Marked Patients';
 
