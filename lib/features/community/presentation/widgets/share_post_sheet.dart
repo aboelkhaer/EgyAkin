@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -9,6 +10,17 @@ Future<void> showSharePostSheet({
   required BuildContext context,
   required PostCommunityModel feed,
 }) {
+  // Desktop: a centred dialog instead of a bottom sheet.
+  if (context.isDesktopLayout) {
+    return showAppDialog<void>(
+      context: context,
+      width: 460,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: _SharePostSheet(feed: feed),
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -170,6 +182,7 @@ class _SharePostSheetState extends State<_SharePostSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (!context.isDesktopLayout)
             Container(
               width: 36.w,
               height: 4.h,
