@@ -84,6 +84,9 @@ class DesktopCommunityLayout extends StatelessWidget {
 
   static const double feedWidth = ContentWidth.feed;
   static const double sideWidth = 300;
+
+  /// Room at the end of the feed list for its scrollbar.
+  static const double scrollbarGutter = 16;
   static const double _withSide = feedWidth + AppSpace.xl + sideWidth;
 
   /// Narrowest content area that still fits the feed and the right column.

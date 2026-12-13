@@ -2,6 +2,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/all_groups_in_community/data/models/get_all_groups_in_community_model_response.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/my_groups_cubit/my_groups_in_community_state.dart';
 import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/trending_state.dart';
+import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -138,5 +139,35 @@ void main() {
     await tester.tap(find.text('Browse'));
     await tester.tap(find.text('Open'));
     expect(calls, ['trend #AKI', 'group 4', 'browse', 'saved']);
+  });
+
+  testWidgets('feed list end inset is desktop only', (tester) async {
+    late double phone;
+    late double desktop;
+    await tester.pumpWidget(
+      Column(
+        children: [
+          Builder(
+            builder: (context) {
+              phone = CommunityChromeScope.endInsetOf(context);
+              return const SizedBox();
+            },
+          ),
+          CommunityChromeScope(
+            scrollTopInset: 0,
+            scrollEndInset: DesktopCommunityLayout.scrollbarGutter,
+            child: Builder(
+              builder: (context) {
+                desktop = CommunityChromeScope.endInsetOf(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(phone, 0);
+    expect(desktop, DesktopCommunityLayout.scrollbarGutter);
+    expect(DesktopCommunityLayout.scrollbarGutter, greaterThan(0));
   });
 }

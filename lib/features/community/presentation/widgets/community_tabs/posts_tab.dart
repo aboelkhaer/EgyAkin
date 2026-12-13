@@ -85,6 +85,7 @@ class _PostsTabState extends State<PostsTab> {
   Widget build(BuildContext context) {
     CommunityCubit cubit = CommunityCubit.get(context);
     final chromeInset = CommunityChromeScope.of(context);
+    final endInset = CommunityChromeScope.endInsetOf(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -110,7 +111,7 @@ class _PostsTabState extends State<PostsTab> {
                       padding: EdgeInsets.only(
                         top: chromeInset,
                         left: gutter,
-                        right: gutter,
+                        right: gutter + endInset,
                       ),
                       child: const ShimmerLoadingFeeds(
                         numberOfShimmer: 5,
@@ -149,7 +150,7 @@ class _PostsTabState extends State<PostsTab> {
                                     padding: EdgeInsets.only(
                                       top: chromeInset,
                                       left: gutter,
-                                      right: gutter,
+                                      right: gutter + endInset,
                                     ),
                                     child: Column(
                                       children: [
@@ -190,7 +191,7 @@ class _PostsTabState extends State<PostsTab> {
                                     padding: EdgeInsets.only(
                                       top: chromeInset,
                                       left: gutter,
-                                      right: gutter,
+                                      right: gutter + endInset,
                                       bottom: 60.h +
                                           MediaQuery.viewInsetsOf(context)
                                               .bottom,

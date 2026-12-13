@@ -404,12 +404,38 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
+  /// Right column. The embedded tab is built once with the home data of
+  /// that moment, so read the saved count from the live home cubit when
+  /// there is one.
+  Widget _desktopSide() {
+    Widget column(String? savedCount) => DesktopCommunitySideColumn(
+          myGroups: resolveMyGroupsInCommunityCubit(),
+          savedCount: savedCount,
+          onOpenTrend: _openTrend,
+          onOpenGroup: _openGroup,
+          onBrowseGroups: _openAllGroups,
+          onOpenSaved: _openSavedPosts,
+        );
+    final fallback = widget.homeDataModel.savedPosts;
+    if (!sl.isRegistered<HomeCubit>()) return column(fallback);
+    final home = sl<HomeCubit>();
+    if (home.isClosed) return column(fallback);
+    return BlocBuilder<HomeCubit, HomeState>(
+      bloc: home,
+      builder: (context, _) {
+        final live = home.homeDataModel.savedPosts;
+        return column((live ?? '').isNotEmpty ? live : fallback);
+      },
+    );
+  }
+
   Widget _buildDesktop(BuildContext context) {
     return Scaffold(
       backgroundColor: context.tokens.page,
       resizeToAvoidBottomInset: false,
       body: CommunityChromeScope(
         scrollTopInset: 0,
+        scrollEndInset: DesktopCommunityLayout.scrollbarGutter,
         child: DesktopCommunityLayout(
           tabIndex: _tabController.index,
           onTab: _onDesktopTab,
@@ -423,14 +449,7 @@ class _CommunityScreenState extends State<CommunityScreen>
               onTap: _openCreatePost,
             ),
           ),
-          side: DesktopCommunitySideColumn(
-            myGroups: resolveMyGroupsInCommunityCubit(),
-            savedCount: widget.homeDataModel.savedPosts,
-            onOpenTrend: _openTrend,
-            onOpenGroup: _openGroup,
-            onBrowseGroups: _openAllGroups,
-            onOpenSaved: _openSavedPosts,
-          ),
+          side: _desktopSide(),
         ),
       ),
     );
