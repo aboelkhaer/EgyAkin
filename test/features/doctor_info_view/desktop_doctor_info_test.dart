@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart' hide State;
 import 'package:egy_akin/app/responsive/breakpoints.dart';
+import 'package:egy_akin/app/responsive/responsive_design_size.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,7 +70,7 @@ Future<void> _pump(WidgetTester tester, {required String doctorId}) async {
           BlocProvider<DoctorInfoViewCubit>.value(value: cubit),
         ],
         child: ScreenUtilInit(
-          designSize: const Size(375, 812),
+          designSize: responsiveDesignSize(Size(_widths.currentValue!, 1000)),
           builder: (_, __) => MaterialApp(
             home: DoctorInfoViewScreen(
               doctorId: doctorId,

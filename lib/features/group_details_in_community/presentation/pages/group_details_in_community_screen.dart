@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:egy_akin/app/shared/functions/date_formate_for_group.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/group_details_in_community/presentation/cubit/group_details_in_community_state.dart';
@@ -111,9 +112,9 @@ class _GroupDetailsInCommunityScreenState
     );
     if (!hasPosts) return;
     if (_scrollController.position.extentAfter > 280) return;
-      _cubit.isLoadingMoreForScroll = true;
-      _cubit.loadMoreFeeds(widget.groupId);
-    }
+    _cubit.isLoadingMoreForScroll = true;
+    _cubit.loadMoreFeeds(widget.groupId);
+  }
 
   bool _isMember(GroupModel g) =>
       g.userStatus == GroupInviteStatus.accepted.name ||
@@ -220,7 +221,7 @@ class _GroupDetailsInCommunityScreenState
   }
 
   void _openEdit(GroupModel group) {
-                              navigatorKey.currentState?.pushNamed(
+    navigatorKey.currentState?.pushNamed(
       AppRoutes.createGroupInCommunity,
       arguments: AppRoutesArgs.createGroupInCommunityRouteArgs(
         currentDoctorModel: widget.currentDoctorModel,
@@ -239,19 +240,19 @@ class _GroupDetailsInCommunityScreenState
     );
 
     await navigatorKey.currentState?.pushNamed(
-                                AppRoutes.createPostInCommunity,
+      AppRoutes.createPostInCommunity,
       arguments: AppRoutesArgs.createPostInCommunityRouteArgs(
-                                  currentDoctorModel: widget.currentDoctorModel,
-                                  homeDataModel: widget.homeDataModel,
-                                  groupId: widget.groupId,
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        groupId: widget.groupId,
         groupName:
             (groupName != null && groupName.isNotEmpty) ? groupName : null,
         onPostUploaded: () async {
           await _cubit.getGroupDetails(widget.groupId);
           _syncNewPostFabAfterLayout();
-                                  },
-                                ),
-                              );
+        },
+      ),
+    );
     if (!mounted) return;
     _syncNewPostFabAfterLayout();
   }
@@ -275,6 +276,7 @@ class _GroupDetailsInCommunityScreenState
   @override
   Widget build(BuildContext context) {
     final cubit = GroupDetailsInCommunityCubit.get(context);
+    final desktop = context.isDesktopLayout;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -291,9 +293,9 @@ class _GroupDetailsInCommunityScreenState
           child: Scaffold(
             backgroundColor: scaffold,
             floatingActionButton: BlocBuilder<GroupDetailsInCommunityCubit,
-                              GroupDetailsInCommunityState>(
+                GroupDetailsInCommunityState>(
               buildWhen: (prev, next) => prev != next,
-                            builder: (context, state) {
+              builder: (context, state) {
                 final canPost = state.maybeWhen(
                   loaded:
                       (groupDetails, _, __, ___, ____, _____, ______, _______) {
@@ -308,7 +310,7 @@ class _GroupDetailsInCommunityScreenState
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
                   offset: _showNewPostFab ? Offset.zero : const Offset(0, 1.4),
-                                    child: AnimatedOpacity(
+                  child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOut,
                     opacity: _showNewPostFab ? 1 : 0,
@@ -330,58 +332,58 @@ class _GroupDetailsInCommunityScreenState
                       ),
                     ),
                   ),
-                              );
-                            },
-                          ),
+                );
+              },
+            ),
             body: BlocConsumer<GroupDetailsInCommunityCubit,
-                                GroupDetailsInCommunityState>(
-                              listener: (context, state) {
-                                state.maybeWhen(
-                                  orElse: () {},
+                GroupDetailsInCommunityState>(
+              listener: (context, state) {
+                state.maybeWhen(
+                  orElse: () {},
                   error: (message) =>
                       customSnackBar(context: context, message: message),
-                                  loaded: (
+                  loaded: (
                     _,
-                                    snackBarMessage,
+                    snackBarMessage,
                     __,
                     ___,
-                                    isDeleteGroupLoaded,
+                    isDeleteGroupLoaded,
                     ____,
                     _____,
                     ______,
-                                  ) {
-                                    if (snackBarMessage != '') {
-                                      customSnackBar(
+                  ) {
+                    if (snackBarMessage != '') {
+                      customSnackBar(
                           context: context, message: snackBarMessage);
-                                    }
-                                    if (isDeleteGroupLoaded) {
-                                      navigatorKey.currentState
+                    }
+                    if (isDeleteGroupLoaded) {
+                      navigatorKey.currentState
                           ?.pushReplacementNamed(AppRoutes.home, arguments: 0);
-                                      Future.delayed(Duration.zero, () {
-                                        navigatorKey.currentState?.pushNamed(
-                                          AppRoutes.community,
+                      Future.delayed(Duration.zero, () {
+                        navigatorKey.currentState?.pushNamed(
+                          AppRoutes.community,
                           arguments: AppRoutesArgs.communityRouteArgs(
-                                            homeDataModel: widget.homeDataModel,
+                            homeDataModel: widget.homeDataModel,
                             currentDoctorModel: widget.currentDoctorModel,
-                                            initialTab: 2,
-                                          ),
-                                        );
-                                      });
-                                    }
-                                  },
-                                );
-                              },
-                              builder: (context, state) {
-                                return state.maybeWhen(
+                            initialTab: 2,
+                          ),
+                        );
+                      });
+                    }
+                  },
+                );
+              },
+              builder: (context, state) {
+                return state.maybeWhen(
                   orElse: () => _Loading(isDark: isDark),
-                                  loaded: (
-                                    groupDetails,
+                  loaded: (
+                    groupDetails,
                     _,
                     __,
-                                    isDeleteGroupLoading,
+                    isDeleteGroupLoading,
                     ___,
                     ____,
-                                    isSeeMore,
+                    isSeeMore,
                     isAcceptOrDecline,
                   ) {
                     final group = groupDetails.data?.group;
@@ -407,185 +409,185 @@ class _GroupDetailsInCommunityScreenState
                       child: RefreshIndicator(
                         color: primary,
                         onRefresh: _onRefresh,
-                        child: CustomScrollView(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          slivers: [
-                            SliverToBoxAdapter(
-                              child: _ProfileHeader(
-                                isDark: isDark,
-                                primary: primary,
-                                group: group,
-                                postsCount: posts.length,
-                                canOpenMedia: _isMember(group),
-                                canEdit: _isOwner(group) ||
-                                    PermissionHelper.canPermission(
-                                      AppPermissions.updateGroupForAdmin,
-                                    ),
-                                // "A" badge only for non-owners acting via admin
-                                // permission — owners edit as owners, no badge.
-                                showAdminEditBadge: !_isOwner(group) &&
-                                    PermissionHelper.canPermission(
-                                      AppPermissions.updateGroupForAdmin,
-                                    ),
-                                isDeleteGroupLoading: isDeleteGroupLoading,
-                                canLeave: _canPost(group),
-                                canDelete: _isOwner(group) ||
-                                    PermissionHelper.canPermission(
-                                      AppPermissions.deleteGroupForAdmin,
-                                    ),
-                                showAdminDeleteBadge: !_isOwner(group) &&
-                                    PermissionHelper.canPermission(
-                                      AppPermissions.deleteGroupForAdmin,
-                                    ),
-                                canOpenMembers: _canPost(group) ||
-                                    PermissionHelper.canPermission(
-                                      AppPermissions.viewGroupMembersForAdmin,
-                                    ) ||
-                                    PermissionHelper.canPermission(
-                                      AppPermissions
-                                          .hasPendingInvitationsForAdmin,
-                                    ),
-                                showPendingDot: (_isOwner(group) ||
-                                        PermissionHelper.canPermission(
-                                          AppPermissions
-                                              .hasPendingInvitationsForAdmin,
-                                        )) &&
-                                    (group.isHasPendingInvitations ?? false),
-                                canPost: _canPost(group),
-                                newPostKey: _newPostKey,
-                                isOwner: _isOwner(group),
-                                isInvitationLoading: isAcceptOrDecline,
-                                tab: _tab,
-                                onTab: (v) => setState(() => _tab = v),
-                                onBack: () => Navigator.pop(context),
-                                onOpenCover: () =>
-                                    _openImage(group.headerPicture.toString()),
-                                onOpenAvatar: () =>
-                                    _openImage(group.groupImage.toString()),
-                                onEdit: () => _openEdit(group),
-                                onLeave: () {
-                                  if (_isOwner(group)) {
-                                    customSnackBar(
-                                      context: context,
-                                      message: context.tr(
-                                        AppStrings.sorryCanTDoThatYouAreAdmin,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  cubit.leaveGroup(group.id.toString());
-                                },
-                                onDelete: () =>
-                                    cubit.deleteGroup(group.id.toString()),
-                                onMembers: () => _openMembers(group),
-                                onInvite: () => _openInvite(group),
-                                onChat: () => _openGroupChat(group),
-                                onCreatePost: _openCreatePost,
-                                onJoin: () =>
-                                    cubit.joinGroup(group.id.toString()),
-                                onAccept: () {
-                                  cubit.acceptOrDeclineGroupInvitation(
-                                    groupId: group.id.toString(),
-                                    invitationId: group.invitationId!,
-                                    status: AcceptOrDeclineMemberInGroup
-                                        .accepted.name,
-                                    doctorId:
-                                        widget.currentDoctorModel.id.toString(),
-                                  );
-                                },
-                                onDecline: () {
-                                  cubit.acceptOrDeclineGroupInvitation(
-                                    groupId: group.id.toString(),
-                                    invitationId: group.invitationId!,
-                                    status: AcceptOrDeclineMemberInGroup
-                                        .declined.name,
-                                    doctorId:
-                                        widget.currentDoctorModel.id.toString(),
-                                );
-                              },
+                        child: _desktopFrame(
+                          desktop,
+                          CustomScrollView(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
                             ),
-                          ),
-                            if (_tab == 1)
+                            slivers: [
                               SliverToBoxAdapter(
-                                child: Padding(
+                                child: _ProfileHeader(
+                                  isDark: isDark,
+                                  primary: primary,
+                                  group: group,
+                                  postsCount: posts.length,
+                                  canOpenMedia: _isMember(group),
+                                  canEdit: _isOwner(group) ||
+                                      PermissionHelper.canPermission(
+                                        AppPermissions.updateGroupForAdmin,
+                                      ),
+                                  // "A" badge only for non-owners acting via admin
+                                  // permission — owners edit as owners, no badge.
+                                  showAdminEditBadge: !_isOwner(group) &&
+                                      PermissionHelper.canPermission(
+                                        AppPermissions.updateGroupForAdmin,
+                                      ),
+                                  isDeleteGroupLoading: isDeleteGroupLoading,
+                                  canLeave: _canPost(group),
+                                  canDelete: _isOwner(group) ||
+                                      PermissionHelper.canPermission(
+                                        AppPermissions.deleteGroupForAdmin,
+                                      ),
+                                  showAdminDeleteBadge: !_isOwner(group) &&
+                                      PermissionHelper.canPermission(
+                                        AppPermissions.deleteGroupForAdmin,
+                                      ),
+                                  canOpenMembers: _canPost(group) ||
+                                      PermissionHelper.canPermission(
+                                        AppPermissions.viewGroupMembersForAdmin,
+                                      ) ||
+                                      PermissionHelper.canPermission(
+                                        AppPermissions
+                                            .hasPendingInvitationsForAdmin,
+                                      ),
+                                  showPendingDot: (_isOwner(group) ||
+                                          PermissionHelper.canPermission(
+                                            AppPermissions
+                                                .hasPendingInvitationsForAdmin,
+                                          )) &&
+                                      (group.isHasPendingInvitations ?? false),
+                                  canPost: _canPost(group),
+                                  newPostKey: _newPostKey,
+                                  isOwner: _isOwner(group),
+                                  isInvitationLoading: isAcceptOrDecline,
+                                  tab: _tab,
+                                  onTab: (v) => setState(() => _tab = v),
+                                  showTabs: !desktop,
+                                  onBack: () => Navigator.pop(context),
+                                  onOpenCover: () => _openImage(
+                                      group.headerPicture.toString()),
+                                  onOpenAvatar: () =>
+                                      _openImage(group.groupImage.toString()),
+                                  onEdit: () => _openEdit(group),
+                                  onLeave: () {
+                                    if (_isOwner(group)) {
+                                      customSnackBar(
+                                        context: context,
+                                        message: context.tr(
+                                          AppStrings.sorryCanTDoThatYouAreAdmin,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    cubit.leaveGroup(group.id.toString());
+                                  },
+                                  onDelete: () =>
+                                      cubit.deleteGroup(group.id.toString()),
+                                  onMembers: () => _openMembers(group),
+                                  onInvite: () => _openInvite(group),
+                                  onChat: () => _openGroupChat(group),
+                                  onCreatePost: _openCreatePost,
+                                  onJoin: () =>
+                                      cubit.joinGroup(group.id.toString()),
+                                  onAccept: () {
+                                    cubit.acceptOrDeclineGroupInvitation(
+                                      groupId: group.id.toString(),
+                                      invitationId: group.invitationId!,
+                                      status: AcceptOrDeclineMemberInGroup
+                                          .accepted.name,
+                                      doctorId: widget.currentDoctorModel.id
+                                          .toString(),
+                                    );
+                                  },
+                                  onDecline: () {
+                                    cubit.acceptOrDeclineGroupInvitation(
+                                      groupId: group.id.toString(),
+                                      invitationId: group.invitationId!,
+                                      status: AcceptOrDeclineMemberInGroup
+                                          .declined.name,
+                                      doctorId: widget.currentDoctorModel.id
+                                          .toString(),
+                                    );
+                                  },
+                                ),
+                              ),
+                              if (desktop)
+                                _desktopBody(
+                                  cubit: cubit,
+                                  isDark: isDark,
+                                  primary: primary,
+                                  group: group,
+                                  posts: posts,
+                                  showPosts: showPosts,
+                                  isSeeMore: isSeeMore,
+                                )
+                              else if (_tab == 1)
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                        16.w, 12.h, 16.w, 32.h),
+                                    child: _AboutBody(
+                                      isDark: isDark,
+                                      primary: primary,
+                                      group: group,
+                                      createdLabel: formatDateForGroup(
+                                        group.createdAt.toString(),
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else if (!showPosts)
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                        16.w, 20.h, 16.w, 40.h),
+                                    child: _emptyPosts(isDark, group),
+                                  ),
+                                )
+                              else
+                                SliverPadding(
                                   padding: EdgeInsets.fromLTRB(
-                                      16.w, 12.h, 16.w, 32.h),
-                                  child: _AboutBody(
-                                    isDark: isDark,
-                                    primary: primary,
-                                    group: group,
-                                    createdLabel: formatDateForGroup(
-                                      group.createdAt.toString(),
-                                      context,
+                                      16.w, 12.h, 16.w, 28.h),
+                                  sliver: SliverList(
+                                    delegate: SliverChildBuilderDelegate(
+                                      (context, index) {
+                                        final post = posts[index];
+                                        _primePoll(cubit, post);
+                                        return Padding(
+                                          padding:
+                                              EdgeInsets.only(bottom: 12.h),
+                                          child: _postCard(cubit, post),
+                                        );
+                                      },
+                                      childCount: posts.length,
                                     ),
                                   ),
                                 ),
-                              )
-                            else if (!showPosts)
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                      16.w, 20.h, 16.w, 40.h),
-                                  child: DashboardEmptyState(
-                                    isDark: isDark,
-                                    icon: Icons.auto_stories_outlined,
-                                    title: _canPost(group)
-                                        ? context.tr(AppStrings.noPostsYet)
-                                        : context.tr(AppStrings.postsAreLocked),
-                                    subtitle: _canPost(group)
-                                        ? context.tr(AppStrings
-                                            .shareFirstClinicalUpdateWithGroup)
-                                        : context.tr(AppStrings
-                                            .joinGroupToReadMemberPosts),
-                                    hint: _canPost(group)
-                                        ? context.tr(AppStrings.tapNewPostAbove)
-                                        : context.tr(
-                                            AppStrings.requestAccessToContinue),
-                                    hintIcon: _canPost(group)
-                                        ? Icons.edit_outlined
-                                        : Icons.lock_outline_rounded,
-                                  ),
-                                ),
-                              )
-                            else
-                              SliverPadding(
-                                padding:
-                                    EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 28.h),
-                                sliver: SliverList(
-                                  delegate: SliverChildBuilderDelegate(
-                                    (context, index) {
-                                      final post = posts[index];
-                                      _primePoll(cubit, post);
-                                      return Padding(
-                                        padding: EdgeInsets.only(bottom: 12.h),
-                                        child: _postCard(cubit, post),
-                                      );
-                                    },
-                                    childCount: posts.length,
-                                  ),
-                                ),
-                              ),
-                            if (_tab == 0 && showPosts && isSeeMore)
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: 20.h),
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                  child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: primary,
+                              if (!desktop &&
+                                  _tab == 0 &&
+                                  showPosts &&
+                                  isSeeMore)
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(bottom: 20.h),
+                                    child: Center(
+                                      child: SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          color: primary,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            SliverToBoxAdapter(child: SizedBox(height: 16.h)),
-                          ],
+                              SliverToBoxAdapter(child: SizedBox(height: 16.h)),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -596,6 +598,111 @@ class _GroupDetailsInCommunityScreenState
           ),
         );
       },
+    );
+  }
+
+  /// Desktop: the header and feed in a centred 1100px column.
+  Widget _desktopFrame(bool desktop, Widget child) {
+    if (!desktop) return child;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _emptyPosts(bool isDark, GroupModel group) {
+    return DashboardEmptyState(
+      isDark: isDark,
+      icon: Icons.auto_stories_outlined,
+      title: _canPost(group)
+          ? context.tr(AppStrings.noPostsYet)
+          : context.tr(AppStrings.postsAreLocked),
+      subtitle: _canPost(group)
+          ? context.tr(AppStrings.shareFirstClinicalUpdateWithGroup)
+          : context.tr(AppStrings.joinGroupToReadMemberPosts),
+      hint: _canPost(group)
+          ? context.tr(AppStrings.tapNewPostAbove)
+          : context.tr(AppStrings.requestAccessToContinue),
+      hintIcon:
+          _canPost(group) ? Icons.edit_outlined : Icons.lock_outline_rounded,
+    );
+  }
+
+  /// Desktop body: the posts on the left, About in a card on the right.
+  Widget _desktopBody({
+    required GroupDetailsInCommunityCubit cubit,
+    required bool isDark,
+    required Color primary,
+    required GroupModel group,
+    required List<PostCommunityModel> posts,
+    required bool showPosts,
+    required bool isSeeMore,
+  }) {
+    final t = context.tokens;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                key: const ValueKey('group-feed'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!showPosts)
+                    _emptyPosts(isDark, group)
+                  else
+                    for (final post in posts)
+                      Builder(
+                        builder: (context) {
+                          _primePoll(cubit, post);
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _postCard(cubit, post),
+                          );
+                        },
+                      ),
+                  if (showPosts && isSeeMore)
+                    Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: t.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 24),
+            SizedBox(
+              key: const ValueKey('group-about'),
+              width: 340,
+              child: AppSectionCard(
+                title: context.tr(AppStrings.about),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: _AboutBody(
+                    isDark: isDark,
+                    primary: primary,
+                    group: group,
+                    createdLabel: formatDateForGroup(
+                      group.createdAt.toString(),
+                      context,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -626,7 +733,7 @@ class _GroupDetailsInCommunityScreenState
           cubit.addVoteAndUnVote(post.poll!.id.toString(), optionId);
           if (isSelected) {
             cubit.postSelectedOptions[post.id!]!.add(optionId);
-                                        } else {
+          } else {
             cubit.postSelectedOptions[post.id!]!.remove(optionId);
           }
           cubit.refreshScreen();
@@ -693,6 +800,9 @@ class _ProfileHeader extends StatelessWidget {
   final bool isInvitationLoading;
   final int tab;
   final ValueChanged<int> onTab;
+
+  /// Posts / About tabs; off on desktop, where About sits beside the feed.
+  final bool showTabs;
   final VoidCallback onBack;
   final VoidCallback onOpenCover;
   final VoidCallback onOpenAvatar;
@@ -727,6 +837,7 @@ class _ProfileHeader extends StatelessWidget {
     required this.isInvitationLoading,
     required this.tab,
     required this.onTab,
+    this.showTabs = true,
     required this.onBack,
     required this.onOpenCover,
     required this.onOpenAvatar,
@@ -754,13 +865,13 @@ class _ProfileHeader extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+      children: [
         // ── Hero band (same language as doctor profile) ──
         SizedBox(
           width: double.infinity,
           child: Stack(
             clipBehavior: Clip.none,
-                        children: [
+            children: [
               // Rounded cover / gradient only (avatar & chrome stay unclipped)
               Positioned.fill(
                 child: ClipRRect(
@@ -770,9 +881,9 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                   child: Stack(
                     fit: StackFit.expand,
-                            children: [
+                    children: [
                       DecoratedBox(
-                                decoration: BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -800,11 +911,11 @@ class _ProfileHeader extends StatelessWidget {
                             onTap: canOpenMedia ? onOpenCover : null,
                             child: CustomCachedNetworkImage(
                               imageUrl: group.headerPicture.toString(),
-                                                        width: double.infinity,
-                                                        fit: BoxFit.cover,
-                                                      ),
-                                                    ),
-                                                  ),
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
                       // Keep chrome + title readable over busy cover art
                       IgnorePointer(
                         child: DecoratedBox(
@@ -821,15 +932,17 @@ class _ProfileHeader extends StatelessWidget {
                                       Colors.black.withValues(alpha: 0.72),
                                     ]
                                   : [
-                                      const Color(0xFFDDD6FE).withValues(alpha: 0.55),
-                                      const Color(0xFFC4B5FD).withValues(alpha: 0.2),
+                                      const Color(0xFFDDD6FE)
+                                          .withValues(alpha: 0.55),
+                                      const Color(0xFFC4B5FD)
+                                          .withValues(alpha: 0.2),
                                       Colors.white.withValues(alpha: 0.72),
                                       Colors.white.withValues(alpha: 0.92),
                                     ],
                             ),
-                                      ),
-                                    ),
-                                  ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -839,291 +952,307 @@ class _ProfileHeader extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-              Positioned.directional(
-                textDirection: Directionality.of(context),
-                end: -16.w,
-                top: 8.h,
-                child: IgnorePointer(
-                  child: Transform.rotate(
-                    angle: Directionality.of(context) == TextDirection.rtl
-                        ? 0.18
-                        : -0.18,
-                    child: Icon(
-                      Icons.groups_rounded,
-                      size: 120.sp,
-                      color: (isDark ? Colors.white : const Color(0xFF5B21B6))
-                          .withValues(alpha: 0.06),
-                    ),
-                  ),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                      _GlassIconButton(
-                        isDark: isDark,
-                        icon: Icons.arrow_back_ios_new_rounded,
-                        onTap: onBack,
-                      ),
-                      const Spacer(),
-                      if (canEdit)
-                        showAdminEditBadge
-                            ? AdminOnlyBadge(
-                                showBadge: true,
-                                style: BadgeStyle.premium,
-                                fontSize: 6.sp,
-                                badgePadding: EdgeInsets.symmetric(
-                                  horizontal: 3.w,
-                                  vertical: 0.5.h,
-                                ),
-                                showIcon: false,
-                                glowEffect: true,
-                                pulseAnimation: true,
-                                badgeText: 'A',
-                                top: -6,
-                                right: -6,
-                                child: _GlassIconButton(
-                                  isDark: isDark,
-                                  icon: Icons.edit_rounded,
-                                  onTap: onEdit,
-                                ),
-                              )
-                            : _GlassIconButton(
-                                isDark: isDark,
-                                icon: Icons.edit_rounded,
-                                onTap: onEdit,
-                              ),
-                      if (!isDeleteGroupLoading && (canLeave || canDelete)) ...[
-                        SizedBox(width: 8.w),
-                        PopupMenuButton<String>(
-                          color: HomeDashboardColors.cardBg(isDark),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          onSelected: (v) {
-                            if (v == 'leave') onLeave();
-                            if (v == 'delete') onDelete();
-                          },
-                          itemBuilder: (context) => [
-                            if (canLeave)
-                              PopupMenuItem(
-                                value: 'leave',
-                                child: Text(context.tr(AppStrings.leaveGroup)),
-                              ),
-                            if (canDelete)
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: showAdminDeleteBadge
-                                    ? AdminOnlyBadge(
-                                        showBadge: true,
-                                        style: BadgeStyle.premium,
-                                        fontSize: 6.sp,
-                                        badgePadding: EdgeInsets.symmetric(
-                                          horizontal: 3.w,
-                                          vertical: 0.5.h,
-                                        ),
-                                        showIcon: false,
-                                        glowEffect: true,
-                                        pulseAnimation: true,
-                                        badgeText: 'A',
-                                        top: -5,
-                                        right: -5,
-                                        child: Text(
-                                          context.tr(AppStrings.deleteGroup),
-                                        ),
-                                      )
-                                    : Text(context.tr(AppStrings.deleteGroup)),
-                              ),
-                          ],
-                          child: IgnorePointer(
-                            child: _GlassIconButton(
-                              isDark: isDark,
-                              icon: Icons.more_horiz_rounded,
-                              onTap: null,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: 14.h),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                      children: [
-                      GestureDetector(
-                        onTap: canOpenMedia && imageUrl.isNotEmpty
-                            ? onOpenAvatar
-                            : null,
-                        child: Container(
-                          width: 72.r,
-                          height: 72.r,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.9)
-                                  : Colors.white,
-                              width: 3,
-                            ),
-                            boxShadow: isDark
-                                ? null
-                                : [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.12),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                          ),
-                          child: ClipOval(
-                            child: imageUrl.trim().isEmpty
-                                ? ColoredBox(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.12)
-                                        : Colors.white.withValues(alpha: 0.55),
-                                    child: Center(
-                                      child: Text(
-                                        initial,
-                                        style: TextStyle(
-                                          color: isDark
-                                              ? Colors.white
-                                              : const Color(0xFF5B21B6),
-                                          fontSize: 26.sp,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : CustomCachedNetworkImage(
-                                    imageUrl: imageUrl,
-                                    width: 72.r,
-                                    height: 72.r,
-                                    fit: BoxFit.cover,
-                                  ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 14.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                            Container(
-                              margin: EdgeInsets.only(bottom: 4.h),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 4.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: (private
-                                        ? const Color(0xFFF59E0B)
-                                        : (isDark
-                                            ? const Color(0xFF2DD4BF)
-                                            : const Color(0xFF0D9488)))
-                                    .withValues(alpha: isDark ? 0.18 : 0.14),
-                                borderRadius: BorderRadius.circular(8.r),
-                                border: Border.all(
-                                  color: (private
-                                          ? const Color(0xFFF59E0B)
-                                          : (isDark
-                                              ? const Color(0xFF2DD4BF)
-                                              : const Color(0xFF0D9488)))
-                                      .withValues(alpha: 0.45),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    private
-                                        ? Icons.lock_rounded
-                                        : Icons.public_rounded,
-                                    size: 13.sp,
-                                    color: private
-                                        ? (isDark
-                                            ? const Color(0xFFFCD34D)
-                                            : const Color(0xFFB45309))
-                                        : (isDark
-                                            ? const Color(0xFF5EEAD4)
-                                            : const Color(0xFF0F766E)),
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    private
-                                        ? context.tr(AppStrings.privateGroup)
-                                        : context.tr(AppStrings.publicGroup),
-                                    style: TextStyle(
-                                      fontSize: 10.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: private
-                                          ? (isDark
-                                              ? const Color(0xFFFDE68A)
-                                              : const Color(0xFF92400E))
-                                          : (isDark
-                                              ? const Color(0xFF99F6E4)
-                                              : const Color(0xFF115E59)),
-                                      letterSpacing: 0.2,
-                                    ),
-                                                        ),
-                                                      ],
-                                                    ),
-                            ),
-                                              Text(
-                              group.name ?? '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                fontSize: 18.sp,
-                                height: 1.15,
-                                fontWeight: FontWeight.w800,
-                                color: isDark
+                    Positioned.directional(
+                      textDirection: Directionality.of(context),
+                      end: -16.w,
+                      top: 8.h,
+                      child: IgnorePointer(
+                        child: Transform.rotate(
+                          angle: Directionality.of(context) == TextDirection.rtl
+                              ? 0.18
+                              : -0.18,
+                          child: Icon(
+                            Icons.groups_rounded,
+                            size: 120.sp,
+                            color: (isDark
                                     ? Colors.white
-                                    : const Color(0xFF1F2937),
-                                letterSpacing: -0.4,
-                                shadows: isDark
-                                    ? [
-                                        Shadow(
-                                          color: Colors.black.withValues(alpha: 0.45),
-                                          blurRadius: 10,
-                                        ),
-                                      ]
-                                    : [
-                                        Shadow(
-                                          color: Colors.white.withValues(alpha: 0.9),
-                                          blurRadius: 12,
-                                              ),
-                                            ],
-                                          ),
+                                    : const Color(0xFF5B21B6))
+                                .withValues(alpha: 0.06),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _GlassIconButton(
+                              isDark: isDark,
+                              icon: Icons.arrow_back_ios_new_rounded,
+                              onTap: onBack,
                             ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              context.tr(AppStrings.clinicalCommunity),
-                              style: TextStyle(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                                color: isDark
-                                    ? const Color(0xFFA5B4FC)
-                                    : const Color(0xFF5B21B6),
-                                shadows: isDark
-                                    ? null
-                                    : [
-                                        Shadow(
-                                          color: Colors.white.withValues(alpha: 0.85),
-                                          blurRadius: 10,
-                                        ),
-                                      ],
-                              ),
+                            const Spacer(),
+                            if (canEdit)
+                              showAdminEditBadge
+                                  ? AdminOnlyBadge(
+                                      showBadge: true,
+                                      style: BadgeStyle.premium,
+                                      fontSize: 6.sp,
+                                      badgePadding: EdgeInsets.symmetric(
+                                        horizontal: 3.w,
+                                        vertical: 0.5.h,
+                                      ),
+                                      showIcon: false,
+                                      glowEffect: true,
+                                      pulseAnimation: true,
+                                      badgeText: 'A',
+                                      top: -6,
+                                      right: -6,
+                                      child: _GlassIconButton(
+                                        isDark: isDark,
+                                        icon: Icons.edit_rounded,
+                                        onTap: onEdit,
+                                      ),
+                                    )
+                                  : _GlassIconButton(
+                                      isDark: isDark,
+                                      icon: Icons.edit_rounded,
+                                      onTap: onEdit,
+                                    ),
+                            if (!isDeleteGroupLoading &&
+                                (canLeave || canDelete)) ...[
+                              SizedBox(width: 8.w),
+                              PopupMenuButton<String>(
+                                color: HomeDashboardColors.cardBg(isDark),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14.r),
+                                ),
+                                onSelected: (v) {
+                                  if (v == 'leave') onLeave();
+                                  if (v == 'delete') onDelete();
+                                },
+                                itemBuilder: (context) => [
+                                  if (canLeave)
+                                    PopupMenuItem(
+                                      value: 'leave',
+                                      child: Text(
+                                          context.tr(AppStrings.leaveGroup)),
+                                    ),
+                                  if (canDelete)
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: showAdminDeleteBadge
+                                          ? AdminOnlyBadge(
+                                              showBadge: true,
+                                              style: BadgeStyle.premium,
+                                              fontSize: 6.sp,
+                                              badgePadding:
+                                                  EdgeInsets.symmetric(
+                                                horizontal: 3.w,
+                                                vertical: 0.5.h,
+                                              ),
+                                              showIcon: false,
+                                              glowEffect: true,
+                                              pulseAnimation: true,
+                                              badgeText: 'A',
+                                              top: -5,
+                                              right: -5,
+                                              child: Text(
+                                                context
+                                                    .tr(AppStrings.deleteGroup),
+                                              ),
+                                            )
+                                          : Text(context
+                                              .tr(AppStrings.deleteGroup)),
+                                    ),
+                                ],
+                                child: IgnorePointer(
+                                  child: _GlassIconButton(
+                                    isDark: isDark,
+                                    icon: Icons.more_horiz_rounded,
+                                    onTap: null,
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                          ],
+                        ),
+                        SizedBox(height: 14.h),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: canOpenMedia && imageUrl.isNotEmpty
+                                  ? onOpenAvatar
+                                  : null,
+                              child: Container(
+                                width: 72.r,
+                                height: 72.r,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : Colors.white,
+                                    width: 3,
+                                  ),
+                                  boxShadow: isDark
+                                      ? null
+                                      : [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.12),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                ),
+                                child: ClipOval(
+                                  child: imageUrl.trim().isEmpty
+                                      ? ColoredBox(
+                                          color: isDark
+                                              ? Colors.white
+                                                  .withValues(alpha: 0.12)
+                                              : Colors.white
+                                                  .withValues(alpha: 0.55),
+                                          child: Center(
+                                            child: Text(
+                                              initial,
+                                              style: TextStyle(
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : const Color(0xFF5B21B6),
+                                                fontSize: 26.sp,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : CustomCachedNetworkImage(
+                                          imageUrl: imageUrl,
+                                          width: 72.r,
+                                          height: 72.r,
+                                          fit: BoxFit.cover,
+                                        ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 14.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    margin: EdgeInsets.only(bottom: 4.h),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                      vertical: 4.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: (private
+                                              ? const Color(0xFFF59E0B)
+                                              : (isDark
+                                                  ? const Color(0xFF2DD4BF)
+                                                  : const Color(0xFF0D9488)))
+                                          .withValues(
+                                              alpha: isDark ? 0.18 : 0.14),
+                                      borderRadius: BorderRadius.circular(8.r),
+                                      border: Border.all(
+                                        color: (private
+                                                ? const Color(0xFFF59E0B)
+                                                : (isDark
+                                                    ? const Color(0xFF2DD4BF)
+                                                    : const Color(0xFF0D9488)))
+                                            .withValues(alpha: 0.45),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          private
+                                              ? Icons.lock_rounded
+                                              : Icons.public_rounded,
+                                          size: 13.sp,
+                                          color: private
+                                              ? (isDark
+                                                  ? const Color(0xFFFCD34D)
+                                                  : const Color(0xFFB45309))
+                                              : (isDark
+                                                  ? const Color(0xFF5EEAD4)
+                                                  : const Color(0xFF0F766E)),
+                                        ),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          private
+                                              ? context
+                                                  .tr(AppStrings.privateGroup)
+                                              : context
+                                                  .tr(AppStrings.publicGroup),
+                                          style: TextStyle(
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: private
+                                                ? (isDark
+                                                    ? const Color(0xFFFDE68A)
+                                                    : const Color(0xFF92400E))
+                                                : (isDark
+                                                    ? const Color(0xFF99F6E4)
+                                                    : const Color(0xFF115E59)),
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    group.name ?? '',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? Colors.white
+                                          : const Color(0xFF1F2937),
+                                      letterSpacing: -0.4,
+                                      shadows: isDark
+                                          ? [
+                                              Shadow(
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.45),
+                                                blurRadius: 10,
+                                              ),
+                                            ]
+                                          : [
+                                              Shadow(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.9),
+                                                blurRadius: 12,
+                                              ),
+                                            ],
+                                    ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    context.tr(AppStrings.clinicalCommunity),
+                                    style: TextStyle(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.2,
+                                      color: isDark
+                                          ? const Color(0xFFA5B4FC)
+                                          : const Color(0xFF5B21B6),
+                                      shadows: isDark
+                                          ? null
+                                          : [
+                                              Shadow(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.85),
+                                                blurRadius: 10,
+                                              ),
+                                            ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -1141,10 +1270,10 @@ class _ProfileHeader extends StatelessWidget {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                 child: Container(
-                                          width: double.infinity,
+                  width: double.infinity,
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
-                                          decoration: BoxDecoration(
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20.r),
                     color: (isDark ? const Color(0xFF1E1B2E) : Colors.white)
                         .withValues(alpha: isDark ? 0.92 : 0.95),
@@ -1166,11 +1295,11 @@ class _ProfileHeader extends StatelessWidget {
                           onTap: canOpenMembers ? onMembers : null,
                         ),
                       ),
-                                        Container(
+                      Container(
                         width: 1,
                         height: 28.h,
-                        color:
-                            HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
+                        color: HomeDashboardColors.border(isDark)
+                            .withValues(alpha: 0.8),
                       ),
                       Expanded(
                         child: _MiniStat(
@@ -1183,8 +1312,8 @@ class _ProfileHeader extends StatelessWidget {
                       Container(
                         width: 1,
                         height: 28.h,
-                        color:
-                            HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
+                        color: HomeDashboardColors.border(isDark)
+                            .withValues(alpha: 0.8),
                       ),
                       Expanded(
                         child: _MiniStat(
@@ -1210,7 +1339,7 @@ class _ProfileHeader extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 0),
           child: canPost
               ? Row(
-                                        children: [
+                  children: [
                     Expanded(
                       child: _ActionBtn(
                         label: context.tr(AppStrings.invite),
@@ -1262,34 +1391,36 @@ class _ProfileHeader extends StatelessWidget {
         ),
 
         SizedBox(height: 14.h),
-        Container(
-          decoration: BoxDecoration(
-            color: scaffold,
-            border: Border(
-              bottom: BorderSide(
-                color: HomeDashboardColors.border(isDark).withValues(alpha: 0.75),
+        if (showTabs)
+          Container(
+            decoration: BoxDecoration(
+              color: scaffold,
+              border: Border(
+                bottom: BorderSide(
+                  color: HomeDashboardColors.border(isDark)
+                      .withValues(alpha: 0.75),
+                ),
               ),
             ),
+            child: Row(
+              children: [
+                _SimpleTab(
+                  label: context.tr(AppStrings.posts),
+                  selected: tab == 0,
+                  primary: primary,
+                  isDark: isDark,
+                  onTap: () => onTab(0),
+                ),
+                _SimpleTab(
+                  label: context.tr(AppStrings.about),
+                  selected: tab == 1,
+                  primary: primary,
+                  isDark: isDark,
+                  onTap: () => onTab(1),
+                ),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              _SimpleTab(
-                label: context.tr(AppStrings.posts),
-                selected: tab == 0,
-                primary: primary,
-                isDark: isDark,
-                onTap: () => onTab(0),
-              ),
-              _SimpleTab(
-                label: context.tr(AppStrings.about),
-                selected: tab == 1,
-                primary: primary,
-                isDark: isDark,
-                onTap: () => onTab(1),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -1308,8 +1439,7 @@ class _GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor =
-        isDark ? Colors.white : const Color(0xFF4C1D95);
+    final iconColor = isDark ? Colors.white : const Color(0xFF4C1D95);
     return Material(
       color: isDark
           ? Colors.white.withValues(alpha: 0.1)
@@ -1358,7 +1488,7 @@ class _MiniStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-                                            child: Text(
+              child: Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1434,9 +1564,9 @@ class _MiniStat extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
           child: child,
         ),
-                                      ),
-                                    );
-                                  }
+      ),
+    );
+  }
 }
 
 class _SimpleTab extends StatelessWidget {
@@ -1460,8 +1590,8 @@ class _SimpleTab extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-                                    child: Column(
-                                      children: [
+        child: Column(
+          children: [
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12.h),
               child: Text(
@@ -1604,8 +1734,8 @@ class _JoinRow extends StatelessWidget {
         );
       }
       return Row(
-                                                            children: [
-                                                              Expanded(
+        children: [
+          Expanded(
             child: _ActionBtn(
               label: context.tr(AppStrings.decline),
               icon: Icons.close_rounded,
@@ -1617,7 +1747,7 @@ class _JoinRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: 10.w),
-                                                              Expanded(
+          Expanded(
             child: _ActionBtn(
               label: context.tr(AppStrings.acceptInvitation),
               icon: Icons.check_rounded,
@@ -1626,9 +1756,9 @@ class _JoinRow extends StatelessWidget {
               isDark: isDark,
               onTap: onAccept,
               compact: true,
-                                                                ),
-                                                              ),
-                                                            ],
+            ),
+          ),
+        ],
       );
     }
     final pending = (invited && group.privacy == GroupStatus.private.name) ||
@@ -1638,22 +1768,22 @@ class _JoinRow extends StatelessWidget {
       height: 38.h,
       child: ElevatedButton(
         onPressed: pending ? null : onJoin,
-                                                style: ElevatedButton.styleFrom(
+        style: ElevatedButton.styleFrom(
           backgroundColor: primary,
           disabledBackgroundColor: primary.withValues(alpha: 0.35),
-                                                  foregroundColor: Colors.white,
+          foregroundColor: Colors.white,
           elevation: 0,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           minimumSize: Size(0, 38.h),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  shape: RoundedRectangleBorder(
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),
         ),
-                                                child: Text(
+        child: Text(
           pending
               ? context.tr(AppStrings.pending)
-                                                          : context.tr(AppStrings.join),
+              : context.tr(AppStrings.join),
           style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700),
         ),
       ),
@@ -1691,8 +1821,8 @@ class _AboutBody extends StatelessWidget {
             children: [
               Text(
                 context.tr(AppStrings.description),
-                                                  style: TextStyle(
-                                                    fontSize: 13.sp,
+                style: TextStyle(
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
                   color: HomeDashboardColors.title(isDark),
                 ),
@@ -1746,10 +1876,11 @@ class _AboutBody extends StatelessWidget {
                 icon: Icons.shield_outlined,
                 label: context.tr(AppStrings.ownerOfGroup),
                 value: owner.isEmpty ? '—' : owner,
-                          ),
-                          Divider(
+              ),
+              Divider(
                 height: 18.h,
-                color: HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
+                color:
+                    HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
               ),
               _AboutRow(
                 isDark: isDark,
@@ -1757,9 +1888,9 @@ class _AboutBody extends StatelessWidget {
                 label: context.tr(AppStrings.created),
                 value: createdLabel,
               ),
-                        ],
-                      ),
-                    ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -1781,7 +1912,7 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-                                    children: [
+      children: [
         Container(
           width: 34.r,
           height: 34.r,
@@ -1895,10 +2026,10 @@ class _Loading extends StatelessWidget {
                               color: Colors.white10,
                               borderRadius: BorderRadius.circular(6.r),
                             ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
                   ],
                 ),
               ],
@@ -1986,10 +2117,10 @@ class _Loading extends StatelessWidget {
                         SizedBox(height: 12.h),
                         _LoadBar(height: 96.h, radius: 12, color: bone),
                       ],
-            ),
-          ),
-        );
-      },
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
