@@ -1,0 +1,70 @@
+import 'package:egy_akin/exports.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('desktop GFR: equations, result card instead of popup, history', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = AppPreferences(await SharedPreferences.getInstance());
+    final cubit = GfrCalculatorCubit(prefs);
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          BlocProvider<GfrCalculatorCubit>.value(value: cubit),
+        ],
+        child: ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, __) => const MaterialApp(
+            home: Scaffold(
+              body: GfrCalculatorScreen(homeDataModel: HomeModelResponse()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.gfrResultPlaceholder), findsOneWidget);
+    expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
+
+    // MDRD shows the black race choice; Sobh shows height and weight.
+    await tester.tap(find.text('MDRD (2006)'));
+    await tester.pump();
+    expect(find.textContaining(AppStrings.blackRace, findRichText: true), findsOneWidget);
+    expect(find.byKey(const ValueKey('gfr-height')), findsNothing);
+    await tester.tap(find.text('Sobh'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('gfr-height')), findsOneWidget);
+    expect(find.textContaining(AppStrings.blackRace, findRichText: true), findsNothing);
+
+    // Back to MDRD and calculate.
+    await tester.tap(find.text('MDRD (2006)'));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('gfr-creatinine')), '1.9');
+    await tester.enterText(find.byKey(const ValueKey('gfr-age')), '54');
+    await tester.tap(find.byKey(const ValueKey('gfr-calculate')));
+    await tester.pumpAndSettle();
+
+    // No popup: the result is in the card, with the stage.
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text(AppStrings.gfrResultPlaceholder), findsNothing);
+    expect(find.textContaining('${AppStrings.stageLabel} G'), findsWidgets);
+    expect(cubit.gfrHistory, hasLength(1));
+    expect(find.text('Cr 1.9 mg/dL · ${AppStrings.age} 54 · Male'), findsOneWidget);
+
+    // Delete from the table.
+    await tester.tap(find.byTooltip(AppStrings.delete));
+    await tester.pumpAndSettle();
+    expect(cubit.gfrHistory, isEmpty);
+    expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
+  });
+}

@@ -1272,5 +1272,19 @@
   "Not submitted": "Not submitted",
   "Submit outcome": "Submit outcome",
   "Outcome questions": "Outcome questions",
-  "required answered": "required answered"
+  "required answered": "required answered",
+  "Patient values": "Patient values",
+  "History": "History",
+  "kept on this device only": "kept on this device only",
+  "Time": "Time",
+  "Equation": "Equation",
+  "Inputs": "Inputs",
+  "Stage": "Stage",
+  "Enter the values and press Calculate to see the result here.": "Enter the values and press Calculate to see the result here.",
+  "Normal or high": "Normal or high",
+  "Mildly decreased": "Mildly decreased",
+  "Mildly to moderately decreased": "Mildly to moderately decreased",
+  "Moderately to severely decreased": "Moderately to severely decreased",
+  "Severely decreased": "Severely decreased",
+  "Kidney failure": "Kidney failure"
 }

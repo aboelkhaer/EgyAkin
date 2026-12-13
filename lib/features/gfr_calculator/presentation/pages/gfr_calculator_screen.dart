@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_history_section.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/widgets/desktop/desktop_gfr_calculator.dart';
 
 import '../../../../exports.dart';
 
@@ -10,6 +11,7 @@ class GfrCalculatorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return const DesktopGfrCalculator();
     final cubit = GfrCalculatorCubit.get(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(

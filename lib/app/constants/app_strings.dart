@@ -1616,4 +1616,20 @@ class AppStrings {
   static const String submitOutcome = 'Submit outcome';
   static const String outcomeQuestions = 'Outcome questions';
   static const String requiredAnswered = 'required answered';
+
+  // Desktop GFR calculator
+  static const String patientValues = 'Patient values';
+  static const String gfrHistory = 'History';
+  static const String keptOnThisDeviceOnly = 'kept on this device only';
+  static const String timeLabel = 'Time';
+  static const String equationLabel = 'Equation';
+  static const String inputsLabel = 'Inputs';
+  static const String stageLabel = 'Stage';
+  static const String gfrResultPlaceholder = 'Enter the values and press Calculate to see the result here.';
+  static const String gfrStageG1 = 'Normal or high';
+  static const String gfrStageG2 = 'Mildly decreased';
+  static const String gfrStageG3a = 'Mildly to moderately decreased';
+  static const String gfrStageG3b = 'Moderately to severely decreased';
+  static const String gfrStageG4 = 'Severely decreased';
+  static const String gfrStageG5 = 'Kidney failure';
 }

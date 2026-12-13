@@ -18,6 +18,40 @@ Color gfrCkdStageColor(double egfr) {
   return Colors.red.shade600;
 }
 
+/// The last calculation, shown in the desktop result card.
+class GfrDesktopResult {
+  const GfrDesktopResult({
+    required this.equationLabel,
+    this.singleEgfr,
+    this.nkfResults,
+  });
+
+  final String equationLabel;
+  final double? singleEgfr;
+  final List<NkfEgfrResultLine>? nkfResults;
+}
+
+/// Put above the desktop calculator: [showGfrResultDialog] then fills
+/// [result] for the result card instead of opening the popup.
+class GfrDesktopResultScope extends InheritedWidget {
+  const GfrDesktopResultScope({
+    super.key,
+    required this.result,
+    required super.child,
+  });
+
+  final ValueNotifier<GfrDesktopResult?> result;
+
+  static ValueNotifier<GfrDesktopResult?>? maybeOf(BuildContext context) =>
+      context
+          .getInheritedWidgetOfExactType<GfrDesktopResultScope>()
+          ?.result;
+
+  @override
+  bool updateShouldNotify(GfrDesktopResultScope oldWidget) =>
+      result != oldWidget.result;
+}
+
 Future<void> showGfrResultDialog({
   required BuildContext context,
   required String equationLabel,
@@ -25,6 +59,16 @@ Future<void> showGfrResultDialog({
   List<NkfEgfrResultLine>? nkfResults,
 }) {
   assert(singleEgfr != null || (nkfResults != null && nkfResults.isNotEmpty));
+
+  final desktopResult = GfrDesktopResultScope.maybeOf(context);
+  if (desktopResult != null) {
+    desktopResult.value = GfrDesktopResult(
+      equationLabel: equationLabel,
+      singleEgfr: singleEgfr,
+      nkfResults: nkfResults,
+    );
+    return Future<void>.value();
+  }
 
   return showDialog<void>(
     context: context,
