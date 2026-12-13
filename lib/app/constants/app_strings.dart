@@ -1635,4 +1635,7 @@ class AppStrings {
 
   // Desktop search
   static const String doses = 'Doses';
+
+  // Desktop settings
+  static const String adminTools = 'Admin tools';
 }

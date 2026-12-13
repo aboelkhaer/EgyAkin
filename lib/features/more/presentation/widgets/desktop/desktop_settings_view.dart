@@ -1,0 +1,595 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
+
+import '../../../../../exports.dart';
+
+/// Desktop Settings (the More page): the phone items in the same order,
+/// grouped in cards over two columns. General and Privacy and security on
+/// the left; Preferences, Support and the admin tools on the right.
+class DesktopSettingsView extends StatelessWidget {
+  const DesktopSettingsView({
+    super.key,
+    required this.moreCubit,
+    required this.homeDataModel,
+    required this.showEmailVerification,
+    required this.showSyndicate,
+    required this.onGfr,
+    required this.onAnalytics,
+    required this.onChangePassword,
+    required this.onEmailVerification,
+    required this.onBlockedUsers,
+    required this.onPrivacyPolicy,
+    required this.onContactUs,
+    required this.onAboutUs,
+    required this.onClearUpdateFlag,
+    required this.onShowPermissions,
+    required this.versionLabel,
+  });
+
+  final MoreCubit moreCubit;
+  final HomeModelResponse homeDataModel;
+  final bool showEmailVerification;
+  final bool showSyndicate;
+  final VoidCallback onGfr;
+  final VoidCallback onAnalytics;
+  final VoidCallback onChangePassword;
+  final VoidCallback onEmailVerification;
+  final VoidCallback onBlockedUsers;
+  final VoidCallback onPrivacyPolicy;
+  final VoidCallback onContactUs;
+  final VoidCallback onAboutUs;
+  final VoidCallback onClearUpdateFlag;
+  final VoidCallback onShowPermissions;
+
+  /// App version line, read once the page has loaded (as on the phone).
+  final String Function() versionLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+
+    final general = _Group(
+      title: context.tr(AppStrings.general),
+      rows: [
+        SettingsRow(
+          color: const Color(0xFF3B82F6),
+          icon: Icons.calculate_outlined,
+          title: context.tr(AppStrings.gfrCalculator),
+          subtitle: context.tr(AppStrings.clinicalTools),
+          onTap: onGfr,
+        ),
+        SettingsRow(
+          color: const Color(0xFF8B5CF6),
+          icon: Icons.analytics_outlined,
+          title: context.tr(AppStrings.analytics),
+          subtitle: context.tr(AppStrings.insightsAndReports),
+          onTap: onAnalytics,
+        ),
+      ],
+    );
+
+    final privacy = _Group(
+      title: context.tr(AppStrings.privacySecurity),
+      rows: [
+        SettingsRow(
+          color: const Color(0xFF22C55E),
+          icon: Icons.lock_outline_rounded,
+          title: context.tr(AppStrings.changePassword),
+          subtitle: context.tr(AppStrings.accountSecurity),
+          onTap: onChangePassword,
+        ),
+        if (showEmailVerification)
+          SettingsRow(
+            color: const Color(0xFFEF4444),
+            icon: Icons.mark_email_unread_outlined,
+            title: context.tr(AppStrings.emailVerification),
+            subtitle: context.tr(AppStrings.verifyYourEmail),
+            onTap: onEmailVerification,
+          ),
+        if (showSyndicate) _SyndicateRow(homeDataModel: homeDataModel),
+        SettingsRow(
+          color: const Color(0xFFEF4444),
+          icon: Icons.block_rounded,
+          title: context.tr(AppStrings.blockedUsers),
+          subtitle: context.tr(AppStrings.privacySecurity),
+          onTap: onBlockedUsers,
+        ),
+        SettingsRow(
+          color: const Color(0xFF64748B),
+          icon: Icons.privacy_tip_outlined,
+          title: context.tr(AppStrings.privacyPolicy),
+          subtitle: context.tr(AppStrings.legalInformation),
+          onTap: onPrivacyPolicy,
+        ),
+      ],
+    );
+
+    final preferences = _Group(
+      title: context.tr(AppStrings.preferences),
+      rows: [
+        _LanguageRow(moreCubit: moreCubit),
+        const _ThemeRow(),
+      ],
+    );
+
+    final support = _Group(
+      title: context.tr(AppStrings.support),
+      rows: [
+        SettingsRow(
+          color: const Color(0xFF06B6D4),
+          icon: Icons.mail_outline_rounded,
+          title: context.tr(AppStrings.contactUs),
+          subtitle: context.tr(AppStrings.getInTouch),
+          onTap: onContactUs,
+        ),
+        SettingsRow(
+          color: const Color(0xFFF59E0B),
+          icon: Icons.info_outline_rounded,
+          title: context.tr(AppStrings.aboutUs),
+          subtitle: context.tr(AppStrings.aboutEgyAkin),
+          onTap: onAboutUs,
+        ),
+      ],
+    );
+
+    final admin = PermissionGuard(
+      permission: AppPermissions.viewClearUpdateMessageButtonInMore,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: _Group(
+          key: const ValueKey('settings-admin'),
+          title: context.tr(AppStrings.adminTools),
+          rows: [
+            SettingsRow(
+              color: const Color(0xFFF59E0B),
+              icon: Icons.restart_alt_rounded,
+              title: context.tr(AppStrings.clearUpdateMessageToShowItAgain),
+              subtitle: context.tr(AppStrings.adminOnlyClearUpdateMessageFlag),
+              onTap: onClearUpdateFlag,
+            ),
+            SettingsRow(
+              color: const Color(0xFF64748B),
+              icon: Icons.admin_panel_settings_outlined,
+              title: context.tr(AppStrings.showCurrentUserPermissions),
+              onTap: onShowPermissions,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: t.page,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 28, 28, 40),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppPageHeader(
+                  title: context.tr(AppStrings.settingsAndMore),
+                  overline:
+                      context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [general, const SizedBox(height: 20), privacy],
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          preferences,
+                          const SizedBox(height: 20),
+                          support,
+                          admin,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                BlocBuilder<MoreCubit, MoreState>(
+                  bloc: moreCubit,
+                  builder: (context, state) => state.maybeWhen(
+                    orElse: () => const SizedBox.shrink(),
+                    loaded: () {
+                      return Column(
+                        children: [
+                          Text(
+                            versionLabel(),
+                            style: AppText.caption.copyWith(color: t.muted),
+                          ),
+                          if (homeDataModel.role == 'Admin')
+                            SelectableText(
+                              moreCubit.fcmToken,
+                              style:
+                                  const TextStyle(color: Colors.transparent),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Group extends StatelessWidget {
+  const _Group({super.key, required this.title, required this.rows});
+
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSectionCard(
+      title: title,
+      child: Column(children: rows),
+    );
+  }
+}
+
+/// One settings row: a tinted icon chip, title and muted subtitle, and a
+/// chevron or a custom trailing widget. Draws the divider above itself.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final Color color;
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: t.rowHover,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: t.divider)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: dark ? 0.18 : 0.12),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 18, color: color),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.table.copyWith(
+                        color: t.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.secondary.copyWith(color: t.muted),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              trailing ??
+                  (onTap == null
+                      ? const SizedBox.shrink()
+                      : Icon(Icons.chevron_right_rounded,
+                          size: 20, color: t.muted)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SyndicateRow extends StatelessWidget {
+  const _SyndicateRow({required this.homeDataModel});
+
+  final HomeModelResponse homeDataModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final isPending = homeDataModel.isSyndicateCardRequired ==
+        VerificationBySyndicateCard.Pending.name;
+    return SettingsRow(
+      color: const Color(0xFFF59E0B),
+      icon: Icons.badge_outlined,
+      title: isPending
+          ? context.tr(AppStrings.waitingForApproval)
+          : context.tr(AppStrings.syndicateCardVerification),
+      subtitle: isPending
+          ? context.tr(AppStrings.pendingReview)
+          : context.tr(AppStrings.uploadSyndicateCard),
+      trailing: isPending
+          ? const SizedBox.shrink()
+          : BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                final uploading = state.maybeWhen(
+                  loaded: (_, __, ___, ____, uploading, _____, ______,
+                          _______, ________, _________) =>
+                      uploading,
+                  orElse: () => false,
+                );
+                if (uploading) {
+                  return SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: t.primary,
+                    ),
+                  );
+                }
+                return Icon(Icons.chevron_right_rounded,
+                    size: 20, color: t.muted);
+              },
+            ),
+      onTap: isPending
+          ? null
+          : () => context.read<HomeCubit>().uploadSyndicateCard(),
+    );
+  }
+}
+
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({required this.moreCubit});
+
+  final MoreCubit moreCubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return BlocBuilder<LocalizationBloc, LocalizationState>(
+      builder: (context, state) {
+        final current =
+            state is LocalizationLoaded ? state.locale.languageCode : 'en';
+        return SettingsRow(
+          key: const ValueKey('settings-language'),
+          color: const Color(0xFF06B6D4),
+          icon: Icons.language_rounded,
+          title: context.tr('language'),
+          subtitle: context.tr(AppStrings.appLanguage),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                current == 'en' ? context.tr('english') : context.tr('arabic'),
+                style: AppText.secondary.copyWith(color: t.muted),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 20, color: t.muted),
+            ],
+          ),
+          onTap: () => _showLanguageDialog(context, current),
+        );
+      },
+    );
+  }
+
+  void _showLanguageDialog(BuildContext context, String current) {
+    final localization = context.read<LocalizationBloc>();
+    showAppDialog<void>(
+      context: context,
+      width: 400,
+      builder: (dialogContext) {
+        final t = dialogContext.tokens;
+        Widget option(String code, String label) {
+          final selected = code == current;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.sm),
+            child: Material(
+              color: selected ? t.primarySoft : Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                side: BorderSide(
+                  color: selected ? t.primary : t.inputBorder,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: ValueKey('language-$code'),
+                onTap: () {
+                  Navigator.of(dialogContext).pop();
+                  localization.add(ChangeLanguage(code));
+                  moreCubit.changeLanguage(code);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: AppText.body.copyWith(
+                            color: selected ? t.primaryText : t.ink,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      if (selected)
+                        Icon(Icons.check_rounded, size: 18, color: t.primary),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return AppDialog(
+          title: dialogContext.tr('language'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              option('en', dialogContext.tr('english')),
+              option('ar', dialogContext.tr('arabic')),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ThemeRow extends StatelessWidget {
+  const _ThemeRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ThemeBloc, ThemeState>(
+      builder: (context, state) {
+        final dark = state is ThemeLoaded && state.isDarkMode;
+        void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
+        return SettingsRow(
+          key: const ValueKey('settings-theme'),
+          color: const Color(0xFF8B5CF6),
+          icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+          title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
+          subtitle: context.tr(AppStrings.appearance),
+          trailing: Switch(value: dark, onChanged: (_) => toggle()),
+          onTap: toggle,
+        );
+      },
+    );
+  }
+}
+
+/// Desktop version of the searchable permissions dialog (admin only).
+Future<void> showDesktopPermissionsDialog(
+  BuildContext context, {
+  required List<String> permissions,
+}) {
+  return showAppDialog<void>(
+    context: context,
+    width: 560,
+    builder: (_) => _PermissionsDialog(permissions: permissions),
+  );
+}
+
+class _PermissionsDialog extends StatefulWidget {
+  const _PermissionsDialog({required this.permissions});
+
+  final List<String> permissions;
+
+  @override
+  State<_PermissionsDialog> createState() => _PermissionsDialogState();
+}
+
+class _PermissionsDialogState extends State<_PermissionsDialog> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final filtered = _query.isEmpty
+        ? widget.permissions
+        : widget.permissions
+            .where((p) => p.toLowerCase().contains(_query))
+            .toList();
+    return AppDialog(
+      title: context.tr(AppStrings.currentUserPermissions),
+      actions: [
+        AppButton.secondary(
+          label: context.tr(AppStrings.close),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            autofocus: true,
+            onChanged: (value) =>
+                setState(() => _query = value.trim().toLowerCase()),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: context.tr(AppStrings.searchPermissions),
+              prefixIcon: const Icon(Icons.search_rounded, size: 18),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.control),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            '${widget.permissions.length} ${context.tr(AppStrings.permissionsTotal)}',
+            style: AppText.caption.copyWith(color: t.muted),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          SizedBox(
+            height: 360,
+            child: filtered.isEmpty
+                ? Center(
+                    child: Text(
+                      context.tr(AppStrings.noPermissionsMatchSearch),
+                      style: AppText.secondary.copyWith(color: t.muted),
+                    ),
+                  )
+                : ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) =>
+                        Divider(height: 1, color: t.divider),
+                    itemBuilder: (context, index) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: SelectableText(
+                        filtered[index],
+                        style: AppText.secondary.copyWith(color: t.ink),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

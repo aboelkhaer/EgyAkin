@@ -72,6 +72,7 @@ abstract final class RouteLayout {
     AppRoutes.outcome,
     AppRoutes.gfrCalculator,
     AppRoutes.search,
+    AppRoutes.more,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

@@ -1,9 +1,13 @@
 import '../../../../exports.dart';
+import 'desktop/desktop_settings_view.dart';
 
 Future<void> showSearchablePermissionsDialog(
   BuildContext context, {
   required List<String> permissions,
 }) {
+  if (context.isDesktopLayout) {
+    return showDesktopPermissionsDialog(context, permissions: permissions);
+  }
   return showDialog<void>(
     context: context,
     barrierDismissible: true,

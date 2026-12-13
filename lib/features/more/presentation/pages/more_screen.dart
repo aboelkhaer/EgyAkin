@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
+import '../widgets/desktop/desktop_settings_view.dart';
 import '../widgets/searchable_permissions_dialog.dart';
 
 class MoreScreen extends StatefulWidget {
@@ -33,9 +34,140 @@ class _MoreScreenState extends State<MoreScreen> {
     context.read<MoreCubit>().getFcmTokenTest();
   }
 
+  bool get _showEmailVerification => widget.homeDataModel.verified != true;
+
+  bool get _showSyndicate =>
+      !isVerifiedUser(widget.homeDataModel.isSyndicateCardRequired) &&
+      widget.homeDataModel.verified == true &&
+      widget.homeDataModel.userType != 'normal';
+
+  String _versionLabel(BuildContext context) {
+    final home = context.read<HomeCubit>();
+    return 'v${home.currentUserVersion} (${home.currentUserBuildNumber}-${ApiEndPoint.versioning}) ${ApiEndPoint.baseUrl == 'https://test.egyakin.com' ? 'T' : 'P'}';
+  }
+
+  void _openGfr() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.gfrCalculator,
+      arguments: AppRoutesArgs.gfrCalculatorRouteArgs(
+        homeDataModel: widget.homeDataModel,
+      ),
+    );
+  }
+
+  void _openAnalytics(BuildContext context, bool isDark) {
+    final url =
+        '${ApiEndPoint.baseUrl}/analytics?user_id=${widget.currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
+    // Browsers have no in-app web view.
+    if (kIsWeb) return openInNewTab(url);
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.webview,
+      arguments: AppRoutesArgs.webViewRouteArgs(
+        url: url,
+        title: context.tr(AppStrings.analytics),
+      ),
+    );
+  }
+
+  void _openEmailVerification() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.emailVerification,
+      arguments: AppRoutesArgs.emailVerificationRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+      ),
+    );
+  }
+
+  void _openPrivacyPolicy(BuildContext context) {
+    launchURL(
+      url: 'https://egyakin.com/policy',
+      onError: (error) {
+        showErrorDialog(context, error);
+      },
+    );
+  }
+
+  Future<void> _clearUpdateFlag(BuildContext context) async {
+    try {
+      await AppUpdateMessageUtils.clearDismissedFlag(sl<AppPreferences>());
+      if (context.mounted) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.updateMessageFlagClearedSuccessfully),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        customSnackBar(
+          context: context,
+          message: context.tr(
+            '${AppStrings.failedToClearUpdateMessageFlag}: ${e.toString()}',
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showPermissions(BuildContext context) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final permissions = prefs.getString(AppLocalStrings.permissions);
+
+      if (permissions != null) {
+        final decoded = jsonDecode(permissions);
+        final List<dynamic> permissionsList = decoded is List<dynamic>
+            ? decoded
+            : (decoded is List
+                ? List<dynamic>.from(decoded)
+                : <dynamic>[decoded.toString()]);
+        final permissionStrings =
+            permissionsList.map((e) => e.toString()).toList();
+        if (!context.mounted) return;
+        await showSearchablePermissionsDialog(
+          context,
+          permissions: permissionStrings,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        customSnackBar(
+          context: context,
+          message: context.tr(
+            'Failed to show current user permissions: ${e.toString()}',
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = MoreCubit.get(context);
+    if (context.isDesktopLayout) {
+      return DesktopSettingsView(
+        moreCubit: cubit,
+        homeDataModel: widget.homeDataModel,
+        showEmailVerification: _showEmailVerification,
+        showSyndicate: _showSyndicate,
+        onGfr: _openGfr,
+        onAnalytics: () => _openAnalytics(
+          context,
+          Theme.of(context).brightness == Brightness.dark,
+        ),
+        onChangePassword: () =>
+            navigatorKey.currentState?.pushNamed(AppRoutes.changePassword),
+        onEmailVerification: _openEmailVerification,
+        onBlockedUsers: () =>
+            navigatorKey.currentState?.pushNamed(AppRoutes.blockedUsers),
+        onPrivacyPolicy: () => _openPrivacyPolicy(context),
+        onContactUs: () =>
+            navigatorKey.currentState?.pushNamed(AppRoutes.contactUs),
+        onAboutUs: () => navigatorKey.currentState?.pushNamed(AppRoutes.aboutUs),
+        onClearUpdateFlag: () => _clearUpdateFlag(context),
+        onShowPermissions: () => _showPermissions(context),
+        versionLabel: () => _versionLabel(context),
+      );
+    }
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -82,14 +214,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             icon: Icons.calculate_outlined,
                             title: context.tr(AppStrings.gfrCalculator),
                             subtitle: context.tr(AppStrings.clinicalTools),
-                            onTap: () {
-                              navigatorKey.currentState?.pushNamed(
-                                AppRoutes.gfrCalculator,
-                                arguments: AppRoutesArgs.gfrCalculatorRouteArgs(
-                                  homeDataModel: widget.homeDataModel,
-                                ),
-                              );
-                            },
+                            onTap: _openGfr,
                           ),
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
@@ -98,19 +223,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             icon: Icons.analytics_outlined,
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
-                            onTap: () {
-                              final url =
-                                  '${ApiEndPoint.baseUrl}/analytics?user_id=${widget.currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
-                              // Browsers have no in-app web view.
-                              if (kIsWeb) return openInNewTab(url);
-                              navigatorKey.currentState?.pushNamed(
-                                AppRoutes.webview,
-                                arguments: AppRoutesArgs.webViewRouteArgs(
-                                  url: url,
-                                  title: context.tr(AppStrings.analytics),
-                                ),
-                              );
-                            },
+                            onTap: () => _openAnalytics(context, isDark),
                           ),
                         ],
                       ),
@@ -136,7 +249,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                   ?.pushNamed(AppRoutes.changePassword);
                             },
                           ),
-                          if (widget.homeDataModel.verified != true) ...[
+                          if (_showEmailVerification) ...[
                             _MoreDivider(isDark: isDark),
                             _MoreTile(
                               isDark: isDark,
@@ -144,22 +257,10 @@ class _MoreScreenState extends State<MoreScreen> {
                               icon: Icons.mark_email_unread_outlined,
                               title: context.tr(AppStrings.emailVerification),
                               subtitle: context.tr(AppStrings.verifyYourEmail),
-                              onTap: () {
-                                navigatorKey.currentState?.pushNamed(
-                                  AppRoutes.emailVerification,
-                                  arguments: AppRoutesArgs
-                                      .emailVerificationRouteArgs(
-                                    currentDoctorModel:
-                                        widget.currentDoctorModel,
-                                  ),
-                                );
-                              },
+                              onTap: _openEmailVerification,
                             ),
                           ],
-                          if (!isVerifiedUser(widget
-                                  .homeDataModel.isSyndicateCardRequired) &&
-                              widget.homeDataModel.verified == true &&
-                              widget.homeDataModel.userType != 'normal') ...[
+                          if (_showSyndicate) ...[
                             _MoreDivider(isDark: isDark),
                             _SyndicateTile(
                               isDark: isDark,
@@ -185,14 +286,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             icon: Icons.privacy_tip_outlined,
                             title: context.tr(AppStrings.privacyPolicy),
                             subtitle: context.tr(AppStrings.legalInformation),
-                            onTap: () {
-                              launchURL(
-                                url: 'https://egyakin.com/policy',
-                                onError: (error) {
-                                  showErrorDialog(context, error);
-                                },
-                              );
-                            },
+                            onTap: () => _openPrivacyPolicy(context),
                           ),
                         ],
                       ),
@@ -251,7 +345,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             orElse: () => const SizedBox.shrink(),
                             loaded: () => Center(
                               child: Text(
-                                'v${context.read<HomeCubit>().currentUserVersion} (${context.read<HomeCubit>().currentUserBuildNumber}-${ApiEndPoint.versioning}) ${ApiEndPoint.baseUrl == 'https://test.egyakin.com' ? 'T' : 'P'}',
+                                _versionLabel(context),
                                 style: TextStyle(
                                   color: muted,
                                   fontSize: 10.sp,
@@ -300,30 +394,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                   primary: primary,
                                   label: context.tr(AppStrings
                                       .clearUpdateMessageToShowItAgain),
-                                  onTap: () async {
-                                    try {
-                                      await AppUpdateMessageUtils
-                                          .clearDismissedFlag(
-                                        sl<AppPreferences>(),
-                                      );
-                                      if (context.mounted) {
-                                        customSnackBar(
-                                          context: context,
-                                          message: context.tr(AppStrings
-                                              .updateMessageFlagClearedSuccessfully),
-                                        );
-                                      }
-                                    } catch (e) {
-                                      if (context.mounted) {
-                                        customSnackBar(
-                                          context: context,
-                                          message: context.tr(
-                                            '${AppStrings.failedToClearUpdateMessageFlag}: ${e.toString()}',
-                                          ),
-                                        );
-                                      }
-                                    }
-                                  },
+                                  onTap: () => _clearUpdateFlag(context),
                                 ),
                               ),
                             ),
@@ -347,47 +418,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                   label: context.tr(
                                     AppStrings.showCurrentUserPermissions,
                                   ),
-                                  onTap: () async {
-                                    try {
-                                      final prefs = await SharedPreferences
-                                          .getInstance();
-                                      final permissions = prefs.getString(
-                                        AppLocalStrings.permissions,
-                                      );
-
-                                      if (permissions != null) {
-                                        final decoded =
-                                            jsonDecode(permissions);
-                                        final List<dynamic> permissionsList =
-                                            decoded is List<dynamic>
-                                                ? decoded
-                                                : (decoded is List
-                                                    ? List<dynamic>.from(
-                                                        decoded)
-                                                    : <dynamic>[
-                                                        decoded.toString()
-                                                      ]);
-                                        final permissionStrings =
-                                            permissionsList
-                                                .map((e) => e.toString())
-                                                .toList();
-                                        if (!context.mounted) return;
-                                        await showSearchablePermissionsDialog(
-                                          context,
-                                          permissions: permissionStrings,
-                                        );
-                                      }
-                                    } catch (e) {
-                                      if (context.mounted) {
-                                        customSnackBar(
-                                          context: context,
-                                          message: context.tr(
-                                            'Failed to show current user permissions: ${e.toString()}',
-                                          ),
-                                        );
-                                      }
-                                    }
-                                  },
+                                  onTap: () => _showPermissions(context),
                                 ),
                               ),
                             ),
