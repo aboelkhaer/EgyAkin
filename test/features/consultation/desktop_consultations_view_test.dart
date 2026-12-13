@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
+import 'package:egy_akin/features/consultation_details/data/models/lock_or_unlock_consultation_model_response.dart';
+import 'package:egy_akin/features/consultation_details/domain/usecases/lock_or_unlock_consultation_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 GetCurrentDoctorConsultationModelResponse _c(
@@ -30,6 +32,52 @@ class _FakeRepo implements ConsultationRepository {
     _c('2', 'Mona Adel', 'Ahmed'),
     _c('3', 'Fatma El-Sayed', 'Khaled', open: false),
   ]);
+}
+
+class _FakeDetailsRepo implements ConsultationDetailsRepository {
+  final locks = <bool>[];
+
+  @override
+  Future<Either<Failure, GetConsultationDetailsModelResponse>>
+  getConsultationDetails(String consultationId) async => Right(
+    GetConsultationDetailsModelResponse(
+      id: consultationId,
+      doctorId: '7',
+      doctorFirstName: 'Mohamed',
+      doctorLastName: 'Ibrahim',
+      consultMessage: 'Is it time to start dialysis?',
+      isOpen: true,
+      createdAt: DateTime.now().toIso8601String(),
+      consultationDoctors: const [
+        DoctorsConsultationDetailsModelResponse(
+          doctorId: '11',
+          doctorFirstName: 'Sara',
+          doctorLastName: 'Elhosary',
+          reply: 'Start calcium gluconate now.',
+        ),
+        DoctorsConsultationDetailsModelResponse(
+          doctorId: '12',
+          doctorFirstName: 'Omar',
+          doctorLastName: 'Khaled',
+          reply: 'No reply available remove this',
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Future<Either<Failure, AddConsultationReplyModelResponse>>
+  addConsultationReply({
+    required String consultationId,
+    required String reply,
+  }) async => const Right(AddConsultationReplyModelResponse(message: 'ok'));
+
+  @override
+  Future<Either<Failure, LockOrUnlockConsultationModelResponse>>
+  lockOrUnlockConsultation(String consultationId, bool isOpen) async {
+    locks.add(isOpen);
+    return const Right(LockOrUnlockConsultationModelResponse());
+  }
 }
 
 void main() {
@@ -98,6 +146,83 @@ void main() {
     expect(find.text('Ahmed Samir'), findsOneWidget);
     expect(find.text('Mona Adel'), findsNothing);
 
+    await cubit.close();
+  });
+
+  testWidgets('details pane: request, doctors, replies; lock updates the row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = _FakeRepo();
+    final cubit = ConsultationCubit(
+      GetCurrentDoctorConsultationUsecase(repo),
+      GetReceivedConsultationUsecase(repo),
+    );
+    final details = _FakeDetailsRepo();
+    sl.registerFactory<ConsultationDetailsCubit>(
+      () => ConsultationDetailsCubit(
+        GetConsultationDetailsUsecase(details),
+        AddConsultationReplyUsecase(details),
+        LockOrUnlockConsultationUsecase(details),
+      ),
+    );
+    addTearDown(() => sl.unregister<ConsultationDetailsCubit>());
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<ConsultationCubit>.value(value: cubit),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: DesktopConsultationsView(
+              currentDoctorModel: DoctorModel(id: 7),
+              homeDataModel: HomeModelResponse(verified: true),
+              initialTab: 0,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    Finder rowLabel(String label) => find.descendant(
+      of: find.byType(DesktopConsultationRow),
+      matching: find.text(label),
+    );
+    expect(rowLabel(AppStrings.open), findsOneWidget);
+
+    await tester.tap(find.text('Ahmed Samir'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Is it time to start dialysis?'), findsOneWidget);
+    // Both invited doctors are tagged; only the real answer is a reply.
+    expect(find.textContaining('Omar'), findsOneWidget);
+    expect(find.text('Start calcium gluconate now.'), findsOneWidget);
+    expect(find.text('1 ${AppStrings.replies}'.toUpperCase()), findsOneWidget);
+    expect(find.text(AppStrings.openPatient), findsNothing);
+    expect(find.byKey(const ValueKey('consultation-reply-field')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('consultation-lock')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(details.locks, [false]);
+    expect(rowLabel(AppStrings.closed), findsOneWidget);
+    expect(rowLabel(AppStrings.open), findsNothing);
+    // Closed: no reply box and no Add doctors.
+    expect(find.byKey(const ValueKey('consultation-reply-field')), findsNothing);
+    expect(find.text(AppStrings.addDoctors), findsNothing);
+    expect(find.text(AppStrings.unlockConsultation), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
     await cubit.close();
   });
 }

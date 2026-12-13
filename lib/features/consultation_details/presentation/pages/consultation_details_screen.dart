@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
-import 'package:egy_akin/app/shared/widgets/desktop/app_overlays.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_lock_widget.dart';
+import 'package:egy_akin/features/consultation_details/presentation/widgets/desktop/desktop_consultation_details_pane.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:readmore/readmore.dart';
@@ -15,9 +16,9 @@ class ConsultationDetailsScreen extends StatefulWidget {
   final bool isReceivedConsultation;
   final bool isOpen;
 
-  /// Shown in the desktop consultations page beside the list: the header
-  /// button closes the pane ([onClose]) instead of going back, and Doctors
-  /// opens the add-doctors flow in a side panel.
+  /// Shown in the desktop consultations page beside the list, with the
+  /// desktop layout: the close button calls [onClose] instead of going back,
+  /// and Add doctors opens the add-doctors flow in a side panel.
   final bool embedded;
   final VoidCallback? onClose;
 
@@ -39,12 +40,183 @@ class ConsultationDetailsScreen extends StatefulWidget {
 }
 
 class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
+  /// Desktop reply box; the phone box keeps its own field.
+  final TextEditingController _replyController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     context
         .read<ConsultationDetailsCubit>()
         .getConsultationDetails(widget.consultationId.toString());
+  }
+
+  @override
+  void dispose() {
+    _replyController.dispose();
+    super.dispose();
+  }
+
+  void _openPatient(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.patientSections,
+      arguments: AppRoutesArgs.patientSectionsRouteArguments(
+        patientId: patient.id.toString(),
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        isAllDataOpen: true,
+      ),
+    );
+  }
+
+  void _openOutcome(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.outcome,
+      arguments: AppRoutesArgs.outcomeRouteArgs(
+        verified: widget.homeDataModel.verified!,
+        outcomeStatus: patient.sections?.outcomeStatus ?? false,
+        patientName: patient.name.toString(),
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        doctorId: patient.doctor?.id.toString() ?? '',
+        isSyndicateCardRequired: widget.homeDataModel.isSyndicateCardRequired!,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        homeDataModel: widget.homeDataModel,
+      ),
+    );
+  }
+
+  void _openComments(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.comments,
+      arguments: AppRoutesArgs.patientCommentsRouteArgs(
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        verified: widget.homeDataModel.verified!,
+        patientName: patient.name.toString(),
+        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        homeDataModel: widget.homeDataModel,
+        isSyndicateCardRequired: widget.homeDataModel.isSyndicateCardRequired!,
+      ),
+    );
+  }
+
+  void _openDoctor(DoctorsConsultationDetailsModelResponse doctor) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.doctorInfoView,
+      arguments: AppRoutesArgs.doctorInfoViewRouteArgs(
+        doctorId: doctor.doctorId.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        isSyndicateCardRequired:
+            widget.homeDataModel.isSyndicateCardRequired.toString(),
+        accountVerification: widget.homeDataModel.verified!,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        currentDoctorPoints: int.parse(
+          widget.homeDataModel.scoreValue.toString(),
+        ),
+        homeDataModel: widget.homeDataModel,
+        initialIndex: 0,
+        isNavigateToTheButtonOfInformationTab: false,
+      ),
+    );
+  }
+
+  /// Snackbars for errors and messages, and a reload after a reply is sent.
+  void _onStateChanged(
+    BuildContext context,
+    ConsultationDetailsState state,
+    ConsultationDetailsCubit cubit,
+  ) {
+    state.maybeWhen(
+      orElse: () {},
+      error: (message) {
+        customSnackBar(context: context, message: context.tr(message));
+      },
+      loaded: (
+        consultDetails,
+        newCommentValue,
+        isSendingConsultation,
+        isSendedConsultation,
+        message,
+        isLocking,
+        isLocked,
+      ) {
+        if (message != '') {
+          customSnackBar(context: context, message: context.tr(message));
+        }
+        if (isSendedConsultation) {
+          _replyController.clear();
+          cubit.getConsultationDetails(widget.consultationId.toString());
+        }
+      },
+    );
+  }
+
+  bool _canManageLock(GetConsultationDetailsModelResponse consultDetails) =>
+      !(widget.isReceivedConsultation &&
+          consultDetails.doctorId.toString() !=
+              widget.currentDoctorModel.id.toString());
+
+  Widget _buildDesktop(BuildContext context, ConsultationDetailsCubit cubit) {
+    final t = context.tokens;
+    return Material(
+      color: t.surface,
+      child: BlocConsumer<ConsultationDetailsCubit, ConsultationDetailsState>(
+        listener: (context, state) => _onStateChanged(context, state, cubit),
+        builder: (context, state) {
+          return state.maybeWhen(
+            orElse: () => const Center(
+              child: CircularProgressIndicator(strokeWidth: 2.4),
+            ),
+            loaded: (
+              consultDetails,
+              newConsultationValue,
+              isSendingConsultation,
+              isSendedConsultation,
+              message,
+              isLocking,
+              isLocked,
+            ) {
+              final patient = consultDetails.patientModel;
+              return DesktopConsultationDetailsPane(
+                details: consultDetails,
+                patientName: widget.patientName,
+                currentDoctorId: widget.currentDoctorModel.id.toString(),
+                canManageLock: _canManageLock(consultDetails),
+                showAddDoctors: !isLocked && patient != null,
+                isLocking: isLocking,
+                isSending: isSendingConsultation,
+                replyController: _replyController,
+                onReplyChanged: (val) {
+                  cubit.newConsultation = val;
+                  cubit.newConsultationValueChanged(val);
+                },
+                onSend: () => _onSendReply(
+                  cubit: cubit,
+                  consultDetails: consultDetails,
+                  reply: _replyController.text,
+                ),
+                onToggleLock: _toggleConsultationLock,
+                onAddDoctors: () => _openAddDoctorsPanel(consultDetails),
+                onClose: widget.onClose ?? () {},
+                onOpenPatient: patient == null
+                    ? null
+                    : () => _openPatient(patient),
+                onOutcome: patient == null ? null : () => _openOutcome(patient),
+                onAddComment: patient == null
+                    ? null
+                    : () => _openComments(patient),
+                onDoctorTap: _openDoctor,
+              );
+            },
+          );
+        },
+      ),
+    );
   }
 
   void _toggleConsultationLock() async {
@@ -171,6 +343,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final cubit = ConsultationDetailsCubit.get(context);
+    if (widget.embedded) return _buildDesktop(context, cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -190,38 +363,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
             backgroundColor: scaffold,
             body:
                 BlocConsumer<ConsultationDetailsCubit, ConsultationDetailsState>(
-              listener: (context, state) {
-                state.maybeWhen(
-                  orElse: () {},
-                  error: (message) {
-                    customSnackBar(
-                      context: context,
-                      message: context.tr(message),
-                    );
-                  },
-                  loaded: (
-                    consultDetails,
-                    newCommentValue,
-                    isSendingConsultation,
-                    isSendedConsultation,
-                    message,
-                    isLocking,
-                    isLocked,
-                  ) {
-                    if (message != '') {
-                      customSnackBar(
-                        context: context,
-                        message: context.tr(message),
-                      );
-                    }
-                    if (isSendedConsultation) {
-                      cubit.getConsultationDetails(
-                        widget.consultationId.toString(),
-                      );
-                    }
-                  },
-                );
-              },
+              listener: (context, state) =>
+                  _onStateChanged(context, state, cubit),
               builder: (context, state) {
                 return state.maybeWhen(
                   orElse: () => _LoadingView(isDark: isDark, primary: primary),
@@ -240,9 +383,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                             d.reply != null &&
                             d.reply != 'No reply available remove this')
                         .toList();
-                    final canManageLock = !(widget.isReceivedConsultation &&
-                        consultDetails.doctorId.toString() !=
-                            widget.currentDoctorModel.id.toString());
+                    final canManageLock = _canManageLock(consultDetails);
 
                     return Column(
                       children: [
@@ -255,15 +396,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                           patientName: widget.patientName,
                           isOpen: isOpen,
                           showDoctorsAction: !isLocked,
-                          closeIcon: widget.embedded,
-                          onBack: widget.embedded
-                              ? (widget.onClose ?? () {})
-                              : () => Navigator.of(context).maybePop(),
+                          onBack: () => Navigator.of(context).maybePop(),
                           onDoctorsTap: () {
-                            if (widget.embedded) {
-                              _openAddDoctorsPanel(consultDetails);
-                              return;
-                            }
                             navigatorKey.currentState?.pushNamed(
                               AppRoutes.sendConsultation,
                               arguments:
@@ -326,84 +460,15 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     HomePatientCard(
                                       isDark: isDark,
                                       patient: consultDetails.patientModel!,
-                                      onAddCommentTap: () {
-                                        final patient =
-                                            consultDetails.patientModel!;
-                                        navigatorKey.currentState?.pushNamed(
-                                          AppRoutes.comments,
-                                          arguments: AppRoutesArgs
-                                              .patientCommentsRouteArgs(
-                                            patientId: patient.id.toString(),
-                                            currentDoctorModel:
-                                                widget.currentDoctorModel,
-                                            verified:
-                                                widget.homeDataModel.verified!,
-                                            patientName:
-                                                patient.name.toString(),
-                                            currentDoctorPoints: int.parse(widget
-                                                .homeDataModel.scoreValue!),
-                                            currentDoctorRole: widget
-                                                .homeDataModel.role
-                                                .toString(),
-                                            homeDataModel: widget.homeDataModel,
-                                            isSyndicateCardRequired: widget
-                                                .homeDataModel
-                                                .isSyndicateCardRequired!,
-                                          ),
-                                        );
-                                      },
-                                      onOutcomeTap: () {
-                                        final patient =
-                                            consultDetails.patientModel!;
-                                        navigatorKey.currentState?.pushNamed(
-                                          AppRoutes.outcome,
-                                          arguments:
-                                              AppRoutesArgs.outcomeRouteArgs(
-                                            verified:
-                                                widget.homeDataModel.verified!,
-                                            outcomeStatus: patient
-                                                    .sections?.outcomeStatus ??
-                                                false,
-                                            patientName:
-                                                patient.name.toString(),
-                                            patientId: patient.id.toString(),
-                                            currentDoctorModel:
-                                                widget.currentDoctorModel,
-                                            doctorId: patient.doctor?.id
-                                                    .toString() ??
-                                                '',
-                                            isSyndicateCardRequired: widget
-                                                .homeDataModel
-                                                .isSyndicateCardRequired!,
-                                            currentDoctorRole: widget
-                                                .homeDataModel.role
-                                                .toString(),
-                                            currentDoctorPoints: int.parse(widget
-                                                .homeDataModel.scoreValue!),
-                                            homeDataModel: widget.homeDataModel,
-                                          ),
-                                        );
-                                      },
-                                      onTap: () {
-                                        final patient =
-                                            consultDetails.patientModel!;
-                                        navigatorKey.currentState?.pushNamed(
-                                          AppRoutes.patientSections,
-                                          arguments: AppRoutesArgs
-                                              .patientSectionsRouteArguments(
-                                            patientId: patient.id.toString(),
-                                            currentDoctorRole: widget
-                                                .homeDataModel.role
-                                                .toString(),
-                                            currentDoctorPoints: int.parse(widget
-                                                .homeDataModel.scoreValue!),
-                                            currentDoctorModel:
-                                                widget.currentDoctorModel,
-                                            homeDataModel: widget.homeDataModel,
-                                            isAllDataOpen: true,
-                                          ),
-                                        );
-                                      },
+                                      onAddCommentTap: () => _openComments(
+                                        consultDetails.patientModel!,
+                                      ),
+                                      onOutcomeTap: () => _openOutcome(
+                                        consultDetails.patientModel!,
+                                      ),
+                                      onTap: () => _openPatient(
+                                        consultDetails.patientModel!,
+                                      ),
                                     ),
                                   SizedBox(height: 18.h),
                                   _SectionLabel(
@@ -437,38 +502,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                                   .toString() ==
                                               widget.currentDoctorModel.id
                                                   .toString(),
-                                          onDoctorTap: () {
-                                            navigatorKey.currentState
-                                                ?.pushNamed(
-                                              AppRoutes.doctorInfoView,
-                                              arguments: AppRoutesArgs
-                                                  .doctorInfoViewRouteArgs(
-                                                doctorId: doctorConsultation
-                                                    .doctorId
-                                                    .toString(),
-                                                currentDoctorModel:
-                                                    widget.currentDoctorModel,
-                                                isSyndicateCardRequired: widget
-                                                    .homeDataModel
-                                                    .isSyndicateCardRequired
-                                                    .toString(),
-                                                accountVerification: widget
-                                                    .homeDataModel.verified!,
-                                                currentDoctorRole: widget
-                                                    .homeDataModel.role
-                                                    .toString(),
-                                                currentDoctorPoints: int.parse(
-                                                  widget.homeDataModel.scoreValue
-                                                      .toString(),
-                                                ),
-                                                homeDataModel:
-                                                    widget.homeDataModel,
-                                                initialIndex: 0,
-                                                isNavigateToTheButtonOfInformationTab:
-                                                    false,
-                                              ),
-                                            );
-                                          },
+                                          onDoctorTap: () =>
+                                              _openDoctor(doctorConsultation),
                                         ),
                                       ),
                                     ),
@@ -524,9 +559,6 @@ class _Header extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onDoctorsTap;
 
-  /// Close (×) in place of the back arrow.
-  final bool closeIcon;
-
   const _Header({
     required this.isDark,
     required this.scaffold,
@@ -538,7 +570,6 @@ class _Header extends StatelessWidget {
     required this.showDoctorsAction,
     required this.onBack,
     required this.onDoctorsTap,
-    this.closeIcon = false,
   });
 
   @override
@@ -566,9 +597,7 @@ class _Header extends StatelessWidget {
                 children: [
                   _RoundIconButton(
                     isDark: isDark,
-                    icon: closeIcon
-                        ? Icons.close_rounded
-                        : Icons.arrow_back_ios_new_rounded,
+                    icon: Icons.arrow_back_ios_new_rounded,
                     onTap: onBack,
                   ),
                   SizedBox(width: 10.w),

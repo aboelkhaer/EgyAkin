@@ -1,5 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:egy_akin/features/consultation/data/models/get_current_doctor_consultation_model_response.dart';
+import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 import '../../../../../exports.dart';
@@ -97,6 +97,26 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
       if (c.id?.toString() == id) return c;
     }
     return null;
+  }
+
+  /// Open / closed of a loaded consultation, `null` while loading.
+  static bool? _openOf(ConsultationDetailsState state) => state.maybeWhen(
+    loaded: (details, _, __, ___, ____, isLocking, _____) =>
+        isLocking ? null : (details.isOpen ?? true),
+    orElse: () => null,
+  );
+
+  /// After lock / unlock, the row's Open / Closed label follows at once. The
+  /// list cubit may drop the update when its state compares equal, so mark
+  /// the row here too and rebuild.
+  void _onOpenChanged(String id, bool isOpen) {
+    if (!mounted) return;
+    final cubit = context.read<ConsultationCubit>();
+    final row = _selected(cubit);
+    if (!cubit.isClosed && row != null && row.isOpen != isOpen) {
+      cubit.updateConsultationIsOpen(id, isOpen);
+    }
+    setState(() {});
   }
 
   @override
@@ -343,15 +363,22 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
         BlocProvider<ConsultationDetailsCubit>(
           key: ValueKey('consultation-${selected.id}-$_selectedIsReceived'),
           create: (_) => sl<ConsultationDetailsCubit>(),
-          child: ConsultationDetailsScreen(
-            currentDoctorModel: widget.currentDoctorModel,
-            homeDataModel: widget.homeDataModel,
-            consultationId: selected.id.toString(),
-            patientName: selected.patientName ?? '',
-            isReceivedConsultation: _selectedIsReceived,
-            isOpen: selected.isOpen ?? false,
-            embedded: true,
-            onClose: close,
+          child: BlocListener<ConsultationDetailsCubit, ConsultationDetailsState>(
+            listenWhen: (previous, current) =>
+                _openOf(current) != null &&
+                _openOf(current) != _openOf(previous),
+            listener: (context, state) =>
+                _onOpenChanged(selected.id.toString(), _openOf(state)!),
+            child: ConsultationDetailsScreen(
+              currentDoctorModel: widget.currentDoctorModel,
+              homeDataModel: widget.homeDataModel,
+              consultationId: selected.id.toString(),
+              patientName: selected.patientName ?? '',
+              isReceivedConsultation: _selectedIsReceived,
+              isOpen: selected.isOpen ?? false,
+              embedded: true,
+              onClose: close,
+            ),
           ),
         );
     return AppCard(padding: EdgeInsets.zero, child: pane);

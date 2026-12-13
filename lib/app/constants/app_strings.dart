@@ -1603,4 +1603,11 @@ class AppStrings {
   static const String searchByPatientOrDoctor = 'Search by patient or doctor';
   static const String selectAConsultation = 'Select a consultation';
   static const String selectAConsultationSubtitle = 'Choose a consultation from the list to see its details.';
+
+  // Desktop consultation details
+  static const String askedBy = 'Asked by';
+  static const String openPatient = 'Open patient';
+  static const String addDoctors = 'Add doctors';
+  static const String replies = 'Replies';
+  static const String writeYourReply = 'Write your reply';
 }
