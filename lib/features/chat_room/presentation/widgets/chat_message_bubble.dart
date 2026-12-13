@@ -704,7 +704,8 @@ class _LiveMessageBubbleBody extends StatelessWidget {
     // Wide panes cap text bubbles at a readable line length.
     final maxBubbleWidth = (linkEdgeBleed || imageEdgeBleed)
         ? (screenW * 0.70).clamp(220.0, 292.0)
-        : math.min(screenW * 0.78, 560.0);
+        // Desktop chat pane: at most 62% of the pane, as in the design.
+        : math.min(screenW * (context.isDesktopLayout ? 0.62 : 0.78), 560.0);
 
     final rawCard = Container(
       clipBehavior: Clip.antiAlias,

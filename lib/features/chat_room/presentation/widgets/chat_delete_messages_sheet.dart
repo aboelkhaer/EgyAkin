@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Delete confirmation for chat multi-select.
@@ -9,6 +10,17 @@ Future<bool> showChatDeleteMessagesSheet({
   required int count,
   bool deleteForMeOnly = false,
 }) async {
+  // Desktop: the same question as a confirm dialog.
+  if (context.isDesktopLayout) {
+    return showAppConfirmDialog(
+      context: context,
+      title: _deleteTitle(context, count),
+      message: _deleteSubtitle(context, count, deleteForMeOnly),
+      confirmLabel: context.tr(AppStrings.delete),
+      cancelLabel: context.tr(AppStrings.cancel),
+      destructive: true,
+    );
+  }
   final result = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -21,6 +33,21 @@ Future<bool> showChatDeleteMessagesSheet({
   );
   return result == true;
 }
+
+String _deleteTitle(BuildContext context, int count) => count == 1
+    ? context.tr(AppStrings.deleteMessageQuestion)
+    : context
+        .tr(AppStrings.deleteMessagesQuestion)
+        .replaceAll('{count}', '$count');
+
+String _deleteSubtitle(BuildContext context, int count, bool deleteForMeOnly) =>
+    deleteForMeOnly
+        ? (count == 1
+            ? context.tr(AppStrings.deleteMessageForMeOnly)
+            : context.tr(AppStrings.deleteMessagesForMeOnly))
+        : (count == 1
+            ? context.tr(AppStrings.deleteMessageForEveryone)
+            : context.tr(AppStrings.deleteMessagesForEveryone));
 
 class _ChatDeleteMessagesSheet extends StatelessWidget {
   final int count;
@@ -46,19 +73,8 @@ class _ChatDeleteMessagesSheet extends StatelessWidget {
         const danger = Color(0xFFE5484D);
         final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
-        final title = count == 1
-            ? context.tr(AppStrings.deleteMessageQuestion)
-            : context
-                .tr(AppStrings.deleteMessagesQuestion)
-                .replaceAll('{count}', '$count');
-
-        final subtitle = deleteForMeOnly
-            ? (count == 1
-                ? context.tr(AppStrings.deleteMessageForMeOnly)
-                : context.tr(AppStrings.deleteMessagesForMeOnly))
-            : (count == 1
-                ? context.tr(AppStrings.deleteMessageForEveryone)
-                : context.tr(AppStrings.deleteMessagesForEveryone));
+        final title = _deleteTitle(context, count);
+        final subtitle = _deleteSubtitle(context, count, deleteForMeOnly);
 
         return Padding(
           padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 12.h + bottom),

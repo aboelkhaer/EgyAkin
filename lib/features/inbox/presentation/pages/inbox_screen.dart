@@ -11,6 +11,8 @@ import 'package:egy_akin/features/inbox/presentation/widgets/inbox_chat_more_she
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_compose_overlay.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_loading_shimmer.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_thread_tiles.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/desktop/desktop_inbox_list.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
@@ -43,6 +45,10 @@ class _InboxScreenState extends State<InboxScreen> {
   bool _isTwoPane = false;
   /// Chat shown in the side pane (two-pane layout only).
   InboxThread? _paneThread;
+
+  /// Desktop "Unread" pill: only threads with unread messages, filtered on
+  /// the loaded list.
+  bool _desktopUnreadOnly = false;
 
   @override
   void initState() {
@@ -281,7 +287,16 @@ class _InboxScreenState extends State<InboxScreen> {
   }
 
   Future<void> _deleteThread(InboxThread thread) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = context.isDesktopLayout
+        ? await showAppConfirmDialog(
+            context: context,
+            title: context.tr(AppStrings.deleteChatFull),
+            message: context.tr(AppStrings.deleteChatQuestion),
+            confirmLabel: context.tr(AppStrings.delete),
+            cancelLabel: context.tr(AppStrings.cancel),
+            destructive: true,
+          )
+        : await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
@@ -441,7 +456,9 @@ class _InboxScreenState extends State<InboxScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final twoPane = constraints.maxWidth >= _twoPaneMinWidth;
+        // Desktop always shows the open chat beside the list.
+        final desktop = context.isDesktopLayout;
+        final twoPane = desktop || constraints.maxWidth >= _twoPaneMinWidth;
         if (twoPane != _isTwoPane) {
           _isTwoPane = twoPane;
           final open = _paneThread;
@@ -453,6 +470,7 @@ class _InboxScreenState extends State<InboxScreen> {
             });
           }
         }
+        if (desktop) return _buildDesktop(context, constraints);
         // Keyed so crossing the breakpoint keeps the list's scroll state.
         final list = KeyedSubtree(
           key: _listKey,
@@ -474,6 +492,273 @@ class _InboxScreenState extends State<InboxScreen> {
         );
       },
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Desktop (≥ 900px): title, then the conversation list and the open chat
+  // side by side in one card.
+
+  Widget _buildDesktop(BuildContext context, BoxConstraints constraints) {
+    final t = context.tokens;
+    final roomy = constraints.maxWidth >= 1000;
+    return ColoredBox(
+      color: t.page,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          roomy ? AppSpace.xxl : AppSpace.lg,
+          AppSpace.xl,
+          roomy ? AppSpace.xxl : AppSpace.lg,
+          AppSpace.xl,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr(AppStrings.inbox),
+              style: AppText.pageTitle.copyWith(color: t.ink),
+            ),
+            const SizedBox(height: AppSpace.lg),
+            Expanded(
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: constraints.maxWidth >= 1100 ? 360 : 300,
+                      child: _buildDesktopList(context),
+                    ),
+                    Expanded(
+                      child: LayoutWidthMediaQuery(child: _buildChatPane()),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopList(BuildContext context) {
+    final inboxCubit = context.read<InboxCubit>();
+    return BlocBuilder<InboxCubit, InboxState>(
+      builder: (context, inboxState) {
+        final threads = <InboxThread>[];
+        var filter = InboxFilter.all;
+        var isLastPage = true;
+        var isLoadingMore = false;
+        var isRefreshing = false;
+        String? error;
+        inboxState.when(
+          initial: () {},
+          loading: () {},
+          error: (message) => error = message,
+          loaded: (all, counts, current, lastPage, currentPage, totalCount,
+              loadingMore, refreshing) {
+            filter = current;
+            isLastPage = lastPage;
+            isLoadingMore = loadingMore;
+            isRefreshing = refreshing;
+            // Same order as the phone list: pinned, priority, the rest.
+            threads
+              ..addAll(all.where((t) => t.isPinned))
+              ..addAll(all.where((t) => !t.isPinned && t.isPriority))
+              ..addAll(all.where((t) => !t.isPinned && !t.isPriority));
+          },
+        );
+        final shown = _desktopUnreadOnly
+            ? threads.where((t) => t.unreadCount > 0).toList()
+            : threads;
+
+        DesktopInboxFilter pill(InboxFilter f, String label) {
+          final count = inboxCubit.countFor(f);
+          return DesktopInboxFilter(
+            label: count > 0 ? '$label · $count' : label,
+            selected: !_desktopUnreadOnly && filter == f,
+            onTap: () {
+              setState(() => _desktopUnreadOnly = false);
+              if (filter != f) inboxCubit.changeFilter(f);
+            },
+          );
+        }
+
+        return ValueListenableBuilder<int>(
+          valueListenable: inboxCubit.archivedRevision,
+          builder: (context, _, __) {
+            final hasArchived = ChatArchivePrefs.count > 0 ||
+                inboxCubit.archivedThreads.isNotEmpty;
+            return DesktopInboxList(
+              threads: shown,
+              selectedThreadId: _paneThread?.id,
+              filters: [
+                pill(
+                  InboxFilter.all,
+                  inboxCubit.filterTitleFor(
+                    InboxFilter.all,
+                    context.tr(AppStrings.all),
+                  ),
+                ),
+                DesktopInboxFilter(
+                  label: context.tr(AppStrings.markAsUnread),
+                  selected: _desktopUnreadOnly,
+                  onTap: () {
+                    setState(() => _desktopUnreadOnly = true);
+                    if (filter != InboxFilter.all) {
+                      inboxCubit.changeFilter(InboxFilter.all);
+                    }
+                  },
+                ),
+                pill(InboxFilter.doctors, context.tr(AppStrings.individual)),
+                pill(
+                  InboxFilter.patients,
+                  inboxCubit.filterTitleFor(
+                    InboxFilter.patients,
+                    context.tr(AppStrings.patients),
+                  ),
+                ),
+                pill(
+                  InboxFilter.groups,
+                  inboxCubit.filterTitleFor(
+                    InboxFilter.groups,
+                    context.tr(AppStrings.groups),
+                  ),
+                ),
+                pill(
+                  InboxFilter.socialGroups,
+                  context.tr(AppStrings.socialGroup),
+                ),
+              ],
+              onSearch: _openGlobalSearch,
+              onCompose: _openDesktopComposeMenu,
+              onThreadTap: _openThread,
+              onThreadMenu: _openDesktopThreadMenu,
+              isLoading: inboxState.maybeWhen(
+                initial: () => true,
+                loading: () => true,
+                orElse: () => false,
+              ),
+              isLoadingMore: isLoadingMore,
+              isRefreshing: isRefreshing,
+              onLoadMore: isLastPage || isRefreshing ? null : inboxCubit.loadMore,
+              errorMessage: error,
+              onRetry: inboxCubit.refresh,
+              archivedCount: hasArchived ? ChatArchivePrefs.count : null,
+              onOpenArchived: _openArchivedChats,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _openDesktopComposeMenu(BuildContext anchor) async {
+    final choice = await showAppMenu<InboxComposeChoice>(
+      context: context,
+      anchor: anchor,
+      items: [
+        AppMenuItem(
+          value: InboxComposeChoice.member,
+          label: context.tr(AppStrings.startChatWithMember),
+          icon: Icons.person_add_alt_1_outlined,
+        ),
+        AppMenuItem(
+          value: InboxComposeChoice.group,
+          label: context.tr(AppStrings.startGroupChat),
+          icon: Icons.group_add_outlined,
+        ),
+      ],
+    );
+    if (choice != null && mounted) _onComposeChoice(choice);
+  }
+
+  /// Desktop replacement for the swipe actions and the More sheet.
+  Future<void> _openDesktopThreadMenu(
+    InboxThread thread,
+    Offset position,
+  ) async {
+    final isGroup = thread.isGroupLike;
+    final canBlock = !isGroup && (thread.counterpartUserId ?? 0) > 0;
+    final blocked = canBlock &&
+        GetIt.I.isRegistered<ChatBlockService>() &&
+        GetIt.I<ChatBlockService>().isBlocked(thread.counterpartUserId);
+    final action = await showAppMenu<String>(
+      context: context,
+      position: position,
+      items: [
+        AppMenuItem(
+          value: 'pin',
+          label: context.tr(
+            thread.isPinned ? AppStrings.unpinChat : AppStrings.pinChat,
+          ),
+          icon: Icons.push_pin_outlined,
+        ),
+        AppMenuItem(
+          value: 'read',
+          label: context.tr(
+            thread.unreadCount > 0
+                ? AppStrings.markAsRead
+                : AppStrings.markAsUnread,
+          ),
+          icon: thread.unreadCount > 0
+              ? Icons.mark_chat_read_outlined
+              : Icons.mark_chat_unread_outlined,
+        ),
+        AppMenuItem(
+          value: 'mute',
+          label: context.tr(thread.isMuted ? AppStrings.unmute : AppStrings.mute),
+          icon: thread.isMuted
+              ? Icons.volume_up_outlined
+              : Icons.volume_off_outlined,
+        ),
+        AppMenuItem(
+          value: 'archive',
+          label: context.tr(AppStrings.archive),
+          icon: Icons.archive_outlined,
+        ),
+        AppMenuItem(
+          value: 'info',
+          label: context.tr(
+            isGroup ? AppStrings.chatInfo : AppStrings.contactInfo,
+          ),
+          icon: Icons.info_outline_rounded,
+        ),
+        if (canBlock)
+          AppMenuItem(
+            value: 'block',
+            label: context.tr(blocked ? AppStrings.unblock : AppStrings.block),
+            icon: Icons.block_rounded,
+            destructive: !blocked,
+            dividerBefore: true,
+          ),
+        AppMenuItem(
+          value: 'delete',
+          label: context.tr(AppStrings.deleteChatFull),
+          icon: Icons.delete_outline_rounded,
+          destructive: true,
+          dividerBefore: !canBlock,
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'pin':
+        await _togglePinThread(thread);
+      case 'read':
+        await _toggleReadThread(thread);
+      case 'mute':
+        await _toggleMuteThread(thread);
+      case 'archive':
+        if (_paneThread?.id == thread.id) _closePaneThread();
+        await _archiveThread(thread);
+      case 'info':
+        _openContactOrChatInfo(thread);
+      case 'block':
+        await _blockThreadUser(thread);
+      case 'delete':
+        await _deleteThread(thread);
+    }
   }
 
   Widget _buildChatPane() {

@@ -1414,6 +1414,34 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     );
   }
 
+  /// Desktop header: opens search in chat or the media page with the same
+  /// arguments chat info uses, and jumps to the message the page returns.
+  Future<void> _openDesktopShortcut(
+    String route,
+    List<ChatMessageItem> messages,
+    String? peerImageUrl,
+  ) async {
+    final cubit = widget.usesApi ? context.read<ChatRoomCubit>() : null;
+    final result = await navigatorKey.currentState?.pushNamed(
+      route,
+      arguments: {
+        'currentDoctorModel': widget.currentDoctorModel,
+        'homeDataModel': widget.homeDataModel,
+        'displayName': _peerDisplayName,
+        'peerDisplayName': _peerDisplayName,
+        'peerImageUrl': peerImageUrl,
+        'messages': messages,
+        'chatType': widget.chatType,
+        'contextId': widget.contextId,
+        'conversationId': widget.conversationId ?? cubit?.conversationId,
+      },
+    );
+    if (!mounted) return;
+    if (result is String && result.isNotEmpty) {
+      unawaited(_jumpToMessageId(result));
+    }
+  }
+
   Widget _buildChatScaffold(
     BuildContext context, {
     required bool livePeerIsOnline,
@@ -1518,6 +1546,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
               peerActivity: peerActivity,
               typingName: peerTypingName,
               onClose: widget.onClose,
+              onSearch: () => _openDesktopShortcut(
+                AppRoutes.chatSearch,
+                messages,
+                resolvedPeerImage,
+              ),
+              onMedia: () => _openDesktopShortcut(
+                AppRoutes.chatMediaGallery,
+                messages,
+                resolvedPeerImage,
+              ),
               onInfo: () {
                 final msgs = messages;
                 final isGroup = _isGroupChat;

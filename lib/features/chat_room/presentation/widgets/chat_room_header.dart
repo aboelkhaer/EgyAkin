@@ -4,6 +4,7 @@ import 'package:egy_akin/features/chat_room/presentation/widgets/chat_attachment
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_background.dart';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 class ChatRoomHeader extends StatelessWidget {
   final String displayName;
@@ -22,6 +23,10 @@ class ChatRoomHeader extends StatelessWidget {
   /// popping the route.
   final VoidCallback? onClose;
 
+  /// Desktop header shortcuts: search in chat and media.
+  final VoidCallback? onSearch;
+  final VoidCallback? onMedia;
+
   const ChatRoomHeader({
     super.key,
     required this.displayName,
@@ -36,10 +41,13 @@ class ChatRoomHeader extends StatelessWidget {
     this.onCall,
     this.onInfo,
     this.onClose,
+    this.onSearch,
+    this.onMedia,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -220,6 +228,187 @@ class ChatRoomHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Desktop: flat white bar with the avatar, name and status, and icon
+  /// buttons for search, media, info and close.
+  Widget _buildDesktop(BuildContext context) {
+    final t = context.tokens;
+    final isBusy = peerActivity.isActive;
+    final String status;
+    if (isBusy) {
+      status = isGroup
+          ? ChatComposerActivityLabels.namedLine(
+              context,
+              fullName: typingName,
+              activity: peerActivity,
+            )
+          : ChatComposerActivityLabels.withIs(context, peerActivity);
+    } else if (isGroup) {
+      final members = membersSubtitle?.trim();
+      status = (members != null && members.isNotEmpty)
+          ? members
+          : context.tr(AppStrings.members);
+    } else {
+      status = context.tr(isOnline ? AppStrings.onlineNow : AppStrings.offline);
+    }
+    final statusColor = isBusy
+        ? t.primaryText
+        : (!isGroup && isOnline ? t.successText : t.muted);
+    final url = imageUrl?.trim() ?? '';
+
+    Widget iconButton(IconData icon, String tooltip, VoidCallback? onTap) =>
+        IconButton(
+          tooltip: tooltip.isEmpty ? null : tooltip,
+          onPressed: onTap,
+          icon: Icon(icon, size: 20, color: t.inkSoft),
+        );
+
+    return Material(
+      color: t.surface,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 10),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: t.border)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: MouseRegion(
+                cursor: onInfo == null
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: onInfo,
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 40,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: t.primarySoft,
+                                shape: BoxShape.circle,
+                              ),
+                              child: url.isNotEmpty
+                                  ? ChatAuthCachedImage(
+                                      imageUrl: url,
+                                      width: 40,
+                                      height: 40,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Text(
+                                      initials,
+                                      style: AppText.secondary.copyWith(
+                                        color: t.primaryText,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                            ),
+                            if (!isGroup && (isOnline || isBusy))
+                              PositionedDirectional(
+                                end: -1,
+                                bottom: 0,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: t.success,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: t.surface,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.table.copyWith(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: t.ink,
+                                    ),
+                                  ),
+                                ),
+                                if (isVerified) ...[
+                                  const SizedBox(width: 4),
+                                  Image.asset(
+                                    AppImages.verified,
+                                    height: 14,
+                                    width: 14,
+                                    color: t.success,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            Text(
+                              status,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption.copyWith(
+                                color: statusColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (onSearch != null)
+              iconButton(
+                Icons.search_rounded,
+                context.tr(AppStrings.searchInChat),
+                onSearch,
+              ),
+            if (onMedia != null)
+              iconButton(
+                Icons.photo_library_outlined,
+                context.tr(AppStrings.mediaGallery),
+                onMedia,
+              ),
+            if (onCall != null)
+              iconButton(Icons.phone_outlined, '', onCall),
+            if (onInfo != null)
+              iconButton(
+                Icons.info_outline_rounded,
+                context.tr(AppStrings.chatInfo),
+                onInfo,
+              ),
+            if (onClose != null)
+              iconButton(
+                Icons.close_rounded,
+                MaterialLocalizations.of(context).closeButtonTooltip,
+                onClose,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

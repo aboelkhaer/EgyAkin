@@ -32,6 +32,29 @@ class ChatSeenBySheet extends StatefulWidget {
       cubit = null;
     }
 
+    Widget build(BuildContext sheetContext) {
+      Widget sheet = ChatSeenBySheet(
+        initialMessage: message,
+        currentUserId: currentUserId,
+        memberCount: memberCount,
+        cubit: cubit,
+      );
+      if (cubit != null) {
+        sheet = BlocProvider.value(value: cubit, child: sheet);
+      }
+      return sheet;
+    }
+
+    // Desktop: the sheet lays itself out as a centred card (see build).
+    if (context.isDesktopLayout) {
+      return showDialog<void>(
+        context: context,
+        useRootNavigator: true,
+        barrierColor: Colors.black.withOpacity(0.45),
+        builder: build,
+      );
+    }
+
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -131,14 +154,15 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final maxH = MediaQuery.sizeOf(context).height * 0.82;
-        final minH = MediaQuery.sizeOf(context).height * 0.42;
+        final desktop = context.isDesktopLayout;
+        final maxH = MediaQuery.sizeOf(context).height * (desktop ? 0.7 : 0.82);
+        final minH = MediaQuery.sizeOf(context).height * (desktop ? 0.3 : 0.42);
 
         return GestureDetector(
           onTap: () => Navigator.of(context).maybePop(),
           behavior: HitTestBehavior.opaque,
           child: Align(
-            alignment: Alignment.bottomCenter,
+            alignment: desktop ? Alignment.center : Alignment.bottomCenter,
             child: GestureDetector(
               onTap: () {},
               child: TweenAnimationBuilder<double>(
@@ -157,7 +181,8 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                     minHeight: minH,
                   ),
                   child: Container(
-                    width: double.infinity,
+                    width: desktop ? 460 : double.infinity,
+                    clipBehavior: desktop ? Clip.antiAlias : Clip.none,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -172,9 +197,11 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                                 Colors.white,
                               ],
                       ),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28.r),
-                      ),
+                      borderRadius: desktop
+                          ? BorderRadius.circular(16)
+                          : BorderRadius.vertical(
+                              top: Radius.circular(28.r),
+                            ),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withOpacity(0.08)

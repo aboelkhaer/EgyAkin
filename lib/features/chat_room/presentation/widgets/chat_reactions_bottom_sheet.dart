@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 
@@ -27,6 +28,22 @@ class ChatReactionsBottomSheet extends StatefulWidget {
       (sum, g) => sum + (g.users.isNotEmpty ? g.users.length : g.count),
     );
     final heightFactor = (0.36 + (totalPeople * 0.05)).clamp(0.36, 0.68);
+
+    // Desktop: the same list in a centred dialog.
+    if (context.isDesktopLayout) {
+      return showAppDialog<void>(
+        context: context,
+        width: 420,
+        builder: (dialogContext) => SizedBox(
+          height: (360 + totalPeople * 36).clamp(360, 560).toDouble(),
+          child: ChatReactionsBottomSheet(
+            reactions: reactions,
+            initialEmoji: initialEmoji,
+            currentUserId: currentUserId,
+          ),
+        ),
+      );
+    }
 
     return showModalBottomSheet<void>(
       context: context,
