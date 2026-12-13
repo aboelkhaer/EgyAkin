@@ -1090,15 +1090,14 @@ class _MetricsRail extends StatelessWidget {
               value: doctorInfo?.scoreValue?.toString() ?? '0',
               label: context.tr(AppStrings.score),
               onTap: () {
-                Widget sheet(BuildContext context) => BlocProvider(
-                      create: (context) => ScoreHistoryCubit(sl()),
-                      child: ScoreHistoryScreen(doctorId: doctorId),
-                    );
-                if (context.isDesktopLayout) {
-                  showAppSidePanel<void>(context: context, builder: sheet);
-                } else {
-                  showCustomBottomSheet(context: context, builder: sheet);
-                }
+                // A side panel on desktop.
+                showCustomBottomSheet(
+                  context: context,
+                  builder: (context) => BlocProvider(
+                    create: (context) => ScoreHistoryCubit(sl()),
+                    child: ScoreHistoryScreen(doctorId: doctorId),
+                  ),
+                );
               },
             ),
           _MetricItem(

@@ -1,11 +1,29 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 
+/// Opens [builder] as a bottom sheet on phones. On desktop (≥ 900px) it
+/// opens in a side panel from the end edge instead, full height.
 void showCustomBottomSheet({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isFilter = false,
   double? heightFactor,
 }) {
+  if (context.isDesktopLayout) {
+    showAppSidePanel<void>(
+      context: context,
+      width: 460,
+      builder: (panelContext) => ScaffoldMessenger(
+        // Own messenger, so snackbars from the content show in the panel
+        // and not under the barrier.
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: builder(panelContext),
+        ),
+      ),
+    );
+    return;
+  }
   showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,

@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -148,7 +149,23 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       PermissionHelper.canPermission(AppPermissions.removeGroupMember);
 
   Future<void> _confirmAndRemove(DoctorModel doctor) async {
-    final confirmed = await showModalBottomSheet<bool>(
+    final name = doctorDisplayName(doctor, fallback: 'this member');
+    final confirmed = context.isDesktopLayout
+        ? await showAppConfirmDialog(
+            context: context,
+            title: context.tr(AppStrings.removeMember),
+            message: '${context.tr(AppStrings.removeMemberConfirm)}\n$name',
+            confirmLabel: context.tr(AppStrings.remove),
+            cancelLabel: context.tr(AppStrings.cancel),
+            destructive: true,
+          )
+        : await _confirmRemoveSheet(doctor);
+    if (confirmed != true || !mounted) return;
+    _remove(doctor);
+  }
+
+  Future<bool?> _confirmRemoveSheet(DoctorModel doctor) {
+    return showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withOpacity(0.55),
@@ -266,8 +283,9 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
         );
       },
     );
+  }
 
-    if (confirmed != true || !mounted) return;
+  void _remove(DoctorModel doctor) {
     final cubit = context.read<GroupMembersCubit>();
     cubit.doctorIdForLoading = doctor.id.toString();
     cubit.removeMemberFromGroup(widget.groupId, doctor.id.toString());
@@ -290,16 +308,21 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
           color: scaffold,
           child: Column(
             children: [
-              SizedBox(height: 10.h),
-              Container(
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: HomeDashboardColors.border(isDark),
-                  borderRadius: BorderRadius.circular(99),
+              // Drag handle on the phone sheet; the desktop side panel has none.
+              if (context.isDesktopLayout)
+                const SizedBox(height: 20)
+              else ...[
+                SizedBox(height: 10.h),
+                Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: HomeDashboardColors.border(isDark),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
-              ),
-              SizedBox(height: 14.h),
+                SizedBox(height: 14.h),
+              ],
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18.w),
                 child: Row(
