@@ -1258,5 +1258,7 @@
   "Patients you marked to follow": "المرضى الذين علّمتهم للمتابعة",
   "{done} of {total}": "{done} من {total}",
   "Final submit": "الإرسال النهائي",
-  "Outcome added": "تمت إضافة النتيجة"
+  "Outcome added": "تمت إضافة النتيجة",
+  "Like": "إعجاب",
+  "Achievement": "إنجاز"
 }

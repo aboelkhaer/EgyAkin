@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 Widget framedRoutePage(BuildContext context, WidgetBuilder builder) {
   return ResponsivePageFrame(
     maxWidth: RouteLayout.maxWidthForRoute(ModalRoute.of(context)),
+    fillsDesktop: RouteLayout.fillsDesktop(ModalRoute.of(context)),
     child: EdgeSwipeBack(child: builder(context)),
   );
 }

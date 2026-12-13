@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
 
 import '../../../../exports.dart';
@@ -12,6 +13,9 @@ class CheckNotificationType extends StatelessWidget {
   final HomeModelResponse homeDataModel;
   final bool isDarkMode;
 
+  /// Desktop rows: draws the divider above the row.
+  final bool showDivider;
+
   const CheckNotificationType({
     super.key,
     required this.notificationModel,
@@ -22,6 +26,7 @@ class CheckNotificationType extends StatelessWidget {
     required this.currentDoctorPoints,
     required this.homeDataModel,
     required this.isDarkMode,
+    this.showDivider = true,
   });
 
   Color get _accent =>
@@ -75,6 +80,8 @@ class CheckNotificationType extends StatelessWidget {
       onTap: onTap,
       onAvatarTap: onAvatarTap,
       fallbackIcon: fallbackIcon,
+      tag: NotificationTypeTag.of(notificationModel.type),
+      showDivider: showDivider,
     );
   }
 

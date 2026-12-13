@@ -1,0 +1,314 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
+
+import '../../../../../exports.dart';
+
+/// Desktop notifications page (≥ 900px): title with the unread count, then
+/// one card with filter pills and the Today / Recent groups. The pills filter
+/// the notifications already loaded; Load more fetches the next page.
+class DesktopNotificationsView extends StatefulWidget {
+  const DesktopNotificationsView({
+    super.key,
+    required this.currentDoctorModel,
+    required this.accountVerification,
+    required this.isSyndicateCardRequired,
+    required this.currentDoctorRole,
+    required this.currentDoctorPoints,
+    required this.homeDataModel,
+    this.scrollController,
+  });
+
+  final DoctorModel currentDoctorModel;
+  final bool accountVerification;
+  final String isSyndicateCardRequired;
+  final String currentDoctorRole;
+  final int currentDoctorPoints;
+  final HomeModelResponse homeDataModel;
+
+  /// The cubit's controller, so scrolling to the end still loads more.
+  final ScrollController? scrollController;
+
+  @override
+  State<DesktopNotificationsView> createState() =>
+      _DesktopNotificationsViewState();
+}
+
+class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
+  bool _unreadOnly = false;
+  NotificationCategory? _category;
+
+  static const _pillCategories = [
+    NotificationCategory.patients,
+    NotificationCategory.consultations,
+    NotificationCategory.community,
+    NotificationCategory.groups,
+    NotificationCategory.achievements,
+  ];
+
+  /// Only types the app knows how to show.
+  static List<NotificationsModel> _known(List<NotificationsModel> list) =>
+      list.where((n) => NotificationCategory.of(n.type) != null).toList();
+
+  bool _matches(NotificationsModel n) {
+    if (_unreadOnly && n.read != false) return false;
+    if (_category != null && NotificationCategory.of(n.type) != _category) {
+      return false;
+    }
+    return true;
+  }
+
+  int _unreadCount(GetAllNotificationsModelResponse data) {
+    final fromApi = int.tryParse(data.unreadCount ?? '') ?? 0;
+    if (fromApi > 0) return fromApi;
+    return [
+      ...?data.todayRecords,
+      ...?data.recentRecords?.data,
+    ].where((n) => n.read == false).length;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final cubit = context.read<NotificationCubit>();
+    return BlocConsumer<NotificationCubit, NotificationState>(
+      listener: (context, state) {
+        state.maybeWhen(
+          orElse: () {},
+          error: (message) =>
+              customSnackBar(context: context, message: message),
+          loaded: (_, __) =>
+              context.read<HomeCubit>().removeNotificationCount(),
+        );
+      },
+      builder: (context, state) {
+        final data = state.maybeWhen(
+          loaded: (data, _) => data,
+          orElse: () => null,
+        );
+        final isLoadingMore = state.maybeWhen(
+          loaded: (_, isSeeMore) => isSeeMore,
+          orElse: () => false,
+        );
+        final unread = data == null ? 0 : _unreadCount(data);
+
+        return Material(
+          color: t.page,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final gutter = constraints.maxWidth >= 1000
+                  ? AppSpace.xxl
+                  : AppSpace.lg;
+              return SingleChildScrollView(
+                controller: widget.scrollController,
+                padding: EdgeInsets.fromLTRB(
+                  gutter,
+                  AppSpace.xl,
+                  gutter,
+                  AppSpace.xxl,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 920),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppPageHeader(
+                          title: context.tr(AppStrings.notification),
+                          overline: unread > 0
+                              ? '$unread ${context.tr(AppStrings.unread)}'
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpace.lg),
+                        AppCard(
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildPills(context, data),
+                              if (data == null)
+                                const Padding(
+                                  padding: EdgeInsets.all(48),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                    ),
+                                  ),
+                                )
+                              else
+                                ..._buildGroups(context, data),
+                              _buildFooter(context, cubit, data, isLoadingMore),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPills(
+    BuildContext context,
+    GetAllNotificationsModelResponse? data,
+  ) {
+    final all = data == null
+        ? const <NotificationsModel>[]
+        : _known([...?data.todayRecords, ...?data.recentRecords?.data]);
+    final unread = all.where((n) => n.read == false).length;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.tokens.divider)),
+      ),
+      child: Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          AppFilterPill(
+            label: context.tr(AppStrings.all),
+            selected: !_unreadOnly && _category == null,
+            onTap: () => setState(() {
+              _unreadOnly = false;
+              _category = null;
+            }),
+          ),
+          AppFilterPill(
+            label: unread > 0
+                ? '${context.tr(AppStrings.markAsUnread)} $unread'
+                : context.tr(AppStrings.markAsUnread),
+            selected: _unreadOnly,
+            onTap: () => setState(() {
+              _unreadOnly = true;
+              _category = null;
+            }),
+          ),
+          for (final c in _pillCategories)
+            AppFilterPill(
+              label: context.tr(c.filterLabel!),
+              selected: _category == c,
+              onTap: () => setState(() {
+                _unreadOnly = false;
+                _category = c;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildGroups(
+    BuildContext context,
+    GetAllNotificationsModelResponse data,
+  ) {
+    final today = _known(data.todayRecords ?? []).where(_matches).toList();
+    final recent = _known(
+      data.recentRecords?.data ?? [],
+    ).where(_matches).toList();
+    if (today.isEmpty && recent.isEmpty) {
+      final nothingAtAll = _known([
+        ...?data.todayRecords,
+        ...?data.recentRecords?.data,
+      ]).isEmpty;
+      return [
+        Padding(
+          padding: const EdgeInsets.all(18),
+          child: AppEmptyState(
+            message: context.tr(
+              nothingAtAll
+                  ? AppStrings.youreAllCaughtUp
+                  : AppStrings.noResultsFound,
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      if (today.isNotEmpty) ...[
+        _GroupLabel(context.tr(AppStrings.todayUpper), showDivider: false),
+        for (var i = 0; i < today.length; i++) _row(today[i]),
+      ],
+      if (recent.isNotEmpty) ...[
+        _GroupLabel(
+          context.tr(AppStrings.recentUpper),
+          showDivider: today.isNotEmpty,
+        ),
+        for (var i = 0; i < recent.length; i++) _row(recent[i]),
+      ],
+    ];
+  }
+
+  Widget _row(NotificationsModel n) {
+    return CheckNotificationType(
+      key: ValueKey('notification-${n.id}-${n.type}'),
+      notificationModel: n,
+      currentDoctorModel: widget.currentDoctorModel,
+      accountVerification: widget.accountVerification,
+      isSyndicateCardRequired: widget.isSyndicateCardRequired,
+      currentDoctorRole: widget.currentDoctorRole,
+      currentDoctorPoints: widget.currentDoctorPoints,
+      homeDataModel: widget.homeDataModel,
+      isDarkMode: Theme.of(context).brightness == Brightness.dark,
+    );
+  }
+
+  Widget _buildFooter(
+    BuildContext context,
+    NotificationCubit cubit,
+    GetAllNotificationsModelResponse? data,
+    bool isLoadingMore,
+  ) {
+    final lastPage = data?.recentRecords?.lastPage ?? 1;
+    final hasMore = data != null && cubit.currentPage < lastPage;
+    if (!hasMore && !isLoadingMore) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.tokens.divider)),
+      ),
+      alignment: Alignment.center,
+      child: AppButton.tinted(
+        label: context.tr(AppStrings.loadMore),
+        size: AppButtonSize.small,
+        isLoading: isLoadingMore,
+        onPressed: () {
+          if (cubit.isLoadingMoreForScroll) return;
+          cubit.isLoadingMoreForScroll = true;
+          cubit.loadMoreNotifications();
+        },
+      ),
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.label, {this.showDivider = true});
+
+  final String label;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+      decoration: BoxDecoration(
+        border: showDivider ? Border(top: BorderSide(color: t.divider)) : null,
+      ),
+      child: Text(
+        label,
+        style: AppText.caption.copyWith(
+          color: t.muted,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
+        ),
+      ),
+    );
+  }
+}

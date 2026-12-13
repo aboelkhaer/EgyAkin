@@ -64,6 +64,16 @@ abstract final class RouteLayout {
 
   static double? maxWidthFor(String? routeName) => _maxWidths[routeName];
 
+  /// Routes with their own desktop layout: on desktop (≥ 900px) they fill
+  /// the content area instead of the centred column above.
+  static const Set<String> _desktopFullWidth = {
+    AppRoutes.notification,
+    AppRoutes.consultation,
+  };
+
+  static bool fillsDesktop(Route<dynamic>? route) =>
+      _desktopFullWidth.contains(nameOf(route));
+
   static double? maxWidthForRoute(Route<dynamic>? route) =>
       maxWidthFor(nameOf(route));
 

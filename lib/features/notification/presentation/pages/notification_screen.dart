@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/desktop/desktop_notifications_view.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_loading_shimmer.dart';
 
 import '../../../../exports.dart';
@@ -86,6 +87,18 @@ class _NotificationScreenState extends State<NotificationScreen>
   @override
   Widget build(BuildContext context) {
     final cubit = NotificationCubit.get(context);
+
+    if (context.isDesktopLayout) {
+      return DesktopNotificationsView(
+        currentDoctorModel: widget.currentDoctorModel,
+        accountVerification: widget.accountVerification,
+        isSyndicateCardRequired: widget.isSyndicateCardRequired,
+        currentDoctorRole: widget.currentDoctorRole,
+        currentDoctorPoints: widget.currentDoctorPoints,
+        homeDataModel: widget.homeDataModel,
+        scrollController: _cubit.scrollController,
+      );
+    }
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {

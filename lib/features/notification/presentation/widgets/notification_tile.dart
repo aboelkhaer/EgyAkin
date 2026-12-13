@@ -1,4 +1,6 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 
 import '../../../../exports.dart';
 
@@ -12,6 +14,12 @@ class NotificationTile extends StatelessWidget {
   final VoidCallback? onAvatarTap;
   final IconData? fallbackIcon;
 
+  /// Type tag shown on desktop rows.
+  final NotificationTypeTag? tag;
+
+  /// Draws the top divider of a desktop row.
+  final bool showDivider;
+
   const NotificationTile({
     super.key,
     required this.isDarkMode,
@@ -22,6 +30,8 @@ class NotificationTile extends StatelessWidget {
     this.onTap,
     this.onAvatarTap,
     this.fallbackIcon,
+    this.tag,
+    this.showDivider = true,
   });
 
   Color get _accent => HomeDashboardColors.primary(isDarkMode);
@@ -40,6 +50,8 @@ class NotificationTile extends StatelessWidget {
             createdAt.toString(),
             context,
           );
+
+    if (context.isDesktopLayout) return _buildDesktop(context, timeLabel);
 
     return Material(
       color: Colors.transparent,
@@ -195,6 +207,104 @@ class NotificationTile extends StatelessWidget {
   }
 }
 
+
+extension on NotificationTile {
+  /// Desktop row: unread dot, avatar, text, then time and type tag.
+  Widget _buildDesktop(BuildContext context, String timeLabel) {
+    final t = context.tokens;
+    final tagLabel = tag == null ? null : context.tr(tag!.label);
+    return Material(
+      color: isRead ? Colors.transparent : t.primarySoft.withValues(alpha: 0.45),
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: t.rowHover,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 14, 18, 14),
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(top: BorderSide(color: t.divider))
+                : null,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 10,
+                child: isRead
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Container(
+                          key: const ValueKey('notification-unread-dot'),
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: t.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 8),
+              MouseRegion(
+                cursor: onAvatarTap == null
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: onAvatarTap,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: ClipOval(
+                      child: avatar ??
+                          ColoredBox(
+                            color: t.primarySoft,
+                            child: Icon(
+                              fallbackIcon ?? Icons.notifications_rounded,
+                              size: 18,
+                              color: t.primaryText,
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(
+                    content,
+                    style: AppText.table.copyWith(
+                      color: t.ink,
+                      fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpace.lg),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (timeLabel.isNotEmpty)
+                    Text(
+                      timeLabel,
+                      style: AppText.caption.copyWith(color: t.muted),
+                    ),
+                  if (tagLabel != null) ...[
+                    const SizedBox(height: 6),
+                    AppStatusPill(label: tagLabel, tone: tag!.tone),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class NotificationAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? initial;
@@ -228,7 +338,7 @@ class NotificationAvatar extends StatelessWidget {
           letter,
           style: TextStyle(
             fontWeight: FontWeight.w800,
-            fontSize: 14.sp,
+            fontSize: context.isDesktopLayout ? 14 : 14.sp,
             color: accent,
           ),
         ),

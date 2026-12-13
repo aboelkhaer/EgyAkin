@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:egy_akin/app/responsive/breakpoints.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:flutter/material.dart';
 
 /// On wide windows, shows a pushed page as a centered column [maxWidth] wide
@@ -12,7 +14,11 @@ class ResponsivePageFrame extends StatelessWidget {
     super.key,
     required this.maxWidth,
     required this.child,
+    this.fillsDesktop = false,
   });
+
+  /// The page has its own desktop layout: no column on desktop (≥ 900px).
+  final bool fillsDesktop;
 
   /// `null` leaves the page full-window (it lays out its own wide UI).
   final double? maxWidth;
@@ -25,7 +31,9 @@ class ResponsivePageFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxWidth = this.maxWidth;
     final media = MediaQuery.of(context);
-    if (maxWidth == null || media.size.width < maxWidth + _minGutters) {
+    if (maxWidth == null ||
+        media.size.width < maxWidth + _minGutters ||
+        (fillsDesktop && context.isDesktopLayout)) {
       return child;
     }
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -104,6 +112,7 @@ class FramedPageTransitionsBuilder extends PageTransitionsBuilder {
       secondaryAnimation,
       ResponsivePageFrame(
         maxWidth: maxWidthFor(route),
+        fillsDesktop: RouteLayout.fillsDesktop(route),
         child: child,
       ),
     );

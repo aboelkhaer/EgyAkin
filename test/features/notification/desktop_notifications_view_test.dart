@@ -1,0 +1,139 @@
+import 'package:dartz/dartz.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/desktop/desktop_notifications_view.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeRepo implements NotificationRepository {
+  _FakeRepo(this.data);
+
+  final GetAllNotificationsModelResponse data;
+
+  @override
+  Future<Either<Failure, GetAllNotificationsModelResponse>> getAllNotifications(
+    int page,
+  ) async => Right(data);
+
+  @override
+  Future<Either<Failure, UpdateNotificationModelResponse>>
+  updateNotification() async =>
+      const Right(UpdateNotificationModelResponse(value: true));
+}
+
+NotificationsModel _n(
+  int id,
+  String type,
+  String content, {
+  bool read = true,
+}) => NotificationsModel(
+  id: id,
+  type: type,
+  content: content,
+  read: read,
+  typeId: id,
+  createdAt: DateTime.now().toIso8601String(),
+  typeDoctor: const TypeDoctorForNotificationModel(id: 11, firstName: 'Sara'),
+);
+
+final _data = GetAllNotificationsModelResponse(
+  value: true,
+  unreadCount: '2',
+  todayRecords: [
+    _n(1, 'Consultation', 'Dr. Ahmed asked you about Mona', read: false),
+    _n(2, 'group_invitation', 'Dr. Khaled invited you to a group', read: false),
+  ],
+  recentRecords: RecentNotificationForPagenationModel(
+    data: [
+      _n(3, 'PostLike', 'Dr. Mariam liked your post'),
+      _n(4, 'unknown_type', 'Hidden row'),
+    ],
+    lastPage: 2,
+  ),
+);
+
+void main() {
+  test('categories and tags cover the known types', () {
+    expect(
+      NotificationCategory.of('Consultation'),
+      NotificationCategory.consultations,
+    );
+    expect(NotificationCategory.of('PostLike'), NotificationCategory.community);
+    expect(
+      NotificationCategory.of('group_join_declined'),
+      NotificationCategory.groups,
+    );
+    expect(
+      NotificationCategory.of(AppStrings.outcome),
+      NotificationCategory.patients,
+    );
+    expect(NotificationCategory.of('nope'), isNull);
+    expect(NotificationTypeTag.of('CommentLike')?.label, AppStrings.likeTag);
+    expect(
+      NotificationTypeTag.of('group_invitation')?.label,
+      AppStrings.chatTypeGroup,
+    );
+  });
+
+  testWidgets('pills filter the loaded list and rows show dots and tags', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = _FakeRepo(_data);
+    final cubit = NotificationCubit(
+      UpdateNotificationUsecase(repo),
+      GetAllNotificationUsecase(repo),
+    );
+    await cubit.getAllNotifications();
+
+    await tester.pumpWidget(
+      BlocProvider<LocalizationBloc>(
+        create: (_) => LocalizationBloc(),
+        child: BlocProvider<NotificationCubit>.value(
+          value: cubit,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: DesktopNotificationsView(
+                currentDoctorModel: DoctorModel(id: 7),
+                accountVerification: true,
+                isSyndicateCardRequired: 'Verified',
+                currentDoctorRole: 'User',
+                currentDoctorPoints: 10,
+                homeDataModel: HomeModelResponse(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Dr. Ahmed asked you about Mona'), findsOneWidget);
+    expect(find.text('Dr. Mariam liked your post'), findsOneWidget);
+    expect(find.text('Hidden row'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('notification-unread-dot')),
+      findsNWidgets(2),
+    );
+    expect(find.text(AppStrings.likeTag), findsOneWidget);
+    expect(find.text(AppStrings.loadMore), findsOneWidget);
+
+    await tester.tap(find.text('${AppStrings.markAsUnread} 2'));
+    await tester.pump();
+    expect(find.text('Dr. Mariam liked your post'), findsNothing);
+    expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.groups));
+    await tester.pump();
+    expect(find.text('Dr. Ahmed asked you about Mona'), findsNothing);
+    expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.achievements));
+    await tester.pump();
+    expect(find.text(AppStrings.noResultsFound), findsOneWidget);
+
+    await cubit.close();
+  });
+}

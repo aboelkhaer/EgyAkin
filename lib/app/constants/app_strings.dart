@@ -1590,4 +1590,8 @@ class AppStrings {
       'This email is already in your invite list.';
   static const String emailInvitesCouldNotAutoSend =
       'Consultation created, but email invites could not be sent automatically. Open the consultation and invite again from search.';
+
+  // Desktop notifications
+  static const String likeTag = 'Like';
+  static const String achievementTag = 'Achievement';
 }
