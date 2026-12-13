@@ -19,6 +19,10 @@ class DesktopShellController extends ChangeNotifier {
   /// same tab-switch side effects as the phone bottom bar.
   ValueChanged<int>? homeTabHandler;
 
+  /// Set by the desktop search page while it is mounted, so Ctrl/Cmd+K
+  /// focuses its field instead of opening a second search page.
+  VoidCallback? searchFocusHandler;
+
   /// True once the signed-in home is on the stack. Sign-in, register,
   /// onboarding and splash never have it under them.
   bool get hasHome =>

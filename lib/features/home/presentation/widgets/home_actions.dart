@@ -124,6 +124,24 @@ abstract final class HomeActions {
     );
   }
 
+  /// Opens search with the same arguments as the home search bar.
+  static void openSearch({
+    required DoctorModel currentDoctorModel,
+    required HomeModelResponse homeDataModel,
+  }) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.search,
+      arguments: AppRoutesArgs.searchRouteArgs(
+        currentDoctorModel: currentDoctorModel,
+        verified: homeDataModel.verified ?? false,
+        isSyndicateCardRequired: homeDataModel.isSyndicateCardRequired ?? '',
+        currentDoctorRole: homeDataModel.role.toString(),
+        currentDoctorPoints: parseHomeInt(homeDataModel.scoreValue),
+        homeDataModel: homeDataModel,
+      ),
+    );
+  }
+
   static void openGfrCalculator(HomeModelResponse homeDataModel) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.gfrCalculator,

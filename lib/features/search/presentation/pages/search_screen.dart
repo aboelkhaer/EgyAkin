@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
+import 'package:egy_akin/features/search/presentation/widgets/desktop/desktop_search_view.dart';
 
 import '../../../../exports.dart';
 
@@ -154,9 +155,75 @@ class _SearchScreenState extends State<SearchScreen>
     cubit.getSearchHome(isVerifiedUser(widget.isSyndicateCardRequired));
   }
 
+  String _hint(BuildContext context) => widget.patientsOnly
+      ? context.tr(AppStrings.searchPatientsEllipsis)
+      : '${isVerifiedUser(widget.isSyndicateCardRequired) ? context.tr(AppStrings.search) : context.tr(AppStrings.searchForDoses)}...';
+
+  void _openOutcome(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.outcome,
+      arguments: AppRoutesArgs.outcomeRouteArgs(
+        verified: widget.accountVerification,
+        outcomeStatus: patient.sections?.outcomeStatus ?? false,
+        patientName: patient.name.toString(),
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        doctorId: patient.doctor?.id.toString() ?? '',
+        isSyndicateCardRequired: widget.isSyndicateCardRequired,
+        currentDoctorRole: widget.currentDoctorRole,
+        currentDoctorPoints: widget.currentDoctorPoints,
+        homeDataModel: widget.homeDataModel,
+      ),
+    );
+  }
+
+  void _openComments(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.comments,
+      arguments: AppRoutesArgs.patientCommentsRouteArgs(
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        currentDoctorRole: widget.currentDoctorRole,
+        homeDataModel: widget.homeDataModel,
+        verified: widget.accountVerification,
+        patientName: patient.name.toString(),
+        currentDoctorPoints: widget.currentDoctorPoints,
+        isSyndicateCardRequired: widget.isSyndicateCardRequired,
+      ),
+    );
+  }
+
+  void _openPatient(PatientHomeDataModel patient) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.patientSections,
+      arguments: AppRoutesArgs.patientSectionsRouteArguments(
+        patientId: patient.id.toString(),
+        currentDoctorModel: widget.currentDoctorModel,
+        currentDoctorPoints: widget.currentDoctorPoints,
+        currentDoctorRole: widget.homeDataModel.role.toString(),
+        homeDataModel: widget.homeDataModel,
+        isAllDataOpen: false,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = SearchCubit.get(context);
+    if (context.isDesktopLayout) {
+      return Scaffold(
+        body: DesktopSearchView(
+          cubit: cubit,
+          patientsOnly: widget.patientsOnly,
+          showFilters: _canSearchPatients && !widget.patientsOnly,
+          hint: _hint(context),
+          onSearch: () => _runSearch(cubit),
+          onOpenPatient: _openPatient,
+          onOutcome: _openOutcome,
+          onAddComment: _openComments,
+        ),
+      );
+    }
     final topInset = MediaQuery.paddingOf(context).top;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
@@ -198,9 +265,7 @@ class _SearchScreenState extends State<SearchScreen>
                         isDark: isDark,
                         primary: primary,
                         controller: cubit.searchController,
-                        hintText: widget.patientsOnly
-                            ? context.tr(AppStrings.searchPatientsEllipsis)
-                            : '${isVerifiedUser(widget.isSyndicateCardRequired) ? context.tr(AppStrings.search) : context.tr(AppStrings.searchForDoses)}...',
+                        hintText: _hint(context),
                         onClear: () {
                           cubit.clearSearchResults();
                           setState(() {});

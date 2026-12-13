@@ -1632,4 +1632,7 @@ class AppStrings {
   static const String gfrStageG3b = 'Moderately to severely decreased';
   static const String gfrStageG4 = 'Severely decreased';
   static const String gfrStageG5 = 'Kidney failure';
+
+  // Desktop search
+  static const String doses = 'Doses';
 }
