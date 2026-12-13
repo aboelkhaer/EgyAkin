@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -156,9 +157,168 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
     );
   }
 
+  void _onLoaded(DoctorInfoViewCubit cubit) {
+    if (widget.isNavigateToTheButtonOfInformationTab &&
+        !_didAutoScrollToSyndicate) {
+      _didAutoScrollToSyndicate = true;
+      if (_tabController.index != 0) {
+        _tabController.animateTo(0);
+      }
+      Future.delayed(const Duration(milliseconds: 280), () {
+        if (!mounted) return;
+        cubit.scrollToSyndicateCardSection();
+      });
+    } else {
+      // Keep scroll in range after content height changes
+      // (e.g. syndicate card confirm/reject).
+      cubit.clampDoctorInfoScroll();
+    }
+  }
+
+  void _openOwnProfile() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      navigatorKey.currentState?.pushReplacementNamed(
+        AppRoutes.home,
+        arguments: 4,
+      );
+    });
+  }
+
+  void _openImage(String imageUrl) {
+    Navigator.push(context, FullScreenImage.route(imageUrl: imageUrl));
+  }
+
+  _MetricsRail _metrics(bool isDark, Color primary, DoctorInfoViewState state) {
+    return _MetricsRail(
+      isDark: isDark,
+      primary: primary,
+      state: state,
+      doctorId: widget.doctorId,
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      accountVerification: widget.accountVerification,
+      currentDoctorPoints: widget.currentDoctorPoints,
+      isSyndicateCardRequired: widget.isSyndicateCardRequired,
+      currentDoctorRole: widget.currentDoctorRole,
+    );
+  }
+
+  /// Desktop: a header card (photo, name, credentials and Message or Edit),
+  /// the metrics as tiles, then Information / Achievements tabs in a card.
+  Widget _buildDesktop(BuildContext context, DoctorInfoViewCubit cubit) {
+    final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: t.page,
+      body: BlocConsumer<DoctorInfoViewCubit, DoctorInfoViewState>(
+        listener: (context, state) {
+          state.maybeWhen(
+            orElse: () {},
+            loaded: (_, __, ___, ____, _____, ______) => _onLoaded(cubit),
+          );
+        },
+        builder: (context, state) {
+          final doctorInfo = state.maybeWhen(
+            loaded: (info, _, __, ___, ____, _____) => info,
+            orElse: () => null,
+          );
+          final metrics = doctorInfo == null
+              ? const <_MetricItem>[]
+              : _metrics(dark, t.primary, state).itemsFor(context, doctorInfo);
+          return SingleChildScrollView(
+            controller: cubit.doctorInfoViewScrollController,
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 40),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (doctorInfo == null)
+                      state.maybeWhen(
+                        error: (message) => AppEmptyState(message: message),
+                        orElse: () => const Padding(
+                          padding: EdgeInsets.all(48),
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      )
+                    else ...[
+                      _DesktopDoctorHeader(
+                        doctor: doctorInfo.data,
+                        isOwnProfile: _isOwnProfile,
+                        onEdit: _openOwnProfile,
+                        onMessage: _openChatWithDoctor,
+                        onOpenImage: _openImage,
+                      ),
+                      if (metrics.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            for (var i = 0; i < metrics.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 16),
+                              Expanded(
+                                child: AppKpiTile(
+                                  key: ValueKey('doctor-metric-$i'),
+                                  label: metrics[i].label,
+                                  value: metrics[i].value,
+                                  onTap: metrics[i].onTap,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      AppCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                              child: AppUnderlineTabs(
+                                labels: [
+                                  context.tr(AppStrings.information),
+                                  context.tr(AppStrings.achievements),
+                                ],
+                                selectedIndex: _tabController.index,
+                                onChanged: _tabController.animateTo,
+                              ),
+                            ),
+                            KeyedSubtree(
+                              key: _tabBodyKey,
+                              child: _tabController.index == 0
+                                  ? InformationTab(
+                                      nestInParentScroll: true,
+                                      homeDataModel: widget.homeDataModel,
+                                      currentDoctorModel:
+                                          widget.currentDoctorModel,
+                                    )
+                                  : AchievementsTab(
+                                      nestInParentScroll: true,
+                                      isProfileFeature: false,
+                                      currentDoctorId: widget.doctorId,
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = DoctorInfoViewCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(context, cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -186,21 +346,7 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                     achievements,
                     changesCounter,
                   ) {
-                    if (widget.isNavigateToTheButtonOfInformationTab &&
-                        !_didAutoScrollToSyndicate) {
-                      _didAutoScrollToSyndicate = true;
-                      if (_tabController.index != 0) {
-                        _tabController.animateTo(0);
-                      }
-                      Future.delayed(const Duration(milliseconds: 280), () {
-                        if (!mounted) return;
-                        cubit.scrollToSyndicateCardSection();
-                      });
-                    } else {
-                      // Keep scroll in range after content height changes
-                      // (e.g. syndicate card confirm/reject).
-                      cubit.clampDoctorInfoScroll();
-                    }
+                    _onLoaded(cubit);
                   },
                 );
               },
@@ -221,21 +367,9 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                           isOwnProfile: _isOwnProfile,
                           state: state,
                           onBack: () => Navigator.of(context).maybePop(),
-                          onEdit: () {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              navigatorKey.currentState?.pushReplacementNamed(
-                                AppRoutes.home,
-                                arguments: 4,
-                              );
-                            });
-                          },
+                          onEdit: _openOwnProfile,
                           onChat: _openChatWithDoctor,
-                          onOpenImage: (imageUrl) {
-                            Navigator.push(
-                              context,
-                              FullScreenImage.route(imageUrl: imageUrl),
-                            );
-                          },
+                          onOpenImage: _openImage,
                         ),
                       ),
                     ),
@@ -245,19 +379,7 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                         child: Column(
                           children: [
                             SizedBox(height: 4.h),
-                            _MetricsRail(
-                              isDark: isDark,
-                              primary: primary,
-                              state: state,
-                              doctorId: widget.doctorId,
-                              currentDoctorModel: widget.currentDoctorModel,
-                              homeDataModel: widget.homeDataModel,
-                              accountVerification: widget.accountVerification,
-                              currentDoctorPoints: widget.currentDoctorPoints,
-                              isSyndicateCardRequired:
-                                  widget.isSyndicateCardRequired,
-                              currentDoctorRole: widget.currentDoctorRole,
-                            ),
+                            _metrics(isDark, primary, state),
                             SizedBox(height: 12.h),
                           ],
                         ),
@@ -924,26 +1046,11 @@ class _MetricsRail extends StatelessWidget {
     required this.currentDoctorRole,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return state.maybeWhen(
-      orElse: () => SizedBox(
-        height: 96.h,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          itemBuilder: (_, __) => Container(
-            width: 120.w,
-            decoration: BoxDecoration(
-              color: HomeDashboardColors.cardBg(isDark),
-              borderRadius: BorderRadius.circular(18.r),
-            ),
-          ),
-          separatorBuilder: (_, __) => SizedBox(width: 10.w),
-          itemCount: 3,
-        ),
-      ),
-      loaded: (doctorInfo, _, __, ___, ____, _____) {
+  /// The metric cards for a loaded profile (shared with the desktop page).
+  List<_MetricItem> itemsFor(
+    BuildContext context,
+    DoctorInfoViewModelResponse? doctorInfo,
+  ) {
         final verified =
             isVerifiedUser(doctorInfo?.data?.isSyndicateCardRequired);
         final doctorNameValue = doctorName(
@@ -952,7 +1059,7 @@ class _MetricsRail extends StatelessWidget {
           role: doctorInfo?.data?.isSyndicateCardRequired?.toString() ?? '',
         );
 
-        final items = <_MetricItem>[
+        return <_MetricItem>[
           if (verified)
             _MetricItem(
               icon: Icons.people_alt_rounded,
@@ -983,15 +1090,15 @@ class _MetricsRail extends StatelessWidget {
               value: doctorInfo?.scoreValue?.toString() ?? '0',
               label: context.tr(AppStrings.score),
               onTap: () {
-                showCustomBottomSheet(
-                  context: context,
-                  builder: (context) {
-                    return BlocProvider(
+                Widget sheet(BuildContext context) => BlocProvider(
                       create: (context) => ScoreHistoryCubit(sl()),
                       child: ScoreHistoryScreen(doctorId: doctorId),
                     );
-                  },
-                );
+                if (context.isDesktopLayout) {
+                  showAppSidePanel<void>(context: context, builder: sheet);
+                } else {
+                  showCustomBottomSheet(context: context, builder: sheet);
+                }
               },
             ),
           _MetricItem(
@@ -1029,6 +1136,29 @@ class _MetricsRail extends StatelessWidget {
             },
           ),
         ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return state.maybeWhen(
+      orElse: () => SizedBox(
+        height: 96.h,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          itemBuilder: (_, __) => Container(
+            width: 120.w,
+            decoration: BoxDecoration(
+              color: HomeDashboardColors.cardBg(isDark),
+              borderRadius: BorderRadius.circular(18.r),
+            ),
+          ),
+          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          itemCount: 3,
+        ),
+      ),
+      loaded: (doctorInfo, _, __, ___, ____, _____) {
+        final items = itemsFor(context, doctorInfo);
 
         return SizedBox(
           height: 104.h,
@@ -1255,6 +1385,179 @@ class _SegmentedTabs extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _DesktopDoctorHeader extends StatelessWidget {
+  const _DesktopDoctorHeader({
+    required this.doctor,
+    required this.isOwnProfile,
+    required this.onEdit,
+    required this.onMessage,
+    required this.onOpenImage,
+  });
+
+  final DoctorModel? doctor;
+  final bool isOwnProfile;
+  final VoidCallback onEdit;
+  final VoidCallback onMessage;
+  final ValueChanged<String> onOpenImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final firstName = doctor?.firstName?.trim() ?? '';
+    final lastName = doctor?.lastName?.trim() ?? '';
+    final name = doctorName(
+      firstName: firstName,
+      lastName: lastName,
+      role: doctor?.isSyndicateCardRequired ?? '',
+    );
+    final image = doctor?.image?.toString() ?? '';
+    final verified = doctor?.isSyndicateCardRequired == 'Verified';
+    final noData = context.tr(AppStrings.noData);
+    String orNoData(String? value) =>
+        (value == null || value.trim().isEmpty) ? noData : value.trim();
+    final subtitle = [
+      capitalizeFirstText(doctor?.specialty ?? AppStrings.empty) ?? '',
+      doctor?.workingplace?.trim() ?? '',
+    ].where((part) => part.isNotEmpty).join(' · ');
+    final initials = [firstName, lastName]
+        .where((part) => part.isNotEmpty)
+        .map((part) => part[0].toUpperCase())
+        .join();
+
+    Widget credential(String label, String value) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppText.caption.copyWith(color: t.muted)),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.table.copyWith(
+                  color: t.ink,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return AppCard(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              MouseRegion(
+                cursor: image.isEmpty
+                    ? MouseCursor.defer
+                    : SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: image.isEmpty ? null : () => onOpenImage(image),
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: t.primarySoft,
+                    ),
+                    child: ClipOval(
+                      child: image.isEmpty
+                          ? Center(
+                              child: Text(
+                                initials.isEmpty ? 'D' : initials,
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.primaryText,
+                                ),
+                              ),
+                            )
+                          : CustomCachedNetworkImage(
+                              imageUrl: image,
+                              height: 88,
+                              width: 88,
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.pageTitle.copyWith(color: t.ink),
+                          ),
+                        ),
+                        if (verified) ...[
+                          const SizedBox(width: 10),
+                          AppStatusPill.submitted(
+                            label: context.tr(AppStrings.verifiedClinician),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body.copyWith(color: t.muted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              if (isOwnProfile)
+                AppButton.secondary(
+                  key: const ValueKey('doctor-edit'),
+                  label: context.tr(AppStrings.editProfile),
+                  icon: Icons.edit_outlined,
+                  onPressed: onEdit,
+                )
+              else
+                AppButton(
+                  key: const ValueKey('doctor-message'),
+                  label: context.tr(AppStrings.message),
+                  icon: Icons.chat_bubble_outline_rounded,
+                  onPressed: onMessage,
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Divider(height: 1, color: t.divider),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              credential(context.tr(AppStrings.job), orNoData(doctor?.job)),
+              credential(
+                context.tr(AppStrings.highestDegree),
+                orNoData(doctor?.highestdegree),
+              ),
+              credential(
+                context.tr(AppStrings.specialty),
+                orNoData(doctor?.specialty),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
