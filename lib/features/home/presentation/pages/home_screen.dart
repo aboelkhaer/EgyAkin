@@ -498,10 +498,12 @@ class _HomeScreenState extends State<HomeScreen>
                                       index == homeCubit.inboxTabIndex) {
                                     return const SizedBox.shrink();
                                   }
-                                  // The desktop home dashboard draws its own
-                                  // header.
+                                  // The desktop home dashboard and patients
+                                  // page draw their own header.
                                   if (context.isDesktopLayout &&
-                                      index == homeCubit.homeTabIndex) {
+                                      (index == homeCubit.homeTabIndex ||
+                                          index ==
+                                              homeCubit.patientsTabIndex)) {
                                     return const SizedBox.shrink();
                                   }
 

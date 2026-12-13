@@ -1247,5 +1247,16 @@
   "filled": "مكتمل",
   "Missing": "ناقص",
   "Create patient and continue": "إنشاء المريض والمتابعة",
-  "Browse": "تصفح"
+  "Browse": "تصفح",
+  "Doctor": "الطبيب",
+  "Actions": "الإجراءات",
+  "Export filtered": "تصدير النتائج",
+  "Filtered by": "مُصفّى حسب",
+  "Showing {shown} of {total}": "عرض {shown} من {total}",
+  "Patients you added": "المرضى الذين أضفتهم",
+  "All patients in the network": "كل المرضى في الشبكة",
+  "Patients you marked to follow": "المرضى الذين علّمتهم للمتابعة",
+  "{done} of {total}": "{done} من {total}",
+  "Final submit": "الإرسال النهائي",
+  "Outcome added": "تمت إضافة النتيجة"
 }

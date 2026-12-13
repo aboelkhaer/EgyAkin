@@ -1245,5 +1245,16 @@
   "filled": "filled",
   "Missing": "Missing",
   "Create patient and continue": "Create patient and continue",
-  "Browse": "Browse"
+  "Browse": "Browse",
+  "Doctor": "Doctor",
+  "Actions": "Actions",
+  "Export filtered": "Export filtered",
+  "Filtered by": "Filtered by",
+  "Showing {shown} of {total}": "Showing {shown} of {total}",
+  "Patients you added": "Patients you added",
+  "All patients in the network": "All patients in the network",
+  "Patients you marked to follow": "Patients you marked to follow",
+  "{done} of {total}": "{done} of {total}",
+  "Final submit": "Final submit",
+  "Outcome added": "Outcome added"
 }

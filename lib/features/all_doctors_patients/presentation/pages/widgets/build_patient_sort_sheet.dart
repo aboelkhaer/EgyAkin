@@ -66,34 +66,9 @@ class _BuildPatientSortSheetState extends State<BuildPatientSortSheet>
     return null;
   }
 
-  /// Maps API sort keys to localized labels (falls back to API label / key).
-  String _localizedOptionLabel(
-    BuildContext context,
-    SortOptionModelResponse option,
-  ) {
-    final key = option.key;
-    final mapped = switch (key) {
-      'updated_at' => AppStrings.sortByLastUpdated,
-      'created_at' => AppStrings.sortByRegistrationDate,
-      'name' => AppStrings.sortByPatientName,
-      'hospital' => AppStrings.sortByHospital,
-      'age' => AppStrings.sortByAge,
-      'doctor_name' => AppStrings.sortByDoctorName,
-      'marked_at' || 'date_marked' => AppStrings.sortByDateMarked,
-      _ => null,
-    };
-    if (mapped != null) return context.tr(mapped);
-
-    final raw = (option.label ?? option.key ?? '').trim();
-    if (raw.isEmpty) return '';
-    // If the API already sends an English label we know, translate it.
-    final fromLabel = context.tr(raw);
-    return fromLabel;
-  }
-
   String? _selectedLocalizedLabel(BuildContext context) {
     for (final o in widget.options) {
-      if (o.key == _key) return _localizedOptionLabel(context, o);
+      if (o.key == _key) return patientSortOptionLabel(context, o);
     }
     return null;
   }
@@ -257,7 +232,7 @@ class _BuildPatientSortSheetState extends State<BuildPatientSortSheet>
                               final option = widget.options[index];
                               final selected = option.key == _key;
                               return _SortOptionTile(
-                                label: _localizedOptionLabel(context, option),
+                                label: patientSortOptionLabel(context, option),
                                 icon: _iconFor(option.key),
                                 selected: selected,
                                 enabled: !_applying,
@@ -599,4 +574,29 @@ class _SegmentChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Maps API sort keys to localized labels (falls back to API label / key).
+String patientSortOptionLabel(
+  BuildContext context,
+  SortOptionModelResponse option,
+) {
+  final key = option.key;
+  final mapped = switch (key) {
+    'updated_at' => AppStrings.sortByLastUpdated,
+    'created_at' => AppStrings.sortByRegistrationDate,
+    'name' => AppStrings.sortByPatientName,
+    'hospital' => AppStrings.sortByHospital,
+    'age' => AppStrings.sortByAge,
+    'doctor_name' => AppStrings.sortByDoctorName,
+    'marked_at' || 'date_marked' => AppStrings.sortByDateMarked,
+    _ => null,
+  };
+  if (mapped != null) return context.tr(mapped);
+
+  final raw = (option.label ?? option.key ?? '').trim();
+  if (raw.isEmpty) return '';
+  // If the API already sends an English label we know, translate it.
+  final fromLabel = context.tr(raw);
+  return fromLabel;
 }

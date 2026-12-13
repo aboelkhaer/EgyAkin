@@ -6,6 +6,12 @@ import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widget
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_loading.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
+import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
+import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_state.dart';
+import 'package:egy_akin/injection_container.dart' as di;
 
 import '../../../../../exports.dart';
 
@@ -23,6 +29,9 @@ class HomePatientsTab extends StatefulWidget {
 
 class _HomePatientsTabState extends State<HomePatientsTab> {
   bool _showMyPatients = true;
+
+  /// Desktop only: the Marked tab is showing.
+  bool _showMarked = false;
   bool _usingFilteredResults = false;
   bool _preparingFilters = false;
   bool _isSorting = false;
@@ -34,6 +43,10 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   late final CurrentDoctorPatientsCubit _myPatientsCubit;
   late final ScrollController _myScrollController;
   late final ScrollController _allScrollController;
+
+  /// App-wide marked list (never closed here), fetched on first visit to
+  /// the desktop Marked tab.
+  MarkedPatientsCubit? _markedCubit;
 
   static const String _finalSubmitFilterId = '9901';
   static const String _outcomeFilterId = '9902';
@@ -116,6 +129,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
 
     setState(() {
       _showMyPatients = true;
+      _showMarked = false;
       _usingFilteredResults = true;
     });
 
@@ -137,6 +151,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
 
     setState(() {
       _showMyPatients = true;
+      _showMarked = false;
       _usingFilteredResults = true;
     });
 
@@ -155,6 +170,18 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
 
     const threshold = 200.0;
     if (position.maxScrollExtent - position.pixels > threshold) return;
+    _loadNextPage();
+  }
+
+  /// Next page of the list on screen (scroll on phones, Load more on
+  /// desktop).
+  void _loadNextPage() {
+    if (_showMarked) {
+      final marked = _markedCubit;
+      if (marked == null || marked.isClosed) return;
+      marked.loadMoreMarkedPatients();
+      return;
+    }
 
     if (_usingFilteredResults) {
       if (_filterCubit.isClosed) return;
@@ -303,7 +330,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         currentDoctorPoints: int.tryParse(homeData.scoreValue ?? '0') ?? 0,
         currentDoctorRole: homeData.role.toString(),
         homeDataModel: homeData,
-        isAllDataOpen: _canViewAllPatients && !_showMyOnly,
+        isAllDataOpen: _canViewAllPatients && !_showMyOnly && !_showMarked,
       ),
     );
   }
@@ -395,37 +422,56 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     );
   }
 
-  Future<void> _openSort() async {
+  /// Sort options and the current choice for the list on screen, loading
+  /// the first page when the options are not known yet.
+  Future<({
+    List<SortOptionModelResponse> options,
+    String? key,
+    String? direction,
+  })?> _sortState() async {
     final useFilterCubit = _usingFilteredResults || !_showMyOnly;
-    List<SortOptionModelResponse> options;
-    String? selectedKey;
-    String? selectedDirection;
-
     if (useFilterCubit) {
-      options = _filterCubit.sortOptions;
-      selectedKey = _filterCubit.selectedSort;
-      selectedDirection = _filterCubit.selectedDirection;
-      if (options.isEmpty && !_usingFilteredResults) {
+      if (_filterCubit.sortOptions.isEmpty && !_usingFilteredResults) {
         await _filterCubit.getCurrentDoctorPatients(showLoading: false);
-        if (!mounted) return;
-        options = _filterCubit.sortOptions;
-        selectedKey = _filterCubit.selectedSort;
-        selectedDirection = _filterCubit.selectedDirection;
       }
-    } else {
-      options = _myPatientsCubit.sortOptions;
-      selectedKey = _myPatientsCubit.selectedSort;
-      selectedDirection = _myPatientsCubit.selectedDirection;
-      if (options.isEmpty) {
-        await _myPatientsCubit.getCurrentDoctorPatients(showLoading: false);
-        if (!mounted) return;
-        options = _myPatientsCubit.sortOptions;
-        selectedKey = _myPatientsCubit.selectedSort;
-        selectedDirection = _myPatientsCubit.selectedDirection;
-      }
+      return (
+        options: _filterCubit.sortOptions,
+        key: _filterCubit.selectedSort,
+        direction: _filterCubit.selectedDirection,
+      );
     }
+    if (_myPatientsCubit.sortOptions.isEmpty) {
+      await _myPatientsCubit.getCurrentDoctorPatients(showLoading: false);
+    }
+    return (
+      options: _myPatientsCubit.sortOptions,
+      key: _myPatientsCubit.selectedSort,
+      direction: _myPatientsCubit.selectedDirection,
+    );
+  }
 
+  Future<void> _applySort(String key, String direction, {required bool isMy}) async {
     if (!mounted) return;
+    setState(() => _isSorting = true);
+    try {
+      if (_usingFilteredResults) {
+        _filterCubit.selectedSort = key;
+        _filterCubit.selectedDirection = direction;
+        await _filterCubit.applyPatientFilters(isMy ? 'true' : 'false');
+      } else if (isMy) {
+        await _myPatientsCubit.changeSort(key, direction);
+      } else {
+        await _filterCubit.changeSort(key, direction);
+      }
+    } finally {
+      if (mounted) setState(() => _isSorting = false);
+    }
+  }
+
+  Future<void> _openSort() async {
+    final sort = await _sortState();
+    if (!mounted) return;
+    final options = sort?.options ?? const <SortOptionModelResponse>[];
     if (options.isEmpty) {
       customSnackBar(
         context: context,
@@ -441,34 +487,69 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       builder: (sheetContext) {
         return BuildPatientSortSheet(
           options: List<SortOptionModelResponse>.from(options),
-          selectedKey: selectedKey,
-          selectedDirection: selectedDirection,
-          onApply: (selection) async {
-            if (!mounted) return;
-            setState(() => _isSorting = true);
-            try {
-              if (_usingFilteredResults) {
-                _filterCubit.selectedSort = selection.key;
-                _filterCubit.selectedDirection = selection.direction;
-                await _filterCubit.applyPatientFilters(isMy ? 'true' : 'false');
-              } else if (isMy) {
-                await _myPatientsCubit.changeSort(
-                  selection.key,
-                  selection.direction,
-                );
-              } else {
-                await _filterCubit.changeSort(
-                  selection.key,
-                  selection.direction,
-                );
-              }
-            } finally {
-              if (mounted) setState(() => _isSorting = false);
-            }
-          },
+          selectedKey: sort?.key,
+          selectedDirection: sort?.direction,
+          onApply: (selection) =>
+              _applySort(selection.key, selection.direction, isMy: isMy),
         );
       },
     );
+  }
+
+  /// Desktop: the sort fields and directions as a menu under the button.
+  Future<void> _openSortMenu(BuildContext anchor) async {
+    final sort = await _sortState();
+    if (!mounted || !anchor.mounted) return;
+    final options = sort?.options ?? const <SortOptionModelResponse>[];
+    if (options.isEmpty) {
+      customSnackBar(
+        context: context,
+        message: context.tr(AppStrings.somethingWentWrong),
+      );
+      return;
+    }
+    final currentKey = sort?.key;
+    final currentDirection = sort?.direction ?? 'desc';
+    final isMy = _showMyOnly;
+    final picked = await showAppMenu<String>(
+      context: context,
+      anchor: anchor,
+      items: [
+        for (final option in options)
+          if ((option.key ?? '').isNotEmpty)
+            AppMenuItem(
+              value: 'key:${option.key}',
+              label: patientSortOptionLabel(context, option),
+              checked: option.key == currentKey,
+            ),
+        AppMenuItem(
+          value: 'dir:asc',
+          label: context.tr(AppStrings.ascending),
+          icon: Icons.arrow_upward_rounded,
+          checked: currentDirection == 'asc',
+          dividerBefore: true,
+        ),
+        AppMenuItem(
+          value: 'dir:desc',
+          label: context.tr(AppStrings.descending),
+          icon: Icons.arrow_downward_rounded,
+          checked: currentDirection == 'desc',
+        ),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    if (picked.startsWith('key:')) {
+      final key = picked.substring(4);
+      final option = options.firstWhere((o) => o.key == key);
+      final direction = key == currentKey
+          ? currentDirection
+          : (option.defaultDirection ?? currentDirection);
+      await _applySort(key, direction, isMy: isMy);
+    } else {
+      final key = currentKey ?? options.first.key;
+      if (key == null) return;
+      await _applySort(key, picked.substring(4), isMy: isMy);
+    }
   }
 
   Future<void> _openFilter() async {
@@ -506,19 +587,32 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
           orElse: () => null,
         );
 
+    Widget filterWidget(BuildContext sheetContext) {
+      return BlocProvider<AllDoctorsPatientsCubit>.value(
+        value: _filterCubit,
+        child: BuildFilterWidget(
+          filters: filters,
+          cubit: _filterCubit,
+          isCurrentDoctor: _showMyOnly,
+        ),
+      );
+    }
+
+    // Desktop: the same filter form as a panel on the end edge.
+    if (context.isDesktopLayout) {
+      await showAppSidePanel<void>(
+        context: context,
+        width: 440,
+        builder: filterWidget,
+      );
+      if (mounted) setState(() {});
+      return;
+    }
+
     showCustomBottomSheet(
       context: context,
       isFilter: true,
-      builder: (sheetContext) {
-        return BlocProvider<AllDoctorsPatientsCubit>.value(
-          value: _filterCubit,
-          child: BuildFilterWidget(
-            filters: filters,
-            cubit: _filterCubit,
-            isCurrentDoctor: _showMyOnly,
-          ),
-        );
-      },
+      builder: filterWidget,
     );
   }
 
@@ -801,6 +895,31 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                       ? filterSeeMore
                       : (_showMyOnly ? mySeeMore : filterSeeMore);
 
+                  if (context.isDesktopLayout) {
+                    return _buildDesktop(
+                      context,
+                      patients: patients,
+                      myCount: myCount,
+                      allCount: allCount,
+                      selectedCount: selectedCount,
+                      isLoading: _isSorting ||
+                          isLoadingMyPatients ||
+                          isLoadingFilteredMyPatients ||
+                          isLoadingAllPatients ||
+                          (_usingFilteredResults && isApplyFilterLoading),
+                      hasMore: showLoadMoreFooter ||
+                          (_usingFilteredResults
+                              ? !_filterCubit.isLastPageFilter
+                              : (_showMyOnly
+                                  ? !_myPatientsCubit.isLastPage
+                                  : !_filterCubit.isLastPage)),
+                      isLoadingMore: showLoadMoreFooter,
+                      showExport: showDownloadButton,
+                      isExportLoading: isExportLoading,
+                      isFilterBusy: _preparingFilters || isApplyFilterLoading,
+                    );
+                  }
+
                   return Material(
                     color: HomeDashboardColors.scaffold(isDark),
                     child: MaxWidthBox(
@@ -1051,6 +1170,242 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
           );
         },
       ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Desktop (≥ 900px): one page with My / All / Marked and a table.
+
+  MarkedPatientsCubit get _marked {
+    final current = _markedCubit;
+    if (current != null && !current.isClosed) return current;
+    return _markedCubit = di.resolveMarkedPatientsCubit();
+  }
+
+  void _onDesktopScope(DesktopPatientScope scope) {
+    if (scope == DesktopPatientScope.marked) {
+      if (_showMarked) return;
+      final marked = _marked;
+      setState(() => _showMarked = true);
+      marked.ensureMarkedPatientsLoaded();
+      return;
+    }
+    final my = scope == DesktopPatientScope.my;
+    if (_showMarked) {
+      setState(() => _showMarked = false);
+      if (my == _showMyOnly) return;
+    }
+    _onToggleChanged(my);
+  }
+
+  /// Active filters as chips: the filter's question and its value.
+  List<DesktopFilterChipData> _desktopFilterChips() {
+    if (!_usingFilteredResults) return const [];
+    final options = _filterCubit.filtersOptions.data ?? const [];
+    final chips = <DesktopFilterChipData>[];
+    for (final entry in _filterCubit.formData.entries.toList()) {
+      final key = entry.key;
+      if (key == 'only_my_patients') continue;
+      if (key.contains('_from') || key.contains('_to')) continue;
+      final value = entry.value
+          .replaceAll(RegExp(r'[{}]'), '')
+          .replaceAll(RegExp(r'\b(from|to):\s*'), '')
+          .replaceAll(',', ' –')
+          .trim();
+      if (value.isEmpty || value == '–') continue;
+      String? title;
+      for (final option in options) {
+        if (option.id?.toString() == key) {
+          title = option.condition?.trim();
+          break;
+        }
+      }
+      title ??= switch (key) {
+        _finalSubmitFilterId => context.tr(AppStrings.finalSubmitFilter),
+        _outcomeFilterId => context.tr(AppStrings.outcomeFilter),
+        _ => null,
+      };
+      chips.add(
+        DesktopFilterChipData(
+          label: title == null || title.isEmpty ? value : '$title: $value',
+          onRemove: () => _removeFilter(key),
+        ),
+      );
+    }
+    return chips;
+  }
+
+  void _removeFilter(String key) {
+    _filterCubit.formData.removeWhere(
+      (k, _) => k == key || k.startsWith('${key}_'),
+    );
+    _filterCubit.controllers[key]?.clear();
+    final left = _filterCubit.formData.entries.where(
+      (e) => e.key != 'only_my_patients' && e.value.trim().isNotEmpty,
+    );
+    if (left.isEmpty) {
+      _clearFilters();
+      return;
+    }
+    _filterCubit.applyPatientFilters(_showMyOnly ? 'true' : 'false');
+  }
+
+  String? _currentSortLabel() {
+    final useFilterCubit = _usingFilteredResults || !_showMyOnly;
+    final options =
+        useFilterCubit ? _filterCubit.sortOptions : _myPatientsCubit.sortOptions;
+    final key =
+        useFilterCubit ? _filterCubit.selectedSort : _myPatientsCubit.selectedSort;
+    for (final option in options) {
+      if (option.key == key) return patientSortOptionLabel(context, option);
+    }
+    return null;
+  }
+
+  void _openAddPatient() {
+    final navigatorContext = navigatorKey.currentContext;
+    if (navigatorContext == null) return;
+    HomeActions.openAddPatient(
+      context: navigatorContext,
+      homeCubit: widget.cubit,
+      currentDoctorModel: widget.cubit.currentDoctorModel,
+      homeData: widget.cubit.homeDataModel,
+    );
+  }
+
+  void _openSearchPage() {
+    final homeData = widget.cubit.homeDataModel;
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.search,
+      arguments: AppRoutesArgs.searchRouteArgs(
+        currentDoctorModel: widget.cubit.currentDoctorModel,
+        verified: homeData.verified ?? false,
+        isSyndicateCardRequired: homeData.isSyndicateCardRequired ?? 'Required',
+        currentDoctorRole: homeData.role.toString(),
+        currentDoctorPoints: int.tryParse(homeData.scoreValue ?? '0') ?? 0,
+        homeDataModel: homeData,
+        patientsOnly: true,
+      ),
+    );
+  }
+
+  Widget _buildDesktop(
+    BuildContext context, {
+    required List<PatientHomeDataModel> patients,
+    required int myCount,
+    required int allCount,
+    required int? selectedCount,
+    required bool isLoading,
+    required bool hasMore,
+    required bool isLoadingMore,
+    required bool showExport,
+    required bool isExportLoading,
+    required bool isFilterBusy,
+  }) {
+    final homeData = widget.cubit.homeDataModel;
+    final markedHomeCount = int.tryParse(homeData.markedPatientsCount ?? '');
+    final scopes = [
+      DesktopPatientScope.my,
+      if (_canViewAllPatients) DesktopPatientScope.all,
+      DesktopPatientScope.marked,
+    ];
+    final rowActions = DesktopPatientRowActions(
+      onOpen: _openPatientSections,
+      onOutcome: _openOutcome,
+      onComment: _openComments,
+      onDoctor: _openDoctorProfile,
+    );
+    final canAdd = isVerifiedUser(homeData.isSyndicateCardRequired) &&
+        PermissionHelper.canPermission(AppPermissions.addPatientInHome);
+
+    DesktopPatientsList list({
+      required DesktopPatientScope scope,
+      required List<PatientHomeDataModel> rows,
+      required bool loading,
+      required int? total,
+      required bool more,
+      required bool loadingMore,
+      required int? markedCount,
+      bool listTools = true,
+    }) {
+      final chips = listTools ? _desktopFilterChips() : const <DesktopFilterChipData>[];
+      return DesktopPatientsList(
+        scope: scope,
+        scopes: scopes,
+        counts: {
+          DesktopPatientScope.my: myCount,
+          DesktopPatientScope.all: allCount,
+          if (markedCount != null) DesktopPatientScope.marked: markedCount,
+        },
+        onScope: _onDesktopScope,
+        onSearch: _openSearchPage,
+        onNewPatient: canAdd ? _openAddPatient : null,
+        onExport: listTools && showExport && !isFilterBusy && !isLoading
+            ? _downloadPatients
+            : null,
+        isExporting: isExportLoading,
+        onFilter: listTools ? _openFilter : null,
+        isFilterLoading: listTools && isFilterBusy,
+        activeFilterCount: chips.length,
+        sortLabel: listTools ? _currentSortLabel() : null,
+        onSort: listTools ? _openSortMenu : null,
+        filterChips: chips,
+        onResetFilters: chips.isEmpty ? null : _clearFilters,
+        patients: rows,
+        rowActions: rowActions,
+        isLoading: loading,
+        totalCount: total,
+        hasMore: more && rows.isNotEmpty,
+        isLoadingMore: loadingMore,
+        onLoadMore: _loadNextPage,
+        emptyMessage: _usingFilteredResults && listTools
+            ? context.tr(AppStrings.noPatientsMatchThisFilter)
+            : context.tr(AppStrings.noPatientsYet),
+      );
+    }
+
+    if (!_showMarked) {
+      return list(
+        scope: _showMyOnly ? DesktopPatientScope.my : DesktopPatientScope.all,
+        rows: patients,
+        loading: isLoading,
+        total: selectedCount,
+        more: hasMore,
+        loadingMore: isLoadingMore,
+        markedCount: markedHomeCount,
+      );
+    }
+
+    return BlocBuilder<MarkedPatientsCubit, MarkedPatientsState>(
+      bloc: _marked,
+      builder: (context, state) {
+        final rows = state.maybeWhen(
+          loaded: (response, _) =>
+              response.data?.data ?? const <PatientHomeDataModel>[],
+          orElse: () => const <PatientHomeDataModel>[],
+        );
+        final total = state.maybeWhen(
+          loaded: (response, _) => response.data?.total,
+          orElse: () => null,
+        );
+        return list(
+          scope: DesktopPatientScope.marked,
+          rows: rows,
+          loading: state.maybeWhen(
+            loading: () => true,
+            initial: () => true,
+            orElse: () => false,
+          ),
+          total: total,
+          more: !_marked.isLastPage,
+          loadingMore: state.maybeWhen(
+            loaded: (_, isSeeMore) => isSeeMore,
+            orElse: () => false,
+          ),
+          markedCount: total ?? markedHomeCount,
+          listTools: false,
+        );
+      },
     );
   }
 }

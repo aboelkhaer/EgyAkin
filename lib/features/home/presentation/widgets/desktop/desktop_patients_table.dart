@@ -144,7 +144,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      _EgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
+      DesktopEgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
       Text(bmi == null ? '—' : bmi.toStringAsFixed(1)),
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -202,8 +202,8 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
   }
 }
 
-class _EgfrCell extends StatelessWidget {
-  const _EgfrCell({required this.egfr, required this.delta});
+class DesktopEgfrCell extends StatelessWidget {
+  const DesktopEgfrCell({super.key, required this.egfr, required this.delta});
 
   final num? egfr;
   final num? delta;

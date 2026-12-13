@@ -1,0 +1,721 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+
+/// Which list the desktop patients page shows.
+enum DesktopPatientScope { my, all, marked }
+
+/// An active filter shown as a removable chip above the table.
+class DesktopFilterChipData {
+  const DesktopFilterChipData({required this.label, required this.onRemove});
+
+  final String label;
+  final VoidCallback onRemove;
+}
+
+/// Row callbacks of the desktop patients table.
+class DesktopPatientRowActions {
+  const DesktopPatientRowActions({
+    required this.onOpen,
+    required this.onOutcome,
+    required this.onComment,
+    required this.onDoctor,
+  });
+
+  /// Opens the patient page (also "Resume" for drafts).
+  final ValueChanged<PatientHomeDataModel> onOpen;
+  final ValueChanged<PatientHomeDataModel> onOutcome;
+  final ValueChanged<PatientHomeDataModel> onComment;
+  final ValueChanged<PatientHomeDataModel> onDoctor;
+}
+
+/// The desktop patients page: header with Export and New patient, then one
+/// card with the My / All / Marked switch, search, filter and sort, the
+/// active filter chips, the table and the Load more footer.
+///
+/// It only lays out what the patients tab already loaded; every control
+/// calls back into the tab.
+class DesktopPatientsList extends StatelessWidget {
+  const DesktopPatientsList({
+    super.key,
+    required this.scope,
+    required this.scopes,
+    required this.counts,
+    required this.onScope,
+    required this.onSearch,
+    required this.patients,
+    required this.rowActions,
+    required this.isLoading,
+    required this.totalCount,
+    this.onNewPatient,
+    this.onExport,
+    this.isExporting = false,
+    this.onFilter,
+    this.isFilterLoading = false,
+    this.activeFilterCount = 0,
+    this.sortLabel,
+    this.onSort,
+    this.filterChips = const [],
+    this.onResetFilters,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.onLoadMore,
+    this.emptyMessage,
+  });
+
+  final DesktopPatientScope scope;
+
+  /// Tabs the doctor can see (All needs its permission).
+  final List<DesktopPatientScope> scopes;
+  final Map<DesktopPatientScope, int> counts;
+  final ValueChanged<DesktopPatientScope> onScope;
+
+  /// Opens the patient search page.
+  final VoidCallback onSearch;
+  final VoidCallback? onNewPatient;
+
+  /// Null hides Export (no permission, or nothing to export).
+  final VoidCallback? onExport;
+  final bool isExporting;
+
+  /// Null hides Filter (Marked has no filters).
+  final VoidCallback? onFilter;
+  final bool isFilterLoading;
+  final int activeFilterCount;
+
+  /// Current sort, shown on the Sort button. Null with [onSort] null hides
+  /// Sort. The callback gets the button's context to anchor the menu.
+  final String? sortLabel;
+  final ValueChanged<BuildContext>? onSort;
+  final List<DesktopFilterChipData> filterChips;
+  final VoidCallback? onResetFilters;
+
+  final List<PatientHomeDataModel> patients;
+  final DesktopPatientRowActions rowActions;
+  final bool isLoading;
+
+  /// Total for "Showing x of y"; null shows only the loaded count.
+  final int? totalCount;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final VoidCallback? onLoadMore;
+  final String? emptyMessage;
+
+  String _subtitle(BuildContext context) => switch (scope) {
+    DesktopPatientScope.my => context.tr(AppStrings.patientsYouAdded),
+    DesktopPatientScope.all => context.tr(AppStrings.allPatientsInNetwork),
+    DesktopPatientScope.marked => context.tr(AppStrings.patientsYouMarked),
+  };
+
+  String _scopeLabel(BuildContext context, DesktopPatientScope s) {
+    final label = switch (s) {
+      DesktopPatientScope.my => context.tr(AppStrings.myPatients),
+      DesktopPatientScope.all => context.tr(AppStrings.allPatients),
+      DesktopPatientScope.marked => context.tr(AppStrings.marked),
+    };
+    final count = counts[s];
+    return count == null ? label : '$label · $count';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ColoredBox(
+      color: t.page,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.xxl,
+          AppSpace.xl,
+          AppSpace.xxl,
+          40,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: ContentWidth.dashboard),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppPageHeader(
+                  title: context.tr(AppStrings.patients),
+                  overline: _subtitle(context),
+                  actions: [
+                    if (onExport != null)
+                      AppButton.secondary(
+                        label: context.tr(AppStrings.exportFiltered),
+                        icon: Icons.download_rounded,
+                        isLoading: isExporting,
+                        onPressed: onExport,
+                      ),
+                    if (onNewPatient != null)
+                      AppButton(
+                        label: context.tr(AppStrings.newPatient),
+                        icon: Icons.add_rounded,
+                        onPressed: onNewPatient,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.lg),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _toolbar(context),
+                      if (filterChips.isNotEmpty) _chips(context),
+                      _body(context),
+                      _footer(context),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _toolbar(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      child: Wrap(
+        spacing: AppSpace.md,
+        runSpacing: AppSpace.md,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (scopes.length > 1)
+            // Long translations shrink rather than overflow.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AppSegmentedTabs(
+                labels: [for (final s in scopes) _scopeLabel(context, s)],
+                selectedIndex: scopes
+                    .indexOf(scope)
+                    .clamp(0, scopes.length - 1),
+                onChanged: (i) => onScope(scopes[i]),
+              ),
+            ),
+          SizedBox(
+            width: 360,
+            child: _SearchBox(
+              label: context.tr(AppStrings.searchPatients),
+              onTap: onSearch,
+            ),
+          ),
+          if (onFilter != null)
+            _ToolbarButton(
+              icon: Icons.tune_rounded,
+              label: context.tr(AppStrings.filter),
+              badge: activeFilterCount,
+              isLoading: isFilterLoading,
+              onTap: isFilterLoading ? null : onFilter,
+            ),
+          if (onSort != null)
+            Builder(
+              builder: (buttonContext) => _ToolbarButton(
+                icon: Icons.sort_rounded,
+                label: sortLabel == null || sortLabel!.isEmpty
+                    ? context.tr(AppStrings.sort)
+                    : '${context.tr(AppStrings.sort)}: $sortLabel',
+                trailing: Icon(
+                  Icons.expand_more_rounded,
+                  size: 18,
+                  color: t.muted,
+                ),
+                onTap: isFilterLoading ? null : () => onSort!(buttonContext),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chips(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+      child: Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            context.tr(AppStrings.filteredBy),
+            style: AppText.secondary.copyWith(color: t.muted),
+          ),
+          for (final chip in filterChips) _FilterChip(data: chip),
+          if (onResetFilters != null)
+            AppLink(label: context.tr(AppStrings.reset), onTap: onResetFilters),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final t = context.tokens;
+    if (patients.isEmpty) {
+      return Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: t.divider)),
+        ),
+        padding: const EdgeInsets.all(18),
+        child: isLoading
+            ? const _LoadingRows()
+            : AppEmptyState(
+                message:
+                    emptyMessage ?? context.tr(AppStrings.noPatientsToShow),
+              ),
+      );
+    }
+    return Stack(
+      children: [
+        AppDataTable(
+          semanticLabel: context.tr(AppStrings.patients),
+          columns: [
+            AppTableColumn(
+              context.tr(AppStrings.patient),
+              flex: 20,
+              minWidth: 190,
+            ),
+            AppTableColumn(
+              context.tr(AppStrings.sortByHospital),
+              flex: 15,
+              minWidth: 140,
+            ),
+            AppTableColumn(
+              context.tr(AppStrings.doctorLabel),
+              flex: 12,
+              minWidth: 130,
+            ),
+            AppTableColumn(context.tr(AppStrings.egfrLabel), width: 88),
+            AppTableColumn(context.tr(AppStrings.sections), width: 112),
+            AppTableColumn(context.tr(AppStrings.statusLabel), width: 96),
+            AppTableColumn(context.tr(AppStrings.updatedLabel), width: 84),
+            AppTableColumn(
+              context.tr(AppStrings.actionsLabel),
+              width: 150,
+              alignEnd: true,
+            ),
+          ],
+          onRowTap: (i) => rowActions.onOpen(patients[i]),
+          rows: [for (final p in patients) _row(context, p)],
+        ),
+        // Sorting or re-filtering keeps the old rows under a thin bar.
+        if (isLoading)
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: LinearProgressIndicator(minHeight: 2),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _row(BuildContext context, PatientHomeDataModel patient) {
+    final t = context.tokens;
+    final name = desktopPatientName(patient);
+    final submitted = patient.sections?.submitStatus == true;
+    final outcomeDone = patient.sections?.outcomeStatus == true;
+    final hospital = patient.hospital?.trim() ?? '';
+    final doctor = [
+      patient.doctor?.firstName?.trim() ?? '',
+      patient.doctor?.lastName?.trim() ?? '',
+    ].where((p) => p.isNotEmpty).join(' ');
+    final meta = [
+      if (patient.age != null) '${patient.age!.round()}y',
+      if (patient.id != null) '#${patient.id}',
+    ].join(' · ');
+    final updated = desktopTimeAgo(
+      context,
+      (patient.updatedAt?.trim().isNotEmpty ?? false)
+          ? patient.updatedAt
+          : patient.sectionsLastUpdatedAt,
+    );
+    // Same rule as the phone card: Outcome once sections are submitted (or
+    // to view one already added); drafts resume on the patient page.
+    final showOutcome = submitted || outcomeDone;
+    return [
+      Row(
+        children: [
+          AppInitialsAvatar(name: name),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.table.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (meta.isNotEmpty)
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(color: t.muted),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      Text(
+        hospital.isEmpty ? '—' : hospital,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      doctor.isEmpty
+          ? const Text('—')
+          : AppLink(
+              label: doctor,
+              onTap: () => rowActions.onDoctor(patient),
+              style: AppText.secondary,
+            ),
+      DesktopEgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
+      _SectionsCell(
+        done: patient.sectionsCompleted,
+        total: patient.sectionsTotal,
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: submitted
+            ? AppStatusPill.submitted(
+                label: context.tr(AppStrings.submittedLabel),
+              )
+            : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
+      ),
+      Text(
+        updated.isEmpty ? '—' : updated,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppText.secondary.copyWith(color: t.muted),
+      ),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerEnd,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            AppLink(
+              label: showOutcome
+                  ? context.tr(AppStrings.outcome)
+                  : context.tr(AppStrings.resumeLabel),
+              onTap: () => showOutcome
+                  ? rowActions.onOutcome(patient)
+                  : rowActions.onOpen(patient),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text('·', style: TextStyle(color: t.inputBorder)),
+            ),
+            AppLink(
+              label: context.tr(AppStrings.commentLabel),
+              onTap: () => rowActions.onComment(patient),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _footer(BuildContext context) {
+    final t = context.tokens;
+    final shown = patients.length;
+    final total = totalCount;
+    final showing = total == null || total < shown
+        ? '$shown'
+        : context
+              .tr(AppStrings.showingOfTotal)
+              .replaceAll('{shown}', '$shown')
+              .replaceAll('{total}', '$total');
+    if (shown == 0 && !hasMore) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.divider)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              showing,
+              style: AppText.secondary.copyWith(color: t.muted),
+            ),
+          ),
+          if (hasMore)
+            AppButton.tinted(
+              label: context.tr(AppStrings.loadMore),
+              size: AppButtonSize.small,
+              isLoading: isLoadingMore,
+              onPressed: onLoadMore,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchBox extends StatelessWidget {
+  const _SearchBox({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        side: BorderSide(color: t.inputBorder),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: SizedBox(
+          height: 40,
+          child: Row(
+            children: [
+              const SizedBox(width: 12),
+              Icon(Icons.search_rounded, size: 18, color: t.muted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.table.copyWith(color: t.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolbarButton extends StatelessWidget {
+  const _ToolbarButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+    this.isLoading = false,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final int badge;
+  final bool isLoading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        side: BorderSide(color: t.inputBorder),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLoading)
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: t.primary,
+                  ),
+                )
+              else
+                Icon(icon, size: 16, color: t.ink),
+              const SizedBox(width: 8),
+              Text(label, style: AppText.buttonSmall.copyWith(color: t.ink)),
+              if (badge > 0) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  decoration: BoxDecoration(
+                    color: t.primary,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    '$badge',
+                    style: AppText.caption.copyWith(
+                      color: t.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+              if (trailing != null) ...[const SizedBox(width: 4), trailing!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({required this.data});
+
+  final DesktopFilterChipData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      height: 30,
+      padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+      decoration: BoxDecoration(
+        color: t.primarySoft,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Text(
+              data.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.secondary.copyWith(
+                color: t.primaryText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
+          SizedBox.square(
+            dimension: 24,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              iconSize: 14,
+              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+              onPressed: data.onRemove,
+              icon: Icon(Icons.close_rounded, color: t.primaryText),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionsCell extends StatelessWidget {
+  const _SectionsCell({required this.done, required this.total});
+
+  final int? done;
+  final int? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final all = total ?? 0;
+    if (all <= 0) return const Text('—');
+    final count = (done ?? 0).clamp(0, all);
+    final complete = count == all;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          context
+              .tr(AppStrings.sectionsDoneOfTotal)
+              .replaceAll('{done}', '$count')
+              .replaceAll('{total}', '$all'),
+          style: AppText.caption.copyWith(color: t.muted),
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: LinearProgressIndicator(
+            value: count / all,
+            minHeight: 6,
+            backgroundColor: t.primarySoft,
+            color: complete ? t.success : t.warning,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Grey placeholder rows while the first page loads.
+class _LoadingRows extends StatelessWidget {
+  const _LoadingRows();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget bar(double widthFactor, Color color) => FractionallySizedBox(
+      widthFactor: widthFactor,
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(6),
+        ),
+      ),
+    );
+    return Semantics(
+      label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+      child: Column(
+        children: [
+          for (var i = 0; i < 6; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: t.surfaceMuted,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        bar(0.4, t.surfaceMuted),
+                        const SizedBox(height: 8),
+                        bar(0.75, t.surfaceMuted.withValues(alpha: 0.6)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

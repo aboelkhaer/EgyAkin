@@ -928,6 +928,19 @@ class AppStrings {
   static const String fillByVoice = 'Fill by voice';
   static const String fillFromImage = 'Fill from an image';
 
+  // Desktop patients list
+  static const String doctorLabel = 'Doctor';
+  static const String actionsLabel = 'Actions';
+  static const String exportFiltered = 'Export filtered';
+  static const String filteredBy = 'Filtered by';
+  static const String showingOfTotal = 'Showing {shown} of {total}';
+  static const String patientsYouAdded = 'Patients you added';
+  static const String allPatientsInNetwork = 'All patients in the network';
+  static const String patientsYouMarked = 'Patients you marked to follow';
+  static const String sectionsDoneOfTotal = '{done} of {total}';
+  static const String finalSubmitFilter = 'Final submit';
+  static const String outcomeFilter = 'Outcome added';
+
   // Desktop add patient
   static const String patientHistoryFirst =
       'Patient history first. The other sections open once the patient is created.';
