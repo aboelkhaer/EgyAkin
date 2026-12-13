@@ -115,8 +115,13 @@ class AppButton extends StatelessWidget {
             side: side == null ? BorderSide.none : BorderSide(color: side),
           ),
         ),
+        // Merged onto the theme's label style so the button keeps the app
+        // font (family and fallbacks) instead of the engine default.
         textStyle: WidgetStatePropertyAll(
-          small ? AppText.buttonSmall : AppText.button,
+          Theme.of(context).textTheme.labelLarge?.merge(
+                small ? AppText.buttonSmall : AppText.button,
+              ) ??
+              (small ? AppText.buttonSmall : AppText.button),
         ),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         visualDensity: VisualDensity.standard,
