@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 
@@ -193,7 +194,28 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
             loaded: (response, _) => response.data?.total,
             orElse: () => null,
           );
+          final failed = state.maybeWhen(
+            error: (_) => true,
+            orElse: () => false,
+          );
           return DesktopPatientsList(
+            title: context.tr(AppStrings.markedPatients),
+            breadcrumbs: [
+              AppBreadcrumb(
+                context.tr(AppStrings.back),
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+              AppBreadcrumb(context.tr(AppStrings.markedPatients)),
+            ],
+            extraActions: [
+              if (failed)
+                AppButton.secondary(
+                  key: const ValueKey('marked-retry'),
+                  label: context.tr(AppStrings.tryAgain),
+                  icon: Icons.refresh_rounded,
+                  onPressed: cubit.getMarkedPatients,
+                ),
+            ],
             scope: DesktopPatientScope.marked,
             scopes: const [DesktopPatientScope.marked],
             counts: {

@@ -62,7 +62,19 @@ class DesktopPatientsList extends StatelessWidget {
     this.isLoadingMore = false,
     this.onLoadMore,
     this.emptyMessage,
+    this.title,
+    this.breadcrumbs = const [],
+    this.extraActions = const [],
   });
+
+  /// Page title; null shows "Patients".
+  final String? title;
+
+  /// Shown above the title, for pages pushed from elsewhere.
+  final List<AppBreadcrumb> breadcrumbs;
+
+  /// Header buttons before Export and New patient.
+  final List<Widget> extraActions;
 
   final DesktopPatientScope scope;
 
@@ -138,9 +150,11 @@ class DesktopPatientsList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AppPageHeader(
-                  title: context.tr(AppStrings.patients),
+                  title: title ?? context.tr(AppStrings.patients),
                   overline: _subtitle(context),
+                  breadcrumbs: breadcrumbs,
                   actions: [
+                    ...extraActions,
                     if (onExport != null)
                       AppButton.secondary(
                         label: context.tr(AppStrings.exportFiltered),

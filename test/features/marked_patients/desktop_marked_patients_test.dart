@@ -40,7 +40,64 @@ class _FakeMarked extends Fake implements GetMarkedPatientsUsecase {
       );
 }
 
+class _FailingMarked extends Fake implements GetMarkedPatientsUsecase {
+  int calls = 0;
+
+  @override
+  Future<Either<Failure, GetMarkedPatientsModelResponse>> execute(
+    int page,
+  ) async {
+    calls++;
+    return Left(Failure(500, 'Server error'));
+  }
+}
+
+Future<void> _pump(WidgetTester tester, MarkedPatientsCubit cubit) async {
+  final width = _widths.currentValue ?? 1000;
+  tester.view.physicalSize = Size(width, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    DesktopShellScope(
+      active: true,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          BlocProvider<MarkedPatientsCubit>.value(value: cubit),
+        ],
+        child: ScreenUtilInit(
+          designSize: responsiveDesignSize(Size(width, 1000)),
+          builder: (_, __) => const MaterialApp(
+            home: MarkedPatientsScreen(
+              currentDoctorModel: DoctorModel(id: 7),
+              homeDataModel: HomeModelResponse(verified: true),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 void main() {
+  testWidgets('desktop marked patients: Try again after an error', (
+    tester,
+  ) async {
+    final usecase = _FailingMarked();
+    final cubit = MarkedPatientsCubit(usecase);
+    addTearDown(cubit.close);
+    await _pump(tester, cubit);
+
+    expect(find.text(AppStrings.back), findsOneWidget);
+    expect(usecase.calls, 1);
+    await tester.tap(find.byKey(const ValueKey('marked-retry')));
+    await tester.pump();
+    expect(usecase.calls, 2);
+  });
+
   testWidgets('desktop marked patients use the patients table', (
     tester,
   ) async {
