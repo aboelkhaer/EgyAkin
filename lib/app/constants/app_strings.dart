@@ -927,6 +927,18 @@ class AppStrings {
   static const String sectionLabel = 'Section';
   static const String fillByVoice = 'Fill by voice';
   static const String fillFromImage = 'Fill from an image';
+
+  // Desktop add patient
+  static const String patientHistoryFirst =
+      'Patient history first. The other sections open once the patient is created.';
+  static const String patientHistoryStep = 'Patient History';
+  static const String fillingNow = 'Filling now';
+  static const String otherSectionsAfterCreating =
+      'The other sections open after the patient is created.';
+  static const String requiredFields = 'Required fields';
+  static const String filledLabel = 'filled';
+  static const String missingLabel = 'Missing';
+  static const String createPatientAndContinue = 'Create patient and continue';
   static const String errorOpeningFile = 'Error opening file';
   static const String markedPatients = 'Marked Patients';
 

@@ -6,6 +6,8 @@ import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/multiple_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_select_question.dart';
+import 'package:egy_akin/features/add_patient/presentation/widgets/desktop/desktop_add_patient.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
@@ -42,6 +44,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   /// Drives the red invalid highlight without setState (avoids list rebuild races).
   final ValueNotifier<String?> _invalidHighlightId =
       ValueNotifier<String?>(null);
+
+  /// Bumped on every form change; drives the desktop required-fields card.
+  final ValueNotifier<int> _formChanges = ValueNotifier<int>(0);
 
   /// Exact offset after a successful scroll-to-invalid (restored after dialog OK).
   double? _pinnedInvalidScrollOffset;
@@ -153,6 +158,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
       ..dispose();
     _subtitleT.dispose();
     _invalidHighlightId.dispose();
+    _formChanges.dispose();
     super.dispose();
   }
 
@@ -214,6 +220,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   Widget build(BuildContext context) {
     final cubit = AddPatientCubit.get(context);
     final size = MediaQuery.of(context).size;
+    final desktop = context.isDesktopLayout;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -237,11 +244,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                   statusBarBrightness: Brightness.light,
                 ),
           child: Scaffold(
-            backgroundColor: scaffold,
+            backgroundColor: desktop ? context.tokens.page : scaffold,
             body: Stack(
               children: [
                 Column(
                   children: [
+                    if (desktop)
+                      DesktopAddPatientHeader(
+                        onBack: () => Navigator.of(context).maybePop(),
+                        onVoice: () => _openVoice(cubit),
+                      )
+                    else
                     // Compact purple header — solid when subtitle is hidden
                     AnimatedContainer(
                       duration: Duration.zero,
@@ -346,8 +359,13 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                       ),
                     ),
                     Expanded(
-                      child: Form(
+                      child: _desktopFrame(
+                        desktop: desktop,
+                        cubit: cubit,
+                        form: Form(
                         key: cubit.addPatientKeyForm,
+                        onChanged:
+                            desktop ? () => _formChanges.value++ : null,
                         child: BlocBuilder<AddPatientCubit, AddPatientState>(
                           // Don't rebuild the form list on validation message-only
                           // emits — that resets scroll when the error dialog closes.
@@ -421,12 +439,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                     // Build all form rows so scroll-to-invalid can
                                     // use one exact animateTo (no second settle).
                                     cacheExtent: 10000,
-                                    padding: EdgeInsets.fromLTRB(
-                                      14.w,
-                                      10.h,
-                                      14.w,
-                                      110.h,
-                                    ),
+                                    padding: desktop
+                                        ? const EdgeInsets.all(AppSpace.xl)
+                                        : EdgeInsets.fromLTRB(
+                                            14.w,
+                                            10.h,
+                                            14.w,
+                                            110.h,
+                                          ),
                                     // Desktop: two questions per row.
                                     itemCount: questionRowCount(
                                       context.isDesktopLayout,
@@ -444,6 +464,11 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                         questions.length,
                                         (context, index) {
                                       if (index == questions.length) {
+                                        // Desktop shows this note in the
+                                        // footer bar.
+                                        if (desktop) {
+                                          return const SizedBox.shrink();
+                                        }
                                         return Padding(
                                           padding: EdgeInsets.only(top: 4.h),
                                           child: Row(
@@ -525,13 +550,34 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                 duration: const Duration(
                                                     milliseconds: 320),
                                                 curve: Curves.easeOutCubic,
-                                                padding: EdgeInsets.fromLTRB(
-                                                  12.w,
-                                                  10.h,
-                                                  12.w,
-                                                  10.h,
-                                                ),
-                                                decoration: BoxDecoration(
+                                                padding: desktop
+                                                    ? const EdgeInsets.all(8)
+                                                    : EdgeInsets.fromLTRB(
+                                                        12.w,
+                                                        10.h,
+                                                        12.w,
+                                                        10.h,
+                                                      ),
+                                                decoration: desktop
+                                                    ? BoxDecoration(
+                                                        color: isInvalidHighlight
+                                                            ? context.tokens
+                                                                .dangerSoft
+                                                            : Colors
+                                                                .transparent,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                          AppRadius.control,
+                                                        ),
+                                                        border: Border.all(
+                                                          color: isInvalidHighlight
+                                                              ? context.tokens
+                                                                  .danger
+                                                              : Colors
+                                                                  .transparent,
+                                                        ),
+                                                      )
+                                                    : BoxDecoration(
                                                   color: isInvalidHighlight
                                                       ? (isDark
                                                           ? errorRed
@@ -586,6 +632,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                           child: RichText(
                                                             text: TextSpan(
                                                               children: [
+                                                                if (!desktop)
                                                                 TextSpan(
                                                                   text:
                                                                       '${index + 1} · ',
@@ -604,8 +651,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                                   text: question
                                                                           .question ??
                                                                       '',
-                                                                  style:
-                                                                      TextStyle(
+                                                                  style: desktop
+                                                                      ? AppText
+                                                                          .secondary
+                                                                          .copyWith(
+                                                                          color: context
+                                                                              .tokens
+                                                                              .inkSoft,
+                                                                          fontWeight:
+                                                                              FontWeight.w600,
+                                                                        )
+                                                                      : TextStyle(
                                                                     fontSize:
                                                                         12.sp,
                                                                     fontWeight:
@@ -620,8 +676,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                                 if (isRequired)
                                                                   TextSpan(
                                                                     text: ' *',
-                                                                    style:
-                                                                        TextStyle(
+                                                                    style: desktop
+                                                                        ? AppText
+                                                                            .secondary
+                                                                            .copyWith(
+                                                                            color: context
+                                                                                .tokens
+                                                                                .danger,
+                                                                            fontWeight:
+                                                                                FontWeight.w700,
+                                                                          )
+                                                                        : TextStyle(
                                                                       fontSize:
                                                                           12.sp,
                                                                       fontWeight:
@@ -643,7 +708,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                         ],
                                                       ],
                                                     ),
-                                                    SizedBox(height: 10.h),
+                                                    SizedBox(
+                                                      height: desktop ? 6 : 10.h,
+                                                    ),
                                                     GestureDetector(
                                                       onTap: () {
                                                         cubit.clearInvalidHighlight(
@@ -676,7 +743,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                             );
                           },
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -685,7 +752,9 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    decoration: BoxDecoration(
+                    decoration: desktop
+                        ? const BoxDecoration()
+                        : BoxDecoration(
                       color: isDark ? const Color(0xFF0B0B0D) : Colors.white,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(18.r),
@@ -804,6 +873,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                               message,
                               _,
                             ) {
+                              if (desktop) {
+                                return DesktopAddPatientFooter(
+                                  isLoading: isAddPatientLoading,
+                                  onCancel: () =>
+                                      Navigator.of(context).maybePop(),
+                                  onSubmit: cubit.addPatientForFirstTime,
+                                );
+                              }
                               if (isAddPatientLoading) {
                                 return _AddPatientFooterLoading(
                                   isDark: isDark,
@@ -812,12 +889,22 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                               }
                               return SubmitButton(cubit: cubit);
                             },
-                            loading: () => _AddPatientFooterSkeleton(
-                              isDark: isDark,
-                            ),
-                            orElse: () => _AddPatientFooterSkeleton(
-                              isDark: isDark,
-                            ),
+                            loading: () => desktop
+                                ? DesktopAddPatientFooter(
+                                    isLoading: false,
+                                    onCancel: () =>
+                                        Navigator.of(context).maybePop(),
+                                    onSubmit: null,
+                                  )
+                                : _AddPatientFooterSkeleton(isDark: isDark),
+                            orElse: () => desktop
+                                ? DesktopAddPatientFooter(
+                                    isLoading: false,
+                                    onCancel: () =>
+                                        Navigator.of(context).maybePop(),
+                                    onSubmit: null,
+                                  )
+                                : _AddPatientFooterSkeleton(isDark: isDark),
                           );
                         },
                       ),
@@ -829,6 +916,30 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Phone: [form] as is. Desktop: steps, questions and required-fields
+  /// cards (see [DesktopAddPatientFrame]).
+  Widget _desktopFrame({
+    required bool desktop,
+    required AddPatientCubit cubit,
+    required Widget form,
+  }) {
+    if (!desktop) return form;
+    return DesktopAddPatientFrame(
+      form: form,
+      requiredCard: BlocBuilder<AddPatientCubit, AddPatientState>(
+        builder: (context, state) => DesktopRequiredFieldsCard(
+          questions: cubit.questionModelList ?? const [],
+          formData: cubit.formData,
+          changes: _formChanges,
+          onJump: (question, index) => _scrollToInvalidQuestion(
+            questionId: question.id.toString(),
+            questionIndex: index,
+          ),
+        ),
+      ),
     );
   }
 

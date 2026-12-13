@@ -1238,5 +1238,13 @@
   "More actions": "إجراءات أخرى",
   "Section": "قسم",
   "Fill by voice": "الملء بالصوت",
-  "Fill from an image": "الملء من صورة"
+  "Fill from an image": "الملء من صورة",
+  "Patient history first. The other sections open once the patient is created.": "تاريخ المريض أولاً. باقي الأقسام تفتح بعد إنشاء المريض.",
+  "Patient History": "تاريخ المريض",
+  "Filling now": "جاري الملء",
+  "The other sections open after the patient is created.": "باقي الأقسام تفتح بعد إنشاء المريض.",
+  "Required fields": "الحقول المطلوبة",
+  "filled": "مكتمل",
+  "Missing": "ناقص",
+  "Create patient and continue": "إنشاء المريض والمتابعة"
 }

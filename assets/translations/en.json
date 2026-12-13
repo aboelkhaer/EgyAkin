@@ -1231,5 +1231,13 @@
   "More actions": "More actions",
   "Section": "Section",
   "Fill by voice": "Fill by voice",
-  "Fill from an image": "Fill from an image"
+  "Fill from an image": "Fill from an image",
+  "Patient history first. The other sections open once the patient is created.": "Patient history first. The other sections open once the patient is created.",
+  "Patient History": "Patient History",
+  "Filling now": "Filling now",
+  "The other sections open after the patient is created.": "The other sections open after the patient is created.",
+  "Required fields": "Required fields",
+  "filled": "filled",
+  "Missing": "Missing",
+  "Create patient and continue": "Create patient and continue"
 }
