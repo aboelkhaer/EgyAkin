@@ -3,6 +3,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_week_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -159,6 +160,27 @@ void main() {
     await _pump(tester, width: 900);
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.thisWeek), findsWidgets);
+  });
+
+  testWidgets('one column keeps This week above the patients table', (
+    tester,
+  ) async {
+    // 1280 window minus the sidebar is too narrow for the side column.
+    await _pump(tester, width: 1000);
+    final week = tester.getTopLeft(find.byType(DesktopWeekCard)).dy;
+    final table = tester.getTopLeft(find.byType(DesktopPatientsTable)).dy;
+    final kpis = tester.getTopLeft(find.byType(AppKpiTile).first).dy;
+    expect(week, greaterThan(kpis));
+    expect(week, lessThan(table));
+  });
+
+  testWidgets('two columns put This week beside the main column', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final week = tester.getTopLeft(find.byType(DesktopWeekCard));
+    final table = tester.getTopLeft(find.byType(DesktopPatientsTable));
+    expect(week.dx, greaterThan(table.dx));
   });
 
   test('eGFR colours', () {

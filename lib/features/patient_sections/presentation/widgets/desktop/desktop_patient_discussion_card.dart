@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 /// "Clinical discussion" card: the comment count, the latest comments and a
 /// button to the comments page, where comments are written. Loads the same
@@ -112,10 +113,7 @@ class _CommentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final name = doctorDisplayName(comment.doctor);
-    final when = TimeAgoService.instance.formatTimeAgoFromString(
-      comment.updatedAt.toString(),
-      context,
-    );
+    final when = desktopTimeAgo(context, comment.updatedAt);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.sm),
       child: Column(

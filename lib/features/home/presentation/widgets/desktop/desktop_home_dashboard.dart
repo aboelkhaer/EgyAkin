@@ -69,8 +69,8 @@ class DesktopHomeDashboard extends StatelessWidget {
       ),
     ];
 
-    final side = <Widget>[
-      if (recap != null) DesktopWeekCard(summary: recap),
+    final week = recap == null ? null : DesktopWeekCard(summary: recap);
+    final rest = <Widget>[
       if (insights != null) DesktopInsightsCard(insights: insights),
       if (consultations.isNotEmpty)
         DesktopConsultationsCard(
@@ -78,12 +78,13 @@ class DesktopHomeDashboard extends StatelessWidget {
           actions: actions,
         ),
     ];
-    final sideColumn = [
-      for (var i = 0; i < side.length; i++) ...[
+    List<Widget> spaced(List<Widget> cards) => [
+      for (var i = 0; i < cards.length; i++) ...[
         if (i > 0) const SizedBox(height: AppSpace.xl),
-        side[i],
+        cards[i],
       ],
     ];
+    final sideColumn = spaced([if (week != null) week, ...rest]);
 
     return Padding(
       padding: _pagePadding,
@@ -139,10 +140,16 @@ class DesktopHomeDashboard extends StatelessWidget {
                       ],
                     )
                   else ...[
-                    ...main,
-                    if (sideColumn.isNotEmpty) ...[
+                    // One column: This week stays in view under the KPIs;
+                    // the other side cards follow the patients table.
+                    if (week != null) ...[
+                      week,
                       const SizedBox(height: AppSpace.xl),
-                      ...sideColumn,
+                    ],
+                    ...main,
+                    if (rest.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.xl),
+                      ...spaced(rest),
                     ],
                   ],
                 ],

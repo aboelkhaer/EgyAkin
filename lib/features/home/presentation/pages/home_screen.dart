@@ -498,6 +498,12 @@ class _HomeScreenState extends State<HomeScreen>
                                       index == homeCubit.inboxTabIndex) {
                                     return const SizedBox.shrink();
                                   }
+                                  // The desktop home dashboard draws its own
+                                  // header.
+                                  if (context.isDesktopLayout &&
+                                      index == homeCubit.homeTabIndex) {
+                                    return const SizedBox.shrink();
+                                  }
 
                                   return ColoredBox(
                                     color: headerColor,

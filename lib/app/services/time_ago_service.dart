@@ -50,6 +50,15 @@ class TimeAgoService {
       }
     }
     
+    // English singular ("1 day ago", not "1 days ago").
+    if (!isArabic && number == 1) {
+      final singularKey = '${key}_one';
+      final singular = context.tr(singularKey);
+      if (singular != singularKey) {
+        return singular;
+      }
+    }
+
     final translation = context.tr(key);
     
     // If translation returns the key itself, use fallback text

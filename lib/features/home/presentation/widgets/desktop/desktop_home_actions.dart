@@ -42,10 +42,11 @@ class DesktopHomeActions {
   final DesktopPatientAction onCommentTap;
 }
 
-/// Time since [raw] ("2h ago"), or empty when there is no date.
+/// Time since [raw] ("2h ago"), or empty when there is no valid date.
 String desktopTimeAgo(BuildContext context, String? raw) {
-  if (raw == null || raw.trim().isEmpty) return '';
-  return TimeAgoService.instance.formatTimeAgoFromString(raw, context);
+  final date = DateTime.tryParse(raw?.trim() ?? '');
+  if (date == null) return '';
+  return TimeAgoService.instance.formatTimeAgo(date, context);
 }
 
 String desktopPatientName(PatientHomeDataModel patient) {
