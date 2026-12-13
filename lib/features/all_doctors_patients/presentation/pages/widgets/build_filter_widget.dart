@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:ui';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -672,16 +673,20 @@ class _FilterHeader extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 32.w,
-            height: 3.h,
-            decoration: BoxDecoration(
-              color: (isDark ? Colors.white : Colors.black)
-                  .withValues(alpha: isDark ? 0.28 : 0.18),
-              borderRadius: BorderRadius.circular(99),
+          // The drag handle only makes sense on the phone bottom sheet.
+          if (!context.isDesktopLayout) ...[
+            Container(
+              width: 32.w,
+              height: 3.h,
+              decoration: BoxDecoration(
+                color: (isDark ? Colors.white : Colors.black)
+                    .withValues(alpha: isDark ? 0.28 : 0.18),
+                borderRadius: BorderRadius.circular(99),
+              ),
             ),
-          ),
-          SizedBox(height: 8.h),
+            SizedBox(height: 8.h),
+          ] else
+            const SizedBox(height: 8),
           Row(
             children: [
               Container(
