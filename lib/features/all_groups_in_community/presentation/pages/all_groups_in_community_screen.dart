@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/all_groups_tab.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_invitation_screen.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/my_groups_tab.dart';
@@ -149,8 +150,83 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
     );
   }
 
+  List<Widget> _tabViews() => [
+        MyGroupsTab(
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+        ),
+        GroupsInvitationScreen(
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+        ),
+        AllGroupsTab(
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+        ),
+      ];
+
+  /// Desktop: page header with Create group, underline tabs, and the tab
+  /// bodies (group grids) in a 1100px column.
+  Widget _buildDesktop(BuildContext context) {
+    final t = context.tokens;
+    final labels = [
+      context.tr(AppStrings.myGroups),
+      context
+          .tr(AppStrings.groupInvitationsWithNewLine)
+          .replaceAll('\n', ' '),
+      context.tr(AppStrings.allGroups),
+    ];
+    return Scaffold(
+      backgroundColor: t.page,
+      body: DefaultTabController(
+        length: 3,
+        initialIndex: widget.initialTab.clamp(0, 2).toInt(),
+        child: Builder(
+          builder: (context) {
+            final controller = DefaultTabController.of(context);
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 28, 28, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppPageHeader(
+                        title: context.tr(AppStrings.groups),
+                        actions: [
+                          AppButton(
+                            key: const ValueKey('groups-create'),
+                            label: context.tr(AppStrings.createGroup),
+                            icon: Icons.add_rounded,
+                            onPressed: _openCreateGroup,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      AnimatedBuilder(
+                        animation: controller,
+                        builder: (context, _) => AppUnderlineTabs(
+                          labels: labels,
+                          selectedIndex: controller.index,
+                          onChanged: controller.animateTo,
+                        ),
+                      ),
+                      Expanded(child: TabBarView(children: _tabViews())),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -269,22 +345,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                       from: 12,
                       duration: const Duration(milliseconds: 480),
                       delay: const Duration(milliseconds: 90),
-                      child: TabBarView(
-                        children: [
-                          MyGroupsTab(
-                            currentDoctorModel: widget.currentDoctorModel,
-                            homeDataModel: widget.homeDataModel,
-                          ),
-                          GroupsInvitationScreen(
-                            currentDoctorModel: widget.currentDoctorModel,
-                            homeDataModel: widget.homeDataModel,
-                          ),
-                          AllGroupsTab(
-                            currentDoctorModel: widget.currentDoctorModel,
-                            homeDataModel: widget.homeDataModel,
-                          ),
-                        ],
-                      ),
+                      child: TabBarView(children: _tabViews()),
                     ),
                   ),
                 ],

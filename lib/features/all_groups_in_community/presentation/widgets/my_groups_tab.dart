@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/my_groups_cubit/my_groups_in_community_state.dart';
+import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/desktop_groups_grid.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_list_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -96,6 +97,22 @@ class _MyGroupsTabState extends State<MyGroupsTab> {
                           hintIcon: Icons.add_rounded,
                         ),
                       ],
+                    );
+                  }
+                  if (context.isDesktopLayout) {
+                    return DesktopGroupsGrid(
+                      groups: groups,
+                      isLoadingMore: isSeeMore,
+                      scrollController: cubit.scrollControllerForMyGroups,
+                      accentFor: (group) =>
+                          _accents[(group.id ?? 0).abs() % _accents.length],
+                      joinLabel: (group) => translateGroupStatus(
+                        group.userStatus.toString(),
+                        context,
+                      ),
+                      canJoin: _canJoin,
+                      onOpen: _openGroup,
+                      onJoin: (group) => cubit.joinGroup(group.id.toString()),
                     );
                   }
                   return ListView.separated(
