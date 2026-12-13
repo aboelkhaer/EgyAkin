@@ -1,5 +1,4 @@
 import 'package:flutter/scheduler.dart';
-import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
@@ -15,6 +14,7 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_stats
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tab_loading.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tools_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_week_summary_section.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../exports.dart';
 
@@ -85,53 +85,11 @@ class _HomeTabState extends State<HomeTab> {
     required DoctorModel currentDoctorModel,
     required HomeModelResponse homeData,
   }) {
-    if (!isVerifiedUser(homeData.isSyndicateCardRequired)) {
-      return;
-    }
-    if (!PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
-      return;
-    }
-    if (homeData.isUserBlocked == true) {
-      showBlockedDialog(
-        context: context,
-        onDismissed: () {
-          homeCubit.signOut();
-          navigatorKey.currentState?.pushReplacementNamed(AppRoutes.signIn);
-        },
-      );
-      return;
-    }
-    if (homeData.verified != true) {
-      showCustomDialog(
-        context: context,
-        title: context.tr(AppStrings.emailVerification),
-        description: context.tr(
-          AppStrings.youMustVerifyYourEmailAddressToEnjoyAllFeatures,
-        ),
-        noColoredButtonOnTap: () => Navigator.of(context).pop(),
-        coloredButtonText: context.tr(AppStrings.verify),
-        noColoredButtonText: context.tr(AppStrings.cancel),
-        coloredButtonOnTap: () {
-          Navigator.of(context).pop();
-          navigatorKey.currentState?.pushNamed(
-            AppRoutes.emailVerification,
-            arguments: AppRoutesArgs.emailVerificationRouteArgs(
-              currentDoctorModel: currentDoctorModel,
-            ),
-          );
-        },
-      );
-      return;
-    }
-
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.addPatient,
-      arguments: AppRoutesArgs.addPatientRouteArgs(
-        currentDoctorModel: homeCubit.currentDoctorModel,
-        currentDoctorRole: homeData.role.toString(),
-        currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
-        homeDataModel: homeData,
-      ),
+    HomeActions.openAddPatient(
+      context: context,
+      homeCubit: homeCubit,
+      currentDoctorModel: currentDoctorModel,
+      homeData: homeData,
     );
   }
 

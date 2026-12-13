@@ -67,6 +67,30 @@ extension ResponsiveContext on BuildContext {
 
   /// Desktop layout (≥ 900): sidebar shell and desktop widgets. Below this
   /// width every screen keeps its phone layout.
+  ///
+  /// Pages next to the desktop sidebar are narrower than the window, so they
+  /// ask [DesktopShellScope] rather than their own width.
   bool get isDesktopLayout =>
+      DesktopShellScope.isActive(this) ||
       MediaQuery.sizeOf(this).width >= Breakpoints.desktop;
+}
+
+/// Marks pages shown inside the desktop shell (window ≥ 900px with the
+/// sidebar), whose own width can be under 900px.
+class DesktopShellScope extends InheritedWidget {
+  const DesktopShellScope({
+    super.key,
+    required this.active,
+    required super.child,
+  });
+
+  final bool active;
+
+  static bool isActive(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DesktopShellScope>()?.active ??
+      false;
+
+  @override
+  bool updateShouldNotify(DesktopShellScope oldWidget) =>
+      active != oldWidget.active;
 }

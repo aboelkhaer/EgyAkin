@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
@@ -201,31 +202,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                               ) ??
                               0) >
                           0,
-                  onTap: () {
-                    final cubit = widget.cubit;
-                    // Hide the red badge as soon as notifications are opened.
-                    if (cubit.isUnreadNotification ||
-                        (int.tryParse(
-                                  cubit.homeDataModel.unreadCount ?? '0',
-                                ) ??
-                                0) >
-                            0) {
-                      cubit.removeNotificationCount();
-                    }
-                    navigatorKey.currentState?.pushNamed(
-                      AppRoutes.notification,
-                      arguments: AppRoutesArgs.notificationRouteArgs(
-                        currentDoctorModel: cubit.currentDoctorModel,
-                        accountVerification: cubit.accountVerification ?? false,
-                        isSyndicateCardRequired: cubit.isSyndicateCardRequired,
-                        currentDoctorRole: cubit.currentDoctorRole,
-                        currentDoctorPoints: cubit.doctorScore == null
-                            ? 0
-                            : int.tryParse(cubit.doctorScore!) ?? 0,
-                        homeDataModel: cubit.homeDataModel,
-                      ),
-                    );
-                  },
+                  onTap: () => HomeActions.openNotifications(widget.cubit),
                 ),
                 SizedBox(width: 8.w),
                 _AddButton(

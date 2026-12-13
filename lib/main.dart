@@ -1,4 +1,6 @@
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/responsive/desktop_app_shell.dart';
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/injection_container.dart' as di;
@@ -244,7 +246,10 @@ class _MyAppState extends State<MyApp> {
                     child: MaterialApp(
                       title: AppStrings.appName,
                       navigatorKey: navigatorKey,
-                      navigatorObservers: [appRouteObserver],
+                      navigatorObservers: [
+                        appRouteObserver,
+                        DesktopShellController.instance.observer,
+                      ],
                       debugShowCheckedModeBanner: false,
                       theme: Themes.lightTheme,
                       darkTheme: Themes.darkTheme,
@@ -263,8 +268,9 @@ class _MyAppState extends State<MyApp> {
                         GlobalCupertinoLocalizations.delegate,
                       ],
                       scrollBehavior: const AppScrollBehavior(),
-                      builder: (context, child) =>
-                          WebShellTheme(child: child!),
+                      builder: (context, child) => WebShellTheme(
+                        child: DesktopAppShell(child: child!),
+                      ),
                       onGenerateInitialRoutes: (initialRoute) => [
                         RouteGenerator.getInitialRoute(initialRoute),
                       ],

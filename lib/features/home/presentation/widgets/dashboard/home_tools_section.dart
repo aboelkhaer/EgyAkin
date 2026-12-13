@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../../exports.dart';
 
@@ -50,55 +51,25 @@ class HomeToolsSection extends StatelessWidget {
   void _onToolTap(BuildContext context, HomeToolFake tool) {
     switch (tool.iconName) {
       case 'calculate':
-        navigatorKey.currentState?.pushNamed(
-          AppRoutes.gfrCalculator,
-          arguments: AppRoutesArgs.gfrCalculatorRouteArgs(
-            homeDataModel: homeDataModel,
-          ),
-        );
+        HomeActions.openGfrCalculator(homeDataModel);
         break;
       case 'stethoscope':
-        navigatorKey.currentState?.pushNamed(
-          AppRoutes.consultation,
-          arguments: AppRoutesArgs.consultationRouteArgs(
-            homeDataModel: homeDataModel,
-            currentDoctorModel: currentDoctorModel,
-            initialTab: 0,
-          ),
+        HomeActions.openConsultations(
+          homeDataModel: homeDataModel,
+          currentDoctorModel: currentDoctorModel,
         );
         break;
       case 'analytics':
-        final url =
-            '${ApiEndPoint.baseUrl}/analytics?user_id=${currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
-        // Browsers have no in-app web view.
-        if (kIsWeb) {
-          openInNewTab(url);
-          break;
-        }
-        navigatorKey.currentState?.pushNamed(
-          AppRoutes.webview,
-          arguments: AppRoutesArgs.webViewRouteArgs(
-            url: url,
-            title: context.tr(AppStrings.analytics),
-          ),
+        HomeActions.openAnalytics(
+          context: context,
+          currentDoctorModel: currentDoctorModel,
+          isDark: isDark,
         );
         break;
       case 'bookmark':
-        navigatorKey.currentState?.pushNamed(
-          AppRoutes.profilePatients,
-          arguments: AppRoutesArgs.profilePatientsRouteArgs(
-            doctorId: currentDoctorModel.id.toString(),
-            currentDoctorModel: currentDoctorModel,
-            accountVerification: homeDataModel.verified ?? false,
-            isSyndicateCardRequired:
-                homeDataModel.isSyndicateCardRequired.toString(),
-            doctorFirstName: currentDoctorModel.firstName.toString(),
-            currentDoctorRole: homeDataModel.role.toString(),
-            currentDoctorPoints:
-                int.tryParse(homeDataModel.scoreValue ?? '') ?? 0,
-            homeDataModel: homeDataModel,
-            initialShowMarked: true,
-          ),
+        HomeActions.openMarkedPatients(
+          currentDoctorModel: currentDoctorModel,
+          homeDataModel: homeDataModel,
         );
         break;
       default:

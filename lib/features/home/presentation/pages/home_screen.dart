@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/update_dialog.dart';
 import 'package:egy_akin/app/services/app_screen_tracker.dart';
@@ -83,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     cubit = context.read<HomeCubit>();
     _observeTabs();
+    DesktopShellController.instance.homeTabHandler = _onRailSelected;
     // Load local user_type first, then home — so loading nav is already correct.
     () async {
       await cubit!.getDoctorDataFromLocal(emitState: false);
@@ -107,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (_routeObserved) appRouteObserver.unsubscribe(this);
+    final shell = DesktopShellController.instance;
+    if (shell.homeTabHandler == _onRailSelected) shell.homeTabHandler = null;
     _observedTabs?.removeListener(_onTabChanged);
     AppScreenTracker.setInboxTabSelected(false);
     AppScreenTracker.setHomeIsTopRoute(true);
@@ -389,7 +393,8 @@ class _HomeScreenState extends State<HomeScreen>
                 body: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (wide)
+                    // From 900px the app shell draws the sidebar.
+                    if (wide && !context.isDesktopLayout)
                       _HomeNavigationRail(
                         controller: homeCubit.tabsController,
                         // Web/desktop: labelled sidebar; medium tablets stay icon+label rail.
