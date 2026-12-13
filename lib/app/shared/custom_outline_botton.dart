@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+
 import '../../exports.dart';
 
 class CustomOutlineBotton extends StatelessWidget {
@@ -15,6 +17,11 @@ class CustomOutlineBotton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop: secondary button. Taps go through as on the phone, where
+    // isDisable does not block them either.
+    if (context.isDesktopLayout) {
+      return AppButton.secondary(label: title, onPressed: onPressed);
+    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;

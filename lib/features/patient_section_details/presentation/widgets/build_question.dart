@@ -272,7 +272,30 @@ class _BuildQuestionState extends State<BuildQuestion> {
               cubit.formData[qidMulti] = payload;
             }
 
+            void toggleMultiple(dynamic value) {
+              final isSelected = answers.contains(value);
+              cubit.clearAiFilledMark(qidMulti);
+              cubit.clearInvalidHighlight(qidMulti);
+              setState(() {
+                if (isSelected) {
+                  answers.remove(value);
+                  if (value == AppStrings.others) {
+                    answerMap[AppStrings.otherField] = AppStrings.empty;
+                  }
+                } else {
+                  if (!answers.contains(value)) {
+                    answers.add(value);
+                  }
+                }
+                syncMultipleAnswer();
+                log('map ${cubit.formData}');
+              });
+            }
+
             return BuildMultipleValueQuestion(
+              options: cubit.questionModelList[widget.index].values,
+              selectedOptions: answers,
+              onToggleOption: toggleMultiple,
               index: widget.index,
               questionList: cubit.questionModelList,
               initialValue: answerMap[AppStrings.otherField]?.toString() ?? '',
@@ -305,24 +328,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
                     isDarkMode ? AppColors.darkPrimary : AppColors.primary;
 
                 return GestureDetector(
-                  onTap: () {
-                    cubit.clearAiFilledMark(qidMulti);
-                    cubit.clearInvalidHighlight(qidMulti);
-                    setState(() {
-                      if (isSelected) {
-                        answers.remove(value);
-                        if (value == AppStrings.others) {
-                          answerMap[AppStrings.otherField] = AppStrings.empty;
-                        }
-                      } else {
-                        if (!answers.contains(value)) {
-                          answers.add(value);
-                        }
-                      }
-                      syncMultipleAnswer();
-                      log('map ${cubit.formData}');
-                    });
-                  },
+                  onTap: () => toggleMultiple(value),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 140),
                     padding:

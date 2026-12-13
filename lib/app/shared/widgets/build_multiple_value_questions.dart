@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/multiple_question_other_field.dart';
 
 import '../../../exports.dart';
@@ -15,6 +16,12 @@ class BuildMultipleValueQuestion extends StatelessWidget {
   final bool showAiFilledBanner;
   final VoidCallback? onClearAiFilledMark;
 
+  /// Desktop chips: the options, which are selected, and what a tap does.
+  /// When set, windows ≥ 900px show [AppChipsChoice] instead of [children].
+  final List<dynamic>? options;
+  final Iterable<dynamic>? selectedOptions;
+  final ValueChanged<dynamic>? onToggleOption;
+
   const BuildMultipleValueQuestion({
     super.key,
     required this.questionList,
@@ -28,6 +35,9 @@ class BuildMultipleValueQuestion extends StatelessWidget {
     this.oldAnswer,
     this.showAiFilledBanner = false,
     this.onClearAiFilledMark,
+    this.options,
+    this.selectedOptions,
+    this.onToggleOption,
   });
 
   @override
@@ -40,12 +50,26 @@ class BuildMultipleValueQuestion extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showAiFilledBanner) const AiFilledFieldBanner(),
-        Wrap(
-          spacing: 8.w,
-          runSpacing: 6.h,
-          alignment: WrapAlignment.start,
-          children: children,
-        ),
+        if (context.isDesktopLayout &&
+            options != null &&
+            onToggleOption != null)
+          AppChipsChoice(
+            options: [for (final option in options!) option.toString()],
+            selected: {
+              for (final option in selectedOptions ?? const [])
+                option.toString(),
+            },
+            onToggle: (label, _) => onToggleOption!(
+              options!.firstWhere((option) => option.toString() == label),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 6.h,
+            alignment: WrapAlignment.start,
+            children: children,
+          ),
         if (showOtherField) ...[
           SizedBox(height: 10.h),
           MultipleQuestionOtherField(

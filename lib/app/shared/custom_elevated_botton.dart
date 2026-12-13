@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+
 import '../../exports.dart';
 
 class CustomElevatedButton extends StatelessWidget {
@@ -21,6 +23,15 @@ class CustomElevatedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop: 44px button as wide as its label.
+    if (context.isDesktopLayout) {
+      return AppButton(
+        label: title,
+        icon: hasIcon ? Icons.date_range : null,
+        variant: isDelete ? AppButtonVariant.danger : AppButtonVariant.primary,
+        onPressed: isDisable ? null : onPressed,
+      );
+    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;

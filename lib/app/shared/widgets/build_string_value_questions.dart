@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
+
 import '../../../exports.dart';
 
 /// Shared height for compact question inputs (select + text) in section details.
@@ -150,29 +152,47 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final muted = isDark ? AppColors.darkDescription : Colors.grey;
         final title = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+        // Desktop: 44px sheet field with token colours and 15px text.
+        final desktop = context.isDesktopLayout;
+        final t = context.tokens;
+        final textSize = desktop ? 15.0 : 12.sp;
 
         return FormField<String>(
           initialValue: widget.initialValue,
           validator: widget.validator,
           builder: (state) {
             final hasError = state.hasError;
-            final borderColor = hasError
-                ? const Color(0xFFEF4444)
-                : _focusNode.hasFocus
-                    ? primary
-                    : (isDark ? AppColors.darkBorder : Colors.grey.shade300);
+            final borderColor = desktop
+                ? (hasError
+                    ? t.danger
+                    : _focusNode.hasFocus
+                        ? t.primary
+                        : t.inputBorder)
+                : hasError
+                    ? const Color(0xFFEF4444)
+                    : _focusNode.hasFocus
+                        ? primary
+                        : (isDark ? AppColors.darkBorder : Colors.grey.shade300);
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  height: kSectionQuestionFieldHeight,
+                  height: desktop ? AppSize.control : kSectionQuestionFieldHeight,
                   width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 12.w),
-                  alignment: Alignment.centerLeft,
+                  padding: desktop
+                      ? const EdgeInsets.symmetric(horizontal: 14)
+                      : EdgeInsets.symmetric(horizontal: 12.w),
+                  alignment: desktop
+                      ? AlignmentDirectional.centerStart
+                      : Alignment.centerLeft,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkCardBG : AppColors.subBG,
+                    color: desktop
+                        ? t.surface
+                        : isDark
+                            ? AppColors.darkCardBG
+                            : AppColors.subBG,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: borderColor, width: 1),
                   ),
@@ -184,13 +204,13 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
                     inputFormatters: widget.inputFormatters,
                     maxLines: 1,
                     style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
+                      fontSize: textSize,
+                      fontWeight: desktop ? FontWeight.w400 : FontWeight.w500,
                       height: 1.2,
-                      color: title,
+                      color: desktop ? t.ink : title,
                     ),
                     cursorWidth: 1.2,
-                    cursorHeight: 14.sp,
+                    cursorHeight: desktop ? 18 : 14.sp,
                     textAlignVertical: TextAlignVertical.center,
                     onChanged: (v) {
                       state.didChange(v);
@@ -208,24 +228,28 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
                       contentPadding: EdgeInsets.zero,
                       hintText: widget.title,
                       hintStyle: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
+                        fontSize: textSize,
+                        fontWeight: desktop ? FontWeight.w400 : FontWeight.w500,
                         height: 1.2,
-                        color: muted,
+                        color: desktop ? t.muted : muted,
                       ),
                     ),
                   ),
                 ),
                 if (hasError)
                   Padding(
-                    padding: EdgeInsets.only(top: 2.h, bottom: 2.h),
+                    padding: desktop
+                        ? const EdgeInsets.only(top: 6)
+                        : EdgeInsets.only(top: 2.h, bottom: 2.h),
                     child: Text(
                       state.errorText ?? '',
-                      style: TextStyle(
-                        fontSize: 9.sp,
-                        height: 1.2,
-                        color: const Color(0xFFEF4444),
-                      ),
+                      style: desktop
+                          ? AppText.caption.copyWith(color: t.danger)
+                          : TextStyle(
+                              fontSize: 9.sp,
+                              height: 1.2,
+                              color: const Color(0xFFEF4444),
+                            ),
                     ),
                   ),
               ],

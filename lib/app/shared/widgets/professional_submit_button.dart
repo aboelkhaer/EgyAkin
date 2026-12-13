@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Sticky submit bar matching the add-patient footer pattern.
@@ -82,6 +83,30 @@ class ProfessionalSubmitButton extends StatelessWidget {
     final title = label ?? context.tr(AppStrings.submit);
     final hint = subtitle ?? 'Save your answers and continue';
     final enabled = !isLoading && onPressed != null;
+
+    // Desktop: content-width button at the end of the bar.
+    if (context.isDesktopLayout) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.md,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: AppButton(
+            label: isLoading ? 'Submitting…' : title,
+            icon: Icons.arrow_forward_rounded,
+            isLoading: isLoading,
+            onPressed: enabled
+                ? () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    onPressed!();
+                  }
+                : null,
+          ),
+        ),
+      );
+    }
 
     if (isLoading) {
       return Padding(

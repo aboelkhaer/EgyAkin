@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
+
 import '../../exports.dart';
 
 class CustomTextFormField extends StatefulWidget {
@@ -165,6 +167,22 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
         final isMultiline = (widget.maxLines ?? 1) > 1 ||
             (widget.minLines != null && widget.minLines! > 1);
+        // Desktop: 44px field, 15px text, token colours. Chat and post
+        // composer inputs keep their own look.
+        final desktop = context.isDesktopLayout &&
+            !widget.isChatInput &&
+            !widget.isCreatePostInCommunity;
+        final t = context.tokens;
+        final borderColor = desktop
+            ? t.inputBorder
+            : isDarkMode
+                ? AppColors.darkBorder
+                : Colors.grey.shade300;
+        final focusColor = desktop
+            ? t.primary
+            : isDarkMode
+                ? AppColors.darkPrimary
+                : AppColors.primary;
 
         final textField = TextFormField(
           controller: _controller,
@@ -198,13 +216,15 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           textAlignVertical: isMultiline
               ? TextAlignVertical.top
               : TextAlignVertical.center,
-          style: widget.style,
+          style: widget.style ?? (desktop ? AppText.body : null),
           obscureText: widget.obscureText,
           textInputAction: widget.textInputAction,
           decoration: InputDecoration(
             isDense: true,
             contentPadding: widget.contentPadding ??
-                (widget.isChatInput
+                (desktop
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                    : widget.isChatInput
                     ? const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
@@ -216,14 +236,22 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             counterText: widget.showCounter ? null : '',
             hintText: widget.title,
             hintStyle: TextStyle(
-                color: isDarkMode ? AppColors.darkDescription : Colors.grey,
-                fontSize: 12.sp),
+                color: desktop
+                    ? t.muted
+                    : isDarkMode
+                        ? AppColors.darkDescription
+                        : Colors.grey,
+                fontSize: desktop ? 15 : 12.sp),
             errorStyle: widget.isOTP
                 ? const TextStyle(height: 0, fontSize: 0)
-                : const TextStyle(fontSize: 9, height: 0.3),
+                : desktop
+                    ? AppText.caption.copyWith(color: t.danger)
+                    : const TextStyle(fontSize: 9, height: 0.3),
             filled: true,
             fillColor: widget.fillColor ??
-                (widget.isCreatePostInCommunity
+                (desktop
+                    ? t.surface
+                    : widget.isCreatePostInCommunity
                     ? Colors.transparent
                     : widget.isChatInput
                         ? (isDarkMode ? AppColors.darkCardBG : Colors.white)
@@ -237,9 +265,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       widget.isChatInput ? 20 : 10,
                     ),
                     borderSide: BorderSide(
-                      color: isDarkMode
-                          ? AppColors.darkBorder
-                          : Colors.grey.shade300,
+                      color: borderColor,
                       width: widget.isChatInput ? 1 : 1,
                     ),
                   ),
@@ -250,19 +276,13 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                         borderRadius: BorderRadius.circular(
                           widget.isChatInput ? 20 : 10,
                         ),
-                        borderSide: BorderSide(
-                            color: isDarkMode
-                                ? AppColors.darkBorder
-                                : Colors.grey.shade300),
+                        borderSide: BorderSide(color: borderColor),
                       )
                     : OutlineInputBorder(
                         borderRadius: BorderRadius.circular(
                           widget.isChatInput ? 20 : 10,
                         ),
-                        borderSide: BorderSide(
-                            color: isDarkMode
-                                ? AppColors.darkPrimary
-                                : AppColors.primary),
+                        borderSide: BorderSide(color: focusColor),
                       ),
             disabledBorder: widget.isCreatePostInCommunity
                 ? InputBorder.none
@@ -271,9 +291,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                       widget.isChatInput ? 20 : 10,
                     ),
                     borderSide: BorderSide(
-                      color: isDarkMode
-                          ? AppColors.darkBorder
-                          : Colors.grey.shade300,
+                      color: borderColor,
                     ),
                   ),
             errorBorder: widget.isCreatePostInCommunity
@@ -285,9 +303,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     borderSide: BorderSide(
                         color: widget.isOTP
                             ? Colors.red
-                            : isDarkMode
-                                ? AppColors.darkBorder
-                                : Colors.grey.shade300),
+                            : desktop
+                                ? t.danger
+                                : borderColor),
                   ),
             focusedErrorBorder: widget.isCreatePostInCommunity
                 ? InputBorder.none
@@ -295,10 +313,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     borderRadius: BorderRadius.circular(
                       widget.isChatInput ? 20 : 10,
                     ),
-                    borderSide: BorderSide(
-                        color: isDarkMode
-                            ? AppColors.darkPrimary
-                            : AppColors.primary),
+                    borderSide: BorderSide(color: focusColor),
                   ),
             suffixIcon: widget.suffix ??
                 (widget.visiblePasswordIcon == true
@@ -344,7 +359,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             prefixIconConstraints: widget.prefixIconConstraints ??
                 BoxConstraints(
                   minWidth: 40,
-                  minHeight: widget.isChatInput
+                  minHeight: desktop
+                      ? AppSize.control
+                      : widget.isChatInput
                       ? (widget.height ?? 36.h)
                       : (widget.height ?? 40.h),
                 ),
@@ -397,6 +414,15 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         // Multiline fields must size from minLines/maxLines.
         if (isMultiline) {
           return field;
+        }
+
+        // Desktop: the 44px comes from the padding, so an error line can
+        // show under the field instead of being squeezed into it.
+        if (desktop) {
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: widget.height ?? 0),
+            child: field,
+          );
         }
 
         return SizedBox(

@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/app/shared/functions/multiple_question_has_displayable_answer.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
@@ -331,8 +333,13 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                             );
                           },
                           builder: (context, state) {
+                            // Desktop: two questions per row.
+                            final desktop = context.isDesktopLayout;
                             return ListView.separated(
-                              itemCount: widget.questions.length,
+                              itemCount: questionRowCount(
+                                desktop,
+                                widget.questions.length,
+                              ),
                               controller:
                                   cubit.patientSectionDetailsScrollController,
                               physics: const BouncingScrollPhysics(),
@@ -345,9 +352,12 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                 14.w,
                                 110.h,
                               ),
-                              separatorBuilder: (_, __) =>
-                                  SizedBox(height: 8.h),
-                              itemBuilder: (context, index) {
+                              separatorBuilder: (_, __) => desktop
+                                  ? const SizedBox(height: AppSpace.md)
+                                  : SizedBox(height: 8.h),
+                              itemBuilder: questionPairs(
+                                  desktop, widget.questions.length,
+                                  (context, index) {
                                 final questionModel = widget.questions[index];
                                 final questionId =
                                     questionModel.id.toString();
@@ -561,7 +571,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                     );
                                   },
                                 );
-                              },
+                              }),
                             );
                           },
                         ),

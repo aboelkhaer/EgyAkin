@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../exports.dart';
 
@@ -130,6 +131,21 @@ class BuildSelectValueQuestion extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showAiFilledBanner) const AiFilledFieldBanner(),
+          // Desktop: 2 or 3 options show as segmented buttons.
+          if (context.isDesktopLayout &&
+              AppChoiceRules.useSegmented(options.length))
+            _SegmentedSelectField(
+              values: options,
+              selected: selected,
+              hasValue: _displayHint() != AppStrings.choose,
+              validator: validator,
+              optionLabels: questionList[index].optionLabels,
+              onChanged: (v) {
+                onClearAiFilledMark?.call();
+                onChanged?.call(v);
+              },
+            )
+          else
           _OverlaySelectField(
             values: options,
             selected: selected,
@@ -499,6 +515,9 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final muted = isDark ? AppColors.darkDescription : Colors.grey;
         final title = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+        // Desktop: 44px field, 15px text, token colours.
+        final desktop = context.isDesktopLayout;
+        final t = context.tokens;
         final hasValue = widget.selected != null &&
             widget.selected.toString().isNotEmpty &&
             widget.displayHint != AppStrings.choose;
@@ -521,19 +540,24 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                         widget.displayHint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          color: hasValue ? title : muted,
-                        ),
+                        style: desktop
+                            ? AppText.body.copyWith(
+                                height: 1.2,
+                                color: hasValue ? t.ink : t.muted,
+                              )
+                            : TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w500,
+                                color: hasValue ? title : muted,
+                              ),
                       ),
                     ),
                     Icon(
                       _open
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,
-                      size: 18.sp,
-                      color: muted,
+                      size: desktop ? 20 : 18.sp,
+                      color: desktop ? t.muted : muted,
                     ),
                   ],
                 ),
@@ -549,7 +573,26 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (widget.showFieldBorder)
+                  if (widget.showFieldBorder && desktop)
+                    Container(
+                      height: AppSize.control,
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: AlignmentDirectional.centerStart,
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        border: Border.all(
+                          color: state.hasError
+                              ? t.danger
+                              : _open
+                                  ? t.primary
+                                  : t.inputBorder,
+                        ),
+                      ),
+                      child: field,
+                    )
+                  else if (widget.showFieldBorder)
                     Container(
                       height: kSectionQuestionFieldHeight,
                       width: double.infinity,
@@ -575,14 +618,18 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                     sizedField,
                   if (state.hasError)
                     Padding(
-                      padding: EdgeInsets.only(top: 2.h, bottom: 2.h),
+                      padding: desktop
+                          ? const EdgeInsets.only(top: 6)
+                          : EdgeInsets.only(top: 2.h, bottom: 2.h),
                       child: Text(
                         state.errorText ?? '',
-                        style: TextStyle(
-                          fontSize: 9.sp,
-                          height: 1.2,
-                          color: const Color(0xFFEF4444),
-                        ),
+                        style: desktop
+                            ? AppText.caption.copyWith(color: t.danger)
+                            : TextStyle(
+                                fontSize: 9.sp,
+                                height: 1.2,
+                                color: const Color(0xFFEF4444),
+                              ),
                       ),
                     ),
                 ],
@@ -591,6 +638,70 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Desktop select with 2 or 3 options: segmented buttons. Tapping the chosen
+/// option again clears it, like picking "Choose" in the dropdown.
+class _SegmentedSelectField extends StatelessWidget {
+  const _SegmentedSelectField({
+    required this.values,
+    required this.selected,
+    required this.hasValue,
+    required this.validator,
+    required this.onChanged,
+    this.optionLabels,
+  });
+
+  final List<dynamic> values;
+  final dynamic selected;
+  final bool hasValue;
+  final String? Function(dynamic)? validator;
+  final ValueChanged<dynamic> onChanged;
+  final Map<String, Map<String, String>>? optionLabels;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final lang = LocalizationService.instance.currentLanguageCode;
+    final labels = [
+      for (final value in values)
+        optionLabelFor(
+          value: value,
+          optionLabels: optionLabels,
+          languageCode: lang,
+        ),
+    ];
+    final index = hasValue ? values.indexOf(selected) : -1;
+    return FormField<dynamic>(
+      validator: validator,
+      initialValue: selected,
+      builder: (state) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSegmentedChoice(
+            options: labels,
+            selected: index >= 0 ? labels[index] : null,
+            allowDeselect: true,
+            hasError: state.hasError,
+            onChanged: (label) {
+              final value = label == null ? '' : values[labels.indexOf(label)];
+              state.didChange(value);
+              onChanged(value);
+            },
+          ),
+          if (state.hasError)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                state.errorText ?? '',
+                style: AppText.caption.copyWith(color: t.danger),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

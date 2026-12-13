@@ -1,4 +1,6 @@
 import 'dart:developer';
+import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/select_question_has_displayable_answer.dart';
@@ -425,10 +427,22 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                       14.w,
                                       110.h,
                                     ),
-                                    itemCount: questions.length + 1,
+                                    // Desktop: two questions per row.
+                                    itemCount: questionRowCount(
+                                      context.isDesktopLayout,
+                                      questions.length,
+                                      hasFooter: true,
+                                    ),
                                     separatorBuilder: (_, __) =>
-                                        SizedBox(height: 8.h),
-                                    itemBuilder: (context, index) {
+                                        context.isDesktopLayout
+                                            ? const SizedBox(
+                                                height: AppSpace.md,
+                                              )
+                                            : SizedBox(height: 8.h),
+                                    itemBuilder: questionPairs(
+                                        context.isDesktopLayout,
+                                        questions.length,
+                                        (context, index) {
                                       if (index == questions.length) {
                                         return Padding(
                                           padding: EdgeInsets.only(top: 4.h),
@@ -655,7 +669,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                           );
                                         },
                                       );
-                                    },
+                                    }, hasFooter: true),
                                   ),
                                 );
                               },
@@ -1002,7 +1016,29 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         // Keep cubit.formData in sync with a mutable typed map.
         cubit.formData[qidMulti] = answerMap;
 
+        void toggleMultiple(dynamic value) {
+          final isSelected =
+              (answerMap[AppStrings.answers] as List<dynamic>).contains(value);
+          cubit.clearAiFilledMark(qidMulti);
+          cubit.clearInvalidHighlight(qidMulti);
+          _invalidHighlightId.value = null;
+          setState(() {
+            if (isSelected) {
+              (answerMap[AppStrings.answers] as List).remove(value);
+            } else {
+              (answerMap[AppStrings.answers] as List).add(value);
+            }
+          });
+          cubit.formData[questionList[index].id.toString()] = {
+            AppStrings.answers: List.from(answerMap[AppStrings.answers]),
+            AppStrings.otherField: answerMap[AppStrings.otherField],
+          };
+        }
+
         return BuildMultipleValueQuestion(
+          options: questionList[index].values,
+          selectedOptions: answerMap[AppStrings.answers] as List<dynamic>,
+          onToggleOption: toggleMultiple,
           index: index,
           questionList: questionList,
           initialValue: answerMap[AppStrings.otherField] ?? AppStrings.empty,
@@ -1039,22 +1075,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 isDarkModeLocal ? AppColors.darkPrimary : AppColors.primary;
 
             return GestureDetector(
-              onTap: () {
-                cubit.clearAiFilledMark(qidMulti);
-                cubit.clearInvalidHighlight(qidMulti);
-                _invalidHighlightId.value = null;
-                setState(() {
-                  if (isSelected) {
-                    (answerMap[AppStrings.answers] as List).remove(value);
-                  } else {
-                    (answerMap[AppStrings.answers] as List).add(value);
-                  }
-                });
-                cubit.formData[questionList[index].id.toString()] = {
-                  AppStrings.answers: List.from(answerMap[AppStrings.answers]),
-                  AppStrings.otherField: answerMap[AppStrings.otherField],
-                };
-              },
+              onTap: () => toggleMultiple(value),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
