@@ -525,7 +525,10 @@ class _InboxScreenState extends State<InboxScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: constraints.maxWidth >= 1100 ? 360 : 300,
+                      // Narrow windows give the chat pane the room.
+                      width: constraints.maxWidth >= 1100
+                          ? 360
+                          : (constraints.maxWidth >= 900 ? 300 : 260),
                       child: _buildDesktopList(context),
                     ),
                     Expanded(

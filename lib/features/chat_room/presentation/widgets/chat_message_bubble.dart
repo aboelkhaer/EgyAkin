@@ -22,6 +22,20 @@ const _kReactionReserve = 18.0;
 /// How far the badge hangs below the bubble into the reserved space.
 const _kReactionHang = 16.0;
 
+/// Reaction badge height (see [_AnimatedReactionBadge]).
+double get _kReactionBadgeSize => 26.r;
+
+/// Space reserved under a bubble with a reaction. On desktop the badge hangs
+/// fully below the bubble so it never covers the message time.
+double _reactionReserve(BuildContext context) => context.isDesktopLayout
+    ? _kReactionBadgeSize + 4
+    : _kReactionReserve.h;
+
+/// How far the badge's bottom sits below the bubble's bottom edge.
+double _reactionBottomOffset(BuildContext context) => context.isDesktopLayout
+    ? -_kReactionBadgeSize - 2
+    : -_kReactionHang.h - 2.h;
+
 String _localizedBubbleTime(BuildContext context, ChatMessageItem message) {
   final createdAt = message.createdAt;
   if (createdAt != null) {
@@ -1122,7 +1136,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
         Positioned(
           left: isOutgoing ? null : 2.w,
           right: isOutgoing ? 2.w : null,
-          bottom: -_kReactionHang.h - 2.h,
+          bottom: _reactionBottomOffset(context),
           child: _ReactionBadgeHost(
             visible: hasReaction,
             emojis: reactionEmojis.isNotEmpty
@@ -1399,7 +1413,7 @@ class _OutgoingBubble extends StatelessWidget {
         left: 48.w,
         right: 12.w,
         bottom: hasReaction
-            ? (_kBubbleBaseBottomPadding + _kReactionReserve).h
+            ? _kBubbleBaseBottomPadding.h + _reactionReserve(context)
             : _kBubbleBaseBottomPadding.h,
       ),
       child: Align(
@@ -1466,7 +1480,7 @@ class _IncomingBubble extends StatelessWidget {
         left: 12.w,
         right: 48.w,
         bottom: hasReaction
-            ? (_kBubbleBaseBottomPadding + _kReactionReserve).h
+            ? _kBubbleBaseBottomPadding.h + _reactionReserve(context)
             : _kBubbleBaseBottomPadding.h,
       ),
       // Keep peer bubbles on the physical left in Arabic (RTL) too — chat
@@ -1684,7 +1698,7 @@ class _AnimatedReactionBadgeState extends State<_AnimatedReactionBadge>
     // WhatsApp: always show the total when 2+ people reacted, next to every
     // distinct emoji (e.g. 👍❤️ 2). Single reaction stays a plain circle.
     final showCount = widget.count > 1;
-    final size = 26.r;
+    final size = _kReactionBadgeSize;
     final emojiSize = 16.sp;
 
     Widget emojiGlyph(String emoji) {
