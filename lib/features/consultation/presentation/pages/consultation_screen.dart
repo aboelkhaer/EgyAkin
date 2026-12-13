@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -42,6 +43,13 @@ class _ConsultationScreenState extends State<ConsultationScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) {
+      return DesktopConsultationsView(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        initialTab: widget.initialTab,
+      );
+    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;

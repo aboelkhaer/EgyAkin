@@ -1262,5 +1262,8 @@
   "Like": "إعجاب",
   "Achievement": "إنجاز",
   "Change photo": "تغيير الصورة",
-  "See all posts": "عرض كل المنشورات"
+  "See all posts": "عرض كل المنشورات",
+  "Search by patient or doctor": "ابحث باسم المريض أو الطبيب",
+  "Select a consultation": "اختر استشارة",
+  "Choose a consultation from the list to see its details.": "اختر استشارة من القائمة لعرض تفاصيلها."
 }

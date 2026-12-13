@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/app_overlays.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_lock_widget.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
@@ -14,6 +15,12 @@ class ConsultationDetailsScreen extends StatefulWidget {
   final bool isReceivedConsultation;
   final bool isOpen;
 
+  /// Shown in the desktop consultations page beside the list: the header
+  /// button closes the pane ([onClose]) instead of going back, and Doctors
+  /// opens the add-doctors flow in a side panel.
+  final bool embedded;
+  final VoidCallback? onClose;
+
   const ConsultationDetailsScreen({
     super.key,
     required this.currentDoctorModel,
@@ -22,6 +29,8 @@ class ConsultationDetailsScreen extends StatefulWidget {
     required this.consultationId,
     required this.patientName,
     required this.isOpen,
+    this.embedded = false,
+    this.onClose,
   });
 
   @override
@@ -56,6 +65,33 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         !currentIsOpen,
       );
     }
+  }
+
+  /// Desktop: the add-doctors flow in a side panel; the details reload when
+  /// it closes so new doctors show up.
+  Future<void> _openAddDoctorsPanel(
+    GetConsultationDetailsModelResponse consultDetails,
+  ) async {
+    final cubit = context.read<ConsultationDetailsCubit>();
+    await showAppSidePanel<void>(
+      context: context,
+      width: 520,
+      builder: (_) => BlocProvider<SendConsultationCubit>(
+        create: (_) => sl<SendConsultationCubit>(),
+        child: SendConsultationScreen(
+          homeDataModel: widget.homeDataModel,
+          currentDoctorModel: widget.currentDoctorModel,
+          patientId: consultDetails.patientModel!.id.toString(),
+          isSendConsultation: true,
+          groupId: '',
+          isForAddNewDoctors: true,
+          consultationId: widget.consultationId,
+          ownerOfConsultationId: consultDetails.doctorId.toString(),
+        ),
+      ),
+    );
+    if (!mounted || cubit.isClosed) return;
+    cubit.getConsultationDetails(widget.consultationId);
   }
 
   void _onSendReply({
@@ -219,8 +255,15 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                           patientName: widget.patientName,
                           isOpen: isOpen,
                           showDoctorsAction: !isLocked,
-                          onBack: () => Navigator.of(context).maybePop(),
+                          closeIcon: widget.embedded,
+                          onBack: widget.embedded
+                              ? (widget.onClose ?? () {})
+                              : () => Navigator.of(context).maybePop(),
                           onDoctorsTap: () {
+                            if (widget.embedded) {
+                              _openAddDoctorsPanel(consultDetails);
+                              return;
+                            }
                             navigatorKey.currentState?.pushNamed(
                               AppRoutes.sendConsultation,
                               arguments:
@@ -481,6 +524,9 @@ class _Header extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onDoctorsTap;
 
+  /// Close (×) in place of the back arrow.
+  final bool closeIcon;
+
   const _Header({
     required this.isDark,
     required this.scaffold,
@@ -492,6 +538,7 @@ class _Header extends StatelessWidget {
     required this.showDoctorsAction,
     required this.onBack,
     required this.onDoctorsTap,
+    this.closeIcon = false,
   });
 
   @override
@@ -519,7 +566,9 @@ class _Header extends StatelessWidget {
                 children: [
                   _RoundIconButton(
                     isDark: isDark,
-                    icon: Icons.arrow_back_ios_new_rounded,
+                    icon: closeIcon
+                        ? Icons.close_rounded
+                        : Icons.arrow_back_ios_new_rounded,
                     onTap: onBack,
                   ),
                   SizedBox(width: 10.w),

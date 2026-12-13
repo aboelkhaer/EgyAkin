@@ -1,0 +1,470 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/consultation/data/models/get_current_doctor_consultation_model_response.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+
+import '../../../../../exports.dart';
+
+enum _StatusFilter { all, open, closed }
+
+/// Desktop consultations page (≥ 900px): the list on the left (My
+/// consultations / Received, search and Open / Closed, all on the loaded
+/// lists) and the selected consultation's details on the right, using the
+/// existing details screen and cubit.
+class DesktopConsultationsView extends StatefulWidget {
+  const DesktopConsultationsView({
+    super.key,
+    required this.currentDoctorModel,
+    required this.homeDataModel,
+    required this.initialTab,
+    this.detailsBuilder,
+  });
+
+  final DoctorModel currentDoctorModel;
+  final HomeModelResponse homeDataModel;
+  final int initialTab;
+
+  /// Builds the right pane for a consultation; defaults to the existing
+  /// details screen. Tests pass their own.
+  final Widget Function(
+    BuildContext context,
+    GetCurrentDoctorConsultationModelResponse consultation,
+    bool isReceived,
+    VoidCallback onClose,
+  )?
+  detailsBuilder;
+
+  @override
+  State<DesktopConsultationsView> createState() =>
+      _DesktopConsultationsViewState();
+}
+
+class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
+  late int _tab = widget.initialTab.clamp(0, 1);
+  _StatusFilter _status = _StatusFilter.all;
+  final _search = TextEditingController();
+  String _query = '';
+
+  /// Selected consultation id and the list it came from.
+  String? _selectedId;
+  bool _selectedIsReceived = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<ConsultationCubit>();
+    cubit.getCurrentDoctorConsultations();
+    cubit.getReceivedConsultations();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool get _isReceivedTab => _tab == 1;
+
+  List<GetCurrentDoctorConsultationModelResponse> _visible(
+    ConsultationCubit cubit,
+  ) {
+    final source = _isReceivedTab
+        ? cubit.receivedConsultations
+        : cubit.myConsultations;
+    final q = _query.trim().toLowerCase();
+    return source.where((c) {
+      final open = c.isOpen ?? false;
+      if (_status == _StatusFilter.open && !open) return false;
+      if (_status == _StatusFilter.closed && open) return false;
+      if (q.isEmpty) return true;
+      return [
+        c.patientName,
+        c.doctorFirstName,
+        c.doctorLastName,
+        c.consultMessage,
+      ].any((v) => (v ?? '').toLowerCase().contains(q));
+    }).toList();
+  }
+
+  GetCurrentDoctorConsultationModelResponse? _selected(
+    ConsultationCubit cubit,
+  ) {
+    final id = _selectedId;
+    if (id == null) return null;
+    final list = _selectedIsReceived
+        ? cubit.receivedConsultations
+        : cubit.myConsultations;
+    for (final c in list) {
+      if (c.id?.toString() == id) return c;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.page,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final roomy = constraints.maxWidth >= 1000;
+          final gutter = roomy ? AppSpace.xxl : AppSpace.lg;
+          final listWidth = constraints.maxWidth >= 1200
+              ? 400.0
+              : (constraints.maxWidth >= 900 ? 340.0 : 290.0);
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              AppSpace.xl,
+              gutter,
+              AppSpace.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppPageHeader(
+                  title: context.tr(AppStrings.consultations),
+                  overline: context.tr(AppStrings.reviewConsultationsSubtitle),
+                ),
+                const SizedBox(height: AppSpace.lg),
+                Expanded(
+                  child: BlocConsumer<ConsultationCubit, ConsultationState>(
+                    listener: (context, state) {
+                      state.maybeWhen(
+                        orElse: () {},
+                        error: (message) =>
+                            customSnackBar(context: context, message: message),
+                      );
+                    },
+                    builder: (context, state) {
+                      final cubit = context.read<ConsultationCubit>();
+                      final selected = _selected(cubit);
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: listWidth,
+                            child: _buildList(context, cubit),
+                          ),
+                          const SizedBox(width: AppSpace.lg),
+                          Expanded(child: _buildDetails(context, selected)),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildList(BuildContext context, ConsultationCubit cubit) {
+    final t = context.tokens;
+    final loading = _isReceivedTab
+        ? cubit.isLoadingReceived && cubit.receivedConsultations.isEmpty
+        : cubit.isLoadingMy && cubit.myConsultations.isEmpty;
+    final items = _visible(cubit);
+    final received = cubit.receivedConsultations.length;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppSegmentedTabs(
+                      labels: [
+                        context.tr(AppStrings.myConsultations),
+                        received > 0
+                            ? '${context.tr(AppStrings.received)} $received'
+                            : context.tr(AppStrings.received),
+                      ],
+                      selectedIndex: _tab,
+                      onChanged: (i) => setState(() => _tab = i),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.md),
+                SizedBox(
+                  height: 40,
+                  child: TextField(
+                    controller: _search,
+                    onChanged: (v) => setState(() => _query = v),
+                    style: AppText.table.copyWith(color: t.ink),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: context.tr(AppStrings.searchByPatientOrDoctor),
+                      hintStyle: AppText.table.copyWith(color: t.muted),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: t.muted,
+                      ),
+                      filled: true,
+                      fillColor: t.surface,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        borderSide: BorderSide(color: t.inputBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        borderSide: BorderSide(color: t.primary),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.md),
+                Wrap(
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.sm,
+                  children: [
+                    for (final (f, label) in [
+                      (_StatusFilter.all, AppStrings.all),
+                      (_StatusFilter.open, AppStrings.open),
+                      (_StatusFilter.closed, AppStrings.closed),
+                    ])
+                      AppFilterPill(
+                        label: context.tr(label),
+                        selected: _status == f,
+                        onTap: () => setState(() => _status = f),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: loading
+                ? const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  )
+                : items.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: AppEmptyState(
+                        message: context.tr(
+                          _query.isEmpty && _status == _StatusFilter.all
+                              ? AppStrings.noConsultationsYet
+                              : AppStrings.noResultsFound,
+                        ),
+                      ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: () async {
+                      _isReceivedTab
+                          ? await cubit.getReceivedConsultations()
+                          : await cubit.getCurrentDoctorConsultations();
+                    },
+                    child: ListView.builder(
+                      itemCount: items.length,
+                      itemBuilder: (context, i) {
+                        final c = items[i];
+                        return DesktopConsultationRow(
+                          consultation: c,
+                          selected:
+                              c.id?.toString() == _selectedId &&
+                              _selectedIsReceived == _isReceivedTab,
+                          onTap: () => setState(() {
+                            _selectedId = c.id?.toString();
+                            _selectedIsReceived = _isReceivedTab;
+                          }),
+                        );
+                      },
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetails(
+    BuildContext context,
+    GetCurrentDoctorConsultationModelResponse? selected,
+  ) {
+    final t = context.tokens;
+    if (selected == null) {
+      return AppCard(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: t.primarySoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.forum_outlined,
+                  size: 28,
+                  color: t.primaryText,
+                ),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              Text(
+                context.tr(AppStrings.selectAConsultation),
+                style: AppText.cardTitle.copyWith(color: t.ink),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                context.tr(AppStrings.selectAConsultationSubtitle),
+                textAlign: TextAlign.center,
+                style: AppText.secondary.copyWith(color: t.muted),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    void close() => setState(() => _selectedId = null);
+    final pane =
+        widget.detailsBuilder?.call(
+          context,
+          selected,
+          _selectedIsReceived,
+          close,
+        ) ??
+        BlocProvider<ConsultationDetailsCubit>(
+          key: ValueKey('consultation-${selected.id}-$_selectedIsReceived'),
+          create: (_) => sl<ConsultationDetailsCubit>(),
+          child: ConsultationDetailsScreen(
+            currentDoctorModel: widget.currentDoctorModel,
+            homeDataModel: widget.homeDataModel,
+            consultationId: selected.id.toString(),
+            patientName: selected.patientName ?? '',
+            isReceivedConsultation: _selectedIsReceived,
+            isOpen: selected.isOpen ?? false,
+            embedded: true,
+            onClose: close,
+          ),
+        );
+    return AppCard(padding: EdgeInsets.zero, child: pane);
+  }
+}
+
+/// One consultation in the desktop list: patient, question, doctor, time
+/// and Open / Closed.
+class DesktopConsultationRow extends StatelessWidget {
+  const DesktopConsultationRow({
+    super.key,
+    required this.consultation,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final GetCurrentDoctorConsultationModelResponse consultation;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final c = consultation;
+    final open = c.isOpen ?? false;
+    final hasDoctor =
+        (c.doctorFirstName ?? '').trim().isNotEmpty ||
+        (c.doctorLastName ?? '').trim().isNotEmpty;
+    final doctor = hasDoctor
+        ? doctorName(
+            firstName: c.doctorFirstName ?? '',
+            lastName: c.doctorLastName ?? '',
+            role: c.isSyndicateCard ?? '',
+          )
+        : '';
+    final question = (c.consultMessage ?? '').trim().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+    final time = desktopTimeAgo(
+      context,
+      (c.updatedAt?.trim().isNotEmpty ?? false) ? c.updatedAt : c.createdAt,
+    );
+    return Material(
+      color: selected ? t.primarySoft.withValues(alpha: 0.5) : t.surface,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: t.rowHover,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              top: BorderSide(color: t.divider),
+              start: BorderSide(
+                width: 3,
+                color: selected ? t.primary : Colors.transparent,
+              ),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      (c.patientName ?? '').trim().isEmpty
+                          ? '#${c.patientId ?? ''}'
+                          : c.patientName!.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.table.copyWith(
+                        color: t.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (time.isNotEmpty)
+                    Text(time, style: AppText.caption.copyWith(color: t.muted)),
+                ],
+              ),
+              if (question.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  question,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.secondary.copyWith(color: t.inkSoft),
+                ),
+              ],
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      doctor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(color: t.muted),
+                    ),
+                  ),
+                  AppStatusPill(
+                    label: context.tr(
+                      open ? AppStrings.open : AppStrings.closed,
+                    ),
+                    tone: open ? AppStatusTone.success : AppStatusTone.neutral,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

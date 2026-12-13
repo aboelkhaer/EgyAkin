@@ -1598,4 +1598,9 @@ class AppStrings {
   // Desktop profile
   static const String changePhoto = 'Change photo';
   static const String seeAllPosts = 'See all posts';
+
+  // Desktop consultations
+  static const String searchByPatientOrDoctor = 'Search by patient or doctor';
+  static const String selectAConsultation = 'Select a consultation';
+  static const String selectAConsultationSubtitle = 'Choose a consultation from the list to see its details.';
 }
