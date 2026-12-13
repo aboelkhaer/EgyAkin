@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/more/data/models/change_language_model_response.dart';
@@ -5,6 +6,13 @@ import 'package:egy_akin/features/more/domain/usecases/change_language_usecase.d
 import 'package:egy_akin/features/more/presentation/widgets/desktop/desktop_settings_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Content widths: a 900px window minus the sidebar, a small laptop, and a
+/// wide screen.
+final _widths = ValueVariant<double>({652, 1000, 1440});
+
+Future<void> _pumpDesktop(WidgetTester tester, Widget app) =>
+    tester.pumpWidget(DesktopShellScope(active: true, child: app));
 
 class _FakeNotifications extends Fake implements NotificationServices {}
 
@@ -30,7 +38,7 @@ void main() {
 
   testWidgets('desktop settings: grouped cards, rows call back, '
       'language in a desktop dialog', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = Size(_widths.currentValue!, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final language = _FakeChangeLanguage();
@@ -38,7 +46,7 @@ void main() {
     addTearDown(moreCubit.close);
     final calls = <String>[];
 
-    await tester.pumpWidget(
+    await _pumpDesktop(tester, 
       MultiBlocProvider(
         providers: [
           BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()..add(InitializeTheme())),
@@ -115,5 +123,5 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('settings-theme')));
     await tester.pumpAndSettle();
     expect(find.text('Dark Mode'), findsOneWidget);
-  });
+  }, variant: _widths);
 }

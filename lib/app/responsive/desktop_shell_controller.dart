@@ -36,6 +36,9 @@ class DesktopShellController extends ChangeNotifier {
     return null;
   }
 
+  /// False while a dialog, sheet or side panel is open over the pages.
+  bool get topIsPage => _stack.isNotEmpty && _stack.last is PageRoute;
+
   bool get homeIsTopPage => topPageName == AppRoutes.home;
 
   void _changed() {

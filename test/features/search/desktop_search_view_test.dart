@@ -1,8 +1,16 @@
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/search/presentation/widgets/desktop/desktop_search_view.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Content widths: a 900px window minus the sidebar, a small laptop, and a
+/// wide screen.
+final _widths = ValueVariant<double>({652, 1000, 1440});
+
+Future<void> _pumpDesktop(WidgetTester tester, Widget app) =>
+    tester.pumpWidget(DesktopShellScope(active: true, child: app));
 
 class _FakeUsecase extends Fake implements GetSearchHomeUsecase {
   final inputs = <GetSearchHomeUsecaseInput>[];
@@ -46,7 +54,7 @@ void main() {
   testWidgets('desktop search: pills, grouped results, Ctrl K focus', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = Size(_widths.currentValue!, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final usecase = _FakeUsecase();
@@ -54,7 +62,7 @@ void main() {
     addTearDown(cubit.close);
     final opened = <int?>[];
 
-    await tester.pumpWidget(
+    await _pumpDesktop(tester, 
       MultiBlocProvider(
         providers: [
           BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
@@ -126,5 +134,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch),
         findsOneWidget);
-  });
+  }, variant: _widths);
 }

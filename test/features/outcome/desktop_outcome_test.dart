@@ -1,6 +1,14 @@
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:dartz/dartz.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Content widths: a 900px window minus the sidebar, a small laptop, and a
+/// wide screen.
+final _widths = ValueVariant<double>({652, 1000, 1440});
+
+Future<void> _pumpDesktop(WidgetTester tester, Widget app) =>
+    tester.pumpWidget(DesktopShellScope(active: true, child: app));
 
 QuestionModel _q(
   int id,
@@ -47,7 +55,7 @@ class _FakeRepo implements OutcomeRepository {
 }
 
 Future<void> _pump(WidgetTester tester, _FakeRepo repo) async {
-  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.physicalSize = Size(_widths.currentValue!, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final cubit = OutcomeCubit(
@@ -55,7 +63,7 @@ Future<void> _pump(WidgetTester tester, _FakeRepo repo) async {
     SubmitOutcomeUsecase(repo),
   );
   addTearDown(cubit.close);
-  await tester.pumpWidget(
+  await _pumpDesktop(tester, 
     MultiBlocProvider(
       providers: [
         BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
@@ -137,7 +145,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('outcome-submit')), findsOneWidget);
     expect(find.text(AppStrings.cancel), findsOneWidget);
-  });
+  }, variant: _widths);
 
   testWidgets('desktop outcome: submitted answers are read only', (
     tester,
@@ -156,5 +164,5 @@ void main() {
     expect(find.byType(TextFormField), findsNothing);
     expect(find.textContaining(AppStrings.submitBy), findsOneWidget);
     expect(find.byKey(const ValueKey('outcome-submit')), findsNothing);
-  });
+  }, variant: _widths);
 }

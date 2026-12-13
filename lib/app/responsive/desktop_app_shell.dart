@@ -42,17 +42,23 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
     super.dispose();
   }
 
-  bool _onKey(KeyEvent event) {
-    if (!_showSidebar || event is! KeyDownEvent) return false;
-    if (event.logicalKey != LogicalKeyboardKey.keyK) return false;
-    final keyboard = HardwareKeyboard.instance;
-    if (!keyboard.isControlPressed && !keyboard.isMetaPressed) return false;
-    final controller = DesktopShellController.instance;
-    if (controller.topPageName == AppRoutes.search) {
-      controller.searchFocusHandler?.call();
-      return true;
-    }
+  bool _onKey(KeyEvent event) => handleDesktopSearchShortcut(
+        event,
+        enabled: _showSidebar,
+        openSearch: _openSearchFromHome,
+      );
+
+  /// Opens search with the home data, if it has loaded and the doctor sees
+  /// the clinical pages. Returns whether it opened.
+  bool _openSearchFromHome() {
     final homeCubit = resolveHomeCubit();
+    final loaded = homeCubit.state.maybeWhen(
+      loaded: (_, __, ___, ____, _____, ______, _______, ________,
+              _________, __________) =>
+          true,
+      orElse: () => false,
+    );
+    if (!loaded || !homeCubit.showClinicalTabs) return false;
     HomeActions.openSearch(
       currentDoctorModel: homeCubit.currentDoctorModel,
       homeDataModel: homeCubit.homeDataModel,
@@ -89,4 +95,27 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
       },
     );
   }
+}
+
+/// Ctrl+K (Cmd+K on macOS) while [enabled]: focuses the search field when
+/// search is the top page, otherwise calls [openSearch]. Ignored while a
+/// dialog, sheet or side panel is open. Returns whether the key was used.
+bool handleDesktopSearchShortcut(
+  KeyEvent event, {
+  required bool enabled,
+  required bool Function() openSearch,
+}) {
+  if (!enabled || event is! KeyDownEvent) return false;
+  if (event.logicalKey != LogicalKeyboardKey.keyK) return false;
+  final keyboard = HardwareKeyboard.instance;
+  if (!keyboard.isControlPressed && !keyboard.isMetaPressed) return false;
+  final controller = DesktopShellController.instance;
+  if (!controller.topIsPage) return false;
+  if (controller.topPageName == AppRoutes.search) {
+    final focus = controller.searchFocusHandler;
+    if (focus == null) return false;
+    focus();
+    return true;
+  }
+  return openSearch();
 }

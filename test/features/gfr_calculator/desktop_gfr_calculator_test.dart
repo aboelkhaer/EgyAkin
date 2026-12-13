@@ -1,12 +1,20 @@
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Content widths: a 900px window minus the sidebar, a small laptop, and a
+/// wide screen.
+final _widths = ValueVariant<double>({652, 1000, 1440});
+
+Future<void> _pumpDesktop(WidgetTester tester, Widget app) =>
+    tester.pumpWidget(DesktopShellScope(active: true, child: app));
 
 void main() {
   testWidgets('desktop GFR: equations, result card instead of popup, history', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = Size(_widths.currentValue!, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
@@ -14,7 +22,7 @@ void main() {
     final cubit = GfrCalculatorCubit(prefs);
     addTearDown(cubit.close);
 
-    await tester.pumpWidget(
+    await _pumpDesktop(tester, 
       MultiBlocProvider(
         providers: [
           BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
@@ -62,9 +70,11 @@ void main() {
     expect(find.text('Cr 1.9 mg/dL · ${AppStrings.age} 54 · Male'), findsOneWidget);
 
     // Delete from the table.
+    await tester.ensureVisible(find.byTooltip(AppStrings.delete));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(AppStrings.delete));
     await tester.pumpAndSettle();
     expect(cubit.gfrHistory, isEmpty);
     expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
-  });
+  }, variant: _widths);
 }
