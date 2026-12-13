@@ -22,6 +22,10 @@ abstract final class Breakpoints {
   static const double expanded = 840;
   static const double large = 1200;
 
+  /// From this width (web, desktop and landscape tablets) screens switch to
+  /// the desktop layout: sidebar shell and the `widgets/desktop` kit.
+  static const double desktop = 900;
+
   static WindowSize sizeOf(double width) {
     if (width >= large) return WindowSize.large;
     if (width >= expanded) return WindowSize.expanded;
@@ -43,6 +47,9 @@ abstract final class ContentWidth {
 
   /// Dashboards and multi-column grids.
   static const double wide = 1200;
+
+  /// Pages inside the desktop shell (next to the sidebar).
+  static const double dashboard = 1440;
 }
 
 extension ResponsiveContext on BuildContext {
@@ -57,4 +64,9 @@ extension ResponsiveContext on BuildContext {
 
   /// Landscape tablet or desktop window (≥ 840).
   bool get isExpandedWindow => windowSize.atLeast(WindowSize.expanded);
+
+  /// Desktop layout (≥ 900): sidebar shell and desktop widgets. Below this
+  /// width every screen keeps its phone layout.
+  bool get isDesktopLayout =>
+      MediaQuery.sizeOf(this).width >= Breakpoints.desktop;
 }

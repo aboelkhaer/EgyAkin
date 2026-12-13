@@ -19,6 +19,7 @@ import 'package:egy_akin/features/marked_patients/presentation/pages/marked_pati
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/routes/slide_from_right_page_route.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop_components_gallery.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../exports.dart';
@@ -92,6 +93,9 @@ class AppRoutes {
   static const String aiFormUpload = '/aiFormUpload';
   static const String createPoll = '/createPoll';
   static const String more = '/more';
+
+  /// Desktop widget gallery. Debug and profile builds only.
+  static const String devComponents = '/dev/components';
 }
 
 class RouteGenerator {
@@ -167,6 +171,9 @@ class RouteGenerator {
   /// arguments only an in-app push provides. Start at splash unless the URL is
   /// a deep link.
   static Route<dynamic> getInitialRoute(String routeName) {
+    if (!kReleaseMode && routeName == AppRoutes.devComponents) {
+      return getRoute(const RouteSettings(name: AppRoutes.devComponents));
+    }
     return getRoute(RouteSettings(
       name: _deepLinkRoute.hasMatch(routeName) ? routeName : AppRoutes.splash,
     ));
@@ -1560,6 +1567,12 @@ class RouteGenerator {
           return unDefinedRoute();
         }
         return unDefinedRoute();
+
+      case AppRoutes.devComponents:
+        if (kReleaseMode) return unDefinedRoute();
+        return MaterialPageRoute(
+          builder: (_) => const DesktopComponentsGallery(),
+        );
 
       default:
         return unDefinedRoute();
