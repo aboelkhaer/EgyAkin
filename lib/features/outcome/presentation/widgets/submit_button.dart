@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/professional_submit_button.dart';
+import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_outcome.dart';
 
 import '../../../../exports.dart';
 
@@ -124,6 +125,13 @@ class _SubmitButtonForOutcomeState extends State<SubmitButtonForOutcome> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) {
+      return DesktopOutcomeFooter(
+        isLoading: widget.isLoading,
+        onCancel: () => Navigator.of(context).maybePop(),
+        onSubmit: _onPressed,
+      );
+    }
     return ProfessionalSubmitBar(
       isDark: widget.isDark,
       isLoading: widget.isLoading,

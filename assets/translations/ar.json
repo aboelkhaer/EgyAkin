@@ -1270,5 +1270,9 @@
   "Open patient": "فتح المريض",
   "Add doctors": "إضافة أطباء",
   "Replies": "ردود",
-  "Write your reply": "اكتب ردك"
+  "Write your reply": "اكتب ردك",
+  "Not submitted": "لم يُرسل",
+  "Submit outcome": "إرسال النتيجة",
+  "Outcome questions": "أسئلة النتيجة",
+  "required answered": "من الحقول المطلوبة مُجابة"
 }

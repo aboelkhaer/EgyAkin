@@ -1610,4 +1610,10 @@ class AppStrings {
   static const String addDoctors = 'Add doctors';
   static const String replies = 'Replies';
   static const String writeYourReply = 'Write your reply';
+
+  // Desktop outcome
+  static const String notSubmitted = 'Not submitted';
+  static const String submitOutcome = 'Submit outcome';
+  static const String outcomeQuestions = 'Outcome questions';
+  static const String requiredAnswered = 'required answered';
 }

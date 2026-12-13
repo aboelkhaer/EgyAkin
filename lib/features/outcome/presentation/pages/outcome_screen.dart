@@ -4,6 +4,8 @@ import 'package:egy_akin/features/outcome/presentation/widgets/if_outcome_submit
 import 'package:egy_akin/features/record/presentation/cubit/record_cubit.dart';
 import 'package:egy_akin/features/record/presentation/pages/record_screen.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_outcome.dart';
 import 'dart:ui' as ui;
 
 import '../../../../exports.dart';
@@ -92,8 +94,67 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
     );
   }
 
+  Widget _buildBody(OutcomeCubit cubit) {
+    return widget.outcomeStatus
+        ? IfOutcomeSubmitted(
+            cubit: cubit,
+            currentDoctorModel: widget.currentDoctorModel,
+            doctorId: widget.doctorId,
+            accountVerification: widget.accountVerification,
+            isSyndicateCardRequired: widget.isSyndicateCardRequired,
+            currentDoctorRole: widget.currentDoctorRole,
+            currentDoctorPoints: widget.currentDoctorPoints,
+            homeDataModel: widget.homeDataModel,
+          )
+        : IfOutcomeNotSubmitted(
+            cubit: cubit,
+            outcomeStatus: widget.outcomeStatus,
+            accountVerification: widget.accountVerification,
+            patientId: widget.patientId,
+            isSyndicateCardRequired: widget.isSyndicateCardRequired,
+            currentDoctorModel: widget.currentDoctorModel,
+            doctorId: widget.doctorId,
+            homeDataModel: widget.homeDataModel,
+          );
+  }
+
+  /// Desktop (≥ 900px): breadcrumb and title, then the questions card with
+  /// two questions per row and the footer (see `desktop_outcome.dart`).
+  Widget _buildDesktop(BuildContext context) {
+    final cubit = OutcomeCubit.get(context);
+    return Material(
+      color: context.tokens.page,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BlocBuilder<OutcomeCubit, OutcomeState>(
+            builder: (context, _) {
+              final showMic =
+                  !widget.outcomeStatus && cubit.outcomeAiMode == 'voice';
+              return DesktopOutcomeHeader(
+                patientName: _displayPatientName,
+                submitted: widget.outcomeStatus,
+                onBack: () => Navigator.of(context).maybePop(),
+                onOpenPatient: _openPatientSections,
+                voiceButton: showMic
+                    ? AppButton.tinted(
+                        label: context.tr(AppStrings.fillByVoice),
+                        icon: Icons.mic_none_rounded,
+                        onPressed: () => _openVoice(cubit),
+                      )
+                    : null,
+              );
+            },
+          ),
+          Expanded(child: _buildBody(cubit)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -275,31 +336,7 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
                     ),
                   ),
                 ),
-                Expanded(
-                  child: widget.outcomeStatus
-                      ? IfOutcomeSubmitted(
-                          cubit: cubit,
-                          currentDoctorModel: widget.currentDoctorModel,
-                          doctorId: widget.doctorId,
-                          accountVerification: widget.accountVerification,
-                          isSyndicateCardRequired:
-                              widget.isSyndicateCardRequired,
-                          currentDoctorRole: widget.currentDoctorRole,
-                          currentDoctorPoints: widget.currentDoctorPoints,
-                          homeDataModel: widget.homeDataModel,
-                        )
-                      : IfOutcomeNotSubmitted(
-                          cubit: cubit,
-                          outcomeStatus: widget.outcomeStatus,
-                          accountVerification: widget.accountVerification,
-                          patientId: widget.patientId,
-                          isSyndicateCardRequired:
-                              widget.isSyndicateCardRequired,
-                          currentDoctorModel: widget.currentDoctorModel,
-                          doctorId: widget.doctorId,
-                          homeDataModel: widget.homeDataModel,
-                        ),
-                ),
+                Expanded(child: _buildBody(cubit)),
               ],
             ),
           ),

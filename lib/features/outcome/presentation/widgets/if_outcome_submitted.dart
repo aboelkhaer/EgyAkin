@@ -2,6 +2,9 @@ import 'package:egy_akin/app/shared/functions/show_answer_with_select_type.dart'
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/outcome_loading_shimmer.dart';
+import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_outcome.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/convert_list_to_string.dart';
 
 import '../../../../exports.dart';
@@ -128,6 +131,33 @@ class IfOutcomeSubmitted extends StatelessWidget {
                 final initial = (submitterModel.name?.isNotEmpty == true)
                     ? submitterModel.name![0].toUpperCase()
                     : 'D';
+                if (context.isDesktopLayout) {
+                  return DesktopOutcomeCard(
+                    title: context.tr(AppStrings.outcomeQuestions),
+                    trailing: hasSubmitter
+                        ? AppLink(
+                            label: '${context.tr(AppStrings.submitBy)} $name',
+                            onTap: () =>
+                                _openSubmitterProfile(context, submitterModel),
+                          )
+                        : null,
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(AppSpace.lg),
+                      itemCount: questionRowCount(true, response.length),
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: AppSpace.sm),
+                      itemBuilder: questionPairs(
+                        true,
+                        response.length,
+                        (context, index) => DesktopOutcomeAnswer(
+                          question: response[index].question ?? '',
+                          answer: _answerText(response[index]),
+                        ),
+                      ),
+                    ),
+                  );
+                }
 
                 return ListView(
                   padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 28.h),

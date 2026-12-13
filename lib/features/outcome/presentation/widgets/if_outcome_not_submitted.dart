@@ -10,6 +10,9 @@ import 'package:egy_akin/app/shared/functions/select_question_has_displayable_an
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/outcome_loading_shimmer.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/submit_button.dart';
+import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_outcome.dart';
+import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
@@ -47,6 +50,9 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
   final Map<String, GlobalKey> _questionKeys = {};
   final ValueNotifier<String?> _invalidHighlightId =
       ValueNotifier<String?>(null);
+
+  /// Desktop: bumps on every field change so the required counter updates.
+  final ValueNotifier<int> _formChanges = ValueNotifier<int>(0);
   double? _pinnedInvalidScrollOffset;
   int _lastHandledErrorCounter = -1;
 
@@ -62,6 +68,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
   @override
   void dispose() {
     _invalidHighlightId.dispose();
+    _formChanges.dispose();
     super.dispose();
   }
 
@@ -90,7 +97,11 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
     final maxExtent = scrollController.position.maxScrollExtent;
 
     if (questionIndex != null && questionIndex >= 0) {
-      final estimate = (10.h + questionIndex * 140.h).clamp(0.0, maxExtent);
+      // Desktop lays the questions two per row.
+      final estimate = (context.isDesktopLayout
+              ? (questionIndex ~/ 2) * 110.0
+              : 10.h + questionIndex * 140.h)
+          .clamp(0.0, maxExtent);
       if ((scrollController.offset - estimate).abs() > 24) {
         scrollController.jumpTo(estimate);
         await WidgetsBinding.instance.endOfFrame;
@@ -226,17 +237,9 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
         final muted = HomeDashboardColors.subtitle(isDarkMode);
         Size size = MediaQuery.of(context).size;
         OutcomeCubit cubit = OutcomeCubit.get(context);
+        final desktop = context.isDesktopLayout;
 
-        return GestureDetector(
-          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          behavior: HitTestBehavior.deferToChild,
-          child: Stack(
-          children: [
-            Form(
-              key: cubit.outcomeFormKey,
-              child: Column(
-                children: [
-                  BlocConsumer<OutcomeCubit, OutcomeState>(
+        final questionList = BlocConsumer<OutcomeCubit, OutcomeState>(
                     listenWhen: (previous, current) {
                       return current.maybeWhen(
                         loaded: (_, isSubmitedOutcome, message, ____, _____,
@@ -343,21 +346,30 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                     ),
                               ),
                               child: ListView.separated(
-                                itemCount: questions.length,
+                                // Desktop: two questions per row.
+                                itemCount: questionRowCount(
+                                  desktop,
+                                  questions.length,
+                                ),
                                 controller: cubit.outcomeScrollController,
                                 physics: const BouncingScrollPhysics(),
                                 keyboardDismissBehavior:
                                     ScrollViewKeyboardDismissBehavior.onDrag,
                                 cacheExtent: 10000,
-                                padding: EdgeInsets.fromLTRB(
-                                  14.w,
-                                  10.h,
-                                  14.w,
-                                  110.h,
-                                ),
-                                separatorBuilder: (_, __) =>
-                                    SizedBox(height: 8.h),
-                                itemBuilder: (context, index) {
+                                padding: desktop
+                                    ? const EdgeInsets.all(AppSpace.lg)
+                                    : EdgeInsets.fromLTRB(
+                                        14.w,
+                                        10.h,
+                                        14.w,
+                                        110.h,
+                                      ),
+                                separatorBuilder: (_, __) => desktop
+                                    ? const SizedBox(height: AppSpace.sm)
+                                    : SizedBox(height: 8.h),
+                                itemBuilder: questionPairs(
+                                    desktop, questions.length,
+                                    (context, index) {
                                   final question = questions[index];
                                   final questionId = question.id.toString();
                                   final isRequired =
@@ -405,13 +417,32 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                             duration: const Duration(
                                                 milliseconds: 320),
                                             curve: Curves.easeOutCubic,
-                                            padding: EdgeInsets.fromLTRB(
-                                              12.w,
-                                              10.h,
-                                              12.w,
-                                              10.h,
-                                            ),
-                                            decoration: BoxDecoration(
+                                            padding: desktop
+                                                ? const EdgeInsets.all(8)
+                                                : EdgeInsets.fromLTRB(
+                                                    12.w,
+                                                    10.h,
+                                                    12.w,
+                                                    10.h,
+                                                  ),
+                                            decoration: desktop
+                                                ? BoxDecoration(
+                                                    color: isInvalidHighlight
+                                                        ? context
+                                                            .tokens.dangerSoft
+                                                        : Colors.transparent,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      AppRadius.control,
+                                                    ),
+                                                    border: Border.all(
+                                                      color: isInvalidHighlight
+                                                          ? context
+                                                              .tokens.danger
+                                                          : Colors.transparent,
+                                                    ),
+                                                  )
+                                                : BoxDecoration(
                                               color: isInvalidHighlight
                                                   ? (isDarkMode
                                                       ? errorRed
@@ -458,6 +489,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                                       child: RichText(
                                                         text: TextSpan(
                                                           children: [
+                                                            if (!desktop)
                                                             TextSpan(
                                                               text:
                                                                   '${index + 1} · ',
@@ -477,8 +509,18 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                                               text: question
                                                                       .question ??
                                                                   '',
-                                                              style:
-                                                                  TextStyle(
+                                                              style: desktop
+                                                                  ? AppText
+                                                                      .secondary
+                                                                      .copyWith(
+                                                                      color: context
+                                                                          .tokens
+                                                                          .inkSoft,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w600,
+                                                                    )
+                                                                  : TextStyle(
                                                                 fontSize:
                                                                     12.sp,
                                                                 fontWeight:
@@ -492,8 +534,18 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                                             if (isRequired)
                                                               TextSpan(
                                                                 text: ' *',
-                                                                style:
-                                                                    TextStyle(
+                                                                style: desktop
+                                                                    ? AppText
+                                                                        .secondary
+                                                                        .copyWith(
+                                                                        color: context
+                                                                            .tokens
+                                                                            .danger,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w700,
+                                                                      )
+                                                                    : TextStyle(
                                                                   fontSize:
                                                                       12.sp,
                                                                   fontWeight:
@@ -515,7 +567,9 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                                     ],
                                                   ],
                                                 ),
-                                                SizedBox(height: 10.h),
+                                                SizedBox(
+                                                  height: desktop ? 6 : 10.h,
+                                                ),
                                                 buildQuestionWidget(
                                                   cubit.questionModelList,
                                                   index,
@@ -530,24 +584,15 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                       );
                                     },
                                   );
-                                },
+                                }),
                               ),
                             ),
                           );
                         },
                       );
                     },
-                  ),
-                  Container(
-                    height: 78,
-                    color: isDarkMode
-                        ? AppColors.darkScaffoldBG
-                        : HomeDashboardColors.scaffold(false),
-                  ),
-                ],
-              ),
-            ),
-            BlocConsumer<OutcomeCubit, OutcomeState>(
+                  );
+        final submit = BlocConsumer<OutcomeCubit, OutcomeState>(
               listener: (context, state) {
                 state.maybeWhen(
                   orElse: () {},
@@ -600,9 +645,54 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                   isLoading: isLoading,
                 );
               },
+            );
+        if (desktop) {
+          return GestureDetector(
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            behavior: HitTestBehavior.deferToChild,
+            child: DesktopOutcomeCard(
+              title: context.tr(AppStrings.outcomeQuestions),
+              trailing: BlocBuilder<OutcomeCubit, OutcomeState>(
+                builder: (context, _) => DesktopOutcomeRequiredCounter(
+                  questions: () => cubit.questionModelList,
+                  formData: cubit.formData,
+                  changes: _formChanges,
+                ),
+              ),
+              footer: submit,
+              child: Form(
+                key: cubit.outcomeFormKey,
+                onChanged: () => _formChanges.value++,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [questionList],
+                ),
+              ),
             ),
-          ],
-        ),
+          );
+        }
+        return GestureDetector(
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          behavior: HitTestBehavior.deferToChild,
+          child: Stack(
+            children: [
+              Form(
+                key: cubit.outcomeFormKey,
+                child: Column(
+                  children: [
+                    questionList,
+                  Container(
+                    height: 78,
+                    color: isDarkMode
+                        ? AppColors.darkScaffoldBG
+                        : HomeDashboardColors.scaffold(false),
+                  ),
+                  ],
+                ),
+              ),
+              submit,
+            ],
+          ),
         );
       },
     );

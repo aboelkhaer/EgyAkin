@@ -69,6 +69,7 @@ abstract final class RouteLayout {
   static const Set<String> _desktopFullWidth = {
     AppRoutes.notification,
     AppRoutes.consultation,
+    AppRoutes.outcome,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>
