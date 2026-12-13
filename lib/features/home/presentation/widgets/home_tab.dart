@@ -14,6 +14,9 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_stats
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tab_loading.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tools_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_week_summary_section.dart';
+import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../exports.dart';
@@ -21,6 +24,16 @@ import '../../../../exports.dart';
 int _parseHomeInt(String? raw) {
   if (raw == null || raw.trim().isEmpty) return 0;
   return num.tryParse(raw.trim())?.toInt() ?? 0;
+}
+
+/// Drafts to resume: `data.drafts` when sent, else unfinished current
+/// patients (same rule as the phone Resume drafts section).
+List<PatientHomeDataModel> _draftsFor(HomeModelResponse homeData) {
+  final apiDrafts = homeData.data?.drafts;
+  if (apiDrafts != null && apiDrafts.isNotEmpty) return apiDrafts;
+  return (homeData.data?.currentPatients ?? const <PatientHomeDataModel>[])
+      .where((patient) => patient.sections?.submitStatus != true)
+      .toList();
 }
 
 class HomeTab extends StatefulWidget {
@@ -101,7 +114,9 @@ class _HomeTabState extends State<HomeTab> {
         final primary = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
 
         return Container(
-          color: HomeDashboardColors.scaffold(isDarkMode),
+          color: context.isDesktopLayout
+              ? context.tokens.page
+              : HomeDashboardColors.scaffold(isDarkMode),
           child: BlocConsumer<HomeCubit, HomeState>(
             listener: (context, state) {
               state.maybeWhen(
@@ -168,6 +183,180 @@ class _HomeTabState extends State<HomeTab> {
               // Wide content areas put tools and summaries in a side column.
               final twoColumn = contentWidth >= 900;
 
+              final banners = Builder(
+                builder: (context) {
+                  final emailVerified = isDoctorEmailVerified(
+                    doctor: currentDoctor,
+                    homeData: homeData,
+                  );
+                  final bannerDismissed =
+                      homeCubit.isExistVerificationBanner == true;
+
+                  if (!emailVerified && !bannerDismissed) {
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: HomeEmailVerificationBanner(
+                        isDark: isDarkMode,
+                        currentDoctorModel: currentDoctor,
+                        onDismiss: () {
+                          homeCubit.setVerifyBanner();
+                        },
+                        onVerify: () {
+                          navigatorKey.currentState?.pushNamed(
+                            AppRoutes.emailVerification,
+                            arguments:
+                                AppRoutesArgs.emailVerificationRouteArgs(
+                              currentDoctorModel: currentDoctor,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }
+
+                  final showSyndicate = needsSyndicateCardVerification(
+                    doctor: currentDoctor,
+                    homeData: homeData,
+                  );
+                  if (!showSyndicate) {
+                    return const SizedBox.shrink();
+                  }
+
+                  final isUploadingSyndicate = state.maybeWhen(
+                    loaded: (_, __, ___, ____, uploading, _____, ______,
+                            _______, ________, _________) =>
+                        uploading,
+                    orElse: () => false,
+                  );
+
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 12.h),
+                    child: HomeSyndicateCardBanner(
+                      isDark: isDarkMode,
+                      isPending: isSyndicateCardPending(homeData),
+                      isUploading: isUploadingSyndicate,
+                      onDismiss: null,
+                      onUpload: () {
+                        homeCubit.uploadSyndicateCard();
+                      },
+                    ),
+                  );
+                },
+              );
+
+              void resumeDraft(PatientHomeDataModel patient) {
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.patientSections,
+                  arguments:
+                      AppRoutesArgs.patientSectionsRouteArguments(
+                    patientId: patient.id.toString(),
+                    currentDoctorModel: currentDoctor,
+                    currentDoctorPoints:
+                        _parseHomeInt(homeData.scoreValue),
+                    currentDoctorRole: homeData.role.toString(),
+                    homeDataModel: homeData,
+                    isAllDataOpen: false,
+                  ),
+                );
+              }
+
+              void addPendingOutcome(PatientHomeDataModel patient) {
+                final patientId = patient.id?.toString();
+                if (patientId == null || patientId.isEmpty) {
+                  return;
+                }
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.outcome,
+                  arguments: AppRoutesArgs.outcomeRouteArgs(
+                    verified: homeData.verified ?? false,
+                    outcomeStatus: false,
+                    patientName: patient.name?.toString() ?? '',
+                    patientId: patientId,
+                    currentDoctorModel: currentDoctor,
+                    doctorId: patient.doctor?.id?.toString() ??
+                        currentDoctor.id.toString(),
+                    isSyndicateCardRequired:
+                        homeData.isSyndicateCardRequired ?? '',
+                    homeDataModel: homeData,
+                    currentDoctorPoints:
+                        _parseHomeInt(homeData.scoreValue),
+                    currentDoctorRole: homeData.role.toString(),
+                  ),
+                );
+              }
+
+              void openPatient(
+                PatientHomeDataModel patient, {
+                required bool isAllDataOpen,
+              }) {
+                final patientId = patient.id?.toString();
+                if (patientId == null || patientId.isEmpty) {
+                  return;
+                }
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.patientSections,
+                  arguments: AppRoutesArgs.patientSectionsRouteArguments(
+                    patientId: patientId,
+                    currentDoctorModel: currentDoctor,
+                    currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
+                    currentDoctorRole: homeData.role.toString(),
+                    homeDataModel: homeData,
+                    isAllDataOpen: isAllDataOpen,
+                  ),
+                );
+              }
+
+              void openOutcome(
+                PatientHomeDataModel patient, {
+                required bool isAllDataOpen,
+              }) {
+                final patientId = patient.id?.toString();
+                if (patientId == null || patientId.isEmpty) {
+                  return;
+                }
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.outcome,
+                  arguments: AppRoutesArgs.outcomeRouteArgs(
+                    verified: homeData.verified ?? false,
+                    outcomeStatus: patient.sections?.outcomeStatus ?? false,
+                    patientName: patient.name?.toString() ?? '',
+                    patientId: patientId,
+                    currentDoctorModel: currentDoctor,
+                    doctorId: patient.doctor?.id?.toString() ??
+                        currentDoctor.id.toString(),
+                    isSyndicateCardRequired:
+                        homeData.isSyndicateCardRequired ?? '',
+                    homeDataModel: homeData,
+                    currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
+                    currentDoctorRole: homeData.role.toString(),
+                  ),
+                );
+              }
+
+              void openComments(
+                PatientHomeDataModel patient, {
+                required bool isAllDataOpen,
+              }) {
+                final patientId = patient.id?.toString();
+                if (patientId == null || patientId.isEmpty) {
+                  return;
+                }
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.comments,
+                  arguments: AppRoutesArgs.patientCommentsRouteArgs(
+                    patientId: patientId,
+                    currentDoctorModel: currentDoctor,
+                    verified: homeData.verified ?? false,
+                    patientName: patient.name?.toString() ?? '',
+                    currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
+                    homeDataModel: homeData,
+                    isSyndicateCardRequired:
+                        homeData.isSyndicateCardRequired ?? '',
+                    currentDoctorRole: homeData.role.toString(),
+                  ),
+                );
+              }
+
               final topSections = <Widget>[
                 HomeSearchField(
                   isDark: isDarkMode,
@@ -179,66 +368,7 @@ class _HomeTabState extends State<HomeTab> {
                   },
                 ),
                 SizedBox(height: 12.h),
-                Builder(
-                  builder: (context) {
-                    final emailVerified = isDoctorEmailVerified(
-                      doctor: currentDoctor,
-                      homeData: homeData,
-                    );
-                    final bannerDismissed =
-                        homeCubit.isExistVerificationBanner == true;
-
-                    if (!emailVerified && !bannerDismissed) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 12.h),
-                        child: HomeEmailVerificationBanner(
-                          isDark: isDarkMode,
-                          currentDoctorModel: currentDoctor,
-                          onDismiss: () {
-                            homeCubit.setVerifyBanner();
-                          },
-                          onVerify: () {
-                            navigatorKey.currentState?.pushNamed(
-                              AppRoutes.emailVerification,
-                              arguments:
-                                  AppRoutesArgs.emailVerificationRouteArgs(
-                                currentDoctorModel: currentDoctor,
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }
-
-                    final showSyndicate = needsSyndicateCardVerification(
-                      doctor: currentDoctor,
-                      homeData: homeData,
-                    );
-                    if (!showSyndicate) {
-                      return const SizedBox.shrink();
-                    }
-
-                    final isUploadingSyndicate = state.maybeWhen(
-                      loaded: (_, __, ___, ____, uploading, _____, ______,
-                              _______, ________, _________) =>
-                          uploading,
-                      orElse: () => false,
-                    );
-
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 12.h),
-                      child: HomeSyndicateCardBanner(
-                        isDark: isDarkMode,
-                        isPending: isSyndicateCardPending(homeData),
-                        isUploading: isUploadingSyndicate,
-                        onDismiss: null,
-                        onUpload: () {
-                          homeCubit.uploadSyndicateCard();
-                        },
-                      ),
-                    );
-                  },
-                ),
+                banners,
               ];
 
               final mainSections = <Widget>[
@@ -294,21 +424,7 @@ class _HomeTabState extends State<HomeTab> {
                             onViewAll: () {
                               widget.cubit.openMyPatientsDrafts();
                             },
-                            onResume: (patient) {
-                              navigatorKey.currentState?.pushNamed(
-                                AppRoutes.patientSections,
-                                arguments:
-                                    AppRoutesArgs.patientSectionsRouteArguments(
-                                  patientId: patient.id.toString(),
-                                  currentDoctorModel: currentDoctor,
-                                  currentDoctorPoints:
-                                      _parseHomeInt(homeData.scoreValue),
-                                  currentDoctorRole: homeData.role.toString(),
-                                  homeDataModel: homeData,
-                                  isAllDataOpen: false,
-                                ),
-                              );
-                            },
+                            onResume: resumeDraft,
                           ),
                         ],
                         if (showOutcomes) ...[
@@ -320,30 +436,7 @@ class _HomeTabState extends State<HomeTab> {
                             onViewAll: () {
                               widget.cubit.openMyPatientsWithoutOutcome();
                             },
-                            onAddOutcome: (patient) {
-                              final patientId = patient.id?.toString();
-                              if (patientId == null || patientId.isEmpty) {
-                                return;
-                              }
-                              navigatorKey.currentState?.pushNamed(
-                                AppRoutes.outcome,
-                                arguments: AppRoutesArgs.outcomeRouteArgs(
-                                  verified: homeData.verified ?? false,
-                                  outcomeStatus: false,
-                                  patientName: patient.name?.toString() ?? '',
-                                  patientId: patientId,
-                                  currentDoctorModel: currentDoctor,
-                                  doctorId: patient.doctor?.id?.toString() ??
-                                      currentDoctor.id.toString(),
-                                  isSyndicateCardRequired:
-                                      homeData.isSyndicateCardRequired ?? '',
-                                  homeDataModel: homeData,
-                                  currentDoctorPoints:
-                                      _parseHomeInt(homeData.scoreValue),
-                                  currentDoctorRole: homeData.role.toString(),
-                                ),
-                              );
-                            },
+                            onAddOutcome: addPendingOutcome,
                           ),
                         ],
                       ],
@@ -379,66 +472,9 @@ class _HomeTabState extends State<HomeTab> {
                             homeData: homeData,
                           )
                       : null,
-                  onPatientTap: (patient, {required isAllDataOpen}) {
-                    final patientId = patient.id?.toString();
-                    if (patientId == null || patientId.isEmpty) {
-                      return;
-                    }
-                    navigatorKey.currentState?.pushNamed(
-                      AppRoutes.patientSections,
-                      arguments: AppRoutesArgs.patientSectionsRouteArguments(
-                        patientId: patientId,
-                        currentDoctorModel: currentDoctor,
-                        currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
-                        currentDoctorRole: homeData.role.toString(),
-                        homeDataModel: homeData,
-                        isAllDataOpen: isAllDataOpen,
-                      ),
-                    );
-                  },
-                  onOutcomeTap: (patient, {required isAllDataOpen}) {
-                    final patientId = patient.id?.toString();
-                    if (patientId == null || patientId.isEmpty) {
-                      return;
-                    }
-                    navigatorKey.currentState?.pushNamed(
-                      AppRoutes.outcome,
-                      arguments: AppRoutesArgs.outcomeRouteArgs(
-                        verified: homeData.verified ?? false,
-                        outcomeStatus: patient.sections?.outcomeStatus ?? false,
-                        patientName: patient.name?.toString() ?? '',
-                        patientId: patientId,
-                        currentDoctorModel: currentDoctor,
-                        doctorId: patient.doctor?.id?.toString() ??
-                            currentDoctor.id.toString(),
-                        isSyndicateCardRequired:
-                            homeData.isSyndicateCardRequired ?? '',
-                        homeDataModel: homeData,
-                        currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
-                        currentDoctorRole: homeData.role.toString(),
-                      ),
-                    );
-                  },
-                  onAddCommentTap: (patient, {required isAllDataOpen}) {
-                    final patientId = patient.id?.toString();
-                    if (patientId == null || patientId.isEmpty) {
-                      return;
-                    }
-                    navigatorKey.currentState?.pushNamed(
-                      AppRoutes.comments,
-                      arguments: AppRoutesArgs.patientCommentsRouteArgs(
-                        patientId: patientId,
-                        currentDoctorModel: currentDoctor,
-                        verified: homeData.verified ?? false,
-                        patientName: patient.name?.toString() ?? '',
-                        currentDoctorPoints: _parseHomeInt(homeData.scoreValue),
-                        homeDataModel: homeData,
-                        isSyndicateCardRequired:
-                            homeData.isSyndicateCardRequired ?? '',
-                        currentDoctorRole: homeData.role.toString(),
-                      ),
-                    );
-                  },
+                  onPatientTap: openPatient,
+                  onOutcomeTap: openOutcome,
+                  onAddCommentTap: openComments,
                 ),
               ];
 
@@ -468,7 +504,47 @@ class _HomeTabState extends State<HomeTab> {
                 ],
               ];
 
-              final dashboard = Padding(
+              // Desktop (≥ 900px): dashboard layout over the same data and
+              // handlers.
+              final Widget dashboard = context.isDesktopLayout
+                  ? DesktopHomeDashboard(
+                      homeData: homeData,
+                      doctor: currentDoctor,
+                      drafts: _draftsFor(homeData),
+                      hasUnreadNotifications: homeCubit.isUnreadNotification ||
+                          _parseHomeInt(homeData.unreadCount) > 0,
+                      banners: banners,
+                      adminSection: DoctorsActivation(isDark: isDarkMode),
+                      actions: DesktopHomeActions(
+                        onSearch: () => _openSearch(
+                          currentDoctorModel: currentDoctor,
+                          homeData: homeData,
+                        ),
+                        onNotifications: () =>
+                            HomeActions.openNotifications(homeCubit),
+                        onResumeDraft: resumeDraft,
+                        onAddOutcome: addPendingOutcome,
+                        onOpenConsultation: (consult) =>
+                            HomeActions.openConsultationDetails(
+                          consult: consult,
+                          homeDataModel: homeData,
+                          currentDoctorModel: currentDoctor,
+                        ),
+                        onViewAllDrafts: widget.cubit.openMyPatientsDrafts,
+                        onViewAllOutcomes:
+                            widget.cubit.openMyPatientsWithoutOutcome,
+                        onViewAllConsultations: () =>
+                            HomeActions.openReceivedConsultations(
+                          homeDataModel: homeData,
+                          currentDoctorModel: currentDoctor,
+                        ),
+                        onSeeAllPatients: widget.cubit.jumpToPatientsTab,
+                        onPatientTap: openPatient,
+                        onOutcomeTap: openOutcome,
+                        onCommentTap: openComments,
+                      ),
+                    )
+                  : Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w) +
                     // Clear floating bottom nav (height 72 + margin ~20).
                     EdgeInsets.only(top: 6.h, bottom: wide ? 24.h : 100.h),
@@ -538,7 +614,9 @@ class _HomeTabState extends State<HomeTab> {
                             child: dashboard,
                           ),
                         ),
-                      if (showLoadingSkeleton)
+                      if (showLoadingSkeleton && context.isDesktopLayout)
+                        const DesktopHomeLoading()
+                      else if (showLoadingSkeleton)
                         MaxWidthBox(
                           maxWidth: ContentWidth.reading,
                           child: HomeTabLoading(isDark: isDarkMode),

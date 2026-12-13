@@ -1,0 +1,54 @@
+import 'package:egy_akin/exports.dart';
+
+/// Opens a patient page from a home row. [isAllDataOpen] is true for rows
+/// from All patients, as on the phone home.
+typedef DesktopPatientAction =
+    void Function(PatientHomeDataModel patient, {required bool isAllDataOpen});
+
+/// What each desktop home button does. The home tab builds it from the
+/// same handlers the phone home uses, so both open the same pages.
+class DesktopHomeActions {
+  const DesktopHomeActions({
+    required this.onSearch,
+    required this.onNotifications,
+    required this.onResumeDraft,
+    required this.onAddOutcome,
+    required this.onOpenConsultation,
+    required this.onViewAllDrafts,
+    required this.onViewAllOutcomes,
+    required this.onViewAllConsultations,
+    required this.onSeeAllPatients,
+    required this.onPatientTap,
+    required this.onOutcomeTap,
+    required this.onCommentTap,
+  });
+
+  final VoidCallback onSearch;
+  final VoidCallback onNotifications;
+  final ValueChanged<PatientHomeDataModel> onResumeDraft;
+
+  /// Add outcome for a patient in Pending outcomes.
+  final ValueChanged<PatientHomeDataModel> onAddOutcome;
+
+  /// Opens a received consultation, where the doctor replies.
+  final ValueChanged<GetCurrentDoctorConsultationModelResponse>
+  onOpenConsultation;
+  final VoidCallback onViewAllDrafts;
+  final VoidCallback onViewAllOutcomes;
+  final VoidCallback onViewAllConsultations;
+  final VoidCallback onSeeAllPatients;
+  final DesktopPatientAction onPatientTap;
+  final DesktopPatientAction onOutcomeTap;
+  final DesktopPatientAction onCommentTap;
+}
+
+/// Time since [raw] ("2h ago"), or empty when there is no date.
+String desktopTimeAgo(BuildContext context, String? raw) {
+  if (raw == null || raw.trim().isEmpty) return '';
+  return TimeAgoService.instance.formatTimeAgoFromString(raw, context);
+}
+
+String desktopPatientName(PatientHomeDataModel patient) {
+  final name = patient.name?.trim() ?? '';
+  return name.isNotEmpty ? name : '#${patient.id ?? ''}';
+}

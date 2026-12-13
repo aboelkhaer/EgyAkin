@@ -90,6 +90,40 @@ abstract final class HomeActions {
     );
   }
 
+  /// Received consultations list (the home "View all").
+  static void openReceivedConsultations({
+    required HomeModelResponse homeDataModel,
+    required DoctorModel currentDoctorModel,
+  }) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.consultation,
+      arguments: AppRoutesArgs.consultationRouteArgs(
+        homeDataModel: homeDataModel,
+        currentDoctorModel: currentDoctorModel,
+        initialTab: 1, // Received
+      ),
+    );
+  }
+
+  /// A received consultation, where the doctor replies.
+  static void openConsultationDetails({
+    required GetCurrentDoctorConsultationModelResponse consult,
+    required HomeModelResponse homeDataModel,
+    required DoctorModel currentDoctorModel,
+  }) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.consultationDetails,
+      arguments: AppRoutesArgs.consultationDetailsRouteArgs(
+        homeDataModel: homeDataModel,
+        currentDoctorModel: currentDoctorModel,
+        patientName: consult.patientName?.toString() ?? '',
+        consultationId: consult.id?.toString() ?? '',
+        isReceivedConsultation: true,
+        isOpen: consult.isOpen ?? false,
+      ),
+    );
+  }
+
   static void openGfrCalculator(HomeModelResponse homeDataModel) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.gfrCalculator,

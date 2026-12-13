@@ -1,0 +1,247 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+
+/// eGFR colour: under 30 red, 30–59 amber, 60 and over green.
+Color egfrColor(AppPalette t, num egfr) {
+  if (egfr < 30) return t.danger;
+  if (egfr < 60) return t.warningText;
+  return t.successText;
+}
+
+/// Patients table with My / All tabs over `current_patient` and
+/// `all_patients`.
+class DesktopPatientsTable extends StatefulWidget {
+  const DesktopPatientsTable({
+    super.key,
+    required this.myPatients,
+    required this.allPatients,
+    required this.actions,
+    this.maxRows = 8,
+  });
+
+  final List<PatientHomeDataModel> myPatients;
+  final List<PatientHomeDataModel> allPatients;
+  final DesktopHomeActions actions;
+  final int maxRows;
+
+  @override
+  State<DesktopPatientsTable> createState() => _DesktopPatientsTableState();
+}
+
+class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
+  static const double _compactWidth = 780;
+
+  int _tab = 0;
+
+  bool get _isAll => _tab == 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final patients = (_isAll ? widget.allPatients : widget.myPatients)
+        .take(widget.maxRows)
+        .toList();
+
+    return AppSectionCard(
+      title: context.tr(AppStrings.patients),
+      actionLabel: context.tr(AppStrings.seeAllPatients),
+      onAction: widget.actions.onSeeAllPatients,
+      trailing: AppSegmentedTabs(
+        labels: [
+          context.tr(AppStrings.myPatients),
+          context.tr(AppStrings.allPatients),
+        ],
+        selectedIndex: _tab,
+        onChanged: (index) => setState(() => _tab = index),
+      ),
+      child: patients.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+              child: AppEmptyState(
+                message: context.tr(AppStrings.noPatientsToShow),
+              ),
+            )
+          : LayoutBuilder(
+              // Narrow tables drop Updated so the rest fits without
+              // scrolling sideways.
+              builder: (context, constraints) {
+                final compact = constraints.maxWidth < _compactWidth;
+                return AppDataTable(
+                  semanticLabel: context.tr(AppStrings.patients),
+                  columns: [
+                    AppTableColumn(
+                      context.tr(AppStrings.patient),
+                      flex: 3,
+                      minWidth: 130,
+                    ),
+                    AppTableColumn(
+                      context.tr(AppStrings.sortByHospital),
+                      flex: 2,
+                      minWidth: 100,
+                    ),
+                    AppTableColumn(context.tr(AppStrings.egfrLabel), width: 70),
+                    AppTableColumn(context.tr(AppStrings.bmiUpper), width: 48),
+                    AppTableColumn(
+                      context.tr(AppStrings.statusLabel),
+                      width: 92,
+                    ),
+                    if (!compact)
+                      AppTableColumn(
+                        context.tr(AppStrings.updatedLabel),
+                        width: 84,
+                      ),
+                    AppTableColumn('', width: 150, alignEnd: true),
+                  ],
+                  onRowTap: (i) => widget.actions.onPatientTap(
+                    patients[i],
+                    isAllDataOpen: _isAll,
+                  ),
+                  rows: [
+                    for (final patient in patients)
+                      _row(context, t, patient, compact: compact),
+                  ],
+                );
+              },
+            ),
+    );
+  }
+
+  List<Widget> _row(
+    BuildContext context,
+    AppPalette t,
+    PatientHomeDataModel patient, {
+    required bool compact,
+  }) {
+    final hospital = patient.hospital?.trim() ?? '';
+    final submitted = patient.sections?.submitStatus == true;
+    final outcomeDone = patient.sections?.outcomeStatus == true;
+    final age = patient.age;
+    final bmi = patient.bmi;
+    return [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            desktopPatientName(patient),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.table.copyWith(
+              color: t.ink,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (age != null)
+            Text(
+              '${context.tr(AppStrings.age)} ${age.round()}',
+              style: AppText.caption.copyWith(color: t.muted),
+            ),
+        ],
+      ),
+      Text(
+        hospital.isEmpty ? '—' : hospital,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      _EgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
+      Text(bmi == null ? '—' : bmi.toStringAsFixed(1)),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: submitted
+            ? AppStatusPill.submitted(
+                label: context.tr(AppStrings.submittedLabel),
+              )
+            : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
+      ),
+      if (!compact)
+        Text(
+          desktopTimeAgo(
+            context,
+            (patient.updatedAt?.trim().isNotEmpty ?? false)
+                ? patient.updatedAt
+                : patient.sectionsLastUpdatedAt,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      // Scales down rather than overflow with long translations.
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerEnd,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            // Same rule as the phone card: Outcome opens once sections are
+            // submitted, or to view an outcome already added.
+            Opacity(
+              opacity: submitted || outcomeDone ? 1 : 0.4,
+              child: AppLink(
+                label: context.tr(AppStrings.outcome),
+                onTap: submitted || outcomeDone
+                    ? () => widget.actions.onOutcomeTap(
+                        patient,
+                        isAllDataOpen: _isAll,
+                      )
+                    : null,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text('·', style: TextStyle(color: t.muted)),
+            ),
+            AppLink(
+              label: context.tr(AppStrings.commentLabel),
+              onTap: () =>
+                  widget.actions.onCommentTap(patient, isAllDataOpen: _isAll),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+class _EgfrCell extends StatelessWidget {
+  const _EgfrCell({required this.egfr, required this.delta});
+
+  final num? egfr;
+  final num? delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final value = egfr;
+    if (value == null) return const Text('—');
+    final color = egfrColor(t, value);
+    final change = delta ?? 0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value.round().toString(),
+          style: AppText.table.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (change != 0) ...[
+          const SizedBox(width: 2),
+          Icon(
+            change > 0
+                ? Icons.arrow_upward_rounded
+                : Icons.arrow_downward_rounded,
+            size: 13,
+            color: change > 0 ? t.successText : t.danger,
+          ),
+          Text(
+            change.abs().round().toString(),
+            style: AppText.caption.copyWith(
+              color: change > 0 ? t.successText : t.danger,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

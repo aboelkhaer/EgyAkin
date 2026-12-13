@@ -121,16 +121,35 @@ class AppDataTable extends StatelessWidget {
     final fixed = columns
         .where((c) => c.width != null)
         .fold<double>(0, (s, c) => s + c.width!);
-    final flexTotal = columns
-        .where((c) => c.width == null)
-        .fold<int>(0, (s, c) => s + c.flex);
-    final free = inner - fixed;
+    // Share the free width by flex; a column whose share is under its
+    // minimum keeps the minimum and the rest is shared again, so the
+    // columns always add up to the row.
+    var free = inner - fixed;
+    final widths = <int, double>{};
+    var open = [
+      for (var i = 0; i < columns.length; i++)
+        if (columns[i].width == null) i,
+    ];
+    while (open.isNotEmpty) {
+      final flexTotal = open.fold<int>(0, (s, i) => s + columns[i].flex);
+      final short = open.where(
+        (i) => free * columns[i].flex / flexTotal < columns[i].minWidth,
+      );
+      if (short.isEmpty) {
+        for (final i in open) {
+          widths[i] = free * columns[i].flex / flexTotal;
+        }
+        break;
+      }
+      for (final i in short.toList()) {
+        widths[i] = columns[i].minWidth;
+        free -= columns[i].minWidth;
+      }
+      open = open.where((i) => !widths.containsKey(i)).toList();
+    }
     return [
-      for (final c in columns)
-        c.width ??
-            (flexTotal == 0 ? 0.0 : free * c.flex / flexTotal)
-                .clamp(c.minWidth, double.infinity)
-                .toDouble(),
+      for (var i = 0; i < columns.length; i++)
+        columns[i].width ?? widths[i] ?? columns[i].minWidth,
     ];
   }
 

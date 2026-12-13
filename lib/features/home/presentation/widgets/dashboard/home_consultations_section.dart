@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+
 import '../../../../../exports.dart';
 import 'home_dashboard_shared.dart';
 
@@ -18,29 +20,19 @@ class HomeConsultationsSection extends StatelessWidget {
   });
 
   void _openConsultationList() {
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.consultation,
-      arguments: AppRoutesArgs.consultationRouteArgs(
-        homeDataModel: homeDataModel,
-        currentDoctorModel: currentDoctorModel,
-        initialTab: 1, // Received
-      ),
+    HomeActions.openReceivedConsultations(
+      homeDataModel: homeDataModel,
+      currentDoctorModel: currentDoctorModel,
     );
   }
 
   void _openConsultationDetails(
     GetCurrentDoctorConsultationModelResponse consult,
   ) {
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.consultationDetails,
-      arguments: AppRoutesArgs.consultationDetailsRouteArgs(
-        homeDataModel: homeDataModel,
-        currentDoctorModel: currentDoctorModel,
-        patientName: consult.patientName?.toString() ?? '',
-        consultationId: consult.id?.toString() ?? '',
-        isReceivedConsultation: true,
-        isOpen: consult.isOpen ?? false,
-      ),
+    HomeActions.openConsultationDetails(
+      consult: consult,
+      homeDataModel: homeDataModel,
+      currentDoctorModel: currentDoctorModel,
     );
   }
 

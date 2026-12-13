@@ -1212,5 +1212,20 @@
   "Choose a conversation from the list to start messaging.": "اختر محادثة من القائمة لبدء المراسلة.",
   "Creatinine (µmol/L)": "كرياتينين (ميكرومول/لتر)",
   "mg/dL": "مليغرام/ديسيلتر",
-  "µmol/L": "ميكرومول/لتر"
+  "µmol/L": "ميكرومول/لتر",
+  "Needs your attention": "يحتاج انتباهك",
+  "Nothing needs your attention": "لا يوجد ما يحتاج انتباهك",
+  "Drafts": "المسودات",
+  "Submitted": "مُرسل",
+  "Draft": "مسودة",
+  "Resume": "استكمال",
+  "Add outcome": "إضافة النتيجة",
+  "eGFR": "eGFR",
+  "Status": "الحالة",
+  "Updated": "آخر تحديث",
+  "Consultations waiting": "استشارات بانتظار الرد",
+  "See all patients": "عرض كل المرضى",
+  "Comment": "تعليق",
+  "points": "نقطة",
+  "No patients to show": "لا يوجد مرضى للعرض"
 }

@@ -1205,5 +1205,20 @@
   "Choose a conversation from the list to start messaging.": "Choose a conversation from the list to start messaging.",
   "Creatinine (µmol/L)": "Creatinine (µmol/L)",
   "mg/dL": "mg/dL",
-  "µmol/L": "µmol/L"
+  "µmol/L": "µmol/L",
+  "Needs your attention": "Needs your attention",
+  "Nothing needs your attention": "Nothing needs your attention",
+  "Drafts": "Drafts",
+  "Submitted": "Submitted",
+  "Draft": "Draft",
+  "Resume": "Resume",
+  "Add outcome": "Add outcome",
+  "eGFR": "eGFR",
+  "Status": "Status",
+  "Updated": "Updated",
+  "Consultations waiting": "Consultations waiting",
+  "See all patients": "See all patients",
+  "Comment": "Comment",
+  "points": "points",
+  "No patients to show": "No patients to show"
 }

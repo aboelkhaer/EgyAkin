@@ -898,6 +898,22 @@ class AppStrings {
   static const String download = 'Download';
   static const String searchPatients = 'Search patients';
   static const String cannotOpenUrl = 'Cannot open URL';
+  // Desktop home
+  static const String needsYourAttention = 'Needs your attention';
+  static const String nothingNeedsYourAttention = 'Nothing needs your attention';
+  static const String draftsLabel = 'Drafts';
+  static const String submittedLabel = 'Submitted';
+  static const String draftLabel = 'Draft';
+  static const String resumeLabel = 'Resume';
+  static const String addOutcomeLabel = 'Add outcome';
+  static const String egfrLabel = 'eGFR';
+  static const String statusLabel = 'Status';
+  static const String updatedLabel = 'Updated';
+  static const String consultationsWaiting = 'Consultations waiting';
+  static const String seeAllPatients = 'See all patients';
+  static const String commentLabel = 'Comment';
+  static const String pointsLabel = 'points';
+  static const String noPatientsToShow = 'No patients to show';
   static const String errorOpeningFile = 'Error opening file';
   static const String markedPatients = 'Marked Patients';
 

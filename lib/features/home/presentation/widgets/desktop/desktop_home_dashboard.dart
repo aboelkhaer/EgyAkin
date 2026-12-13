@@ -1,0 +1,241 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_attention_list.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_header.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_kpis.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_insights_card.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_week_card.dart';
+
+int _parseInt(String? raw) => num.tryParse(raw?.trim() ?? '')?.toInt() ?? 0;
+
+/// Page padding of the desktop home.
+const EdgeInsets _pagePadding = EdgeInsets.fromLTRB(28, 24, 28, 32);
+
+/// Content wider than this gets the side column; narrower stacks it below.
+const double _twoColumnWidth = 980;
+const double _sideWidth = 300;
+
+/// Desktop home (windows ≥ 900px): header, KPI tiles, then "Needs your
+/// attention" and the patients table beside This week, Network insights and
+/// Consultations waiting.
+class DesktopHomeDashboard extends StatelessWidget {
+  const DesktopHomeDashboard({
+    super.key,
+    required this.homeData,
+    required this.doctor,
+    required this.drafts,
+    required this.hasUnreadNotifications,
+    required this.banners,
+    required this.adminSection,
+    required this.actions,
+  });
+
+  final HomeModelResponse homeData;
+  final DoctorModel doctor;
+
+  /// Drafts to resume (`data.drafts`, else unfinished current patients).
+  final List<PatientHomeDataModel> drafts;
+  final bool hasUnreadNotifications;
+
+  /// Email verification / syndicate card banners, as on the phone.
+  final Widget banners;
+
+  /// Admin-only doctors activation list (empty for other doctors).
+  final Widget adminSection;
+  final DesktopHomeActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = homeData.data;
+    final recap = data?.weekRecap;
+    final insights = data?.researchInsights ?? homeData.researchInsights;
+    final consultations = data?.pendingConsultations ?? const [];
+
+    final main = <Widget>[
+      adminSection,
+      DesktopAttentionList(
+        drafts: drafts,
+        outcomes: data?.pendingOutcomes ?? const [],
+        consultations: consultations,
+        actions: actions,
+      ),
+      const SizedBox(height: AppSpace.xl),
+      DesktopPatientsTable(
+        myPatients: data?.currentPatients ?? const [],
+        allPatients: data?.allPatients ?? const [],
+        actions: actions,
+      ),
+    ];
+
+    final side = <Widget>[
+      if (recap != null) DesktopWeekCard(summary: recap),
+      if (insights != null) DesktopInsightsCard(insights: insights),
+      if (consultations.isNotEmpty)
+        DesktopConsultationsCard(
+          consultations: consultations,
+          actions: actions,
+        ),
+    ];
+    final sideColumn = [
+      for (var i = 0; i < side.length; i++) ...[
+        if (i > 0) const SizedBox(height: AppSpace.xl),
+        side[i],
+      ],
+    ];
+
+    return Padding(
+      padding: _pagePadding,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ContentWidth.dashboard),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final twoColumn = constraints.maxWidth >= _twoColumnWidth;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DesktopHomeHeader(
+                    doctor: doctor,
+                    hasUnreadNotifications: hasUnreadNotifications,
+                    onSearch: actions.onSearch,
+                    onNotifications: actions.onNotifications,
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  banners,
+                  DesktopHomeKpis(
+                    myPatients: _parseInt(homeData.doctorPatientCount),
+                    myPatientsAdded: recap?.patientsAdded ?? 0,
+                    allPatients: _parseInt(homeData.allPatientCount),
+                    allPatientsAdded: recap?.allPatientsAdded ?? 0,
+                    pendingOutcomes: _parseInt(homeData.pendingOutcomeCount),
+                    score: _parseInt(homeData.scoreValue),
+                    pointsEarned: recap?.pointsEarned ?? 0,
+                    onPendingOutcomes: actions.onViewAllOutcomes,
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  if (twoColumn)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: main,
+                          ),
+                        ),
+                        if (sideColumn.isNotEmpty) ...[
+                          const SizedBox(width: AppSpace.xl),
+                          SizedBox(
+                            width: _sideWidth,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: sideColumn,
+                            ),
+                          ),
+                        ],
+                      ],
+                    )
+                  else ...[
+                    ...main,
+                    if (sideColumn.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.xl),
+                      ...sideColumn,
+                    ],
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grey placeholders in the dashboard layout while home loads.
+class DesktopHomeLoading extends StatelessWidget {
+  const DesktopHomeLoading({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget block(double height, {double? width}) => Container(
+      width: width ?? double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: t.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+    );
+
+    return Padding(
+      padding: _pagePadding,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ContentWidth.dashboard),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final twoColumn = constraints.maxWidth >= _twoColumnWidth;
+              return Semantics(
+                label: 'Loading',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        block(52, width: 280),
+                        const Spacer(),
+                        block(AppSize.control, width: 300),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.xl),
+                    Row(
+                      children: [
+                        for (var i = 0; i < 4; i++) ...[
+                          if (i > 0) const SizedBox(width: AppSpace.lg),
+                          Expanded(child: block(96)),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.xl),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              block(280),
+                              const SizedBox(height: AppSpace.xl),
+                              block(360),
+                            ],
+                          ),
+                        ),
+                        if (twoColumn) ...[
+                          const SizedBox(width: AppSpace.xl),
+                          SizedBox(
+                            width: _sideWidth,
+                            child: Column(
+                              children: [
+                                block(150),
+                                const SizedBox(height: AppSpace.xl),
+                                block(240),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

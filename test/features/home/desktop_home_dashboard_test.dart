@@ -1,0 +1,170 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
+import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+const _draft = PatientHomeDataModel(
+  id: 1,
+  name: 'Draft Patient',
+  sectionsCompleted: 2,
+  sectionsTotal: 5,
+  sections: SectionHomeDataModel(submitStatus: false),
+);
+const _pending = PatientHomeDataModel(
+  id: 2,
+  name: 'Outcome Patient',
+  hospital: 'Cairo Uni',
+  egfr: 25,
+  egfrDelta: -3,
+  bmi: 24.2,
+  age: 61,
+  sections: SectionHomeDataModel(submitStatus: true, outcomeStatus: false),
+);
+const _consult = GetCurrentDoctorConsultationModelResponse(
+  id: '9',
+  doctorFirstName: 'Sara',
+  doctorLastName: 'Ali',
+  patientName: 'Consult Patient',
+);
+
+const _home = HomeModelResponse(
+  doctorPatientCount: '12',
+  allPatientCount: '340',
+  pendingOutcomeCount: '4',
+  scoreValue: '150',
+  data: HomeDataModelResponse(
+    currentPatients: [_draft, _pending],
+    allPatients: [_pending],
+    pendingOutcomes: [_pending],
+    pendingConsultations: [_consult],
+    weekRecap: WeekRecapModel(
+      patientsAdded: 3,
+      allPatientsAdded: 20,
+      outcomesSubmitted: 2,
+      pointsEarned: 15,
+    ),
+  ),
+);
+
+class _Log {
+  final calls = <String>[];
+  DesktopHomeActions get actions => DesktopHomeActions(
+    onSearch: () => calls.add('search'),
+    onNotifications: () => calls.add('notifications'),
+    onResumeDraft: (p) => calls.add('resume ${p.id}'),
+    onAddOutcome: (p) => calls.add('addOutcome ${p.id}'),
+    onOpenConsultation: (c) => calls.add('consult ${c.id}'),
+    onViewAllDrafts: () => calls.add('allDrafts'),
+    onViewAllOutcomes: () => calls.add('allOutcomes'),
+    onViewAllConsultations: () => calls.add('allConsults'),
+    onSeeAllPatients: () => calls.add('allPatients'),
+    onPatientTap: (p, {required isAllDataOpen}) =>
+        calls.add('patient ${p.id} $isAllDataOpen'),
+    onOutcomeTap: (p, {required isAllDataOpen}) =>
+        calls.add('outcome ${p.id} $isAllDataOpen'),
+    onCommentTap: (p, {required isAllDataOpen}) =>
+        calls.add('comment ${p.id} $isAllDataOpen'),
+  );
+}
+
+Future<_Log> _pump(WidgetTester tester, {double width = 1440}) async {
+  tester.view.physicalSize = Size(width, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final log = _Log();
+  await tester.pumpWidget(
+    BlocProvider<LocalizationBloc>(
+      create: (_) => LocalizationBloc(),
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: DesktopHomeDashboard(
+              homeData: _home,
+              doctor: const DoctorModel(firstName: 'Mona'),
+              drafts: const [_draft],
+              hasUnreadNotifications: true,
+              banners: const SizedBox(),
+              adminSection: const SizedBox(),
+              actions: log.actions,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return log;
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting());
+
+  testWidgets('KPI tiles show the home counts and weekly gains', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.byType(AppKpiTile), findsNWidgets(4));
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('340'), findsOneWidget);
+    expect(find.text('+3'), findsOneWidget);
+    expect(find.text('+20'), findsOneWidget);
+    expect(find.text('+15'), findsOneWidget);
+  });
+
+  testWidgets('attention rows run the phone handlers', (tester) async {
+    final log = await _pump(tester);
+    await tester.tap(find.widgetWithText(AppButton, AppStrings.resumeLabel));
+    await tester.tap(
+      find.widgetWithText(AppButton, AppStrings.addOutcomeLabel),
+    );
+    await tester.tap(find.widgetWithText(AppButton, AppStrings.reply));
+    expect(log.calls, ['resume 1', 'addOutcome 2', 'consult 9']);
+  });
+
+  testWidgets('filters narrow the attention list', (tester) async {
+    final log = await _pump(tester);
+    await tester.tap(find.textContaining(AppStrings.draftsLabel).first);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppButton, AppStrings.reply), findsNothing);
+    expect(
+      find.widgetWithText(AppButton, AppStrings.resumeLabel),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(AppStrings.viewAll).first);
+    expect(log.calls, ['allDrafts']);
+  });
+
+  testWidgets('patients table switches to All and passes isAllDataOpen', (
+    tester,
+  ) async {
+    final log = await _pump(tester);
+    expect(find.text('Draft Patient'), findsWidgets);
+    await tester.tap(find.text(AppStrings.allPatients).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.commentLabel));
+    expect(log.calls, ['comment 2 true']);
+  });
+
+  testWidgets('header buttons open search and notifications', (tester) async {
+    final log = await _pump(tester);
+    await tester.tap(find.text(AppStrings.searchPatientsAndDoses));
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+    expect(log.calls, ['search', 'notifications']);
+  });
+
+  testWidgets('side column stacks below on narrow content', (tester) async {
+    await _pump(tester, width: 900);
+    expect(tester.takeException(), isNull);
+    expect(find.text(AppStrings.thisWeek), findsWidgets);
+  });
+
+  test('eGFR colours', () {
+    final t = AppPalette.light;
+    expect(egfrColor(t, 25), t.danger);
+    expect(egfrColor(t, 45), t.warningText);
+    expect(egfrColor(t, 60), t.successText);
+  });
+}
