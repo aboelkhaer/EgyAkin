@@ -11,6 +11,7 @@ export 'app_data_table.dart';
 export 'app_empty_state.dart';
 export 'app_kpi_tile.dart';
 export 'app_list_row.dart';
+export 'app_overlays.dart';
 export 'app_page_header.dart';
 export 'app_status_pill.dart';
 export 'app_tabs.dart';
