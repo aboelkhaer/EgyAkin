@@ -15,7 +15,11 @@ class ResponsivePageFrame extends StatelessWidget {
     required this.maxWidth,
     required this.child,
     this.fillsDesktop = false,
+    this.desktopMaxWidth,
   });
+
+  /// Used instead of [maxWidth] on desktop (≥ 900px), when set.
+  final double? desktopMaxWidth;
 
   /// The page has its own desktop layout: no column on desktop (≥ 900px).
   final bool fillsDesktop;
@@ -29,11 +33,12 @@ class ResponsivePageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxWidth = this.maxWidth;
+    final desktop = context.isDesktopLayout;
+    final maxWidth = (desktop ? desktopMaxWidth : null) ?? this.maxWidth;
     final media = MediaQuery.of(context);
     if (maxWidth == null ||
         media.size.width < maxWidth + _minGutters ||
-        (fillsDesktop && context.isDesktopLayout)) {
+        (fillsDesktop && desktop)) {
       return child;
     }
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -112,6 +117,7 @@ class FramedPageTransitionsBuilder extends PageTransitionsBuilder {
       secondaryAnimation,
       ResponsivePageFrame(
         maxWidth: maxWidthFor(route),
+        desktopMaxWidth: RouteLayout.desktopMaxWidthForRoute(route),
         fillsDesktop: RouteLayout.fillsDesktop(route),
         child: child,
       ),

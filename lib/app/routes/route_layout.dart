@@ -11,9 +11,9 @@ abstract final class RouteLayout {
   static const Map<String, double> _maxWidths = {
     // Short forms.
     AppRoutes.resetPassword: ContentWidth.form,
-    AppRoutes.emailVerification: ContentWidth.account,
-    AppRoutes.changePassword: ContentWidth.account,
-    AppRoutes.contactUs: ContentWidth.account,
+    AppRoutes.emailVerification: ContentWidth.form,
+    AppRoutes.changePassword: ContentWidth.form,
+    AppRoutes.contactUs: ContentWidth.form,
 
     // Feeds.
     AppRoutes.showSingleFeed: ContentWidth.feed,
@@ -30,21 +30,21 @@ abstract final class RouteLayout {
     AppRoutes.profilePatients: ContentWidth.reading,
     AppRoutes.markedPatients: ContentWidth.reading,
     AppRoutes.search: ContentWidth.reading,
-    AppRoutes.doctorProfile: ContentWidth.compose,
+    AppRoutes.doctorProfile: ContentWidth.reading,
     AppRoutes.doctorInfoView: ContentWidth.reading,
     AppRoutes.patientSectionDetails: ContentWidth.reading,
     AppRoutes.outcome: ContentWidth.reading,
     AppRoutes.gfrCalculator: ContentWidth.reading,
-    AppRoutes.aboutUs: ContentWidth.compose,
+    AppRoutes.aboutUs: ContentWidth.reading,
     AppRoutes.sendConsultation: ContentWidth.reading,
     AppRoutes.consultation: ContentWidth.reading,
     AppRoutes.consultationDetails: ContentWidth.reading,
     AppRoutes.consultationFromAi: ContentWidth.reading,
-    AppRoutes.createPostInCommunity: ContentWidth.compose,
+    AppRoutes.createPostInCommunity: ContentWidth.reading,
     AppRoutes.groupDetailsInCommunity: ContentWidth.reading,
     AppRoutes.allGroupsInCommunity: ContentWidth.reading,
-    AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
-    AppRoutes.createGroupInCommunity: ContentWidth.compose,
+    AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.reading,
+    AppRoutes.createGroupInCommunity: ContentWidth.reading,
     AppRoutes.chatRoom: ContentWidth.reading,
     AppRoutes.chatInfo: ContentWidth.reading,
     AppRoutes.chatMediaGallery: ContentWidth.reading,
@@ -58,11 +58,32 @@ abstract final class RouteLayout {
     AppRoutes.blockedUsers: ContentWidth.reading,
     AppRoutes.voiceRecord: ContentWidth.reading,
     AppRoutes.aiFormUpload: ContentWidth.reading,
-    AppRoutes.createPoll: ContentWidth.compose,
+    AppRoutes.createPoll: ContentWidth.reading,
     AppRoutes.more: ContentWidth.reading,
   };
 
   static double? maxWidthFor(String? routeName) => _maxWidths[routeName];
+
+  /// Card widths that apply only on desktop (≥ 900px), in place of
+  /// [_maxWidths]: account forms and composers.
+  static const Map<String, double> _desktopMaxWidths = {
+    AppRoutes.emailVerification: ContentWidth.account,
+    AppRoutes.changePassword: ContentWidth.account,
+    AppRoutes.contactUs: ContentWidth.account,
+    AppRoutes.doctorProfile: ContentWidth.compose,
+    AppRoutes.aboutUs: ContentWidth.compose,
+    AppRoutes.createPostInCommunity: ContentWidth.compose,
+    AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
+    AppRoutes.createGroupInCommunity: ContentWidth.compose,
+    AppRoutes.createPoll: ContentWidth.compose,
+  };
+
+  /// The page width on desktop: [_desktopMaxWidths], else [maxWidthFor].
+  static double? desktopMaxWidthFor(String? routeName) =>
+      _desktopMaxWidths[routeName] ?? maxWidthFor(routeName);
+
+  static double? desktopMaxWidthForRoute(Route<dynamic>? route) =>
+      desktopMaxWidthFor(nameOf(route));
 
   /// Routes with their own desktop layout: on desktop (≥ 900px) they fill
   /// the content area instead of the centred column above.
