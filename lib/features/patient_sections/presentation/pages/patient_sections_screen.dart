@@ -7,6 +7,9 @@ import 'package:egy_akin/features/patient_sections/presentation/widgets/consulta
 import 'package:egy_akin/features/patient_sections/presentation/widgets/patient_bmi_card.dart';
 import 'package:egy_akin/features/patient_sections/presentation/widgets/patient_sections_comments_preview.dart';
 import 'package:egy_akin/features/patient_sections/presentation/widgets/patient_sections_loading_shimmer.dart';
+import 'package:egy_akin/features/patient_sections/presentation/widgets/desktop/desktop_patient_discussion_card.dart';
+import 'package:egy_akin/features/patient_sections/presentation/widgets/desktop/desktop_patient_page.dart';
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 
@@ -399,6 +402,112 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
     return null;
   }
 
+  /// The phone footer's delete / final submit / report rules, without the
+  /// bar itself (the desktop header shows them as buttons).
+  FooterButtons? _desktopFooter({
+    required PatientSectionsCubit cubit,
+    required GetPatientSectionsModelResponse response,
+  }) {
+    final isOwner =
+        response.doctorId.toString() == widget.currentDoctorModel.id.toString();
+    final show = (isOwner && response.submitStatus == false) ||
+        (isOwner && response.submitStatus == true) ||
+        PermissionHelper.canPermission(
+          AppPermissions.viewPatientsFinalSubmitAndDeleteContainerForAdmin,
+        );
+    if (!show) return null;
+    return FooterButtons(
+      currentDoctorId: widget.currentDoctorModel.id.toString(),
+      doctorId: response.doctorId ?? '',
+      patientName: response.patientName ?? '',
+      currentDoctorPoints: widget.currentDoctorPoints,
+      cubit: cubit,
+      patientId: widget.patientId,
+      finalSubmit: response.submitStatus ?? false,
+      currentDoctorRole: widget.currentDoctorRole,
+    );
+  }
+
+  void _askDoctor() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.sendConsultation,
+      arguments: AppRoutesArgs.sendConsultationRouteArgs(
+        homeDataModel: widget.homeDataModel,
+        currentDoctorModel: widget.currentDoctorModel,
+        patientId: widget.patientId,
+        isSendConsultation: true,
+        groupId: '',
+        isForAddNewDoctors: false,
+        consultationId: '',
+        ownerOfConsultationId: '',
+      ),
+    );
+  }
+
+  void _askAi() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.consultationFromAi,
+      arguments: AppRoutesArgs.consultationFromAiRouteArgs(
+        patientId: widget.patientId,
+      ),
+    );
+  }
+
+  Widget _buildDesktopBody({
+    required PatientSectionsCubit cubit,
+    required GetPatientSectionsModelResponse response,
+    required bool isDownloadingReport,
+  }) {
+    final patientName = _displayPatientName(response);
+    return DesktopPatientPage(
+      response: response,
+      patientId: widget.patientId,
+      patientName: patientName.isEmpty ? '#${widget.patientId}' : patientName,
+      savedLabel: _latestSavedLabel(context, response.data ?? const []),
+      canConsult: widget.currentDoctorModel.id.toString() ==
+              response.doctorId.toString() ||
+          widget.homeDataModel.role == AppStrings.roleAdmin,
+      footer: _desktopFooter(cubit: cubit, response: response),
+      isDownloadingReport: isDownloadingReport,
+      onBack: () => Navigator.of(context).pop(),
+      onAskDoctor: _askDoctor,
+      onAskAi: _askAi,
+      onCaseChat: () => _openCaseChat(patientName: patientName),
+      onBookmark: () => _onBookmarkTap(
+        cubit: cubit,
+        isBookmarked: response.isMarked ?? false,
+      ),
+      discussion: DesktopPatientDiscussionCard(
+        patientId: widget.patientId,
+        onOpen: () => openPatientComments(
+          patientId: widget.patientId,
+          patientName: patientName,
+          currentDoctorModel: widget.currentDoctorModel,
+          currentDoctorRole: widget.currentDoctorRole,
+          currentDoctorPoints: widget.currentDoctorPoints,
+          homeDataModel: widget.homeDataModel,
+        ),
+      ),
+      sectionEditor: (section, subtitle) =>
+          BlocProvider<PatientSectionDetailsCubit>(
+        create: (_) => sl<PatientSectionDetailsCubit>(),
+        child: PatientSectionDetailsScreen(
+          embedded: true,
+          embeddedSubtitle: subtitle,
+          sectionModel: section,
+          currentDoctorModel: widget.currentDoctorModel,
+          finalSubmitStatus: response.submitStatus ?? false,
+          patientId: widget.patientId,
+          currentDoctorRole: widget.currentDoctorRole,
+          currentDoctorPoints: widget.currentDoctorPoints,
+          homeDataModel: widget.homeDataModel,
+          doctorId: _resolvedDoctorId(response),
+          isAllDataOpen: widget.isAllDataOpen,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = PatientSectionsCubit.get(context);
@@ -421,7 +530,8 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                   statusBarBrightness: Brightness.light,
                 ),
           child: Scaffold(
-            backgroundColor: scaffold,
+            backgroundColor:
+                context.isDesktopLayout ? context.tokens.page : scaffold,
             body: BlocConsumer<PatientSectionsCubit, PatientSectionsState>(
               listener: (context, state) {
                 state.maybeWhen(
@@ -472,6 +582,32 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                     isDark: isDark,
                     response: response,
                     isDownloadingReport: false,
+                  );
+                }
+
+                if (context.isDesktopLayout) {
+                  const loading = Center(child: CircularProgressIndicator());
+                  return state.maybeWhen(
+                    orElse: () => loading,
+                    loaded: (
+                      response,
+                      isDelete,
+                      isFinalSubmit,
+                      message,
+                      isLoading,
+                      reportProgress,
+                      filePath,
+                      isDownloadingReport,
+                      isDownloadedReport,
+                      counterChanges,
+                    ) =>
+                        isLoading
+                            ? loading
+                            : _buildDesktopBody(
+                                cubit: cubit,
+                                response: response,
+                                isDownloadingReport: isDownloadingReport,
+                              ),
                   );
                 }
 

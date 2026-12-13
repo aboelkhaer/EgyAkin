@@ -24,28 +24,85 @@ class FooterButtons extends StatelessWidget {
     required this.currentDoctorPoints,
   });
 
-  bool get _hideDelete =>
+  bool get hideDelete =>
       finalSubmit &&
       !PermissionHelper.canPermission(
         AppPermissions.viewPatientsFinalSubmitAndDeleteContainerForAdmin,
       ) &&
       currentDoctorPoints < 200;
 
-  bool get _deleteDisabled => PermissionHelper.canPermission(
+  bool get deleteDisabled => PermissionHelper.canPermission(
         AppPermissions.deletePatientForAdmin,
       )
           ? false
           : doctorId != currentDoctorId;
 
-  bool get _submitDisabled => PermissionHelper.canPermission(
+  bool get submitDisabled => PermissionHelper.canPermission(
             AppPermissions.finalSubmitPatientForAdmin,
           ) &&
           PermissionHelper.canPermission(AppPermissions.finalSubmitPatient)
       ? false
       : doctorId != currentDoctorId;
 
-  bool get _reportDisabled =>
+  bool get reportDisabled =>
       !PermissionHelper.canPermission(AppPermissions.generatePatientPdf);
+
+  /// Asks to confirm, then deletes the patient (needs the delete permission).
+  Future<void> onDeleteTap(BuildContext context) async {
+    final hasPermission = await PermissionHelper.hasPermission(
+      AppPermissions.deletePatient,
+    );
+
+    if (!context.mounted) return;
+
+    if (hasPermission) {
+      showDeletePatientDialog(
+        context: context,
+        onConfirmDelete: () {
+          cubit.deletePatient(patientId);
+        },
+      );
+    } else {
+      showCustomDialog(
+        context: context,
+        title: context.tr(AppStrings.attention),
+        description: context.tr(
+          AppStrings.youDontHavePermissionToDeletePatients,
+        ),
+        coloredButtonText: context.tr(AppStrings.ok),
+        coloredButtonOnTap: () => Navigator.of(context).pop(),
+        isNoColorShow: false,
+      );
+    }
+  }
+
+  /// Final submit (needs the final-submit permission).
+  Future<void> onFinalSubmitTap(BuildContext context) async {
+    final hasPermission = await PermissionHelper.hasPermission(
+      AppPermissions.finalSubmitPatient,
+    );
+
+    if (!context.mounted) return;
+
+    if (hasPermission) {
+      cubit.finalSubmit(patientId, context);
+    } else {
+      showCustomDialog(
+        context: context,
+        title: context.tr(AppStrings.attention),
+        description: context.tr(
+          AppStrings.youDontHavePermissionToFinalSubmitPatients,
+        ),
+        coloredButtonText: context.tr(AppStrings.ok),
+        coloredButtonOnTap: () => Navigator.of(context).pop(),
+        isNoColorShow: false,
+      );
+    }
+  }
+
+  void onReportTap() {
+    cubit.downloadPatientReport(patientId);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,42 +135,13 @@ class FooterButtons extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 2.h),
               child: Row(
                 children: [
-                  if (!_hideDelete) ...[
+                  if (!hideDelete) ...[
                     Expanded(
                       flex: 34,
                       child: _DeleteButton(
                         isDark: isDark,
-                        isDisabled: _deleteDisabled,
-                        onPressed: () async {
-                          final hasPermission =
-                              await PermissionHelper.hasPermission(
-                            AppPermissions.deletePatient,
-                          );
-
-                          if (!context.mounted) return;
-
-                          if (hasPermission) {
-                            showDeletePatientDialog(
-                              context: context,
-                              onConfirmDelete: () {
-                                cubit.deletePatient(patientId);
-                              },
-                            );
-                          } else {
-                            showCustomDialog(
-                              context: context,
-                              title: context.tr(AppStrings.attention),
-                              description: context.tr(
-                                AppStrings
-                                    .youDontHavePermissionToDeletePatients,
-                              ),
-                              coloredButtonText: context.tr(AppStrings.ok),
-                              coloredButtonOnTap: () =>
-                                  Navigator.of(context).pop(),
-                              isNoColorShow: false,
-                            );
-                          }
-                        },
+                        isDisabled: deleteDisabled,
+                        onPressed: () => onDeleteTap(context),
                       ),
                     ),
                     SizedBox(width: 10.w),
@@ -127,10 +155,8 @@ class FooterButtons extends StatelessWidget {
                             subtitle: context.tr(
                               AppStrings.generatePatientPdfReport,
                             ),
-                            isDisabled: _reportDisabled,
-                            onPressed: () {
-                              cubit.downloadPatientReport(patientId);
-                            },
+                            isDisabled: reportDisabled,
+                            onPressed: onReportTap,
                           )
                         : _PrimaryActionButton(
                             isDark: isDark,
@@ -138,32 +164,8 @@ class FooterButtons extends StatelessWidget {
                             subtitle: context.tr(
                               AppStrings.submitCompletedRecord,
                             ),
-                            isDisabled: _submitDisabled,
-                            onPressed: () async {
-                              final hasPermission =
-                                  await PermissionHelper.hasPermission(
-                                AppPermissions.finalSubmitPatient,
-                              );
-
-                              if (!context.mounted) return;
-
-                              if (hasPermission) {
-                                cubit.finalSubmit(patientId, context);
-                              } else {
-                                showCustomDialog(
-                                  context: context,
-                                  title: context.tr(AppStrings.attention),
-                                  description: context.tr(
-                                    AppStrings
-                                        .youDontHavePermissionToFinalSubmitPatients,
-                                  ),
-                                  coloredButtonText: context.tr(AppStrings.ok),
-                                  coloredButtonOnTap: () =>
-                                      Navigator.of(context).pop(),
-                                  isNoColorShow: false,
-                                );
-                              }
-                            },
+                            isDisabled: submitDisabled,
+                            onPressed: () => onFinalSubmitTap(context),
                           ),
                   ),
                 ],

@@ -33,7 +33,6 @@ abstract final class RouteLayout {
     AppRoutes.search: ContentWidth.reading,
     AppRoutes.doctorProfile: ContentWidth.reading,
     AppRoutes.doctorInfoView: ContentWidth.reading,
-    AppRoutes.patientSections: ContentWidth.reading,
     AppRoutes.patientSectionDetails: ContentWidth.reading,
     AppRoutes.addPatient: ContentWidth.reading,
     AppRoutes.outcome: ContentWidth.reading,

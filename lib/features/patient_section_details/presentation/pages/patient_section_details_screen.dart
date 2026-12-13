@@ -7,6 +7,7 @@ import 'package:egy_akin/features/patient_section_details/data/models/patient_re
 import 'package:egy_akin/features/record/presentation/cubit/record_cubit.dart';
 import 'package:egy_akin/features/record/presentation/pages/record_screen.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../exports.dart';
 
@@ -33,6 +34,13 @@ class PatientSectionDetailsScreen extends StatefulWidget {
   final String currentDoctorRole;
   final int currentDoctorPoints;
   final bool isAllDataOpen;
+
+  /// Shown inside the desktop patient page instead of as its own page: no
+  /// back button or page header, just the section's title row and questions.
+  final bool embedded;
+
+  /// Muted line under the title when [embedded] (e.g. "Section 5 of 8").
+  final String? embeddedSubtitle;
   const PatientSectionDetailsScreen({
     super.key,
     required this.currentDoctorModel,
@@ -44,6 +52,8 @@ class PatientSectionDetailsScreen extends StatefulWidget {
     required this.currentDoctorPoints,
     required this.homeDataModel,
     required this.isAllDataOpen,
+    this.embedded = false,
+    this.embeddedSubtitle,
   });
 
   @override
@@ -405,6 +415,47 @@ class _PatientSectionDetailsScreenState
     }
   }
 
+  /// The header actions of [build], as desktop icon buttons.
+  Widget _embeddedActions(PatientSectionDetailsCubit cubit) {
+    return BlocBuilder<PatientSectionDetailsCubit, PatientSectionDetailsState>(
+      builder: (context, _) {
+        final currentAiMode = PatientSectionDetailsCubit.get(context)
+            .sectionAiMode;
+        final canShowAiActions =
+            !(widget.sectionModel.sectionStatus ?? false) && !_isEditingLocked;
+        final buttons = <Widget>[
+          if (canShowAiActions && currentAiMode == 'voice')
+            AppIconButton(
+              icon: Icons.mic_rounded,
+              tooltip: context.tr(AppStrings.fillByVoice),
+              onPressed: () => _openVoice(cubit),
+            ),
+          if (canShowAiActions && currentAiMode == 'image')
+            AppIconButton(
+              icon: Icons.image_outlined,
+              tooltip: context.tr(AppStrings.fillFromImage),
+              onPressed: () => _openImageAi(cubit),
+            ),
+          if (widget.sectionModel.sectionId == 12 && !_isEditingLocked)
+            AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: context.tr(AppStrings.addRecommendation),
+              onPressed: _onAddRecommendation,
+            ),
+        ];
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final b in buttons) ...[
+              const SizedBox(width: AppSpace.sm),
+              b,
+            ],
+          ],
+        );
+      },
+    );
+  }
+
   void _popSectionDetails(BuildContext context) {
     final cubit = PatientSectionDetailsCubit.get(context);
     Navigator.of(context).pop(cubit.markSectionCompletedOnPop);
@@ -434,9 +485,17 @@ class _PatientSectionDetailsScreenState
                   statusBarBrightness: Brightness.light,
                 ),
           child: Scaffold(
-              backgroundColor: scaffold,
+              backgroundColor:
+                  widget.embedded ? Colors.transparent : scaffold,
               body: Column(
                 children: [
+                  if (widget.embedded)
+                    _EmbeddedSectionHeader(
+                      title: widget.sectionModel.sectionName.toString(),
+                      subtitle: widget.embeddedSubtitle,
+                      actions: _embeddedActions(cubit),
+                    )
+                  else
                   AnimatedContainer(
                     duration: Duration.zero,
                     width: double.infinity,
@@ -571,6 +630,11 @@ class _PatientSectionDetailsScreenState
                       builder: (context, state) {
                         return state.maybeWhen(
                           orElse: () {
+                            if (widget.embedded) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
                             return _SectionDetailsLoadingView(
                               isDark: isDark,
                               primary: primary,
@@ -651,6 +715,57 @@ class _PatientSectionDetailsScreenState
             ),
         );
       },
+    );
+  }
+}
+
+class _EmbeddedSectionHeader extends StatelessWidget {
+  const _EmbeddedSectionHeader({
+    required this.title,
+    required this.subtitle,
+    required this.actions,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.divider)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.cardTitle.copyWith(
+                    fontSize: 19,
+                    color: t.ink,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: AppText.secondary.copyWith(color: t.muted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions,
+        ],
+      ),
     );
   }
 }

@@ -1227,5 +1227,16 @@
   "See all patients": "عرض كل المرضى",
   "Comment": "تعليق",
   "points": "نقطة",
-  "No patients to show": "لا يوجد مرضى للعرض"
+  "No patients to show": "لا يوجد مرضى للعرض",
+  "Kidney function": "وظائف الكلى",
+  "eGFR mL/min": "eGFR مل/دقيقة",
+  "Current": "الحالي",
+  "Basal": "الأساسي",
+  "Discharge": "عند الخروج",
+  "Mark patient": "تمييز المريض",
+  "Unmark patient": "إلغاء تمييز المريض",
+  "More actions": "إجراءات أخرى",
+  "Section": "قسم",
+  "Fill by voice": "الملء بالصوت",
+  "Fill from an image": "الملء من صورة"
 }

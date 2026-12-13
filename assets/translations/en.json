@@ -1220,5 +1220,16 @@
   "See all patients": "See all patients",
   "Comment": "Comment",
   "points": "points",
-  "No patients to show": "No patients to show"
+  "No patients to show": "No patients to show",
+  "Kidney function": "Kidney function",
+  "eGFR mL/min": "eGFR mL/min",
+  "Current": "Current",
+  "Basal": "Basal",
+  "Discharge": "Discharge",
+  "Mark patient": "Mark patient",
+  "Unmark patient": "Unmark patient",
+  "More actions": "More actions",
+  "Section": "Section",
+  "Fill by voice": "Fill by voice",
+  "Fill from an image": "Fill from an image"
 }

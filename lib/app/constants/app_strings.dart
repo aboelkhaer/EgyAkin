@@ -914,6 +914,19 @@ class AppStrings {
   static const String commentLabel = 'Comment';
   static const String pointsLabel = 'points';
   static const String noPatientsToShow = 'No patients to show';
+
+  // Desktop patient page
+  static const String kidneyFunction = 'Kidney function';
+  static const String egfrUnit = 'eGFR mL/min';
+  static const String currentLabel = 'Current';
+  static const String basalLabel = 'Basal';
+  static const String dischargeLabel = 'Discharge';
+  static const String markPatient = 'Mark patient';
+  static const String unmarkPatient = 'Unmark patient';
+  static const String moreActions = 'More actions';
+  static const String sectionLabel = 'Section';
+  static const String fillByVoice = 'Fill by voice';
+  static const String fillFromImage = 'Fill from an image';
   static const String errorOpeningFile = 'Error opening file';
   static const String markedPatients = 'Marked Patients';
 

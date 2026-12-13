@@ -2,6 +2,32 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 
 import '../../../../exports.dart';
 
+/// Opens the patient's comments page. Shared by the phone preview and the
+/// desktop discussion card.
+void openPatientComments({
+  required String patientId,
+  required String patientName,
+  required DoctorModel currentDoctorModel,
+  required String currentDoctorRole,
+  required int currentDoctorPoints,
+  required HomeModelResponse homeDataModel,
+}) {
+  navigatorKey.currentState?.pushNamed(
+    AppRoutes.comments,
+    arguments: AppRoutesArgs.patientCommentsRouteArgs(
+      patientId: patientId,
+      currentDoctorModel: currentDoctorModel,
+      verified: homeDataModel.verified ?? false,
+      patientName: patientName,
+      currentDoctorPoints: currentDoctorPoints,
+      currentDoctorRole: currentDoctorRole,
+      homeDataModel: homeDataModel,
+      isSyndicateCardRequired:
+          homeDataModel.isSyndicateCardRequired?.toString() ?? '',
+    ),
+  );
+}
+
 class PatientSectionsCommentsPreview extends StatefulWidget {
   final bool isDark;
   final String patientId;
@@ -64,19 +90,13 @@ class _PatientSectionsCommentsPreviewState
   }
 
   void _openAllComments() {
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.comments,
-      arguments: AppRoutesArgs.patientCommentsRouteArgs(
-        patientId: widget.patientId,
-        currentDoctorModel: widget.currentDoctorModel,
-        verified: widget.homeDataModel.verified ?? false,
-        patientName: widget.patientName,
-        currentDoctorPoints: widget.currentDoctorPoints,
-        currentDoctorRole: widget.currentDoctorRole,
-        homeDataModel: widget.homeDataModel,
-        isSyndicateCardRequired:
-            widget.homeDataModel.isSyndicateCardRequired?.toString() ?? '',
-      ),
+    openPatientComments(
+      patientId: widget.patientId,
+      patientName: widget.patientName,
+      currentDoctorModel: widget.currentDoctorModel,
+      currentDoctorRole: widget.currentDoctorRole,
+      currentDoctorPoints: widget.currentDoctorPoints,
+      homeDataModel: widget.homeDataModel,
     );
   }
 
