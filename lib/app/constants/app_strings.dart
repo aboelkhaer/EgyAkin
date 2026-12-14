@@ -1638,4 +1638,11 @@ class AppStrings {
 
   // Desktop settings
   static const String adminTools = 'Admin tools';
+  static const String groupDetails = 'Group details';
+  static const String imagesTitle = 'Images';
+  static const String coverImage = 'Cover image';
+  static const String groupImage = 'Group image';
+  static const String changeCover = 'Change cover';
+  static const String chooseImage = 'Choose image';
+  static const String bothImagesRequired = 'Both are required';
 }

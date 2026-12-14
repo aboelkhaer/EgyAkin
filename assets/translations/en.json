@@ -1288,5 +1288,12 @@
   "Severely decreased": "Severely decreased",
   "Kidney failure": "Kidney failure",
   "Doses": "Doses",
-  "Admin tools": "Admin tools"
+  "Admin tools": "Admin tools",
+  "Group details": "Group details",
+  "Images": "Images",
+  "Cover image": "Cover image",
+  "Group image": "Group image",
+  "Change cover": "Change cover",
+  "Choose image": "Choose image",
+  "Both are required": "Both are required"
 }

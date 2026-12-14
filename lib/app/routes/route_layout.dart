@@ -73,7 +73,6 @@ abstract final class RouteLayout {
     AppRoutes.doctorProfile: ContentWidth.compose,
     AppRoutes.aboutUs: ContentWidth.compose,
     AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
-    AppRoutes.createGroupInCommunity: ContentWidth.compose,
     AppRoutes.createPoll: ContentWidth.compose,
   };
 
@@ -98,6 +97,7 @@ abstract final class RouteLayout {
     AppRoutes.groupDetailsInCommunity,
     AppRoutes.markedPatients,
     AppRoutes.createPostInCommunity,
+    AppRoutes.createGroupInCommunity,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

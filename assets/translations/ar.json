@@ -1290,5 +1290,12 @@
   "Severely decreased": "انخفاض شديد",
   "Kidney failure": "فشل كلوي",
   "Doses": "الجرعات",
-  "Admin tools": "أدوات المسؤول"
+  "Admin tools": "أدوات المسؤول",
+  "Group details": "بيانات المجموعة",
+  "Images": "الصور",
+  "Cover image": "صورة الغلاف",
+  "Group image": "صورة المجموعة",
+  "Change cover": "تغيير الغلاف",
+  "Choose image": "اختيار صورة",
+  "Both are required": "الصورتان مطلوبتان"
 }

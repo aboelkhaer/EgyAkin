@@ -1,4 +1,6 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/cubit/create_group_in_community_state.dart';
+import 'package:egy_akin/features/create_group_in_community/presentation/widgets/desktop/desktop_group_form.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -87,9 +89,105 @@ class _CreateGroupInCommunityScreenState
     cubit.updateGroupHeaderImageAndGroupImage(groupId);
   }
 
+  void _onState(BuildContext context, CreateGroupInCommunityState state) {
+    state.maybeWhen(
+      orElse: () {},
+      loaded: (
+        snackBarMessage,
+        dialogMessage,
+        isPickGroupHeaderLoading,
+        isPickGroupImageLoading,
+        counterChanges,
+        isCreateGroupLoading,
+        isCreateGroupLoaded,
+      ) {
+        if (snackBarMessage.isNotEmpty) {
+          customSnackBar(
+            context: context,
+            message: snackBarMessage,
+          );
+        }
+        if (isCreateGroupLoaded) {
+          navigatorKey.currentState?.pushReplacementNamed(
+            AppRoutes.home,
+            arguments: 0,
+          );
+          Future.delayed(Duration.zero, () {
+            navigatorKey.currentState?.pushNamed(
+              AppRoutes.community,
+              arguments: AppRoutesArgs.communityRouteArgs(
+                homeDataModel: widget.homeDataModel,
+                currentDoctorModel: widget.currentDoctorModel,
+                initialTab: 2,
+              ),
+            );
+          });
+          Future.delayed(Duration.zero, () {
+            navigatorKey.currentState?.pushNamed(
+              AppRoutes.allGroupsInCommunity,
+              arguments:
+                  AppRoutesArgs.allGroupsInCommunityRouteArgs(
+                currentDoctorModel: widget.currentDoctorModel,
+                homeDataModel: widget.homeDataModel,
+              ),
+            );
+          });
+        }
+      },
+    );
+  }
+
+  Widget _buildDesktop(CreateGroupInCommunityCubit cubit) {
+    final title = context.tr(
+      widget.isCreateNewGroup ? AppStrings.createGroup : AppStrings.updateGroup,
+    );
+    return Scaffold(
+      body: BlocConsumer<CreateGroupInCommunityCubit,
+          CreateGroupInCommunityState>(
+        listener: _onState,
+        builder: (context, state) {
+          final (pickingCover, pickingImage, submitting) = state.maybeWhen(
+            loaded: (_, __, cover, image, ___, submitting, ____) =>
+                (cover, image, submitting),
+            orElse: () => (false, false, false),
+          );
+          return AppPageBody(
+            title: title,
+            maxWidth: DesktopGroupForm.maxWidth,
+            breadcrumbs: [
+              AppBreadcrumb(
+                context.tr(AppStrings.back),
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+              AppBreadcrumb(title),
+            ],
+            child: DesktopGroupForm(
+              group: widget.isCreateNewGroup ? null : widget.groupModel,
+              privacy: cubit.privacy,
+              cover: cubit.imagePickedForGroupHeader,
+              image: cubit.imagePickedForGroupImage,
+              isPickingCover: pickingCover,
+              isPickingImage: pickingImage,
+              isSubmitting: submitting,
+              onTitleChanged: (value) => cubit.groupHeaderText = value,
+              onDescriptionChanged: (value) =>
+                  cubit.groupDescriptionText = value,
+              onPrivacyChanged: cubit.setPrivacy,
+              onPickCover: cubit.pickGroupHeaderImage,
+              onPickImage: cubit.pickGroupImage,
+              onSubmit: () => _submit(cubit),
+              onCancel: () => Navigator.of(context).maybePop(),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = CreateGroupInCommunityCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -109,53 +207,7 @@ class _CreateGroupInCommunityScreenState
             backgroundColor: scaffold,
             body: BlocConsumer<CreateGroupInCommunityCubit,
                 CreateGroupInCommunityState>(
-              listener: (context, state) {
-                state.maybeWhen(
-                  orElse: () {},
-                  loaded: (
-                    snackBarMessage,
-                    dialogMessage,
-                    isPickGroupHeaderLoading,
-                    isPickGroupImageLoading,
-                    counterChanges,
-                    isCreateGroupLoading,
-                    isCreateGroupLoaded,
-                  ) {
-                    if (snackBarMessage.isNotEmpty) {
-                      customSnackBar(
-                        context: context,
-                        message: snackBarMessage,
-                      );
-                    }
-                    if (isCreateGroupLoaded) {
-                      navigatorKey.currentState?.pushReplacementNamed(
-                        AppRoutes.home,
-                        arguments: 0,
-                      );
-                      Future.delayed(Duration.zero, () {
-                        navigatorKey.currentState?.pushNamed(
-                          AppRoutes.community,
-                          arguments: AppRoutesArgs.communityRouteArgs(
-                            homeDataModel: widget.homeDataModel,
-                            currentDoctorModel: widget.currentDoctorModel,
-                            initialTab: 2,
-                          ),
-                        );
-                      });
-                      Future.delayed(Duration.zero, () {
-                        navigatorKey.currentState?.pushNamed(
-                          AppRoutes.allGroupsInCommunity,
-                          arguments:
-                              AppRoutesArgs.allGroupsInCommunityRouteArgs(
-                            currentDoctorModel: widget.currentDoctorModel,
-                            homeDataModel: widget.homeDataModel,
-                          ),
-                        );
-                      });
-                    }
-                  },
-                );
-              },
+              listener: _onState,
               builder: (context, state) {
                 final loaded = state.maybeWhen(
                   orElse: () => null,
