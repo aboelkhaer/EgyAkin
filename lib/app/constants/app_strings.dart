@@ -1645,4 +1645,6 @@ class AppStrings {
   static const String changeCover = 'Change cover';
   static const String chooseImage = 'Choose image';
   static const String bothImagesRequired = 'Both are required';
+  static const String roleLabel = 'Role';
+  static const String acceptLabel = 'Accept';
 }

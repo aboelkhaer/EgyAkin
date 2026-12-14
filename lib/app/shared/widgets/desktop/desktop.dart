@@ -8,6 +8,7 @@ export 'app_button.dart';
 export 'app_card.dart';
 export 'app_choice_field.dart';
 export 'app_data_table.dart';
+export 'app_doctor_name.dart';
 export 'app_empty_state.dart';
 export 'app_kpi_tile.dart';
 export 'app_list_row.dart';

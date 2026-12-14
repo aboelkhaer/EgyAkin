@@ -3,6 +3,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import '../widgets/desktop/desktop_group_members.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
@@ -291,9 +292,90 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     cubit.removeMemberFromGroup(widget.groupId, doctor.id.toString());
   }
 
+  /// Desktop: the members in the wide dialog. Post likes keep the list below
+  /// in their side panel.
+  Widget _buildDesktopMembers(GroupMembersCubit cubit) {
+    return BlocConsumer<GroupMembersCubit, GroupMembersState>(
+      listener: (context, state) {
+        final message = state.maybeWhen(
+          loaded: (snackBar, dialog, _, __, ___, ____, _____, ______,
+                  _______) =>
+              snackBar.isNotEmpty ? snackBar : dialog,
+          error: (message) => message,
+          orElse: () => '',
+        );
+        if (message.isNotEmpty) {
+          customSnackBar(context: context, message: message);
+        }
+      },
+      builder: (context, state) {
+        final loaded = state.maybeWhen(
+          loaded: (_, __, response, isSeeMore, isRemoving, ___, isAccepting,
+                  isDeclining, ____) =>
+              (
+            data: response.data,
+            isSeeMore: isSeeMore,
+            isRemoving: isRemoving,
+            isAccepting: isAccepting,
+            isDeclining: isDeclining,
+          ),
+          orElse: () => null,
+        );
+        final page = loaded?.data?.members;
+        final members = page?.data ?? const <DoctorModel>[];
+        return DesktopGroupMembers(
+          pending: loaded?.data?.pendingInvitations ?? const <DoctorModel>[],
+          members: members,
+          total: page?.total ?? members.length,
+          ownerId: widget.ownerId,
+          currentDoctorId: widget.currentDoctorModel.id.toString(),
+          canModerate: _canModerate,
+          isLoading: state.maybeWhen(
+            initial: () => true,
+            loading: () => true,
+            orElse: () => false,
+          ),
+          hasError: state.maybeWhen(error: (_) => true, orElse: () => false),
+          hasMore: !cubit.isLastPage &&
+              (page?.currentPage ?? 1) < (page?.lastPage ?? 1),
+          isLoadingMore: loaded?.isSeeMore ?? false,
+          acceptingId: loaded?.isAccepting ?? false
+              ? cubit.doctorIdForAcceptOrDeclineMember
+              : null,
+          decliningId: loaded?.isDeclining ?? false
+              ? cubit.doctorIdForAcceptOrDeclineMember
+              : null,
+          removingId:
+              loaded?.isRemoving ?? false ? cubit.doctorIdForLoading : null,
+          scrollController: cubit.scrollController,
+          onRetry: () {
+            cubit.isLoadingMoreForScroll = false;
+            cubit.getGroupMembers(widget.groupId);
+          },
+          onLoadMore: () {
+            if (cubit.isLoadingMoreForScroll) return;
+            cubit.isLoadingMoreForScroll = true;
+            cubit.loadMoreMembers(widget.groupId);
+          },
+          onOpen: _openDoctor,
+          onRespond: (doctor, status) => cubit.acceptOrDeclineMemberInGroup(
+            groupId: widget.groupId,
+            invitationId: doctor.invitationId ?? 0,
+            status: status.name,
+            doctorId: doctor.id.toString(),
+          ),
+          onRemove: _confirmAndRemove,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = GroupMembersCubit.get(context);
+    if (context.isDesktopLayout && !widget.isPostLikes) {
+      return _buildDesktopMembers(cubit);
+    }
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {

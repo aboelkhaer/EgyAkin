@@ -8,6 +8,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/group_details_in_community/presentation/cubit/group_details_in_community_state.dart';
 import 'package:egy_akin/features/group_members/presentation/pages/group_members_screen.dart';
+import 'package:egy_akin/features/group_members/presentation/widgets/desktop/desktop_group_members.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:readmore/readmore.dart';
 
@@ -202,11 +203,7 @@ class _GroupDetailsInCommunityScreenState
   }
 
   void _openMembers(GroupModel group) {
-    showCustomBottomSheet(
-      context: context,
-      heightFactor: 0.78,
-      builder: (context) {
-        return BlocProvider(
+    Widget members(BuildContext context) => BlocProvider(
           create: (context) => GroupMembersCubit(sl(), sl(), sl(), sl()),
           child: GroupMembersScreen(
             groupId: widget.groupId,
@@ -216,7 +213,14 @@ class _GroupDetailsInCommunityScreenState
             ownerId: _groupOwnerId(group),
           ),
         );
-      },
+    if (context.isDesktopLayout) {
+      showDesktopGroupMembers(context: context, builder: members);
+      return;
+    }
+    showCustomBottomSheet(
+      context: context,
+      heightFactor: 0.78,
+      builder: members,
     );
   }
 
