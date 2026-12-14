@@ -49,6 +49,17 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
     }
   }
 
+  /// Email verification replaces the whole stack with this page, so there
+  /// may be nothing to go back to.
+  void _leave() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacementNamed(AppRoutes.home, arguments: 4);
+    }
+  }
+
   bool _canDeleteAccount(DoctorModel doctor) =>
       doctor.email.toString() == 'moatz2163@gmail.com';
 
@@ -142,7 +153,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         hasChanges: isProfileHasChanged,
                         isSaving: isUpdating || isSubmit,
                         onSave: () => _save(cubit),
-                        onCancel: () => Navigator.of(context).maybePop(),
+                        onCancel: _leave,
                         onDeleteAccount: _canDeleteAccount(currentDoctorModel)
                             ? _showDeleteAccountNotice
                             : null,
