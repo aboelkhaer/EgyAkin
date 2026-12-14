@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -649,6 +650,13 @@ class ProfileTabContent extends StatelessWidget {
   }
 
   void _openScore(BuildContext context) {
+    if (context.isDesktopLayout) {
+      showDesktopScoreHistory(
+        context: context,
+        doctorId: cubit.currentDoctor.id.toString(),
+      );
+      return;
+    }
     _showSheetOrPanel(
       context,
       heightFactor: 0.72,

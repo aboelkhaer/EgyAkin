@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_state.dart';
+import 'package:egy_akin/features/poll_voters/presentation/widgets/desktop/desktop_poll_voters.dart';
 
 import '../../../../exports.dart';
 
@@ -67,6 +68,17 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) {
+      return BlocBuilder<PollVotersCubit, PollVotersState>(
+        builder: (context, state) => DesktopPollVoters(
+          state: state,
+          onOpen: _openDoctor,
+          onRetry: () => context
+              .read<PollVotersCubit>()
+              .getPollVoters(widget.pollId, widget.optionId),
+        ),
+      );
+    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;

@@ -1647,4 +1647,6 @@ class AppStrings {
   static const String bothImagesRequired = 'Both are required';
   static const String roleLabel = 'Role';
   static const String acceptLabel = 'Accept';
+  static const String activityLabel = 'Activity';
+  static const String whenLabel = 'When';
 }

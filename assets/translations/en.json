@@ -1297,5 +1297,7 @@
   "Choose image": "Choose image",
   "Both are required": "Both are required",
   "Role": "Role",
-  "Accept": "Accept"
+  "Accept": "Accept",
+  "Activity": "Activity",
+  "When": "When"
 }

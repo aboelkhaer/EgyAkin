@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/poll_voters/presentation/widgets/desktop/desktop_poll_voters.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
 import 'package:egy_akin/features/poll_voters/presentation/pages/poll_voters_screen.dart';
@@ -124,20 +126,27 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
     );
     if (!allowed || !mounted) return;
 
-    showCustomBottomSheet(
-      context: context,
-      builder: (context) {
-        return BlocProvider(
-          create: (context) => PollVotersCubit(sl()),
-          child: PollVotersScreen(
-            pollId: widget.poll!.id.toString(),
-            optionId: option.id.toString(),
-            currentDoctorModel: widget.currentDoctorModel,
-            homeDataModel: widget.homeDataModel,
-          ),
-        );
-      },
-    );
+    Widget voters(BuildContext context) {
+      return BlocProvider(
+        create: (context) => PollVotersCubit(sl()),
+        child: PollVotersScreen(
+          pollId: widget.poll!.id.toString(),
+          optionId: option.id.toString(),
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+        ),
+      );
+    }
+
+    if (context.isDesktopLayout) {
+      showAppDialog<void>(
+        context: context,
+        width: DesktopPollVoters.dialogWidth,
+        builder: voters,
+      );
+      return;
+    }
+    showCustomBottomSheet(context: context, builder: voters);
   }
 
   void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();

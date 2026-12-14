@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
+import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import '../../../../exports.dart';
 
 class ScoreHistoryScreen extends StatefulWidget {
@@ -48,9 +49,36 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
     }
   }
 
+  void _loadMore(ScoreHistoryCubit cubit) {
+    if (cubit.isLastPage || cubit.isLoadingMoreForScroll) return;
+    cubit.isLoadingMoreForScroll = true;
+    cubit.loadMorePatients(widget.doctorId);
+  }
+
+  Widget _buildDesktop(ScoreHistoryCubit cubit) {
+    return BlocBuilder<ScoreHistoryCubit, ScoreHistoryState>(
+      builder: (context, state) => DesktopScoreHistory(
+        state: state,
+        hasMore: !cubit.isLastPage &&
+            state.maybeWhen(
+              loaded: (history, _) => (history.lastPage ?? 1) > 1,
+              orElse: () => false,
+            ),
+        scrollController: cubit.scrollController,
+        onLoadMore: () => _loadMore(cubit),
+        onRetry: () {
+          // A failed page leaves this set.
+          cubit.isLoadingMoreForScroll = false;
+          cubit.getScoreHistory(widget.doctorId);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = ScoreHistoryCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {

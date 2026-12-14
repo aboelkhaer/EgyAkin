@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -1090,7 +1091,10 @@ class _MetricsRail extends StatelessWidget {
               value: doctorInfo?.scoreValue?.toString() ?? '0',
               label: context.tr(AppStrings.score),
               onTap: () {
-                // A side panel on desktop.
+                if (context.isDesktopLayout) {
+                  showDesktopScoreHistory(context: context, doctorId: doctorId);
+                  return;
+                }
                 showCustomBottomSheet(
                   context: context,
                   builder: (context) => BlocProvider(
