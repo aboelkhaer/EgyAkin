@@ -13,7 +13,6 @@ const _account = [
 const _compose = [
   AppRoutes.inviteMemberToGroupInCommunity,
   AppRoutes.createPoll,
-  AppRoutes.doctorProfile,
   AppRoutes.aboutUs,
 ];
 

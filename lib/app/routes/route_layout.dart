@@ -70,7 +70,6 @@ abstract final class RouteLayout {
     AppRoutes.emailVerification: ContentWidth.account,
     AppRoutes.changePassword: ContentWidth.account,
     AppRoutes.contactUs: ContentWidth.account,
-    AppRoutes.doctorProfile: ContentWidth.compose,
     AppRoutes.aboutUs: ContentWidth.compose,
     AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
     AppRoutes.createPoll: ContentWidth.compose,
@@ -101,6 +100,7 @@ abstract final class RouteLayout {
     AppRoutes.sendConsultation,
     AppRoutes.savedPosts,
     AppRoutes.allDoctorPosts,
+    AppRoutes.doctorProfile,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
+import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/desktop/desktop_edit_profile.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynamic_profile_edit_fields.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -42,6 +43,22 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
     }
   }
 
+  void _save(DoctorProfileViewCubit cubit) {
+    if (cubit.formKey.currentState?.validate() ?? false) {
+      cubit.updateDoctorProfile();
+    }
+  }
+
+  bool _canDeleteAccount(DoctorModel doctor) =>
+      doctor.email.toString() == 'moatz2163@gmail.com';
+
+  void _showDeleteAccountNotice() {
+    customSnackBar(
+      context: context,
+      message: context.tr(AppStrings.thirtyDaysToDeleteYourAccount),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = DoctorProfileViewCubit.get(context);
@@ -74,6 +91,11 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         context: context,
                         message: context.tr(message),
                       );
+                      // The desktop form keeps what was typed after a failed
+                      // save, so let Save work again.
+                      if (!isSubmit && context.isDesktopLayout) {
+                        cubit.checkForChanges();
+                      }
                     }
                     if (isSubmit) {
                       // Sync role + land on Profile before nav shrinks to 3 tabs
@@ -112,6 +134,20 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                   ),
                   loaded: (currentDoctorModel, isProfileHasChanged, message,
                       isUpdating, isSubmit, isMedicalStatistics) {
+                    if (context.isDesktopLayout) {
+                      return DesktopEditProfile(
+                        cubit: cubit,
+                        doctor: currentDoctorModel,
+                        isMedicalStatistics: isMedicalStatistics,
+                        hasChanges: isProfileHasChanged,
+                        isSaving: isUpdating || isSubmit,
+                        onSave: () => _save(cubit),
+                        onCancel: () => Navigator.of(context).maybePop(),
+                        onDeleteAccount: _canDeleteAccount(currentDoctorModel)
+                            ? _showDeleteAccountNotice
+                            : null,
+                      );
+                    }
                     if (isUpdating) {
                       return _ProfileLoadingView(
                         isDark: isDark,
@@ -446,8 +482,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                 ],
                                 ],
                                 SizedBox(height: 20.h),
-                                if (currentDoctorModel.email.toString() ==
-                                    'moatz2163@gmail.com') ...[
+                                if (_canDeleteAccount(currentDoctorModel)) ...[
                                   AdminOnlyBadge(
                                     badgeText:
                                         context.tr(AppStrings.forMoatzOnly),
@@ -463,15 +498,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                       isDark: isDark,
                                       label:
                                           context.tr(AppStrings.deleteAccount),
-                                      onTap: () {
-                                        customSnackBar(
-                                          context: context,
-                                          message: context.tr(
-                                            AppStrings
-                                                .thirtyDaysToDeleteYourAccount,
-                                          ),
-                                        );
-                                      },
+                                      onTap: _showDeleteAccountNotice,
                                     ),
                                   ),
                                   SizedBox(height: 12.h),
@@ -484,12 +511,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         _SaveFooter(
                           isDark: isDark,
                           enabled: isProfileHasChanged,
-                          onSave: () {
-                            if (cubit.formKey.currentState?.validate() ??
-                                false) {
-                              cubit.updateDoctorProfile();
-                            }
-                          },
+                          onSave: () => _save(cubit),
                         ),
                       ],
                     );
