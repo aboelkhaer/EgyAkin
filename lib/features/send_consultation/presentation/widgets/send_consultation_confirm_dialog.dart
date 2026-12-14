@@ -1,4 +1,6 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/send_consultation/presentation/widgets/desktop/desktop_doctor_picker.dart';
 
 import '../../../../exports.dart';
 
@@ -11,6 +13,18 @@ Future<void> showSendConsultationConfirmDialog({
   required ValueChanged<String> onNoteChanged,
   required VoidCallback onConfirm,
 }) {
+  if (context.isDesktopLayout) {
+    return showAppDialog<void>(
+      context: context,
+      builder: (_) => DesktopSendConfirmDialog(
+        isConsultation: isConsultation,
+        selectedCount: selectedCount,
+        confirmLabel: confirmLabel,
+        onNoteChanged: onNoteChanged,
+        onConfirm: onConfirm,
+      ),
+    );
+  }
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,

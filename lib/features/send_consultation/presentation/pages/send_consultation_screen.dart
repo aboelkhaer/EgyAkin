@@ -1,8 +1,10 @@
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
 import 'package:egy_akin/features/send_consultation/presentation/cubit/send_consultation_state.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/consultation_doctor_card.dart';
+import 'package:egy_akin/features/send_consultation/presentation/widgets/desktop/desktop_doctor_picker.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/selected_doctors_strip.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/invite_external_doctor_dialog.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/send_consultation_bottom_cta.dart';
@@ -260,9 +262,184 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     );
   }
 
+  DesktopDoctorPick _desktopPick({
+    required SendConsultationCubit cubit,
+    required DoctorModelInConsultationModelResponse doctor,
+    required GetMembersForConsultationModelResponse? membersForConsultation,
+    required bool isExistingMember,
+    required bool canPick,
+  }) {
+    final isSelf =
+        doctor.id.toString() == widget.currentDoctorModel.id.toString();
+    return DesktopDoctorPick(
+      doctor: doctor,
+      isChecked: cubit.isDoctorChecked(doctor),
+      isExistingMember: isExistingMember,
+      isCurrentUser: isSelf,
+      onChanged: isSelf || !canPick
+          ? null
+          : (value) => _onToggleDoctor(
+                cubit: cubit,
+                doctor: doctor,
+                value: value,
+                membersForConsultation: membersForConsultation,
+              ),
+    );
+  }
+
+  Widget _buildDesktop(SendConsultationCubit cubit) {
+    return Scaffold(
+      body: AppPageBody(
+        title: _title(context),
+        subtitle: Text(_subtitle(context)),
+        scrolls: false,
+        maxWidth: ContentWidth.wide,
+        breadcrumbs: [
+          AppBreadcrumb(
+            context.tr(AppStrings.back),
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+          AppBreadcrumb(_title(context)),
+        ],
+        child: BlocConsumer<SendConsultationCubit, SendConsultationState>(
+          listener: (context, state) {
+            final message = state.maybeWhen(
+              error: (message) => message,
+              loaded: (_, __, message, ___, ____, _____, ______, _______,
+                      ________, _________) =>
+                  message,
+              orElse: () => '',
+            );
+            if (message.isNotEmpty) {
+              customSnackBar(context: context, message: message);
+            }
+          },
+          builder: (context, state) => state.maybeWhen(
+            orElse: () => const Center(child: CircularProgressIndicator()),
+            error: (message) => Align(
+              alignment: Alignment.topCenter,
+              child: AppEmptyState(
+                message:
+                    '${context.tr(AppStrings.somethingWentWrong)}\n$message',
+              ),
+            ),
+            loaded: (isSearching, isSearched, _, response, __, isSending, ___,
+                    members, ____, _____) =>
+                _buildDesktopPicker(
+              cubit: cubit,
+              isSearching: isSearching,
+              isSearched: isSearched,
+              isSending: isSending,
+              response: response,
+              members: members,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The same cases as [_buildBody], as rows for the desktop picker.
+  Widget _buildDesktopPicker({
+    required SendConsultationCubit cubit,
+    required bool isSearching,
+    required bool isSearched,
+    required bool isSending,
+    required GetConsultationSearchModelResponse? response,
+    required GetMembersForConsultationModelResponse? members,
+  }) {
+    var picks = const <DesktopDoctorPick>[];
+    var emptyTitle = AppStrings.findDoctors;
+    var emptyMessage = widget.isSendConsultation
+        ? AppStrings.searchByNameOrEmailToStartConsultation
+        : AppStrings.searchByNameOrEmailToInviteMembers;
+    String? emptyAction;
+    final query = cubit.searchController.text.trim();
+
+    if (widget.isForAddNewDoctors &&
+        !isSearched &&
+        (members?.data?.isNotEmpty ?? false)) {
+      picks = [
+        for (final doctor in members!.data!)
+          _desktopPick(
+            cubit: cubit,
+            doctor: doctor,
+            membersForConsultation: members,
+            isExistingMember: true,
+            canPick: _isOwner,
+          ),
+      ];
+    } else if (isSearched) {
+      picks = [
+        for (final doctor in response?.data ??
+            const <DoctorModelInConsultationModelResponse>[])
+          _desktopPick(
+            cubit: cubit,
+            doctor: doctor,
+            membersForConsultation: members,
+            isExistingMember: _isExistingMember(doctor, members),
+            canPick: true,
+          ),
+      ];
+      emptyTitle = AppStrings.noDoctorsFound;
+      emptyMessage = AppStrings.tryAnotherNameOrEmail;
+      if (_showInviteByEmail && isValidDoctorEmail(query)) {
+        emptyMessage = AppStrings.noAccountForEmailInvite;
+        emptyAction = AppStrings.addEmailToInviteList;
+      }
+    } else if (_isInviteeViewOnly) {
+      emptyTitle = AppStrings.noInvitedDoctorsYet;
+      emptyMessage = AppStrings.invitedDoctorsWillAppearHere;
+    }
+
+    return DesktopDoctorPicker(
+      viewOnly: _isInviteeViewOnly,
+      search: cubit.searchController,
+      onSearch: () => cubit.getConsultationSearch(
+        groupId: widget.isSendConsultation ? null : widget.groupId,
+      ),
+      onClearSearch: () {
+        cubit.searchController.clear();
+        cubit.updateScreen();
+      },
+      isSearching: isSearching,
+      isSending: isSending,
+      picks: picks,
+      emptyTitle: context.tr(emptyTitle),
+      emptyMessage: context.tr(emptyMessage),
+      emptyActionLabel: emptyAction == null ? null : context.tr(emptyAction),
+      onEmptyAction: () => _addEmailToInviteList(
+        context: context,
+        cubit: cubit,
+        email: query,
+      ),
+      selected: _mergedSelected(cubit, members),
+      emailInvites: _showInviteByEmail
+          ? cubit.pendingExternalInvites
+          : const <PendingExternalInvite>[],
+      canRemove: (doctor) {
+        if (doctor.id.toString() == widget.currentDoctorModel.id.toString()) {
+          return false;
+        }
+        return !_isExistingMember(doctor, members) || _isOwner;
+      },
+      onRemove: (doctor) => _onRemoveFromStrip(
+        cubit: cubit,
+        doctor: doctor,
+        membersForConsultation: members,
+      ),
+      onRemoveEmail: cubit.removePendingExternalInvite,
+      onOpenDoctor: _openDoctorProfile,
+      submitLabel: _ctaLabel(context),
+      onSubmit: () => _showSendDialog(context, cubit),
+      onCancel: () => Navigator.of(context).maybePop(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = SendConsultationCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
