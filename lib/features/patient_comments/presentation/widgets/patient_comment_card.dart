@@ -30,7 +30,7 @@ class PatientCommentCard extends StatelessWidget {
   static final _latinChar = RegExp(r'[A-Za-z]');
   static final _strongChar = RegExp(r'[A-Za-z\u0600-\u06FF]');
 
-  TextDirection _getTextDirection(String text) {
+  static TextDirection directionOf(String text) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return TextDirection.ltr;
     for (final match in _strongChar.allMatches(trimmed)) {
@@ -41,12 +41,21 @@ class PatientCommentCard extends StatelessWidget {
     return TextDirection.ltr;
   }
 
-  Future<void> _onLongPress(BuildContext context) async {
-    final doctorId = commentModel.doctor?.id?.toString();
-    final canManage = doctorId == currentDoctorModel.id.toString() ||
-        currentDoctorRole == AppStrings.roleAdmin;
-    if (!canManage) return;
+  /// Whether the delete action is offered: own comments, and all of them to
+  /// admins.
+  static bool canManage(
+    CommentModel comment, {
+    required DoctorModel currentDoctorModel,
+    required String currentDoctorRole,
+  }) =>
+      comment.doctor?.id?.toString() == currentDoctorModel.id.toString() ||
+      currentDoctorRole == AppStrings.roleAdmin;
 
+  /// Checks the delete permission, then runs [onAllowed] or explains why not.
+  static Future<void> checkDelete(
+    BuildContext context, {
+    required VoidCallback onAllowed,
+  }) async {
     final hasPermission = await PermissionHelper.hasPermission(
       AppPermissions.deletePatientComment,
     );
@@ -54,11 +63,7 @@ class PatientCommentCard extends StatelessWidget {
     if (!context.mounted) return;
 
     if (hasPermission) {
-      showDeleteCommentDialog(
-        context: context,
-        isDark: isDark,
-        onConfirm: onDelete,
-      );
+      onAllowed();
     } else {
       showCustomDialog(
         context: context,
@@ -72,8 +77,12 @@ class PatientCommentCard extends StatelessWidget {
     }
   }
 
-  void _openDoctorProfile() {
-    final doctor = commentModel.doctor;
+  static void openDoctorProfile(
+    DoctorModel? doctor, {
+    required DoctorModel currentDoctorModel,
+    required String currentDoctorRole,
+    required HomeModelResponse homeDataModel,
+  }) {
     if (doctor?.id == null) return;
 
     navigatorKey.currentState?.pushNamed(
@@ -92,6 +101,31 @@ class PatientCommentCard extends StatelessWidget {
       ),
     );
   }
+
+  void _onLongPress(BuildContext context) {
+    if (!canManage(
+      commentModel,
+      currentDoctorModel: currentDoctorModel,
+      currentDoctorRole: currentDoctorRole,
+    )) {
+      return;
+    }
+    checkDelete(
+      context,
+      onAllowed: () => showDeleteCommentDialog(
+        context: context,
+        isDark: isDark,
+        onConfirm: onDelete,
+      ),
+    );
+  }
+
+  void _openDoctorProfile() => openDoctorProfile(
+        commentModel.doctor,
+        currentDoctorModel: currentDoctorModel,
+        currentDoctorRole: currentDoctorRole,
+        homeDataModel: homeDataModel,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +256,7 @@ class PatientCommentCard extends StatelessWidget {
                       ),
                       SizedBox(height: 8.h),
                       Directionality(
-                        textDirection: _getTextDirection(content),
+                        textDirection: directionOf(content),
                         child: SizedBox(
                           width: double.infinity,
                           child: Text(

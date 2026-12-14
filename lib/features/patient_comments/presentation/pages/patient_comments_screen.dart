@@ -1,4 +1,7 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/patient_comments/presentation/widgets/desktop/desktop_patient_comments.dart';
+import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comment_card.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comments_header.dart';
 
 import '../../../../exports.dart';
@@ -62,9 +65,56 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
     );
   }
 
+  Widget _composer(PatientCommentsCubit cubit) => WriteCommentField(
+        cubit: cubit,
+        accountVerification: widget.accountVerification,
+        currentDoctorModel: widget.currentDoctorModel,
+        patientId: widget.patientId,
+        isSyndicateCardRequired: widget.isSyndicateCardRequired,
+      );
+
+  Future<void> _confirmDelete(CommentModel comment) =>
+      PatientCommentCard.checkDelete(
+        context,
+        onAllowed: () async {
+          final confirmed = await showAppConfirmDialog(
+            context: context,
+            title: context.tr(AppStrings.delete),
+            message: context.tr(AppStrings.areYouSureToDeleteComment),
+            confirmLabel: context.tr(AppStrings.delete),
+            cancelLabel: context.tr(AppStrings.cancel),
+            destructive: true,
+          );
+          if (confirmed) _cubit?.deletePatientComment(comment.id.toString());
+        },
+      );
+
+  Widget _buildDesktop(PatientCommentsCubit cubit) {
+    return Scaffold(
+      body: DesktopPatientComments(
+        patientName: (widget.patientName ?? '').trim(),
+        currentDoctorModel: widget.currentDoctorModel,
+        currentDoctorRole: widget.currentDoctorRole,
+        scrollController: cubit.patientCommentsScrollController,
+        composer: _composer(cubit),
+        onBack: () => Navigator.of(context).maybePop(),
+        onOpenPatient: _openPatientSections,
+        onOpenDoctor: (comment) => PatientCommentCard.openDoctorProfile(
+          comment.doctor,
+          currentDoctorModel: widget.currentDoctorModel,
+          currentDoctorRole: widget.currentDoctorRole,
+          homeDataModel: widget.homeDataModel,
+        ),
+        onDelete: _confirmDelete,
+        onRetry: () => cubit.getPatientComments(widget.patientId),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = PatientCommentsCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -165,14 +215,7 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
                           ),
                         ),
                       ),
-                      WriteCommentField(
-                        cubit: cubit,
-                        accountVerification: widget.accountVerification,
-                        currentDoctorModel: widget.currentDoctorModel,
-                        patientId: widget.patientId,
-                        isSyndicateCardRequired:
-                            widget.isSyndicateCardRequired,
-                      ),
+                      _composer(cubit),
                     ],
                   );
                 },

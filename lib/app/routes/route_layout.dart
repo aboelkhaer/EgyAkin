@@ -101,6 +101,7 @@ abstract final class RouteLayout {
     AppRoutes.savedPosts,
     AppRoutes.allDoctorPosts,
     AppRoutes.doctorProfile,
+    AppRoutes.comments,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

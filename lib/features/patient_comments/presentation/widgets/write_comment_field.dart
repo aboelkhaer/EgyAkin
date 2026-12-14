@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -110,6 +111,81 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
     widget.cubit.addPatientComments(patientId: widget.patientId);
   }
 
+  void _onChanged(String val) {
+    widget.cubit.newComment = val;
+    widget.cubit.newCommentValueChanged(val);
+    final next = _directionFor(val);
+    if (next != _textDirection) {
+      setState(() => _textDirection = next);
+    }
+  }
+
+  /// Bottom row of the desktop discussion card.
+  Widget _desktopField({required bool canSend, required bool isLoading}) {
+    final t = context.tokens;
+    final style = AppText.body.copyWith(height: 1.2, color: t.ink);
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          borderSide: BorderSide(color: color),
+        );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border)),
+      ),
+      child: Row(
+        children: [
+          DoctorCircleAvatar(
+            doctor: widget.currentDoctorModel,
+            primary: t.primary,
+            size: 36,
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: SizedBox(
+              height: AppSize.control,
+              child: TextField(
+                controller: _controller,
+                readOnly: isLoading,
+                textDirection: _textDirection,
+                textAlign: TextAlign.start,
+                textInputAction: TextInputAction.send,
+                cursorColor: t.primary,
+                style: style,
+                onChanged: _onChanged,
+                // Keeps the focus so the next comment can be typed.
+                onEditingComplete: () {},
+                onSubmitted: (_) {
+                  if (canSend) _trySubmit(context);
+                },
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: t.surface,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: border(t.inputBorder),
+                  enabledBorder: border(t.inputBorder),
+                  focusedBorder: border(t.primary),
+                  hintText: context.tr(AppStrings.writeComment),
+                  hintStyle: style.copyWith(color: t.muted),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.md),
+          AppButton(
+            label: context.tr(AppStrings.send),
+            isLoading: isLoading,
+            onPressed: canSend ? () => _trySubmit(context) : null,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeBloc, ThemeState>(
@@ -123,6 +199,15 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
               orElse: () {},
               loaded: (_, newComment, __, ___, ____) {
                 if (newComment.isEmpty && _controller.text.isNotEmpty) {
+                  // Desktop: deleting a comment or retrying after a failed
+                  // send keeps the unsent text.
+                  if (context.isDesktopLayout &&
+                      widget.cubit.newComment.trim().isNotEmpty) {
+                    widget.cubit.newCommentValueChanged(
+                      widget.cubit.newComment,
+                    );
+                    return;
+                  }
                   _controller.clear();
                   final next = _appTextDirection();
                   if (next != _textDirection) {
@@ -147,7 +232,9 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
                 return PermissionGuard(
                   permission: AppPermissions.createPatientComment,
                   fallback: const SizedBox.shrink(),
-                  child: SafeArea(
+                  child: context.isDesktopLayout
+                      ? _desktopField(canSend: canSend, isLoading: isLoading)
+                      : SafeArea(
                     top: false,
                     child: Container(
                       padding: EdgeInsets.fromLTRB(12.w, 8, 12.w, 8),
@@ -188,14 +275,7 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
                                   fontSize: 13.sp,
                                   color: HomeDashboardColors.title(isDark),
                                 ),
-                                onChanged: (val) {
-                                  widget.cubit.newComment = val;
-                                  widget.cubit.newCommentValueChanged(val);
-                                  final next = _directionFor(val);
-                                  if (next != _textDirection) {
-                                    setState(() => _textDirection = next);
-                                  }
-                                },
+                                onChanged: _onChanged,
                                 onSubmitted: (_) {
                                   if (canSend) _trySubmit(context);
                                 },
