@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_posts_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 
@@ -66,45 +68,33 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    AllDoctorPostsCubit cubit = AllDoctorPostsCubit.get(context);
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final isOwnProfile =
-            widget.currentDoctorModel.id.toString() == widget.doctorId;
-
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: scaffold,
-            body: Column(
-              children: [
-                _DoctorPostsHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
-                  title:
-                      '${widget.doctorName} ${context.tr(AppStrings.posts)}',
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: BlocBuilder<AllDoctorPostsCubit, AllDoctorPostsState>(
+  Widget _buildPosts(AllDoctorPostsCubit cubit, bool isDark) {
+    final desktop = context.isDesktopLayout;
+    final primary = HomeDashboardColors.primary(isDark);
+    final titleColor = HomeDashboardColors.title(isDark);
+    final isOwnProfile =
+        widget.currentDoctorModel.id.toString() == widget.doctorId;
+    return BlocBuilder<AllDoctorPostsCubit, AllDoctorPostsState>(
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () {
                   return const SizedBox.shrink();
                 },
+                error: (message) {
+                  if (!desktop) return const SizedBox.shrink();
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: AppEmptyState(
+                      message: message,
+                      actionLabel: context.tr(AppStrings.tryAgain),
+                      onAction: () => cubit.getAllDoctorPosts(widget.doctorId),
+                    ),
+                  );
+                },
                 loading: () {
+                  if (desktop) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
                   return const ShimmerLoadingFeeds(
                     numberOfShimmer: 5,
                   );
@@ -120,6 +110,18 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                 ) {
                   final posts = response.data?.data ?? [];
                   if (posts.isEmpty) {
+                    if (desktop) {
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: AppEmptyState(
+                          message: context.tr(
+                            isOwnProfile
+                                ? AppStrings.postsYouPublishWillShowHere
+                                : AppStrings.thisDoctorHasntPostedYet,
+                          ),
+                        ),
+                      );
+                    }
                     return RefreshIndicator(
                       onRefresh: () {
                         return cubit.getAllDoctorPosts(widget.doctorId);
@@ -154,12 +156,14 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                               itemCount: response.data!.data!.length,
                               physics: const AlwaysScrollableScrollPhysics(),
                               controller: cubit.scrollController,
-                              padding: EdgeInsets.fromLTRB(
-                                0,
-                                12.h,
-                                0,
-                                60.h,
-                              ),
+                              padding: desktop
+                                  ? DesktopPostsPage.listPadding
+                                  : EdgeInsets.fromLTRB(
+                                      0,
+                                      12.h,
+                                      0,
+                                      60.h,
+                                    ),
                               itemBuilder: (context, index) {
                                 var feed = response.data!.data![index];
                                 final poll = feed
@@ -457,7 +461,52 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                 },
               );
             },
-                  ),
+                  );
+  }
+
+  Widget _buildDesktop(AllDoctorPostsCubit cubit, bool isDark) {
+    return Scaffold(
+      body: DesktopPostsPage(
+        title: '${widget.doctorName} ${context.tr(AppStrings.posts)}',
+        homeDataModel: widget.homeDataModel,
+        currentDoctorModel: widget.currentDoctorModel,
+        posts: _buildPosts(cubit, isDark),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    AllDoctorPostsCubit cubit = AllDoctorPostsCubit.get(context);
+    return BlocBuilder<ThemeBloc, ThemeState>(
+      builder: (context, themeState) {
+        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+        if (context.isDesktopLayout) return _buildDesktop(cubit, isDark);
+        final primary = HomeDashboardColors.primary(isDark);
+        final titleColor = HomeDashboardColors.title(isDark);
+        final scaffold = HomeDashboardColors.scaffold(isDark);
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: isDark
+              ? SystemUiOverlayStyle.light
+                  .copyWith(statusBarColor: Colors.transparent)
+              : SystemUiOverlayStyle.dark
+                  .copyWith(statusBarColor: Colors.transparent),
+          child: Scaffold(
+            backgroundColor: scaffold,
+            body: Column(
+              children: [
+                _DoctorPostsHeader(
+                  isDark: isDark,
+                  scaffold: scaffold,
+                  primary: primary,
+                  titleColor: titleColor,
+                  title:
+                      '${widget.doctorName} ${context.tr(AppStrings.posts)}',
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: _buildPosts(cubit, isDark),
                 ),
               ],
             ),

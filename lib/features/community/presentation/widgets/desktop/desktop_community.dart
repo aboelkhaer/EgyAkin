@@ -223,11 +223,11 @@ class DesktopCommunitySideColumn extends StatefulWidget {
   const DesktopCommunitySideColumn({
     super.key,
     required this.myGroups,
-    required this.savedCount,
     required this.onOpenTrend,
     required this.onOpenGroup,
     required this.onBrowseGroups,
-    required this.onOpenSaved,
+    this.savedCount,
+    this.onOpenSaved,
   });
 
   final MyGroupsInCommunityCubit myGroups;
@@ -235,7 +235,9 @@ class DesktopCommunitySideColumn extends StatefulWidget {
   final ValueChanged<String> onOpenTrend;
   final ValueChanged<GroupModel> onOpenGroup;
   final VoidCallback onBrowseGroups;
-  final VoidCallback onOpenSaved;
+
+  /// Null hides the saved posts card.
+  final VoidCallback? onOpenSaved;
 
   @override
   State<DesktopCommunitySideColumn> createState() =>
@@ -372,41 +374,43 @@ class _DesktopCommunitySideColumnState
                 ),
               ),
         ),
-        const SizedBox(height: AppSpace.lg),
-        AppCard(
-          onTap: widget.onOpenSaved,
-          padding: const EdgeInsets.all(AppSpace.lg),
-          child: Row(
-            children: [
-              Icon(Icons.bookmark_border_rounded, color: t.primaryText),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr(AppStrings.savedPosts),
-                      style: AppText.cardTitle.copyWith(
-                        fontSize: 16,
-                        color: t.ink,
-                      ),
-                    ),
-                    if ((widget.savedCount ?? '').isNotEmpty &&
-                        widget.savedCount != 'null')
+        if (widget.onOpenSaved != null) ...[
+          const SizedBox(height: AppSpace.lg),
+          AppCard(
+            onTap: widget.onOpenSaved,
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Row(
+              children: [
+                Icon(Icons.bookmark_border_rounded, color: t.primaryText),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        '${widget.savedCount} ${context.tr(AppStrings.saved)}',
-                        style: muted,
+                        context.tr(AppStrings.savedPosts),
+                        style: AppText.cardTitle.copyWith(
+                          fontSize: 16,
+                          color: t.ink,
+                        ),
                       ),
-                  ],
+                      if ((widget.savedCount ?? '').isNotEmpty &&
+                          widget.savedCount != 'null')
+                        Text(
+                          '${widget.savedCount} ${context.tr(AppStrings.saved)}',
+                          style: muted,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              AppLink(
-                label: context.tr(AppStrings.open),
-                onTap: widget.onOpenSaved,
-              ),
-            ],
+                AppLink(
+                  label: context.tr(AppStrings.open),
+                  onTap: widget.onOpenSaved,
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

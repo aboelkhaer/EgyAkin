@@ -99,6 +99,8 @@ abstract final class RouteLayout {
     AppRoutes.createPostInCommunity,
     AppRoutes.createGroupInCommunity,
     AppRoutes.sendConsultation,
+    AppRoutes.savedPosts,
+    AppRoutes.allDoctorPosts,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

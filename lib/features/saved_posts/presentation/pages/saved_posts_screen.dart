@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_posts_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
@@ -65,42 +67,31 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    SavedPostsCubit cubit = SavedPostsCubit.get(context);
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final titleColor = HomeDashboardColors.title(isDark);
-
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? SystemUiOverlayStyle.light
-                  .copyWith(statusBarColor: Colors.transparent)
-              : SystemUiOverlayStyle.dark
-                  .copyWith(statusBarColor: Colors.transparent),
-          child: Scaffold(
-            backgroundColor: scaffold,
-            body: Column(
-              children: [
-                _PostsListHeader(
-                  isDark: isDark,
-                  scaffold: scaffold,
-                  primary: primary,
-                  titleColor: titleColor,
-                  title: context.tr(AppStrings.savedPosts),
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: BlocBuilder<SavedPostsCubit, SavedPostsState>(
+  Widget _buildPosts(SavedPostsCubit cubit, bool isDark) {
+    final desktop = context.isDesktopLayout;
+    final primary = HomeDashboardColors.primary(isDark);
+    final titleColor = HomeDashboardColors.title(isDark);
+    return BlocBuilder<SavedPostsCubit, SavedPostsState>(
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () {
                   return const SizedBox.shrink();
                 },
+                error: (message) {
+                  if (!desktop) return const SizedBox.shrink();
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: AppEmptyState(
+                      message: message,
+                      actionLabel: context.tr(AppStrings.tryAgain),
+                      onAction: () => cubit.getSavedPosts(widget.doctorId),
+                    ),
+                  );
+                },
                 loading: () {
+                  if (desktop) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
                   return const ShimmerLoadingFeeds(
                     numberOfShimmer: 5,
                   );
@@ -116,6 +107,14 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                 ) {
                   final posts = response.data?.data ?? [];
                   if (posts.isEmpty) {
+                    if (desktop) {
+                      return Align(
+                        alignment: Alignment.topCenter,
+                        child: AppEmptyState(
+                          message: context.tr(AppStrings.noSavedPostsYet),
+                        ),
+                      );
+                    }
                     return RefreshIndicator(
                       onRefresh: () => cubit.getSavedPosts(widget.doctorId),
                       color: primary,
@@ -147,12 +146,14 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                               itemCount: posts.length,
                               physics: const AlwaysScrollableScrollPhysics(),
                               controller: cubit.scrollController,
-                              padding: EdgeInsets.fromLTRB(
-                                0,
-                                12.h,
-                                0,
-                                60.h,
-                              ),
+                              padding: desktop
+                                  ? DesktopPostsPage.listPadding
+                                  : EdgeInsets.fromLTRB(
+                                      0,
+                                      12.h,
+                                      0,
+                                      60.h,
+                                    ),
                               itemBuilder: (context, index) {
                                 var feed = posts[index];
                                 final poll = feed
@@ -453,7 +454,51 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                 },
               );
             },
-                  ),
+                  );
+  }
+
+  Widget _buildDesktop(SavedPostsCubit cubit, bool isDark) {
+    return Scaffold(
+      body: DesktopPostsPage(
+        title: context.tr(AppStrings.savedPosts),
+        homeDataModel: widget.homeDataModel,
+        currentDoctorModel: widget.currentDoctorModel,
+        posts: _buildPosts(cubit, isDark),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    SavedPostsCubit cubit = SavedPostsCubit.get(context);
+    return BlocBuilder<ThemeBloc, ThemeState>(
+      builder: (context, themeState) {
+        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
+        if (context.isDesktopLayout) return _buildDesktop(cubit, isDark);
+        final primary = HomeDashboardColors.primary(isDark);
+        final scaffold = HomeDashboardColors.scaffold(isDark);
+        final titleColor = HomeDashboardColors.title(isDark);
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: isDark
+              ? SystemUiOverlayStyle.light
+                  .copyWith(statusBarColor: Colors.transparent)
+              : SystemUiOverlayStyle.dark
+                  .copyWith(statusBarColor: Colors.transparent),
+          child: Scaffold(
+            backgroundColor: scaffold,
+            body: Column(
+              children: [
+                _PostsListHeader(
+                  isDark: isDark,
+                  scaffold: scaffold,
+                  primary: primary,
+                  titleColor: titleColor,
+                  title: context.tr(AppStrings.savedPosts),
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: _buildPosts(cubit, isDark),
                 ),
               ],
             ),
