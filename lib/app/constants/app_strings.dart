@@ -1649,4 +1649,5 @@ class AppStrings {
   static const String acceptLabel = 'Accept';
   static const String activityLabel = 'Activity';
   static const String whenLabel = 'When';
+  static const String forResearchMembersOnly = 'For research members only';
 }

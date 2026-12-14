@@ -54,30 +54,21 @@ class DesktopPatientComments extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              child: PermissionGuard(
-                permission: AppPermissions.viewPatientComments,
-                fallback: AppEmptyState(
-                  message: context.tr(
-                    AppStrings.youDontHavePermissionToViewPatientComments,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BlocBuilder<PatientCommentsCubit, PatientCommentsState>(
+                    builder: _header,
                   ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BlocBuilder<PatientCommentsCubit, PatientCommentsState>(
-                      builder: (context, state) => _header(context, state),
-                    ),
-                    Flexible(
-                      child:
-                          BlocBuilder<
-                            PatientCommentsCubit,
-                            PatientCommentsState
-                          >(builder: _list),
-                    ),
-                    composer,
-                  ],
-                ),
+                  Flexible(
+                    child:
+                        BlocBuilder<PatientCommentsCubit, PatientCommentsState>(
+                          builder: _list,
+                        ),
+                  ),
+                  composer,
+                ],
               ),
             ),
           ),
@@ -123,20 +114,27 @@ class DesktopPatientComments extends StatelessWidget {
         actionLabel: context.tr(AppStrings.tryAgain),
         onAction: onRetry,
       ),
-      loaded: (comments, _, __, ___, ____) {
-        if (comments.isEmpty) {
-          return AppEmptyState(
-            message: context.tr(AppStrings.shareClinicalNotesAndCollaborate),
-          );
-        }
-        return ListView.builder(
-          controller: scrollController,
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          itemCount: comments.length,
-          itemBuilder: (context, index) => _row(context, comments[index]),
-        );
-      },
+      loaded: (comments, _, __, ___, ____) => PermissionGuard(
+        permission: AppPermissions.viewPatientComments,
+        fallback: AppEmptyState(
+          message: context.tr(
+            AppStrings.youDontHavePermissionToViewPatientComments,
+          ),
+        ),
+        child: comments.isEmpty
+            ? AppEmptyState(
+                message: context.tr(
+                  AppStrings.shareClinicalNotesAndCollaborate,
+                ),
+              )
+            : ListView.builder(
+                controller: scrollController,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: comments.length,
+                itemBuilder: (context, index) => _row(context, comments[index]),
+              ),
+      ),
     );
   }
 

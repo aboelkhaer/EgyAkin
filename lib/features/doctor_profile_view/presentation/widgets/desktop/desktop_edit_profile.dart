@@ -127,10 +127,12 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
   Widget _section({
     required String title,
     required List<Widget> fields,
+    String? subtitle,
     Widget? trailing,
   }) {
     return AppSectionCard(
       title: title,
+      subtitle: subtitle,
       trailing: trailing,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
@@ -188,6 +190,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         const SizedBox(height: AppSpace.lg),
         _section(
           title: context.tr(AppStrings.researchDetails),
+          subtitle: context.tr(AppStrings.forResearchMembersOnly),
           fields: [
             _text(
               AppStrings.phone,
@@ -323,6 +326,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         const SizedBox(height: AppSpace.lg),
         _section(
           title: context.tr(AppStrings.researchDetails),
+          subtitle: context.tr(AppStrings.forResearchMembersOnly),
           fields: [for (final field in research) _serverField(field, lang)],
         ),
       ],

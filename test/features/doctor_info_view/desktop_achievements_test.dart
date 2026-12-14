@@ -77,4 +77,41 @@ void main() {
     expect(find.text('About 1'), findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
+
+  testWidgets('opens as a page and goes back', (tester) async {
+    sl
+      ..registerSingleton<GetDoctorInfoViewUsecase>(_Info())
+      ..registerSingleton<GetAchievementsUsecase>(_Badges()..fail = false)
+      ..registerSingleton<ChangeSyndicateCardStatusUsecase>(_Syndicate())
+      ..registerSingleton<BlockUserUsecase>(_Block())
+      ..registerSingleton<VerifyUserEmailUsecase>(_Verify())
+      ..registerSingleton<HomeCubit>(_Home());
+    addTearDown(sl.reset);
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      DesktopShellScope(
+        active: true,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+            BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          ],
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            home: const Text('home'),
+          ),
+        ),
+      ),
+    );
+    openDesktopAchievements(doctorId: '7');
+    await tester.pumpAndSettle();
+    expect(find.byType(DesktopAchievementsPage), findsOneWidget);
+    expect(find.text('Badge 7'), findsOneWidget);
+    await tester.tap(find.text(AppStrings.profile));
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
