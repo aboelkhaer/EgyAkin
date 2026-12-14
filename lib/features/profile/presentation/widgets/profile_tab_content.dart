@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:math' as math;
 
@@ -568,6 +569,10 @@ class ProfileTabContent extends StatelessWidget {
           title: context.tr(AppStrings.achievements),
           subtitle: context.tr(AppStrings.exploreYourAccomplishments),
           onTap: () {
+            if (context.isDesktopLayout) {
+              openDesktopAchievements(doctorId: doctor.id.toString());
+              return;
+            }
             _showSheetOrPanel(
               context,
               heightFactor: 0.78,

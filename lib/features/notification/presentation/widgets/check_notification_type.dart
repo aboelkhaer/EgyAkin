@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
 
@@ -173,6 +174,12 @@ class CheckNotificationType extends StatelessWidget {
           onTap: () {
             if (currentDoctorModel.id.toString() ==
                 notificationModel.typeDoctor!.id.toString()) {
+              if (context.isDesktopLayout) {
+                openDesktopAchievements(
+                  doctorId: currentDoctorModel.id.toString(),
+                );
+                return;
+              }
               showCustomBottomSheet(
                 context: context,
                 builder: (context) {

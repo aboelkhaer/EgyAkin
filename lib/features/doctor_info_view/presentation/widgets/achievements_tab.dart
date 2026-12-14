@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -234,8 +236,58 @@ class _AchievementsTabState extends State<AchievementsTab> {
     );
   }
 
+  Widget _desktopError(String message) {
+    final cubit = context.read<DoctorInfoViewCubit>();
+    return AppCard(
+      child: AppEmptyState(
+        message: message,
+        actionLabel: context.tr(AppStrings.tryAgain),
+        onAction: () => widget.isProfileFeature
+            ? cubit.getAchievementsV2(widget.currentDoctorId)
+            : cubit.getAchievementsV1(widget.currentDoctorId),
+      ),
+    );
+  }
+
+  Widget _buildDesktop() {
+    return BlocBuilder<DoctorInfoViewCubit, DoctorInfoViewState>(
+      builder: (context, state) {
+        const loading = Padding(
+          padding: EdgeInsets.all(AppSpace.xxl),
+          child: Center(heightFactor: 1, child: CircularProgressIndicator()),
+        );
+        int? count;
+        final body = state.maybeWhen(
+          orElse: () => loading as Widget,
+          error: _desktopError,
+          loaded: (_, isLoading, isLoaded, message, achievements, ___) {
+            if (isLoading || !isLoaded) return loading;
+            count = achievements?.length ?? 0;
+            // A failed load comes as an empty list with a message.
+            if (count == 0 && message.isNotEmpty) return _desktopError(message);
+            if (count == 0) {
+              return AppCard(
+                child: AppEmptyState(
+                  message: context.tr(
+                    widget.isProfileFeature
+                        ? AppStrings.badgesYouEarnWillShowHere
+                        : AppStrings.thisDoctorHasNotEarnedAchievements,
+                  ),
+                ),
+              );
+            }
+            return DesktopAchievementsGrid(achievements: achievements!);
+          },
+        );
+        if (!widget.isProfileFeature) return body;
+        return DesktopAchievementsPage(count: count, child: body);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop();
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
