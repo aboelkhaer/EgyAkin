@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
+import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
 
@@ -39,11 +40,37 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
   String originalSpecialty = '';
   String originalHighestDegree = '';
 
+  /// Keys that belong to the Research Member professional block.
+  static const researchDetailKeys = <String>{
+    'phone',
+    'age',
+    'job',
+    'workingplace',
+    'registration_number',
+    'specialty',
+    'highestdegree',
+  };
+
   List<RegistrationFieldModel> profileFields = [];
   final Map<String, dynamic> profileValues = {};
   final Map<String, dynamic> originalProfileValues = {};
   bool get hasDynamicProfileFields =>
-      profileFields.any((f) => f.editable == true || f.editableInProfile == true);
+      profileFields.any(_isEditableProfileField);
+
+  /// True when Research Member is selected but API/dynamic fields omit the
+  /// research detail keys — UI should fall back to the legacy research card.
+  bool get needsLegacyResearchFields {
+    if (!isMedicalStatistics) return false;
+    final keys = editableProfileFields().map((f) => f.key).toSet();
+    const professional = {
+      'job',
+      'workingplace',
+      'registration_number',
+      'specialty',
+      'highestdegree',
+    };
+    return !professional.any(keys.contains);
+  }
 
   getCurrentDoctorModelFromLocal() async {
     emit(const DoctorProfileViewState.loading());
@@ -73,6 +100,9 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
           isMedicalStatistics = type == 'medical_statistics';
           originalIsMedicalStatistics = isMedicalStatistics;
         }
+        // Keep doctor-seeded research values when /user/me omitted those keys.
+        _ensureResearchValuesOnMaps();
+        await _supplementProfileFieldsFromRegistrationForm();
       }
     } catch (e) {
       debugPrint('profile_fields load failed: $e');
@@ -80,6 +110,111 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
 
     emit(DoctorProfileViewState.loaded(
         currentDoctorModel, false, '', false, false, isMedicalStatistics));
+  }
+
+  bool _isEditableProfileField(RegistrationFieldModel f) {
+    final key = f.key ?? '';
+    if (key == 'password' || key == 'password_confirmation') return false;
+    if (f.editableInProfile == true || f.editable == true) return true;
+    // profile_fields items often omit flags — treat as editable unless denied.
+    if (f.editable == false && f.editableInProfile != true) return false;
+    return f.editable == null && f.editableInProfile == null;
+  }
+
+  void _ensureResearchValuesOnMaps() {
+    final seeded = <String, String>{
+      'phone': phone,
+      'age': age,
+      'job': job,
+      'workingplace': workplace,
+      'registration_number': registrationNumber,
+      'specialty': specialty,
+      'highestdegree': highestDegree,
+      'user_type': isMedicalStatistics ? 'medical_statistics' : 'normal',
+      'name': firstName,
+      'lname': lastName,
+      'email': email,
+    };
+    for (final entry in seeded.entries) {
+      final existing = profileValues[entry.key];
+      final empty = existing == null || existing.toString().isEmpty;
+      if (empty && entry.value.isNotEmpty) {
+        profileValues[entry.key] = entry.value;
+      }
+      final orig = originalProfileValues[entry.key];
+      final origEmpty = orig == null || orig.toString().isEmpty;
+      if (origEmpty && entry.value.isNotEmpty) {
+        originalProfileValues[entry.key] = entry.value;
+      }
+    }
+  }
+
+  /// When `/user/me` only returns basic fields, pull research / profile-editable
+  /// definitions from the cached registration form so they can render.
+  Future<void> _supplementProfileFieldsFromRegistrationForm() async {
+    try {
+      final form = await RegistrationFormCache.instance.getStoredForm();
+      if (form == null || form.data.isEmpty) return;
+      final existing =
+          profileFields.map((f) => f.key).whereType<String>().toSet();
+      for (final field in form.data) {
+        final key = field.key;
+        if (key == null || key.isEmpty || existing.contains(key)) continue;
+        if (key == 'password' || key == 'password_confirmation') continue;
+
+        final types = field.userTypes;
+        final researchOnly = types != null &&
+            types.isNotEmpty &&
+            types.every((t) => t == 'medical_statistics');
+        final canEdit = field.editableInProfile == true ||
+            field.editable == true ||
+            (researchOnly && field.editable != false) ||
+            (field.showInProfile == true && field.editable != false);
+        if (!canEdit) continue;
+
+        profileFields.add(field);
+        existing.add(key);
+        if (!profileValues.containsKey(key) ||
+            (profileValues[key]?.toString().isEmpty ?? true)) {
+          final legacy = _legacyValueForKey(key);
+          if (legacy != null) {
+            profileValues[key] = legacy;
+            originalProfileValues.putIfAbsent(key, () => legacy);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('registration form supplement failed: $e');
+    }
+  }
+
+  String? _legacyValueForKey(String key) {
+    switch (key) {
+      case 'name':
+        return firstName;
+      case 'lname':
+        return lastName;
+      case 'email':
+        return email;
+      case 'phone':
+        return phone;
+      case 'age':
+        return age;
+      case 'job':
+        return job;
+      case 'workingplace':
+        return workplace;
+      case 'registration_number':
+        return registrationNumber;
+      case 'specialty':
+        return specialty;
+      case 'highestdegree':
+        return highestDegree;
+      case 'user_type':
+        return isMedicalStatistics ? 'medical_statistics' : 'normal';
+      default:
+        return null;
+    }
   }
 
   void _seedFromDoctor(DoctorModel currentDoctorModel) {
@@ -171,7 +306,7 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
     final type =
         isMedicalStatistics ? 'medical_statistics' : 'normal';
     return profileFields
-        .where((f) => f.editable == true || f.editableInProfile == true)
+        .where(_isEditableProfileField)
         .where((f) => fieldVisibleForUserType(f, type))
         .where((f) => f.key != null && f.key!.isNotEmpty)
         .toList();
@@ -238,6 +373,16 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
     );
   }
 
+  bool _legacyResearchChanged() {
+    return phone != originalPhone ||
+        age != originalAge ||
+        job != originalJob ||
+        workplace != originalWorkplace ||
+        registrationNumber != originalRegistrationNumber ||
+        specialty != originalSpecialty ||
+        highestDegree != originalHighestDegree;
+  }
+
   bool _hasChanges() {
     if (hasDynamicProfileFields) {
       if (isMedicalStatistics != originalIsMedicalStatistics) return true;
@@ -248,6 +393,7 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
         final was = originalProfileValues[key]?.toString() ?? '';
         if (now != was) return true;
       }
+      if (needsLegacyResearchFields && _legacyResearchChanged()) return true;
       return false;
     }
     return firstName != originalFirstName ||
@@ -277,6 +423,10 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
       'user_type': isMedicalStatistics ? 'medical_statistics' : 'normal',
     };
 
+    void putIfNotEmpty(String key, String value) {
+      if (value.trim().isNotEmpty) body[key] = value.trim();
+    }
+
     if (hasDynamicProfileFields) {
       for (final field in editableProfileFields()) {
         final key = field.key!;
@@ -293,15 +443,21 @@ class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
         }
         body[key] = now is String ? now.trim() : now;
       }
+      if (needsLegacyResearchFields) {
+        putIfNotEmpty('phone', phone);
+        putIfNotEmpty('age', age);
+        putIfNotEmpty('job', job);
+        putIfNotEmpty('workingplace', workplace);
+        putIfNotEmpty('registration_number', registrationNumber);
+        putIfNotEmpty('specialty', specialty);
+        putIfNotEmpty('highestdegree', highestDegree);
+      }
       return body;
     }
 
     body['name'] = firstName;
     body['lname'] = lastName;
     body['email'] = email;
-    void putIfNotEmpty(String key, String value) {
-      if (value.trim().isNotEmpty) body[key] = value.trim();
-    }
 
     putIfNotEmpty('phone', phone);
     putIfNotEmpty('age', age);

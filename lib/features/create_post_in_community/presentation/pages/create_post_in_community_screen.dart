@@ -198,6 +198,7 @@ class _CreatePostInCommunityScreenState
   Widget build(BuildContext context) {
     final cubit = CreatePostInCommunityCubit.get(context);
     final isEdit = widget.feed != null;
+    final desktop = context.isDesktopLayout;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -217,79 +218,98 @@ class _CreatePostInCommunityScreenState
                 final fullHeight = MediaQuery.sizeOf(context).height;
                 return Stack(
                   children: [
-                    // Atmosphere pinned to full screen height so
-                    // keyboard insets don't shift the glow blobs.
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: OverflowBox(
-                          maxHeight: fullHeight,
-                          alignment: Alignment.topCenter,
-                          child: SizedBox(
-                            height: fullHeight,
-                            width: double.infinity,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: -80.h,
-                                  right: -60.w,
-                                  child: Container(
-                                    width: 260.w,
-                                    height: 260.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          palette.glow.withOpacity(
-                                            isDark ? 0.35 : 0.22,
-                                          ),
-                                          palette.glow.withOpacity(0),
-                                        ],
+                    // Atmosphere (phone only) — pinned so keyboard
+                    // insets don't shift the glow blobs.
+                    if (!desktop)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: OverflowBox(
+                            maxHeight: fullHeight,
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              height: fullHeight,
+                              width: double.infinity,
+                              child: Stack(
+                                children: [
+                                  Positioned(
+                                    top: -80.h,
+                                    right: -60.w,
+                                    child: Container(
+                                      width: 260.w,
+                                      height: 260.w,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            palette.glow.withOpacity(
+                                              isDark ? 0.35 : 0.22,
+                                            ),
+                                            palette.glow.withOpacity(0),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                Positioned(
-                                  top: fullHeight * 0.48,
-                                  left: -90.w,
-                                  child: Container(
-                                    width: 220.w,
-                                    height: 220.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          palette.glowAlt.withOpacity(
-                                            isDark ? 0.22 : 0.12,
-                                          ),
-                                          palette.glowAlt.withOpacity(0),
-                                        ],
+                                  Positioned(
+                                    top: fullHeight * 0.48,
+                                    left: -90.w,
+                                    child: Container(
+                                      width: 220.w,
+                                      height: 220.w,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            palette.glowAlt.withOpacity(
+                                              isDark ? 0.22 : 0.12,
+                                            ),
+                                            palette.glowAlt.withOpacity(0),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                     Column(
                       children: [
                         _StudioTopBar(
                           palette: palette,
                           isEdit: isEdit,
+                          desktop: desktop,
                           onBack: () => Navigator.of(context).maybePop(),
+                          onSubmit: () => cubit.submitPost(
+                            context,
+                            widget.groupId,
+                            _poll,
+                          ),
                         ),
                         Expanded(
                           child: FadeTransition(
                             opacity: _fadeIn,
                             child: SlideTransition(
                               position: _slideIn,
-                              child: ListView(
-                                physics: const BouncingScrollPhysics(),
-                                padding:
-                                    EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 16.h),
-                                children: [
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: desktop
+                                        ? ContentWidth.compose
+                                        : double.infinity,
+                                  ),
+                                  child: ListView(
+                                    physics: const BouncingScrollPhysics(),
+                                    padding: EdgeInsets.fromLTRB(
+                                      desktop ? 28 : 18.w,
+                                      desktop ? 12 : 4.h,
+                                      desktop ? 28 : 18.w,
+                                      desktop ? 28 : 16.h,
+                                    ),
+                                    children: [
                                   Builder(
                                     builder: (context) {
                                       DoctorModel? homeDoctor;
@@ -386,6 +406,7 @@ class _CreatePostInCommunityScreenState
                                   SizedBox(height: 16.h),
                                   _WritingSheet(
                                     palette: palette,
+                                    desktop: desktop,
                                     textDirectionNotifier:
                                         _textDirectionNotifier,
                                     initialValue: cubit.editableFeed?.content,
@@ -479,12 +500,15 @@ class _CreatePostInCommunityScreenState
                                   ),
                                   SizedBox(height: 24.h),
                                 ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                         _StudioDock(
                           palette: palette,
+                          desktop: desktop,
                           isKeyboardVisible: isKeyboardVisible,
                           isEdit: isEdit,
                           poll: _poll,
@@ -496,16 +520,16 @@ class _CreatePostInCommunityScreenState
                               cubit.pickImageAndShowIt(true, context),
                           submitListener: BlocListener<
                               CreatePostInCommunityCubit,
-                    CreatePostInCommunityState>(
-                  listener: (context, state) {
-                    state.maybeWhen(
-                      orElse: () {},
-                      error: (message) {
-                        customSnackBar(
-                          context: context,
-                          message: message,
-                        );
-                      },
+                              CreatePostInCommunityState>(
+                            listener: (context, state) {
+                              state.maybeWhen(
+                                orElse: () {},
+                                error: (message) {
+                                  customSnackBar(
+                                    context: context,
+                                    message: message,
+                                  );
+                                },
                                 loaded: (
                                   postLength,
                                   changeCounter,
@@ -514,18 +538,18 @@ class _CreatePostInCommunityScreenState
                                   isUploadPostLoaded,
                                   message,
                                 ) {
-                        if (message != '') {
+                                  if (message != '') {
                                     customSnackBar(
                                       context: context,
                                       message: message,
                                     );
-                        }
-                        if (isUploadPostLoaded) {
+                                  }
+                                  if (isUploadPostLoaded) {
                                     _handleUploadSuccess();
-                        }
-                      },
-                    );
-                  },
+                                  }
+                                },
+                              );
+                            },
                             child: const SizedBox.shrink(),
                           ),
                           onSubmit: () => cubit.submitPost(
@@ -863,21 +887,120 @@ class _StudioPalette {
 class _StudioTopBar extends StatelessWidget {
   final _StudioPalette palette;
   final bool isEdit;
+  final bool desktop;
   final VoidCallback onBack;
+  final VoidCallback onSubmit;
 
   const _StudioTopBar({
     required this.palette,
     required this.isEdit,
+    required this.desktop,
     required this.onBack,
+    required this.onSubmit,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (desktop) {
+      return Material(
+        color: palette.sheet,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: palette.line)),
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: ContentWidth.compose),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: onBack,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: palette.ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      isEdit
+                          ? context.tr(AppStrings.editPost)
+                          : context.tr(AppStrings.newPost),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: palette.ink,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: onBack,
+                      child: Text(
+                        context.tr(AppStrings.cancel),
+                        style: TextStyle(color: palette.muted),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    BlocBuilder<CreatePostInCommunityCubit,
+                        CreatePostInCommunityState>(
+                      builder: (context, state) {
+                        final busy = state.maybeWhen(
+                          orElse: () => false,
+                          loaded: (_, __, isImagePick, isUploadPostLoading,
+                                  ____, _____) =>
+                              isImagePick || isUploadPostLoading,
+                        );
+                        return FilledButton.icon(
+                          onPressed: busy ? null : onSubmit,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: palette.cta,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.send_rounded,
+                            size: 16,
+                            color: Colors.white.withValues(alpha: 0.95),
+                          ),
+                          label: Text(
+                            isEdit
+                                ? context.tr(AppStrings.save)
+                                : context.tr(AppStrings.addPost),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return SafeArea(
       bottom: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(14.w, 6.h, 18.w, 8.h),
-                                    child: Row(
+        child: Row(
           children: [
             Material(
               color: palette.sheet.withOpacity(0.9),
@@ -902,8 +1025,8 @@ class _StudioTopBar extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
+                children: [
+                  Text(
                     isEdit
                         ? context.tr(AppStrings.editDraftUpper)
                         : context.tr(AppStrings.newPostUpper),
@@ -927,12 +1050,12 @@ class _StudioTopBar extends StatelessWidget {
                       height: 1.1,
                     ),
                   ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1163,6 +1286,7 @@ class _HashtagTextEditingController extends TextEditingController {
 
 class _WritingSheet extends StatefulWidget {
   final _StudioPalette palette;
+  final bool desktop;
   final ValueNotifier<TextDirection> textDirectionNotifier;
   final String? initialValue;
   final String hint;
@@ -1170,6 +1294,7 @@ class _WritingSheet extends StatefulWidget {
 
   const _WritingSheet({
     required this.palette,
+    this.desktop = false,
     required this.textDirectionNotifier,
     required this.initialValue,
     required this.hint,
@@ -1216,18 +1341,20 @@ class _WritingSheetState extends State<_WritingSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = widget.palette;
+    final desktop = widget.desktop;
+    final radius = desktop ? 12.0 : 22.r;
     return Material(
       color: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(22.r),
+      borderRadius: BorderRadius.circular(radius),
       child: Container(
         width: double.infinity,
-        constraints: BoxConstraints(minHeight: 220.h),
+        constraints: BoxConstraints(minHeight: desktop ? 180 : 220.h),
         decoration: BoxDecoration(
           color: palette.sheet,
-          borderRadius: BorderRadius.circular(22.r),
+          borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: palette.line.withOpacity(0.65)),
-          boxShadow: palette.isDark
+          boxShadow: palette.isDark || desktop
               ? null
               : [
                   BoxShadow(
@@ -1241,22 +1368,28 @@ class _WritingSheetState extends State<_WritingSheet> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 4.w,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      palette.accent,
-                      palette.accent.withOpacity(0.15),
-                    ],
+              if (!desktop)
+                Container(
+                  width: 4.w,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        palette.accent,
+                        palette.accent.withOpacity(0.15),
+                      ],
+                    ),
                   ),
                 ),
-              ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(14.w, 16.h, 16.w, 14.h),
+                  padding: EdgeInsets.fromLTRB(
+                    desktop ? 16 : 14.w,
+                    desktop ? 14 : 16.h,
+                    desktop ? 16 : 16.w,
+                    desktop ? 12 : 14.h,
+                  ),
                   child: ValueListenableBuilder<TextDirection>(
                     valueListenable: widget.textDirectionNotifier,
                     builder: (context, textDirection, _) {
@@ -1623,6 +1756,7 @@ class _MediaFilmstrip extends StatelessWidget {
 
 class _StudioDock extends StatelessWidget {
   final _StudioPalette palette;
+  final bool desktop;
   final bool isKeyboardVisible;
   final bool isEdit;
   final PollModel? poll;
@@ -1635,6 +1769,7 @@ class _StudioDock extends StatelessWidget {
 
   const _StudioDock({
     required this.palette,
+    required this.desktop,
     required this.isKeyboardVisible,
     required this.isEdit,
     required this.poll,
@@ -1694,11 +1829,76 @@ class _StudioDock extends StatelessWidget {
               );
             }
 
-            // Keep the writing area clear while typing.
-            if (isKeyboardVisible) {
+            // Keep the writing area clear while typing (phone).
+            if (!desktop && isKeyboardVisible) {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [submitListener],
+              );
+            }
+
+            // Desktop: compact tool strip (publish lives in the top bar).
+            if (desktop) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  submitListener,
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: ContentWidth.compose,
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: palette.sheet,
+                          border: Border(
+                            top: BorderSide(color: palette.line),
+                          ),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                        child: isImagePick
+                            ? const Center(
+                                child: SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                  ),
+                                ),
+                              )
+                            : Row(
+                                children: [
+                                  if (!hasPoll) ...[
+                                    _DesktopToolButton(
+                                      palette: palette,
+                                      icon: Icons.image_outlined,
+                                      label: context.tr(AppStrings.gallery),
+                                      onTap: onPickGallery,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _DesktopToolButton(
+                                      palette: palette,
+                                      icon: Icons.photo_camera_outlined,
+                                      label: context.tr(AppStrings.camera),
+                                      onTap: onPickCamera,
+                                    ),
+                                    if (!hasImages) const SizedBox(width: 8),
+                                  ],
+                                  if (!hasImages)
+                                    _DesktopToolButton(
+                                      palette: palette,
+                                      icon: Icons.how_to_vote_outlined,
+                                      label: context.tr(AppStrings.poll),
+                                      onTap: onCreatePoll,
+                                    ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
               );
             }
 
@@ -1905,6 +2105,50 @@ class _ToolChip extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DesktopToolButton extends StatelessWidget {
+  final _StudioPalette palette;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _DesktopToolButton({
+    required this.palette,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: palette.toolBg,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: palette.accent),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: palette.ink,
+                ),
+              ),
+            ],
           ),
         ),
       ),

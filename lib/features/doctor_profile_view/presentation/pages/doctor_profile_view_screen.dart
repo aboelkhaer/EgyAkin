@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
+import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/desktop/desktop_edit_profile_view.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynamic_profile_edit_fields.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -117,6 +118,29 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         isDark: isDark,
                         primary: primary,
                         message: context.tr(AppStrings.savingProfile),
+                      );
+                    }
+
+                    void save() {
+                      if (cubit.formKey.currentState?.validate() ?? false) {
+                        cubit.updateDoctorProfile();
+                      }
+                    }
+
+                    if (context.isDesktopLayout) {
+                      return Form(
+                        key: cubit.formKey,
+                        child: DesktopEditProfileView(
+                          cubit: cubit,
+                          hasChanges: isProfileHasChanged,
+                          onSave: save,
+                          onBack: () {
+                            final nav = navigatorKey.currentState;
+                            if (nav != null && nav.canPop()) {
+                              nav.pop();
+                            }
+                          },
+                        ),
                       );
                     }
 
@@ -484,12 +508,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         _SaveFooter(
                           isDark: isDark,
                           enabled: isProfileHasChanged,
-                          onSave: () {
-                            if (cubit.formKey.currentState?.validate() ??
-                                false) {
-                              cubit.updateDoctorProfile();
-                            }
-                          },
+                          onSave: save,
                         ),
                       ],
                     );

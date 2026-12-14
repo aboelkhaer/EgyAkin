@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 
@@ -39,10 +41,8 @@ class DesktopProfileTab {
   final WidgetBuilder builder;
 }
 
-/// Desktop profile (≥ 900px): header card with cover, avatar, name,
-/// specialty and the photo / edit buttons, the stats row, then the menu on
-/// the left and the profile tabs on the right. Every action is passed in, so
-/// the phone page and this one run the same flows.
+/// Desktop profile (≥ 900px): cover hero, identity, KPI strip, account menu
+/// and activity tabs. Phone layout is unchanged.
 class DesktopProfileView extends StatefulWidget {
   const DesktopProfileView({
     super.key,
@@ -81,8 +81,6 @@ class DesktopProfileView extends StatefulWidget {
   final VoidCallback? onSignOut;
   final bool signingOut;
   final List<DesktopProfileTab> tabs;
-
-  /// Verification and syndicate card notices, shown under the header.
   final List<Widget> notices;
 
   @override
@@ -97,70 +95,148 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
     final t = context.tokens;
     return Material(
       color: t.page,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final gutter = constraints.maxWidth >= 1000
-              ? AppSpace.xxl
-              : AppSpace.lg;
-          final twoColumns = constraints.maxWidth >= 860;
-          final menu = _MenuCard(
-            items: widget.menu,
-            onSignOut: widget.onSignOut,
-            signingOut: widget.signingOut,
-          );
-          final tabs = widget.tabs.isEmpty ? null : _buildTabsCard(context);
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              gutter,
-              AppSpace.xl,
-              gutter,
-              AppSpace.xxl,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1240),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHeaderCard(context),
-                    for (final notice in widget.notices) ...[
-                      const SizedBox(height: AppSpace.md),
-                      notice,
-                    ],
-                    const SizedBox(height: AppSpace.lg),
-                    if (twoColumns)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(width: 320, child: menu),
-                          if (tabs != null) ...[
-                            const SizedBox(width: AppSpace.lg),
-                            Expanded(child: tabs),
-                          ],
-                        ],
-                      )
-                    else ...[
-                      menu,
-                      if (tabs != null) ...[
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              t.primary.withValues(alpha: Theme.of(context).brightness ==
+                      Brightness.dark
+                  ? 0.10
+                  : 0.05),
+              t.page,
+              t.page,
+            ],
+            stops: const [0, 0.28, 1],
+          ),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final gutter =
+                constraints.maxWidth >= 1100 ? AppSpace.xxl : AppSpace.lg;
+            final twoColumns = constraints.maxWidth >= 900;
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                AppSpace.xl,
+                gutter,
+                AppSpace.xxl + 8,
+              ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _HeroCard(widget: widget),
+                      if (widget.stats.isNotEmpty) ...[
                         const SizedBox(height: AppSpace.lg),
-                        tabs,
+                        _StatsRow(stats: widget.stats),
+                      ],
+                      for (final notice in widget.notices) ...[
+                        const SizedBox(height: AppSpace.md),
+                        notice,
+                      ],
+                      const SizedBox(height: AppSpace.lg),
+                      if (twoColumns)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 300,
+                              child: Column(
+                                children: [
+                                  _AccountCard(items: widget.menu),
+                                  const SizedBox(height: AppSpace.md),
+                                  _SignOutCard(
+                                    onSignOut: widget.onSignOut,
+                                    signingOut: widget.signingOut,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (widget.tabs.isNotEmpty) ...[
+                              const SizedBox(width: AppSpace.lg),
+                              Expanded(child: _buildTabsCard(context)),
+                            ],
+                          ],
+                        )
+                      else ...[
+                        _AccountCard(items: widget.menu),
+                        const SizedBox(height: AppSpace.md),
+                        _SignOutCard(
+                          onSignOut: widget.onSignOut,
+                          signingOut: widget.signingOut,
+                        ),
+                        if (widget.tabs.isNotEmpty) ...[
+                          const SizedBox(height: AppSpace.lg),
+                          _buildTabsCard(context),
+                        ],
                       ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context) {
+  Widget _buildTabsCard(BuildContext context) {
+    final index = widget.tabs.isEmpty
+        ? 0
+        : _tab.clamp(0, widget.tabs.length - 1);
     final t = context.tokens;
-    const avatar = 108.0;
-    const cover = 120.0;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.inputBorder)),
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppUnderlineTabs(
+                labels: [for (final tab in widget.tabs) tab.label],
+                selectedIndex: index,
+                onChanged: (i) => setState(() => _tab = i),
+              ),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 280),
+            child: KeyedSubtree(
+              key: ValueKey('profile-tab-$index'),
+              child: Builder(builder: widget.tabs[index].builder),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Hero ───────────────────────────────────────────────────────────────────
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.widget});
+
+  final DesktopProfileView widget;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    const avatar = 118.0;
+    const cover = 168.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -169,17 +245,86 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Container(
-                height: cover,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [t.primary, t.primary.withValues(alpha: 0.62)],
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.card),
+                ),
+                child: SizedBox(
+                  height: cover,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              t.primary,
+                              Color.lerp(t.primary, const Color(0xFF1E1B4B), 0.35)!,
+                              Color.lerp(t.primary, const Color(0xFF0F172A), 0.55)!,
+                            ],
+                            stops: const [0, 0.55, 1],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: -40,
+                        right: -30,
+                        child: _GlowOrb(
+                          size: 200,
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: -50,
+                        left: 80,
+                        child: _GlowOrb(
+                          size: 160,
+                          color: Colors.white.withValues(alpha: 0.10),
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0),
+                                Colors.black.withValues(
+                                  alpha: isDark ? 0.35 : 0.18,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Soft brand watermark
+                      const Positioned(
+                        right: 28,
+                        bottom: 18,
+                        child: Opacity(
+                          opacity: 0.22,
+                          child: Text(
+                            'EgyAkin',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
               PositionedDirectional(
-                start: 24,
-                top: cover - avatar / 2 - 4,
+                start: 28,
+                top: cover - avatar / 2 - 2,
                 child: _Avatar(
                   size: avatar,
                   initials: widget.initials,
@@ -192,29 +337,31 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
             ],
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              24 + avatar + 20,
-              14,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              28 + avatar + 22,
+              18,
               24,
-              20,
+              22,
             ),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpace.lg,
-              runSpacing: AppSpace.md,
-              children: [
-                Column(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stackActions = constraints.maxWidth < 520;
+                final identity = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Wrap(
                       spacing: AppSpace.sm,
+                      runSpacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           widget.displayName,
-                          style: AppText.pageTitle.copyWith(color: t.ink),
+                          style: AppText.pageTitle.copyWith(
+                            color: t.ink,
+                            fontSize: 28,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                         if (widget.isVerified)
                           AppStatusPill(
@@ -224,15 +371,31 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
                       ],
                     ),
                     if (widget.specialtyLine.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        widget.specialtyLine,
-                        style: AppText.table.copyWith(color: t.muted),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.work_outline_rounded,
+                            size: 15,
+                            color: t.muted,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              widget.specialtyLine,
+                              style: AppText.body.copyWith(
+                                color: t.muted,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ],
-                ),
-                Wrap(
+                );
+                final actions = Wrap(
                   spacing: 10,
                   runSpacing: 8,
                   children: [
@@ -248,61 +411,27 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
                       onPressed: widget.onEditProfile,
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-          if (widget.stats.isNotEmpty)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: t.divider)),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                );
+                if (stackActions) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      identity,
+                      const SizedBox(height: AppSpace.md),
+                      actions,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < widget.stats.length; i++)
-                      Expanded(
-                        child: _StatCell(
-                          stat: widget.stats[i],
-                          showDivider: i > 0,
-                        ),
-                      ),
+                    Expanded(child: identity),
+                    const SizedBox(width: AppSpace.lg),
+                    actions,
                   ],
-                ),
-              ),
+                );
+              },
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabsCard(BuildContext context) {
-    final index = _tab.clamp(0, widget.tabs.length - 1);
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: context.tokens.inputBorder),
-              ),
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppUnderlineTabs(
-                labels: [for (final tab in widget.tabs) tab.label],
-                selectedIndex: index,
-                onChanged: (i) => setState(() => _tab = i),
-              ),
-            ),
-          ),
-          KeyedSubtree(
-            key: ValueKey('profile-tab-$index'),
-            child: Builder(builder: widget.tabs[index].builder),
           ),
         ],
       ),
@@ -310,113 +439,68 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.size,
-    required this.initials,
-    required this.imageUrl,
-    required this.userId,
-    required this.revision,
-    required this.onTap,
-  });
+class _GlowOrb extends StatelessWidget {
+  const _GlowOrb({required this.size, required this.color});
 
   final double size;
-  final String initials;
-  final String? imageUrl;
-  final int? userId;
-  final int revision;
-  final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: t.primarySoft,
-            border: Border.all(color: t.surface, width: 4),
-          ),
-          child: ClipOval(
-            child: LocalProfileAvatarImage(
-              imageUrl: imageUrl,
-              userId: userId,
-              revision: revision,
-              width: size,
-              height: size,
-              fallback: Center(
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontSize: size * 0.3,
-                    fontWeight: FontWeight.w700,
-                    color: t.primaryText,
-                  ),
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      ),
+    );
+  }
+}
+
+// ─── Stats ──────────────────────────────────────────────────────────────────
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.stats});
+
+  final List<DesktopProfileStat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow = constraints.maxWidth >= 900
+            ? stats.length.clamp(1, 4)
+            : (constraints.maxWidth >= 640 ? 2 : 1);
+        return Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            for (final stat in stats)
+              SizedBox(
+                width: perRow == 1
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - AppSpace.md * (perRow - 1)) /
+                        perRow,
+                child: AppKpiTile(
+                  label: stat.label,
+                  value: stat.value,
+                  onTap: stat.onTap,
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _StatCell extends StatelessWidget {
-  const _StatCell({required this.stat, required this.showDivider});
+// ─── Account / sign out ─────────────────────────────────────────────────────
 
-  final DesktopProfileStat stat;
-  final bool showDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: stat.onTap,
-        hoverColor: t.rowHover,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          decoration: BoxDecoration(
-            border: showDivider
-                ? BorderDirectional(start: BorderSide(color: t.divider))
-                : null,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(stat.value, style: AppText.kpi.copyWith(color: t.ink)),
-              const SizedBox(height: 4),
-              Text(
-                stat.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.secondary.copyWith(color: t.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MenuCard extends StatelessWidget {
-  const _MenuCard({
-    required this.items,
-    required this.onSignOut,
-    required this.signingOut,
-  });
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.items});
 
   final List<DesktopProfileMenuItem> items;
-  final VoidCallback? onSignOut;
-  final bool signingOut;
 
   @override
   Widget build(BuildContext context) {
@@ -426,6 +510,13 @@ class _MenuCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+            child: Text(
+              context.tr(AppStrings.account),
+              style: AppText.cardTitle.copyWith(color: t.ink),
+            ),
+          ),
           for (var i = 0; i < items.length; i++)
             _MenuRow(
               icon: items[i].icon,
@@ -434,24 +525,43 @@ class _MenuCard extends StatelessWidget {
               onTap: items[i].onTap,
               showDivider: i > 0,
             ),
-          _MenuRow(
-            icon: Icons.logout_rounded,
-            title: context.tr(AppStrings.signOut),
-            onTap: signingOut ? null : onSignOut,
-            showDivider: items.isNotEmpty,
-            danger: true,
-            trailing: signingOut
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: t.danger,
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
+          const SizedBox(height: 6),
         ],
+      ),
+    );
+  }
+}
+
+class _SignOutCard extends StatelessWidget {
+  const _SignOutCard({
+    required this.onSignOut,
+    required this.signingOut,
+  });
+
+  final VoidCallback? onSignOut;
+  final bool signingOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: _MenuRow(
+        icon: Icons.logout_rounded,
+        title: context.tr(AppStrings.signOut),
+        onTap: signingOut ? null : onSignOut,
+        showDivider: false,
+        danger: true,
+        trailing: signingOut
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: t.danger,
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -494,8 +604,8 @@ class _MenuRow extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: danger ? t.dangerSoft : t.primarySoft,
                   borderRadius: BorderRadius.circular(AppRadius.control),
@@ -538,6 +648,77 @@ class _MenuRow extends StatelessWidget {
                     color: t.muted,
                   ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Avatar ─────────────────────────────────────────────────────────────────
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({
+    required this.size,
+    required this.initials,
+    required this.imageUrl,
+    required this.userId,
+    required this.revision,
+    required this.onTap,
+  });
+
+  final double size;
+  final String initials;
+  final String? imageUrl;
+  final int? userId;
+  final int revision;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: t.primarySoft,
+            border: Border.all(color: t.surface, width: 5),
+            boxShadow: [
+              BoxShadow(
+                color: t.primary.withValues(alpha: 0.35),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.18),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: LocalProfileAvatarImage(
+              imageUrl: imageUrl,
+              userId: userId,
+              revision: revision,
+              width: size,
+              height: size,
+              fallback: Center(
+                child: Text(
+                  initials,
+                  style: TextStyle(
+                    fontSize: size * 0.28,
+                    fontWeight: FontWeight.w700,
+                    color: t.primaryText,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
