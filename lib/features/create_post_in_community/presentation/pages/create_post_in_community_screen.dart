@@ -1,7 +1,10 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_poll_screen.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/build_setting_item.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/widgets/desktop/desktop_poll_form.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/widgets/desktop/desktop_post_composer.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 
 import '../../../../exports.dart';
@@ -78,6 +81,19 @@ class _CreatePostInCommunityScreenState
   }
 
   Future<void> _createPoll() async {
+    if (context.isDesktopLayout) {
+      await showAppDialog<void>(
+        context: context,
+        width: DesktopPollForm.width,
+        barrierDismissible: false,
+        builder: (_) => CreatePollScreen(
+          onPollCreated: (poll) => setState(() => _poll = poll),
+          initialOptionCount: 2,
+          existingPoll: _poll,
+        ),
+      );
+      return;
+    }
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -91,6 +107,18 @@ class _CreatePostInCommunityScreenState
         ),
       ),
     );
+  }
+
+  Future<void> _deletePollOnDesktop() async {
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: context.tr(AppStrings.deletePoll),
+      message: context.tr(AppStrings.areYouSureYouWantToDeleteThisPoll),
+      confirmLabel: context.tr(AppStrings.delete),
+      cancelLabel: context.tr(AppStrings.cancel),
+      destructive: true,
+    );
+    if (confirmed && mounted) setState(() => _poll = null);
   }
 
   void _deletePoll() {
@@ -194,9 +222,63 @@ class _CreatePostInCommunityScreenState
     }
   }
 
+  Widget _buildDesktop(CreatePostInCommunityCubit cubit) {
+    final isEdit = widget.feed != null;
+    final title = context.tr(isEdit ? AppStrings.editPost : AppStrings.newPost);
+    final groupName = widget.groupName?.trim() ?? '';
+    final inGroup = widget.groupId != null;
+    final destination = groupName.isNotEmpty
+        ? groupName
+        : context.tr(inGroup ? AppStrings.groupFeed : AppStrings.community);
+    final author = cubit.editableFeed?.doctor ?? widget.currentDoctorModel;
+
+    return Scaffold(
+      body: BlocListener<CreatePostInCommunityCubit, CreatePostInCommunityState>(
+        listener: (context, state) => state.maybeWhen(
+          orElse: () => null,
+          error: (message) =>
+              customSnackBar(context: context, message: message),
+          loaded: (_, __, ___, ____, isUploadPostLoaded, message) {
+            if (message != '') {
+              customSnackBar(context: context, message: message);
+            }
+            if (isUploadPostLoaded) _handleUploadSuccess();
+            return null;
+          },
+        ),
+        child: AppPageBody(
+          title: title,
+          maxWidth: ContentWidth.compose,
+          breadcrumbs: [
+            AppBreadcrumb(
+              context.tr(AppStrings.back),
+              onTap: () => Navigator.of(context).maybePop(),
+            ),
+            AppBreadcrumb(title),
+          ],
+          child: DesktopPostComposer(
+            doctor: resolveDoctorForAvatar(author) ?? author,
+            destination:
+                '${context.tr(inGroup ? AppStrings.postingIn : AppStrings.publishingTo)} $destination',
+            isEdit: isEdit,
+            isPublishedPoll: widget.feed?.poll != null,
+            poll: _poll,
+            textDirection: _textDirectionNotifier,
+            onTextChanged: (value) => _onTextChanged(cubit, value),
+            onCreatePoll: _createPoll,
+            onDeletePoll: _deletePollOnDesktop,
+            onSubmit: () => cubit.submitPost(context, widget.groupId, _poll),
+            onCancel: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = CreatePostInCommunityCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
     final isEdit = widget.feed != null;
 
     return BlocBuilder<ThemeBloc, ThemeState>(

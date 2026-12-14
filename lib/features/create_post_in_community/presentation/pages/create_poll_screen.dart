@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 
 import '../../../../exports.dart';
+import '../widgets/desktop/desktop_poll_form.dart';
 
 class CreatePollScreen extends StatefulWidget {
   final Function(PollModel) onPollCreated;
@@ -105,6 +106,22 @@ class _CreatePollScreenState extends State<CreatePollScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) {
+      return DesktopPollForm(
+        formKey: _formKey,
+        isEditing: _isEditing,
+        question: _questionController,
+        options: _optionControllers,
+        allowAddOptions: _allowAddOptions,
+        allowMultipleChoices: _allowMultipleChoices,
+        onAddOption: _addOption,
+        onRemoveOption: _removeOption,
+        onAllowAddOptions: (value) => setState(() => _allowAddOptions = value),
+        onAllowMultipleChoices: (value) =>
+            setState(() => _allowMultipleChoices = value),
+        onSubmit: _submitPoll,
+      );
+    }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;

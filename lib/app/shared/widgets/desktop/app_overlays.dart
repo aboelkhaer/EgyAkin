@@ -127,11 +127,15 @@ class AppOverlayHeader extends StatelessWidget {
   const AppOverlayHeader({
     super.key,
     required this.title,
+    this.subtitle,
     this.closeTooltip,
     this.onClose,
   });
 
   final String title;
+
+  /// Small muted line under the title (counts).
+  final String? subtitle;
   final String? closeTooltip;
 
   /// Defaults to popping the overlay.
@@ -148,11 +152,24 @@ class AppOverlayHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.cardTitle.copyWith(color: t.ink),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.cardTitle.copyWith(color: t.ink),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.secondary.copyWith(color: t.muted),
+                  ),
+              ],
             ),
           ),
           IconButton(

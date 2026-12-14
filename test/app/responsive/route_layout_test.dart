@@ -11,7 +11,6 @@ const _account = [
   AppRoutes.contactUs,
 ];
 const _compose = [
-  AppRoutes.createPostInCommunity,
   AppRoutes.createGroupInCommunity,
   AppRoutes.inviteMemberToGroupInCommunity,
   AppRoutes.createPoll,
