@@ -1,4 +1,5 @@
 import '../../exports.dart';
+import '../shared/widgets/desktop/desktop.dart';
 
 DateTime? _lastSnackBarTime; // Track the last time a SnackBar was shown
 
@@ -20,6 +21,11 @@ void customSnackBar({required BuildContext context, required String message}) {
   }
 
   _lastSnackBarTime = now;
+
+  if (context.isDesktopLayout) {
+    _showDesktopToast(context, message);
+    return;
+  }
 
   scaffoldMessenger.hideCurrentSnackBar();
 
@@ -49,4 +55,122 @@ void customSnackBar({required BuildContext context, required String message}) {
   );
 
   scaffoldMessenger.showSnackBar(snackBar);
+}
+
+OverlayEntry? _desktopToast;
+
+/// Desktop: a toast at the bottom start corner of the window, 360 to 480px
+/// wide, for 4 seconds. A new one replaces the one showing.
+void _showDesktopToast(BuildContext context, String message) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  _desktopToast?.remove();
+  final okLabel = context.tr(AppStrings.ok);
+  late final OverlayEntry entry;
+  void close() {
+    if (_desktopToast == entry) _desktopToast = null;
+    if (entry.mounted) entry.remove();
+  }
+
+  entry = OverlayEntry(
+    builder: (_) => DesktopToast(message: message, okLabel: okLabel, onClose: close),
+  );
+  _desktopToast = entry;
+  overlay.insert(entry);
+}
+
+/// The desktop toast from the Components sheet: dark card, message, and an
+/// OK link that closes it. It closes itself after 4 seconds.
+class DesktopToast extends StatefulWidget {
+  const DesktopToast({
+    super.key,
+    required this.message,
+    required this.okLabel,
+    required this.onClose,
+  });
+
+  final String message;
+  final String okLabel;
+  final VoidCallback onClose;
+
+  @override
+  State<DesktopToast> createState() => _DesktopToastState();
+}
+
+class _DesktopToastState extends State<DesktopToast> {
+  late final Timer _timer = Timer(const Duration(seconds: 4), widget.onClose);
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final maxWidth = (MediaQuery.sizeOf(context).width - 48).clamp(0.0, 480.0);
+    return PositionedDirectional(
+      start: 24,
+      bottom: 24,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        builder: (_, value, child) => Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 12 * (1 - value)),
+            child: child,
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: maxWidth < 360 ? maxWidth : 360,
+            maxWidth: maxWidth,
+          ),
+          child: Material(
+            color: t.ink,
+            elevation: 8,
+            shadowColor: Colors.black.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.lg,
+                vertical: AppSpace.md,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.message,
+                      style: AppText.table.copyWith(color: t.surface),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.md),
+                  InkWell(
+                    onTap: widget.onClose,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.xs),
+                      child: Text(
+                        widget.okLabel,
+                        style: AppText.button.copyWith(color: t.primarySoft),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
