@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_message_bubble.dart';
 
@@ -117,6 +118,133 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
     return KeyEventResult.handled;
   }
 
+  static const double _desktopMenuWidth = 248;
+
+  /// Desktop: a small menu card beside the message, with the quick
+  /// reactions on top. No blur and no copy of the bubble.
+  Widget _buildDesktop(BuildContext context) {
+    final t = context.tokens;
+    final items = _messageMenuItems(widget.message, widget.isGroup);
+    final anchor = widget.anchorRect;
+    final card = Material(
+      color: t.surface,
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.2),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(color: t.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: _desktopMenuWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.xs),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final emoji in _quickEmojis)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      onTap: () => _animateOut(
+                        () => widget.onEmojiSelected(emoji),
+                      ),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: emoji == widget.selectedEmoji
+                            ? BoxDecoration(
+                                color: t.primarySoft,
+                                shape: BoxShape.circle,
+                              )
+                            : null,
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 18),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: t.divider),
+            const SizedBox(height: AppSpace.xs),
+            for (final item in items)
+              InkWell(
+                onTap: () => _animateOut(() => widget.onAction(item.$1)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.md,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        item.$3,
+                        size: 18,
+                        color: item.$4 ? t.danger : t.inkSoft,
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      Expanded(
+                        child: Text(
+                          context.tr(item.$2),
+                          style: AppText.table.copyWith(
+                            color: item.$4 ? t.danger : t.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: AppSpace.xs),
+          ],
+        ),
+      ),
+    );
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final menuHeight = 48.0 + items.length * 38 + 2 * AppSpace.xs;
+          final maxLeft = constraints.maxWidth - _desktopMenuWidth - 8;
+          final left = (widget.message.isOutgoing
+                  ? anchor.right - _desktopMenuWidth
+                  : anchor.left)
+              .clamp(8.0, maxLeft < 8 ? 8.0 : maxLeft);
+          final below = anchor.bottom + 4;
+          final top = below + menuHeight <= constraints.maxHeight - 8
+              ? below
+              : (anchor.top - menuHeight - 4).clamp(
+                  8.0,
+                  (constraints.maxHeight - menuHeight - 8).clamp(8.0, double.infinity),
+                );
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _animateOut(widget.onDismiss),
+                  onSecondaryTap: () => _animateOut(widget.onDismiss),
+                ),
+              ),
+              Positioned(
+                left: left,
+                top: top,
+                child: FadeTransition(opacity: _contentFade, child: card),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   /// Uses the long-press rect for size and horizontal alignment only.
   Rect _effectiveAnchor(BuildContext context) => widget.anchorRect;
 
@@ -171,6 +299,7 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
@@ -396,58 +525,8 @@ class _MessageActionMenu extends StatelessWidget {
     required this.staggerController,
   });
 
-  List<(ChatMessageAction, String, IconData, bool, bool)> get _items {
-    return [
-      (
-        ChatMessageAction.reply,
-        AppStrings.reply,
-        Icons.reply_rounded,
-        false,
-        false,
-      ),
-      if (message.canEdit)
-        (
-          ChatMessageAction.edit,
-          AppStrings.edit,
-          Icons.edit_rounded,
-          false,
-          false,
-        ),
-      (
-        ChatMessageAction.forward,
-        AppStrings.forward,
-        Icons.forward_rounded,
-        false,
-        false,
-      ),
-      (
-        ChatMessageAction.copy,
-        AppStrings.copy,
-        Icons.copy_rounded,
-        false,
-        false,
-      ),
-      if (isGroup &&
-          message.isOutgoing &&
-          !message.isDeleted &&
-          !message.isSystem &&
-          int.tryParse(message.id) != null)
-        (
-          ChatMessageAction.info,
-          AppStrings.messageInfo,
-          Icons.info_outline_rounded,
-          false,
-          false,
-        ),
-      (
-        ChatMessageAction.delete,
-        AppStrings.delete,
-        Icons.delete_outline_rounded,
-        true,
-        false,
-      ),
-    ];
-  }
+  List<(ChatMessageAction, String, IconData, bool, bool)> get _items =>
+      _messageMenuItems(message, isGroup);
 
   @override
   Widget build(BuildContext context) {
@@ -593,4 +672,61 @@ class _MenuRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Actions for [message]: (action, label, icon, destructive, trailing circle).
+List<(ChatMessageAction, String, IconData, bool, bool)> _messageMenuItems(
+ChatMessageItem message,
+bool isGroup,
+) {
+  return [
+    (
+      ChatMessageAction.reply,
+      AppStrings.reply,
+      Icons.reply_rounded,
+      false,
+      false,
+    ),
+    if (message.canEdit)
+      (
+        ChatMessageAction.edit,
+        AppStrings.edit,
+        Icons.edit_rounded,
+        false,
+        false,
+      ),
+    (
+      ChatMessageAction.forward,
+      AppStrings.forward,
+      Icons.forward_rounded,
+      false,
+      false,
+    ),
+    (
+      ChatMessageAction.copy,
+      AppStrings.copy,
+      Icons.copy_rounded,
+      false,
+      false,
+    ),
+    if (isGroup &&
+        message.isOutgoing &&
+        !message.isDeleted &&
+        !message.isSystem &&
+        int.tryParse(message.id) != null)
+      (
+        ChatMessageAction.info,
+        AppStrings.messageInfo,
+        Icons.info_outline_rounded,
+        false,
+        false,
+      ),
+    (
+      ChatMessageAction.delete,
+      AppStrings.delete,
+      Icons.delete_outline_rounded,
+      true,
+      false,
+    ),
+  ];
 }
