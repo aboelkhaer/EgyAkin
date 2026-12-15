@@ -1,0 +1,238 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/consultation_from_ai/data/models/get_ai_consultation_history_model_response.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+
+import '../../../../../exports.dart';
+
+/// Desktop AI opinions page: the opinions newest first on the left, and a
+/// card with the remaining trials and Request on the right (above the list
+/// when the content area is narrow).
+class DesktopAiOpinions extends StatelessWidget {
+  const DesktopAiOpinions({
+    super.key,
+    required this.isLoading,
+    required this.errorMessage,
+    required this.opinions,
+    required this.isLoadingMore,
+    required this.trialCount,
+    required this.isRequesting,
+    required this.onRequest,
+    required this.onRetry,
+    required this.scrollController,
+  });
+
+  final bool isLoading;
+
+  /// Set when the history failed to load.
+  final String? errorMessage;
+  final List<ConsultationData> opinions;
+  final bool isLoadingMore;
+  final int trialCount;
+  final bool isRequesting;
+  final VoidCallback onRequest;
+  final VoidCallback onRetry;
+
+  /// Loads older opinions when scrolled to the end.
+  final ScrollController? scrollController;
+
+  static const double _sideWidth = 320;
+  static const double _twoColumnMinWidth = 900;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = context.tr(AppStrings.aiOpinions);
+    return AppPageBody(
+      title: title,
+      breadcrumbs: [
+        AppBreadcrumb(
+          context.tr(AppStrings.back),
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        AppBreadcrumb(title),
+      ],
+      maxWidth: ContentWidth.wide,
+      scrolls: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final request = _RequestCard(
+            trialCount: trialCount,
+            isRequesting: isRequesting,
+            enabled: !isLoading && errorMessage == null,
+            onRequest: onRequest,
+          );
+          final list = _list(context);
+          if (constraints.maxWidth >= _twoColumnMinWidth) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: list),
+                const SizedBox(width: AppSpace.xl),
+                SizedBox(width: _sideWidth, child: request),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              request,
+              const SizedBox(height: AppSpace.lg),
+              Expanded(child: list),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context) {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (errorMessage != null) {
+      return AppEmptyState(
+        message: errorMessage!,
+        actionLabel: context.tr(AppStrings.tryAgain),
+        onAction: onRetry,
+      );
+    }
+    if (opinions.isEmpty) {
+      return AppEmptyState(
+        message: context.tr(AppStrings.clinicalInsightsFromPatientRecord),
+      );
+    }
+    return ListView.separated(
+      key: const ValueKey('ai-opinions-list'),
+      controller: scrollController,
+      padding: const EdgeInsets.only(bottom: AppSpace.xl),
+      itemCount: opinions.length + (isLoadingMore ? 1 : 0),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpace.md),
+      itemBuilder: (context, index) {
+        if (index == opinions.length) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpace.lg),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          );
+        }
+        return _OpinionCard(opinion: opinions[index]);
+      },
+    );
+  }
+}
+
+class _OpinionCard extends StatelessWidget {
+  const _OpinionCard({required this.opinion});
+
+  final ConsultationData opinion;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final body = AppText.table.copyWith(color: t.ink);
+    final heading = body.copyWith(fontWeight: FontWeight.w600);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: t.primarySoft,
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                ),
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 16,
+                  color: t.primaryText,
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text(
+                  context.tr(AppStrings.aiClinicalOpinion),
+                  style: AppText.secondary.copyWith(
+                    color: t.primaryText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                TimeAgoService.instance.formatTimeAgoFromString(
+                  opinion.createdAt.toString(),
+                  context,
+                ),
+                style: AppText.caption.copyWith(color: t.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.md),
+          MarkdownBody(
+            data: opinion.response ?? '',
+            styleSheet: MarkdownStyleSheet(
+              h1: heading.copyWith(fontSize: 17),
+              h2: heading.copyWith(fontSize: 16),
+              h3: heading.copyWith(fontSize: 15),
+              p: body,
+              strong: heading,
+              listBullet: body,
+              blockSpacing: AppSpace.sm,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({
+    required this.trialCount,
+    required this.isRequesting,
+    required this.enabled,
+    required this.onRequest,
+  });
+
+  final int trialCount;
+  final bool isRequesting;
+  final bool enabled;
+  final VoidCallback onRequest;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return AppCard(
+      key: const ValueKey('ai-request-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr(AppStrings.aiOpinions),
+            style: AppText.cardTitle.copyWith(color: t.ink),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            context.tr(AppStrings.clinicalInsightsFromPatientRecord),
+            style: AppText.secondary.copyWith(color: t.muted),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          Text(
+            '${context.tr(AppStrings.youHave)} $trialCount '
+            '${context.tr(AppStrings.remainingTrial)}',
+            style: AppText.secondary.copyWith(color: t.inkSoft),
+          ),
+          const SizedBox(height: AppSpace.md),
+          AppButton(
+            key: const ValueKey('ai-request-button'),
+            label: context.tr(AppStrings.request),
+            icon: Icons.auto_awesome_rounded,
+            isLoading: isRequesting,
+            expand: true,
+            onPressed: enabled && !isRequesting ? onRequest : null,
+          ),
+        ],
+      ),
+    );
+  }
+}

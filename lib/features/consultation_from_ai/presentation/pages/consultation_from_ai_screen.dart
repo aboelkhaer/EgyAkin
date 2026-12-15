@@ -3,6 +3,7 @@ import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_c
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_header.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_loading.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_opinion_card.dart';
+import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/desktop/desktop_ai_opinions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -75,8 +76,51 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
     }
   }
 
+  Widget _buildDesktop(BuildContext context) {
+    final cubit = ConsultationFromAICubit.get(context);
+    return BlocConsumer<ConsultationFromAICubit, ConsultationFromAIState>(
+      listener: (context, state) {
+        state.maybeWhen(
+          orElse: () {},
+          loaded: (_, __, ___, message, ____) {
+            if (message.isNotEmpty) {
+              customSnackBar(context: context, message: message);
+            }
+          },
+        );
+      },
+      builder: (context, state) {
+        final loaded = state.maybeWhen(
+          loaded: (response, isRequesting, _, __, isSeeMore) =>
+              (response, isRequesting, isSeeMore),
+          orElse: () => null,
+        );
+        final response = loaded?.$1;
+        return DesktopAiOpinions(
+          isLoading: state.maybeWhen(
+            initial: () => true,
+            loading: () => true,
+            orElse: () => false,
+          ),
+          errorMessage: state.maybeWhen(
+            error: (message) => message,
+            orElse: () => null,
+          ),
+          opinions: response?.history?.data ?? const [],
+          isLoadingMore: loaded?.$3 ?? false,
+          trialCount: response?.trialCount ?? 0,
+          isRequesting: loaded?.$2 ?? false,
+          onRequest: () => cubit.sendAIConsultationRequest(widget.patientId),
+          onRetry: () => cubit.getAIConsultationHistory(widget.patientId),
+          scrollController: _cubit?.scrollController,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     final cubit = ConsultationFromAICubit.get(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(

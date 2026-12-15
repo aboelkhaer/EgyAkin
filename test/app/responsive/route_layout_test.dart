@@ -62,6 +62,7 @@ void main() {
       AppRoutes.showSingleFeed,
       AppRoutes.chatRoom,
       AppRoutes.blockedUsers,
+      AppRoutes.consultationFromAi,
     ]) {
       expect(
         RouteLayout.fillsDesktop(
