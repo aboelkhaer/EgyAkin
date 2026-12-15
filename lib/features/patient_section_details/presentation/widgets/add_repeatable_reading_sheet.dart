@@ -1,4 +1,5 @@
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/models/repeatable_reading_entry.dart';
 import 'package:intl/intl.dart';
@@ -94,7 +95,9 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
 
   bool get _canSave => _isDateValid && _isValueValid;
 
+  /// Desktop has a real keyboard, so the value field takes typing there.
   bool get _useEmbeddedNumpad {
+    if (context.isDesktopLayout) return false;
     final kt = widget.keyboardType.toLowerCase();
     return kt == 'number' || kt == 'numeric' || kt == 'decimal';
   }
@@ -437,6 +440,9 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (context.isDesktopLayout)
+                const SizedBox(height: 8)
+              else
               Container(
                 margin: const EdgeInsets.only(top: 8, bottom: 4),
                 width: 36,
@@ -971,6 +977,19 @@ Future<RepeatableReadingEntry?> showAddRepeatableReadingSheet({
   RepeatableReadingEntry? initialEntry,
   String keyboardType = 'text',
 }) {
+  if (context.isDesktopLayout) {
+    return showAppSheet<RepeatableReadingEntry>(
+      context: context,
+      desktopWidth: 440,
+      builder: (ctx) => ColoredBox(
+        color: ctx.tokens.surface,
+        child: AddRepeatableReadingSheet(
+          initialEntry: initialEntry,
+          keyboardType: keyboardType,
+        ),
+      ),
+    );
+  }
   return showModalBottomSheet<RepeatableReadingEntry>(
     context: context,
     isScrollControlled: true,

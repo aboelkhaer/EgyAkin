@@ -2,6 +2,7 @@ import 'package:egy_akin/features/patient_section_details/data/models/patient_re
 import 'package:egy_akin/features/patient_section_details/data/models/get_recommendations_model_response.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 class BuildDoseSection extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -122,7 +123,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
       debugPrint('No dose value provided or empty'); // Debug print
     }
 
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -541,7 +542,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
     // Form key
     final editFormKey = GlobalKey<FormState>();
 
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1043,7 +1044,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
     // Add description controller
     final descriptionController = TextEditingController();
 
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

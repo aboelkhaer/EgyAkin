@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
 import 'package:flutter/material.dart';
 
@@ -52,19 +53,83 @@ Future<T?> showAppDialog<T>({
         ),
       );
     },
-    transitionBuilder: (_, animation, __, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
-          child: child,
+    transitionBuilder: _dialogTransition,
+  );
+}
+
+Widget _dialogTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+  return FadeTransition(
+    opacity: curved,
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+      child: child,
+    ),
+  );
+}
+
+/// A bottom sheet on phones, unchanged: the arguments go straight to
+/// [showModalBottomSheet]. On desktop the same content opens centred, at
+/// most [desktopWidth] px wide, with rounded corners. The content keeps its
+/// own surface; hide its drag handle with `context.isDesktopLayout`.
+Future<T?> showAppSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  double desktopWidth = 520,
+  bool isScrollControlled = false,
+  bool useRootNavigator = false,
+  bool useSafeArea = false,
+  bool isDismissible = true,
+  bool enableDrag = true,
+  Color? backgroundColor,
+  Color? barrierColor,
+}) {
+  if (!context.isDesktopLayout) {
+    return showModalBottomSheet<T>(
+      context: context,
+      builder: builder,
+      isScrollControlled: isScrollControlled,
+      useRootNavigator: useRootNavigator,
+      useSafeArea: useSafeArea,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      backgroundColor: backgroundColor,
+      barrierColor: barrierColor,
+    );
+  }
+  return showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: isDismissible,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: _barrier(context),
+    transitionDuration: _overlayDuration,
+    pageBuilder: (dialogContext, _, __) {
+      final size = MediaQuery.sizeOf(dialogContext);
+      return SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: desktopWidth.clamp(0, size.width - 48),
+              maxHeight: size.height - 48,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Builder(builder: builder),
+              ),
+            ),
+          ),
         ),
       );
     },
+    transitionBuilder: _dialogTransition,
   );
 }
 

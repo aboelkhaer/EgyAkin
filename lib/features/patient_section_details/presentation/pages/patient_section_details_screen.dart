@@ -114,7 +114,7 @@ class _PatientSectionDetailsScreenState
 
   void _showAddRecommendationBottomSheet(BuildContext context) {
     final cubit = PatientSectionDetailsCubit.get(context);
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
