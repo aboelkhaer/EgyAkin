@@ -80,6 +80,12 @@
         mask_all_element_attributes: true,
         before_send: function (event) {
           if (!event || !event.properties) { return event; }
+          if (event.event === '$exception') {
+            // Type and stack only: a message can quote screen text or a URL.
+            delete event.properties.$exception_message;
+            delete event.properties.flutter_error_details;
+            (event.properties.$exception_list || []).forEach(function (item) { if (item) { delete item.value; } });
+          }
           ['$current_url', '$referrer', '$initial_referrer', '$pathname', '$prev_pageview_pathname'].forEach(function (key) {
             if (key in event.properties) { event.properties[key] = key === '$pathname' ? clean('https://x' + event.properties[key]).replace('https://x', '') : clean(event.properties[key]); }
           });

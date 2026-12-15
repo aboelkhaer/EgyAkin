@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -39,6 +40,7 @@ class AppAnalytics {
   static const _allowedProperties = {'equation', 'reason', 'source', 'type'};
 
   static bool _enabled = false;
+  static String _environment = '';
   static String _idPrefix = '';
   static String? _identifiedId;
   static String? _lastTab;
@@ -101,9 +103,8 @@ class AppAnalytics {
       }
 
       _idPrefix = environment == 'production' ? '' : '$environment-';
-      await Posthog().register('environment', environment);
-      await Posthog().register('site', 'app');
-      await Posthog().register('platform', platformName);
+      _environment = environment;
+      await _registerSuperProperties();
       _enabled = true;
     } catch (e) {
       debugPrint('Analytics init skipped: $e');
@@ -135,7 +136,19 @@ class AppAnalytics {
     if (!_enabled) return;
     _identifiedId = null;
     _lastTab = null;
-    await _guard(() => Posthog().reset());
+    await _guard(() async {
+      await Posthog().reset();
+      // reset() also clears registered properties; every tile filters on them.
+      await _registerSuperProperties();
+    });
+  }
+
+  /// Properties on every event: which environment, which surface, which
+  /// platform. Dashboards filter on all three.
+  static Future<void> _registerSuperProperties() async {
+    await Posthog().register('environment', _environment);
+    await Posthog().register('site', 'app');
+    await Posthog().register('platform', platformName);
   }
 
   /// A screen view for a page opened outside a named route (desktop side
@@ -155,17 +168,75 @@ class AppAnalytics {
     await _guard(() => Posthog().screen(screenName: '/tab/$tabName'));
   }
 
-  /// The screen name PostHog gets for a route: the path only, numeric
-  /// segments replaced, so arguments in a web URL never leave the device.
+  /// Screen names that may leave the device: the app's own route names.
+  /// Anything else (a web URL typed by hand, a deep link carrying a token)
+  /// is sent as `other`.
+  static const _knownScreens = {
+    AppRoutes.splash,
+    AppRoutes.onboarding,
+    AppRoutes.welcome,
+    AppRoutes.signIn,
+    AppRoutes.register,
+    AppRoutes.home,
+    AppRoutes.currentPatients,
+    AppRoutes.allPatients,
+    AppRoutes.doctorProfile,
+    AppRoutes.search,
+    AppRoutes.patientSections,
+    AppRoutes.patientSectionDetails,
+    AppRoutes.contactUs,
+    AppRoutes.addPatient,
+    AppRoutes.outcome,
+    AppRoutes.comments,
+    AppRoutes.postDetails,
+    AppRoutes.notification,
+    AppRoutes.resetPassword,
+    AppRoutes.emailVerification,
+    AppRoutes.doctorInfoView,
+    AppRoutes.gfrCalculator,
+    AppRoutes.changePassword,
+    AppRoutes.profilePatients,
+    AppRoutes.aboutUs,
+    AppRoutes.sendConsultation,
+    AppRoutes.consultation,
+    AppRoutes.consultationDetails,
+    AppRoutes.community,
+    AppRoutes.showSingleFeed,
+    AppRoutes.consultationFromAi,
+    AppRoutes.createPostInCommunity,
+    AppRoutes.groupDetailsInCommunity,
+    AppRoutes.allGroupsInCommunity,
+    AppRoutes.inviteMemberToGroupInCommunity,
+    AppRoutes.createGroupInCommunity,
+    AppRoutes.communitySearch,
+    AppRoutes.savedPosts,
+    AppRoutes.allDoctorPosts,
+    AppRoutes.webview,
+    AppRoutes.markedPatients,
+    AppRoutes.chatRoom,
+    AppRoutes.inboxMemberSearch,
+    AppRoutes.inboxGroupCreate,
+    AppRoutes.inboxArchived,
+    AppRoutes.inboxGlobalSearch,
+    AppRoutes.chatInfo,
+    AppRoutes.blockedUsers,
+    AppRoutes.chatAddMembers,
+    AppRoutes.chatForward,
+    AppRoutes.chatSearch,
+    AppRoutes.chatMediaGallery,
+    AppRoutes.voiceRecord,
+    AppRoutes.aiFormUpload,
+    AppRoutes.createPoll,
+    AppRoutes.more,
+    AppRoutes.achievements,
+  };
+
+  /// The screen name PostHog gets for a route: one of [_knownScreens] or
+  /// `other`, never a path that came from outside the app.
   static String? screenNameFor(String? routeName) {
     if (routeName == null || routeName.trim().isEmpty) return null;
     final path = Uri.tryParse(routeName.trim())?.path ?? '';
-    if (path.isEmpty) return null;
-    final cleaned = path
-        .split('/')
-        .map((segment) => RegExp(r'\d').hasMatch(segment) ? ':id' : segment)
-        .join('/');
-    return cleaned.length > 60 ? cleaned.substring(0, 60) : cleaned;
+    return _knownScreens.contains(path) ? path : 'other';
   }
 
   /// A push or local notification the doctor tapped.

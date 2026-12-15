@@ -47,20 +47,19 @@ void main() {
   });
 
   group('screenNameFor', () {
-    test('keeps fixed route names', () {
+    test('keeps the app\'s own route names', () {
       expect(AppAnalytics.screenNameFor('/patientSection'), '/patientSection');
       expect(AppAnalytics.screenNameFor('/'), '/');
-    });
-
-    test('drops query strings and replaces numeric segments', () {
       expect(
         AppAnalytics.screenNameFor('/showSingleFeed?postId=42&q=Ahmed'),
         '/showSingleFeed',
       );
-      expect(
-        AppAnalytics.screenNameFor('/patient/4242/section/7'),
-        '/patient/:id/section/:id',
-      );
+    });
+
+    test('sends anything else as other', () {
+      expect(AppAnalytics.screenNameFor('/invite/abcToken'), 'other');
+      expect(AppAnalytics.screenNameFor('/patient/4242'), 'other');
+      expect(AppAnalytics.screenNameFor('/Ahmed Ali'), 'other');
     });
 
     test('ignores empty names', () {

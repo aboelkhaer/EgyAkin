@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool? _cachedHideClinical;
   PersistentTabController? _observedTabs;
   bool _routeObserved = false;
+  bool _tabsReady = false;
 
   void _observeTabs() {
     final tabs = cubit?.tabsController;
@@ -52,19 +53,23 @@ class _HomeScreenState extends State<HomeScreen>
     final index = homeCubit.tabsController.index;
     final onInbox = index == homeCubit.inboxTabIndex;
     AppScreenTracker.setInboxTabSelected(onInbox);
-    unawaited(AppAnalytics.tab(_tabName(homeCubit, index)));
+    // The tab layout is known only once the local user type has loaded.
+    if (_tabsReady) unawaited(AppAnalytics.tab(_tabName(homeCubit, index)));
     if (!sl.isRegistered<InboxCubit>()) return;
     sl<InboxCubit>().setChatsListVisible(onInbox);
   }
 
   /// The tab's name for analytics; the index alone depends on the user type.
   String _tabName(HomeCubit homeCubit, int index) {
-    if (index == homeCubit.homeTabIndex) return 'home';
+    // Community, chats, notifications and profile move with the user type
+    // (community is index 0 when the clinical tabs are hidden), so they are
+    // matched before the fixed home and patients indexes.
     if (index == homeCubit.communityTabIndex) return 'community';
     if (index == homeCubit.inboxTabIndex) return 'chats';
     if (index == homeCubit.notificationsTabIndex) return 'notifications';
     if (index == homeCubit.profileTabIndex) return 'profile';
     if (index == homeCubit.patientsTabIndex) return 'patients';
+    if (index == homeCubit.homeTabIndex) return 'home';
     return 'tab_$index';
   }
 
@@ -103,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen>
     () async {
       await cubit!.getDoctorDataFromLocal(emitState: false);
       if (!mounted) return;
+      _tabsReady = true;
       cubit!.tabsController.jumpToTab(cubit!.mapNavPage(widget.page));
       // Rebuild nav from local user_type before getHome emits loading.
       setState(() {});
