@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_posts_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -346,12 +347,7 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                                             return const SizedBox.shrink();
                                           }
 
-                                          return PopupMenuButton<String>(
-                                                  icon: Icon(
-                                                    Icons.more_vert,
-                                                    color: titleColor,
-                                                  ),
-                                                  onSelected: (String value) {
+                                          void onSelected(String value) {
                                                     switch (value) {
                                                       case 'Report':
                                                         debugPrint(
@@ -380,7 +376,18 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                                                         );
                                                         break;
                                                     }
-                                                  },
+                                                  }
+
+                                          if (context.isDesktopLayout) {
+                                            return DesktopPostMenuButton(onSelected: onSelected);
+                                          }
+
+                                          return PopupMenuButton<String>(
+                                                  icon: Icon(
+                                                    Icons.more_vert,
+                                                    color: titleColor,
+                                                  ),
+                                                  onSelected: onSelected,
                                                   itemBuilder:
                                                       (BuildContext context) {
                                                     return [

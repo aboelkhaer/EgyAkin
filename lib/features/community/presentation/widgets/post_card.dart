@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
@@ -426,11 +427,7 @@ class PostCard extends StatelessWidget {
                                                 homeData: homeDataModel,
                                               );
 
-                                              return PopupMenuButton<String>(
-                                                      icon: const Icon(
-                                                          Icons.more_vert),
-                                                      onSelected:
-                                                          (String value) {
+                                              void onSelected(String value) {
                                                         switch (value) {
                                                           case 'Report':
                                                             debugPrint(
@@ -479,7 +476,16 @@ class PostCard extends StatelessWidget {
 
                                                             break;
                                                         }
-                                                      },
+                                                      }
+
+                                              if (context.isDesktopLayout) {
+                                                return DesktopPostMenuButton(onSelected: onSelected);
+                                              }
+
+                                              return PopupMenuButton<String>(
+                                                      icon: const Icon(
+                                                          Icons.more_vert),
+                                                      onSelected: onSelected,
                                                       itemBuilder: (BuildContext
                                                           context) {
                                                         return [
