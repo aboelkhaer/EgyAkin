@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'dart:developer';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/question_pairs.dart';
@@ -193,19 +194,19 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   }
 
   Future<void> _openVoice(AddPatientCubit cubit) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: AppRoutes.voiceRecord),
-        builder: (_) => BlocProvider(
-          create: (_) => sl<RecordCubit>(),
-          child: RecordScreen(
-            questions: cubit.questionModelList ?? [],
-            source: 'add_patient',
-            sectionId: '1',
-            aiMode: 'voice',
-            aiHintHtml: cubit.addPatientAiHint,
-            aiVoiceTime: cubit.addPatientAiVoiceTime,
-          ),
+    final result = await pushPageOrDialog<Object?>(
+      context,
+      name: AppRoutes.voiceRecord,
+      width: 520,
+      builder: (_) => BlocProvider(
+        create: (_) => sl<RecordCubit>(),
+        child: RecordScreen(
+          questions: cubit.questionModelList ?? [],
+          source: 'add_patient',
+          sectionId: '1',
+          aiMode: 'voice',
+          aiHintHtml: cubit.addPatientAiHint,
+          aiVoiceTime: cubit.addPatientAiVoiceTime,
         ),
       ),
     );

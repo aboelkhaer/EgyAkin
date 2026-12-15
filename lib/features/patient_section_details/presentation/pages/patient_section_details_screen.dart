@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/ai_form_upload/presentation/pages/ai_form_upload_screen.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/build_dose_section.dart';
@@ -358,19 +359,19 @@ class _PatientSectionDetailsScreenState
   }
 
   Future<void> _openVoice(PatientSectionDetailsCubit cubit) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: AppRoutes.voiceRecord),
-        builder: (_) => BlocProvider(
-          create: (_) => sl<RecordCubit>(),
-          child: RecordScreen(
-            questions: cubit.questionModelList,
-            source: 'section_details',
-            sectionId: widget.sectionModel.sectionId.toString(),
-            aiMode: 'voice',
-            aiHintHtml: cubit.sectionAiHint,
-            aiVoiceTime: cubit.sectionAiVoiceTime,
-          ),
+    final result = await pushPageOrDialog<Object?>(
+      context,
+      name: AppRoutes.voiceRecord,
+      width: 520,
+      builder: (_) => BlocProvider(
+        create: (_) => sl<RecordCubit>(),
+        child: RecordScreen(
+          questions: cubit.questionModelList,
+          source: 'section_details',
+          sectionId: widget.sectionModel.sectionId.toString(),
+          aiMode: 'voice',
+          aiHintHtml: cubit.sectionAiHint,
+          aiVoiceTime: cubit.sectionAiVoiceTime,
         ),
       ),
     );
@@ -381,12 +382,12 @@ class _PatientSectionDetailsScreenState
   }
 
   Future<void> _openImageAi(PatientSectionDetailsCubit cubit) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: AppRoutes.aiFormUpload),
-        builder: (_) => AiFormUploadScreen(
-          sectionId: widget.sectionModel.sectionId.toString(),
-        ),
+    final result = await pushPageOrDialog<Object?>(
+      context,
+      name: AppRoutes.aiFormUpload,
+      width: 640,
+      builder: (_) => AiFormUploadScreen(
+        sectionId: widget.sectionModel.sectionId.toString(),
       ),
     );
     if (result is Map) {

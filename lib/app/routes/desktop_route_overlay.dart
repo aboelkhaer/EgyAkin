@@ -49,3 +49,25 @@ Future<T?> pushNamedOrOverlay<T>(
     ),
   };
 }
+
+/// Like [pushNamedOrOverlay], for a page built in place rather than by
+/// [RouteGenerator]: a dialog [width] wide on desktop, otherwise a page
+/// route named [name].
+Future<T?> pushPageOrDialog<T>(
+  BuildContext context, {
+  required String name,
+  required WidgetBuilder builder,
+  double width = 480,
+}) {
+  if (context.isDesktopLayout) {
+    return showAppDialog<T>(
+      context: context,
+      width: width,
+      builder: (dialogContext) =>
+          LayoutWidthMediaQuery(child: builder(dialogContext)),
+    );
+  }
+  return Navigator.of(context).push<T>(
+    MaterialPageRoute(settings: RouteSettings(name: name), builder: builder),
+  );
+}

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/if_outcome_not_submitted.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/if_outcome_submitted.dart';
@@ -57,19 +58,19 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
   }
 
   Future<void> _openVoice(OutcomeCubit outcomeCubit) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        settings: const RouteSettings(name: AppRoutes.voiceRecord),
-        builder: (_) => BlocProvider(
-          create: (_) => sl<RecordCubit>(),
-          child: RecordScreen(
-            questions: outcomeCubit.questionModelList,
-            source: 'outcome',
-            sectionId: '8',
-            aiMode: 'voice',
-            aiHintHtml: outcomeCubit.outcomeAiHint,
-            aiVoiceTime: outcomeCubit.outcomeAiVoiceTime,
-          ),
+    final result = await pushPageOrDialog<Object?>(
+      context,
+      name: AppRoutes.voiceRecord,
+      width: 520,
+      builder: (_) => BlocProvider(
+        create: (_) => sl<RecordCubit>(),
+        child: RecordScreen(
+          questions: outcomeCubit.questionModelList,
+          source: 'outcome',
+          sectionId: '8',
+          aiMode: 'voice',
+          aiHintHtml: outcomeCubit.outcomeAiHint,
+          aiVoiceTime: outcomeCubit.outcomeAiVoiceTime,
         ),
       ),
     );

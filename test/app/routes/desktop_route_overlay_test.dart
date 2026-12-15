@@ -110,4 +110,33 @@ void main() {
     expect(opened, {'contextId': 3});
     expect(find.byType(ChatSearchScreen), findsNothing);
   });
+
+  for (final desktop in [true, false]) {
+    testWidgets(
+        'a page built in place opens as a dialog on desktop '
+        '(desktop: $desktop) and returns its result', (tester) async {
+      final context = await _pump(tester, desktop: desktop);
+      Object? result;
+      pushPageOrDialog<Object?>(
+        context,
+        name: AppRoutes.voiceRecord,
+        width: 520,
+        builder: (pageContext) => Scaffold(
+          key: const ValueKey('voice-page'),
+          body: TextButton(
+            onPressed: () => Navigator.of(pageContext).pop({'q1': 'yes'}),
+            child: const Text('Done'),
+          ),
+        ),
+      ).then((value) => result = value);
+      await tester.pumpAndSettle();
+
+      final page = find.byKey(const ValueKey('voice-page'));
+      expect(tester.getSize(page).width, desktop ? 520 : 400);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(result, {'q1': 'yes'});
+      expect(page, findsNothing);
+    });
+  }
 }
