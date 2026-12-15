@@ -5,14 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 import '../desktop_harness.dart';
 
 class _History implements GetAiConsultationHistoryUsecase {
-  _History(this.response);
+  _History(this.response, {this.olderPage});
 
   final GetAiConsultationHistoryModelResponse response;
+
+  /// Returned for page 2.
+  final GetAiConsultationHistoryModelResponse? olderPage;
+  final pages = <int>[];
 
   @override
   Future<Either<Failure, GetAiConsultationHistoryModelResponse>> execute(
     GetAiConsultationHistoryUsecaseInput input,
-  ) async => Right(response);
+  ) async {
+    pages.add(input.page);
+    return Right(input.page == 2 ? olderPage! : response);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -99,5 +106,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ai-opinions-list')), findsNothing);
     expect(find.byKey(const ValueKey('ai-request-button')), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('older opinions load when the first page fits the window', (
+    tester,
+  ) async {
+    const older = GetAiConsultationHistoryModelResponse(
+      trialCount: 3,
+      history: ConsultationHistory(
+        currentPage: 2,
+        lastPage: 2,
+        data: [ConsultationData(id: 0, response: 'First visit opinion')],
+      ),
+    );
+    final history = _History(
+      const GetAiConsultationHistoryModelResponse(
+        trialCount: 3,
+        history: ConsultationHistory(
+          currentPage: 1,
+          lastPage: 2,
+          data: [ConsultationData(id: 1, response: 'Latest opinion')],
+        ),
+      ),
+      olderPage: older,
+    );
+    final cubit = ConsultationFromAICubit(history, _Send());
+    await pumpDesktop(tester, _page(cubit));
+    await tester.pumpAndSettle();
+
+    expect(history.pages, [1, 2]);
+    expect(
+      find.textContaining('First visit', findRichText: true),
+      findsOneWidget,
+    );
+  }, variant: desktopWidths);
+
+  testWidgets('Request is off with no trials left', (tester) async {
+    final send = _Send();
+    final cubit = ConsultationFromAICubit(
+      _History(
+        const GetAiConsultationHistoryModelResponse(
+          trialCount: 0,
+          history: ConsultationHistory(data: []),
+        ),
+      ),
+      send,
+    );
+    await pumpDesktop(tester, _page(cubit));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('ai-request-button')));
+    await tester.pumpAndSettle();
+    expect(send.requested, isEmpty);
+  }, variant: desktopWidths);
+
+  testWidgets('dark RTL: opinions and the request card build', (tester) async {
+    final cubit = ConsultationFromAICubit(_History(history), _Send());
+    await pumpDesktop(tester, _page(cubit), dark: true, rtl: true);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('ai-request-card')), findsOneWidget);
   }, variant: desktopWidths);
 }

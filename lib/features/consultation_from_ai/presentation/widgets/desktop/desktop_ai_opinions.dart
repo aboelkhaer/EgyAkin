@@ -14,6 +14,8 @@ class DesktopAiOpinions extends StatelessWidget {
     required this.errorMessage,
     required this.opinions,
     required this.isLoadingMore,
+    required this.hasMore,
+    required this.onLoadMore,
     required this.trialCount,
     required this.isRequesting,
     required this.onRequest,
@@ -27,6 +29,13 @@ class DesktopAiOpinions extends StatelessWidget {
   final String? errorMessage;
   final List<ConsultationData> opinions;
   final bool isLoadingMore;
+
+  /// Older opinions are left to load.
+  final bool hasMore;
+
+  /// Loads the next page; also called when the loaded ones fit without
+  /// scrolling, since a tall window would never scroll to ask for more.
+  final VoidCallback onLoadMore;
   final int trialCount;
   final bool isRequesting;
   final VoidCallback onRequest;
@@ -99,6 +108,16 @@ class DesktopAiOpinions extends StatelessWidget {
       return AppEmptyState(
         message: context.tr(AppStrings.clinicalInsightsFromPatientRecord),
       );
+    }
+    if (hasMore && !isLoadingMore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = scrollController;
+        if (controller != null &&
+            controller.hasClients &&
+            controller.position.maxScrollExtent <= 0) {
+          onLoadMore();
+        }
+      });
     }
     return ListView.separated(
       key: const ValueKey('ai-opinions-list'),
@@ -229,7 +248,9 @@ class _RequestCard extends StatelessWidget {
             icon: Icons.auto_awesome_rounded,
             isLoading: isRequesting,
             expand: true,
-            onPressed: enabled && !isRequesting ? onRequest : null,
+            onPressed: enabled && trialCount > 0 && !isRequesting
+                ? onRequest
+                : null,
           ),
         ],
       ),

@@ -108,6 +108,12 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
           ),
           opinions: response?.history?.data ?? const [],
           isLoadingMore: loaded?.$3 ?? false,
+          hasMore: !cubit.isLastPage && (response?.history?.lastPage ?? 1) > 1,
+          onLoadMore: () {
+            if (cubit.isLoadingMoreForScroll) return;
+            cubit.isLoadingMoreForScroll = true;
+            cubit.loadMorePatients(widget.patientId);
+          },
           trialCount: response?.trialCount ?? 0,
           isRequesting: loaded?.$2 ?? false,
           onRequest: () => cubit.sendAIConsultationRequest(widget.patientId),
