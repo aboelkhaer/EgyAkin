@@ -108,6 +108,12 @@ void main() {
     openDesktopAchievements(doctorId: '7');
     await tester.pumpAndSettle();
     expect(find.byType(DesktopAchievementsPage), findsOneWidget);
+    expect(
+      ModalRoute.of(
+        tester.element(find.byType(DesktopAchievementsPage)),
+      )?.settings.name,
+      AppRoutes.achievements,
+    );
     expect(find.text('Badge 7'), findsOneWidget);
     await tester.tap(find.text(AppStrings.profile));
     await tester.pumpAndSettle();

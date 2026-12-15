@@ -94,6 +94,10 @@ class AppRoutes {
   static const String createPoll = '/createPoll';
   static const String more = '/more';
 
+  /// Only names the desktop achievements page for the sidebar; it is
+  /// pushed directly, not through the route table.
+  static const String achievements = '/achievements';
+
   /// Desktop widget gallery. Debug and profile builds only.
   static const String devComponents = '/dev/components';
 }

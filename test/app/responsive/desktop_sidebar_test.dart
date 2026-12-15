@@ -84,6 +84,10 @@ void main() {
         _selected(cubit, AppRoutes.gfrCalculator),
         DesktopDestination.gfrCalculator,
       );
+      expect(
+        _selected(cubit, AppRoutes.achievements),
+        DesktopDestination.profile,
+      );
       expect(_selected(cubit, AppRoutes.addPatient), isNull);
       expect(_selected(cubit, null), isNull);
     });

@@ -5,6 +5,7 @@ import 'package:egy_akin/exports.dart';
 Future<void>? openDesktopAchievements({required String doctorId}) {
   return navigatorKey.currentState?.push<void>(
     MaterialPageRoute(
+      settings: const RouteSettings(name: AppRoutes.achievements),
       builder: (_) => BlocProvider(
         create: (_) =>
             DoctorInfoViewCubit(sl(), sl(), sl(), sl(), sl(), sl()),

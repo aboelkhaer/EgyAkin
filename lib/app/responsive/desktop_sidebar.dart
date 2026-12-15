@@ -63,6 +63,7 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.inboxGlobalSearch: DesktopDestination.chats,
     AppRoutes.notification: DesktopDestination.notifications,
     AppRoutes.more: DesktopDestination.profile,
+    AppRoutes.achievements: DesktopDestination.profile,
     AppRoutes.changePassword: DesktopDestination.profile,
     AppRoutes.aboutUs: DesktopDestination.profile,
     AppRoutes.contactUs: DesktopDestination.profile,
