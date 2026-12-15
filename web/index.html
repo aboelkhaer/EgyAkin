@@ -137,14 +137,23 @@
     @keyframes egy-spin {
       to { transform: rotate(360deg); }
     }
-    @media (prefers-color-scheme: dark) {
-      html, body { background: #121212; }
-      #egy-loading .egy-spinner {
-        border-color: rgba(139, 92, 246, 0.25);
-        border-top-color: #8b5cf6;
-      }
+    html.egy-dark, html.egy-dark body { background: #121212; }
+    html.egy-dark #egy-loading .egy-spinner {
+      border-color: rgba(139, 92, 246, 0.25);
+      border-top-color: #8b5cf6;
     }
   </style>
+  <script>
+    // Light unless the user saved dark, or saved "system" on a dark device.
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('flutter.theme_mode') || '"light"');
+        var dark = saved === 'dark' || (saved === 'system' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('egy-dark');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="egy-loading" aria-label="Loading EgyAkin">

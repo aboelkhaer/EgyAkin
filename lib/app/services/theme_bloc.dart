@@ -47,7 +47,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
       InitializeTheme event, Emitter<ThemeState> emit) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedTheme = prefs.getString(_themeKey) ?? _systemTheme;
+      final savedTheme = prefs.getString(_themeKey) ?? _lightTheme;
 
       ThemeMode themeMode;
       bool isDarkMode;
@@ -71,11 +71,8 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
       emit(ThemeLoaded(themeMode: themeMode, isDarkMode: isDarkMode));
       NativeThemeSync.sync(themeMode);
     } catch (e) {
-      emit(ThemeLoaded(
-        themeMode: ThemeMode.system,
-        isDarkMode: _isSystemDarkMode(),
-      ));
-      NativeThemeSync.sync(ThemeMode.system);
+      emit(ThemeLoaded(themeMode: ThemeMode.light, isDarkMode: false));
+      NativeThemeSync.sync(ThemeMode.light);
     }
   }
 
@@ -157,6 +154,6 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
           return _systemTheme;
       }
     }
-    return _systemTheme;
+    return _lightTheme;
   }
 }

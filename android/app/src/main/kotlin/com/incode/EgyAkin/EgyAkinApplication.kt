@@ -18,7 +18,7 @@ class EgyAkinApplication : Application() {
 
     private fun applySavedNightMode() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        when (prefs.getString(THEME_KEY, "system")) {
+        when (prefs.getString(THEME_KEY, "light")) {
             "dark" -> setNightMode(
                 AppCompatDelegate.MODE_NIGHT_YES,
                 UiModeManager.MODE_NIGHT_YES,

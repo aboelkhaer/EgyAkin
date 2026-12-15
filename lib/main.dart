@@ -284,7 +284,7 @@ class _MyAppState extends State<MyApp> {
                       darkTheme: Themes.darkTheme,
                       themeMode: themeState is ThemeLoaded
                           ? themeState.themeMode
-                          : ThemeMode.system,
+                          : ThemeMode.light,
                       locale: state is LocalizationLoaded
                           ? state.locale
                           : (LocalizationService.instance.isInitialized

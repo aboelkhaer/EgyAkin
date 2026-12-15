@@ -68,7 +68,7 @@ import UserNotifications
   }
 
   private func applySavedThemeStyle() {
-    let theme = UserDefaults.standard.string(forKey: "flutter.theme_mode") ?? "system"
+    let theme = UserDefaults.standard.string(forKey: "flutter.theme_mode") ?? "light"
     applyInterfaceStyle(theme)
   }
 
