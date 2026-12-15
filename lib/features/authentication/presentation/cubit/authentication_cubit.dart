@@ -1,17 +1,18 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'package:egy_akin/app/constants/oauth_web_config.dart';
+import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/shared/functions/device_info_helper.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
-import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
-import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
+import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../exports.dart';
 
@@ -388,8 +389,18 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     emit(const AuthenticationState.loading());
 
     try {
+      if (kIsWeb && !OAuthWebConfig.hasGoogleWebClient) {
+        emit(const AuthenticationState.error(
+          'Google Sign-In on web needs a Web OAuth client ID. '
+          'Pass --dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_ID.apps.googleusercontent.com '
+          'and add this origin under Authorized JavaScript origins in Google Cloud.',
+        ));
+        return;
+      }
+
       final GoogleSignIn googleSignIn = GoogleSignIn(
-        scopes: ['email', 'profile'],
+        scopes: const ['email', 'profile'],
+        clientId: kIsWeb ? OAuthWebConfig.googleWebClientId : null,
       );
 
       GoogleSignInAccount? googleUser;
@@ -534,20 +545,36 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     emit(const AuthenticationState.loading());
 
     try {
-      // Check if Apple Sign-In is available
-      final isAvailable = await SignInWithApple.isAvailable();
-      if (!isAvailable) {
+      if (kIsWeb && !OAuthWebConfig.hasAppleWebConfig) {
         emit(const AuthenticationState.error(
-            'Apple Sign-In is not available on this device. Please use iOS 13.0 or later.'));
+          'Apple Sign-In on web needs a Services ID. '
+          'Pass --dart-define=APPLE_SERVICE_ID=your.service.id '
+          'and register the redirect URL in Apple Developer.',
+        ));
         return;
       }
 
-      // Request Apple Sign-In
+      // Check if Apple Sign-In is available (native / JS SDK).
+      final isAvailable = await SignInWithApple.isAvailable();
+      if (!isAvailable) {
+        emit(const AuthenticationState.error(
+          'Apple Sign-In is not available on this device.',
+        ));
+        return;
+      }
+
+      // Request Apple Sign-In (web needs Services ID + redirect URI).
       final appleCredential = await SignInWithApple.getAppleIDCredential(
         scopes: [
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
+        webAuthenticationOptions: kIsWeb
+            ? WebAuthenticationOptions(
+                clientId: OAuthWebConfig.appleServiceId,
+                redirectUri: Uri.parse(OAuthWebConfig.appleRedirectUri),
+              )
+            : null,
       );
 
       final String? identityToken = appleCredential.identityToken;

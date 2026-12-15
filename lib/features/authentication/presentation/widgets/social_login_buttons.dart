@@ -13,9 +13,8 @@ class SocialLoginButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Google needs a web OAuth client ID and Apple a Services ID before
-    // either works in the browser; email/password only until then.
-    if (kIsWeb) return const SizedBox.shrink();
+    final showApple = AppPlatform.isIOS || kIsWeb;
+
     return BlocBuilder<AuthenticationCubit, AuthenticationState>(
       builder: (context, state) {
         return state.maybeWhen(
@@ -99,7 +98,7 @@ class SocialLoginButtons extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (AppPlatform.isIOS) ...[
+                    if (showApple) ...[
                       SizedBox(width: 10.w),
                       Expanded(
                         child: _SocialButton(
