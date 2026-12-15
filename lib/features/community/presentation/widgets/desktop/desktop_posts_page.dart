@@ -71,6 +71,7 @@ class DesktopPostsPage extends StatelessWidget {
       value: sl<TrendingCubit>(),
       child: DesktopCommunitySideColumn(
         myGroups: resolveMyGroupsInCommunityCubit(),
+        savedCount: homeDataModel.savedPosts,
         onOpenTrend: (tag) => navigatorKey.currentState?.pushNamed(
           AppRoutes.communitySearch,
           arguments: AppRoutesArgs.communitySearchRouteArgs(
@@ -96,6 +97,19 @@ class DesktopPostsPage extends StatelessWidget {
             currentDoctorModel: currentDoctorModel,
             homeDataModel: homeDataModel,
             initialTab: 0,
+          ),
+        ),
+        onOpenSaved: () => navigatorKey.currentState?.pushNamed(
+          AppRoutes.savedPosts,
+          arguments: AppRoutesArgs.savedPostsRouteArgs(
+            currentDoctorModel: currentDoctorModel,
+            homeDataModel: homeDataModel,
+            doctorId: currentDoctorModel.id.toString(),
+            doctorName: doctorName(
+              firstName: currentDoctorModel.firstName.toString(),
+              lastName: currentDoctorModel.lastName.toString(),
+              role: homeDataModel.isSyndicateCardRequired.toString(),
+            ),
           ),
         ),
       ),

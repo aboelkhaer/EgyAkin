@@ -372,60 +372,58 @@ class _DesktopCommunitySideColumnState
                 ),
               ),
         ),
-        if (widget.onOpenSaved != null) ...[
-          const SizedBox(height: AppSpace.lg),
-          AppCard(
-            onTap: widget.onOpenSaved,
-            padding: const EdgeInsets.all(AppSpace.lg),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: t.primarySoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.bookmark_rounded,
-                    size: 20,
-                    color: t.primaryText,
-                  ),
+        const SizedBox(height: AppSpace.lg),
+        AppCard(
+          onTap: widget.onOpenSaved,
+          padding: const EdgeInsets.all(AppSpace.lg),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr(AppStrings.savedPosts),
-                        style: AppText.cardTitle.copyWith(
-                          fontSize: 15,
-                          color: t.ink,
-                        ),
+                child: Icon(
+                  Icons.bookmark_rounded,
+                  size: 20,
+                  color: t.primaryText,
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr(AppStrings.savedPosts),
+                      style: AppText.cardTitle.copyWith(
+                        fontSize: 15,
+                        color: t.ink,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        ((widget.savedCount ?? '').isNotEmpty &&
-                                widget.savedCount != 'null')
-                            ? '${widget.savedCount} ${context.tr(AppStrings.saved)}'
-                            : context.tr(AppStrings.bookmarkPostsToRevisit),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      ((widget.savedCount ?? '').isNotEmpty &&
+                              widget.savedCount != 'null')
+                          ? '${widget.savedCount} ${context.tr(AppStrings.saved)}'
+                          : context.tr(AppStrings.bookmarkPostsToRevisit),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                  ],
                 ),
-                AppLink(
-                  label: context.tr(AppStrings.open),
-                  onTap: widget.onOpenSaved,
-                ),
-              ],
-            ),
+              ),
+              AppLink(
+                label: context.tr(AppStrings.open),
+                onTap: widget.onOpenSaved,
+              ),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
