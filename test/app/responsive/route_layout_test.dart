@@ -59,6 +59,7 @@ void main() {
     for (final route in [
       AppRoutes.markedPatients,
       AppRoutes.profilePatients,
+      AppRoutes.showSingleFeed,
     ]) {
       expect(
         RouteLayout.fillsDesktop(

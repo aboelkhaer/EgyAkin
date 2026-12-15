@@ -5,6 +5,8 @@ import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/desktop/desktop_single_post.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../exports.dart';
 
@@ -234,8 +236,46 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
     return items;
   }
 
+  Widget _desktopPost(PostCommunityModel feed) {
+    return DesktopSinglePost(
+      feed: feed,
+      homeDataModel: widget.homeDataModel,
+      currentDoctorModel: widget.currentDoctorModel,
+      commentsScrollController: _scrollController,
+      composerKey: _cubit.composerKey,
+      canManage: _canManagePost(feed),
+      onMenuSelected: (value) => _onMenuSelected(value, feed, false),
+      onOpenDoctor: () => _openDoctorProfile(feed),
+    );
+  }
+
+  Widget _buildDesktop() {
+    if (!widget.isComeFromNotification) return _desktopPost(widget.feed);
+    return BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
+      bloc: _cubit,
+      builder: (context, state) {
+        final resolvedFeed = _currentFeed;
+        if (resolvedFeed != null) return _desktopPost(resolvedFeed);
+        return ColoredBox(
+          color: context.tokens.page,
+          child: state.maybeWhen(
+            orElse: () => const Center(child: CircularProgressIndicator()),
+            error: (_) => Center(
+              child: AppEmptyState(
+                message: context.tr(AppStrings.thisContentIsNoLongerAvailable),
+                actionLabel: context.tr(AppStrings.back),
+                onAction: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop();
     final feedToUse = _currentFeed ?? widget.feed;
 
     return BlocBuilder<ThemeBloc, ThemeState>(
