@@ -1,0 +1,133 @@
+# Build the Flutter web app and deploy it to Hostinger with scripts/deploy_web.sh.
+#
+# Manual only: Actions tab -> "Deploy web" -> Run workflow, pick the branch and
+# the environment. dev runs only from `development`, production only from `main`.
+# The SSH credentials are GitHub Environment secrets (see docs/deploy-web-ci.md).
+name: Deploy web
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target (dev = app-dev.egyakin.com from development, production = app.egyakin.com from main)"
+        type: choice
+        options:
+          - dev
+          - production
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'production' && 'https://app.egyakin.com' || 'https://app-dev.egyakin.com' }}
+    env:
+      FLUTTER_VERSION: 3.47.5
+    steps:
+      - name: Check branch matches environment
+        env:
+          TARGET: ${{ inputs.environment }}
+          REF: ${{ github.ref }}
+        run: |
+          case "$TARGET" in
+            dev)        expected="refs/heads/development" ;;
+            production) expected="refs/heads/main" ;;
+            *) echo "::error::Unknown environment '$TARGET'"; exit 1 ;;
+          esac
+          if [ "$REF" != "$expected" ]; then
+            echo "::error::$TARGET deploys only from ${expected#refs/heads/}, but this run uses $REF. Pick that branch in 'Use workflow from'."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # deploy_web.sh calls `fvm spawn <version> ...` so a developer's Mac never
+      # switches its global Flutter. On the runner Flutter is already pinned, so
+      # a tiny shim forwards those calls to it.
+      - name: Add fvm shim
+        run: |
+          shim_dir="$RUNNER_TEMP/fvm-shim"
+          mkdir -p "$shim_dir"
+          cat > "$shim_dir/fvm" <<'SHIM'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [ "${1:-}" != "spawn" ]; then
+            echo "fvm shim: only 'fvm spawn <version> ...' is supported" >&2
+            exit 1
+          fi
+          if [ "${2:-}" != "$FLUTTER_VERSION" ]; then
+            echo "fvm shim: asked for Flutter ${2:-?}, runner has $FLUTTER_VERSION" >&2
+            exit 1
+          fi
+          shift 2
+          exec flutter "$@"
+          SHIM
+          chmod +x "$shim_dir/fvm"
+          echo "$shim_dir" >> "$GITHUB_PATH"
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          for name in SSH_KEY SSH_KNOWN_HOSTS SSH_HOST SSH_PORT SSH_USER; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret DEPLOY_$name is missing in the '$TARGET' environment."
+              exit 1
+            fi
+          done
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host hostinger
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            # Hostinger answers the key exchange slowly at times.
+            ConnectTimeout 30
+            ConnectionAttempts 3
+            LogLevel ERROR
+          EOF
+
+      - name: Build and deploy
+        env:
+          TARGET: ${{ inputs.environment }}
+          # The key is locked by rrsync to the target folder, so upload to its root.
+          DEPLOY_REMOTE_DIR: "."
+        run: |
+          if [ "$TARGET" = "production" ]; then script_env=prod; else script_env=dev; fi
+          scripts/deploy_web.sh "$script_env"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config
