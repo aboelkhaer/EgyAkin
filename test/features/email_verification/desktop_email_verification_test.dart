@@ -1,0 +1,108 @@
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/email_verification/presentation/widgets/desktop/desktop_email_verification.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../desktop_harness.dart';
+
+Future<List<String>> _pump(
+  WidgetTester tester, {
+  bool canResend = false,
+  bool darkRtl = false,
+}) async {
+  final calls = <String>[];
+  await pumpDesktop(
+    tester,
+    DesktopEmailVerification(
+      email: 'doctor@example.com',
+      codeField: const SizedBox(key: ValueKey('code'), height: 48),
+      isSendingCode: false,
+      isConfirming: false,
+      canResend: canResend,
+      isBusy: false,
+      formattedTime: '00:42',
+      onChangeEmail: () => calls.add('change'),
+      onConfirm: () => calls.add('confirm'),
+      onResend: () => calls.add('resend'),
+    ),
+    dark: darkRtl,
+    rtl: darkRtl,
+  );
+  return calls;
+}
+
+class _Usecase implements SendEmailForVerificationUsecase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _OtpUsecase implements SendOTPForEmailVerificationUsecase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Sends nothing; counts what the page asks for.
+class _Cubit extends EmailVerificationCubit {
+  _Cubit() : super(_Usecase(), _OtpUsecase());
+
+  int sends = 0;
+  int confirms = 0;
+
+  @override
+  void initializeLifecycleObserver() {}
+
+  @override
+  Future<void> sendEmailForVerification() async => sends++;
+
+  @override
+  Future<void> sendOTPForEmailVerification() async => confirms++;
+}
+
+void main() {
+  testWidgets('the screen shows the desktop card and keeps the phone flow', (
+    tester,
+  ) async {
+    final cubit = _Cubit();
+    addTearDown(cubit.close);
+    await pumpDesktop(
+      tester,
+      const EmailVerifciationScreen(
+        currentDoctorModel: DoctorModel(email: 'doctor@example.com'),
+      ),
+      providers: [BlocProvider<EmailVerificationCubit>.value(value: cubit)],
+    );
+    expect(find.byType(DesktopEmailVerification), findsOneWidget);
+    expect(find.byType(OTPRow), findsOneWidget);
+    expect(cubit.sends, 1);
+    await tester.tap(find.byKey(const ValueKey('email-verification-confirm')));
+    expect(cubit.confirms, 1);
+  }, variant: desktopWidths);
+
+  testWidgets('one card with the email, code, Confirm and the countdown', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text(AppStrings.settingsAndMore), findsNothing);
+    expect(find.text('doctor@example.com'), findsOneWidget);
+    expect(find.byKey(const ValueKey('code')), findsOneWidget);
+    expect(find.textContaining('00:42', findRichText: true), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('email-verification-resend')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+
+  testWidgets('buttons call the phone actions', (tester) async {
+    final calls = await _pump(tester, canResend: true);
+    await tester.tap(find.byKey(const ValueKey('change-email')));
+    await tester.tap(find.byKey(const ValueKey('email-verification-confirm')));
+    await tester.tap(find.byKey(const ValueKey('email-verification-resend')));
+    expect(calls, ['change', 'confirm', 'resend']);
+  }, variant: desktopWidths);
+
+  testWidgets('dark RTL builds', (tester) async {
+    await _pump(tester, darkRtl: true);
+    expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+}

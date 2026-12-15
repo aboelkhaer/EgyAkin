@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/email_verification/presentation/widgets/desktop/desktop_email_verification.dart';
+
 import '../../../../exports.dart';
 
 class EmailVerifciationScreen extends StatefulWidget {
@@ -72,9 +74,70 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen>
     });
   }
 
+  void _onState(BuildContext context, EmailVerificationState state) {
+    state.maybeWhen(
+      orElse: () {},
+      emailVerificationSuccess: () {
+        customSnackBar(
+          message: context.tr(AppStrings.emailVerifiedSuccessfully),
+          context: context,
+        );
+      },
+      emailVerificationComplete: () {
+        navigatorKey.currentState
+            ?.pushReplacementNamed(AppRoutes.home, arguments: 0);
+        customSnackBar(
+          message: context.tr(AppStrings.emailVerifiedSuccessfully),
+          context: context,
+        );
+      },
+      error: (message) {
+        customSnackBar(message: message, context: context);
+      },
+    );
+  }
+
+  /// Desktop: the same states and actions as the phone page, in one card.
+  Widget _buildDesktop(EmailVerificationCubit cubit) {
+    return BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
+      listener: _onState,
+      builder: (context, state) {
+        final isLoading = state.maybeWhen(
+          loading: () => true,
+          orElse: () => false,
+        );
+        final remainingSeconds = state.maybeWhen(
+          countDownInProgress: (seconds) => seconds,
+          orElse: () => cubit.countdown,
+        );
+        return DesktopEmailVerification(
+          email: widget.currentDoctorModel.email ?? '',
+          codeField: _CodeFields(
+            cubit: cubit,
+            onPinChanged: (i, v) => _updatePin(cubit, i, v),
+          ),
+          isSendingCode:
+              isLoading && !cubit.isConfirmingOtp && !cubit.isOTPDone,
+          isConfirming:
+              cubit.isConfirmingOtp || (isLoading && cubit.isOTPDone),
+          canResend: state.maybeWhen(
+            countDownInProgress: (_) => false,
+            orElse: () => !isLoading && !cubit.isConfirmingOtp,
+          ),
+          isBusy: isLoading || cubit.isConfirmingOtp,
+          formattedTime: cubit.getFormattedTime(remainingSeconds),
+          onChangeEmail: _changeEmail,
+          onConfirm: cubit.sendOTPForEmailVerification,
+          onResend: cubit.resendOtp,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = EmailVerificationCubit.get(context);
+    if (context.isDesktopLayout) return _buildDesktop(cubit);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -103,30 +166,7 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen>
             ),
           ),
           body: BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
-            listener: (context, state) {
-              state.maybeWhen(
-                orElse: () {},
-                emailVerificationSuccess: () {
-                  customSnackBar(
-                    message:
-                        context.tr(AppStrings.emailVerifiedSuccessfully),
-                    context: context,
-                  );
-                },
-                emailVerificationComplete: () {
-                  navigatorKey.currentState
-                      ?.pushReplacementNamed(AppRoutes.home, arguments: 0);
-                  customSnackBar(
-                    message:
-                        context.tr(AppStrings.emailVerifiedSuccessfully),
-                    context: context,
-                  );
-                },
-                error: (message) {
-                  customSnackBar(message: message, context: context);
-                },
-              );
-            },
+            listener: _onState,
             builder: (context, state) {
               final isLoading = state.maybeWhen(
                 loading: () => true,
@@ -537,24 +577,37 @@ class _CodeCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 14.h),
-          OTPRow(
-            formKey: cubit.emailVerificationOTPFormKey,
-            firstOTPFocusNode: cubit.firstOTPFocusNode,
-            firstOTPOnChanged: (value) => onPinChanged(1, value),
-            secondOTPOnChanged: (value) => onPinChanged(2, value),
-            thirdOTPOnChanged: (value) => onPinChanged(3, value),
-            fourthOTPOnChanged: (value) => onPinChanged(4, value),
-            firstOTPValidator: (value) =>
-                AppValidators.fieldsIsEmptyValidation(value!),
-            secondOTPValidator: (value) =>
-                AppValidators.fieldsIsEmptyValidation(value!),
-            thirdOTPValidator: (value) =>
-                AppValidators.fieldsIsEmptyValidation(value!),
-            fourthOTPValidator: (value) =>
-                AppValidators.fieldsIsEmptyValidation(value!),
-          ),
+          _CodeFields(cubit: cubit, onPinChanged: onPinChanged),
         ],
       ),
+    );
+  }
+}
+
+/// The four code boxes.
+class _CodeFields extends StatelessWidget {
+  const _CodeFields({required this.cubit, required this.onPinChanged});
+
+  final EmailVerificationCubit cubit;
+  final void Function(int index, String value) onPinChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return OTPRow(
+      formKey: cubit.emailVerificationOTPFormKey,
+      firstOTPFocusNode: cubit.firstOTPFocusNode,
+      firstOTPOnChanged: (value) => onPinChanged(1, value),
+      secondOTPOnChanged: (value) => onPinChanged(2, value),
+      thirdOTPOnChanged: (value) => onPinChanged(3, value),
+      fourthOTPOnChanged: (value) => onPinChanged(4, value),
+      firstOTPValidator: (value) =>
+          AppValidators.fieldsIsEmptyValidation(value!),
+      secondOTPValidator: (value) =>
+          AppValidators.fieldsIsEmptyValidation(value!),
+      thirdOTPValidator: (value) =>
+          AppValidators.fieldsIsEmptyValidation(value!),
+      fourthOTPValidator: (value) =>
+          AppValidators.fieldsIsEmptyValidation(value!),
     );
   }
 }
