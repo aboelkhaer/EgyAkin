@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/about_us/presentation/widgets/about_us_ui.dart';
+import 'package:egy_akin/features/about_us/presentation/widgets/desktop/desktop_about_us.dart';
 
 import '../../../../exports.dart';
 
@@ -68,6 +69,13 @@ class AboutUsScreen extends StatelessWidget {
             desc: context.tr(AppStrings.aboutSecureMessagingDesc),
           ),
         ];
+
+        if (context.isDesktopLayout) {
+          return DesktopAboutUs(
+            features: features,
+            onOpenUrl: (url) => _openUrl(context, url),
+          );
+        }
 
         return Scaffold(
           backgroundColor: scaffoldBg,
