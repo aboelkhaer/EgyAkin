@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/change_password/presentation/cubit/change_password_state.dart';
 import 'package:egy_akin/features/change_password/presentation/widgets/change_password_ui.dart';
+import 'package:egy_akin/features/change_password/presentation/widgets/desktop/desktop_change_password.dart';
 
 import '../../../../exports.dart';
 
@@ -8,6 +9,7 @@ class ChangePasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return const DesktopChangePassword();
     final cubit = ChangePasswordCubit.get(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
