@@ -39,15 +39,16 @@ void main() {
       ),
       providers: _providers(),
     );
-    expect(find.byKey(const ValueKey('chat-room-desktop-card')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('chat-room-desktop-card')),
+      findsOneWidget,
+    );
     expect(find.byType(AppPageHeader), findsOneWidget);
     expect(find.text(AppStrings.back), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 
-  testWidgets('in the Chats pane the chat is not framed again', (
-    tester,
-  ) async {
+  testWidgets('in the Chats pane the chat is not framed again', (tester) async {
     await pumpDesktop(
       tester,
       ChatRoomScreen(
@@ -61,4 +62,23 @@ void main() {
     expect(find.byKey(const ValueKey('chat-room-desktop-card')), findsNothing);
     expect(find.byType(AppPageHeader), findsNothing);
   });
+
+  testWidgets('dark RTL: a chat opened on its own builds', (tester) async {
+    await pumpDesktop(
+      tester,
+      const ChatRoomScreen(
+        currentDoctorModel: DoctorModel(id: 7),
+        homeDataModel: HomeModelResponse(verified: true),
+        peerDisplayName: 'Dr. Sara Elhosary',
+      ),
+      providers: _providers(),
+      dark: true,
+      rtl: true,
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byKey(const ValueKey('chat-room-desktop-card')),
+      findsOneWidget,
+    );
+  }, variant: desktopWidths);
 }

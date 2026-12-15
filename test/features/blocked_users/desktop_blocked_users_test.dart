@@ -29,8 +29,7 @@ class _Blocks extends ChatBlockService {
   List<ChatUserModel> get blockedUsers => _users;
 
   @override
-  Future<Either<Failure, List<ChatUserModel>>> refresh() async =>
-      Right(_users);
+  Future<Either<Failure, List<ChatUserModel>>> refresh() async => Right(_users);
 
   @override
   Future<Either<Failure, void>> unblockUser(int userId) async {
@@ -44,10 +43,16 @@ class _Blocks extends ChatBlockService {
 void main() {
   tearDown(() => GetIt.I.reset());
 
-  testWidgets('blocked doctors are rows in one card, and unblock removes one',
-      (tester) async {
+  testWidgets('blocked doctors are rows in one card, and unblock removes one', (
+    tester,
+  ) async {
     final blocks = _Blocks(const [
-      ChatUserModel(id: 4, name: 'Sara', lname: 'Adel', specialty: 'Nephrology'),
+      ChatUserModel(
+        id: 4,
+        name: 'Sara',
+        lname: 'Adel',
+        specialty: 'Nephrology',
+      ),
       ChatUserModel(id: 9, name: 'Omar', lname: 'Fathy'),
     ]);
     GetIt.I.registerSingleton<ChatBlockService>(blocks);
@@ -72,5 +77,20 @@ void main() {
     await pumpDesktop(tester, const BlockedUsersScreen());
     await tester.pumpAndSettle();
     expect(find.byType(AppEmptyState), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('dark RTL: the blocked list builds', (tester) async {
+    GetIt.I.registerSingleton<ChatBlockService>(
+      _Blocks(const [ChatUserModel(id: 4, name: 'Sara', lname: 'Adel')]),
+    );
+    await pumpDesktop(
+      tester,
+      const BlockedUsersScreen(),
+      dark: true,
+      rtl: true,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('unblock-4')), findsOneWidget);
   }, variant: desktopWidths);
 }

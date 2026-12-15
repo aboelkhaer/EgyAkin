@@ -44,7 +44,7 @@ const _feed = PostCommunityModel(
   doctor: DoctorModel(id: 9, firstName: 'Sara', lastName: 'Elhosary'),
 );
 
-Future<_Comments> _pump(WidgetTester tester) async {
+Future<_Comments> _pump(WidgetTester tester, {bool darkRtl = false}) async {
   final comments = _Comments();
   final cubit = ShowSingleFeedCubit(
     comments,
@@ -66,6 +66,8 @@ Future<_Comments> _pump(WidgetTester tester) async {
       showPostFrom: 'community',
     ),
     providers: [BlocProvider<ShowSingleFeedCubit>.value(value: cubit)],
+    dark: darkRtl,
+    rtl: darkRtl,
   );
   return comments;
 }
@@ -77,7 +79,10 @@ void main() {
     final comments = await _pump(tester);
     expect(find.byType(DesktopSinglePost), findsOneWidget);
     expect(comments.calls, 1);
-    expect(find.textContaining('Would you stop', findRichText: true), findsWidgets);
+    expect(
+      find.textContaining('Would you stop', findRichText: true),
+      findsWidgets,
+    );
     expect(find.byType(WriteCommentInCommunity), findsOneWidget);
 
     final post = tester.getRect(find.byType(FeedContentInCommunity));
@@ -97,4 +102,10 @@ void main() {
     expect(find.text(AppStrings.community), findsOneWidget);
     expect(find.byType(AppPageHeader), findsOneWidget);
   });
+
+  testWidgets('dark RTL: the post page builds', (tester) async {
+    await _pump(tester, darkRtl: true);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
 }

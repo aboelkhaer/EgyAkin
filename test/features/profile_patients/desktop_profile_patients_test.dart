@@ -40,7 +40,11 @@ class _Marked extends Fake implements GetMarkedPatientsUsecase {
   );
 }
 
-Future<void> _pump(WidgetTester tester, {required String doctorId}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  required String doctorId,
+  bool darkRtl = false,
+}) async {
   final profile = ProfilePatientsCubit(_Profile());
   final marked = MarkedPatientsCubit(_Marked());
   addTearDown(profile.close);
@@ -64,6 +68,8 @@ Future<void> _pump(WidgetTester tester, {required String doctorId}) async {
       BlocProvider<ProfilePatientsCubit>.value(value: profile),
       BlocProvider<MarkedPatientsCubit>.value(value: marked),
     ],
+    dark: darkRtl,
+    rtl: darkRtl,
   );
 }
 
@@ -90,6 +96,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Mona Adel'), findsWidgets);
     expect(find.textContaining('Ahmed Samir'), findsNothing);
+    expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+
+  testWidgets('dark RTL: own patients build', (tester) async {
+    await _pump(tester, doctorId: '7', darkRtl: true);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 }
