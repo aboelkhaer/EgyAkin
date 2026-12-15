@@ -190,27 +190,32 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           title: context.tr(AppStrings.researchDetails),
           subtitle: context.tr(AppStrings.forResearchMembersOnly),
           fields: _researchFields((key, value) {
-            switch (key) {
-              case 'phone':
-                _cubit.phone = value;
-              case 'age':
-                _cubit.age = value;
-              case 'job':
-                _cubit.job = value;
-              case 'workingplace':
-                _cubit.workplace = value;
-              case 'registration_number':
-                _cubit.registrationNumber = value;
-              case 'specialty':
-                _cubit.specialty = value;
-              case 'highestdegree':
-                _cubit.highestDegree = value;
-            }
+            _assignResearchValue(key, value);
             _cubit.checkForChanges();
           }),
         ),
       ],
     ];
+  }
+
+  /// Stores a fixed research answer in the cubit's matching value.
+  void _assignResearchValue(String key, String value) {
+    switch (key) {
+      case 'phone':
+        _cubit.phone = value;
+      case 'age':
+        _cubit.age = value;
+      case 'job':
+        _cubit.job = value;
+      case 'workingplace':
+        _cubit.workplace = value;
+      case 'registration_number':
+        _cubit.registrationNumber = value;
+      case 'specialty':
+        _cubit.specialty = value;
+      case 'highestdegree':
+        _cubit.highestDegree = value;
+    }
   }
 
   /// The fixed research questions. [store] saves a value under its
@@ -358,9 +363,11 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         _section(
           title: context.tr(AppStrings.researchDetails),
           subtitle: context.tr(AppStrings.forResearchMembersOnly),
-          fields: _researchFields(
-            (key, value) => _cubit.setProfileValue(key, value),
-          ),
+          fields: _researchFields((key, value) {
+            // The fields read the cubit's own values, so keep both in step.
+            _assignResearchValue(key, value);
+            _set(key, value);
+          }),
         ),
       ],
     ];

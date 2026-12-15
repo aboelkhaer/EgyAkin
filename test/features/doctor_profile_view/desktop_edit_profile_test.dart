@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
@@ -138,6 +139,59 @@ void main() {
       expect(cubit.profileValues['city'], city);
     }
     expect(_canSave(tester), isTrue);
+    expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+
+  testWidgets('server fields with no research questions: fixed ones show', (
+    tester,
+  ) async {
+    final cubit = _Cubit(
+      _doctor,
+      fields: const [
+        RegistrationFieldModel(
+          key: 'name',
+          question: 'Name',
+          type: 'string',
+          editable: true,
+        ),
+      ],
+    )..isMedicalStatistics = true;
+    addTearDown(cubit.close);
+    await pumpDesktop(
+      tester,
+      const DoctorProfileViewScreen(),
+      providers: [BlocProvider<DoctorProfileViewCubit>.value(value: cubit)],
+    );
+    expect(find.text(AppStrings.researchDetails), findsOneWidget);
+    expect(_canSave(tester), isFalse);
+
+    final job = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppFieldLabel &&
+          widget.key == const ValueKey(AppStrings.job),
+    );
+    await tester.ensureVisible(job);
+    await tester.enterText(
+      find.descendant(of: job, matching: find.byType(TextFormField)),
+      'Resident',
+    );
+    await tester.pump();
+    expect(cubit.profileValues['job'], 'Resident');
+    expect(_canSave(tester), isTrue);
+
+    // The only select on this form.
+    final degree = find.byType(AppSelectField<String>);
+    await tester.ensureVisible(degree);
+    await tester.tap(degree);
+    await tester.pumpAndSettle();
+    final choice = highestDegreeList.first;
+    await tester.tap(find.text(choice).last);
+    await tester.pumpAndSettle();
+    expect(cubit.profileValues['highestdegree'], choice);
+    expect(
+      find.descendant(of: degree, matching: find.text(choice)),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 }
