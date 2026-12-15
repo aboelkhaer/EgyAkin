@@ -11,6 +11,8 @@ Future<void> pumpDesktop(
   WidgetTester tester,
   Widget page, {
   List<BlocProvider> providers = const [],
+  bool dark = false,
+  bool rtl = false,
 }) async {
   final size = Size(desktopWidths.currentValue!, 1000);
   tester.view.physicalSize = size;
@@ -27,7 +29,16 @@ Future<void> pumpDesktop(
         ],
         child: ScreenUtilInit(
           designSize: responsiveDesignSize(size),
-          builder: (_, __) => MaterialApp(home: page),
+          builder: (_, __) => MaterialApp(
+            theme: ThemeData(
+              brightness: dark ? Brightness.dark : Brightness.light,
+            ),
+            builder: (context, child) => Directionality(
+              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child!,
+            ),
+            home: page,
+          ),
         ),
       ),
     ),

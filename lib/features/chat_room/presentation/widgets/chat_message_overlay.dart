@@ -213,7 +213,11 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
         builder: (context, constraints) {
           final menuHeight = 48.0 + items.length * 38 + 2 * AppSpace.xs;
           final maxLeft = constraints.maxWidth - _desktopMenuWidth - 8;
-          final left = (widget.message.isOutgoing
+          // Line the menu up with the bubble's outer edge: the end side
+          // for my messages, the start side for theirs.
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          final alignRight = widget.message.isOutgoing != rtl;
+          final left = (alignRight
                   ? anchor.right - _desktopMenuWidth
                   : anchor.left)
               .clamp(8.0, maxLeft < 8 ? 8.0 : maxLeft);
