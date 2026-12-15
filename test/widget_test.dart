@@ -1,30 +1,31 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:egy_akin/main.dart';
-
+/// Smoke test for the translation files every screen reads its text from.
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  Map<String, dynamic> load(String language) =>
+      jsonDecode(File('assets/translations/$language.json').readAsStringSync())
+          as Map<String, dynamic>;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('English and Arabic translations load and have no empty text', () {
+    for (final language in ['en', 'ar']) {
+      final strings = load(language);
+      expect(strings, isNotEmpty, reason: language);
+      final empty = strings.entries
+          .where((entry) => entry.value.toString().trim().isEmpty)
+          .map((entry) => entry.key);
+      expect(empty, isEmpty, reason: '$language has empty text');
+    }
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('every English text has an Arabic one', () {
+    final arabic = load('ar');
+    // Arabic writes "one" in the plain key and adds extra plural forms.
+    final missing = load('en').keys.where(
+      (key) => !arabic.containsKey(key) && !key.endsWith('_one'),
+    );
+    expect(missing, isEmpty);
   });
 }
