@@ -60,6 +60,7 @@ void main() {
       AppRoutes.markedPatients,
       AppRoutes.profilePatients,
       AppRoutes.showSingleFeed,
+      AppRoutes.chatRoom,
     ]) {
       expect(
         RouteLayout.fillsDesktop(

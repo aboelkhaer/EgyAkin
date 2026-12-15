@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart' hide ImageSource;
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -1401,16 +1402,52 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
   @override
   Widget build(BuildContext context) {
+    final Widget chat;
     if (!widget.usesApi) {
-      return _buildChatScaffold(context, livePeerIsOnline: _peerIsOnline);
+      chat = _buildChatScaffold(context, livePeerIsOnline: _peerIsOnline);
+    } else {
+      // Rebuild header when app/conversation presence flips during loading
+      // (loaded state is the only Bloc field that carries peerIsOnline).
+      chat = ValueListenableBuilder<bool>(
+        valueListenable: context.read<ChatRoomCubit>().peerIsOnlineLive,
+        builder: (context, liveOnline, _) {
+          return _buildChatScaffold(context, livePeerIsOnline: liveOnline);
+        },
+      );
     }
-    // Rebuild header when app/conversation presence flips during loading
-    // (loaded state is the only Bloc field that carries peerIsOnline).
-    return ValueListenableBuilder<bool>(
-      valueListenable: context.read<ChatRoomCubit>().peerIsOnlineLive,
-      builder: (context, liveOnline, _) {
-        return _buildChatScaffold(context, livePeerIsOnline: liveOnline);
-      },
+    // In the Chats panes [onClose] is set; opened on its own (a profile,
+    // group, patient or push), desktop frames it as a page.
+    if (widget.onClose == null && context.isDesktopLayout) {
+      return _buildDesktopPage(chat);
+    }
+    return chat;
+  }
+
+  /// Desktop page for a chat opened outside Chats: breadcrumb and title,
+  /// then the same chat as the Chats pane, in one card.
+  Widget _buildDesktopPage(Widget chat) {
+    return AppPageBody(
+      title: _peerDisplayName,
+      breadcrumbs: [
+        AppBreadcrumb(
+          context.tr(AppStrings.back),
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        AppBreadcrumb(_peerDisplayName),
+      ],
+      maxWidth: ContentWidth.wide,
+      scrolls: false,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.xl),
+        child: AppCard(
+          key: const ValueKey('chat-room-desktop-card'),
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: LayoutWidthMediaQuery(child: chat),
+          ),
+        ),
+      ),
     );
   }
 
