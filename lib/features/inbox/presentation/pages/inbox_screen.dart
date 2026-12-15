@@ -12,7 +12,9 @@ import 'package:egy_akin/features/inbox/presentation/widgets/inbox_compose_overl
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_loading_shimmer.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_thread_tiles.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/desktop/desktop_inbox_list.dart';
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
@@ -46,6 +48,10 @@ class _InboxScreenState extends State<InboxScreen> {
   /// Chat shown in the side pane (two-pane layout only).
   InboxThread? _paneThread;
 
+  /// Desktop: chat arguments from a dialog over Chats (search, new chat,
+  /// new group, archived); used for the pane in place of [_paneThread]'s.
+  Map<String, dynamic>? _paneArgs;
+
   /// Desktop "Unread" pill: only threads with unread messages, filtered on
   /// the loaded list.
   bool _desktopUnreadOnly = false;
@@ -70,6 +76,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
   @override
   void dispose() {
+    DesktopChatPane.detach(_openPaneArgs);
     _composeOverlayEntry?.remove();
     _composeOverlayEntry = null;
     _inboxCubit.stopLiveUpdates();
@@ -77,12 +84,15 @@ class _InboxScreenState extends State<InboxScreen> {
   }
 
   void _openGlobalSearch() {
-    navigatorKey.currentState?.pushNamed(
+    pushNamedOrOverlay<void>(
+      context,
       AppRoutes.inboxGlobalSearch,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
       },
+      overlay: DesktopRouteOverlay.dialog,
+      width: 640,
     );
   }
 
@@ -101,8 +111,11 @@ class _InboxScreenState extends State<InboxScreen> {
 
     if (_isTwoPane) {
       final previous = _paneThread;
-      if (previous?.id == thread.id) return;
-      setState(() => _paneThread = thread);
+      if (previous?.id == thread.id && _paneArgs == null) return;
+      setState(() {
+        _paneThread = thread;
+        _paneArgs = null;
+      });
       if (previous != null) _refreshAfterPaneClosed(previous);
       return;
     }
@@ -166,9 +179,46 @@ class _InboxScreenState extends State<InboxScreen> {
 
   void _closePaneThread() {
     final thread = _paneThread;
-    if (thread == null) return;
-    setState(() => _paneThread = null);
-    _refreshAfterPaneClosed(thread);
+    final hadArgs = _paneArgs != null;
+    if (thread == null && !hadArgs) return;
+    setState(() {
+      _paneThread = null;
+      _paneArgs = null;
+    });
+    if (thread != null) _refreshAfterPaneClosed(thread);
+  }
+
+  /// [DesktopChatPane] callback: shows a chat chosen in a dialog over Chats
+  /// in the pane, with that dialog's arguments (a message to jump to, the
+  /// members of a new group).
+  bool _openPaneArgs(Map<String, dynamic> args) {
+    final homeCubit = context.read<HomeCubit>();
+    if (!mounted ||
+        !_isTwoPane ||
+        homeCubit.tabsController.index != homeCubit.inboxTabIndex) {
+      return false;
+    }
+    final contextId = args['contextId'];
+    final chatType = args['chatType'];
+    final match = _inboxCubit.state.maybeWhen(
+      loaded: (threads, _, __, ___, ____, _____, ______, _______) => threads
+          .where(
+            (t) =>
+                t.resolvedContextId == contextId &&
+                t.resolvedChatType == chatType,
+          )
+          .firstOrNull,
+      orElse: () => null,
+    );
+    final previous = _paneThread;
+    setState(() {
+      _paneThread = match;
+      _paneArgs = args;
+    });
+    if (previous != null && previous.id != match?.id) {
+      _refreshAfterPaneClosed(previous);
+    }
+    return true;
   }
 
   OverlayEntry? _composeOverlayEntry;
@@ -209,21 +259,27 @@ class _InboxScreenState extends State<InboxScreen> {
   void _onComposeChoice(InboxComposeChoice choice) {
     switch (choice) {
       case InboxComposeChoice.member:
-        navigatorKey.currentState?.pushNamed(
+        pushNamedOrOverlay<void>(
+          context,
           AppRoutes.inboxMemberSearch,
           arguments: {
             'currentDoctorModel': widget.currentDoctorModel,
             'homeDataModel': widget.homeDataModel,
           },
+          overlay: DesktopRouteOverlay.dialog,
+          width: 480,
         );
         break;
       case InboxComposeChoice.group:
-        navigatorKey.currentState?.pushNamed(
+        pushNamedOrOverlay<void>(
+          context,
           AppRoutes.inboxGroupCreate,
           arguments: {
             'currentDoctorModel': widget.currentDoctorModel,
             'homeDataModel': widget.homeDataModel,
           },
+          overlay: DesktopRouteOverlay.dialog,
+          width: 560,
         );
         break;
     }
@@ -239,12 +295,15 @@ class _InboxScreenState extends State<InboxScreen> {
   }
 
   void _openArchivedChats() {
-    navigatorKey.currentState?.pushNamed(
+    pushNamedOrOverlay<void>(
+      context,
       AppRoutes.inboxArchived,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
       },
+      overlay: DesktopRouteOverlay.dialog,
+      width: 560,
     );
   }
 
@@ -458,10 +517,16 @@ class _InboxScreenState extends State<InboxScreen> {
       builder: (context, constraints) {
         // Desktop always shows the open chat beside the list.
         final desktop = context.isDesktopLayout;
+        if (desktop) {
+          DesktopChatPane.attach(_openPaneArgs);
+        } else {
+          DesktopChatPane.detach(_openPaneArgs);
+        }
         final twoPane = desktop || constraints.maxWidth >= _twoPaneMinWidth;
         if (twoPane != _isTwoPane) {
           _isTwoPane = twoPane;
           final open = _paneThread;
+          _paneArgs = null;
           if (!twoPane && open != null) {
             // Window got narrow with a chat open: keep it open, as a route.
             _paneThread = null;
@@ -781,15 +846,20 @@ class _InboxScreenState extends State<InboxScreen> {
             listenable: homeCubit.tabsController,
             builder: (context, _) {
               final thread = _paneThread;
+              final args =
+                  _paneArgs ?? (thread == null ? null : _chatRoomArgs(thread));
               final onInboxTab =
                   homeCubit.tabsController.index == homeCubit.inboxTabIndex;
-              if (thread == null || !onInboxTab) {
+              if (args == null || !onInboxTab) {
                 return _ChatPanePlaceholder(isDark: isDark);
               }
+              final paneKey = thread?.id ??
+                  '${args['chatType']}-${args['contextId']}-'
+                      '${args['focusMessageId']}';
               return KeyedSubtree(
-                key: ValueKey('chat-pane-${thread.id}'),
+                key: ValueKey('chat-pane-$paneKey'),
                 child: RouteGenerator.buildChatRoomPage(
-                  _chatRoomArgs(thread),
+                  args,
                   onClose: _closePaneThread,
                 ),
               );

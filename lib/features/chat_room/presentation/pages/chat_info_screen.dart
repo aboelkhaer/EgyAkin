@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 
 import 'package:egy_akin/exports.dart' hide ImageSource;
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -287,8 +288,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
   }
 
   void _openMediaGallery() async {
-    final result = await navigatorKey.currentState?.pushNamed(
+    final result = await pushNamedOrOverlay<Object?>(
+      context,
       AppRoutes.chatMediaGallery,
+      overlay: DesktopRouteOverlay.dialog,
+      width: 760,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -307,8 +311,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
   }
 
   Future<void> _openSearch() async {
-    final result = await navigatorKey.currentState?.pushNamed(
+    final result = await pushNamedOrOverlay<Object?>(
+      context,
       AppRoutes.chatSearch,
+      overlay: DesktopRouteOverlay.sidePanel,
+      width: 400,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -341,8 +348,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         if (p.id != null) p.id!,
     };
 
-    final result = await navigatorKey.currentState?.pushNamed(
+    final result = await pushNamedOrOverlay<Object?>(
+      context,
       AppRoutes.chatAddMembers,
+      overlay: DesktopRouteOverlay.dialog,
+      width: 520,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,

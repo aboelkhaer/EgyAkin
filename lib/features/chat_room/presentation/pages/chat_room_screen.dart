@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart' hide ImageSource;
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -919,8 +920,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final selected = _selectedMessagesFrom(all);
     if (selected.isEmpty) return;
     final cubit = widget.usesApi ? context.read<ChatRoomCubit>() : null;
-    final result = await navigatorKey.currentState?.pushNamed(
+    final result = await pushNamedOrOverlay<Object?>(
+      context,
       AppRoutes.chatForward,
+      overlay: DesktopRouteOverlay.dialog,
+      width: 480,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -1459,8 +1463,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     String? peerImageUrl,
   ) async {
     final cubit = widget.usesApi ? context.read<ChatRoomCubit>() : null;
-    final result = await navigatorKey.currentState?.pushNamed(
+    final isSearch = route == AppRoutes.chatSearch;
+    final result = await pushNamedOrOverlay<Object?>(
+      context,
       route,
+      overlay: isSearch
+          ? DesktopRouteOverlay.sidePanel
+          : DesktopRouteOverlay.dialog,
+      width: isSearch ? 400 : 760,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -1600,8 +1610,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                     widget.usesApi ? context.read<ChatRoomCubit>() : null;
                 final headerImage = resolvedPeerImage;
                 unawaited(() async {
-                  final result = await navigatorKey.currentState?.pushNamed(
+                  final result = await pushNamedOrOverlay<Object?>(
+                    context,
                     AppRoutes.chatInfo,
+                    overlay: DesktopRouteOverlay.sidePanel,
+                    width: 420,
                     arguments: {
                       'currentDoctorModel': widget.currentDoctorModel,
                       'homeDataModel': widget.homeDataModel,

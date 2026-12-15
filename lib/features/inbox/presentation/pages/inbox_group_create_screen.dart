@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -218,22 +219,24 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
 
         // Replace this create screen so Back from the new chat lands on Chats.
         unawaited(di.sl<InboxCubit>().refresh());
+        final args = AppRoutesArgs.chatRoomRouteArgs(
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+          peerDisplayName: name,
+          peerInitials: name.isNotEmpty ? name[0].toUpperCase() : 'G',
+          chatType: ChatApiType.group,
+          contextId: conversationId,
+          conversationId: conversationId,
+          peerImageUrl: conversation?.image,
+          initialParticipants:
+              (conversation?.participants?.isNotEmpty ?? false)
+                  ? conversation!.participants
+                  : List<ChatUserModel>.of(_selected),
+        );
+        if (DesktopChatPane.open(args)) return;
         navigatorKey.currentState?.pushReplacementNamed(
           AppRoutes.chatRoom,
-          arguments: AppRoutesArgs.chatRoomRouteArgs(
-            currentDoctorModel: widget.currentDoctorModel,
-            homeDataModel: widget.homeDataModel,
-            peerDisplayName: name,
-            peerInitials: name.isNotEmpty ? name[0].toUpperCase() : 'G',
-            chatType: ChatApiType.group,
-            contextId: conversationId,
-            conversationId: conversationId,
-            peerImageUrl: conversation?.image,
-            initialParticipants:
-                (conversation?.participants?.isNotEmpty ?? false)
-                    ? conversation!.participants
-                    : List<ChatUserModel>.of(_selected),
-          ),
+          arguments: args,
         );
       },
     );

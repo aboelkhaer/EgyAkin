@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -123,20 +124,19 @@ class _InboxMemberSearchScreenState extends State<InboxMemberSearchScreen>
     if (userId == null) return;
     final isOnline = _onlineUserIds.contains(userId);
 
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.chatRoom,
-      arguments: AppRoutesArgs.chatRoomRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        peerDisplayName: ChatMappers.userDisplayName(user),
-        peerInitials: ChatMappers.userInitials(user),
-        peerVerified: ChatMappers.userIsVerified(user),
-        peerIsOnline: isOnline,
-        chatType: ChatApiType.private,
-        contextId: userId,
-        peerImageUrl: user.image,
-      ),
+    final args = AppRoutesArgs.chatRoomRouteArgs(
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      peerDisplayName: ChatMappers.userDisplayName(user),
+      peerInitials: ChatMappers.userInitials(user),
+      peerVerified: ChatMappers.userIsVerified(user),
+      peerIsOnline: isOnline,
+      chatType: ChatApiType.private,
+      contextId: userId,
+      peerImageUrl: user.image,
     );
+    if (DesktopChatPane.open(args)) return;
+    navigatorKey.currentState?.pushNamed(AppRoutes.chatRoom, arguments: args);
   }
 
   void _clearSearch() {

@@ -1,4 +1,5 @@
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
@@ -288,22 +289,20 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
     if (thread.conversationId != null) {
       context.read<InboxCubit>().markConversationRead(thread.conversationId!);
     }
-    navigatorKey.currentState
-        ?.pushNamed(
-      AppRoutes.chatRoom,
-      arguments: AppRoutesArgs.chatRoomRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        peerDisplayName: thread.title,
-        peerInitials: thread.initials,
-        peerVerified: thread.isVerified,
-        peerIsOnline: thread.isOnline,
-        chatType: thread.resolvedChatType,
-        contextId: thread.resolvedContextId,
-        conversationId: thread.conversationId,
-        peerImageUrl: thread.imageUrl,
-      ),
+    final args = AppRoutesArgs.chatRoomRouteArgs(
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      peerDisplayName: thread.title,
+      peerInitials: thread.initials,
+      peerVerified: thread.isVerified,
+      peerIsOnline: thread.isOnline,
+      chatType: thread.resolvedChatType,
+      contextId: thread.resolvedContextId,
+      conversationId: thread.conversationId,
+      peerImageUrl: thread.imageUrl,
     );
+    if (DesktopChatPane.open(args)) return;
+    navigatorKey.currentState?.pushNamed(AppRoutes.chatRoom, arguments: args);
   }
 
   void _openHit(ChatMessageSearchHit hit) {
@@ -339,21 +338,20 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
       context.read<InboxCubit>().markConversationRead(conversationId);
     }
 
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.chatRoom,
-      arguments: AppRoutesArgs.chatRoomRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        peerDisplayName: title.isEmpty
-            ? context.tr(AppStrings.chat)
-            : title,
-        peerInitials: initials,
-        chatType: chatType,
-        contextId: contextId ?? conversationId,
-        conversationId: conversationId,
-        focusMessageId: hit.messageId?.toString(),
-      ),
+    final args = AppRoutesArgs.chatRoomRouteArgs(
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      peerDisplayName: title.isEmpty
+          ? context.tr(AppStrings.chat)
+          : title,
+      peerInitials: initials,
+      chatType: chatType,
+      contextId: contextId ?? conversationId,
+      conversationId: conversationId,
+      focusMessageId: hit.messageId?.toString(),
     );
+    if (DesktopChatPane.open(args)) return;
+    navigatorKey.currentState?.pushNamed(AppRoutes.chatRoom, arguments: args);
   }
 
   String _senderLabel(ChatMessageSearchHit hit) {

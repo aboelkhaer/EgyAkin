@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
@@ -60,21 +61,23 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
     if (thread.conversationId != null) {
       cubit.markConversationRead(thread.conversationId!);
     }
+    final args = AppRoutesArgs.chatRoomRouteArgs(
+      currentDoctorModel: widget.currentDoctorModel,
+      homeDataModel: widget.homeDataModel,
+      peerDisplayName: thread.title,
+      peerInitials: thread.initials,
+      peerVerified: thread.isVerified,
+      peerIsOnline: thread.isOnline,
+      chatType: thread.resolvedChatType,
+      contextId: thread.resolvedContextId,
+      conversationId: thread.conversationId,
+      peerImageUrl: thread.imageUrl,
+    );
+    if (DesktopChatPane.open(args)) return;
     navigatorKey.currentState
         ?.pushNamed(
       AppRoutes.chatRoom,
-      arguments: AppRoutesArgs.chatRoomRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        peerDisplayName: thread.title,
-        peerInitials: thread.initials,
-        peerVerified: thread.isVerified,
-        peerIsOnline: thread.isOnline,
-        chatType: thread.resolvedChatType,
-        contextId: thread.resolvedContextId,
-        conversationId: thread.conversationId,
-        peerImageUrl: thread.imageUrl,
-      ),
+      arguments: args,
     )
         .then((_) {
       if (!mounted) return;
