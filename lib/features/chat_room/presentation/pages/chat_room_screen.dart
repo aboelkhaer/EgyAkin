@@ -924,7 +924,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       context,
       AppRoutes.chatForward,
       overlay: DesktopRouteOverlay.dialog,
-      width: 480,
+      width: 460,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -1470,7 +1470,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       overlay: isSearch
           ? DesktopRouteOverlay.sidePanel
           : DesktopRouteOverlay.dialog,
-      width: isSearch ? 400 : 760,
+      width: isSearch ? 400 : 720,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -1614,7 +1614,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                     context,
                     AppRoutes.chatInfo,
                     overlay: DesktopRouteOverlay.sidePanel,
-                    width: 420,
+                    width: 400,
                     arguments: {
                       'currentDoctorModel': widget.currentDoctorModel,
                       'homeDataModel': widget.homeDataModel,

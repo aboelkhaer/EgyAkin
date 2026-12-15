@@ -292,7 +292,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
       context,
       AppRoutes.chatMediaGallery,
       overlay: DesktopRouteOverlay.dialog,
-      width: 760,
+      width: 720,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -352,7 +352,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
       context,
       AppRoutes.chatAddMembers,
       overlay: DesktopRouteOverlay.dialog,
-      width: 520,
+      width: 460,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -208,6 +209,8 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     final nav = navigatorKey.currentState;
     if (nav != null) {
       nav.pop(true);
+      // Desktop: open it beside the Chats list when that is where we are.
+      if (DesktopChatPane.open(chatArgs)) return;
       nav.pushNamed(AppRoutes.chatRoom, arguments: chatArgs);
     } else if (mounted) {
       Navigator.of(context).pop(true);

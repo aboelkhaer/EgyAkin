@@ -198,15 +198,11 @@ class _InboxScreenState extends State<InboxScreen> {
         homeCubit.tabsController.index != homeCubit.inboxTabIndex) {
       return false;
     }
-    final contextId = args['contextId'];
-    final chatType = args['chatType'];
+    // A page pushed over Chats (not only dialogs) hides the pane.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return false;
     final match = _inboxCubit.state.maybeWhen(
       loaded: (threads, _, __, ___, ____, _____, ______, _______) => threads
-          .where(
-            (t) =>
-                t.resolvedContextId == contextId &&
-                t.resolvedChatType == chatType,
-          )
+          .where((t) => DesktopChatPane.isThreadOf(t, args))
           .firstOrNull,
       orElse: () => null,
     );
@@ -267,7 +263,7 @@ class _InboxScreenState extends State<InboxScreen> {
             'homeDataModel': widget.homeDataModel,
           },
           overlay: DesktopRouteOverlay.dialog,
-          width: 480,
+          width: 460,
         );
         break;
       case InboxComposeChoice.group:
@@ -279,7 +275,7 @@ class _InboxScreenState extends State<InboxScreen> {
             'homeDataModel': widget.homeDataModel,
           },
           overlay: DesktopRouteOverlay.dialog,
-          width: 560,
+          width: 520,
         );
         break;
     }
@@ -303,7 +299,7 @@ class _InboxScreenState extends State<InboxScreen> {
         'homeDataModel': widget.homeDataModel,
       },
       overlay: DesktopRouteOverlay.dialog,
-      width: 560,
+      width: 520,
     );
   }
 
@@ -446,8 +442,11 @@ class _InboxScreenState extends State<InboxScreen> {
       return;
     }
 
-    navigatorKey.currentState?.pushNamed(
+    pushNamedOrOverlay<void>(
+      context,
       AppRoutes.chatInfo,
+      overlay: DesktopRouteOverlay.sidePanel,
+      width: 400,
       arguments: {
         'currentDoctorModel': widget.currentDoctorModel,
         'homeDataModel': widget.homeDataModel,
@@ -853,9 +852,7 @@ class _InboxScreenState extends State<InboxScreen> {
               if (args == null || !onInboxTab) {
                 return _ChatPanePlaceholder(isDark: isDark);
               }
-              final paneKey = thread?.id ??
-                  '${args['chatType']}-${args['contextId']}-'
-                      '${args['focusMessageId']}';
+              final paneKey = DesktopChatPane.paneKey(thread?.id, _paneArgs);
               return KeyedSubtree(
                 key: ValueKey('chat-pane-$paneKey'),
                 child: RouteGenerator.buildChatRoomPage(
