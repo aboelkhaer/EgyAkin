@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state.dart';
 import 'package:egy_akin/features/contact_us/presentation/widgets/contact_us_ui.dart';
+import 'package:egy_akin/features/contact_us/presentation/widgets/desktop/desktop_contact_us.dart';
 
 import '../../../../exports.dart';
 
@@ -15,6 +16,9 @@ class ContactUsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) {
+      return DesktopContactUs(onOpenUrl: (url) => _openUrl(context, url));
+    }
     final cubit = ContactUsCubit.get(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
