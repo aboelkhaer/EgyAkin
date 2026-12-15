@@ -26,6 +26,10 @@ case "$ENV_NAME" in
   *) echo "usage: $0 dev|prod" >&2; exit 1 ;;
 esac
 
+# CI deploys with a key locked by rrsync to the target folder, where paths are
+# relative to that folder: the workflow sets DEPLOY_REMOTE_DIR=. for that.
+REMOTE_DIR="${DEPLOY_REMOTE_DIR:-$REMOTE_DIR}"
+
 cd "$(dirname "$0")/.."
 
 # dev builds come from development, prod from main, and only from what is on GitHub.
