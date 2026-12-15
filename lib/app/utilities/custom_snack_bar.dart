@@ -114,7 +114,10 @@ class _DesktopToastState extends State<DesktopToast> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
+    // The board's dark card in both themes; in dark mode a border keeps
+    // its edge off the dark page.
+    const card = AppPalette.light;
+    final dark = context.tokens == AppPalette.dark;
     final maxWidth = (MediaQuery.sizeOf(context).width - 48).clamp(0.0, 480.0);
     return PositionedDirectional(
       start: 24,
@@ -136,10 +139,15 @@ class _DesktopToastState extends State<DesktopToast> {
             maxWidth: maxWidth,
           ),
           child: Material(
-            color: t.ink,
+            color: card.ink,
             elevation: 8,
             shadowColor: Colors.black.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(AppRadius.card),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              side: dark
+                  ? BorderSide(color: AppPalette.dark.border)
+                  : BorderSide.none,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpace.lg,
@@ -150,7 +158,7 @@ class _DesktopToastState extends State<DesktopToast> {
                   Expanded(
                     child: Text(
                       widget.message,
-                      style: AppText.table.copyWith(color: t.surface),
+                      style: AppText.table.copyWith(color: card.surface),
                     ),
                   ),
                   const SizedBox(width: AppSpace.md),
@@ -161,7 +169,9 @@ class _DesktopToastState extends State<DesktopToast> {
                       padding: const EdgeInsets.all(AppSpace.xs),
                       child: Text(
                         widget.okLabel,
-                        style: AppText.button.copyWith(color: t.primarySoft),
+                        style: AppText.button.copyWith(
+                          color: AppPalette.dark.primaryText,
+                        ),
                       ),
                     ),
                   ),
