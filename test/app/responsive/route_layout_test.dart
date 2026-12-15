@@ -5,24 +5,13 @@ import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _account = [
-  AppRoutes.changePassword,
-  AppRoutes.emailVerification,
-  AppRoutes.contactUs,
-];
 const _compose = [
   AppRoutes.inviteMemberToGroupInCommunity,
   AppRoutes.createPoll,
-  AppRoutes.aboutUs,
 ];
 
 void main() {
-  test('account forms and composers get their desktop card widths', () {
-    for (final route in _account) {
-      expect(RouteLayout.desktopMaxWidthFor(route), ContentWidth.account);
-      // Below desktop they keep the old width.
-      expect(RouteLayout.maxWidthFor(route), ContentWidth.form);
-    }
+  test('composers get their desktop card width', () {
     for (final route in _compose) {
       expect(RouteLayout.desktopMaxWidthFor(route), ContentWidth.compose);
       expect(RouteLayout.maxWidthFor(route), ContentWidth.reading);
@@ -63,6 +52,10 @@ void main() {
       AppRoutes.chatRoom,
       AppRoutes.blockedUsers,
       AppRoutes.consultationFromAi,
+      AppRoutes.changePassword,
+      AppRoutes.emailVerification,
+      AppRoutes.contactUs,
+      AppRoutes.aboutUs,
     ]) {
       expect(
         RouteLayout.fillsDesktop(

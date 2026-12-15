@@ -259,6 +259,13 @@
    "w": 1440,
    "h": 1500,
    "title": "Proposed: desktop AI consultation, upload and voice"
+  },
+  "AccountPages.dc.html": {
+   "x": 0,
+   "y": 31140,
+   "w": 1440,
+   "h": 2900,
+   "title": "Proposed: desktop change password, email verification, contact us and about"
   }
  },
  "order": [

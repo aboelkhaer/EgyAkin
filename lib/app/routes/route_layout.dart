@@ -65,12 +65,8 @@ abstract final class RouteLayout {
   static double? maxWidthFor(String? routeName) => _maxWidths[routeName];
 
   /// Card widths that apply only on desktop (≥ 900px), in place of
-  /// [_maxWidths]: account forms and composers.
+  /// [_maxWidths]: composers.
   static const Map<String, double> _desktopMaxWidths = {
-    AppRoutes.emailVerification: ContentWidth.account,
-    AppRoutes.changePassword: ContentWidth.account,
-    AppRoutes.contactUs: ContentWidth.account,
-    AppRoutes.aboutUs: ContentWidth.compose,
     AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
     AppRoutes.createPoll: ContentWidth.compose,
   };
@@ -108,6 +104,10 @@ abstract final class RouteLayout {
     AppRoutes.chatRoom,
     AppRoutes.blockedUsers,
     AppRoutes.consultationFromAi,
+    AppRoutes.changePassword,
+    AppRoutes.emailVerification,
+    AppRoutes.contactUs,
+    AppRoutes.aboutUs,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>
