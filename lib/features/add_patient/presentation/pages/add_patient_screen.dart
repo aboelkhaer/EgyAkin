@@ -197,7 +197,8 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.voiceRecord,
-      width: 520,
+      width: 480,
+      barrierDismissible: false,
       builder: (_) => BlocProvider(
         create: (_) => sl<RecordCubit>(),
         child: RecordScreen(

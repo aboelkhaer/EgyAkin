@@ -52,17 +52,20 @@ Future<T?> pushNamedOrOverlay<T>(
 
 /// Like [pushNamedOrOverlay], for a page built in place rather than by
 /// [RouteGenerator]: a dialog [width] wide on desktop, otherwise a page
-/// route named [name].
+/// route named [name]. Pass [barrierDismissible] false when a click
+/// outside would throw away work, such as a recording.
 Future<T?> pushPageOrDialog<T>(
   BuildContext context, {
   required String name,
   required WidgetBuilder builder,
   double width = 480,
+  bool barrierDismissible = true,
 }) {
   if (context.isDesktopLayout) {
     return showAppDialog<T>(
       context: context,
       width: width,
+      barrierDismissible: barrierDismissible,
       builder: (dialogContext) =>
           LayoutWidthMediaQuery(child: builder(dialogContext)),
     );

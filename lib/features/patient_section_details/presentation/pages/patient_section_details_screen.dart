@@ -362,7 +362,8 @@ class _PatientSectionDetailsScreenState
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.voiceRecord,
-      width: 520,
+      width: 480,
+      barrierDismissible: false,
       builder: (_) => BlocProvider(
         create: (_) => sl<RecordCubit>(),
         child: RecordScreen(
@@ -386,6 +387,7 @@ class _PatientSectionDetailsScreenState
       context,
       name: AppRoutes.aiFormUpload,
       width: 640,
+      barrierDismissible: false,
       builder: (_) => AiFormUploadScreen(
         sectionId: widget.sectionModel.sectionId.toString(),
       ),
