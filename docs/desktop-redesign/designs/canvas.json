@@ -1,0 +1,454 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-13T13:05:00Z"
+ },
+ "title": "EGYAKIN home for desktop",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Before.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2000,
+   "title": "Current: home on web at 1440px (development branch)"
+  },
+  "Main.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1480,
+   "title": "Proposed: desktop home",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CommunityBefore.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 1600,
+   "title": "Current: Community on web at 1440px"
+  },
+  "Community.dc.html": {
+   "x": 1520,
+   "y": 2120,
+   "w": 1440,
+   "h": 1500,
+   "title": "Proposed: desktop community",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PatientBefore.dc.html": {
+   "x": 0,
+   "y": 3840,
+   "w": 1440,
+   "h": 2000,
+   "title": "Current: Patient sections on web at 1440px"
+  },
+  "Patient.dc.html": {
+   "x": 1520,
+   "y": 3840,
+   "w": 1440,
+   "h": 1100,
+   "title": "Proposed: desktop patient sections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AddPatientBefore.dc.html": {
+   "x": 0,
+   "y": 5960,
+   "w": 1440,
+   "h": 1600,
+   "title": "Current: New patient form on web at 1440px"
+  },
+  "AddPatient.dc.html": {
+   "x": 1520,
+   "y": 5960,
+   "w": 1440,
+   "h": 1240,
+   "title": "Proposed: desktop new patient form",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Components.dc.html": {
+   "x": 1520,
+   "y": 7680,
+   "w": 1440,
+   "h": 1720,
+   "title": "Desktop components (900px and wider)"
+  },
+  "PatientsList.dc.html": {
+   "x": 1520,
+   "y": 9900,
+   "w": 1440,
+   "h": 1120,
+   "title": "Proposed: desktop patients list",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Chats.dc.html": {
+   "x": 1520,
+   "y": 11140,
+   "w": 1440,
+   "h": 1000,
+   "title": "Proposed: desktop chats",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notifications.dc.html": {
+   "x": 1520,
+   "y": 12600,
+   "w": 1440,
+   "h": 1000,
+   "title": "Proposed: desktop notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 1520,
+   "y": 13740,
+   "w": 1440,
+   "h": 980,
+   "title": "Proposed: desktop profile",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 1520,
+   "y": 14860,
+   "w": 1440,
+   "h": 900,
+   "title": "Proposed: desktop settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Consultations.dc.html": {
+   "x": 1520,
+   "y": 15900,
+   "w": 1440,
+   "h": 1000,
+   "title": "Proposed: desktop consultations",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Outcome.dc.html": {
+   "x": 1520,
+   "y": 17040,
+   "w": 1440,
+   "h": 960,
+   "title": "Proposed: desktop outcome",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Gfr.dc.html": {
+   "x": 1520,
+   "y": 18140,
+   "w": 1440,
+   "h": 900,
+   "title": "Proposed: desktop GFR calculator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Search.dc.html": {
+   "x": 1520,
+   "y": 19180,
+   "w": 1440,
+   "h": 920,
+   "title": "Proposed: desktop search",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Components2.dc.html": {
+   "x": 3640,
+   "y": 7680,
+   "w": 1440,
+   "h": 1500,
+   "title": "Desktop components, part 2 (overlays, feedback, community, chat)"
+  },
+  "CreatePost.dc.html": {
+   "x": 0,
+   "y": 20220,
+   "w": 1440,
+   "h": 1400,
+   "title": "Proposed: desktop create post and poll"
+  },
+  "CreateGroup.dc.html": {
+   "x": 1520,
+   "y": 20220,
+   "w": 1440,
+   "h": 760,
+   "title": "Proposed: desktop create group"
+  },
+  "InviteMembers.dc.html": {
+   "x": 0,
+   "y": 21620,
+   "w": 1440,
+   "h": 760,
+   "title": "Proposed: desktop invite members and send consultation"
+  },
+  "EditProfile.dc.html": {
+   "x": 1520,
+   "y": 21620,
+   "w": 1440,
+   "h": 860,
+   "title": "Proposed: desktop edit profile"
+  },
+  "GroupMembers.dc.html": {
+   "x": 0,
+   "y": 23020,
+   "w": 1440,
+   "h": 780,
+   "title": "Proposed: desktop group members"
+  },
+  "SavedPosts.dc.html": {
+   "x": 1520,
+   "y": 23020,
+   "w": 1440,
+   "h": 900,
+   "title": "Proposed: desktop saved posts and doctor posts"
+  },
+  "PatientComments.dc.html": {
+   "x": 0,
+   "y": 24420,
+   "w": 1440,
+   "h": 780,
+   "title": "Proposed: desktop patient comments"
+  },
+  "ScoreAndVoters.dc.html": {
+   "x": 1520,
+   "y": 24420,
+   "w": 1440,
+   "h": 640,
+   "title": "Proposed: desktop score history and poll voters"
+  },
+  "Achievements.dc.html": {
+   "x": 0,
+   "y": 25820,
+   "w": 1440,
+   "h": 760,
+   "title": "Proposed: desktop achievements"
+  },
+  "SinglePost.dc.html": {
+   "x": 0,
+   "y": 26700,
+   "w": 1440,
+   "h": 900,
+   "title": "Proposed: desktop single post with comments"
+  },
+  "ChatPages.dc.html": {
+   "x": 1520,
+   "y": 26700,
+   "w": 1440,
+   "h": 1750,
+   "title": "Proposed: desktop chat pages"
+  },
+  "InboxPages.dc.html": {
+   "x": 0,
+   "y": 28100,
+   "w": 1440,
+   "h": 1300,
+   "title": "Proposed: desktop chat list pages"
+  },
+  "AiTools.dc.html": {
+   "x": 0,
+   "y": 29520,
+   "w": 1440,
+   "h": 1500,
+   "title": "Proposed: desktop AI consultation, upload and voice"
+  }
+ },
+ "order": [
+  "Before.dc.html",
+  "Main.dc.html",
+  "CommunityBefore.dc.html",
+  "Community.dc.html",
+  "PatientBefore.dc.html",
+  "Patient.dc.html",
+  "AddPatientBefore.dc.html",
+  "AddPatient.dc.html",
+  "Components.dc.html",
+  "Components2.dc.html",
+  "PatientsList.dc.html",
+  "Chats.dc.html",
+  "Notifications.dc.html",
+  "Profile.dc.html",
+  "Settings.dc.html",
+  "Consultations.dc.html",
+  "Outcome.dc.html",
+  "Gfr.dc.html",
+  "Search.dc.html"
+ ],
+ "notes": {
+  "issues": {
+   "x": -600,
+   "y": 0,
+   "w": 520,
+   "size": "m",
+   "fill": "red",
+   "text": "مشاكل الشكل الحالي على الديسكتوب\n\n1. السايدبار فيه 5 عناصر بس وفاضي، والإشعارات والأدوات مش فيه.\n2. أهم حاجة (المرضى) بتظهر بعد ~1200px سكرول.\n3. كروت المرضى بتاعة الموبايل (ارتفاع الكارت ~250px وزرارين بعرض كامل) بدل جدول.\n4. أزرار بنفسجي بعرض كامل في كل مكان (Resume / Outcome / Add comment) فالصفحة كلها بتصرخ.\n5. العمود اليمين بيخلص بدري والشمال طويل جدًا، فيه فراغ كبير.\n6. Drafts و Outcomes و Consultations تلات أقسام منفصلة لنفس الفكرة: حاجات مستنياك.\n7. على شاشة 1920 المحتوى في النص وجنبه فراغ كبير."
+  },
+  "changes": {
+   "x": 3040,
+   "y": 0,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "إيه اللي اتغير في المقترح\n\n1. سايدبار كامل: زرار New patient، كل التابات بعدّاداتها، الأدوات، وكارت الدكتور تحت.\n2. هيدر واحد: تحية + بحث بـ Ctrl K + إشعارات.\n3. 4 أرقام فوق، منهم Pending outcomes باللون البرتقالي لإنه شغل مطلوب.\n4. قائمة واحدة \"Needs your attention\" بتجمع المسودات والـ outcomes والاستشارات، بفلاتر، وكل صف بزرار صغير.\n5. المرضى جدول: eGFR ملوّن بالشدة مع الاتجاه، الحالة، آخر تحديث، والأكشنز كلينكات.\n6. العمود اليمين: This week، Network insights ببارات، والاستشارات المستنية.\n7. نفس الألوان والخط بتوع التطبيق (#6b47e6)، ومتجاوب: تحت 900px بيرجع عمود واحد."
+  },
+  "issues-community": {
+   "x": -600,
+   "y": 2120,
+   "w": 520,
+   "size": "m",
+   "fill": "red",
+   "text": "مشاكل الـ Community الحالية\n\n1. الفيد عمود واحد في النص (~800px) وجنبه فراغ كبير يمين وشمال.\n2. الهيدر البنفسجي والتابات واخدين مساحة كبيرة فوق.\n3. Trending و Groups تابات منفصلة، مفيش حاجة منهم ظاهرة وأنت بتقرا الفيد.\n4. خانة كتابة البوست صغيرة ومفيهاش اختصارات (صورة، تصويت، حالة).\n5. التصويت مقفول على اختيارين و\"See more\"."
+  },
+  "changes-community": {
+   "x": 3040,
+   "y": 2120,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "المقترح للـ Community\n\n1. نفس السايدبار بتاع الهوم في كل الصفحات.\n2. تابات خفيفة تحت العنوان بدل الهيدر الكبير، وزودت Saved.\n3. خانة بوست أكبر بأزرار: Photo، Poll، Share a case، Hashtag.\n4. الفيد بعرض مريح للقراية (720px max).\n5. عمود يمين: الهاشتاجات الترند، جروباتك، المحفوظات.\n6. التصويت بيبان كله ببارات النسب مباشرة."
+  },
+  "issues-patient": {
+   "x": -600,
+   "y": 3840,
+   "w": 520,
+   "size": "m",
+   "fill": "red",
+   "text": "مشاكل صفحة المريض الحالية\n\n1. الصفحة عمود 800px والسايدبار بيختفي.\n2. السكاشن (أهم حاجة) بتبدأ بعد ~930px سكرول، تحت الـ GFR والاستشارة والكومنتات.\n3. كارت MDRD مقصوص من اليمين.\n4. كل سكشن بيفتح صفحة جديدة، فالدكتور رايح جاي.\n5. Delete جنب Final Submit بنفس الحجم في الفوتر، وده خطر."
+  },
+  "changes-patient": {
+   "x": 3040,
+   "y": 3840,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "المقترح لصفحة المريض\n\n1. هيدر للمريض: الاسم، البيانات، الحالة، والأكشنز (Ask a doctor، Ask AI، Case chat، Mark).\n2. Delete راح في قايمة •••، و Final submit مقفول لحد ما السكاشن تخلص.\n3. شمال: قايمة السكاشن الـ 8 بحالتها وشريط تقدم. دوس على سكشن يفتح في النص.\n4. النص: السكشن نفسه بيتعدل في مكانه، حقول في عمودين، وحفظ تلقائي كمسودة.\n5. يمين: جدول وظائف الكلى (3 معادلات × Current/Basal/Discharge) و BMI، الكومنتات بخانة كتابة، والاستشارة."
+  },
+  "issues-addpatient": {
+   "x": -600,
+   "y": 5960,
+   "w": 520,
+   "size": "m",
+   "fill": "red",
+   "text": "مشاكل فورم إضافة مريض الحالي\n\n1. كل سؤال في كارت لوحده بعرض 800px، فالفورم طويل جدًا (14 سؤال = سكرول كتير).\n2. أسئلة Yes/No و Male/Female عاملة dropdown، يعني ضغطتين بدل ضغطة.\n3. مفيش إحساس بالخطوات: مش واضح إن بعدها 7 سكاشن.\n4. مفيش ملخص للحقول الإجبارية الناقصة."
+  },
+  "changes-addpatient": {
+   "x": 3040,
+   "y": 5960,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "المقترح لفورم إضافة مريض\n\n1. الأسئلة متقسمة مجموعات (Identity، Social، Medical) في جريد عمودين.\n2. الاختيارات القليلة (Gender، Residency، DM، HTN) بقت أزرار، والـ multiple بقت chips.\n3. شمال: الخطوات الـ 8، و Patient History هي الحالية.\n4. يمين: عدّاد الحقول الإجبارية ولينك للناقص. وفكرة \"Possible duplicate\" محتاجة API جديد من الباك اند.\n5. فوتر ثابت: Cancel، Save draft، Create patient and continue.\n6. زرار Fill by voice with AI فوق زي ما هو في التطبيق."
+  },
+  "components": {
+   "x": 3040,
+   "y": 7680,
+   "w": 520,
+   "size": "m",
+   "fill": "blue",
+   "text": "شيت الـ components\n\nده المرجع اللي كل الشاشات هتورث منه على الديسكتوب: الألوان، الخطوط، المسافات، الأزرار، الحقول، التابات، الكروت، صف الجدول، وأجزاء السايدبار.\n\nالمقاسات بالبيكسل الثابت، مش ScreenUtil. الموبايل مش بيتأثر.\n\nقاعدة الأسئلة: select فيه 2 أو 3 اختيارات بيتعرض أزرار، و4 أو أكتر بيتعرض dropdown، والـ multiple بيتعرض chips."
+  },
+  "changes-patients": {
+   "x": 3040,
+   "y": 9900,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "المقترح لقايمة المرضى\n\n1. صفحة واحدة بتابات: My patients و All patients و Marked، بدل 3 صفحات منفصلة.\n2. بحث، وزرار Filter بيفتح الفلتر الحالي كبانل جانبي، و Sort بنفس الحقول الموجودة.\n3. الفلاتر المفعّلة بتظهر chips فوق الجدول، وتقدر تشيل أي واحد أو تعمل Reset.\n4. جدول بدل الكروت: المريض، المستشفى، الدكتور، eGFR ملوّن بالاتجاه، تقدّم السكاشن، الحالة، آخر تحديث.\n5. الأكشنز لينكات صغيرة: Resume للمسودة، Outcome للمكتمل، و Comment.\n6. Export filtered بيظهر بس للي عنده الصلاحية دلوقتي، و Load more بنفس الـ paging الحالي.\n\nمفيش أي حاجة محتاجة باك اند."
+  },
+  "changes-chats": {
+   "x": 3040,
+   "y": 11140,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "المقترح للشات\n\n1. المحادثات على الشمال والمحادثة مفتوحة على اليمين في نفس الصفحة، من غير ما تفتح صفحة جديدة.\n2. بحث، وزرار + لمحادثة أو جروب جديد، وفلاتر All و Unread و Groups، و Archived تحت.\n3. كل صف: الصورة مع نقطة الأونلاين، آخر رسالة، الوقت، وعدد الرسايل الجديدة.\n4. هيدر المحادثة: الحالة، وبحث جوه الشات، والميديا، والـ info.\n5. الرسالة المثبتة فوق، والردود والـ reactions والفويس نوت والكتابة زي ما هي في التطبيق.\n6. خانة الكتابة: مرفقات، إيموجي، تسجيل صوت، وإرسال.\n\nمفيش أي حاجة محتاجة باك اند."
+  },
+  "title-new": {
+   "x": 1520,
+   "y": 9560,
+   "text": "Patients list and chats (new, for approval)",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "title-rest": {
+   "x": 1520,
+   "y": 12260,
+   "text": "Remaining screens (new, for approval)",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "changes-notifications": {
+   "x": 3040,
+   "y": 12600,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "الإشعارات\n\n1. فلاتر فوق: All و Unread وحسب النوع (المرضى، الاستشارات، الكوميونيتي، الجروبات، الإنجازات). الفلترة على اللي اتحمّل بس، من غير API جديد.\n2. Today و Recent زي التطبيق، وغير المقروء بخلفية بنفسجي فاتح ونقطة.\n3. كل صف: الصورة، مين عمل إيه، الوقت، ونوع الإشعار.\n4. الضغط على الصف بيفتح نفس الصفحة اللي بيفتحها الموبايل."
+  },
+  "changes-profile": {
+   "x": 3040,
+   "y": 13740,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "البروفايل\n\n1. كوفر وصورة واسم وتخصص وعلامة Verified، وزرار تغيير الصورة وتعديل البروفايل.\n2. الأرقام في صف واحد: المرضى، السكور، البوستات، المحفوظ، المرضى المعلّمين. كل رقم بيفتح صفحته.\n3. على الشمال: Account و Achievements و Consultations و Settings و Sign out.\n4. على اليمين: تابات Patients و Posts و Saved."
+  },
+  "changes-settings": {
+   "x": 3040,
+   "y": 14860,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "الإعدادات (More)\n\nنفس العناصر ونفس الترتيب بتاع الموبايل، بس في عمودين كروت: General، Privacy and security، Preferences (الدارك مود)، Support، و Admin للأدمن بس."
+  },
+  "changes-consultations": {
+   "x": 3040,
+   "y": 15900,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "الاستشارات\n\n1. القايمة على الشمال (My consultations و Received، بحث، وفلتر Open و Closed) والتفاصيل على اليمين في نفس الصفحة.\n2. التفاصيل: السؤال، الدكاترة، الردود، وخانة الرد تحت.\n3. Add doctors بيفتح بانل جانبي بدل صفحة جديدة.\n4. New consultation بيفتح نفس الـ flow بتاع اختيار الدكاترة."
+  },
+  "changes-outcome": {
+   "x": 3040,
+   "y": 17040,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "الـ Outcome\n\n1. نفس قواعد إضافة مريض: الأسئلة في عمودين، و2 أو 3 اختيارات أزرار، والـ multiple chips.\n2. عدّاد للحقول المطلوبة، وفوتر ثابت فيه Cancel و Submit.\n3. على اليمين كارت وظائف الكلى.\n4. بعد الإرسال الصفحة بتعرض الإجابات للقراءة بس، زي الموبايل."
+  },
+  "changes-gfr": {
+   "x": 3040,
+   "y": 18140,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "حاسبة الـ GFR\n\n1. اختيار المعادلة فوق كأزرار (CKD-EPI و NKF و MDRD و Sobh)، والحقول بتتغير حسب المعادلة زي ما هي دلوقتي.\n2. النتيجة في كارت جنب الفورم بدل الـ popup، مع الـ stage من G1 لـ G5.\n3. الهيستوري جدول تحت، ومحفوظ على الجهاز زي ما هو."
+  },
+  "changes-search": {
+   "x": 3040,
+   "y": 19180,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "البحث\n\n1. خانة بحث كبيرة، و Ctrl K يفتحها من أي مكان.\n2. فلاتر All و Patients و Doses.\n3. النتايج مقسومة مرضى وجرعات. الجرعات تظهر بس لليوزر اللي عنده صلاحية، زي دلوقتي."
+  },
+  "components2": {
+   "x": 5160,
+   "y": 7680,
+   "w": 520,
+   "size": "m",
+   "fill": "blue",
+   "text": "الجزء التاني من الـ components\n\n1. الـ bottom sheets بتاعة التأكيد بتبقى Dialog في النص.\n2. الفلاتر وإضافة الدكاترة والأعضاء بتبقى بانل جانبي.\n3. قوايم الأكشنز (تعديل، حذف، ريبورت) بتبقى Menu جنب زرار ⋯.\n4. الـ snackbar بيبقى toast تحت على الشمال.\n5. اختيار التاريخ popover تحت الحقل.\n6. عارض الصور، كارت البوست والتعليق، فقاعات الشات، وصفوف التحميل.\n\nالموبايل بيفضل زي ما هو."
+  }
+ },
+ "designSystems": []
+}

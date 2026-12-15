@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desktop components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F7}
+a{color:#5b3bd6;text-decoration:none}a:hover{color:#4527b8}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6b47e6;outline-offset:2px}
+.card{background:#fff;border:1px solid #E8E8EE;border-radius:16px;padding:24px}
+.lbl{font-size:12px;color:#6B7280;margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#374151;font-weight:500}
+.fld input,.fld select{height:44px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;padding:0 12px;font:inherit;font-size:15px;color:#111827;min-width:0}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111827; background: #F5F5F7; width: 1440px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 24px; font-size: 14px; line-height: 1.5">
+  <header>
+    <h1 style="margin: 0; font-size: 36px; line-height: 1.1">Desktop components</h1>
+    <p style="margin: 8px 0 0; font-size: 16px; color: #4B5563; max-width: 900px">Used on every screen at 900px and wider. Sizes are fixed pixels, not ScreenUtil. Phone layouts keep their current widgets.</p>
+  </header>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section class="card" aria-labelledby="c1">
+      <h2 id="c1" style="margin: 0 0 16px; font-size: 18px">Colours</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+          <div><div style="height: 48px; border-radius: 10px; background: {{c.hex}}; border: 1px solid #E5E7EB"></div><div style="font-size: 13px; font-weight: 600; margin-top: 6px">{{c.name}}</div><div style="font-size: 12px; color: #6B7280">{{c.hex}}</div></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="c2">
+      <h2 id="c2" style="margin: 0 0 16px; font-size: 18px">Type (Inter)</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 26px; font-weight: 700; line-height: 1.15">Page title 26 / 700</div>
+        <div style="font-size: 17px; font-weight: 600">Card title 17 / 600</div>
+        <div style="font-size: 15px">Body and inputs 15 / 400</div>
+        <div style="font-size: 14px">Table and list text 14 / 400</div>
+        <div style="font-size: 13px; color: #6B7280">Secondary 13 / #6B7280</div>
+        <div style="font-size: 12px; color: #6B7280">Caption 12, the smallest size</div>
+        <div style="font-size: 30px; font-weight: 700">510 <span style="font-size: 13px; font-weight: 400; color: #6B7280">KPI number 30 / 700</span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="c3">
+      <h2 id="c3" style="margin: 0 0 16px; font-size: 18px">Spacing and shape</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{spaces}}" as="s" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 12px"><div style="height: 14px; width: {{s.w}}; background: #C9BCF7; border-radius: 3px"></div><span style="font-size: 13px">{{s.label}}</span></div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 12px; margin-top: 16px">
+        <div style="flex: 1; height: 56px; border-radius: 16px; border: 1px solid #E8E8EE; display: grid; place-items: center; font-size: 12px; color: #6B7280">Card 16</div>
+        <div style="flex: 1; height: 56px; border-radius: 10px; border: 1px solid #E8E8EE; display: grid; place-items: center; font-size: 12px; color: #6B7280">Control 10</div>
+        <div style="flex: 1; height: 56px; border-radius: 99px; border: 1px solid #E8E8EE; display: grid; place-items: center; font-size: 12px; color: #6B7280">Pill 99</div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <section class="card" aria-labelledby="c4">
+      <h2 id="c4" style="margin: 0 0 16px; font-size: 18px">Buttons</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <button style="height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #6b47e6; color: #fff; font-weight: 600">Primary</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font-weight: 600">Secondary</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #D9CFFF; background: #fff; color: #5b3bd6; font-weight: 600">Tinted</button>
+        <button style="height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: #5b3bd6; font-weight: 600">Text link</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #FECACA; background: #fff; color: #B91C1C; font-weight: 600">Delete</button>
+        <button disabled style="height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #C9BCF7; color: #fff; font-weight: 600; cursor: not-allowed">Disabled</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px">
+        <button style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9CFFF; background: #fff; color: #5b3bd6; font-weight: 600; font-size: 13px">Row action 36</button>
+        <button aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+        <span style="font-size: 13px; color: #6B7280">Width follows the label. Full-width buttons only on phones and in dialogs.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="c5">
+      <h2 id="c5" style="margin: 0 0 16px; font-size: 18px">Tabs, badges, status</h2>
+      <div style="display: flex; gap: 4px; border-bottom: 1px solid #E5E7EB">
+        <span style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-weight: 600; color: #5b3bd6; border-bottom: 2px solid #6b47e6; margin-bottom: -1px">Feed</span>
+        <span style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-weight: 600; color: #6B7280">Trending</span>
+        <span style="height: 40px; padding: 0 14px; display: flex; align-items: center; font-weight: 600; color: #6B7280">Groups</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px">
+        <span style="display: inline-flex; background: #F3F4F6; border-radius: 10px; padding: 3px"><span style="height: 32px; padding: 0 12px; border-radius: 8px; background: #fff; font-weight: 600; font-size: 13px; display: flex; align-items: center">My patients · 24</span><span style="height: 32px; padding: 0 12px; color: #6B7280; font-size: 13px; display: flex; align-items: center">All · 510</span></span>
+        <span style="height: 34px; padding: 0 12px; border-radius: 99px; background: #6b47e6; color: #fff; font-weight: 600; font-size: 13px; display: flex; align-items: center">Filter on</span>
+        <span style="height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid #E5E7EB; font-weight: 600; font-size: 13px; display: flex; align-items: center">Filter off</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px">
+        <sc-for list="{{pills}}" as="p" hint-placeholder-count="6"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</span></sc-for>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="c6">
+    <h2 id="c6" style="margin: 0 0 4px; font-size: 18px">Form fields</h2>
+    <p style="margin: 0 0 16px; font-size: 13px; color: #6B7280">One widget per question type, chosen from the question's type and its number of options. Two columns at 900px+, one on phones.</p>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px">
+      <label class="fld" for="k1"><span>Text (string) <span style="color: #DC2626">*</span></span><input id="k1" placeholder="Answer here"></label>
+      <label class="fld" for="k2"><span>Select, 4+ options</span><select id="k2"><option>Choose</option></select></label>
+      <div class="fld"><span>Select, 2–3 options</span><div style="display: flex; gap: 8px"><button style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid #6b47e6; background: #EDE7FF; color: #5b3bd6; font-weight: 600">Yes</button><button style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff; color: #374151">No</button></div></div>
+      <label class="fld" for="k4"><span>Date</span><input id="k4" type="date" style="color: #6B7280"></label>
+      <label class="fld" for="k5"><span>Number with unit</span><span style="display: flex; align-items: center; border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; height: 44px; padding-right: 12px"><input id="k5" value="3.8" style="border: 0; height: 42px; flex: 1"><span style="font-size: 13px; color: #6B7280">mg/dL</span></span></label>
+      <label class="fld" for="k6"><span>Error state</span><input id="k6" value="250" style="border-color: #DC2626"><span style="font-size: 12px; color: #B91C1C">Age must be 0 to 120</span></label>
+      <div class="fld" style="grid-column: span 2"><span>Multiple (chips)</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><button style="{{c.style}}">{{c.label}}</button></sc-for></div></div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <section class="card" aria-labelledby="c7" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="c7" style="margin: 0; font-size: 18px">Cards</h2>
+      <div style="border: 1px solid #E8E8EE; border-radius: 16px; padding: 16px 18px"><div style="font-size: 13px; color: #6B7280">My patients</div><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 30px; font-weight: 700">24</span><span style="font-size: 12px; font-weight: 600; color: #15803D">+2 this week</span></div></div>
+      <div style="border: 1px solid #E8E8EE; border-radius: 16px; overflow: hidden"><div style="display: flex; justify-content: space-between; padding: 14px 18px"><span style="font-weight: 600; font-size: 17px">Section card</span><a href="#" style="font-weight: 600; font-size: 13px">View all</a></div><div style="padding: 12px 18px; border-top: 1px solid #F1F1F5; color: #6B7280">Rows or content</div></div>
+    </section>
+
+    <section class="card" aria-labelledby="c8" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="c8" style="margin: 0; font-size: 18px">List row and table row</h2>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #F1F1F5">
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: #FEF3C7; color: #92400E">Outcome</span>
+        <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600">Youssef Hany</span><span style="display: block; font-size: 13px; color: #6B7280">Kasr Al Ainy</span></span>
+        <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #D9CFFF; background: #fff; color: #5b3bd6; font-weight: 600; font-size: 13px">Add outcome</button>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 2fr) 70px 90px; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F1F1F5; font-size: 13px">
+        <span style="display: flex; gap: 8px; align-items: center"><span style="width: 32px; height: 32px; border-radius: 50%; background: #EDE7FF; color: #5b3bd6; display: grid; place-items: center; font-weight: 600; font-size: 12px">MA</span><span style="font-weight: 600; font-size: 14px">Mona Adel</span></span>
+        <span><b style="color: #B91C1C; font-size: 15px">18</b> <span style="color: #B91C1C">▼7</span></span>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #FEF3C7; color: #92400E; justify-self: start">Draft</span>
+      </div>
+      <div style="font-size: 12px; color: #6B7280">eGFR colour: under 30 red, 30–59 amber, 60+ green.</div>
+    </section>
+
+    <section class="card" aria-labelledby="c9" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="c9" style="margin: 0; font-size: 18px">Shell pieces</h2>
+      <div style="display: flex; flex-direction: column; gap: 2px; max-width: 220px">
+        <span style="display: flex; justify-content: space-between; align-items: center; height: 42px; padding: 0 12px; border-radius: 10px; background: #EDE7FF; color: #5b3bd6; font-weight: 600">Home</span>
+        <span style="display: flex; justify-content: space-between; align-items: center; height: 42px; padding: 0 12px; border-radius: 10px; color: #374151; font-weight: 500">Chats <span style="font-size: 12px; font-weight: 600; background: #EDE7FF; color: #5b3bd6; border-radius: 99px; padding: 1px 8px">2</span></span>
+      </div>
+      <div style="font-size: 13px; color: #6B7280"><a href="#">Patients</a> / Mona Adel</div>
+      <div style="font-size: 26px; font-weight: 700; line-height: 1.15">Page header</div>
+      <div style="border: 1px dashed #D1D5DB; border-radius: 12px; padding: 16px; text-align: center; color: #6B7280; font-size: 13px">Empty state: one line and one action</div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (label, on) => ({ label, style: 'height: 40px; padding: 0 14px; border-radius: 99px; font-size: 14px; ' + (on ? 'border: 1px solid #6b47e6; background: #EDE7FF; color: #5b3bd6; font-weight: 600' : 'border: 1px solid #E5E7EB; background: #fff; color: #374151') });
+    return {
+      colors: [['Primary', '#6b47e6'], ['Primary text', '#5b3bd6'], ['Primary soft', '#EDE7FF'], ['Page', '#F5F5F7'],
+        ['Surface', '#FFFFFF'], ['Border', '#E8E8EE'], ['Ink', '#111827'], ['Muted', '#6B7280'],
+        ['Success', '#15803D'], ['Warning', '#B45309'], ['Danger', '#B91C1C'], ['Info', '#0369A1']].map(([name, hex]) => ({ name, hex })),
+      spaces: [[4, '4 icon gap'], [8, '8 inside controls'], [12, '12 list gaps'], [16, '16 card padding'], [20, '20 between cards'], [32, '32 page gutter']].map(([n, label]) => ({ w: n * 4 + 'px', label })),
+      pills: [['Submitted', '#DCFCE7', '#166534'], ['Draft', '#FEF3C7', '#92400E'], ['Pending outcome', '#FEF3C7', '#92400E'], ['Consult', '#E0F2FE', '#075985'], ['Verified', '#DCFCE7', '#166534'], ['Admin only', '#EDE7FF', '#5b3bd6']].map(([label, bg, fg]) => ({ label, bg, fg })),
+      chips: [chip('Smoker', false), chip('Ex-smoker', true), chip('Alcohol', false), chip('Cardiac disease', true), chip('None', false)]
+    };
+  }
+}
+</script>
+</body>
+</html>

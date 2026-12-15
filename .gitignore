@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Desktop redesign: rendered pictures and screenshot tools stay local
+/docs/desktop-redesign/designs/png/
+/docs/desktop-redesign/screenshots/
+/docs/desktop-redesign/screenshot-harness/
