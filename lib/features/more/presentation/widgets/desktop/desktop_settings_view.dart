@@ -170,8 +170,23 @@ class DesktopSettingsView extends StatelessWidget {
               children: [
                 AppPageHeader(
                   title: context.tr(AppStrings.settingsAndMore),
-                  overline:
-                      context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
+                  breadcrumbs: [
+                    AppBreadcrumb(
+                      context.tr(AppStrings.profile),
+                      onTap: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                          return;
+                        }
+                        navigatorKey.currentState?.popUntil(
+                          (route) =>
+                              route.settings.name == AppRoutes.home ||
+                              route.isFirst,
+                        );
+                      },
+                    ),
+                    AppBreadcrumb(context.tr(AppStrings.settingsAndMore)),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 Row(
