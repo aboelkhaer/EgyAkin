@@ -54,4 +54,22 @@ void main() {
     expect(await frameWidth(tester, 800), ContentWidth.form);
     expect(await frameWidth(tester, 1000), ContentWidth.account);
   });
+
+  test('pages with their own desktop layout fill the content area', () {
+    for (final route in [
+      AppRoutes.markedPatients,
+      AppRoutes.profilePatients,
+    ]) {
+      expect(
+        RouteLayout.fillsDesktop(
+          MaterialPageRoute<void>(
+            settings: RouteSettings(name: route),
+            builder: (_) => const SizedBox(),
+          ),
+        ),
+        isTrue,
+        reason: route,
+      );
+    }
+  });
 }

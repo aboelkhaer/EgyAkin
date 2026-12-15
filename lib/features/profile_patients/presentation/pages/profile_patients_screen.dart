@@ -1,4 +1,7 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_loading.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
@@ -174,8 +177,195 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
     );
   }
 
+  Future<void> _openDoctor(PatientHomeDataModel patient) async {
+    final doctorId = patient.doctor?.id?.toString();
+    if (doctorId == null || doctorId.isEmpty) return;
+    final isOwnProfile = widget.currentDoctorModel.id.toString() == doctorId;
+    final hasPermission = await PermissionHelper.hasPermission(
+      AppPermissions.viewDoctorProfile,
+    );
+    if (!mounted) return;
+    if (!hasPermission && !isOwnProfile) {
+      showCustomDialog(
+        context: context,
+        title: context.tr(AppStrings.attention),
+        description: context.tr(
+          AppStrings.youDontHavePermissionToViewDoctorProfiles,
+        ),
+        coloredButtonText: context.tr(AppStrings.ok),
+        coloredButtonOnTap: () => navigatorKey.currentState?.pop(),
+        isNoColorShow: false,
+      );
+      return;
+    }
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.doctorInfoView,
+      arguments: AppRoutesArgs.doctorInfoViewRouteArgs(
+        doctorId: doctorId,
+        currentDoctorModel: widget.currentDoctorModel,
+        isSyndicateCardRequired:
+            widget.homeDataModel.isSyndicateCardRequired ?? '',
+        accountVerification: widget.homeDataModel.verified ?? false,
+        currentDoctorRole: widget.currentDoctorRole,
+        currentDoctorPoints: widget.currentDoctorPoints,
+        homeDataModel: widget.homeDataModel,
+        initialIndex: 0,
+        isNavigateToTheButtonOfInformationTab: false,
+      ),
+    );
+  }
+
+  String _title(BuildContext context) => _isOwnProfile
+      ? context.tr(AppStrings.patients)
+      : 'Dr.${capitalizeFirstText(widget.doctorFirstName)}\'s ${LocalizationService.instance.translate(AppStrings.patients)}';
+
+  /// Desktop: the shared patients table, with My / Marked on the own
+  /// profile and only this doctor's patients otherwise.
+  Widget _buildDesktop(BuildContext context) {
+    return BlocBuilder<ProfilePatientsCubit, ProfilePatientsState>(
+      builder: (context, myState) {
+        final myTotal = myState.maybeWhen(
+          loaded: (response, _) => response.data?.total,
+          orElse: () => null,
+        );
+        final markedCount = int.tryParse(
+          widget.homeDataModel.markedPatientsCount ?? '',
+        );
+        final counts = {
+          if (myTotal != null) DesktopPatientScope.my: myTotal,
+          if (markedCount != null) DesktopPatientScope.marked: markedCount,
+        };
+        final scopes = _isOwnProfile
+            ? const [DesktopPatientScope.my, DesktopPatientScope.marked]
+            : const [DesktopPatientScope.my];
+        final title = _title(context);
+        Widget list({
+          required DesktopPatientScope scope,
+          required List<PatientHomeDataModel> rows,
+          required bool isLoading,
+          required int? total,
+          required bool hasMore,
+          required bool isLoadingMore,
+          required VoidCallback onLoadMore,
+          required String emptyMessage,
+          required VoidCallback onRetry,
+          required bool failed,
+        }) {
+          return DesktopPatientsList(
+            title: title,
+            breadcrumbs: [
+              AppBreadcrumb(
+                context.tr(AppStrings.back),
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+              AppBreadcrumb(title),
+            ],
+            extraActions: [
+              if (failed)
+                AppButton.secondary(
+                  key: const ValueKey('profile-patients-retry'),
+                  label: context.tr(AppStrings.tryAgain),
+                  icon: Icons.refresh_rounded,
+                  onPressed: onRetry,
+                ),
+            ],
+            scope: scope,
+            scopes: scopes,
+            counts: counts,
+            onScope: (s) => _onTabChanged(s == DesktopPatientScope.my),
+            patients: rows,
+            rowActions: DesktopPatientRowActions(
+              onOpen: _openPatient,
+              onOutcome: _openOutcome,
+              onComment: _openComments,
+              onDoctor: _openDoctor,
+            ),
+            isLoading: isLoading,
+            totalCount: total,
+            hasMore: hasMore,
+            isLoadingMore: isLoadingMore,
+            onLoadMore: onLoadMore,
+            emptyMessage: emptyMessage,
+          );
+        }
+
+        if (_showMyPatients || !_isOwnProfile) {
+          final cubit = context.read<ProfilePatientsCubit>();
+          final rows = myState.maybeWhen(
+            loaded: (response, _) =>
+                response.data?.data ?? const <PatientHomeDataModel>[],
+            orElse: () => const <PatientHomeDataModel>[],
+          );
+          return list(
+            scope: DesktopPatientScope.my,
+            rows: rows,
+            isLoading: myState.maybeWhen(
+              loading: () => true,
+              initial: () => true,
+              orElse: () => false,
+            ),
+            total: myTotal,
+            hasMore: !cubit.isLastPage && rows.isNotEmpty,
+            isLoadingMore: myState.maybeWhen(
+              loaded: (_, isSeeMore) => isSeeMore,
+              orElse: () => false,
+            ),
+            onLoadMore: () => cubit.loadMorePatients(widget.doctorId),
+            emptyMessage: myState.maybeWhen(
+              error: (message) => message,
+              orElse: () => context.tr(
+                _isOwnProfile
+                    ? AppStrings.patientsYouAddWillShowUpHere
+                    : AppStrings.thisDoctorHasNoPatientsListed,
+              ),
+            ),
+            failed: myState.maybeWhen(error: (_) => true, orElse: () => false),
+            onRetry: () => cubit.getProfilePatients(widget.doctorId),
+          );
+        }
+
+        return BlocBuilder<MarkedPatientsCubit, MarkedPatientsState>(
+          builder: (context, state) {
+            final cubit = context.read<MarkedPatientsCubit>();
+            final rows = state.maybeWhen(
+              loaded: (response, _) =>
+                  response.data?.data ?? const <PatientHomeDataModel>[],
+              orElse: () => const <PatientHomeDataModel>[],
+            );
+            return list(
+              scope: DesktopPatientScope.marked,
+              rows: rows,
+              isLoading: state.maybeWhen(
+                loading: () => true,
+                initial: () => true,
+                orElse: () => false,
+              ),
+              total: state.maybeWhen(
+                loaded: (response, _) => response.data?.total,
+                orElse: () => null,
+              ),
+              hasMore: !cubit.isLastPage && rows.isNotEmpty,
+              isLoadingMore: state.maybeWhen(
+                loaded: (_, isSeeMore) => isSeeMore,
+                orElse: () => false,
+              ),
+              onLoadMore: cubit.loadMoreMarkedPatients,
+              emptyMessage: state.maybeWhen(
+                error: (message) => message,
+                orElse: () => context.tr(AppStrings.noMarkedPatients),
+              ),
+              failed: state.maybeWhen(error: (_) => true, orElse: () => false),
+              onRetry: cubit.getMarkedPatients,
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     final myCubit = ProfilePatientsCubit.get(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -183,9 +373,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
         final primary = HomeDashboardColors.primary(isDark);
         final titleColor = HomeDashboardColors.title(isDark);
         final scaffold = HomeDashboardColors.scaffold(isDark);
-        final title = _isOwnProfile
-            ? context.tr(AppStrings.patients)
-            : 'Dr.${capitalizeFirstText(widget.doctorFirstName)}\'s ${LocalizationService.instance.translate(AppStrings.patients)}';
+        final title = _title(context);
 
         final myCount = int.tryParse(
               context.read<HomeCubit>().doctorPatientCount ??

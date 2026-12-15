@@ -43,7 +43,7 @@ class DesktopPatientsList extends StatelessWidget {
     required this.scopes,
     required this.counts,
     required this.onScope,
-    required this.onSearch,
+    this.onSearch,
     required this.patients,
     required this.rowActions,
     required this.isLoading,
@@ -83,8 +83,8 @@ class DesktopPatientsList extends StatelessWidget {
   final Map<DesktopPatientScope, int> counts;
   final ValueChanged<DesktopPatientScope> onScope;
 
-  /// Opens the patient search page.
-  final VoidCallback onSearch;
+  /// Opens the patient search page; null hides the search box.
+  final VoidCallback? onSearch;
   final VoidCallback? onNewPatient;
 
   /// Null hides Export (no permission, or nothing to export).
@@ -176,7 +176,7 @@ class DesktopPatientsList extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _toolbar(context),
+                      if (_hasToolbar) _toolbar(context),
                       if (filterChips.isNotEmpty) _chips(context),
                       _body(context),
                       _footer(context),
@@ -190,6 +190,9 @@ class DesktopPatientsList extends StatelessWidget {
       ),
     );
   }
+
+  bool get _hasToolbar =>
+      scopes.length > 1 || onSearch != null || onFilter != null || onSort != null;
 
   Widget _toolbar(BuildContext context) {
     final t = context.tokens;
@@ -212,13 +215,14 @@ class DesktopPatientsList extends StatelessWidget {
                 onChanged: (i) => onScope(scopes[i]),
               ),
             ),
-          SizedBox(
-            width: 360,
-            child: _SearchBox(
-              label: context.tr(AppStrings.searchPatients),
-              onTap: onSearch,
+          if (onSearch != null)
+            SizedBox(
+              width: 360,
+              child: _SearchBox(
+                label: context.tr(AppStrings.searchPatients),
+                onTap: onSearch!,
+              ),
             ),
-          ),
           if (onFilter != null)
             _ToolbarButton(
               icon: Icons.tune_rounded,
