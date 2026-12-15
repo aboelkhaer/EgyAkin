@@ -106,6 +106,7 @@ abstract final class RouteLayout {
     AppRoutes.profilePatients,
     AppRoutes.showSingleFeed,
     AppRoutes.chatRoom,
+    AppRoutes.blockedUsers,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

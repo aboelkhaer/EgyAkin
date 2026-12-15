@@ -2,6 +2,7 @@ import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
@@ -58,8 +59,125 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     );
   }
 
+  /// Desktop: one card of rows under the page title.
+  Widget _buildDesktop(BuildContext context) {
+    final t = context.tokens;
+    final Widget body;
+    if (_loading) {
+      body = const Padding(
+        padding: EdgeInsets.all(AppSpace.xl),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    } else if (_error != null) {
+      body = AppEmptyState(
+        message: _error!,
+        actionLabel: context.tr(AppStrings.tryAgain),
+        onAction: _refresh,
+      );
+    } else {
+      body = ValueListenableBuilder<int>(
+        valueListenable: _service.revision,
+        builder: (context, _, __) {
+          final users = _service.blockedUsers;
+          if (users.isEmpty) {
+            return AppEmptyState(
+              message: '${context.tr(AppStrings.noBlockedUsers)}. '
+                  '${context.tr(AppStrings.noBlockedUsersHint)}',
+            );
+          }
+          return AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < users.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: t.border),
+                  _desktopRow(context, users[i]),
+                ],
+              ],
+            ),
+          );
+        },
+      );
+    }
+    return AppPageBody(
+      title: context.tr(AppStrings.blockedUsers),
+      breadcrumbs: [
+        AppBreadcrumb(
+          context.tr(AppStrings.settingsAndMore),
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        AppBreadcrumb(context.tr(AppStrings.blockedUsers)),
+      ],
+      maxWidth: ContentWidth.compose,
+      child: body,
+    );
+  }
+
+  Widget _desktopRow(BuildContext context, ChatUserModel user) {
+    final t = context.tokens;
+    final image = user.image ?? '';
+    final specialty = (user.specialty ?? '').trim();
+    final busy = user.id != null && _unblockingIds.contains(user.id);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.md,
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: t.primarySoft,
+            backgroundImage: image.isNotEmpty ? NetworkImage(image) : null,
+            child: image.isEmpty
+                ? Text(
+                    ChatMappers.userInitials(user),
+                    style: AppText.caption.copyWith(
+                      color: t.primaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ChatMappers.userDisplayName(user),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.table.copyWith(
+                    color: t.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (specialty.isNotEmpty)
+                  Text(
+                    specialty,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(color: t.muted),
+                  ),
+              ],
+            ),
+          ),
+          AppButton.secondary(
+            key: ValueKey('unblock-${user.id}'),
+            label: context.tr(AppStrings.unblock),
+            size: AppButtonSize.small,
+            isLoading: busy,
+            onPressed: busy ? null : () => _unblock(user),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _buildDesktop(context);
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
