@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -273,8 +274,9 @@ class _FullScreenImageState extends State<FullScreenImage>
         ? '${_currentIndex + 1} / ${widget.imageUrls.length}'
         : null;
 
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppSheet<String>(
       context: context,
+      desktopWidth: 420,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.55),
       isScrollControlled: true,
@@ -616,15 +618,17 @@ class _MediaActionsSheet extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(99),
+                  if (!context.isDesktopLayout) ...[
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
+                  ],
                   Row(
                     children: [
                       Container(

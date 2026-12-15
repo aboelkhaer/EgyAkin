@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart' hide ImageSource;
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
@@ -418,8 +419,9 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
     final specialty = user.specialty?.trim();
     final image = user.image;
 
-    return showModalBottomSheet<bool>(
+    return showAppSheet<bool>(
       context: context,
+      desktopWidth: 420,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withOpacity(0.55),
@@ -456,15 +458,17 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                 ),
                 child: Column(
                   children: [
-                    Container(
-                      width: 36.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: sub.withOpacity(0.35),
-                        borderRadius: BorderRadius.circular(99),
+                    if (!ctx.isDesktopLayout) ...[
+                      Container(
+                        width: 36.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: sub.withOpacity(0.35),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 16.h),
+                      SizedBox(height: 16.h),
+                    ],
                     Container(
                       width: 54.w,
                       height: 54.w,
@@ -651,8 +655,9 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
     if (!_canEditGroupProfile || _savingProfile) return;
     HapticFeedback.selectionClick();
     final current = (_displayName ?? widget.displayName).trim();
-    await showModalBottomSheet<String>(
+    await showAppSheet<String>(
       context: context,
+      desktopWidth: 440,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
@@ -1946,15 +1951,17 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 36.w,
-                    height: 4.h,
-                    decoration: BoxDecoration(
-                      color: sub.withOpacity(0.35),
-                      borderRadius: BorderRadius.circular(99),
+                  if (!context.isDesktopLayout) ...[
+                    Container(
+                      width: 36.w,
+                      height: 4.h,
+                      decoration: BoxDecoration(
+                        color: sub.withOpacity(0.35),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 14.h),
+                    SizedBox(height: 14.h),
+                  ],
                   Container(
                     width: 40.w,
                     height: 40.w,
