@@ -292,9 +292,29 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.all(18),
-      child: AppEmptyState(message: message),
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: t.primarySoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.auto_awesome_outlined,
+              size: 28,
+              color: t.primaryText,
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppEmptyState(message: message),
+        ],
+      ),
     );
   }
 }

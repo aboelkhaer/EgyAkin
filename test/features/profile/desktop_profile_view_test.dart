@@ -42,7 +42,7 @@ void main() {
               menu: [
                 DesktopProfileMenuItem(
                   icon: Icons.person_outline,
-                  title: 'Account',
+                  title: 'Account details',
                   subtitle: 'Manage your personal info',
                   onTap: () => calls.add('account'),
                 ),
@@ -88,7 +88,7 @@ void main() {
     await tester.tap(find.text(AppStrings.editProfile));
     await tester.tap(find.text('128'));
     await tester.tap(find.text('9'));
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.text('Account details'));
     await tester.tap(find.text(AppStrings.signOut));
     await tester.tap(find.text('KDIGO update'));
     await tester.tap(find.text('See all posts'));

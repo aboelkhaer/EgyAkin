@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
+import 'package:egy_akin/features/community_search/presentation/widgets/desktop/desktop_community_search_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -66,6 +67,17 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   @override
   Widget build(BuildContext context) {
     final CommunitySearchCubit cubit = CommunitySearchCubit.get(context);
+
+    if (context.isDesktopLayout) {
+      return DesktopCommunitySearchView(
+        cubit: cubit,
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        scrollController: _scrollController,
+        initialValueInSearch: widget.initialValueInSearch,
+      );
+    }
+
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;

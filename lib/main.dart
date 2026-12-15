@@ -74,8 +74,7 @@ void main() async {
   // Push is mobile-only; there is no Firebase web app configured.
   if (!kIsWeb) {
     try {
-      await _ensureFirebaseInitialized()
-          .timeout(const Duration(seconds: 8));
+      await _ensureFirebaseInitialized().timeout(const Duration(seconds: 8));
     } catch (e) {
       debugPrint('Firebase init skipped/failed at startup: $e');
     }
@@ -98,9 +97,9 @@ void main() async {
   // Load saved language + translations before first frame so splash
   // does not briefly show English keys.
   try {
-    await LocalizationService.instance
-        .initialize()
-        .timeout(const Duration(seconds: 5));
+    await LocalizationService.instance.initialize().timeout(
+      const Duration(seconds: 5),
+    );
   } catch (e) {
     debugPrint('Localization init failed at startup: $e');
   }
@@ -158,9 +157,9 @@ class _MyAppState extends State<MyApp> {
   Future<void> _initializeNotificationServices() async {
     // Cold-start capture after first frame — never block UI startup.
     try {
-      await notificationServices
-          .captureColdStartLaunch()
-          .timeout(const Duration(seconds: 6));
+      await notificationServices.captureColdStartLaunch().timeout(
+        const Duration(seconds: 6),
+      );
     } catch (e) {
       debugPrint('Cold-start capture failed/timed out: $e');
     }
@@ -188,7 +187,9 @@ class _MyAppState extends State<MyApp> {
     // Use the navigation service to handle the deep link
     if (navigatorKey.currentContext != null) {
       _deepLinkNavigationService.navigateToPostFromDeepLink(
-          postId, navigatorKey.currentContext!);
+        postId,
+        navigatorKey.currentContext!,
+      );
     }
   }
 
@@ -216,10 +217,12 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     _applyOrientationPolicy();
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark.copyWith(
-      statusBarColor: Colors.transparent,
-      statusBarBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: Brightness.light,
+      ),
+    );
 
     return MultiBlocProvider(
       providers: [
@@ -235,8 +238,9 @@ class _MyAppState extends State<MyApp> {
                 minTextAdapt: true,
                 splitScreenMode: true,
                 child: MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: const TextScaler.linear(1.0)),
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(1.0)),
                   child: AnimatedTheme(
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeInOut,
@@ -259,8 +263,8 @@ class _MyAppState extends State<MyApp> {
                       locale: state is LocalizationLoaded
                           ? state.locale
                           : (LocalizationService.instance.isInitialized
-                              ? LocalizationService.instance.currentLocale
-                              : const Locale('en')),
+                                ? LocalizationService.instance.currentLocale
+                                : const Locale('en')),
                       supportedLocales: LocalizationService.supportedLocales,
                       localizationsDelegates: const [
                         GlobalMaterialLocalizations.delegate,
@@ -268,9 +272,8 @@ class _MyAppState extends State<MyApp> {
                         GlobalCupertinoLocalizations.delegate,
                       ],
                       scrollBehavior: const AppScrollBehavior(),
-                      builder: (context, child) => WebShellTheme(
-                        child: DesktopAppShell(child: child!),
-                      ),
+                      builder: (context, child) =>
+                          WebShellTheme(child: DesktopAppShell(child: child!)),
                       onGenerateInitialRoutes: (initialRoute) => [
                         RouteGenerator.getInitialRoute(initialRoute),
                       ],
@@ -289,4 +292,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-

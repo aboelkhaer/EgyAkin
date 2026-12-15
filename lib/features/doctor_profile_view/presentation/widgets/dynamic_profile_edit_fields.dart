@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
@@ -73,6 +74,14 @@ class DynamicProfileEditFields extends StatelessWidget {
             ),
           );
         }),
+        if (cubit.needsLegacyResearchFields)
+          _LegacyResearchFallback(
+            cubit: cubit,
+            isDark: isDark,
+            primary: primary,
+            titleStyle: titleStyle,
+            startStep: others.length + 1,
+          ),
       ],
     );
   }
@@ -376,6 +385,174 @@ class _ProfileFieldCard extends StatelessWidget {
           child,
         ],
       ),
+    );
+  }
+}
+
+/// Shown when Research Member is selected but `/user/me` profile_fields
+/// omitted the professional research keys.
+class _LegacyResearchFallback extends StatelessWidget {
+  const _LegacyResearchFallback({
+    required this.cubit,
+    required this.isDark,
+    required this.primary,
+    required this.titleStyle,
+    required this.startStep,
+  });
+
+  final DoctorProfileViewCubit cubit;
+  final bool isDark;
+  final Color primary;
+  final TextStyle titleStyle;
+  final int startStep;
+
+  @override
+  Widget build(BuildContext context) {
+    var step = startStep;
+    Widget card({
+      required String title,
+      required bool required,
+      required Widget child,
+    }) {
+      final current = step++;
+      return Padding(
+        padding: EdgeInsets.only(bottom: 10.h),
+        child: _ProfileFieldCard(
+          isDark: isDark,
+          primary: primary,
+          step: current,
+          title: title,
+          required: required,
+          child: child,
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: 8.h),
+        Text(
+          context.tr(AppStrings.researchDetails).toUpperCase(),
+          style: TextStyle(
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: HomeDashboardColors.subtitle(isDark),
+          ),
+        ),
+        SizedBox(height: 8.h),
+        card(
+          title: context.tr(AppStrings.phone),
+          required: false,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.phone),
+            style: titleStyle,
+            initialValue: cubit.phone,
+            textInputType: TextInputType.phone,
+            onChanged: (v) => cubit.setProfileValue('phone', v),
+            validator: (_) => null,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [LengthLimitingTextInputFormatter(11)],
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.age),
+          required: false,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.age),
+            style: titleStyle,
+            initialValue: cubit.age,
+            textInputType: TextInputType.number,
+            onChanged: (v) => cubit.setProfileValue('age', v),
+            validator: (_) => null,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [LengthLimitingTextInputFormatter(2)],
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.job),
+          required: true,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.job),
+            style: titleStyle,
+            initialValue: cubit.job,
+            textInputType: TextInputType.text,
+            onChanged: (v) => cubit.setProfileValue('job', v),
+            validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.workplace),
+          required: true,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.workplace),
+            style: titleStyle,
+            initialValue: cubit.workplace,
+            textInputType: TextInputType.text,
+            onChanged: (v) => cubit.setProfileValue('workingplace', v),
+            validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.registrationNumber),
+          required: true,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.registrationNumber),
+            style: titleStyle,
+            initialValue: cubit.registrationNumber,
+            textInputType: TextInputType.number,
+            onChanged: (v) =>
+                cubit.setProfileValue('registration_number', v),
+            validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.specialty),
+          required: true,
+          child: CustomTextFormField(
+            title: context.tr(AppStrings.specialty),
+            style: titleStyle,
+            initialValue: cubit.specialty,
+            textInputType: TextInputType.text,
+            onChanged: (v) => cubit.setProfileValue('specialty', v),
+            validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
+            textInputAction: TextInputAction.next,
+          ),
+        ),
+        card(
+          title: context.tr(AppStrings.highestDegree),
+          required: true,
+          child: DropdownButtonFormField<String>(
+            value: cubit.highestDegree.isNotEmpty &&
+                    highestDegreeList.contains(cubit.highestDegree)
+                ? cubit.highestDegree
+                : null,
+            decoration: InputDecoration(
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+            ),
+            items: highestDegreeList
+                .map(
+                  (v) => DropdownMenuItem(
+                    value: v,
+                    child: Text(v, overflow: TextOverflow.ellipsis),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) =>
+                cubit.setProfileValue('highestdegree', v ?? ''),
+            validator: (v) => AppValidators.fieldsIsEmptyValidation(
+              v ?? cubit.highestDegree,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

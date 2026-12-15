@@ -153,8 +153,6 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
 
   List<Widget> _fixedSections(BuildContext context) {
     final doctor = widget.doctor;
-    String? notEmpty(String? value) =>
-        AppValidators.fieldsIsEmptyValidation(value ?? '');
     return [
       _section(
         title: context.tr(AppStrings.basicInfo),
@@ -191,64 +189,88 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         _section(
           title: context.tr(AppStrings.researchDetails),
           subtitle: context.tr(AppStrings.forResearchMembersOnly),
-          fields: [
-            _text(
-              AppStrings.phone,
-              doctor.phone,
-              (v) => _cubit.phone = v,
-              keyboard: TextInputType.phone,
-              maxLength: 11,
-            ),
-            _text(
-              AppStrings.age,
-              doctor.age,
-              (v) => _cubit.age = v,
-              keyboard: TextInputType.number,
-              maxLength: 2,
-            ),
-            _text(
-              AppStrings.job,
-              doctor.job,
-              (v) => _cubit.job = v,
-              validator: notEmpty,
-            ),
-            _text(
-              AppStrings.workplace,
-              doctor.workingplace,
-              (v) => _cubit.workplace = v,
-              validator: notEmpty,
-            ),
-            _text(
-              AppStrings.registrationNumber,
-              doctor.registrationNumber,
-              (v) => _cubit.registrationNumber = v,
-              keyboard: TextInputType.number,
-              validator: notEmpty,
-            ),
-            _text(
-              AppStrings.specialty,
-              doctor.specialty,
-              (v) => _cubit.specialty = v,
-              validator: notEmpty,
-            ),
-            AppFieldLabel(
-              label: context.tr(AppStrings.highestDegree),
-              isRequired: true,
-              child: AppSelectField<String>(
-                items: highestDegreeList,
-                value: _cubit.highestDegree,
-                labelOf: (degree) => degree,
-                hint: context.tr(AppStrings.choose),
-                validator: notEmpty,
-                onChanged: (degree) {
-                  _cubit.highestDegree = degree ?? '';
-                  _cubit.checkForChanges();
-                },
-              ),
-            ),
-          ],
+          fields: _researchFields((key, value) {
+            switch (key) {
+              case 'phone':
+                _cubit.phone = value;
+              case 'age':
+                _cubit.age = value;
+              case 'job':
+                _cubit.job = value;
+              case 'workingplace':
+                _cubit.workplace = value;
+              case 'registration_number':
+                _cubit.registrationNumber = value;
+              case 'specialty':
+                _cubit.specialty = value;
+              case 'highestdegree':
+                _cubit.highestDegree = value;
+            }
+            _cubit.checkForChanges();
+          }),
         ),
       ],
+    ];
+  }
+
+  /// The fixed research questions. [store] saves a value under its
+  /// server key.
+  List<Widget> _researchFields(void Function(String key, String value) store) {
+    String? notEmpty(String? value) => AppValidators.fieldsIsEmptyValidation(
+      value ?? '',
+    );
+    return [
+        _text(
+          AppStrings.phone,
+          _cubit.phone,
+          (v) => store('phone', v),
+          keyboard: TextInputType.phone,
+          maxLength: 11,
+        ),
+        _text(
+          AppStrings.age,
+          _cubit.age,
+          (v) => store('age', v),
+          keyboard: TextInputType.number,
+          maxLength: 2,
+        ),
+        _text(
+          AppStrings.job,
+          _cubit.job,
+          (v) => store('job', v),
+          validator: notEmpty,
+        ),
+        _text(
+          AppStrings.workplace,
+          _cubit.workplace,
+          (v) => store('workingplace', v),
+          validator: notEmpty,
+        ),
+        _text(
+          AppStrings.registrationNumber,
+          _cubit.registrationNumber,
+          (v) => store('registration_number', v),
+          keyboard: TextInputType.number,
+          validator: notEmpty,
+        ),
+        _text(
+          AppStrings.specialty,
+          _cubit.specialty,
+          (v) => store('specialty', v),
+          validator: notEmpty,
+        ),
+        AppFieldLabel(
+          label: context.tr(AppStrings.highestDegree),
+          isRequired: true,
+          child: AppSelectField<String>(
+            items: highestDegreeList,
+            value: _cubit.highestDegree,
+            labelOf: (degree) => degree,
+            hint: context.tr(AppStrings.choose),
+            validator: notEmpty,
+            onChanged: (degree) => store('highestdegree', degree ?? ''),
+          ),
+        ),
     ];
   }
 
@@ -328,6 +350,17 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           title: context.tr(AppStrings.researchDetails),
           subtitle: context.tr(AppStrings.forResearchMembersOnly),
           fields: [for (final field in research) _serverField(field, lang)],
+        ),
+      ] else if (_cubit.needsLegacyResearchFields) ...[
+        // The server's list has no research questions for a research
+        // member: ask the fixed ones, stored with the server's keys.
+        const SizedBox(height: AppSpace.lg),
+        _section(
+          title: context.tr(AppStrings.researchDetails),
+          subtitle: context.tr(AppStrings.forResearchMembersOnly),
+          fields: _researchFields(
+            (key, value) => _cubit.setProfileValue(key, value),
+          ),
         ),
       ],
     ];
