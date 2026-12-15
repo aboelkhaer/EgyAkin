@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Build the Flutter web app and upload it to Hostinger.
 #
-#   scripts/deploy_web.sh dev    -> https://app-dev.egyakin.com  (API: test.egyakin.com)
-#   scripts/deploy_web.sh prod   -> https://app.egyakin.com      (API: api.egyakin.com)
+#   scripts/deploy_web.sh dev    -> https://app-dev.egyakin.com  (API: test.egyakin.com), from branch development
+#   scripts/deploy_web.sh prod   -> https://app.egyakin.com      (API: api.egyakin.com), from branch main
+#
+# The checked-out branch must match and equal its origin copy, with no local changes.
 #
 # - Uses FVM with a pinned SDK through `fvm spawn`, so the global / default
 #   Flutter (and other projects on this Mac) are never switched.
@@ -19,18 +21,29 @@ FLUTTER_VERSION="${FLUTTER_VERSION:-3.47.5}"
 SSH_HOST="${SSH_HOST:-hostinger}"
 
 case "$ENV_NAME" in
-  dev)  API_HOST="https://test.egyakin.com"; REMOTE_DIR="domains/egyakin.com/future-web-app/dev";  SITE="https://app-dev.egyakin.com"; ROBOTS='Header always set X-Robots-Tag "noindex, nofollow, noarchive"' ;;
-  prod)
-    if [ "${ALLOW_PROD:-}" != "1" ]; then
-      echo "app.egyakin.com is not wired to future-web-app/prod yet (it still serves Hostinger's placeholder)," >&2
-      echo "and prod /storage has no CORS for app.egyakin.com. Wire those first, then run with ALLOW_PROD=1." >&2
-      exit 1
-    fi
-    API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://app.egyakin.com";     ROBOTS='' ;;
+  dev)  BRANCH="development"; API_HOST="https://test.egyakin.com"; REMOTE_DIR="domains/egyakin.com/future-web-app/dev";  SITE="https://app-dev.egyakin.com"; ROBOTS='Header always set X-Robots-Tag "noindex, nofollow, noarchive"' ;;
+  prod) BRANCH="main"; API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://app.egyakin.com";     ROBOTS='' ;;
   *) echo "usage: $0 dev|prod" >&2; exit 1 ;;
 esac
 
 cd "$(dirname "$0")/.."
+
+# dev builds come from development, prod from main, and only from what is on GitHub.
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$CURRENT_BRANCH" != "$BRANCH" ]; then
+  echo "$ENV_NAME deploys from '$BRANCH', but '$CURRENT_BRANCH' is checked out. Run: git checkout $BRANCH" >&2
+  exit 1
+fi
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "Uncommitted changes; commit or stash them first." >&2
+  exit 1
+fi
+git fetch -q origin "$BRANCH"
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
+  echo "Local $BRANCH ($(git rev-parse --short HEAD)) differs from origin/$BRANCH ($(git rev-parse --short "origin/$BRANCH")). Pull or push first." >&2
+  exit 1
+fi
+echo "Building $ENV_NAME from $BRANCH @ $(git rev-parse --short HEAD)"
 
 URL_FILES=(lib/app/constants/api_end_point.dart lib/app/api_services/api_services.g.dart)
 if ! git diff --quiet -- "${URL_FILES[@]}"; then
@@ -45,6 +58,8 @@ for f in "${URL_FILES[@]}"; do
   sed -i.bak -E "s#https://(api|test)\.egyakin\.com#${API_HOST}#g" "$f" && rm -f "$f.bak"
 done
 
+# Old hashed bundles in build/web would otherwise be uploaded too.
+rm -rf build/web
 fvm spawn "$FLUTTER_VERSION" pub get
 fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons
 
@@ -84,7 +99,7 @@ RewriteRule ^ index.html [L]
 </IfModule>
 HTACCESS
 
-rsync -az --delete --exclude ".well-known/" -e "ssh" ./ "${SSH_HOST}:${REMOTE_DIR}/"
+rsync -az --delete --exclude ".well-known/" --exclude ".DS_Store" -e "ssh" ./ "${SSH_HOST}:${REMOTE_DIR}/"
 
 echo "Deployed ${ENV_NAME} (API ${API_HOST}) -> ${SITE}"
 curl -s -o /dev/null -w "index: %{http_code}\n" "${SITE}/"
