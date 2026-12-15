@@ -60,8 +60,11 @@ done
 
 # Old hashed bundles in build/web would otherwise be uploaded too.
 rm -rf build/web
+GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com}"
+
 fvm spawn "$FLUTTER_VERSION" pub get
-fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons
+fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons \
+  --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}"
 
 restore
 trap - EXIT

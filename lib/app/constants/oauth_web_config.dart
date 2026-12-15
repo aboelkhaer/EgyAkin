@@ -11,7 +11,8 @@
 abstract final class OAuthWebConfig {
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: '',
+    defaultValue:
+        '520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com',
   );
 
   static const appleServiceId = String.fromEnvironment(
