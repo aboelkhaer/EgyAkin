@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
@@ -18,6 +19,20 @@ class DioFactory {
 
   /// Avoid stacking multiple sign-in redirects from parallel `/user/me` 401s.
   static bool _handlingUserMeUnauthorized = false;
+
+  /// Why a request failed before any server answered, or null when the
+  /// server did answer (those failures are recorded by the server).
+  static String? _clientSideFailure(DioException e) {
+    if (e.response != null) return null;
+    return switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => 'timeout',
+      DioExceptionType.connectionError => 'offline',
+      DioExceptionType.badCertificate => 'certificate',
+      _ => null,
+    };
+  }
 
   Future<Dio> getDio() async {
     Dio dio = Dio();
@@ -53,6 +68,8 @@ class DioFactory {
         return handler.next(options);
       },
       onError: (e, handler) {
+        final failure = _clientSideFailure(e);
+        if (failure != null) unawaited(AppAnalytics.requestFailed(failure));
         if (_isUserMeUnauthenticated(e)) {
           unawaited(_forceSignInFromUserMe());
         } else if (e.response?.statusCode == 401) {

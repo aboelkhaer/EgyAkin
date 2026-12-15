@@ -146,6 +146,8 @@
     android:name="com.google.firebase.messaging.default_notification_channel_id"
     android:value="high_importance_channel"/>
    
+        <!-- PostHog is set up from Dart (AppAnalytics), only on production builds. -->
+        <meta-data android:name="com.posthog.posthog.AUTO_INIT" android:value="false" />
     </application>
 
     <queries>

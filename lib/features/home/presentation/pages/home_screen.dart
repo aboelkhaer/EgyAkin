@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
@@ -48,10 +49,23 @@ class _HomeScreenState extends State<HomeScreen>
   void _onTabChanged() {
     final homeCubit = cubit;
     if (homeCubit == null) return;
-    final onInbox = homeCubit.tabsController.index == homeCubit.inboxTabIndex;
+    final index = homeCubit.tabsController.index;
+    final onInbox = index == homeCubit.inboxTabIndex;
     AppScreenTracker.setInboxTabSelected(onInbox);
+    unawaited(AppAnalytics.tab(_tabName(homeCubit, index)));
     if (!sl.isRegistered<InboxCubit>()) return;
     sl<InboxCubit>().setChatsListVisible(onInbox);
+  }
+
+  /// The tab's name for analytics; the index alone depends on the user type.
+  String _tabName(HomeCubit homeCubit, int index) {
+    if (index == homeCubit.homeTabIndex) return 'home';
+    if (index == homeCubit.communityTabIndex) return 'community';
+    if (index == homeCubit.inboxTabIndex) return 'chats';
+    if (index == homeCubit.notificationsTabIndex) return 'notifications';
+    if (index == homeCubit.profileTabIndex) return 'profile';
+    if (index == homeCubit.patientsTabIndex) return 'patients';
+    return 'tab_$index';
   }
 
   @override

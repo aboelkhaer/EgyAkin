@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/responsive/layout_width_media_query.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_overlays.dart';
 import 'package:egy_akin/exports.dart';
@@ -28,7 +29,9 @@ Future<T?> pushNamedOrOverlay<T>(
     return navigator?.pushNamed<T>(name, arguments: arguments) ??
         Future<T?>.value();
   }
-  // The route is only used to build its page; it is never pushed.
+  // The route is only used to build its page; it is never pushed, so the
+  // route observer never sees it.
+  unawaited(AppAnalytics.screen(name));
   Widget build(BuildContext overlayContext) => LayoutWidthMediaQuery(
     child: route.buildPage(
       overlayContext,
@@ -62,6 +65,7 @@ Future<T?> pushPageOrDialog<T>(
   bool barrierDismissible = true,
 }) {
   if (context.isDesktopLayout) {
+    unawaited(AppAnalytics.screen(name));
     return showAppDialog<T>(
       context: context,
       width: width,

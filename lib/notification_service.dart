@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -165,6 +166,7 @@ class NotificationServices {
         try {
           if (response.payload == null) return;
           debugPrint('Notification tapped with payload: ${response.payload}');
+          _trackOpenedPayload(response.payload);
           unawaited(
             ChatPushDeliveryAck.ackFromPayloadString(response.payload),
           );
@@ -205,6 +207,7 @@ class NotificationServices {
       await prefs.setString(handledKey, fingerprint);
 
       debugPrint('App launched from local notification payload');
+      _trackOpenedPayload(payload);
       unawaited(ChatPushDeliveryAck.ackFromPayloadString(payload));
       _queueOrOpenFromPayload(payload);
     } catch (e, st) {
@@ -235,6 +238,7 @@ class NotificationServices {
       debugPrint(
         'getInitialMessage: cold-start data=${initialMessage.data}',
       );
+      unawaited(AppAnalytics.notificationOpened(initialMessage.data));
       _queueOrOpenFromRemoteMessage(initialMessage);
       unawaited(
         ChatPushDeliveryAck.ackFromRemoteMessageData(initialMessage.data),
@@ -433,6 +437,7 @@ class NotificationServices {
         'In handleMessageOpened function data=${message.data} '
         'notif=${message.notification?.title}',
       );
+      unawaited(AppAnalytics.notificationOpened(message.data));
       // Navigate first — ack must never delay / crash the open path.
       // Defer one frame so resume / Metal surface can settle (esp. iOS).
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -479,6 +484,18 @@ class NotificationServices {
     if (!openedChat) {
       _openNonChatTarget(data);
     }
+  }
+
+  /// Records a tapped local notification by its type only.
+  void _trackOpenedPayload(String? payload) {
+    if (payload == null || payload.trim().isEmpty) return;
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is! Map) return;
+      unawaited(
+        AppAnalytics.notificationOpened(Map<String, dynamic>.from(decoded)),
+      );
+    } catch (_) {}
   }
 
   void _queueOrOpenFromPayload(String? payload) {

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/force_update_dialog.dart';
 import 'package:egy_akin/app/shared/functions/store_version_lookup.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -230,6 +231,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     _forceUpdateDialogShown = true;
+    unawaited(AppAnalytics.track('app_update_prompted'));
     await showForceUpdateDialog(
       context: context,
       isAndroid: isAndroid,

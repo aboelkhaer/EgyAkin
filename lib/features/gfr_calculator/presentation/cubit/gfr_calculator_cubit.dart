@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/gfr_calculator/data/datasources/gfr_calculator_history_storage.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
@@ -261,6 +262,9 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
             ),
           );
 
+          unawaited(
+            AppAnalytics.track('egfr_calculated', {'equation': 'nkf'}),
+          );
           if (!context.mounted) return;
           showGfrResultDialog(
             context: context,
@@ -313,6 +317,11 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
           ),
         );
 
+        unawaited(
+          AppAnalytics.track('egfr_calculated', {
+            'equation': equationType == 'MDRD' ? 'mdrd' : 'sobh',
+          }),
+        );
         if (!context.mounted) return;
         showGfrResultDialog(
           context: context,
@@ -321,6 +330,9 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
         );
       } catch (e) {
         debugPrint('Error parsing input: $e');
+        unawaited(
+          AppAnalytics.track('egfr_input_invalid', {'source': 'calculator'}),
+        );
         if (!context.mounted) return;
         showCustomDialog(
           context: context,

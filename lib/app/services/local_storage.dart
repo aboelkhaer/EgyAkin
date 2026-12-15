@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/native_shared_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../exports.dart';
@@ -93,6 +94,7 @@ class AppPreferences implements LocalStorageProcess {
   Future<void> clearAllData() async {
     await _sharedPreferences.clear();
     unawaited(NativeSharedAuth.save(null));
+    unawaited(AppAnalytics.reset());
   }
 
   @override
@@ -100,6 +102,7 @@ class AppPreferences implements LocalStorageProcess {
     final modelContainer = jsonEncode(doctorModel.toJson());
     await _sharedPreferences.setString(
         AppLocalStrings.doctorData, modelContainer);
+    unawaited(AppAnalytics.identify(doctorModel.id));
   }
 
   @override
@@ -120,6 +123,7 @@ class AppPreferences implements LocalStorageProcess {
     await _sharedPreferences.remove(AppLocalStrings.isExistVerificationBanner);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImageUrl);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImagePath);
+    unawaited(AppAnalytics.reset());
   }
 
   @override

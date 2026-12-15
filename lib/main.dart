@@ -4,6 +4,7 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/injection_container.dart' as di;
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -35,6 +36,27 @@ Future<void> _ensureFirebaseInitialized() async {
     }
     debugPrint('Firebase.initializeApp failed: $e');
     rethrow;
+  }
+}
+
+/// Starts PostHog against the host the API client really calls (the
+/// generated client, not [ApiEndPoint]), then re-attaches a signed-in doctor.
+Future<void> _initAnalytics() async {
+  try {
+    String apiBaseUrl = ApiEndPoint.baseUrl;
+    if (di.sl.isRegistered<ApiServices>()) {
+      final generated = (di.sl<ApiServices>() as dynamic).baseUrl;
+      if (generated is String && generated.isNotEmpty) apiBaseUrl = generated;
+    }
+    await AppAnalytics.init(
+      apiBaseUrl: apiBaseUrl,
+    ).timeout(const Duration(seconds: 5));
+    if (di.sl.isRegistered<AppPreferences>()) {
+      final doctor = await di.sl<AppPreferences>().getDoctorData();
+      await AppAnalytics.identify(doctor?.id);
+    }
+  } catch (e) {
+    debugPrint('Analytics init failed at startup: $e');
   }
 }
 
@@ -96,6 +118,8 @@ void main() async {
 
   // Load saved language + translations before first frame so splash
   // does not briefly show English keys.
+  await _initAnalytics();
+
   try {
     await LocalizationService.instance.initialize().timeout(
       const Duration(seconds: 5),
@@ -252,6 +276,7 @@ class _MyAppState extends State<MyApp> {
                       navigatorKey: navigatorKey,
                       navigatorObservers: [
                         appRouteObserver,
+                        AnalyticsRouteObserver(),
                         DesktopShellController.instance.observer,
                       ],
                       debugShowCheckedModeBanner: false,
