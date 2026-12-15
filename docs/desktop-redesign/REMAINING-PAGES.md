@@ -27,4 +27,4 @@ Checked every route in app_routes.dart plus direct pushes and bottom sheets.
 - consultation_details: already has DesktopConsultationDetailsPane
 - achievements: full width already (no max width for its route)
 - splash, welcome, onboarding, reset password, sign in, register: own layouts on purpose
-- change password, email verification, contact us, about us: in their account/compose card
+- change password, email verification, contact us, about us: own desktop pages (AccountPages board), done

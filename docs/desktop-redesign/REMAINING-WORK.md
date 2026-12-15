@@ -17,7 +17,7 @@ No approved design exists for these. Design each one first: write a short HTML b
 | 7 | Score history, poll voters | 460px side panel | Tables |
 | 8 | Achievements | Phone list in the doctor profile tab | Grid of cards |
 | 9 | Post details (legacy article) | 680px column, image `160.h` too short | Article layout with fixed image height |
-| 10 | Change password, email verification, contact us, about us | 600 / 720px card | Probably fine as is; check only |
+| 10 | Change password, email verification, contact us, about us | Own desktop pages (AccountPages board) | Done |
 
 ## Batch 6: bottom sheets that still slide up from the bottom on desktop
 

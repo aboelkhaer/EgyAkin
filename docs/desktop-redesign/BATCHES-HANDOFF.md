@@ -60,7 +60,7 @@ These work on desktop but still use the phone layout inside a frame or panel.
 | Group members | A list in a 460px side panel, not a table. | `lib/features/group_members/presentation/pages/group_members_screen.dart` |
 | Create post, create poll, create group, invite members | A centred 720px card (only from 900px). The insides are the phone form. | `lib/features/create_post_in_community/presentation/pages/`, `create_group_in_community/...`, `invite_member_to_group_in_community/...` |
 | Edit profile | A centred 720px card. Still one column, not the two-column form. | `lib/features/doctor_profile_view/presentation/pages/doctor_profile_view_screen.dart` |
-| Change password, email verification, contact us | A centred 600px card with the phone form inside. About us is 720px. | the matching `presentation/pages` files |
+| Change password, email verification, contact us, about us | Own desktop pages (AccountPages board): `AppPageBody` + cards; contact us has the support card beside the form, about us has grids. | `presentation/widgets/desktop/` in each feature |
 | Saved posts, all doctor posts, patient comments | The 680px feed column. Not list rows or tables. | `saved_posts/`, `all_doctor_posts/`, `patient_comments/` |
 | Score history, poll voters | Opened with `showCustomBottomSheet`, so a 460px side panel. Not tables. | `score_history/`, `poll_voters/` |
 | Achievements | Phone list in the doctor profile tab; its sheet is still a bottom sheet (section 4). | `lib/features/doctor_info_view/presentation/widgets/achievements_tab.dart` |
