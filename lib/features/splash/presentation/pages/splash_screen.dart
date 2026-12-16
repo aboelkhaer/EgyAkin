@@ -328,9 +328,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     final deepLinkHandler = DeepLinkHandler();
     final hasPendingDeepLink = deepLinkHandler.hasPendingDeepLink();
-    final inviteToken = await deepLinkHandler.getPendingInviteToken(
-      clear: false,
-    );
+    final inviteToken =
+        await deepLinkHandler.getPendingInviteToken(clear: false);
 
     if (!mounted) return;
 
@@ -350,7 +349,11 @@ class _SplashScreenState extends State<SplashScreen>
           '__logged_in_invite__',
         );
         if (!mounted) return;
-        Navigator.pushReplacementNamed(context, AppRoutes.home, arguments: 0);
+        Navigator.pushReplacementNamed(
+          context,
+          AppRoutes.home,
+          arguments: 0,
+        );
         return;
       }
       if (!mounted) return;
