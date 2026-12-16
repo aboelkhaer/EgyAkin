@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target (dev = app-dev.egyakin.com from development, production = app.egyakin.com from main)"
+        description: "Target (dev = test.egyakin.com/app from development, production = egyakin.com/app from main)"
         type: choice
         options:
           - dev
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: ${{ inputs.environment }}
-      url: ${{ inputs.environment == 'production' && 'https://app.egyakin.com' || 'https://app-dev.egyakin.com' }}
+      url: ${{ inputs.environment == 'production' && 'https://egyakin.com/app/' || 'https://test.egyakin.com/app/' }}
     env:
       FLUTTER_VERSION: 3.47.5
     steps:

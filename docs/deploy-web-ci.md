@@ -4,8 +4,10 @@
 
 | Environment | Branch | Site | API |
 |---|---|---|---|
-| `dev` | `development` | https://app-dev.egyakin.com | test.egyakin.com |
-| `production` | `main` | https://app.egyakin.com | api.egyakin.com |
+| `dev` | `development` | https://test.egyakin.com/app/ | test.egyakin.com |
+| `production` | `main` | https://egyakin.com/app/ | api.egyakin.com |
+
+The app is built with `--base-href /app/`. The files still go to `future-web-app/dev` and `future-web-app/prod`; a symlink named `app` in each site's document root points at that folder. The old addresses (app-dev.egyakin.com and app.egyakin.com) serve the same folder, and the uploaded `.htaccess` redirects them to `/app/` with a 301. The script refuses to deploy until `<site>/app/manifest.json` answers, so the symlink must be in place first (`SKIP_APP_PATH_CHECK=1` skips that check).
 
 To run it: **Actions → Deploy web → Run workflow**, choose the branch in "Use workflow from", choose the environment, then **Run workflow**. A production run waits until a required reviewer approves it.
 
