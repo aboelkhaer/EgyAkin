@@ -7,27 +7,23 @@ import 'package:flutter/material.dart';
 /// ScreenUtil's `.w`, `.h` or `.sp`. Colours come in a light and a dark set;
 /// read them with `AppTokens.colorsOf(context)` or `context.tokens`.
 abstract final class AppTokens {
-  /// Inside a `NewLookTheme` (for now only the Home tab) the palette is
-  /// mapped from the new-look tokens; everywhere else it is unchanged.
+  /// Since the new identity the light and dark palettes are the new-look
+  /// tokens; a custom `NewLookColors` set in the theme is mapped too.
   static AppPalette colorsOf(BuildContext context) {
     final theme = Theme.of(context);
     final nl = theme.extension<NewLookColors>();
+    if (nl != null &&
+        !identical(nl, NewLookColors.light) &&
+        !identical(nl, NewLookColors.dark)) {
+      return AppPalette.fromNewLook(nl);
+    }
     if (nl != null) {
-      return identical(nl, NewLookColors.dark)
-          ? _newLookDark
-          : identical(nl, NewLookColors.light)
-              ? _newLookLight
-              : AppPalette.fromNewLook(nl);
+      return nl.isDark ? AppPalette.dark : AppPalette.light;
     }
     return theme.brightness == Brightness.dark
         ? AppPalette.dark
         : AppPalette.light;
   }
-
-  static final AppPalette _newLookLight =
-      AppPalette.fromNewLook(NewLookColors.light);
-  static final AppPalette _newLookDark =
-      AppPalette.fromNewLook(NewLookColors.dark);
 }
 
 /// Spacing scale.
@@ -197,69 +193,70 @@ class AppPalette {
   final Color infoText;
 
   static const AppPalette light = AppPalette(
-    primary: Color(0xFF6B47E6),
+    primary: Color(0xFF16131A),
     onPrimary: Color(0xFFFFFFFF),
-    primaryText: Color(0xFF5B3BD6),
-    primarySoft: Color(0xFFEDE7FF),
-    primaryBorder: Color(0xFFD9CFFF),
-    primaryDisabled: Color(0xFFC9BCF7),
-    page: Color(0xFFF5F5F7),
+    primaryText: Color(0xFFC3122F),
+    primarySoft: Color(0xFFEFE9DE),
+    primaryBorder: Color(0xFFCFC6B6),
+    primaryDisabled: Color(0xFFCFC6B6),
+    page: Color(0xFFFBF8F2),
     surface: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFF3F4F6),
-    border: Color(0xFFE8E8EE),
-    inputBorder: Color(0xFFE5E7EB),
-    divider: Color(0xFFF1F1F5),
-    ink: Color(0xFF111827),
-    inkSoft: Color(0xFF374151),
-    muted: Color(0xFF6B7280),
-    rowHover: Color(0xFFFAF9FF),
-    success: Color(0xFF15803D),
-    successSoft: Color(0xFFDCFCE7),
-    successText: Color(0xFF166534),
-    warning: Color(0xFFB45309),
-    warningSoft: Color(0xFFFEF3C7),
-    warningText: Color(0xFF92400E),
-    danger: Color(0xFFB91C1C),
-    dangerSoft: Color(0xFFFEE2E2),
-    dangerBorder: Color(0xFFFECACA),
-    info: Color(0xFF0369A1),
-    infoSoft: Color(0xFFE0F2FE),
-    infoText: Color(0xFF075985),
+    surfaceMuted: Color(0xFFEFE9DE),
+    border: Color(0xFFE4DCCD),
+    inputBorder: Color(0xFF948A7B),
+    divider: Color(0xFFE4DCCD),
+    ink: Color(0xFF16131A),
+    inkSoft: Color(0xFF16131A),
+    muted: Color(0xFF6A6470),
+    rowHover: Color(0xFFFBF8F2),
+    success: Color(0xFF1F7A4D),
+    successSoft: Color(0xFFDFF1E7),
+    successText: Color(0xFF1F7A4D),
+    warning: Color(0xFFB54708),
+    warningSoft: Color(0xFFFEF0E1),
+    warningText: Color(0xFFB54708),
+    danger: Color(0xFFC2371C),
+    dangerSoft: Color(0xFFFDEDE8),
+    dangerBorder: Color(0x59C2371C),
+    info: Color(0xFF1D5BD8),
+    infoSoft: Color(0xFFE6EEFC),
+    infoText: Color(0xFF1D5BD8),
   );
 
   static const AppPalette dark = AppPalette(
-    primary: Color(0xFF8B5CF6),
-    onPrimary: Color(0xFFFFFFFF),
-    primaryText: Color(0xFFC4B5FD),
-    primarySoft: Color(0xFF2E2650),
-    primaryBorder: Color(0xFF4C3D8F),
-    primaryDisabled: Color(0xFF4A4166),
-    page: Color(0xFF0E0D12),
-    surface: Color(0xFF18161F),
-    surfaceMuted: Color(0xFF23202C),
-    border: Color(0xFF2A2733),
-    inputBorder: Color(0xFF3A3645),
-    divider: Color(0xFF24212D),
-    ink: Color(0xFFF3F4F6),
-    inkSoft: Color(0xFFD1D5DB),
-    muted: Color(0xFF9CA3AF),
-    rowHover: Color(0xFF1F1C29),
-    success: Color(0xFF4ADE80),
-    successSoft: Color(0xFF14321F),
-    successText: Color(0xFF86EFAC),
-    warning: Color(0xFFFBBF24),
-    warningSoft: Color(0xFF3A2C0B),
-    warningText: Color(0xFFFCD34D),
-    danger: Color(0xFFF87171),
-    dangerSoft: Color(0xFF3B1515),
-    dangerBorder: Color(0xFF7F1D1D),
-    info: Color(0xFF38BDF8),
-    infoSoft: Color(0xFF0C2A3D),
-    infoText: Color(0xFF7DD3FC),
+    primary: Color(0xFFF7F1EA),
+    onPrimary: Color(0xFF1E1A1C),
+    primaryText: Color(0xFFFF6B7C),
+    primarySoft: Color(0xFF3A3337),
+    primaryBorder: Color(0xFF564C51),
+    primaryDisabled: Color(0xFF564C51),
+    page: Color(0xFF2A2527),
+    surface: Color(0xFF342E31),
+    surfaceMuted: Color(0xFF3A3337),
+    border: Color(0xFF463E42),
+    inputBorder: Color(0xFF8A7F84),
+    divider: Color(0xFF463E42),
+    ink: Color(0xFFF7F1EA),
+    inkSoft: Color(0xFFF7F1EA),
+    muted: Color(0xFFC4B8B4),
+    rowHover: Color(0xFF2A2527),
+    success: Color(0xFF6FD39C),
+    successSoft: Color(0xFF1E3A2B),
+    successText: Color(0xFF6FD39C),
+    warning: Color(0xFFFDB022),
+    warningSoft: Color(0xFF463619),
+    warningText: Color(0xFFFDB022),
+    danger: Color(0xFFFF8F73),
+    dangerSoft: Color(0xFF4A2A24),
+    dangerBorder: Color(0x59FF8F73),
+    info: Color(0xFF7AA7FF),
+    infoSoft: Color(0xFF1E2A44),
+    infoText: Color(0xFF7AA7FF),
   );
 
-  /// The desktop palette drawn from the new-look tokens: solid primary
-  /// buttons, red accent for links and active items, warm neutrals.
+  /// The palette drawn from new-look tokens: solid primary buttons, red
+  /// accent for links and active items, warm neutrals. [light] and [dark]
+  /// are this mapping of `NewLookColors.light` / `.dark`.
   factory AppPalette.fromNewLook(NewLookColors nl) => AppPalette(
         primary: nl.primary,
         onPrimary: nl.onPrimary,

@@ -4,30 +4,32 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'home_look.dart';
 
+/// Dashboard colours shared by many screens. Since the new identity these
+/// follow the new-look tokens (status colours are the light-mode ones).
 class HomeDashboardColors {
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color danger = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
-  static const Color score = Color(0xFF10B981);
-  static const Color online = Color(0xFF22C55E);
-  static const Color headerLight = Color(0xFFEDE7FF);
-  static const Color headerDark = Color(0xFF1A1428);
+  static const Color success = Color(0xFF1F7A4D);
+  static const Color warning = Color(0xFFB54708);
+  static const Color danger = Color(0xFFC2371C);
+  static const Color info = Color(0xFF1D5BD8);
+  static const Color score = Color(0xFF1F7A4D);
+  static const Color online = Color(0xFF1F7A4D);
+  static const Color headerLight = Color(0xFFFBF8F2);
+  static const Color headerDark = Color(0xFF2A2527);
 
   static Color cardBg(bool isDark) =>
       isDark ? AppColors.darkCardBG : Colors.white;
 
   static Color surfaceBg(bool isDark) =>
-      isDark ? AppColors.darkSurface : const Color(0xFFF3F4F6);
+      isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
 
   static Color border(bool isDark) =>
-      isDark ? AppColors.darkBorder : const Color(0xFFE5E7EB);
+      isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD);
 
   static Color title(bool isDark) =>
-      isDark ? AppColors.darkTitle : const Color(0xFF111827);
+      isDark ? AppColors.darkTitle : const Color(0xFF16131A);
 
   static Color subtitle(bool isDark) =>
-      isDark ? AppColors.darkDescription : const Color(0xFF6B7280);
+      isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
 
   static Color primary(bool isDark) =>
       isDark ? AppColors.darkPrimary : AppColors.primary;
