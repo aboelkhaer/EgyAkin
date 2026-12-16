@@ -538,7 +538,7 @@ class _PatientCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = HomeLook.of(context).primary.withValues(alpha: 0.28);
+    final accent = HomeLook.of(context).soft(HomeLook.of(context).primary.withValues(alpha: 0.28));
 
     return Container(
       decoration: HomeLook.of(context).card().copyWith(

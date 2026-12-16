@@ -109,7 +109,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                     CircularProgressIndicator(
                       value: progress,
                       strokeWidth: 4,
-                      backgroundColor: primary.withOpacity(0.15),
+                      backgroundColor: HomeLook.of(context).soft(primary.withOpacity(0.15)),
                       valueColor: AlwaysStoppedAnimation(primary),
                     ),
                     Text(
@@ -145,7 +145,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                         vertical: 3.h,
                       ),
                       decoration: BoxDecoration(
-                        color: primary.withOpacity(isDark ? 0.2 : 0.1),
+                        color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.2 : 0.1)),
                         borderRadius: BorderRadius.circular(20.r),
                       ),
                       child: Row(

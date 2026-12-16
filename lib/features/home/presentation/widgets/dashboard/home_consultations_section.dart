@@ -116,7 +116,7 @@ class _ConsultationCard extends StatelessWidget {
                 height: 36.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primary.withOpacity(0.15),
+                  color: HomeLook.of(context).soft(primary.withOpacity(0.15)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: imageUrl.isNotEmpty

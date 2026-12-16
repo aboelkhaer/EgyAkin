@@ -1,5 +1,7 @@
+import 'package:egy_akin/app/services/theme_bloc.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'home_dashboard_shared.dart';
@@ -18,10 +20,19 @@ class HomeLook {
 
   factory HomeLook.of(BuildContext context) {
     final theme = Theme.of(context);
-    return HomeLook._(
-      theme.extension<NewLookColors>(),
-      theme.brightness == Brightness.dark,
-    );
+    return HomeLook._(theme.extension<NewLookColors>(), _isDark(context, theme));
+  }
+
+  /// Same source as the old `isDark` flags: the app's [ThemeBloc], so the
+  /// fallback colours match the old ones even in "system" mode.
+  static bool _isDark(BuildContext context, ThemeData theme) {
+    try {
+      final state = BlocProvider.of<ThemeBloc>(context, listen: false).state;
+      return state is ThemeLoaded && state.isDarkMode;
+    } catch (_) {
+      // No ThemeBloc above (tests, previews): use the theme.
+    }
+    return theme.brightness == Brightness.dark;
   }
 
   /// Null outside a [NewLookTheme].
@@ -61,6 +72,15 @@ class HomeLook {
   /// Section cards that had a faint purple wash. Plain cards in the new look.
   Color get tintedCardBg =>
       nl?.surface ?? primary.withValues(alpha: isDark ? 0.12 : 0.06);
+
+  /// A purple tint used as a fill becomes the neutral track colour.
+  Color soft(Color old) => nl?.segmentTrack ?? old;
+
+  /// A purple tint used as a border becomes the card border.
+  Color line(Color old) => nl?.border ?? old;
+
+  /// Coloured glows are dropped in the new look.
+  Color glow(Color old) => nl == null ? old : const Color(0x00000000);
 
   /// Filled buttons.
   Color get primaryFill => nl?.primary ?? HomeDashboardColors.primary(isDark);

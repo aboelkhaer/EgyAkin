@@ -229,7 +229,7 @@ class _HomeHeaderState extends State<HomeHeader> {
             final userId = widget.cubit.currentDoctorModel.id;
             return CircleAvatar(
               radius: 18.r,
-              backgroundColor: primary.withOpacity(0.15),
+              backgroundColor: HomeLook.of(context).soft(primary.withOpacity(0.15)),
               child: ClipOval(
                 child: LocalProfileAvatarImage(
                   imageUrl: image,

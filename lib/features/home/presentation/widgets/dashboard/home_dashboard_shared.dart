@@ -174,8 +174,9 @@ class HomeSectionHeader extends StatelessWidget {
               vertical: 2.h,
             ),
             decoration: BoxDecoration(
-              color: HomeLook.of(context).nl?.segmentTrack ??
-                  primary.withValues(alpha: isDark ? 0.25 : 0.12),
+              color: HomeLook.of(context).soft(
+                primary.withValues(alpha: isDark ? 0.25 : 0.12),
+              ),
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
@@ -318,11 +319,11 @@ class DashboardEmptyState extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            primary.withValues(alpha: isDark ? 0.28 : 0.16),
-            primary.withValues(alpha: isDark ? 0.1 : 0.05),
+            HomeLook.of(context).soft(primary.withValues(alpha: isDark ? 0.28 : 0.16)),
+            HomeLook.of(context).soft(primary.withValues(alpha: isDark ? 0.1 : 0.05)),
           ],
         ),
-        border: Border.all(color: primary.withValues(alpha: 0.22)),
+        border: Border.all(color: HomeLook.of(context).line(primary.withValues(alpha: 0.22))),
       ),
       child: Icon(icon, size: iconGlyph, color: primary),
     );

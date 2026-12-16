@@ -82,10 +82,10 @@ class _MyPatientsOnlyHeader extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: primary.withOpacity(isDark ? 0.14 : 0.08),
+        color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.14 : 0.08)),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: primary.withOpacity(isDark ? 0.24 : 0.16),
+          color: HomeLook.of(context).line(primary.withOpacity(isDark ? 0.24 : 0.16)),
         ),
       ),
       child: Row(
@@ -94,7 +94,7 @@ class _MyPatientsOnlyHeader extends StatelessWidget {
             width: 32.r,
             height: 32.r,
             decoration: BoxDecoration(
-              color: primary.withOpacity(isDark ? 0.22 : 0.14),
+              color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.22 : 0.14)),
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: Icon(
@@ -122,7 +122,7 @@ class _MyPatientsOnlyHeader extends StatelessWidget {
                   : Colors.white.withOpacity(0.9),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: primary.withOpacity(isDark ? 0.28 : 0.18),
+                color: HomeLook.of(context).line(primary.withOpacity(isDark ? 0.28 : 0.18)),
               ),
             ),
             child: Text(
@@ -821,11 +821,11 @@ class PatientsListEmptyState extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    primary.withOpacity(isDark ? 0.28 : 0.16),
-                    primary.withOpacity(isDark ? 0.1 : 0.05),
+                    HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.28 : 0.16)),
+                    HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.1 : 0.05)),
                   ],
                 ),
-                border: Border.all(color: primary.withOpacity(0.22)),
+                border: Border.all(color: HomeLook.of(context).line(primary.withOpacity(0.22))),
               ),
               child: Icon(
                 isFiltered

@@ -76,7 +76,7 @@ class HomeNetworkInsightsSection extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: primary.withOpacity(isDark ? 0.25 : 0.12),
+                  color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.25 : 0.12)),
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(

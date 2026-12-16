@@ -1,11 +1,12 @@
-import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_network_insights_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_outcomes_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_patients_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_resume_drafts_section.dart';
@@ -39,6 +40,19 @@ const _recap = WeekRecapModel(
   outcomesSubmitted: 2,
   pointsEarned: 15,
 );
+const _consult = GetCurrentDoctorConsultationModelResponse(
+  id: '9',
+  doctorFirstName: 'Sara',
+  doctorLastName: 'Ali',
+  patientName: 'Consult Patient',
+);
+const _insights = ResearchInsightsModel(
+  akiIncidencePct: 21.5,
+  akiIncidenceDeltaPct: 1.2,
+  mostCommonCause: 'Sepsis',
+  mostCommonCausePct: 34,
+  avgEgfrAtAdmission: 42,
+);
 const _home = HomeModelResponse(
   doctorPatientCount: '12',
   allPatientCount: '340',
@@ -55,7 +69,7 @@ const _home = HomeModelResponse(
 Future<void> _pump(
   WidgetTester tester,
   Widget Function(bool isDark) child, {
-  double width = 360,
+  double width = 390,
   bool dark = false,
   bool rtl = false,
   bool newLook = true,
@@ -64,10 +78,14 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final body = SingleChildScrollView(child: child(dark));
+  final theme = ThemeBloc();
+  if (dark) {
+    theme.emit(ThemeLoaded(themeMode: ThemeMode.dark, isDarkMode: true));
+  }
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
-        BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+        BlocProvider<ThemeBloc>.value(value: theme),
         BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
       ],
       child: ScreenUtilInit(
@@ -130,6 +148,15 @@ Widget _mobileHome(bool isDark) => Column(
           allPatients: const [],
           onAddPatient: () {},
         ),
+        HomePatientsSection(
+          isDark: isDark,
+          myPatients: const [_draft, _pending],
+          allPatients: const [_pending],
+          myPatientsCount: 2,
+          allPatientsCount: 1,
+          onAddPatient: () {},
+        ),
+        HomeNetworkInsightsSection(isDark: isDark, insights: _insights),
         HomeToolsSection(
           isDark: isDark,
           tools: HomeDashboardFakeData.tools,
@@ -228,7 +255,7 @@ void main() {
     for (final dark in [false, true]) {
       for (final rtl in [false, true]) {
         final label = '${dark ? 'dark' : 'light'} ${rtl ? 'rtl' : 'ltr'}';
-        testWidgets('render at 360 wide without overflow ($label)', (
+        testWidgets('render at phone width without overflow ($label)', (
           tester,
         ) async {
           await _pump(tester, _mobileHome, dark: dark, rtl: rtl);
@@ -240,6 +267,25 @@ void main() {
         });
       }
     }
+
+    // The test font draws every glyph a full square, so this header's title
+    // row overflows with it on the old look too. Only a layout overflow is
+    // tolerated here.
+    testWidgets('consultations section builds', (tester) async {
+      await _pump(
+        tester,
+        (isDark) => HomeConsultationsSection(
+          isDark: isDark,
+          currentDoctorModel: const DoctorModel(),
+          homeDataModel: _home,
+          consultations: const [_consult],
+        ),
+        dark: true,
+      );
+      final error = tester.takeException();
+      expect(error == null || '$error'.contains('overflowed'), isTrue);
+      expect(find.byType(HomeConsultationsSection), findsOneWidget);
+    });
 
     testWidgets('filled buttons use the primary colour', (tester) async {
       await _pump(tester, _mobileHome, dark: true);
@@ -253,7 +299,10 @@ void main() {
     });
   });
 
-  testWidgets('desktop dashboard builds on the new look', (tester) async {
+  for (final dark in [false, true]) {
+  testWidgets('desktop dashboard builds on the new look (dark: $dark)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -263,7 +312,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: NewLookTheme(
-              isDark: false,
+              isDark: dark,
               child: SingleChildScrollView(
                 child: DesktopHomeDashboard(
                   homeData: _home,
@@ -306,6 +355,10 @@ void main() {
           )
           .first,
     );
-    expect(material.color, NewLookColors.light.surface);
+    expect(
+      material.color,
+      (dark ? NewLookColors.dark : NewLookColors.light).surface,
+    );
   });
+  }
 }

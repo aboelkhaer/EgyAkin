@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_email_verification_banner.dart';
 import '../../../../../exports.dart';
@@ -165,7 +166,9 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                           isPending
                               ? Icons.hourglass_top_rounded
                               : Icons.badge_outlined,
-                          color: nl?.warning ?? Colors.white,
+                          color: nl != null
+                              ? NewLookColors.dark.warning
+                              : Colors.white,
                           size: 24.sp,
                         ),
                       ),

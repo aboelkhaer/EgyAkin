@@ -193,12 +193,12 @@ class _EmptyPatientsCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  primary.withOpacity(isDark ? 0.42 : 0.28),
-                  primary.withOpacity(isDark ? 0.16 : 0.1),
+                  HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.42 : 0.28)),
+                  HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.16 : 0.1)),
                 ],
               ),
               border: Border.all(
-                color: primary.withOpacity(isDark ? 0.45 : 0.22),
+                color: HomeLook.of(context).line(primary.withOpacity(isDark ? 0.45 : 0.22)),
               ),
               boxShadow: nl != null
                   ? null
@@ -349,7 +349,7 @@ class _ViewPatientsCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(18.r),
             color: HomeLook.of(context).cardBg,
             border: Border.all(
-              color: primary.withOpacity(isDark ? 0.28 : 0.14),
+              color: HomeLook.of(context).line(primary.withOpacity(isDark ? 0.28 : 0.14)),
             ),
           ),
           child: Row(
@@ -359,7 +359,7 @@ class _ViewPatientsCard extends StatelessWidget {
                 height: 44.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primary.withOpacity(isDark ? 0.22 : 0.12),
+                  color: HomeLook.of(context).soft(primary.withOpacity(isDark ? 0.22 : 0.12)),
                 ),
                 child: Icon(
                   Icons.groups_rounded,
