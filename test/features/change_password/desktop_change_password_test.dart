@@ -45,7 +45,10 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     expect(find.byType(AppPageHeader), findsOneWidget);
     expect(find.text(AppStrings.settingsAndMore), findsOneWidget);
-    expect(find.byType(AppCard), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('change-password-card')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('old-password')), findsOneWidget);
     expect(find.byKey(const ValueKey('new-password')), findsOneWidget);
     expect(tester.takeException(), isNull);
