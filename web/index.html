@@ -134,8 +134,8 @@
   </script>
 
   <style>
-    /* Same as the Flutter splash (new look): dark panel in light and dark
-       mode, logo, thin red progress bar. Shown until Flutter draws. */
+    /* Same as the Flutter splash (new look): dark panel, logo, thin red
+       progress bar. Shown until Flutter draws. */
     html, body {
       margin: 0;
       height: 100%;
@@ -185,10 +185,22 @@
       from { left: -40%; }
       to { left: 100%; }
     }
+    html.egy-dark, html.egy-dark body { background: #211B1E; }
     @media (prefers-reduced-motion: reduce) {
       #egy-loading .egy-bar::after { animation: none; left: 0; width: 100%; }
     }
   </style>
+  <script>
+    // Dark panel when the user saved dark, or "system" on a dark device.
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('flutter.theme_mode') || '"light"');
+        var dark = saved === 'dark' || (saved === 'system' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('egy-dark');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="egy-loading" aria-label="Loading EgyAkin">

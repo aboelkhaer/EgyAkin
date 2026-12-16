@@ -1,7 +1,7 @@
 flutter_native_splash:
   # Match Flutter SplashScreen backgrounds (no logo on native splash).
   color: "#16131A"
-  color_dark: "#16131A"
+  color_dark: "#211B1E"
 
   android: true
   ios: true
@@ -9,11 +9,11 @@ flutter_native_splash:
 
   android_12:
     color: "#16131A"
-    color_dark: "#16131A"
+    color_dark: "#211B1E"
     # Android 12+ always shows an icon; use a transparent image to hide it.
     image: assets/images/splash_blank.png
     image_dark: assets/images/splash_blank.png
     icon_background_color: "#16131A"
-    icon_background_color_dark: "#16131A"
+    icon_background_color_dark: "#211B1E"
 
   fullscreen: false
