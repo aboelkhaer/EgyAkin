@@ -1,4 +1,5 @@
 import '../../../../../exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_dashboard_shared.dart';
 
 class HomeOutcomesSection extends StatelessWidget {
@@ -64,7 +65,6 @@ class _OutcomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
     final name = item.name?.trim().isNotEmpty == true
         ? item.name!.trim()
         : 'Patient #${item.id ?? ''}';
@@ -79,7 +79,7 @@ class _OutcomeCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(10.w),
-      decoration: HomeDashboardDecor.card(isDark),
+      decoration: HomeLook.of(context).card(),
       child: Row(
         children: [
           HomeInitialsAvatar(
@@ -98,7 +98,7 @@ class _OutcomeCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w700,
-                    color: HomeDashboardColors.title(isDark),
+                    color: HomeLook.of(context).title,
                   ),
                 ),
                 SizedBox(height: 3.h),
@@ -107,7 +107,7 @@ class _OutcomeCard extends StatelessWidget {
                     Icon(
                       Icons.schedule_rounded,
                       size: 11.sp,
-                      color: HomeDashboardColors.warning,
+                      color: HomeLook.of(context).warning,
                     ),
                     SizedBox(width: 3.w),
                     Text(
@@ -115,7 +115,7 @@ class _OutcomeCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 9.sp,
                         fontWeight: FontWeight.w800,
-                        color: HomeDashboardColors.warning,
+                        color: HomeLook.of(context).warning,
                         letterSpacing: 0.2,
                       ),
                     ),
@@ -128,7 +128,7 @@ class _OutcomeCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10.sp,
-                            color: HomeDashboardColors.subtitle(isDark),
+                            color: HomeLook.of(context).subtitle,
                           ),
                         ),
                       ),
@@ -144,8 +144,8 @@ class _OutcomeCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onAddOutcome == null ? null : () => onAddOutcome!(item),
               style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: Colors.white,
+                backgroundColor: HomeLook.of(context).primaryFill,
+                foregroundColor: HomeLook.of(context).onPrimaryFill,
                 elevation: 0,
                 padding: EdgeInsets.symmetric(horizontal: 10.w),
                 shape: RoundedRectangleBorder(

@@ -1,4 +1,4 @@
-import 'home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import '../../../../../exports.dart';
 
 bool isDoctorEmailVerified({
@@ -30,6 +30,8 @@ class HomeEmailVerificationBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final email = currentDoctorModel.email?.trim();
+    // New look: the dark brand panel with its red glow.
+    final nl = HomeLook.of(context).nl;
 
     return Material(
       color: Colors.transparent,
@@ -42,7 +44,9 @@ class HomeEmailVerificationBanner extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: isDark
+              colors: nl != null
+                  ? [nl.panel, nl.panel]
+                  : isDark
                   ? const [
                       Color(0xFF312E81),
                       Color(0xFF4C1D95),
@@ -54,7 +58,9 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                       Color(0xFF06B6D4),
                     ],
             ),
-            boxShadow: [
+            boxShadow: nl != null
+                ? null
+                : [
               BoxShadow(
                 color: (isDark
                         ? const Color(0xFF6366F1)
@@ -89,7 +95,8 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                     height: 120,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFF22D3EE).withOpacity(0.18),
+                      color: nl?.panelGlow ??
+                          const Color(0xFF22D3EE).withOpacity(0.18),
                     ),
                   ),
                 ),
@@ -170,14 +177,14 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11.5.sp,
                                       fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF4F46E5),
+                                      color: nl?.panel ?? const Color(0xFF4F46E5),
                                     ),
                                   ),
                                   SizedBox(width: 4.w),
                                   Icon(
                                     Icons.arrow_forward_rounded,
                                     size: 14.sp,
-                                    color: const Color(0xFF4F46E5),
+                                    color: nl?.panel ?? const Color(0xFF4F46E5),
                                   ),
                                 ],
                               ),
@@ -229,9 +236,9 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = isVerified
-        ? HomeDashboardColors.success
+        ? HomeLook.of(context).success
         : const Color(0xFFF59E0B);
-    final cardBg = isDark ? HomeDashboardColors.cardBg(true) : Colors.white;
+    final cardBg = HomeLook.of(context).cardBg;
     final title = isVerified
         ? context.tr(AppStrings.emailVerified)
         : context.tr(AppStrings.emailNotVerified);
@@ -290,7 +297,7 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
                         color: isDark
-                            ? HomeDashboardColors.title(true)
+                            ? HomeLook.of(context).title
                             : const Color(0xFF111827),
                       ),
                     ),
@@ -303,7 +310,7 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
                         fontSize: 11.sp,
                         height: 1.3,
                         color: isDark
-                            ? HomeDashboardColors.subtitle(true)
+                            ? HomeLook.of(context).subtitle
                             : const Color(0xFF6B7280),
                       ),
                     ),

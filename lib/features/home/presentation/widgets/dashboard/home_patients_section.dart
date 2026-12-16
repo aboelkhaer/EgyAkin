@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 
 import '../../../../../exports.dart';
@@ -138,10 +139,13 @@ class _EmptyPatientsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-    final title = HomeDashboardColors.title(isDark);
-    final subtitle = HomeDashboardColors.subtitle(isDark);
+    final primary = HomeLook.of(context).primary;
+    final title = HomeLook.of(context).title;
+    final subtitle = HomeLook.of(context).subtitle;
     final canAdd = onAddPatient != null;
+    // New look: plain card and a solid primary button.
+    final nl = HomeLook.of(context).nl;
+    final onFill = nl?.onPrimary ?? Colors.white;
 
     return Container(
       width: double.infinity,
@@ -151,10 +155,12 @@ class _EmptyPatientsCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: isDark
+          colors: nl != null
+              ? [nl.surface, nl.surface]
+              : isDark
               ? [
                   primary.withOpacity(0.18),
-                  HomeDashboardColors.cardBg(isDark),
+                  HomeLook.of(context).cardBg,
                   primary.withOpacity(0.08),
                 ]
               : [
@@ -164,9 +170,9 @@ class _EmptyPatientsCard extends StatelessWidget {
                 ],
         ),
         border: Border.all(
-          color: primary.withOpacity(isDark ? 0.32 : 0.18),
+          color: nl?.hairline ?? primary.withOpacity(isDark ? 0.32 : 0.18),
         ),
-        boxShadow: isDark
+        boxShadow: isDark || nl != null
             ? null
             : [
                 BoxShadow(
@@ -194,7 +200,9 @@ class _EmptyPatientsCard extends StatelessWidget {
               border: Border.all(
                 color: primary.withOpacity(isDark ? 0.45 : 0.22),
               ),
-              boxShadow: [
+              boxShadow: nl != null
+                  ? null
+                  : [
                 BoxShadow(
                   color: primary.withOpacity(isDark ? 0.28 : 0.16),
                   blurRadius: 16,
@@ -242,7 +250,9 @@ class _EmptyPatientsCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
+                      colors: nl != null
+                          ? [nl.primary, nl.primary]
+                          : [
                         primary,
                         Color.lerp(
                               primary,
@@ -254,7 +264,9 @@ class _EmptyPatientsCard extends StatelessWidget {
                             primary,
                       ],
                     ),
-                    boxShadow: [
+                    boxShadow: nl != null
+                        ? null
+                        : [
                       BoxShadow(
                         color: primary.withOpacity(isDark ? 0.35 : 0.28),
                         blurRadius: 14,
@@ -274,13 +286,13 @@ class _EmptyPatientsCard extends StatelessWidget {
                           width: 28.r,
                           height: 28.r,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
+                            color: onFill.withOpacity(0.18),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.add_rounded,
                             size: 18.sp,
-                            color: Colors.white,
+                            color: onFill,
                           ),
                         ),
                         SizedBox(width: 10.w),
@@ -291,7 +303,7 @@ class _EmptyPatientsCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: onFill,
                             ),
                           ),
                         ),
@@ -321,9 +333,9 @@ class _ViewPatientsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-    final title = HomeDashboardColors.title(isDark);
-    final subtitle = HomeDashboardColors.subtitle(isDark);
+    final primary = HomeLook.of(context).primary;
+    final title = HomeLook.of(context).title;
+    final subtitle = HomeLook.of(context).subtitle;
 
     return Material(
       color: Colors.transparent,
@@ -335,7 +347,7 @@ class _ViewPatientsCard extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18.r),
-            color: HomeDashboardColors.cardBg(isDark),
+            color: HomeLook.of(context).cardBg,
             border: Border.all(
               color: primary.withOpacity(isDark ? 0.28 : 0.14),
             ),

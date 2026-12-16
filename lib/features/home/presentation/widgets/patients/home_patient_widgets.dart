@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -34,7 +35,7 @@ class HomePatientsToggle extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: HomeDashboardColors.surfaceBg(isDark),
+        color: HomeLook.of(context).surfaceBg,
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
@@ -74,8 +75,8 @@ class _MyPatientsOnlyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-    final titleColor = HomeDashboardColors.title(isDark);
+    final primary = HomeLook.of(context).primary;
+    final titleColor = HomeLook.of(context).title;
 
     return Container(
       width: double.infinity,
@@ -156,7 +157,18 @@ class _PatientTabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final look = HomeLook.of(context);
+    final primary = look.primary;
+    final nl = look.nl;
+    // New look: segmented control (thumb on a track, plain text).
+    final selectedBg = nl != null
+        ? nl.segmentThumb
+        : (isDark ? primary : primary.withOpacity(0.15));
+    final selectedText =
+        nl != null ? nl.text : (isDark ? Colors.white : primary);
+    final selectedBadge = nl != null
+        ? nl.segmentTrack
+        : (isDark ? Colors.white.withOpacity(0.2) : primary.withOpacity(0.2));
 
     return GestureDetector(
       onTap: onTap,
@@ -164,9 +176,7 @@ class _PatientTabChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.symmetric(vertical: 10.h),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? primary : primary.withOpacity(0.15))
-              : Colors.transparent,
+          color: isSelected ? selectedBg : Colors.transparent,
           borderRadius: BorderRadius.circular(11.r),
         ),
         child: Row(
@@ -177,20 +187,14 @@ class _PatientTabChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w700,
-                color: isSelected
-                    ? (isDark ? Colors.white : primary)
-                    : HomeDashboardColors.subtitle(isDark),
+                color: isSelected ? selectedText : look.subtitle,
               ),
             ),
             SizedBox(width: 6.w),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? (isDark
-                        ? Colors.white.withOpacity(0.2)
-                        : primary.withOpacity(0.2))
-                    : HomeDashboardColors.border(isDark),
+                color: isSelected ? selectedBadge : look.border,
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Text(
@@ -198,9 +202,7 @@ class _PatientTabChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? (isDark ? Colors.white : primary)
-                      : HomeDashboardColors.subtitle(isDark),
+                  color: isSelected ? selectedText : look.subtitle,
                 ),
               ),
             ),
@@ -287,14 +289,14 @@ class HomePatientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final isDone = patient.sections?.submitStatus == true;
     final needsOutcome = patient.sections?.outcomeStatus == true;
     final accent = needsOutcome && !isDone
-        ? HomeDashboardColors.danger
+        ? HomeLook.of(context).danger
         : (isDone
-            ? HomeDashboardColors.success
-            : HomeDashboardColors.warning);
+            ? HomeLook.of(context).success
+            : HomeLook.of(context).warning);
     final name = _patientName(patient);
     final doctorName = _doctorName(patient);
     final canOpenDoctor = doctorName.isNotEmpty &&
@@ -318,7 +320,7 @@ class HomePatientCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Ink(
-          decoration: HomeDashboardDecor.card(isDark).copyWith(
+          decoration: HomeLook.of(context).card().copyWith(
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: IntrinsicHeight(
@@ -360,7 +362,7 @@ class HomePatientCard extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w700,
-                                      color: HomeDashboardColors.title(isDark),
+                                      color: HomeLook.of(context).title,
                                     ),
                                   ),
                                   SizedBox(height: 4.h),
@@ -376,7 +378,7 @@ class HomePatientCard extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 10.sp,
                                       color:
-                                          HomeDashboardColors.subtitle(isDark),
+                                          HomeLook.of(context).subtitle,
                                     ),
                                   ),
                                 ],
@@ -389,8 +391,8 @@ class HomePatientCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: (isDone
-                                        ? HomeDashboardColors.success
-                                        : HomeDashboardColors.warning)
+                                        ? HomeLook.of(context).success
+                                        : HomeLook.of(context).warning)
                                     .withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(20.r),
                               ),
@@ -403,8 +405,8 @@ class HomePatientCard extends StatelessWidget {
                                         : Icons.schedule_rounded,
                                     size: 12.sp,
                                     color: isDone
-                                        ? HomeDashboardColors.success
-                                        : HomeDashboardColors.warning,
+                                        ? HomeLook.of(context).success
+                                        : HomeLook.of(context).warning,
                                   ),
                                   SizedBox(width: 4.w),
                                   Text(
@@ -415,8 +417,8 @@ class HomePatientCard extends StatelessWidget {
                                       fontSize: 10.sp,
                                       fontWeight: FontWeight.w700,
                                       color: isDone
-                                          ? HomeDashboardColors.success
-                                          : HomeDashboardColors.warning,
+                                          ? HomeLook.of(context).success
+                                          : HomeLook.of(context).warning,
                                     ),
                                   ),
                                 ],
@@ -428,7 +430,7 @@ class HomePatientCard extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(10.w),
                             decoration: BoxDecoration(
-                              color: HomeDashboardColors.surfaceBg(isDark),
+                              color: HomeLook.of(context).surfaceBg,
                               borderRadius: BorderRadius.circular(14.r),
                             ),
                             child: _PatientMetricsRow(
@@ -451,7 +453,7 @@ class HomePatientCard extends StatelessWidget {
                                 size: 14.sp,
                                 color: canOpenDoctor
                                     ? primary
-                                    : HomeDashboardColors.subtitle(isDark),
+                                    : HomeLook.of(context).subtitle,
                               ),
                               SizedBox(width: 4.w),
                               Flexible(
@@ -464,7 +466,7 @@ class HomePatientCard extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                     color: canOpenDoctor
                                         ? primary
-                                        : HomeDashboardColors.title(isDark),
+                                        : HomeLook.of(context).title,
                                   ),
                                 ),
                               ),
@@ -480,7 +482,7 @@ class HomePatientCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 10.sp,
                                     color:
-                                        HomeDashboardColors.subtitle(isDark),
+                                        HomeLook.of(context).subtitle,
                                   ),
                                 ),
                             ],
@@ -508,8 +510,8 @@ class HomePatientCard extends StatelessWidget {
                                 child: ElevatedButton(
                                   onPressed: onAddCommentTap ?? onTap,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: primary,
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: HomeLook.of(context).primaryFill,
+                                    foregroundColor: HomeLook.of(context).onPrimaryFill,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12.r),
@@ -555,7 +557,6 @@ class _OutcomeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
     final labelStyle = TextStyle(
       fontSize: 12.sp,
       fontWeight: FontWeight.w700,
@@ -567,8 +568,8 @@ class _OutcomeButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: HomeDashboardColors.title(isDark),
-          side: BorderSide(color: HomeDashboardColors.border(isDark)),
+          foregroundColor: HomeLook.of(context).title,
+          side: BorderSide(color: HomeLook.of(context).border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),
@@ -581,10 +582,12 @@ class _OutcomeButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: enabled ? onPressed : null,
       style: ElevatedButton.styleFrom(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: primary.withOpacity(0.35),
-        disabledForegroundColor: Colors.white.withOpacity(0.85),
+        backgroundColor: HomeLook.of(context).primaryFill,
+        foregroundColor: HomeLook.of(context).onPrimaryFill,
+        disabledBackgroundColor:
+            HomeLook.of(context).primaryFill.withOpacity(0.35),
+        disabledForegroundColor:
+            HomeLook.of(context).onPrimaryFill.withOpacity(0.85),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
@@ -621,15 +624,15 @@ class _PatientMetricsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = HomeDashboardColors.subtitle(isDark);
+    final muted = HomeLook.of(context).subtitle;
     final delta = egfrDelta ?? 0;
     final egfrUp = delta > 0;
     final egfrFlat = delta == 0;
     final rowColor = egfrFlat
-        ? HomeDashboardColors.title(isDark)
+        ? HomeLook.of(context).title
         : (egfrUp
-            ? HomeDashboardColors.success
-            : HomeDashboardColors.danger);
+            ? HomeLook.of(context).success
+            : HomeLook.of(context).danger);
     final deltaLabel = _formatCompactNum(delta.abs());
     final bmiValue = bmi ?? 0;
 
@@ -784,7 +787,7 @@ class PatientsListEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
     final border = isDark
         ? Colors.white.withOpacity(0.06)
@@ -840,7 +843,7 @@ class PatientsListEmptyState extends StatelessWidget {
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
-                color: HomeDashboardColors.title(isDark),
+                color: HomeLook.of(context).title,
               ),
             ),
             SizedBox(height: 8.h),
@@ -851,7 +854,7 @@ class PatientsListEmptyState extends StatelessWidget {
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.w500,
                 height: 1.45,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: HomeLook.of(context).subtitle,
               ),
             ),
             SizedBox(height: 18.h),
@@ -879,7 +882,7 @@ class PatientsListEmptyState extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w600,
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: HomeLook.of(context).subtitle,
                       ),
                     ),
                   ),

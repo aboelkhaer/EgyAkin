@@ -1,4 +1,4 @@
-import 'home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_email_verification_banner.dart';
 import '../../../../../exports.dart';
 
@@ -63,11 +63,15 @@ class HomeSyndicateCardBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(22.r);
+    // New look: the dark brand panel; the warning colour stays on the icon.
+    final nl = HomeLook.of(context).nl;
 
     return Container(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: [
+        boxShadow: nl != null
+            ? null
+            : [
           BoxShadow(
             color: const Color(0xFFF59E0B).withOpacity(0.32),
             blurRadius: 18,
@@ -88,7 +92,9 @@ class HomeSyndicateCardBanner extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: isPending
+                colors: nl != null
+                    ? [nl.panel, nl.panel]
+                    : isPending
                     ? (isDark
                         ? const [
                             Color(0xFF78350F),
@@ -159,7 +165,7 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                           isPending
                               ? Icons.hourglass_top_rounded
                               : Icons.badge_outlined,
-                          color: Colors.white,
+                          color: nl?.warning ?? Colors.white,
                           size: 24.sp,
                         ),
                       ),
@@ -216,9 +222,10 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                                         width: 12.w,
                                         height: 12.w,
                                         child:
-                                            const CircularProgressIndicator(
+                                            CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFFEA580C),
+                                          color: nl?.panel ??
+                                              const Color(0xFFEA580C),
                                         ),
                                       )
                                     else ...[
@@ -229,14 +236,16 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 11.5.sp,
                                           fontWeight: FontWeight.w800,
-                                          color: const Color(0xFFEA580C),
+                                          color: nl?.panel ??
+                                              const Color(0xFFEA580C),
                                         ),
                                       ),
                                       SizedBox(width: 4.w),
                                       Icon(
                                         Icons.arrow_forward_rounded,
                                         size: 14.sp,
-                                        color: const Color(0xFFEA580C),
+                                        color: nl?.panel ??
+                                            const Color(0xFFEA580C),
                                       ),
                                     ],
                                   ],
@@ -293,7 +302,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
     final accent = isPending
         ? const Color(0xFFF59E0B)
         : const Color(0xFFEA580C);
-    final cardBg = isDark ? HomeDashboardColors.cardBg(true) : Colors.white;
+    final cardBg = HomeLook.of(context).cardBg;
     final title = isPending
         ? context.tr(AppStrings.waitingForApproval)
         : context.tr(AppStrings.verifyYourSyndicateCard);
@@ -360,7 +369,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
                         color: isDark
-                            ? HomeDashboardColors.title(true)
+                            ? HomeLook.of(context).title
                             : const Color(0xFF111827),
                       ),
                     ),
@@ -371,7 +380,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
                         fontSize: 11.sp,
                         height: 1.3,
                         color: isDark
-                            ? HomeDashboardColors.subtitle(true)
+                            ? HomeLook.of(context).subtitle
                             : const Color(0xFF6B7280),
                       ),
                     ),

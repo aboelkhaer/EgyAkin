@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 import '../../../../../exports.dart';
 import 'home_dashboard_shared.dart';
@@ -84,7 +85,7 @@ class _ConsultationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final name = doctorName(
       firstName: item.doctorFirstName,
       lastName: item.doctorLastName,
@@ -106,7 +107,7 @@ class _ConsultationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         child: Ink(
           padding: EdgeInsets.all(11.w),
-          decoration: HomeDashboardDecor.card(isDark),
+          decoration: HomeLook.of(context).card(),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -147,7 +148,7 @@ class _ConsultationCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
-                              color: HomeDashboardColors.title(isDark),
+                              color: HomeLook.of(context).title,
                             ),
                           ),
                         ),
@@ -155,7 +156,7 @@ class _ConsultationCard extends StatelessWidget {
                           timeLabel,
                           style: TextStyle(
                             fontSize: 10.sp,
-                            color: HomeDashboardColors.subtitle(isDark),
+                            color: HomeLook.of(context).subtitle,
                           ),
                         ),
                       ],
@@ -181,7 +182,7 @@ class _ConsultationCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.sp,
-                          color: HomeDashboardColors.subtitle(isDark),
+                          color: HomeLook.of(context).subtitle,
                         ),
                       ),
                     ],
@@ -194,7 +195,7 @@ class _ConsultationCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 10.sp,
                           fontWeight: FontWeight.w600,
-                          color: HomeDashboardColors.subtitle(isDark),
+                          color: HomeLook.of(context).subtitle,
                         ),
                       ),
                     ],
@@ -205,7 +206,7 @@ class _ConsultationCard extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 18.sp,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: HomeLook.of(context).subtitle,
               ),
             ],
           ),

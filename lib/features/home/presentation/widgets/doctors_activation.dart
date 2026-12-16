@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -137,7 +138,11 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFF59E0B);
+    final nl = HomeLook.of(context).nl;
+    final accent = nl?.warning ?? const Color(0xFFF59E0B);
+    // New look: the review button is the solid primary button.
+    final buttonBg = nl?.primary ?? accent;
+    final onButton = nl?.onPrimary ?? Colors.white;
     final specialty = capitalizeFirstText(doctor.specialty ?? '') ?? '';
     final workplace = doctor.workingplace?.trim() ?? '';
     final subtitle = [
@@ -154,11 +159,11 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
-            color: isDark ? HomeDashboardColors.cardBg(true) : Colors.white,
+            color: HomeLook.of(context).cardBg,
             border: Border.all(
               color: accent.withOpacity(isDark ? 0.35 : 0.22),
             ),
-            boxShadow: isDark
+            boxShadow: isDark || nl != null
                 ? null
                 : [
                     BoxShadow(
@@ -215,16 +220,14 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
                         color: accent,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isDark
-                              ? HomeDashboardColors.cardBg(true)
-                              : Colors.white,
+                          color: HomeLook.of(context).cardBg,
                           width: 1.5,
                         ),
                       ),
                       child: Icon(
                         Icons.hourglass_top_rounded,
                         size: 9.sp,
-                        color: Colors.white,
+                        color: nl?.surface ?? Colors.white,
                       ),
                     ),
                   ),
@@ -242,7 +245,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w800,
-                        color: HomeDashboardColors.title(isDark),
+                        color: HomeLook.of(context).title,
                       ),
                     ),
                     if (subtitle.isNotEmpty) ...[
@@ -253,7 +256,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.sp,
-                          color: HomeDashboardColors.subtitle(isDark),
+                          color: HomeLook.of(context).subtitle,
                         ),
                       ),
                     ],
@@ -283,7 +286,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: accent,
+                  color: buttonBg,
                   borderRadius: BorderRadius.circular(11.r),
                 ),
                 child: Row(
@@ -292,7 +295,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
                     Icon(
                       Icons.verified_user_outlined,
                       size: 14.sp,
-                      color: Colors.white,
+                      color: onButton,
                     ),
                     SizedBox(width: 4.w),
                     Text(
@@ -300,7 +303,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: onButton,
                       ),
                     ),
                   ],

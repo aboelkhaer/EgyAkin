@@ -1,5 +1,5 @@
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../../exports.dart';
@@ -79,14 +79,17 @@ class HomeToolsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final iconBg = isDark
-        ? const Color(0xFF29253A)
-        : HomeDashboardColors.primary(isDark).withOpacity(0.1);
-    final iconColor =
-        isDark ? const Color(0xFFA29BFE) : HomeDashboardColors.primary(isDark);
-    final labelColor =
-        isDark ? const Color(0xFFE0E0E0) : HomeDashboardColors.title(isDark);
+    final nl = HomeLook.of(context).nl;
+    final cardBg =
+        nl?.surface ?? (isDark ? const Color(0xFF1C1C1E) : Colors.white);
+    final iconBg = nl?.segmentTrack ??
+        (isDark
+            ? const Color(0xFF29253A)
+            : HomeLook.of(context).primary.withOpacity(0.1));
+    final iconColor = nl?.accent ??
+        (isDark ? const Color(0xFFA29BFE) : HomeLook.of(context).primary);
+    final labelColor = nl?.text ??
+        (isDark ? const Color(0xFFE0E0E0) : HomeLook.of(context).title);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +99,7 @@ class HomeToolsSection extends StatelessWidget {
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
-            color: HomeDashboardColors.title(isDark),
+            color: HomeLook.of(context).title,
           ),
         ),
         SizedBox(height: 12.h),
@@ -115,7 +118,10 @@ class HomeToolsSection extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(8.w, 14.h, 8.w, 12.h),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18.r),
-                        boxShadow: isDark
+                        border: nl != null
+                            ? Border.all(color: nl.hairline)
+                            : null,
+                        boxShadow: isDark || nl != null
                             ? null
                             : [
                                 BoxShadow(

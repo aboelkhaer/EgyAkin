@@ -1,5 +1,5 @@
 import '../../../../../exports.dart';
-import 'home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 class HomeSearchField extends StatelessWidget {
   final bool isDark;
@@ -19,23 +19,23 @@ class HomeSearchField extends StatelessWidget {
         height: 38.h,
         padding: EdgeInsets.symmetric(horizontal: 12.w),
         decoration: BoxDecoration(
-          color: isDark ? HomeDashboardColors.surfaceBg(isDark) : Colors.white,
+          color: HomeLook.of(context).fieldBg,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: HomeDashboardColors.border(isDark)),
+          border: Border.all(color: HomeLook.of(context).border),
         ),
         child: Row(
           children: [
             Icon(
               Icons.search_rounded,
               size: 18.sp,
-              color: HomeDashboardColors.subtitle(isDark),
+              color: HomeLook.of(context).subtitle,
             ),
             SizedBox(width: 8.w),
             Text(
               context.tr(AppStrings.searchPatientsAndDoses),
               style: TextStyle(
                 fontSize: 12.sp,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: HomeLook.of(context).subtitle,
               ),
             ),
           ],

@@ -1,4 +1,4 @@
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
@@ -14,10 +14,14 @@ class HomeTabLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFE8E4F5);
-    final highlight =
-        isDark ? const Color(0xFF3A3645) : const Color(0xFFF5F2FF);
-    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFDDD7F0);
+    // New look: warm neutral bones instead of the purple ones.
+    final nl = HomeLook.of(context).nl;
+    final base = nl?.segmentTrack ??
+        (isDark ? const Color(0xFF2A2733) : const Color(0xFFE8E4F5));
+    final highlight = nl?.surface ??
+        (isDark ? const Color(0xFF3A3645) : const Color(0xFFF5F2FF));
+    final bone = nl?.hairline ??
+        (isDark ? const Color(0xFF353142) : const Color(0xFFDDD7F0));
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w) +
@@ -299,11 +303,7 @@ class _StatsSkeleton extends StatelessWidget {
               highlightColor: highlight,
               child: Container(
                 padding: EdgeInsets.fromLTRB(8.w, 10.h, 8.w, 10.h),
-                decoration: HomeDashboardDecor.card(
-                  isDark,
-                  color: HomeDashboardColors.primary(isDark)
-                      .withValues(alpha: isDark ? 0.12 : 0.06),
-                ),
+                decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -343,11 +343,7 @@ class _DraftsSkeleton extends StatelessWidget {
       highlightColor: highlight,
       child: Container(
         padding: EdgeInsets.all(12.w),
-        decoration: HomeDashboardDecor.card(
-          isDark,
-          color: HomeDashboardColors.primary(isDark)
-              .withValues(alpha: isDark ? 0.12 : 0.06),
-        ),
+        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -364,7 +360,7 @@ class _DraftsSkeleton extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(10.w),
               decoration: BoxDecoration(
-                color: HomeDashboardColors.cardBg(isDark),
+                color: HomeLook.of(context).cardBg,
                 borderRadius: BorderRadius.circular(14.r),
               ),
               child: Row(
@@ -451,7 +447,7 @@ class _ListRowSkeleton extends StatelessWidget {
       highlightColor: highlight,
       child: Container(
         padding: EdgeInsets.all(11.w),
-        decoration: HomeDashboardDecor.card(isDark),
+        decoration: HomeLook.of(context).card(),
         child: Row(
           children: [
             _Bone(width: 36.r, height: 36.r, color: bone, radius: 18.r),
@@ -496,7 +492,7 @@ class _ToggleSkeleton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(4.w),
         decoration: BoxDecoration(
-          color: HomeDashboardColors.surfaceBg(isDark),
+          color: HomeLook.of(context).surfaceBg,
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Row(
@@ -542,10 +538,10 @@ class _PatientCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = HomeDashboardColors.primary(isDark).withValues(alpha: 0.28);
+    final accent = HomeLook.of(context).primary.withValues(alpha: 0.28);
 
     return Container(
-      decoration: HomeDashboardDecor.card(isDark).copyWith(
+      decoration: HomeLook.of(context).card().copyWith(
         borderRadius: BorderRadius.circular(20.r),
       ),
       clipBehavior: Clip.antiAlias,
@@ -600,7 +596,7 @@ class _PatientCardSkeleton extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(10.w),
                         decoration: BoxDecoration(
-                          color: HomeDashboardColors.surfaceBg(isDark),
+                          color: HomeLook.of(context).surfaceBg,
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                         child: Row(
@@ -670,7 +666,7 @@ class _ToolsSkeleton extends StatelessWidget {
               padding: EdgeInsets.only(left: i == 0 ? 0 : 8.w),
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                decoration: HomeDashboardDecor.card(isDark),
+                decoration: HomeLook.of(context).card(),
                 child: Column(
                   children: [
                     _Bone(width: 28.r, height: 28.r, color: bone, radius: 8.r),
@@ -707,11 +703,7 @@ class _WeekSkeleton extends StatelessWidget {
       highlightColor: highlight,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: HomeDashboardDecor.card(
-          isDark,
-          color: HomeDashboardColors.primary(isDark)
-              .withValues(alpha: isDark ? 0.12 : 0.06),
-        ),
+        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
         child: Column(
           children: [
             Row(
@@ -775,11 +767,7 @@ class _InsightsSkeleton extends StatelessWidget {
       highlightColor: highlight,
       child: Container(
         padding: EdgeInsets.all(12.w),
-        decoration: HomeDashboardDecor.card(
-          isDark,
-          color: HomeDashboardColors.primary(isDark)
-              .withValues(alpha: isDark ? 0.12 : 0.06),
-        ),
+        decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

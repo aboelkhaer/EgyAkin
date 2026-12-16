@@ -1,5 +1,5 @@
 import '../../../../../exports.dart';
-import 'home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 class HomeStatsSection extends StatelessWidget {
   final bool isDark;
@@ -29,8 +29,8 @@ class HomeStatsSection extends StatelessWidget {
           child: _StatCard(
             isDark: isDark,
             icon: Icons.groups_rounded,
-            iconColor: HomeDashboardColors.primary(isDark),
-            tint: HomeDashboardColors.primary(isDark),
+            iconColor: HomeLook.of(context).primary,
+            tint: HomeLook.of(context).primary,
             value: '$myPatientsCount',
             delta: myPatientsDelta != 0 ? '+$myPatientsDelta' : null,
             label: context.tr(AppStrings.myPatients),
@@ -41,8 +41,8 @@ class HomeStatsSection extends StatelessWidget {
           child: _StatCard(
             isDark: isDark,
             icon: Icons.apartment_rounded,
-            iconColor: HomeDashboardColors.info,
-            tint: HomeDashboardColors.info,
+            iconColor: HomeLook.of(context).info,
+            tint: HomeLook.of(context).info,
             value: '$allPatientsCount',
             delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
             label: context.tr(AppStrings.allPatients),
@@ -53,8 +53,8 @@ class HomeStatsSection extends StatelessWidget {
           child: _StatCard(
             isDark: isDark,
             icon: Icons.workspace_premium_rounded,
-            iconColor: HomeDashboardColors.score,
-            tint: HomeDashboardColors.score,
+            iconColor: HomeLook.of(context).score,
+            tint: HomeLook.of(context).score,
             value: '$score',
             delta: scoreDelta != 0 ? '↑$scoreDelta' : null,
             label: context.tr(AppStrings.score),
@@ -88,7 +88,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 10.h),
-      decoration: HomeDashboardDecor.card(isDark),
+      decoration: HomeLook.of(context).card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -118,7 +118,7 @@ class _StatCard extends StatelessWidget {
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
-                      color: HomeDashboardColors.title(isDark),
+                      color: HomeLook.of(context).title,
                     ),
                   ),
                 ),
@@ -129,7 +129,7 @@ class _StatCard extends StatelessWidget {
                   padding:
                       EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
                   decoration: BoxDecoration(
-                    color: HomeDashboardColors.success.withOpacity(0.15),
+                    color: HomeLook.of(context).success.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
@@ -139,7 +139,7 @@ class _StatCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 8.sp,
                       fontWeight: FontWeight.w700,
-                      color: HomeDashboardColors.success,
+                      color: HomeLook.of(context).success,
                     ),
                   ),
                 ),
@@ -154,7 +154,7 @@ class _StatCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.w600,
-              color: HomeDashboardColors.subtitle(isDark),
+              color: HomeLook.of(context).subtitle,
             ),
           ),
         ],

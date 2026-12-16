@@ -1,4 +1,5 @@
 import '../../../../../exports.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_dashboard_shared.dart';
 
 class HomeResumeDraftsSection extends StatelessWidget {
@@ -29,11 +30,7 @@ class HomeResumeDraftsSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: HomeDashboardDecor.card(
-        isDark,
-        color: HomeDashboardColors.primary(isDark)
-            .withOpacity(isDark ? 0.12 : 0.06),
-      ),
+      decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -86,7 +83,7 @@ class _PrimaryDraftCard extends StatelessWidget {
     final completed = draft.sectionsCompleted ?? 0;
     final total = (draft.sectionsTotal ?? 0) <= 0 ? 1 : draft.sectionsTotal!;
     final progress = (completed / total).clamp(0.0, 1.0);
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final name = _patientName(draft);
     final nextStep = draft.nextSection?.name?.trim().isNotEmpty == true
         ? draft.nextSection!.name!.trim()
@@ -97,7 +94,7 @@ class _PrimaryDraftCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: HomeDashboardDecor.card(isDark),
+      decoration: HomeLook.of(context).card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -120,7 +117,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w800,
-                        color: HomeDashboardColors.title(isDark),
+                        color: HomeLook.of(context).title,
                       ),
                     ),
                   ],
@@ -138,7 +135,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
-                        color: HomeDashboardColors.title(isDark),
+                        color: HomeLook.of(context).title,
                       ),
                     ),
                     SizedBox(height: 5.h),
@@ -177,7 +174,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                       lastSaved,
                       style: TextStyle(
                         fontSize: 10.sp,
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: HomeLook.of(context).subtitle,
                       ),
                     ),
                   ],
@@ -191,8 +188,8 @@ class _PrimaryDraftCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onResume == null ? null : () => onResume!(draft),
               style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: Colors.white,
+                backgroundColor: HomeLook.of(context).primaryFill,
+                foregroundColor: HomeLook.of(context).onPrimaryFill,
                 elevation: 0,
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
@@ -227,7 +224,7 @@ class _SecondaryDraftRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final completed = draft.sectionsCompleted ?? 0;
     final total = draft.sectionsTotal ?? 0;
     final name = _patientName(draft);
@@ -242,7 +239,7 @@ class _SecondaryDraftRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-          decoration: HomeDashboardDecor.card(isDark),
+          decoration: HomeLook.of(context).card(),
           child: Row(
             children: [
               HomeInitialsAvatar(
@@ -261,7 +258,7 @@ class _SecondaryDraftRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        color: HomeDashboardColors.title(isDark),
+                        color: HomeLook.of(context).title,
                       ),
                     ),
                     SizedBox(height: 2.h),
@@ -271,7 +268,7 @@ class _SecondaryDraftRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10.sp,
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: HomeLook.of(context).subtitle,
                       ),
                     ),
                   ],

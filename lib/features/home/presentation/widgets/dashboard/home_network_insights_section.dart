@@ -1,5 +1,5 @@
 import '../../../../../exports.dart';
-import 'home_dashboard_shared.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 class HomeNetworkInsightsSection extends StatelessWidget {
   final bool isDark;
@@ -22,29 +22,29 @@ class HomeNetworkInsightsSection extends StatelessWidget {
     return '$sign${_formatNum(delta)}$suffix';
   }
 
-  static Color _akiDeltaColor(num? delta, bool isDark) {
+  static Color _akiDeltaColor(num? delta, HomeLook look) {
     if (delta == null || delta == 0) {
-      return HomeDashboardColors.subtitle(isDark);
+      return look.subtitle;
     }
     // Higher AKI incidence is worse.
     return delta > 0
-        ? HomeDashboardColors.danger
-        : HomeDashboardColors.success;
+        ? look.danger
+        : look.success;
   }
 
-  static Color _egfrDeltaColor(num? delta, bool isDark) {
+  static Color _egfrDeltaColor(num? delta, HomeLook look) {
     if (delta == null || delta == 0) {
-      return HomeDashboardColors.subtitle(isDark);
+      return look.subtitle;
     }
     // Higher eGFR is better.
     return delta > 0
-        ? HomeDashboardColors.success
-        : HomeDashboardColors.danger;
+        ? look.success
+        : look.danger;
   }
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final patients = insights.population?.patientCount ?? 0;
     final hospitals = insights.population?.hospitalCount ?? 0;
     final aki = insights.akiIncidencePct;
@@ -56,11 +56,7 @@ class HomeNetworkInsightsSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: HomeDashboardDecor.card(
-        isDark,
-        color: HomeDashboardColors.primary(isDark)
-            .withOpacity(isDark ? 0.12 : 0.06),
-      ),
+      decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -73,7 +69,7 @@ class HomeNetworkInsightsSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
-                  color: HomeDashboardColors.title(isDark),
+                  color: HomeLook.of(context).title,
                 ),
               ),
               const Spacer(),
@@ -100,7 +96,7 @@ class HomeNetworkInsightsSection extends StatelessWidget {
             '${_formatNum(patients)} ${context.tr(AppStrings.patients)} · ${_formatNum(hospitals)} ${context.tr(AppStrings.hospitals)} · ${context.tr(AppStrings.deIdentified)}',
             style: TextStyle(
               fontSize: 10.sp,
-              color: HomeDashboardColors.subtitle(isDark),
+              color: HomeLook.of(context).subtitle,
             ),
           ),
           SizedBox(height: 10.h),
@@ -112,9 +108,9 @@ class HomeNetworkInsightsSection extends StatelessWidget {
               akiDelta,
               suffix: context.tr(AppStrings.thisQuarter),
             ),
-            detailColor: _akiDeltaColor(akiDelta, isDark),
+            detailColor: _akiDeltaColor(akiDelta, HomeLook.of(context)),
           ),
-          Divider(color: HomeDashboardColors.border(isDark), height: 20.h),
+          Divider(color: HomeLook.of(context).border, height: 20.h),
           _InsightRow(
             isDark: isDark,
             label: context.tr(AppStrings.mostCommonCause),
@@ -122,10 +118,10 @@ class HomeNetworkInsightsSection extends StatelessWidget {
             detail: causePct == null
                 ? null
                 : '${_formatNum(causePct)}${context.tr(AppStrings.percentOfCases)}',
-            detailColor: HomeDashboardColors.warning,
-            valueColor: HomeDashboardColors.warning,
+            detailColor: HomeLook.of(context).warning,
+            valueColor: HomeLook.of(context).warning,
           ),
-          Divider(color: HomeDashboardColors.border(isDark), height: 20.h),
+          Divider(color: HomeLook.of(context).border, height: 20.h),
           _InsightRow(
             isDark: isDark,
             label: context.tr(AppStrings.avgEgfrAtAdmission),
@@ -135,8 +131,8 @@ class HomeNetworkInsightsSection extends StatelessWidget {
                     ? context.tr(AppStrings.vsPriorPeriod)
                     : null),
             detailColor: avgEgfrDelta == null
-                ? HomeDashboardColors.info
-                : _egfrDeltaColor(avgEgfrDelta, isDark),
+                ? HomeLook.of(context).info
+                : _egfrDeltaColor(avgEgfrDelta, HomeLook.of(context)),
           ),
         ],
       ),
@@ -172,7 +168,7 @@ class _InsightRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.sp,
               fontWeight: FontWeight.w500,
-              color: HomeDashboardColors.subtitle(isDark),
+              color: HomeLook.of(context).subtitle,
             ),
           ),
         ),
@@ -184,7 +180,7 @@ class _InsightRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w800,
-                color: valueColor ?? HomeDashboardColors.title(isDark),
+                color: valueColor ?? HomeLook.of(context).title,
               ),
             ),
             if (detail != null && detail!.isNotEmpty) ...[

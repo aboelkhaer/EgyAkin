@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
 import '../../../../../exports.dart';
-import 'home_dashboard_shared.dart';
 
 class HomeWeekSummarySection extends StatelessWidget {
   final bool isDark;
@@ -43,11 +43,7 @@ class HomeWeekSummarySection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-      decoration: HomeDashboardDecor.card(
-        isDark,
-        color: HomeDashboardColors.primary(isDark)
-            .withOpacity(isDark ? 0.12 : 0.06),
-      ),
+      decoration: HomeLook.of(context).card(color: HomeLook.of(context).tintedCardBg),
       child: Column(
         children: [
           Row(
@@ -55,7 +51,7 @@ class HomeWeekSummarySection extends StatelessWidget {
               Icon(
                 Icons.show_chart_rounded,
                 size: 14.sp,
-                color: HomeDashboardColors.primary(isDark),
+                color: HomeLook.of(context).primary,
               ),
               SizedBox(width: 6.w),
               Text(
@@ -63,7 +59,7 @@ class HomeWeekSummarySection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
-                  color: HomeDashboardColors.title(isDark),
+                  color: HomeLook.of(context).title,
                 ),
               ),
               const Spacer(),
@@ -71,7 +67,7 @@ class HomeWeekSummarySection extends StatelessWidget {
                 _rangeLabel(context),
                 style: TextStyle(
                   fontSize: 10.sp,
-                  color: HomeDashboardColors.subtitle(isDark),
+                  color: HomeLook.of(context).subtitle,
                 ),
               ),
             ],
@@ -84,7 +80,7 @@ class HomeWeekSummarySection extends StatelessWidget {
                   child: _WeekMetric(
                     isDark: isDark,
                     icon: Icons.check_circle_rounded,
-                    iconColor: HomeDashboardColors.success,
+                    iconColor: HomeLook.of(context).success,
                     value: '$outcomes',
                     label: context.tr(AppStrings.outcomes),
                   ),
@@ -92,13 +88,13 @@ class HomeWeekSummarySection extends StatelessWidget {
                 VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: HomeDashboardColors.border(isDark),
+                  color: HomeLook.of(context).border,
                 ),
                 Expanded(
                   child: _WeekMetric(
                     isDark: isDark,
                     icon: Icons.person_add_alt_1_rounded,
-                    iconColor: HomeDashboardColors.primary(isDark),
+                    iconColor: HomeLook.of(context).primary,
                     value: '+$newPatients',
                     label: context.tr(AppStrings.newPatients),
                   ),
@@ -106,13 +102,13 @@ class HomeWeekSummarySection extends StatelessWidget {
                 VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: HomeDashboardColors.border(isDark),
+                  color: HomeLook.of(context).border,
                 ),
                 Expanded(
                   child: _WeekMetric(
                     isDark: isDark,
                     icon: Icons.emoji_events_rounded,
-                    iconColor: HomeDashboardColors.warning,
+                    iconColor: HomeLook.of(context).warning,
                     value: '+$points',
                     label: context.tr(AppStrings.points),
                   ),
@@ -158,7 +154,7 @@ class _WeekMetric extends StatelessWidget {
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w800,
                 height: 1.1,
-                color: HomeDashboardColors.title(isDark),
+                color: HomeLook.of(context).title,
               ),
             ),
           ],
@@ -168,7 +164,7 @@ class _WeekMetric extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 9.sp,
-            color: HomeDashboardColors.subtitle(isDark),
+            color: HomeLook.of(context).subtitle,
           ),
         ),
       ],
