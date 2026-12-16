@@ -80,7 +80,7 @@ class Themes {
         progressIndicatorTheme: const ProgressIndicatorThemeData(
           color: AppColors.primary,
         ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: AppColors.primary,
         ),
         cardTheme: CardThemeData(
@@ -156,7 +156,7 @@ class Themes {
         progressIndicatorTheme: const ProgressIndicatorThemeData(
           color: AppColors.darkPrimary,
         ),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: AppColors.darkPrimary,
         ),
         cardTheme: CardThemeData(
