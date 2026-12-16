@@ -35,10 +35,13 @@ class DesktopHomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final locale = context.currentLocale?.languageCode ?? 'en';
+    return LayoutBuilder(
+      builder: (context, constraints) {
+    // Search and bell sit at the end edge, in line with the KPI tiles.
+    final searchWidth = (constraints.maxWidth * 0.3).clamp(220.0, 340.0);
     return Row(
       children: [
         Expanded(
-          flex: 3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,12 +60,9 @@ class DesktopHomeHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpace.lg),
-        Flexible(
-          flex: 2,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: _SearchField(onTap: onSearch),
-          ),
+        SizedBox(
+          width: searchWidth,
+          child: _SearchField(onTap: onSearch),
         ),
         const SizedBox(width: AppSpace.md),
         AppIconButton(
@@ -72,6 +72,8 @@ class DesktopHomeHeader extends StatelessWidget {
           onPressed: onNotifications,
         ),
       ],
+    );
+      },
     );
   }
 }

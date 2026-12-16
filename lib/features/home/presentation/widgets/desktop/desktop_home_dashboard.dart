@@ -65,6 +65,8 @@ class DesktopHomeDashboard extends StatelessWidget {
       DesktopPatientsTable(
         myPatients: data?.currentPatients ?? const [],
         allPatients: data?.allPatients ?? const [],
+        myCount: _parseInt(homeData.doctorPatientCount),
+        allCount: _parseInt(homeData.allPatientCount),
         actions: actions,
       ),
     ];

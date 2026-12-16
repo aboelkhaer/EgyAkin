@@ -17,8 +17,15 @@ class DesktopPatientsTable extends StatefulWidget {
     required this.myPatients,
     required this.allPatients,
     required this.actions,
+    this.myCount,
+    this.allCount,
     this.maxRows = 8,
   });
+
+  /// Totals from home (`doctor_patient_count`, `all_patient_count`); the
+  /// lists hold only the latest few.
+  final int? myCount;
+  final int? allCount;
 
   final List<PatientHomeDataModel> myPatients;
   final List<PatientHomeDataModel> allPatients;
@@ -43,14 +50,27 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
         .take(widget.maxRows)
         .toList();
 
+    final myTotal = widget.myCount ?? widget.myPatients.length;
+    final allTotal = widget.allCount ?? widget.allPatients.length;
+    final total = _isAll ? allTotal : myTotal;
+    String withCount(String label, int count) =>
+        count > 0 ? '$label  $count' : label;
+
     return AppSectionCard(
       title: context.tr(AppStrings.patients),
+      // "Showing 3 of 12" when home returns only the latest few.
+      subtitle: total > patients.length && patients.isNotEmpty
+          ? context
+                .tr(AppStrings.showingOfTotal)
+                .replaceAll('{shown}', '${patients.length}')
+                .replaceAll('{total}', '$total')
+          : null,
       actionLabel: context.tr(AppStrings.seeAllPatients),
       onAction: widget.actions.onSeeAllPatients,
       trailing: AppSegmentedTabs(
         labels: [
-          context.tr(AppStrings.myPatients),
-          context.tr(AppStrings.allPatients),
+          withCount(context.tr(AppStrings.myPatients), myTotal),
+          withCount(context.tr(AppStrings.allPatients), allTotal),
         ],
         selectedIndex: _tab,
         onChanged: (index) => setState(() => _tab = index),

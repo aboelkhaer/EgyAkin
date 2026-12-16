@@ -143,7 +143,11 @@ void main() {
   ) async {
     final log = await _pump(tester);
     expect(find.text('Draft Patient'), findsWidgets);
-    await tester.tap(find.text(AppStrings.allPatients).last);
+    // Tab labels carry the patient totals; the card says how many it shows.
+    expect(find.text('${AppStrings.myPatients}  12'), findsOneWidget);
+    expect(find.text('${AppStrings.allPatients}  340'), findsOneWidget);
+    expect(find.textContaining('of 12'), findsOneWidget);
+    await tester.tap(find.textContaining(AppStrings.allPatients).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.commentLabel));
     expect(log.calls, ['comment 2 true']);
