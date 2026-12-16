@@ -396,11 +396,16 @@ class NLLabReportIllustration extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(k,
-                  style: TextStyle(
-                      fontFamily: NewLookFonts.sans,
-                      fontSize: 13,
-                      color: c.paperMuted)),
+              Flexible(
+                child: Text(k,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: NewLookFonts.sans,
+                        fontSize: 13,
+                        color: c.paperMuted)),
+              ),
+              const SizedBox(width: 8),
               Text(v,
                   style: TextStyle(
                       fontFamily: NewLookFonts.mono,
