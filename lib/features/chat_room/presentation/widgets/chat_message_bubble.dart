@@ -1827,7 +1827,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final accentColor = reply.isOutgoing
         ? (isOutgoing ? Colors.white.withValues(alpha: 0.6) : AppColors.primary)
-        : const Color(0xFF8B5CF6);
+        : const Color(0xFFE23B52);
     final bgColor = isOutgoing
         ? Colors.white.withValues(alpha: 0.12)
         : (isDarkMode

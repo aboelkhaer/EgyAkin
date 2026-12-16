@@ -508,8 +508,8 @@ class _PatientSectionDetailsScreenState
                         end: Alignment.bottomCenter,
                         colors: isDark
                             ? [
-                                const Color(0xFF4A2F7A),
-                                const Color(0xFF2B1A52),
+                                const Color(0xFF8E0E23),
+                                const Color(0xFF342E31),
                                 scaffold,
                               ]
                             : [
@@ -847,7 +847,7 @@ class _SectionAiActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFB794F6), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFE23B52), 0.35)!,
                 ],
               ),
               boxShadow: [

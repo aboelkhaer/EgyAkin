@@ -714,7 +714,7 @@ class _RoundIconButton extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: isDark ? const Color(0xFF3A3645) : const Color(0xFFE6E2F0),
+              color: isDark ? const Color(0xFF3A3645) : const Color(0xFFEFE9DE),
             ),
           ),
           child: Icon(

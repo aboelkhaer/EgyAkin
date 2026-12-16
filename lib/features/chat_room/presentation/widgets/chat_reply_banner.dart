@@ -155,10 +155,10 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF1C1826) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFF3F4F6);
         final accentColor = widget.isEditing
             ? AppColors.primary
-            : (message.isOutgoing ? AppColors.primary : const Color(0xFF8B5CF6));
+            : (message.isOutgoing ? AppColors.primary : const Color(0xFFE23B52));
         final titleLabel = widget.isEditing
             ? context.tr(AppStrings.editingMessage)
             : (message.isOutgoing

@@ -855,9 +855,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          const Color(0xFF6366F1)
+                          const Color(0xFFC3122F)
                               .withOpacity(isDark ? 0.12 : 0.08),
-                          const Color(0xFF6366F1).withOpacity(0),
+                          const Color(0xFFC3122F).withOpacity(0),
                         ],
                       ),
                     ),
@@ -2108,7 +2108,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(15),
             child: a == null
-                ? const ColoredBox(color: Color(0xFF2A2438))
+                ? const ColoredBox(color: Color(0xFF342E31))
                 : ChatAttachmentImage(
                     attachment: a,
                     width: width,
@@ -2120,7 +2120,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
       case _OverlayPreviewKind.voice:
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: widget.isDark ? const Color(0xFF221C2E) : Colors.white,
+            color: widget.isDark ? const Color(0xFF342E31) : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: AppColors.primary.withOpacity(0.4),
@@ -2153,7 +2153,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
       case _OverlayPreviewKind.document:
         return DecoratedBox(
           decoration: BoxDecoration(
-            color: widget.isDark ? const Color(0xFF221C2E) : Colors.white,
+            color: widget.isDark ? const Color(0xFF342E31) : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: AppColors.primary.withOpacity(0.4),

@@ -748,7 +748,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                                 colors: [
                                   accent,
                                   Color.lerp(accent, Colors.white, 0.35)!,
-                                  Color.lerp(accent, const Color(0xFF6D28D9), 0.35)!,
+                                  Color.lerp(accent, const Color(0xFFC3122F), 0.35)!,
                                   accent,
                                 ],
                               ),
@@ -772,7 +772,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                                         ]
                                       : [
                                           Colors.white.withValues(alpha: 0.95),
-                                          const Color(0xFFF3EEFF)
+                                          const Color(0xFFF6F2EA)
                                               .withValues(alpha: 0.92),
                                         ],
                                 ),
@@ -1593,7 +1593,7 @@ class _FlashHighlightState extends State<_FlashHighlight>
   Widget build(BuildContext context) {
     final glow = widget.isOutgoing
         ? AppColors.primary.withValues(alpha: 0.3)
-        : const Color(0xFF8B5CF6).withValues(alpha: 0.28);
+        : const Color(0xFFE23B52).withValues(alpha: 0.28);
 
     return AnimatedBuilder(
       animation: _opacity,

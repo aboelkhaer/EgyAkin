@@ -934,19 +934,19 @@ class _InboxScreenState extends State<InboxScreen> {
                                   end: Alignment.bottomLeft,
                                   colors: isDark
                                       ? [
-                                          const Color(0xFF7C3AED)
+                                          const Color(0xFFC3122F)
                                               .withOpacity(0.40),
-                                          const Color(0xFF6D28D9)
+                                          const Color(0xFFC3122F)
                                               .withOpacity(0.18),
-                                          const Color(0xFF6D28D9)
+                                          const Color(0xFFC3122F)
                                               .withOpacity(0.0),
                                         ]
                                       : [
-                                          const Color(0xFFA78BFA)
+                                          const Color(0xFFE23B52)
                                               .withOpacity(0.36),
-                                          const Color(0xFFC4B5FD)
+                                          const Color(0xFFFFB3BD)
                                               .withOpacity(0.16),
-                                          const Color(0xFFC4B5FD)
+                                          const Color(0xFFFFB3BD)
                                               .withOpacity(0.0),
                                         ],
                                   stops: const [0.0, 0.45, 1.0],
@@ -1407,7 +1407,7 @@ class _ChatPanePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = HomeDashboardColors.primary(isDark);
     return ColoredBox(
-      color: isDark ? const Color(0xFF15111F) : const Color(0xFFF7F5FF),
+      color: isDark ? const Color(0xFF211B1E) : const Color(0xFFF7F5FF),
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(24.r),

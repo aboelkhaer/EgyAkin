@@ -26,7 +26,7 @@ class ChatPendingImagesBanner extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF1C1826) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFF3F4F6);
         final accentColor = AppColors.primary;
         final textColor = isDark
             ? Colors.white.withOpacity(0.6)

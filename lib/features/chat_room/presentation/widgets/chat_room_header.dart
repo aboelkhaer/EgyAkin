@@ -647,7 +647,7 @@ class _ChatAvatar extends StatelessWidget {
             child: _PresenceDot(
               color: dotColor,
               isActive: isOnline || isBusy,
-              borderColor: isDark ? const Color(0xFF1C1826) : Colors.white,
+              borderColor: isDark ? const Color(0xFF211B1E) : Colors.white,
             ),
           ),
       ],

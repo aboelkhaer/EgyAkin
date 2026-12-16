@@ -81,7 +81,7 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
         final itemBg =
             isDark ? const Color(0xFF242424) : const Color(0xFFF5F5F7);
         final itemBorder =
-            isDark ? const Color(0xFF333333) : const Color(0xFFE8E4F5);
+            isDark ? const Color(0xFF333333) : const Color(0xFFEFE9DE);
         final itemIconBg =
             isDark ? const Color(0xFF3A2A14) : const Color(0xFFFFF1E0);
         final keepBg =
@@ -262,13 +262,13 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14.r),
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF6B47E6), Color(0xFF7C5CFF)],
+                            colors: [Color(0xFFC3122F), Color(0xFF7C5CFF)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF6B47E6)
+                              color: const Color(0xFFC3122F)
                                   .withValues(alpha: isDark ? 0.45 : 0.35),
                               blurRadius: 14,
                               offset: const Offset(0, 5),

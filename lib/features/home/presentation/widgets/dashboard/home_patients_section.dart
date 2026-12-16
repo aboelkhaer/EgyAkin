@@ -258,7 +258,7 @@ class _EmptyPatientsCard extends StatelessWidget {
                               primary,
                               isDark
                                   ? const Color(0xFF1F2937)
-                                  : const Color(0xFF4C1D95),
+                                  : const Color(0xFF8E0E23),
                               0.22,
                             ) ??
                             primary,

@@ -39,10 +39,10 @@ class _HomePatientCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFE8E4F5);
+    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3645) : const Color(0xFFF5F2FF);
-    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFDDD7F0);
+        isDark ? const Color(0xFF3A3645) : const Color(0xFFF6F2EA);
+    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFEFE9DE);
     final accent = isDark
         ? HomeDashboardColors.primary(isDark).withOpacity(0.35)
         : HomeDashboardColors.primary(isDark).withOpacity(0.25);

@@ -49,12 +49,12 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                   : isDark
                   ? const [
                       Color(0xFF312E81),
-                      Color(0xFF4C1D95),
+                      Color(0xFF8E0E23),
                       Color(0xFF0E7490),
                     ]
                   : const [
-                      Color(0xFF6366F1),
-                      Color(0xFF7C3AED),
+                      Color(0xFFC3122F),
+                      Color(0xFFC3122F),
                       Color(0xFF06B6D4),
                     ],
             ),
@@ -63,8 +63,8 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                 : [
               BoxShadow(
                 color: (isDark
-                        ? const Color(0xFF6366F1)
-                        : const Color(0xFF7C3AED))
+                        ? const Color(0xFFC3122F)
+                        : const Color(0xFFC3122F))
                     .withOpacity(0.35),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
@@ -177,14 +177,14 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11.5.sp,
                                       fontWeight: FontWeight.w800,
-                                      color: nl?.panel ?? const Color(0xFF4F46E5),
+                                      color: nl?.panel ?? const Color(0xFFC3122F),
                                     ),
                                   ),
                                   SizedBox(width: 4.w),
                                   Icon(
                                     Icons.arrow_forward_rounded,
                                     size: 14.sp,
-                                    color: nl?.panel ?? const Color(0xFF4F46E5),
+                                    color: nl?.panel ?? const Color(0xFFC3122F),
                                   ),
                                 ],
                               ),

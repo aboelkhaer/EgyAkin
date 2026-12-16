@@ -140,12 +140,12 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
 
   Color _accentForIndex(int index) {
     const accents = [
-      Color(0xFF6B47E6),
+      Color(0xFFC3122F),
       Color(0xFF0EA5E9),
       Color(0xFF14B8A6),
       Color(0xFFF59E0B),
       Color(0xFFEF4444),
-      Color(0xFF8B5CF6),
+      Color(0xFFE23B52),
     ];
     return accents[index % accents.length];
   }
@@ -163,7 +163,7 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
                 ? const ColorScheme.dark(
                     primary: AppColors.primary,
                     onPrimary: Colors.white,
-                    surface: Color(0xFF1E1B2E),
+                    surface: Color(0xFF211B1E),
                     onSurface: Colors.white,
                   )
                 : const ColorScheme.light(
@@ -664,7 +664,7 @@ class _FilterHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF0F172A), Color(0xFF1A1035)]
+              ? const [Color(0xFF0F172A), Color(0xFF211B1E)]
               : [
                   primary.withValues(alpha: 0.1),
                   HomeDashboardColors.scaffold(isDark)

@@ -921,13 +921,13 @@ class _CoverPreview extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? const [
-                  Color(0xFF4A2F7A),
-                  Color(0xFF2B1A52),
-                  Color(0xFF1A1428),
+                  Color(0xFF8E0E23),
+                  Color(0xFF342E31),
+                  Color(0xFF211B1E),
                 ]
               : const [
-                  Color(0xFFF3EEFF),
-                  Color(0xFFEDE7FF),
+                  Color(0xFFF6F2EA),
+                  Color(0xFFEFE9DE),
                   Color(0xFFE0D7FF),
                 ],
         ),

@@ -478,13 +478,13 @@ class _ProfileHeader extends StatelessWidget {
                 colors: isDark
                     ? const [
                         Color(0xFF0B1220),
-                        Color(0xFF1A1035),
+                        Color(0xFF211B1E),
                         Color(0xFF0F172A),
                       ]
                     : const [
-                        Color(0xFFDDD6FE),
-                        Color(0xFFC4B5FD),
-                        Color(0xFFA78BFA),
+                        Color(0xFFEFE9DE),
+                        Color(0xFFFFB3BD),
+                        Color(0xFFE23B52),
                       ],
               ),
             ),
@@ -542,7 +542,7 @@ class _ProfileHeader extends StatelessWidget {
                         isDark ? Colors.white70 : const Color(0xFF4B5563);
                     final specialtyColor = isDark
                         ? const Color(0xFFA5B4FC)
-                        : const Color(0xFF5B21B6);
+                        : const Color(0xFFC3122F);
 
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -729,7 +729,7 @@ class _ProfileAvatar extends StatelessWidget {
                     child: Text(
                       initial,
                       style: TextStyle(
-                        color: isDark ? Colors.white : const Color(0xFF5B21B6),
+                        color: isDark ? Colors.white : const Color(0xFFC3122F),
                         fontSize: 28.sp,
                         fontWeight: FontWeight.w800,
                       ),
@@ -853,7 +853,7 @@ class _CredentialsCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 14.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20.r),
-            color: (isDark ? const Color(0xFF1E1B2E) : Colors.white)
+            color: (isDark ? const Color(0xFF211B1E) : Colors.white)
                 .withValues(alpha: isDark ? 0.94 : 1),
             border: Border.all(
               color: isDark
@@ -1064,7 +1064,7 @@ class _MetricsRail extends StatelessWidget {
           if (verified)
             _MetricItem(
               icon: Icons.people_alt_rounded,
-              accent: const Color(0xFF8B5CF6),
+              accent: const Color(0xFFE23B52),
               value: doctorInfo?.patientCount?.toString() ?? '0',
               label: context.tr(AppStrings.patients),
               onTap: () {

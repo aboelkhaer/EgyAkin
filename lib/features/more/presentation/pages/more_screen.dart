@@ -229,7 +229,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF8B5CF6),
+                            iconBg: const Color(0xFFE23B52),
                             icon: Icons.analytics_outlined,
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
@@ -814,7 +814,7 @@ class _ThemeTile extends StatelessWidget {
             final primary = HomeDashboardColors.primary(isDark);
             return _MoreTile(
               isDark: isDark,
-              iconBg: const Color(0xFF8B5CF6),
+              iconBg: const Color(0xFFE23B52),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

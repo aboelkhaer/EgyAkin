@@ -52,7 +52,7 @@ class GfrCalculatorTheme {
       ? null
       : [
           BoxShadow(
-            color: const Color(0xFF6B47E6).withOpacity(0.06),
+            color: const Color(0xFFC3122F).withOpacity(0.06),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),

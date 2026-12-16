@@ -415,7 +415,7 @@ class _PatientSectionsCommentsPreviewState
                                           primary,
                                           Color.lerp(
                                             primary,
-                                            const Color(0xFF4C1D95),
+                                            const Color(0xFF8E0E23),
                                             0.35,
                                           )!,
                                         ],

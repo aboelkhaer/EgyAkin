@@ -51,7 +51,7 @@ class PatientCommentsHeader extends StatelessWidget {
                     HomeDashboardColors.scaffold(isDark),
                   ]
                 : [
-                    const Color(0xFFF3EEFF),
+                    const Color(0xFFF6F2EA),
                     HomeDashboardColors.headerLight,
                     HomeDashboardColors.scaffold(isDark),
                   ],

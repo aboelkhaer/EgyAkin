@@ -423,7 +423,7 @@ class _OutcomeAiActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFB794F6), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFE23B52), 0.35)!,
                 ],
               ),
               boxShadow: [

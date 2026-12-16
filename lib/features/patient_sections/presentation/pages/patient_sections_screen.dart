@@ -1055,7 +1055,7 @@ class _HeaderGlowBackground extends StatelessWidget {
     final base = isDark
         ? HomeDashboardColors.headerDark
         : HomeDashboardColors.headerLight;
-    final glow = isDark ? const Color(0xFF5B3FA0) : AppColors.primary;
+    final glow = isDark ? const Color(0xFFC3122F) : AppColors.primary;
     final scaffold = HomeDashboardColors.scaffold(isDark);
 
     return ClipRect(
@@ -1109,8 +1109,8 @@ class _HeaderGlowBackground extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        const Color(0xFF6B47E6).withValues(alpha: 0.22),
-                        const Color(0xFF6B47E6).withValues(alpha: 0),
+                        const Color(0xFFC3122F).withValues(alpha: 0.22),
+                        const Color(0xFFC3122F).withValues(alpha: 0),
                       ],
                     ),
                   ),

@@ -672,13 +672,13 @@ class _Header extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: isDark
               ? [
-                  const Color(0xFF7C3AED).withOpacity(0.34),
-                  const Color(0xFF6D28D9).withOpacity(0.12),
+                  const Color(0xFFC3122F).withOpacity(0.34),
+                  const Color(0xFFC3122F).withOpacity(0.12),
                   Colors.transparent,
                 ]
               : [
-                  const Color(0xFFA78BFA).withOpacity(0.30),
-                  const Color(0xFFC4B5FD).withOpacity(0.12),
+                  const Color(0xFFE23B52).withOpacity(0.30),
+                  const Color(0xFFFFB3BD).withOpacity(0.12),
                   Colors.transparent,
                 ],
         ),
@@ -1003,7 +1003,7 @@ class _MessageResultTile extends StatelessWidget {
         return (
           label: context.tr(AppStrings.chatTypeGroup),
           icon: Icons.groups_rounded,
-          color: const Color(0xFF8B5CF6),
+          color: const Color(0xFFE23B52),
         );
       case ChatApiType.private:
       default:
@@ -1301,7 +1301,7 @@ class _IdleBody extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       primary.withOpacity(0.18),
-                      const Color(0xFF8B5CF6).withOpacity(0.10),
+                      const Color(0xFFE23B52).withOpacity(0.10),
                     ],
                   ),
                 ),

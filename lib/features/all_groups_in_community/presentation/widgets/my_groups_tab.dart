@@ -22,7 +22,7 @@ class _MyGroupsTabState extends State<MyGroupsTab> {
   static const _accents = <Color>[
     Color(0xFF22C55E),
     Color(0xFFF59E0B),
-    Color(0xFF8B5CF6),
+    Color(0xFFE23B52),
     Color(0xFF3B82F6),
     Color(0xFFEF4444),
     Color(0xFF14B8A6),

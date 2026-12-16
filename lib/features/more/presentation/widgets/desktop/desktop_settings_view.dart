@@ -69,7 +69,7 @@ class DesktopSettingsView extends StatelessWidget {
           onTap: onGfr,
         ),
         SettingsRow(
-          color: const Color(0xFF8B5CF6),
+          color: const Color(0xFFE23B52),
           icon: Icons.analytics_outlined,
           title: context.tr(AppStrings.analytics),
           subtitle: context.tr(AppStrings.insightsAndReports),
@@ -522,7 +522,7 @@ class _ThemeRow extends StatelessWidget {
             void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
             return SettingsRow(
               key: ValueKey('settings-theme-${dark ? 'dark' : 'light'}'),
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFFE23B52),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

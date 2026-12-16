@@ -65,7 +65,7 @@ class PatientBmiCard extends StatelessWidget {
             isDark ? AppColors.darkTitle : const Color(0xFF111827);
         final labelColor =
             isDark ? AppColors.darkDescription : const Color(0xFF6B7280);
-        final border = isDark ? AppColors.darkBorder : const Color(0xFFE8E4F5);
+        final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
 
         return Container(
           width: 168.w,

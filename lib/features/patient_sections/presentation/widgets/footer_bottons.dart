@@ -111,7 +111,7 @@ class FooterButtons extends StatelessWidget {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final barBg = isDark ? Colors.black : Colors.white;
         final topBorder =
-            isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE8E4F5);
+            isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEFE9DE);
 
         return Container(
           decoration: BoxDecoration(
@@ -256,13 +256,13 @@ class _PrimaryActionButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           gradient: const LinearGradient(
-            colors: [Color(0xFF6B47E6), Color(0xFF5B6CFF)],
+            colors: [Color(0xFFC3122F), Color(0xFF5B6CFF)],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6B47E6).withOpacity(isDark ? 0.45 : 0.32),
+              color: const Color(0xFFC3122F).withOpacity(isDark ? 0.45 : 0.32),
               blurRadius: isDark ? 18 : 14,
               spreadRadius: isDark ? 0.5 : 0,
               offset: const Offset(0, 5),

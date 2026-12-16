@@ -1795,8 +1795,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                   child: Scaffold(
                     resizeToAvoidBottomInset: false,
                     backgroundColor: isDarkMode
-                        ? const Color(0xFF15111F)
-                        : const Color(0xFFEDE7FF),
+                        ? const Color(0xFF211B1E)
+                        : const Color(0xFFEFE9DE),
                     body: ChatRoomBackground(
                       isDark: isDarkMode,
                       child: Stack(
@@ -2456,7 +2456,7 @@ class _ChatEmptyMessagesState extends StatelessWidget {
     final subColor =
         isDark ? AppColors.darkDescription : Colors.grey.shade600;
     final card = isDark
-        ? const Color(0xFF221C2E)
+        ? const Color(0xFF342E31)
         : Colors.white.withOpacity(0.92);
     final border = isDark
         ? Colors.white.withOpacity(0.08)

@@ -848,8 +848,8 @@ class _ProfilePatientsHeader extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: isDark
               ? [
-                  const Color(0xFF4A2F7A),
-                  const Color(0xFF2B1A52),
+                  const Color(0xFF8E0E23),
+                  const Color(0xFF342E31),
                   scaffold,
                 ]
               : [
@@ -909,7 +909,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
                           border: Border.all(
                             color: isDark
                                 ? const Color(0xFF3A3645)
-                                : const Color(0xFFE6E2F0),
+                                : const Color(0xFFEFE9DE),
                           ),
                         ),
                         child: Icon(

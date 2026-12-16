@@ -894,13 +894,13 @@ class _ProfileHeader extends StatelessWidget {
                             colors: isDark
                                 ? const [
                                     Color(0xFF0B1220),
-                                    Color(0xFF1A1035),
+                                    Color(0xFF211B1E),
                                     Color(0xFF0F172A),
                                   ]
                                 : const [
-                                    Color(0xFFDDD6FE),
-                                    Color(0xFFC4B5FD),
-                                    Color(0xFFA78BFA),
+                                    Color(0xFFEFE9DE),
+                                    Color(0xFFFFB3BD),
+                                    Color(0xFFE23B52),
                                   ],
                           ),
                         ),
@@ -936,9 +936,9 @@ class _ProfileHeader extends StatelessWidget {
                                       Colors.black.withValues(alpha: 0.72),
                                     ]
                                   : [
-                                      const Color(0xFFDDD6FE)
+                                      const Color(0xFFEFE9DE)
                                           .withValues(alpha: 0.55),
-                                      const Color(0xFFC4B5FD)
+                                      const Color(0xFFFFB3BD)
                                           .withValues(alpha: 0.2),
                                       Colors.white.withValues(alpha: 0.72),
                                       Colors.white.withValues(alpha: 0.92),
@@ -970,7 +970,7 @@ class _ProfileHeader extends StatelessWidget {
                             size: 120.sp,
                             color: (isDark
                                     ? Colors.white
-                                    : const Color(0xFF5B21B6))
+                                    : const Color(0xFFC3122F))
                                 .withValues(alpha: 0.06),
                           ),
                         ),
@@ -1116,7 +1116,7 @@ class _ProfileHeader extends StatelessWidget {
                                               style: TextStyle(
                                                 color: isDark
                                                     ? Colors.white
-                                                    : const Color(0xFF5B21B6),
+                                                    : const Color(0xFFC3122F),
                                                 fontSize: 26.sp,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -1238,7 +1238,7 @@ class _ProfileHeader extends StatelessWidget {
                                       letterSpacing: 1.2,
                                       color: isDark
                                           ? const Color(0xFFA5B4FC)
-                                          : const Color(0xFF5B21B6),
+                                          : const Color(0xFFC3122F),
                                       shadows: isDark
                                           ? null
                                           : [
@@ -1279,7 +1279,7 @@ class _ProfileHeader extends StatelessWidget {
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20.r),
-                    color: (isDark ? const Color(0xFF1E1B2E) : Colors.white)
+                    color: (isDark ? const Color(0xFF211B1E) : Colors.white)
                         .withValues(alpha: isDark ? 0.92 : 0.95),
                     border: Border.all(
                       color: isDark
@@ -1443,7 +1443,7 @@ class _GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = isDark ? Colors.white : const Color(0xFF4C1D95);
+    final iconColor = isDark ? Colors.white : const Color(0xFF8E0E23);
     return Material(
       color: isDark
           ? Colors.white.withValues(alpha: 0.1)
@@ -1967,10 +1967,10 @@ class _Loading extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final scaffold = HomeDashboardColors.scaffold(isDark);
-    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFE8E4F5);
+    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3645) : const Color(0xFFF5F2FF);
-    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFDDD7F0);
+        isDark ? const Color(0xFF3A3645) : const Color(0xFFF6F2EA);
+    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFEFE9DE);
 
     return ColoredBox(
       color: scaffold,

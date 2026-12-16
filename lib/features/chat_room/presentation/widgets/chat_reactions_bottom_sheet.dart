@@ -73,7 +73,7 @@ class ChatReactionsBottomSheet extends StatefulWidget {
                     height: sheetHeight,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1826)
+                          ? const Color(0xFF211B1E)
                           : Colors.white,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(28.r),
@@ -171,7 +171,7 @@ class _ChatReactionsBottomSheetState extends State<ChatReactionsBottomSheet> {
                         end: Alignment.bottomRight,
                         colors: [
                           AppColors.primary.withOpacity(0.9),
-                          const Color(0xFF8B5CF6),
+                          const Color(0xFFE23B52),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12.r),
@@ -384,14 +384,14 @@ class _ReactionUserRow extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   AppColors.primary.withOpacity(0.25),
-                  const Color(0xFF8B5CF6).withOpacity(0.18),
+                  const Color(0xFFE23B52).withOpacity(0.18),
                 ],
               ),
             ),
             padding: EdgeInsets.all(2.r),
             child: CircleAvatar(
               backgroundColor:
-                  isDark ? const Color(0xFF2A2438) : Colors.white,
+                  isDark ? const Color(0xFF342E31) : Colors.white,
               child: imageUrl != null && imageUrl.isNotEmpty
                   ? ClipOval(
                       child: CustomCachedNetworkImage(

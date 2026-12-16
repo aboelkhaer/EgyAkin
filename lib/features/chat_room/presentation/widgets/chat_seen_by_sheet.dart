@@ -190,7 +190,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                         colors: isDark
                             ? const [
                                 Color(0xFF241C33),
-                                Color(0xFF15111F),
+                                Color(0xFF211B1E),
                               ]
                             : const [
                                 Color(0xFFF7F4FF),
@@ -205,7 +205,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withOpacity(0.08)
-                            : const Color(0xFFE9E2FF),
+                            : const Color(0xFFEFE9DE),
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -286,7 +286,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       gradient: LinearGradient(
                         colors: [
                           AppColors.primary,
-                          Color(0xFF7C3AED),
+                          Color(0xFFC3122F),
                         ],
                       ),
                     ),
@@ -362,7 +362,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                           ]
                         : [
                             AppColors.primary.withOpacity(0.12),
-                            const Color(0xFFF3EEFF),
+                            const Color(0xFFF6F2EA),
                           ],
                   ),
                   border: Border.all(
@@ -428,7 +428,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       child: _StatPill(
                         label: context.tr(AppStrings.deliveredTo),
                         value: '$deliveredN',
-                        color: const Color(0xFFA78BFA),
+                        color: const Color(0xFFE23B52),
                         isDark: isDark,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                         _section(
                           context: context,
                           title: context.tr(AppStrings.deliveredTo),
-                          accent: const Color(0xFFA78BFA),
+                          accent: const Color(0xFFE23B52),
                           icon: Icons.done_all_rounded,
                           people: delivered,
                           kind: ChatDeliveryReceiptKind.delivered,
@@ -525,7 +525,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.07)
-                : const Color(0xFFE9E2FF),
+                : const Color(0xFFEFE9DE),
           ),
         ),
         child: Column(
@@ -645,7 +645,7 @@ class _ReceiptProgressBar extends StatelessWidget {
             if (delivered > 0)
               Expanded(
                 flex: delivered,
-                child: Container(color: const Color(0xFFA78BFA)),
+                child: Container(color: const Color(0xFFE23B52)),
               ),
             if (remaining > 0)
               Expanded(
@@ -749,7 +749,7 @@ class _EmptyWaitingState extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     AppColors.primary.withOpacity(0.35),
-                    const Color(0xFF7C3AED).withOpacity(0.2),
+                    const Color(0xFFC3122F).withOpacity(0.2),
                   ],
                 ),
                 border: Border.all(

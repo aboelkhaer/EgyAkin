@@ -928,7 +928,7 @@ class _AddOptionRowState extends State<_AddOptionRow>
               : [
                   isDark
                       ? Colors.white.withOpacity(0.06)
-                      : const Color(0xFFF5F2FF),
+                      : const Color(0xFFF6F2EA),
                   isDark
                       ? Colors.white.withOpacity(0.03)
                       : const Color(0xFFFAF8FF),

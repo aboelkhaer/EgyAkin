@@ -262,7 +262,7 @@ class _HeroCard extends StatelessWidget {
                             end: Alignment.bottomRight,
                             colors: [
                               t.primary,
-                              Color.lerp(t.primary, const Color(0xFF1E1B4B), 0.35)!,
+                              Color.lerp(t.primary, const Color(0xFF342E31), 0.35)!,
                               Color.lerp(t.primary, const Color(0xFF0F172A), 0.55)!,
                             ],
                             stops: const [0, 0.55, 1],

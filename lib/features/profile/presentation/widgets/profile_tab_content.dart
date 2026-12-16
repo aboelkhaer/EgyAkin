@@ -527,7 +527,7 @@ class ProfileTabContent extends StatelessWidget {
     final items = <_MenuItemData>[
       _MenuItemData(
         icon: Icons.person_outline_rounded,
-        iconBg: const Color(0xFF8B5CF6),
+        iconBg: const Color(0xFFE23B52),
         title: context.tr(AppStrings.account),
         subtitle: context.tr(AppStrings.manageYourPersonalInfo),
         onTap: () {
@@ -1053,8 +1053,8 @@ class _ProfileHeader extends StatelessWidget {
                                         end: Alignment.bottomRight,
                                         colors: [
                                           Color(0xFF22D3EE),
-                                          Color(0xFF6366F1),
-                                          Color(0xFF7C3AED),
+                                          Color(0xFFC3122F),
+                                          Color(0xFFC3122F),
                                         ],
                                         stops: [0.0, 0.55, 1.0],
                                       ),
@@ -1120,7 +1120,7 @@ class _ProfileHeader extends StatelessWidget {
                                               child: Icon(
                                                 Icons.add_rounded,
                                                 size: 9.sp,
-                                                color: const Color(0xFF4F46E5),
+                                                color: const Color(0xFFC3122F),
                                               ),
                                             ),
                                           ),
@@ -1191,8 +1191,8 @@ class _ProfileHeader extends StatelessWidget {
                               Icons.medical_services_outlined,
                               size: 12.sp,
                               color: isDark
-                                  ? const Color(0xFFC4B5FD)
-                                  : const Color(0xFF7C3AED),
+                                  ? const Color(0xFFFFB3BD)
+                                  : const Color(0xFFC3122F),
                             ),
                             SizedBox(width: 5.w),
                             Flexible(
@@ -1204,8 +1204,8 @@ class _ProfileHeader extends StatelessWidget {
                                   fontSize: 10.sp,
                                   fontWeight: FontWeight.w600,
                                   color: isDark
-                                      ? const Color(0xFFC4B5FD)
-                                      : const Color(0xFF6D28D9),
+                                      ? const Color(0xFFFFB3BD)
+                                      : const Color(0xFFC3122F),
                                 ),
                               ),
                             ),
@@ -1300,15 +1300,15 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? const [
-                          Color(0xFF1E1B4B),
-                          Color(0xFF4C1D95),
+                          Color(0xFF342E31),
+                          Color(0xFF8E0E23),
                           Color(0xFF0E7490),
                           Color(0xFF134E4A),
                         ]
                       : const [
                           Color(0xFF818CF8),
                           Color(0xFF22D3EE),
-                          Color(0xFFA78BFA),
+                          Color(0xFFE23B52),
                           Color(0xFF67E8F9),
                         ],
                   stops: const [0.0, 0.35, 0.7, 1.0],
@@ -1412,7 +1412,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      (isDark ? const Color(0xFF1A1428) : Colors.white)
+                      (isDark ? const Color(0xFF211B1E) : Colors.white)
                           .withOpacity(isDark ? 0.35 : 0.25),
                     ],
                   ),
@@ -1461,7 +1461,7 @@ class _AnimatedBannerLogo extends StatelessWidget {
                       spreadRadius: 1,
                     ),
                     BoxShadow(
-                      color: const Color(0xFFA78BFA).withOpacity(0.25 * glow),
+                      color: const Color(0xFFE23B52).withOpacity(0.25 * glow),
                       blurRadius: 22,
                     ),
                   ],
@@ -1617,11 +1617,11 @@ class _LiquidWavePainter extends CustomPainter {
           colors: isDark
               ? [
                   const Color(0xFFA855F7).withOpacity(0.55),
-                  const Color(0xFF6366F1).withOpacity(0.15),
+                  const Color(0xFFC3122F).withOpacity(0.15),
                 ]
               : [
                   Colors.white.withOpacity(0.45),
-                  const Color(0xFFC4B5FD).withOpacity(0.25),
+                  const Color(0xFFFFB3BD).withOpacity(0.25),
                 ],
         ).createShader(Offset.zero & size),
     );
@@ -1881,7 +1881,7 @@ class _StatsGrid extends StatelessWidget {
                 child: _StatTile(
                   isDark: isDark,
                   icon: Icons.people_alt_rounded,
-                  iconBg: const Color(0xFF8B5CF6),
+                  iconBg: const Color(0xFFE23B52),
                   value: patients,
                   label: context.tr(AppStrings.patients),
                   onTap: onPatients,

@@ -79,7 +79,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? const Color(0xFF6D4CDB) : AppColors.primary;
+    final primary = isDark ? const Color(0xFFC3122F) : AppColors.primary;
     final title = label ?? context.tr(AppStrings.submit);
     final hint = subtitle ?? 'Save your answers and continue';
     final enabled = !isLoading && onPressed != null;

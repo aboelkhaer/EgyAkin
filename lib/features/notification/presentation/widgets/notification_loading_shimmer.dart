@@ -12,9 +12,9 @@ class NotificationLoadingShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE8E4F5);
+    final base = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3A3A) : const Color(0xFFF5F2FF);
+        isDark ? const Color(0xFF3A3A3A) : const Color(0xFFF6F2EA);
     final card = isDark ? AppColors.darkCardBG : AppColors.white;
 
     return FadeIn(

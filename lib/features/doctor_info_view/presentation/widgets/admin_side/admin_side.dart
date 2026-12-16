@@ -47,7 +47,7 @@ class AdminSide extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        const Color(0xFF1A1428),
+                        const Color(0xFF211B1E),
                         HomeDashboardColors.cardBg(isDark),
                       ]
                     : [
@@ -156,7 +156,7 @@ class AdminSide extends StatelessWidget {
                             child: _AdminMetaTile(
                               isDark: isDark,
                               icon: Icons.badge_outlined,
-                              accent: const Color(0xFF8B5CF6),
+                              accent: const Color(0xFFE23B52),
                               label: context.tr(AppStrings.id),
                               value: data.id.toString(),
                             ),
