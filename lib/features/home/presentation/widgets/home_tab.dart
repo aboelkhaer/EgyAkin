@@ -1,8 +1,8 @@
 import 'package:flutter/scheduler.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_network_insights_section.dart';
@@ -19,6 +19,7 @@ import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_dashboard.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 int _parseHomeInt(String? raw) {
@@ -111,12 +112,25 @@ class _HomeTabState extends State<HomeTab> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
 
-        return Container(
+        // Home is the first screen on the new look's colours and fonts. The
+        // layout is unchanged; widgets read [HomeLook] / [context.tokens].
+        return NewLookTheme(
+          isDark: isDarkMode,
+          child: Builder(
+            builder: (context) => _build(context, isDarkMode),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _build(BuildContext context, bool isDarkMode) {
+    final primary = HomeLook.of(context).primary;
+    return Container(
           color: context.isDesktopLayout
               ? context.tokens.page
-              : HomeDashboardColors.scaffold(isDarkMode),
+              : HomeLook.of(context).scaffold,
           child: BlocConsumer<HomeCubit, HomeState>(
             listener: (context, state) {
               state.maybeWhen(
@@ -628,7 +642,5 @@ class _HomeTabState extends State<HomeTab> {
             },
           ),
         );
-      },
-    );
   }
 }

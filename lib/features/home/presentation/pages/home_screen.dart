@@ -15,6 +15,7 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -527,8 +528,17 @@ class _HomeScreenState extends State<HomeScreen>
                                     return const SizedBox.shrink();
                                   }
 
-                                  return ColoredBox(
-                                    color: headerColor,
+                                  // Home tab header: new look (flat, warm
+                                  // background); patients keep the old one.
+                                  final isHomeHeader =
+                                      index != homeCubit.patientsTabIndex;
+                                  final nl = isHomeHeader
+                                      ? (isDarkMode
+                                          ? NewLookColors.dark
+                                          : NewLookColors.light)
+                                      : null;
+                                  final box = ColoredBox(
+                                    color: nl?.background ?? headerColor,
                                     child: SafeArea(
                                       bottom: false,
                                       child: Container(
@@ -537,7 +547,12 @@ class _HomeScreenState extends State<HomeScreen>
                                           gradient: LinearGradient(
                                             begin: Alignment.topCenter,
                                             end: Alignment.bottomCenter,
-                                            colors: isDarkMode
+                                            colors: nl != null
+                                                ? [
+                                                    nl.background,
+                                                    nl.background,
+                                                  ]
+                                                : isDarkMode
                                                 ? [
                                                     HomeDashboardColors
                                                         .headerDark,
@@ -573,6 +588,12 @@ class _HomeScreenState extends State<HomeScreen>
                                       ),
                                     ),
                                   );
+                                  return isHomeHeader
+                                      ? NewLookTheme(
+                                          isDark: isDarkMode,
+                                          child: box,
+                                        )
+                                      : box;
                                 }
 
                                 return state.maybeWhen(
@@ -650,8 +671,16 @@ class _HomeScreenState extends State<HomeScreen>
                                     ),
                                     decoration: NavBarDecoration(
                                       borderRadius: BorderRadius.circular(32.r),
-                                      colorBehindNavBar:
-                                          HomeDashboardColors.scaffold(
+                                      // Matches the page behind the bar:
+                                      // Home is on the new look.
+                                      colorBehindNavBar: homeCubit
+                                                  .tabsController.index ==
+                                              homeCubit.homeTabIndex
+                                          ? (isDarkMode
+                                                  ? NewLookColors.dark
+                                                  : NewLookColors.light)
+                                              .background
+                                          : HomeDashboardColors.scaffold(
                                               isDarkMode),
                                       boxShadow: wide
                                           ? null

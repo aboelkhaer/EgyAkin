@@ -1,9 +1,9 @@
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../exports.dart';
@@ -76,7 +76,7 @@ class _HomeHeaderState extends State<HomeHeader> {
         return BlocBuilder<ThemeBloc, ThemeState>(
           builder: (context, themeState) {
             final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-            final primary = HomeDashboardColors.primary(isDark);
+            final primary = HomeLook.of(context).primary;
 
             return Row(
               children: [
@@ -112,8 +112,8 @@ class _HomeHeaderState extends State<HomeHeader> {
                                               '${_greeting(context)} ${_dateLabel(context)}',
                                               style: TextStyle(
                                                 fontSize: 10.sp,
-                                                color: HomeDashboardColors
-                                                    .subtitle(isDark),
+                                                color: HomeLook.of(context)
+                                                    .subtitle,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -153,7 +153,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                                       style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color:
-                                            HomeDashboardColors.title(isDark),
+                                            HomeLook.of(context).title,
                                         fontSize: 13.sp,
                                       ),
                                     ),
@@ -258,10 +258,11 @@ class _HomeHeaderState extends State<HomeHeader> {
             width: 10.r,
             height: 10.r,
             decoration: BoxDecoration(
-              color: HomeDashboardColors.online,
+              color: HomeLook.of(context).online,
               shape: BoxShape.circle,
               border: Border.all(
-                color: isDark ? AppColors.darkScaffoldBG : Colors.white,
+                color: HomeLook.of(context).nl?.background ??
+                    (isDark ? AppColors.darkScaffoldBG : Colors.white),
                 width: 1.5,
               ),
             ),
@@ -313,8 +314,8 @@ class _NotificationBell extends StatelessWidget {
             height: 34.r,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: HomeDashboardColors.surfaceBg(isDark),
-              border: Border.all(color: HomeDashboardColors.border(isDark)),
+              color: HomeLook.of(context).surfaceBg,
+              border: Border.all(color: HomeLook.of(context).border),
             ),
             child: Stack(
               clipBehavior: Clip.none,
@@ -323,7 +324,7 @@ class _NotificationBell extends StatelessWidget {
                   child: Icon(
                     Icons.notifications_none_rounded,
                     size: 18.sp,
-                    color: HomeDashboardColors.title(isDark),
+                    color: HomeLook.of(context).title,
                   ),
                 ),
                 if (showBadge)
@@ -333,8 +334,8 @@ class _NotificationBell extends StatelessWidget {
                     child: Container(
                       width: 7.r,
                       height: 7.r,
-                      decoration: const BoxDecoration(
-                        color: HomeDashboardColors.danger,
+                      decoration: BoxDecoration(
+                        color: HomeLook.of(context).danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -364,7 +365,7 @@ class _AddButton extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         return state.maybeWhen(
-          orElse: () => _circleButton(onTap: null),
+          orElse: () => _circleButton(context, onTap: null),
           loaded: (
             homeData,
             currentDoctorModel,
@@ -378,6 +379,7 @@ class _AddButton extends StatelessWidget {
             changesCounter,
           ) {
             return _circleButton(
+              context,
               onTap: () => _handleAdd(
                 context: context,
                 homeData: homeData,
@@ -390,11 +392,15 @@ class _AddButton extends StatelessWidget {
     );
   }
 
-  Widget _circleButton({required VoidCallback? onTap}) {
-    final fill = isDark ? const Color(0xFF3B2A6E) : const Color(0xFF5B3FC4);
-    final border = isDark ? const Color(0xFF8B6FE8) : const Color(0xFF9B82F0);
-    final iconColor =
-        isDark ? const Color(0xFFC4B5FD) : const Color(0xFFE9E0FF);
+  Widget _circleButton(BuildContext context, {required VoidCallback? onTap}) {
+    // New look: the solid primary button.
+    final nl = HomeLook.of(context).nl;
+    final fill = nl?.primary ??
+        (isDark ? const Color(0xFF3B2A6E) : const Color(0xFF5B3FC4));
+    final border = nl?.primary ??
+        (isDark ? const Color(0xFF8B6FE8) : const Color(0xFF9B82F0));
+    final iconColor = nl?.onPrimary ??
+        (isDark ? const Color(0xFFC4B5FD) : const Color(0xFFE9E0FF));
 
     return GestureDetector(
       onTap: onTap,
