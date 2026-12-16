@@ -4,7 +4,9 @@ import 'package:egy_akin/app/utilities/open_website.dart';
 
 import '../../../../../exports.dart';
 
-enum NLAuthKind { signIn, register }
+/// Which auth page the shell frames. Reset password uses the register
+/// bars on phone and tablet and the sign-in panel on wide screens.
+enum NLAuthKind { signIn, register, resetPassword }
 
 void _openWebsite(BuildContext context) => goToWebsite(
   WebsiteLinks.url(
@@ -13,7 +15,8 @@ void _openWebsite(BuildContext context) => goToWebsite(
   ),
 );
 
-/// Page frame shared by the new sign-in and register screens.
+/// Page frame shared by the new sign-in, register and reset-password
+/// screens.
 ///
 /// * 840 and wider: dark grid panel on the left (always left, also in
 ///   Arabic), form on the right. Only the form scrolls.
@@ -65,7 +68,7 @@ class _SplitLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final dir = Directionality.of(context);
-    final formWidth = kind == NLAuthKind.signIn ? 460.0 : 520.0;
+    final formWidth = kind == NLAuthKind.register ? 520.0 : 460.0;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(

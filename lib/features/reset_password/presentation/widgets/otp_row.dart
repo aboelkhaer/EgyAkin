@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../../exports.dart';
 
 /// Invisible marker so soft-keyboard backspace still fires [onChanged]
@@ -19,6 +21,10 @@ class OTPRow extends StatefulWidget {
   final String? Function(String?) thirdOTPValidator;
   final String? Function(String?) fourthOTPValidator;
 
+  /// Draws the boxes in the new look (needs a [NewLookTheme] above). Input,
+  /// focus and backspace behave the same either way.
+  final bool newLook;
+
   const OTPRow({
     super.key,
     required this.formKey,
@@ -34,6 +40,7 @@ class OTPRow extends StatefulWidget {
     required this.secondOTPValidator,
     required this.thirdOTPValidator,
     required this.fourthOTPValidator,
+    this.newLook = false,
   });
 
   @override
@@ -143,7 +150,28 @@ class _OTPRowState extends State<OTPRow> {
   }
 
   String? _wrapValidator(String? Function(String?) validator, String? value) {
-    return validator(_digitOf(value ?? ''));
+    final error = validator(_digitOf(value ?? ''));
+    if (widget.newLook) _noteError(error);
+    return error;
+  }
+
+  /// New look: one message under the row, from the boxes' own validators.
+  final ValueNotifier<String?> _rowError = ValueNotifier(null);
+  bool _errorQueued = false;
+  String? _pendingError;
+
+  void _noteError(String? error) {
+    // Validators run box by box; keep the first message of this pass.
+    if (!_errorQueued) {
+      _errorQueued = true;
+      _pendingError = error;
+      scheduleMicrotask(() {
+        _errorQueued = false;
+        if (mounted) _rowError.value = _pendingError;
+      });
+    } else {
+      _pendingError ??= error;
+    }
   }
 
   @override
@@ -156,17 +184,19 @@ class _OTPRowState extends State<OTPRow> {
     _pin2Controller.dispose();
     _pin3Controller.dispose();
     _pin4Controller.dispose();
+    _rowError.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: widget.formKey,
-      child: Directionality(
+    final row = Directionality(
         textDirection: TextDirection.ltr,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: widget.newLook
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceEvenly,
+          spacing: widget.newLook ? 12 : 0,
           children: [
             _otpBox(
               controller: _pin1Controller,
@@ -218,6 +248,25 @@ class _OTPRowState extends State<OTPRow> {
             ),
           ],
         ),
+      );
+    if (!widget.newLook) return Form(key: widget.formKey, child: row);
+    return Form(
+      key: widget.formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          row,
+          ValueListenableBuilder<String?>(
+            valueListenable: _rowError,
+            builder: (context, error, _) => error == null
+                ? const SizedBox.shrink()
+                : NLFieldMessage(
+                    key: const ValueKey('nl-otp-error'),
+                    text: error,
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -230,6 +279,16 @@ class _OTPRowState extends State<OTPRow> {
     bool autoFocus = false,
     TextInputAction textInputAction = TextInputAction.next,
   }) {
+    if (widget.newLook) {
+      return _newLookBox(
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: onChanged,
+        validator: validator,
+        autoFocus: autoFocus,
+        textInputAction: textInputAction,
+      );
+    }
     return SizedBox(
       height: 70,
       width: 60,
@@ -252,6 +311,61 @@ class _OTPRowState extends State<OTPRow> {
           FilteringTextInputFormatter.allow(RegExp(r'[\d\u200b]')),
           LengthLimitingTextInputFormatter(2),
         ],
+      ),
+    );
+  }
+
+  Widget _newLookBox({
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    required Function(String) onChanged,
+    required String? Function(String?) validator,
+    required bool autoFocus,
+    required TextInputAction textInputAction,
+  }) {
+    final c = context.nl;
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return SizedBox(
+      width: 60,
+      child: TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        autofocus: autoFocus,
+        keyboardType: TextInputType.number,
+        textInputAction: textInputAction,
+        textAlign: TextAlign.center,
+        maxLength: 2,
+        cursorColor: c.accent,
+        style: const TextStyle(
+          fontFamily: NewLookFonts.mono,
+          fontSize: 24,
+          fontWeight: FontWeight.w500,
+          height: 1.2,
+        ).copyWith(color: c.text),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[\d\u200b]')),
+          LengthLimitingTextInputFormatter(2),
+        ],
+        onChanged: onChanged,
+        validator: (value) => _wrapValidator(validator, value),
+        // The form shows one message under the row instead.
+        errorBuilder: (_, __) => const SizedBox.shrink(),
+        decoration: InputDecoration(
+          counterText: '',
+          filled: true,
+          fillColor: c.field,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          border: border(c.fieldBorder),
+          enabledBorder: border(c.fieldBorder),
+          focusedBorder: border(c.accent, 2),
+          errorBorder: border(c.danger),
+          focusedErrorBorder: border(c.danger, 2),
+        ),
       ),
     );
   }

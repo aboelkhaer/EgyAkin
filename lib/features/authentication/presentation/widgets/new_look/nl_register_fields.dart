@@ -15,6 +15,30 @@ const nlRegisterStep1Keys = {
   'password_confirmation',
 };
 
+/// Live rules for a new password outside register (reset and change
+/// password), where the dynamic form is not loaded: the server's rules,
+/// 8+ characters, an uppercase letter, a number and a special character.
+/// Display only; the fields keep their own validators.
+List<NLRule> nlAccountPasswordRules(BuildContext context, String password) => [
+      NLRule(
+        context.tr(AppStrings.nlRuleMinChars).replaceAll('{n}', '8'),
+        password.length >= 8,
+      ),
+      NLRule(
+        context.tr(AppStrings.passwordValidationUppercase),
+        RegExp(r'[A-Z]').hasMatch(password),
+      ),
+      NLRule(
+        context.tr(AppStrings.nlRuleOneNumber),
+        RegExp(r'[0-9]').hasMatch(password),
+      ),
+      NLRule(
+        context.tr(AppStrings.passwordValidationSpecial),
+        // Same set as AppValidators.passwordValidateForRegister.
+        RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').hasMatch(password),
+      ),
+    ];
+
 /// Live password rules.
 ///
 /// With the dynamic form, the rules come from the server's validation for

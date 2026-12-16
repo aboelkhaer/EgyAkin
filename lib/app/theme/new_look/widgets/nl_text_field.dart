@@ -35,6 +35,7 @@ class NLTextField extends StatefulWidget {
     this.autofillHints,
     this.enableSuggestions = true,
     this.onFieldSubmitted,
+    this.autofocus = false,
   });
 
   final String label;
@@ -68,6 +69,7 @@ class NLTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final bool enableSuggestions;
   final ValueChanged<String>? onFieldSubmitted;
+  final bool autofocus;
 
   @override
   State<NLTextField> createState() => _NLTextFieldState();
@@ -147,6 +149,7 @@ class _NLTextFieldState extends State<NLTextField> {
       controller: widget.controller,
       initialValue: widget.controller == null ? widget.initialValue : null,
       focusNode: _focus,
+      autofocus: widget.autofocus,
       onChanged: widget.onChanged,
       validator: widget.validator,
       autovalidateMode: widget.autovalidateMode,

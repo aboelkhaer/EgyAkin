@@ -1,10 +1,14 @@
-/// New look (Option B): tokens and parts used by sign-in, register, splash
-/// and onboarding only.
+/// New look (Option B): tokens and parts used by the auth screens (splash,
+/// onboarding, sign in, register, reset and change password, email
+/// verification) and their dialogs only.
 library;
 
 export 'new_look_theme.dart';
 export 'widgets/nl_buttons.dart';
+export 'widgets/nl_code_parts.dart';
+export 'widgets/nl_dialog.dart';
 export 'widgets/nl_illustrations.dart';
+export 'widgets/nl_page.dart';
 export 'widgets/nl_panel.dart';
 export 'widgets/nl_parts.dart';
 export 'widgets/nl_text_field.dart';
