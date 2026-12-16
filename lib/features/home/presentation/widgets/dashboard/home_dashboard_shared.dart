@@ -35,7 +35,7 @@ class HomeDashboardColors {
       isDark ? AppColors.darkPrimary : AppColors.primary;
 
   static Color scaffold(bool isDark) =>
-      isDark ? AppColors.darkScaffoldBG : const Color(0xFFF5F5F7);
+      isDark ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2);
 
   static Color header(bool isDark) => isDark ? headerDark : headerLight;
 }
@@ -308,7 +308,7 @@ class DashboardEmptyState extends StatelessWidget {
     final border = nl?.hairline ??
         (isDark
             ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFE8E8EE));
+            : const Color(0xFFE4DCCD));
     final iconSize = compact ? 56.r : 88.r;
     final iconGlyph = compact ? 24.sp : 36.sp;
 

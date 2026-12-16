@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -80,10 +81,11 @@ class _PatientsAddButton extends StatelessWidget {
   }
 
   Widget _circleButton({required VoidCallback? onTap}) {
-    final fill = isDark ? const Color(0xFF463E42) : const Color(0xFFC3122F);
-    final border = isDark ? const Color(0xFFE23B52) : const Color(0xFFE23B52);
-    final iconColor =
-        isDark ? const Color(0xFFFFB3BD) : const Color(0xFFEFE9DE);
+    // Same solid primary button as the Home header.
+    final nl = isDark ? NewLookColors.dark : NewLookColors.light;
+    final fill = nl.primary;
+    final border = nl.primary;
+    final iconColor = nl.onPrimary;
 
     return GestureDetector(
       onTap: onTap,

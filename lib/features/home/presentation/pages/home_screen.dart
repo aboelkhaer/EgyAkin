@@ -528,43 +528,13 @@ class _HomeScreenState extends State<HomeScreen>
                                     return const SizedBox.shrink();
                                   }
 
-                                  // Home tab header: new look (flat, warm
-                                  // background); patients keep the old one.
-                                  final isHomeHeader =
-                                      index != homeCubit.patientsTabIndex;
-                                  final nl = isHomeHeader
-                                      ? (isDarkMode
-                                          ? NewLookColors.dark
-                                          : NewLookColors.light)
-                                      : null;
+                                  // Flat header on the page colour.
                                   final box = ColoredBox(
-                                    color: nl?.background ?? headerColor,
+                                    color: headerColor,
                                     child: SafeArea(
                                       bottom: false,
                                       child: Container(
                                         width: double.infinity,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: nl != null
-                                                ? [
-                                                    nl.background,
-                                                    nl.background,
-                                                  ]
-                                                : isDarkMode
-                                                ? [
-                                                    HomeDashboardColors
-                                                        .headerDark,
-                                                    AppColors.darkScaffoldBG,
-                                                  ]
-                                                : [
-                                                    HomeDashboardColors
-                                                        .headerLight,
-                                                    const Color(0xFFF5F5F7),
-                                                  ],
-                                          ),
-                                        ),
                                         padding: EdgeInsets.fromLTRB(
                                             16.w, 6.h, 16.w, 10.h),
                                         // Lines up with the tab content below.
@@ -588,12 +558,10 @@ class _HomeScreenState extends State<HomeScreen>
                                       ),
                                     ),
                                   );
-                                  return isHomeHeader
-                                      ? NewLookTheme(
-                                          isDark: isDarkMode,
-                                          child: box,
-                                        )
-                                      : box;
+                                  return NewLookTheme(
+                                    isDark: isDarkMode,
+                                    child: box,
+                                  );
                                 }
 
                                 return state.maybeWhen(
@@ -698,7 +666,7 @@ class _HomeScreenState extends State<HomeScreen>
                                               color: isDarkMode
                                                   ? AppColors.darkBorder
                                                       .withOpacity(0.6)
-                                                  : const Color(0xFFE8E8EE),
+                                                  : const Color(0xFFE4DCCD),
                                             ),
                                     ),
                                     popAllScreensOnTapOfSelectedTab: true,
@@ -868,7 +836,7 @@ class _HomeScreenState extends State<HomeScreen>
   }) {
     final activeColor = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
     final inactiveColor =
-        isDarkMode ? AppColors.darkDescription : const Color(0xFF9CA3AF);
+        isDarkMode ? AppColors.darkDescription : AppColors.description;
     final unread = cubit?.homeDataModel.unreadCount?.toString() ?? '0';
     final titleStyle = TextStyle(
       fontWeight: FontWeight.w600,
@@ -1013,7 +981,7 @@ class _HomeScreenState extends State<HomeScreen>
   }) {
     final activeColor = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
     final inactiveColor =
-        isDarkMode ? AppColors.darkDescription : const Color(0xFF9CA3AF);
+        isDarkMode ? AppColors.darkDescription : AppColors.description;
     final unread = cubit?.homeDataModel.unreadCount?.toString() ?? '0';
 
     Widget avatar({required bool selected}) => CircleAvatar(
@@ -1099,9 +1067,9 @@ class _HomeNavigationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeColor = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
     final inactiveColor =
-        isDarkMode ? AppColors.darkDescription : const Color(0xFF6B7280);
-    final background = isDarkMode ? const Color(0xFF16141C) : Colors.white;
-    final border = isDarkMode ? AppColors.darkBorder : const Color(0xFFE8E8EE);
+        isDarkMode ? AppColors.darkDescription : AppColors.description;
+    final background = isDarkMode ? AppColors.darkCardBG : Colors.white;
+    final border = isDarkMode ? AppColors.darkBorder : const Color(0xFFE4DCCD);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final sidebarWidth = extended ? 248.0 : 88.0;
 
