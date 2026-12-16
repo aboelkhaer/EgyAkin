@@ -174,7 +174,11 @@ class RouteGenerator {
   /// A browser can open (or refresh) the app on any route, but routes need
   /// arguments only an in-app push provides. Start at splash unless the URL is
   /// a deep link.
-  static Route<dynamic> getInitialRoute(String routeName) {
+  static Route<dynamic> getInitialRoute(String initialRoute) {
+    // On web the initial route is the browser path, query included: links
+    // shared on Facebook or WhatsApp come back with ?fbclid=… or ?utm_…,
+    // which must not break /post/46 or end up inside an invite token.
+    final routeName = Uri.tryParse(initialRoute)?.path ?? initialRoute;
     if (!kReleaseMode && routeName == AppRoutes.devComponents) {
       return getRoute(const RouteSettings(name: AppRoutes.devComponents));
     }

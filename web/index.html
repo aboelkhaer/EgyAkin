@@ -25,7 +25,9 @@
       var hash = window.location.hash;
       if (hash.indexOf('#/') !== 0) { return; }
       var base = new URL(document.baseURI).pathname.replace(/\/$/, '');
-      window.history.replaceState(null, '', base + hash.slice(1));
+      var route = hash.slice(1);
+      if (route.indexOf('?') === -1) { route += window.location.search; }
+      window.history.replaceState(null, '', base + route);
     })();
   </script>
 
