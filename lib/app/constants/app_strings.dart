@@ -1741,4 +1741,10 @@ class AppStrings {
       'Passwords don’t match.';
   static const String nlCreateAnAccount =
       'Create an account';
+  static const String nlRuleMinChars =
+      'At least {n} characters';
+  static const String nlRuleOneNumber =
+      'At least 1 number';
+  static const String nlRuleOneLowercase =
+      'At least 1 lowercase letter';
 }

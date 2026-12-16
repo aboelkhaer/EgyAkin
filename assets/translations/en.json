@@ -1349,5 +1349,8 @@
   "If potassium is above 6.5 or there is no urine, yes. Send the labs.": "If potassium is above 6.5 or there is no urine, yes. Send the labs.",
   "OK, sending them now.": "OK, sending them now.",
   "Passwords don’t match.": "Passwords don’t match.",
-  "Create an account": "Create an account"
+  "Create an account": "Create an account",
+  "At least {n} characters": "At least {n} characters",
+  "At least 1 number": "At least 1 number",
+  "At least 1 lowercase letter": "At least 1 lowercase letter"
 }

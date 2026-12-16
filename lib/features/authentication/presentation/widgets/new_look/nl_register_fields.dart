@@ -15,26 +15,70 @@ const nlRegisterStep1Keys = {
   'password_confirmation',
 };
 
-/// The four password rules the register form has always shown (same counts
-/// as `TranslatablePasswordValidator`), ticked live.
-List<NLRule> nlPasswordRules(BuildContext context, String password) => [
-  NLRule(
-    context.tr(AppStrings.passwordValidationMinLength),
-    password.length >= 6,
-  ),
-  NLRule(
-    context.tr(AppStrings.passwordValidationUppercase),
-    RegExp(r'[A-Z]').allMatches(password).isNotEmpty,
-  ),
-  NLRule(
-    context.tr(AppStrings.passwordValidationNumeric),
-    RegExp(r'[0-9]').allMatches(password).length >= 2,
-  ),
-  NLRule(
-    context.tr(AppStrings.passwordValidationSpecial),
-    RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').allMatches(password).isNotEmpty,
-  ),
-];
+/// Live password rules.
+///
+/// With the dynamic form, the rules come from the server's validation for
+/// the password field (min length and the `(?=.*[...])` parts of its regex),
+/// so the ticks match what the field will accept. Without it, the four rules
+/// of the legacy form (`TranslatablePasswordValidator`) are shown.
+List<NLRule> nlPasswordRules(
+  BuildContext context,
+  String password, {
+  RegistrationFieldModel? field,
+}) {
+  final validation = field?.validation;
+  if (validation == null) {
+    return [
+      NLRule(
+        context.tr(AppStrings.passwordValidationMinLength),
+        password.length >= 6,
+      ),
+      NLRule(
+        context.tr(AppStrings.passwordValidationUppercase),
+        RegExp(r'[A-Z]').allMatches(password).isNotEmpty,
+      ),
+      NLRule(
+        context.tr(AppStrings.passwordValidationNumeric),
+        RegExp(r'[0-9]').allMatches(password).length >= 2,
+      ),
+      NLRule(
+        context.tr(AppStrings.passwordValidationSpecial),
+        RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').allMatches(password).isNotEmpty,
+      ),
+    ];
+  }
+
+  final rules = <NLRule>[];
+  final min = validation['min_length'];
+  if (min is num && min > 0) {
+    rules.add(NLRule(
+      context.tr(AppStrings.nlRuleMinChars).replaceAll('{n}', '${min.toInt()}'),
+      password.length >= min.toInt(),
+    ));
+  }
+  final regex = validation['regex']?.toString() ?? '';
+  for (final m in RegExp(r'\(\?=\.\*(\[[^\]]*\])\)').allMatches(regex)) {
+    final cls = m.group(1)!;
+    final String label;
+    if (cls == '[A-Z]') {
+      label = context.tr(AppStrings.passwordValidationUppercase);
+    } else if (cls == '[a-z]') {
+      label = context.tr(AppStrings.nlRuleOneLowercase);
+    } else if (cls == '[0-9]' || cls == r'[\d]') {
+      label = context.tr(AppStrings.nlRuleOneNumber);
+    } else {
+      label = context.tr(AppStrings.passwordValidationSpecial);
+    }
+    bool met;
+    try {
+      met = RegExp(cls).hasMatch(password);
+    } catch (_) {
+      continue;
+    }
+    rules.add(NLRule(label, met));
+  }
+  return rules;
+}
 
 /// Lays [children] two per row from 600px wide, one per row below.
 class _Pairs extends StatelessWidget {
@@ -85,6 +129,7 @@ class _PasswordPair extends StatefulWidget {
     required this.onPasswordChanged,
     required this.onConfirmChanged,
     required this.initialConfirm,
+    this.passwordField,
   });
 
   final AuthenticationCubit cubit;
@@ -95,6 +140,9 @@ class _PasswordPair extends StatefulWidget {
   final ValueChanged<String> onPasswordChanged;
   final ValueChanged<String> onConfirmChanged;
   final String initialConfirm;
+
+  /// Schema field of the password, when the form is dynamic.
+  final RegistrationFieldModel? passwordField;
 
   @override
   State<_PasswordPair> createState() => _PasswordPairState();
@@ -157,7 +205,13 @@ class _PasswordPairState extends State<_PasswordPair> {
           validator: widget.validatePassword,
         ),
         const SizedBox(height: 10),
-        NLPasswordRules(rules: nlPasswordRules(context, _password.text)),
+        NLPasswordRules(
+          rules: nlPasswordRules(
+            context,
+            _password.text,
+            field: widget.passwordField,
+          ),
+        ),
         const SizedBox(height: 10),
         NLTextField(
           key: const ValueKey('nl-register-confirm'),
@@ -266,6 +320,7 @@ class NLRegisterStep1 extends StatelessWidget {
                 ? '${confirm.labelFor(lang)}${confirm.isRequired ? ' *' : ''}'
                 : '${context.tr(AppStrings.confirmPassword)} *',
             initialConfirm: cubit.registerPasswordConformation,
+            passwordField: password,
             onPasswordChanged: (value) =>
                 cubit.setRegisterValue('password', value),
             onConfirmChanged: confirm != null

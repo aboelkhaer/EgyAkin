@@ -1351,5 +1351,8 @@
   "If potassium is above 6.5 or there is no urine, yes. Send the labs.": "إذا كان البوتاسيوم أعلى من 6.5 أو لا يوجد بول، فنعم. أرسل التحاليل.",
   "OK, sending them now.": "حسنًا، سأرسلها الآن.",
   "Passwords don’t match.": "كلمتا المرور غير متطابقتين.",
-  "Create an account": "إنشاء حساب"
+  "Create an account": "إنشاء حساب",
+  "At least {n} characters": "{n} أحرف على الأقل",
+  "At least 1 number": "رقم واحد على الأقل",
+  "At least 1 lowercase letter": "حرف صغير واحد على الأقل"
 }

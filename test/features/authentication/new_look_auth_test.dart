@@ -122,6 +122,34 @@ void main() {
       );
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
+    testWidgets('follow the server rules when the form is dynamic', (
+      tester,
+    ) async {
+      const field = RegistrationFieldModel(
+        key: 'password',
+        validation: {
+          'min_length': 8,
+          'regex':
+              r'^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()\-_=+{}|:;<>,.?~]).+$',
+        },
+      );
+      late List<NLRule> short;
+      late List<NLRule> ok;
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) {
+            short = nlPasswordRules(context, 'Abc1!x', field: field);
+            ok = nlPasswordRules(context, 'Abcd1!xy', field: field);
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(short, hasLength(4));
+      expect(short.map((r) => r.met), [false, true, true, true]);
+      expect(ok.map((r) => r.met), everyElement(isTrue));
+      expect(RegExp(field.validation!['regex']).hasMatch('Abcd1!xy'), isTrue);
+    });
   });
 
   group('step indicator', () {
