@@ -4,9 +4,17 @@ import '../../exports.dart';
 /// new-look tokens (see `NewLookColors`); names are kept so every screen
 /// picks them up without edits.
 class AppColors {
+  /// Brand colour for the current mode: wine black in light, wine red in
+  /// dark (wine black would vanish on the dark page).
+  static Color brand(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkPrimary : primary;
+
   // Light theme colors
-  /// Brand red (new-look accent).
-  static const Color primary = Color(0xFFC3122F);
+  /// Wine black: black mixed with the brand red. Buttons, links, icons.
+  static const Color primary = Color(0xFF41131F);
+
+  /// Delete, block, remove (light mode).
+  static const Color destructive = Color(0xFF8E1426);
 
   /// Neutral tint behind chips and selected items (was light purple).
   static const Color subBG = Color(0xFFEFE9DE);
@@ -18,8 +26,12 @@ class AppColors {
   static const Color transparent = Colors.transparent;
 
   // Dark theme colors
-  /// Brand red for dark mode: deep enough for white text on it.
-  static const Color darkPrimary = Color(0xFFE23B52);
+  /// Wine red for dark mode: light enough to read on the dark page and
+  /// deep enough for white text on it.
+  static const Color darkPrimary = Color(0xFFC44257);
+
+  /// Delete, block, remove (dark mode).
+  static const Color darkDestructive = Color(0xFFB3283D);
   static const Color darkSubBG = Color(0xFF3A3337);
   static const Color darkScaffoldBG = Color(0xFF2A2527);
   static const Color darkDescription = Color(0xFFC4B8B4);

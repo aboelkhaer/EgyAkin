@@ -66,7 +66,7 @@ class NewLookColors extends ThemeExtension<NewLookColors> {
   final Color text;
   final Color muted;
 
-  /// Main action button.
+  /// Main action button: black mixed with the brand red (wine black).
   final Color primary;
   final Color onPrimary;
 
@@ -103,6 +103,20 @@ class NewLookColors extends ThemeExtension<NewLookColors> {
 
   bool get isDark => brightness == Brightness.dark;
 
+  /// Main buttons: [primary] shaded from deeper black to the brand red.
+  LinearGradient get primaryGradient => LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: [
+          Color.lerp(primary, const Color(0xFF000000), isDark ? 0.15 : 0.3)!,
+          Color.lerp(primary, accent, isDark ? 0.3 : 0.5)!,
+        ],
+      );
+
+  /// Delete, block, remove: a solid darker red.
+  Color get destructive =>
+      isDark ? const Color(0xFFB3283D) : const Color(0xFF8E1426);
+
   static const light = NewLookColors(
     brightness: Brightness.light,
     panel: Color(0xFF16131A),
@@ -114,12 +128,12 @@ class NewLookColors extends ThemeExtension<NewLookColors> {
     hairline: Color(0xFFE4DCCD),
     text: Color(0xFF16131A),
     muted: Color(0xFF6A6470),
-    primary: Color(0xFF16131A),
+    primary: Color(0xFF41131F),
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFC3122F),
     onAccent: Color(0xFFFFFFFF),
-    danger: Color(0xFFC2371C),
-    dangerFill: Color(0xFFFDEDE8),
+    danger: Color(0xFFA3192E),
+    dangerFill: Color(0xFFFBE9EC),
     warning: Color(0xFFB54708),
     warningFill: Color(0xFFFEF0E1),
     success: Color(0xFF1F7A4D),
@@ -153,12 +167,12 @@ class NewLookColors extends ThemeExtension<NewLookColors> {
     hairline: Color(0xFF463E42),
     text: Color(0xFFF7F1EA),
     muted: Color(0xFFC4B8B4),
-    primary: Color(0xFFF7F1EA),
-    onPrimary: Color(0xFF1E1A1C),
+    primary: Color(0xFFA3283D),
+    onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFFF6B7C),
     onAccent: Color(0xFF1E1A1C),
-    danger: Color(0xFFFF8F73),
-    dangerFill: Color(0xFF4A2A24),
+    danger: Color(0xFFE4677A),
+    dangerFill: Color(0xFF4A2329),
     warning: Color(0xFFFDB022),
     warningFill: Color(0xFF463619),
     success: Color(0xFF6FD39C),

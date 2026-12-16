@@ -7,12 +7,12 @@ import 'home_look.dart';
 /// Dashboard colours shared by many screens. Since the new identity these
 /// follow the new-look tokens (status colours are the light-mode ones).
 class HomeDashboardColors {
-  static const Color success = Color(0xFF1F7A4D);
-  static const Color warning = Color(0xFFB54708);
-  static const Color danger = Color(0xFFC2371C);
-  static const Color info = Color(0xFF1D5BD8);
-  static const Color score = Color(0xFF1F7A4D);
-  static const Color online = Color(0xFF1F7A4D);
+  static const Color success = Color(0xFF2E8F5A);
+  static const Color warning = Color(0xFFC96A12);
+  static const Color danger = Color(0xFFD23A4E);
+  static const Color info = Color(0xFF3B78E0);
+  static const Color score = Color(0xFF2E8F5A);
+  static const Color online = Color(0xFF2E8F5A);
   static const Color headerLight = Color(0xFFFBF8F2);
   static const Color headerDark = Color(0xFF2A2527);
 
@@ -82,8 +82,8 @@ class HomeInitialsAvatar extends StatelessWidget {
     final nl = HomeLook.of(context).nl;
     final bg = backgroundColor ??
         nl?.segmentTrack ??
-        AppColors.primary.withValues(alpha: 0.15);
-    final fg = textColor ?? nl?.text ?? AppColors.primary;
+        AppColors.brand(context).withValues(alpha: 0.15);
+    final fg = textColor ?? nl?.text ?? AppColors.brand(context);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -304,7 +304,7 @@ class DashboardEmptyState extends StatelessWidget {
     final primary = HomeLook.of(context).primary;
     final nl = HomeLook.of(context).nl;
     final cardBg =
-        nl?.surface ?? (isDark ? const Color(0xFF1C1C1E) : Colors.white);
+        nl?.surface ?? (isDark ? const Color(0xFF342E31) : Colors.white);
     final border = nl?.hairline ??
         (isDark
             ? Colors.white.withValues(alpha: 0.06)

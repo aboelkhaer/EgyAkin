@@ -193,7 +193,7 @@ class AppPalette {
   final Color infoText;
 
   static const AppPalette light = AppPalette(
-    primary: Color(0xFF16131A),
+    primary: Color(0xFF41131F),
     onPrimary: Color(0xFFFFFFFF),
     primaryText: Color(0xFFC3122F),
     primarySoft: Color(0xFFEFE9DE),
@@ -215,17 +215,17 @@ class AppPalette {
     warning: Color(0xFFB54708),
     warningSoft: Color(0xFFFEF0E1),
     warningText: Color(0xFFB54708),
-    danger: Color(0xFFC2371C),
-    dangerSoft: Color(0xFFFDEDE8),
-    dangerBorder: Color(0x59C2371C),
+    danger: Color(0xFFA3192E),
+    dangerSoft: Color(0xFFFBE9EC),
+    dangerBorder: Color(0x59A3192E),
     info: Color(0xFF1D5BD8),
     infoSoft: Color(0xFFE6EEFC),
     infoText: Color(0xFF1D5BD8),
   );
 
   static const AppPalette dark = AppPalette(
-    primary: Color(0xFFF7F1EA),
-    onPrimary: Color(0xFF1E1A1C),
+    primary: Color(0xFFA3283D),
+    onPrimary: Color(0xFFFFFFFF),
     primaryText: Color(0xFFFF6B7C),
     primarySoft: Color(0xFF3A3337),
     primaryBorder: Color(0xFF564C51),
@@ -246,9 +246,9 @@ class AppPalette {
     warning: Color(0xFFFDB022),
     warningSoft: Color(0xFF463619),
     warningText: Color(0xFFFDB022),
-    danger: Color(0xFFFF8F73),
-    dangerSoft: Color(0xFF4A2A24),
-    dangerBorder: Color(0x59FF8F73),
+    danger: Color(0xFFE4677A),
+    dangerSoft: Color(0xFF4A2329),
+    dangerBorder: Color(0x59E4677A),
     info: Color(0xFF7AA7FF),
     infoSoft: Color(0xFF1E2A44),
     infoText: Color(0xFF7AA7FF),
