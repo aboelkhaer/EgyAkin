@@ -104,14 +104,14 @@ class NLCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: c.surface,
+    // A Material, so fields and ink work wherever the card is placed.
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
-        border: Border.all(color: c.hairline),
+        side: BorderSide(color: c.hairline),
       ),
-      child: child,
+      child: Padding(padding: padding, child: child),
     );
   }
 }

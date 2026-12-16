@@ -1,5 +1,6 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/desktop/desktop_email_verification.dart';
+import 'package:egy_akin/features/email_verification/presentation/widgets/nl_email_verification_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../desktop_harness.dart';
@@ -8,21 +9,25 @@ Future<List<String>> _pump(
   WidgetTester tester, {
   bool canResend = false,
   bool darkRtl = false,
+  String? error,
 }) async {
   final calls = <String>[];
   await pumpDesktop(
     tester,
     DesktopEmailVerification(
-      email: 'doctor@example.com',
-      codeField: const SizedBox(key: ValueKey('code'), height: 48),
-      isSendingCode: false,
-      isConfirming: false,
-      canResend: canResend,
-      isBusy: false,
-      formattedTime: '00:42',
-      onChangeEmail: () => calls.add('change'),
-      onConfirm: () => calls.add('confirm'),
-      onResend: () => calls.add('resend'),
+      child: NLEmailVerificationForm(
+        email: 'doctor@example.com',
+        codeField: const SizedBox(key: ValueKey('code'), height: 48),
+        isSendingCode: false,
+        isConfirming: false,
+        canResend: canResend,
+        isBusy: false,
+        formattedTime: '00:42',
+        error: error,
+        onChangeEmail: () => calls.add('change'),
+        onConfirm: () => calls.add('confirm'),
+        onResend: () => calls.add('resend'),
+      ),
     ),
     dark: darkRtl,
     rtl: darkRtl,
@@ -99,6 +104,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('email-verification-confirm')));
     await tester.tap(find.byKey(const ValueKey('email-verification-resend')));
     expect(calls, ['change', 'confirm', 'resend']);
+  }, variant: desktopWidths);
+
+  testWidgets('a server error shows above Confirm', (tester) async {
+    await _pump(tester, error: 'Wrong code');
+    expect(
+      find.byKey(const ValueKey('email-verification-error')),
+      findsOneWidget,
+    );
+    expect(find.text('Wrong code'), findsOneWidget);
   }, variant: desktopWidths);
 
   testWidgets('dark RTL builds', (tester) async {

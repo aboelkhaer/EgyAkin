@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -435,17 +436,9 @@ class _AddButton extends StatelessWidget {
       }
 
       if (homeData.verified != true) {
-        showCustomDialog(
+        showVerifyEmailDialog(
           context: context,
-          title: context.tr(AppStrings.emailVerification),
-          description: context.tr(
-            AppStrings.youMustVerifyYourEmailAddressToEnjoyAllFeatures,
-          ),
-          noColoredButtonOnTap: () => Navigator.of(context).pop(),
-          coloredButtonText: context.tr(AppStrings.verify),
-          noColoredButtonText: context.tr(AppStrings.cancel),
-          coloredButtonOnTap: () {
-            Navigator.of(context).pop();
+          onVerify: () {
             navigatorKey.currentState?.pushNamed(
               AppRoutes.emailVerification,
               arguments: AppRoutesArgs.emailVerificationRouteArgs(
