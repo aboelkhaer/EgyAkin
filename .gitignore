@@ -48,3 +48,6 @@ app.*.map.json
 /docs/desktop-redesign/designs/png/
 /docs/desktop-redesign/screenshots/
 /docs/desktop-redesign/screenshot-harness/
+
+# New-look design files, handoff and prompt: kept locally, never pushed
+/design/new-look/
