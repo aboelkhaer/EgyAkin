@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -512,6 +513,10 @@ class HomePatientCard extends StatelessWidget {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: HomeLook.of(context).primaryFill,
                                     foregroundColor: HomeLook.of(context).onPrimaryFill,
+                                    backgroundBuilder: nlGradientBackground(
+                                      context.nl.primaryGradient,
+                                      radius: 12.r,
+                                    ),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12.r),
@@ -584,6 +589,10 @@ class _OutcomeButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: HomeLook.of(context).primaryFill,
         foregroundColor: HomeLook.of(context).onPrimaryFill,
+        backgroundBuilder: nlGradientBackground(
+          context.nl.primaryGradient,
+          radius: 12.r,
+        ),
         disabledBackgroundColor:
             HomeLook.of(context).primaryFill.withOpacity(0.35),
         disabledForegroundColor:

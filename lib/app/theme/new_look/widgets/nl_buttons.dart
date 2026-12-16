@@ -15,11 +15,15 @@ class NLPrimaryButton extends StatelessWidget {
     this.height = NewLookMetrics.buttonHeight,
     this.expand = true,
     this.fontSize = 17,
+    this.destructive = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
+
+  /// Delete, block, remove: solid darker red instead of the wine gradient.
+  final bool destructive;
   final String? loadingLabel;
 
   /// Accent arrow after the label (mirrors in RTL).
@@ -81,7 +85,9 @@ class NLPrimaryButton extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Ink(
               // Wine black shaded towards the brand red.
-              decoration: BoxDecoration(gradient: c.primaryGradient),
+              decoration: destructive
+                  ? BoxDecoration(color: c.destructive)
+                  : BoxDecoration(gradient: c.primaryGradient),
               child: InkWell(
                 onTap: loading ? null : onPressed,
                 child: Padding(
@@ -245,4 +251,22 @@ class NLLink extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `ButtonStyle.backgroundBuilder` that paints [gradient] behind an enabled
+/// button, so Material buttons get the wine gradient of [NLPrimaryButton].
+/// Disabled buttons keep their flat disabled colour.
+ButtonLayerBuilder nlGradientBackground(Gradient gradient, {double radius = 10}) {
+  return (context, states, child) {
+    if (states.contains(WidgetState.disabled)) {
+      return child ?? const SizedBox.shrink();
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: child,
+    );
+  };
 }

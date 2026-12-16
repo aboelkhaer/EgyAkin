@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -99,6 +100,13 @@ class AppButton extends StatelessWidget {
           ),
         ),
         backgroundColor: WidgetStatePropertyAll(bg),
+        // Primary: wine black shaded to the brand red, like NLPrimaryButton.
+        backgroundBuilder: variant == AppButtonVariant.primary
+            ? nlGradientBackground(
+                context.nl.primaryGradient,
+                radius: AppRadius.control,
+              )
+            : null,
         foregroundColor: WidgetStatePropertyAll(foreground),
         overlayColor: WidgetStateProperty.resolveWith(
           (states) =>

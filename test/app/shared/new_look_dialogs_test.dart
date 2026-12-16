@@ -272,4 +272,25 @@ void main() {
       });
     }
   });
+
+  testWidgets('destructive confirm paints the darker red', (tester) async {
+    await _pump(
+      tester,
+      (context) => showCustomDialog(
+        context: context,
+        title: 'Clear history?',
+        description: 'All entries go.',
+        coloredButtonText: 'Delete',
+        coloredButtonOnTap: () {},
+        isNoColorShow: false,
+        isDestructive: true,
+      ),
+    );
+    final ink = tester.widget<Ink>(find.descendant(
+        of: find.byType(NLPrimaryButton), matching: find.byType(Ink)));
+    final nl = tester.element(find.byType(NLPrimaryButton)).nl;
+    final box = ink.decoration! as BoxDecoration;
+    expect(box.color, nl.destructive);
+    expect(box.gradient, isNull);
+  });
 }

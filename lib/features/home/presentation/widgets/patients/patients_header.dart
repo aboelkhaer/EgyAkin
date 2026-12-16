@@ -95,6 +95,7 @@ class _PatientsAddButton extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: fill,
+          gradient: nl.primaryGradient,
           border: Border.all(color: border, width: 1.2),
         ),
         child: Icon(Icons.add_rounded, color: iconColor, size: 22.sp),

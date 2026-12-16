@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'home_dashboard_shared.dart';
@@ -190,6 +191,10 @@ class _PrimaryDraftCard extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: HomeLook.of(context).primaryFill,
                 foregroundColor: HomeLook.of(context).onPrimaryFill,
+                backgroundBuilder: nlGradientBackground(
+                  context.nl.primaryGradient,
+                  radius: 10.r,
+                ),
                 elevation: 0,
                 padding: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(

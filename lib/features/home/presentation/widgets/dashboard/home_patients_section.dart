@@ -247,12 +247,12 @@ class _EmptyPatientsCard extends StatelessWidget {
                 child: Ink(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14.r),
-                    gradient: LinearGradient(
+                    gradient: nl != null
+                        ? nl.primaryGradient
+                        : LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: nl != null
-                          ? [nl.primary, nl.primary]
-                          : [
+                      colors: [
                         primary,
                         Color.lerp(
                               primary,

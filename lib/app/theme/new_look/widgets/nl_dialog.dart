@@ -23,6 +23,7 @@ class NLDialog extends StatelessWidget {
     this.primaryLoading = false,
     this.primaryKey,
     this.primaryLeading,
+    this.primaryDestructive = false,
     this.secondaryLabel,
     this.onSecondary,
     this.secondaryKey,
@@ -44,6 +45,9 @@ class NLDialog extends StatelessWidget {
 
   /// Icon in front of the main button's label.
   final IconData? primaryLeading;
+
+  /// Main button is a delete / block / remove action (darker red).
+  final bool primaryDestructive;
 
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
@@ -130,6 +134,7 @@ class NLDialog extends StatelessWidget {
                               loading: primaryLoading,
                               arrow: false,
                               height: 50,
+                              destructive: primaryDestructive,
                               onPressed: onPrimary,
                             )
                           : _LeadingPrimary(

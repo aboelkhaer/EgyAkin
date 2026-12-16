@@ -398,7 +398,7 @@ class _AddButton extends StatelessWidget {
     final fill = nl?.primary ??
         (isDark ? const Color(0xFF463E42) : const Color(0xFF41131F));
     final border = nl?.primary ??
-        (isDark ? const Color(0xFFC44257) : const Color(0xFFC44257));
+        (isDark ? const Color(0xFFD2566A) : const Color(0xFFD2566A));
     final iconColor = nl?.onPrimary ??
         (isDark ? const Color(0xFFFFB3BD) : const Color(0xFFEFE9DE));
 
@@ -410,6 +410,7 @@ class _AddButton extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: fill,
+          gradient: nl?.primaryGradient,
           border: Border.all(color: border, width: 1.2),
         ),
         child: Icon(Icons.add_rounded, color: iconColor, size: 22.sp),

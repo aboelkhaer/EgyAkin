@@ -96,6 +96,7 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
       description: context.tr(AppStrings.gfrClearAllHistoryConfirm),
       noColoredButtonText: context.tr(AppStrings.cancel),
       coloredButtonText: context.tr(AppStrings.delete),
+      isDestructive: true,
       noColoredButtonOnTap: () => Navigator.of(context).pop(),
       coloredButtonOnTap: () async {
         Navigator.of(context).pop();

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../exports.dart';
@@ -51,6 +52,13 @@ class CustomElevatedButton extends StatelessWidget {
                         : isDarkMode
                             ? AppColors.darkPrimary
                             : AppColors.primary),
+                // Main buttons: wine black shaded to the brand red.
+                backgroundBuilder: color != null || isDelete
+                    ? null
+                    : nlGradientBackground(
+                        (isDarkMode ? NewLookColors.dark : NewLookColors.light)
+                            .primaryGradient,
+                      ),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
             child: Row(

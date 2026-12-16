@@ -15,6 +15,8 @@ showCustomDialog(
     Function(String)? onChangedTextFormField,
     int? textFormFieldMaxLines,
     bool isColoredButtonDisable = false,
+    // Delete, block, remove: main button in the darker red.
+    bool isDestructive = false,
     required VoidCallback coloredButtonOnTap}) {
   // Get theme state from context
   final themeBloc = context.read<ThemeBloc>();
@@ -34,6 +36,7 @@ showCustomDialog(
         return NewLookTheme(
           isDark: isDarkMode,
           child: NLDialog(
+            primaryDestructive: isDestructive,
             key: const Key('custom-dialog'),
             title: title,
             message: (!isWithTextField && description is String)
