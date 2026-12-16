@@ -35,10 +35,9 @@ const List<Color> _stageColors = [
 int _stageIndex(double egfr) =>
     _stages.indexWhere((s) => s.$1 == gfrCkdStageLabel(egfr));
 
-/// Desktop GFR calculator (≥ 900px): the equation as a segmented control,
-/// the fields for that equation, the result in a card beside the form instead
-/// of the popup, and the history kept on this device as a table. All values,
-/// the calculation and the history stay in [GfrCalculatorCubit].
+/// Desktop GFR calculator (≥ 900px): clinical workspace with equation
+/// selector, patient form, live result panel, and on-device history.
+/// Values, calculation and history stay in [GfrCalculatorCubit].
 class DesktopGfrCalculator extends StatefulWidget {
   const DesktopGfrCalculator({super.key});
 
@@ -90,56 +89,82 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return GfrDesktopResultScope(
       result: _result,
       child: Material(
         color: t.page,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 20, 28, 32),
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: ContentWidth.wide),
-              child: BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
-                builder: (context, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppPageHeader(
-                      overline: context.tr(AppStrings.clinicalTools),
-                      title: context.tr(AppStrings.gfrCalculator),
-                    ),
-                    const SizedBox(height: AppSpace.lg),
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        final form = _formCard(context);
-                        final result = _ResultCard(result: _result);
-                        if (box.maxWidth < 960) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                t.primary.withValues(alpha: dark ? 0.10 : 0.05),
+                t.page,
+                t.page,
+              ],
+              stops: const [0, 0.22, 1],
+            ),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 36),
+            child: Align(
+              alignment: AlignmentDirectional.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
+                  builder: (context, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppPageHeader(
+                        title: context.tr(AppStrings.gfrCalculator),
+                        breadcrumbs: [
+                          AppBreadcrumb(
+                            context.tr(AppStrings.back),
+                            onTap: () => Navigator.of(context).maybePop(),
+                          ),
+                          AppBreadcrumb(context.tr(AppStrings.gfrCalculator)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.tr(AppStrings.clinicalTools),
+                        style: AppText.secondary.copyWith(color: t.muted),
+                      ),
+                      const SizedBox(height: AppSpace.xl),
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          final form = _formCard(context);
+                          final result = _ResultPanel(result: _result);
+                          if (box.maxWidth < 920) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                form,
+                                const SizedBox(height: AppSpace.lg),
+                                result,
+                              ],
+                            );
+                          }
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              form,
-                              const SizedBox(height: AppSpace.lg),
-                              result,
+                              Expanded(flex: 11, child: form),
+                              const SizedBox(width: AppSpace.xl),
+                              Expanded(flex: 9, child: result),
                             ],
                           );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: form),
-                            const SizedBox(width: AppSpace.xl),
-                            SizedBox(width: 380, child: result),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpace.xl),
-                    _HistoryCard(
-                      history: _cubit.gfrHistory,
-                      onRemove: _cubit.removeHistoryEntry,
-                      onClearAll: _clearHistory,
-                    ),
-                  ],
+                        },
+                      ),
+                      const SizedBox(height: AppSpace.xl),
+                      _HistoryCard(
+                        history: _cubit.gfrHistory,
+                        onRemove: _cubit.removeHistoryEntry,
+                        onClearAll: _clearHistory,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -158,50 +183,97 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpace.lg,
-              runSpacing: AppSpace.sm,
+          Container(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.divider)),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  t.primarySoft.withValues(alpha: 0.55),
+                  t.surface,
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.tr(AppStrings.patientValues),
-                  style: AppText.cardTitle.copyWith(fontSize: 17, color: t.ink),
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: t.primarySoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.monitor_heart_outlined,
+                        size: 20,
+                        color: t.primaryText,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr(AppStrings.patientValues),
+                            style: AppText.cardTitle.copyWith(
+                              fontSize: 17,
+                              color: t.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.tr(AppStrings.clinicalTools),
+                            style: AppText.caption.copyWith(color: t.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: AppSpace.md),
                 AppSegmentedTabs(
                   key: const ValueKey('gfr-equation'),
                   labels: [for (final e in _equations) context.tr(e.$2)],
                   selectedIndex: selected < 0 ? 0 : selected,
-                  onChanged: (i) => cubit.changeEquationTypeValue(_equations[i].$1),
+                  onChanged: (i) =>
+                      cubit.changeEquationTypeValue(_equations[i].$1),
                 ),
               ],
             ),
           ),
-          Divider(height: 1, color: t.divider),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
             child: Form(key: cubit.formKey, child: _fields(context)),
           ),
-          Divider(height: 1, color: t.divider),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                AppButton.secondary(
-                  label: context.tr(AppStrings.clear),
-                  onPressed: _clear,
+                Expanded(
+                  child: AppButton.secondary(
+                    label: context.tr(AppStrings.clear),
+                    expand: true,
+                    onPressed: _clear,
+                  ),
                 ),
-                const SizedBox(width: 10),
-                // The calculation reads the scope above, so it needs a
-                // context under it.
-                Builder(
-                  builder: (context) => AppButton(
-                    key: const ValueKey('gfr-calculate'),
-                    label: context.tr(AppStrings.calculate),
-                    onPressed: () => cubit.calculateGFR(context),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: Builder(
+                    builder: (context) => AppButton(
+                      key: const ValueKey('gfr-calculate'),
+                      label: context.tr(AppStrings.calculate),
+                      icon: Icons.calculate_outlined,
+                      expand: true,
+                      onPressed: () => cubit.calculateGFR(context),
+                    ),
                   ),
                 ),
               ],
@@ -226,8 +298,14 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           context,
           label: context.tr(AppStrings.nkfBiomarker),
           options: const [
-            (GfrCalculatorCubit.nkfBiomarkerCreatinine, AppStrings.nkfUseCreatinine),
-            (GfrCalculatorCubit.nkfBiomarkerCystatin, AppStrings.nkfUseCystatin),
+            (
+              GfrCalculatorCubit.nkfBiomarkerCreatinine,
+              AppStrings.nkfUseCreatinine
+            ),
+            (
+              GfrCalculatorCubit.nkfBiomarkerCystatin,
+              AppStrings.nkfUseCystatin
+            ),
             (GfrCalculatorCubit.nkfBiomarkerBoth, AppStrings.nkfUseBoth),
           ],
           selected: cubit.nkfBiomarkerMode,
@@ -399,9 +477,8 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
       title: '',
       textFormFieldController: controller,
       textInputType: TextInputType.numberWithOptions(decimal: decimal),
-      validator: (value) => value == null || value.trim().isEmpty
-          ? context.tr(error)
-          : null,
+      validator: (value) =>
+          value == null || value.trim().isEmpty ? context.tr(error) : null,
       onChanged: onChanged,
     );
   }
@@ -430,19 +507,19 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
   }
 }
 
-/// The estimated GFR with its stage and the G1–G5 bar; a hint until the
-/// first calculation.
-class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.result});
+/// Live eGFR result panel: empty clinical cue, then value + KDIGO stage.
+class _ResultPanel extends StatelessWidget {
+  const _ResultPanel({required this.result});
 
   final ValueListenable<GfrDesktopResult?> result;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return AppCard(
       key: const ValueKey('gfr-result'),
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.zero,
       child: ValueListenableBuilder<GfrDesktopResult?>(
         valueListenable: result,
         builder: (context, value, _) {
@@ -452,48 +529,113 @@ class _ResultCard extends StatelessWidget {
             for (final l in value?.nkfResults ?? const <NkfEgfrResultLine>[])
               (context.tr(l.labelKey), l.egfr),
           ];
+          final hasResult = lines.isNotEmpty;
+          final stageColor =
+              hasResult ? _stageColors[_stageIndex(lines.first.$2)] : t.primary;
+
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                context.tr(AppStrings.estimatedGfr).toUpperCase(),
-                style: AppText.caption.copyWith(
-                  color: t.muted,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.6,
+              Container(
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      stageColor.withValues(alpha: dark ? 0.22 : 0.12),
+                      t.surface,
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpace.sm),
-              if (lines.isEmpty)
-                Text(
-                  context.tr(AppStrings.gfrResultPlaceholder),
-                  style: AppText.secondary.copyWith(color: t.muted),
-                )
-              else ...[
-                for (var i = 0; i < lines.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpace.md),
-                  if (lines[i].$1 != null)
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      lines[i].$1!,
-                      style: AppText.secondary.copyWith(
-                        color: t.inkSoft,
-                        fontWeight: FontWeight.w600,
+                      context.tr(AppStrings.estimatedGfr).toUpperCase(),
+                      style: AppText.caption.copyWith(
+                        color: t.muted,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
                       ),
                     ),
-                  _Value(egfr: lines[i].$2, unit: unit, large: i == 0),
-                ],
-                const SizedBox(height: AppSpace.lg),
-                _StageBar(egfr: lines.first.$2),
-                const SizedBox(height: AppSpace.md),
-                Text(
-                  value!.equationLabel,
-                  style: AppText.caption.copyWith(color: t.muted),
+                    const SizedBox(height: AppSpace.md),
+                    if (!hasResult)
+                      _EmptyResult(muted: t.muted, inkSoft: t.inkSoft)
+                    else ...[
+                      for (var i = 0; i < lines.length; i++) ...[
+                        if (i > 0) const SizedBox(height: AppSpace.md),
+                        if (lines[i].$1 != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              lines[i].$1!,
+                              style: AppText.secondary.copyWith(
+                                color: t.inkSoft,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        _Value(egfr: lines[i].$2, unit: unit, large: i == 0),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+              if (hasResult) ...[
+                Divider(height: 1, color: t.divider),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _StageBar(egfr: lines.first.$2),
+                      const SizedBox(height: AppSpace.md),
+                      Text(
+                        value!.equationLabel,
+                        style: AppText.caption.copyWith(color: t.muted),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _EmptyResult extends StatelessWidget {
+  const _EmptyResult({required this.muted, required this.inkSoft});
+
+  final Color muted;
+  final Color inkSoft;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: muted.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.science_outlined, size: 26, color: muted),
+          ),
+          const SizedBox(height: AppSpace.md),
+          Text(
+            context.tr(AppStrings.gfrResultPlaceholder),
+            textAlign: TextAlign.center,
+            style: AppText.secondary.copyWith(color: inkSoft, height: 1.45),
+          ),
+        ],
       ),
     );
   }
@@ -520,41 +662,50 @@ class _Value extends StatelessWidget {
               TextSpan(
                 text: egfr.toStringAsFixed(1),
                 style: TextStyle(
-                  fontSize: large ? 40 : 26,
-                  fontWeight: FontWeight.w700,
-                  height: 1.1,
+                  fontSize: large ? 48 : 28,
+                  fontWeight: FontWeight.w800,
+                  height: 1.05,
+                  letterSpacing: -1,
                   color: color,
                 ),
               ),
               TextSpan(
                 text: '  $unit',
-                style: AppText.secondary.copyWith(color: t.muted),
+                style: AppText.secondary.copyWith(
+                  color: t.muted,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         Wrap(
           spacing: AppSpace.sm,
+          runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(color: color.withValues(alpha: 0.35)),
               ),
               child: Text(
                 '${context.tr(AppStrings.stageLabel)} ${_stages[stage].$1}',
                 style: AppText.caption.copyWith(
                   color: color,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
             Text(
               context.tr(_stages[stage].$3),
-              style: AppText.secondary.copyWith(color: t.inkSoft),
+              style: AppText.secondary.copyWith(
+                color: t.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -563,7 +714,7 @@ class _Value extends StatelessWidget {
   }
 }
 
-/// Six segments, G1 to G5, with the current one in full colour.
+/// Six KDIGO segments, G1–G5, with the current stage emphasized.
 class _StageBar extends StatelessWidget {
   const _StageBar({required this.egfr});
 
@@ -576,30 +727,45 @@ class _StageBar extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < _stages.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
+          if (i > 0) const SizedBox(width: 5),
           Expanded(
             child: Column(
               children: [
-                Container(
-                  height: 6,
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOut,
+                  height: i == current ? 10 : 6,
                   decoration: BoxDecoration(
                     color: _stageColors[i].withValues(
-                      alpha: i == current ? 1 : 0.3,
+                      alpha: i == current ? 1 : 0.28,
                     ),
                     borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: i == current
+                        ? [
+                            BoxShadow(
+                              color: _stageColors[i].withValues(alpha: 0.35),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   _stages[i].$1,
                   style: AppText.caption.copyWith(
                     color: i == current ? t.ink : t.muted,
-                    fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight:
+                        i == current ? FontWeight.w800 : FontWeight.w500,
                   ),
                 ),
                 Text(
                   _stages[i].$2,
-                  style: AppText.caption.copyWith(fontSize: 11, color: t.muted),
+                  style: AppText.caption.copyWith(
+                    fontSize: 10,
+                    color: t.muted,
+                  ),
                 ),
               ],
             ),
@@ -610,7 +776,7 @@ class _StageBar extends StatelessWidget {
   }
 }
 
-/// The saved calculations, newest first, with delete and Clear all.
+/// Saved calculations, newest first, with delete and Clear all.
 class _HistoryCard extends StatelessWidget {
   const _HistoryCard({
     required this.history,
@@ -674,27 +840,40 @@ class _HistoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            padding: const EdgeInsets.fromLTRB(22, 16, 18, 14),
             child: Row(
               children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.primarySoft,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(
+                    Icons.history_rounded,
+                    size: 18,
+                    color: t.primaryText,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.md),
                 Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: context.tr(AppStrings.gfrHistory),
-                          style: AppText.cardTitle.copyWith(
-                            fontSize: 17,
-                            color: t.ink,
-                          ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.tr(AppStrings.gfrHistory),
+                        style: AppText.cardTitle.copyWith(
+                          fontSize: 16,
+                          color: t.ink,
                         ),
-                        TextSpan(
-                          text:
-                              ' · ${context.tr(AppStrings.keptOnThisDeviceOnly)}',
-                          style: AppText.secondary.copyWith(color: t.muted),
-                        ),
-                      ],
-                    ),
+                      ),
+                      Text(
+                        context.tr(AppStrings.keptOnThisDeviceOnly),
+                        style: AppText.caption.copyWith(color: t.muted),
+                      ),
+                    ],
                   ),
                 ),
                 if (history.isNotEmpty)
@@ -707,9 +886,10 @@ class _HistoryCard extends StatelessWidget {
               ],
             ),
           ),
+          Divider(height: 1, color: t.divider),
           if (history.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              padding: const EdgeInsets.fromLTRB(22, 28, 22, 32),
               child: AppEmptyState(
                 message: context.tr(AppStrings.gfrNoHistoryYet),
               ),
@@ -718,7 +898,10 @@ class _HistoryCard extends StatelessWidget {
             AppDataTable(
               columns: [
                 AppTableColumn(context.tr(AppStrings.timeLabel), width: 150),
-                AppTableColumn(context.tr(AppStrings.equationLabel), width: 140),
+                AppTableColumn(
+                  context.tr(AppStrings.equationLabel),
+                  width: 140,
+                ),
                 AppTableColumn(context.tr(AppStrings.inputsLabel), flex: 3),
                 AppTableColumn(context.tr(AppStrings.egfrLabel), width: 110),
                 AppTableColumn(context.tr(AppStrings.stageLabel), width: 70),

@@ -740,28 +740,36 @@ class _ThemeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final dark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        return _MoreTile(
-          isDark: isDark,
-          iconBg: const Color(0xFF8B5CF6),
-          icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-          title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
-          subtitle: context.tr(AppStrings.appearance),
-          trailing: Transform.scale(
-            scale: 0.7,
-            child: CupertinoSwitch(
-              value: dark,
-              onChanged: (_) {
+    return BlocBuilder<LocalizationBloc, LocalizationState>(
+      buildWhen: (prev, next) =>
+          prev is LocalizationLoaded && next is LocalizationLoaded
+              ? prev.locale != next.locale
+              : prev.runtimeType != next.runtimeType,
+      builder: (context, _) {
+        return BlocBuilder<ThemeBloc, ThemeState>(
+          builder: (context, themeState) {
+            final dark = themeState is ThemeLoaded && themeState.isDarkMode;
+            final primary = HomeDashboardColors.primary(isDark);
+            return _MoreTile(
+              isDark: isDark,
+              iconBg: const Color(0xFF8B5CF6),
+              icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+              title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
+              subtitle: context.tr(AppStrings.appearance),
+              trailing: Transform.scale(
+                scale: 0.7,
+                child: CupertinoSwitch(
+                  value: dark,
+                  onChanged: (_) {
+                    context.read<ThemeBloc>().add(ToggleTheme());
+                  },
+                  activeTrackColor: primary,
+                ),
+              ),
+              onTap: () {
                 context.read<ThemeBloc>().add(ToggleTheme());
               },
-              activeTrackColor: primary,
-            ),
-          ),
-          onTap: () {
-            context.read<ThemeBloc>().add(ToggleTheme());
+            );
           },
         );
       },

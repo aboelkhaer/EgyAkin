@@ -72,8 +72,8 @@ class LocalizationBloc extends Bloc<LocalizationEvent, LocalizationState> {
   }
 
   Future<void> _onChangeLanguage(ChangeLanguage event, Emitter<LocalizationState> emit) async {
-    emit(LocalizationLoading());
-    
+    // Keep the previous LocalizationLoaded frame while translations load so
+    // MaterialApp is not rebuilt into a loading gap that can drop theme/UI.
     try {
       await _localizationService.changeLanguage(event.languageCode);
       emit(LocalizationLoaded(

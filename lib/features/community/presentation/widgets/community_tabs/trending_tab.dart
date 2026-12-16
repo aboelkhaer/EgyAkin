@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/community/data/models/trending_fake_data.dart';
 import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/trending_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_trending_panel.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../../exports.dart';
@@ -168,6 +169,18 @@ class _TrendingTabState extends State<TrendingTab>
                     }
 
                     final topics = TrendingTopicUi.fromTrends(trends);
+
+                    if (context.isDesktopLayout) {
+                      return DesktopTrendingPanel(
+                        topics: topics,
+                        isSeeMore: isSeeMore,
+                        scrollController: _scrollController,
+                        chromeInset: chromeInset,
+                        onOpen: _openSearch,
+                        onRefresh: _onRefresh,
+                      );
+                    }
+
                     final featured = topics.first;
                     final rest = topics.skip(1).toList();
 

@@ -1,5 +1,7 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/my_groups_cubit/my_groups_in_community_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_groups_panel.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../../exports.dart';
@@ -172,6 +174,106 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = HomeDashboardColors.primary(isDark);
 
+        void onGroupsListen(BuildContext context, GroupsState state) {
+          state.maybeWhen(
+            orElse: () {},
+            loaded: (_, __, dialogMessage, ___, ____) {
+              if (dialogMessage.isNotEmpty) {
+                customSnackBar(
+                  context: context,
+                  message: dialogMessage,
+                );
+              }
+            },
+            error: (message) {
+              customSnackBar(context: context, message: message);
+            },
+          );
+        }
+
+        if (context.isDesktopLayout) {
+          return ColoredBox(
+            color: context.tokens.page,
+            child: BlocListener<GroupsCubit, GroupsState>(
+              listener: onGroupsListen,
+              child: DesktopGroupsPanel(
+                chromeInset: chromeInset,
+                isRefreshing: _isRefreshing,
+                onRefresh: _refresh,
+                onSeeYourGroups: _openAllGroups,
+                onSeeDiscover: () => _openAllGroups(initialTab: 2),
+                onOpenGroup: _openGroup,
+                canJoin: _canJoin,
+                onJoin: _onJoin,
+                accentFor: _accentFor,
+                myGroupsBuilder: (context) {
+                  return BlocBuilder<MyGroupsInCommunityCubit,
+                      MyGroupsInCommunityState>(
+                    builder: (context, state) {
+                      return state.maybeWhen(
+                        orElse: () => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2.4),
+                            ),
+                          ),
+                        ),
+                        error: (_) => DesktopYourGroupsEmpty(
+                          onBrowse: () => _openAllGroups(initialTab: 2),
+                        ),
+                        loaded: (response, _, __, ___) {
+                          final groups = response.data?.data ?? [];
+                          if (groups.isEmpty) {
+                            return DesktopYourGroupsEmpty(
+                              onBrowse: () => _openAllGroups(initialTab: 2),
+                            );
+                          }
+                          return DesktopYourGroupsGrid(
+                            groups: groups,
+                            onOpen: _openGroup,
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+                discoverBuilder: (context) {
+                  return BlocBuilder<GroupsCubit, GroupsState>(
+                    builder: (context, state) {
+                      return state.maybeWhen(
+                        orElse: () => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Center(
+                            child: SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2.4),
+                            ),
+                          ),
+                        ),
+                        error: (_) => AppEmptyState(
+                          message: context.tr(AppStrings.noDataAvailable),
+                        ),
+                        loaded: (response, _, __, ___, ____) {
+                          final groups = response.data?.latestGroups ?? [];
+                          return DesktopDiscoverGroupsList(
+                            groups: groups,
+                            accentFor: _accentFor,
+                            canJoin: _canJoin,
+                            onOpen: _openGroup,
+                            onJoin: _onJoin,
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          );
+        }
+
         return ColoredBox(
           color: HomeDashboardColors.scaffold(isDark),
           child: RefreshIndicator(
@@ -179,22 +281,7 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
             edgeOffset: chromeInset,
             onRefresh: _refresh,
             child: BlocListener<GroupsCubit, GroupsState>(
-              listener: (context, state) {
-                state.maybeWhen(
-                  orElse: () {},
-                  loaded: (_, __, dialogMessage, ___, ____) {
-                    if (dialogMessage.isNotEmpty) {
-                      customSnackBar(
-                        context: context,
-                        message: dialogMessage,
-                      );
-                    }
-                  },
-                  error: (message) {
-                    customSnackBar(context: context, message: message);
-                  },
-                );
-              },
+              listener: onGroupsListen,
               child: CenteredScrollPadding(
                 maxWidth: ContentWidth.feed,
                 builder: (context, gutter) => ListView(

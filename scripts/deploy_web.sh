@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # Build the Flutter web app and upload it to Hostinger.
 #
-#   scripts/deploy_web.sh dev    -> https://app-dev.egyakin.com  (API: test.egyakin.com), from branch development
-#   scripts/deploy_web.sh prod   -> https://app.egyakin.com      (API: api.egyakin.com), from branch main
+#   scripts/deploy_web.sh dev    -> https://test.egyakin.com/app/  (API: test.egyakin.com), from branch development
+#   scripts/deploy_web.sh prod   -> https://egyakin.com/app/       (API: api.egyakin.com), from branch main
+#
+# The app is served under /app/ of the website: the build uses --base-href /app/
+# and routes use the # (hash) URL strategy, so the server only has to return
+# index.html. Uploads still go to future-web-app/dev and /prod; on the server
+# a symlink named `app` in the site's document root points at that folder.
+# app.egyakin.com and app-dev.egyakin.com serve the same folder: the generated
+# .htaccess sends them to the new address with a 301.
 #
 # The checked-out branch must match and equal its origin copy, with no local changes.
 #
@@ -20,9 +27,12 @@ ENV_NAME="${1:-}"
 FLUTTER_VERSION="${FLUTTER_VERSION:-3.47.5}"
 SSH_HOST="${SSH_HOST:-hostinger}"
 
+# Must start and end with a slash.
+BASE_HREF="/app/"
+
 case "$ENV_NAME" in
-  dev)  BRANCH="development"; API_HOST="https://test.egyakin.com"; REMOTE_DIR="domains/egyakin.com/future-web-app/dev";  SITE="https://app-dev.egyakin.com"; ROBOTS='Header always set X-Robots-Tag "noindex, nofollow, noarchive"' ;;
-  prod) BRANCH="main"; API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://app.egyakin.com";     ROBOTS='' ;;
+  dev)  BRANCH="development"; API_HOST="https://test.egyakin.com"; REMOTE_DIR="domains/egyakin.com/future-web-app/dev";  SITE="https://test.egyakin.com/app"; OLD_HOST="app-dev.egyakin.com" ;;
+  prod) BRANCH="main"; API_HOST="https://api.egyakin.com";  REMOTE_DIR="domains/egyakin.com/future-web-app/prod"; SITE="https://egyakin.com/app";      OLD_HOST="app.egyakin.com" ;;
   *) echo "usage: $0 dev|prod" >&2; exit 1 ;;
 esac
 
@@ -31,6 +41,17 @@ esac
 REMOTE_DIR="${DEPLOY_REMOTE_DIR:-$REMOTE_DIR}"
 
 cd "$(dirname "$0")/.."
+
+# The `app` symlink must exist before the first /app/ build goes up: once it is
+# uploaded, the old host redirects to ${SITE}/. Today's build has a
+# manifest.json, so it answers there as soon as the symlink is in place.
+# SKIP_APP_PATH_CHECK=1 skips this.
+if [ "${SKIP_APP_PATH_CHECK:-}" != "1" ]; then
+  if ! curl -fsS --max-time 30 "${SITE}/manifest.json" 2>/dev/null | grep -q '"EgyAkin"'; then
+    echo "${SITE}/manifest.json does not serve the app yet. Create the 'app' symlink on the server first (or set SKIP_APP_PATH_CHECK=1)." >&2
+    exit 1
+  fi
+fi
 
 # dev builds come from development, prod from main, and only from what is on GitHub.
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
@@ -64,8 +85,12 @@ done
 
 # Old hashed bundles in build/web would otherwise be uploaded too.
 rm -rf build/web
+GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com}"
+
 fvm spawn "$FLUTTER_VERSION" pub get
-fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons
+fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons \
+  --base-href "$BASE_HREF" \
+  --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}"
 
 restore
 trap - EXIT
@@ -78,13 +103,15 @@ mv main.dart.js "main.dart.${HASH}.js"
 [ -f main.dart.js.map ] && mv main.dart.js.map "main.dart.${HASH}.js.map"
 sed -i.bak "s#\"main.dart.js\"#\"main.dart.${HASH}.js\"#g" flutter_bootstrap.js && rm -f flutter_bootstrap.js.bak
 grep -q "main.dart.${HASH}.js" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.js; check the loader." >&2; exit 1; }
+grep -q "<base href=\"${BASE_HREF}\">" index.html || { echo "index.html has no <base href=\"${BASE_HREF}\">; check web/index.html." >&2; exit 1; }
 
 cat > .htaccess <<HTACCESS
 Options -Indexes
 DirectoryIndex index.html
 
 <IfModule mod_headers.c>
-${ROBOTS}
+# The app is behind a sign-in: keep it out of search results.
+Header always set X-Robots-Tag "noindex, nofollow, noarchive"
 <FilesMatch "\.(json|bin)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
@@ -95,7 +122,12 @@ Header set Cache-Control "no-cache, no-store, must-revalidate"
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteBase /
+RewriteBase ${BASE_HREF}
+
+# The old subdomain serves this same folder: send it to the new address.
+RewriteCond %{HTTP_HOST} ^${OLD_HOST//./\\.}$ [NC]
+RewriteRule ^(.*)$ ${SITE}/\$1 [R=301,L]
+
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
@@ -108,3 +140,4 @@ rsync -az --delete --exclude ".well-known/" --exclude ".DS_Store" -e "ssh" ./ "$
 echo "Deployed ${ENV_NAME} (API ${API_HOST}) -> ${SITE}"
 curl -s -o /dev/null -w "index: %{http_code}\n" "${SITE}/"
 curl -s -o /dev/null -w "main.dart.${HASH}.js: %{http_code}\n" "${SITE}/main.dart.${HASH}.js"
+curl -s -o /dev/null -w "https://${OLD_HOST}/: %{http_code} -> %{redirect_url}\n" "https://${OLD_HOST}/"

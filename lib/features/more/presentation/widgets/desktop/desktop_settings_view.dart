@@ -46,6 +46,16 @@ class DesktopSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<LocalizationBloc, LocalizationState>(
+      buildWhen: (prev, next) =>
+          prev is LocalizationLoaded && next is LocalizationLoaded
+              ? prev.locale != next.locale
+              : prev.runtimeType != next.runtimeType,
+      builder: (context, _) => _buildSettings(context),
+    );
+  }
+
+  Widget _buildSettings(BuildContext context) {
     final t = context.tokens;
 
     final general = _Group(
@@ -170,8 +180,23 @@ class DesktopSettingsView extends StatelessWidget {
               children: [
                 AppPageHeader(
                   title: context.tr(AppStrings.settingsAndMore),
-                  overline:
-                      context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
+                  breadcrumbs: [
+                    AppBreadcrumb(
+                      context.tr(AppStrings.profile),
+                      onTap: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                          return;
+                        }
+                        navigatorKey.currentState?.popUntil(
+                          (route) =>
+                              route.settings.name == AppRoutes.home ||
+                              route.isFirst,
+                        );
+                      },
+                    ),
+                    AppBreadcrumb(context.tr(AppStrings.settingsAndMore)),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -485,18 +510,26 @@ class _ThemeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, state) {
-        final dark = state is ThemeLoaded && state.isDarkMode;
-        void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
-        return SettingsRow(
-          key: const ValueKey('settings-theme'),
-          color: const Color(0xFF8B5CF6),
-          icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-          title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
-          subtitle: context.tr(AppStrings.appearance),
-          trailing: Switch(value: dark, onChanged: (_) => toggle()),
-          onTap: toggle,
+    return BlocBuilder<LocalizationBloc, LocalizationState>(
+      buildWhen: (prev, next) =>
+          prev is LocalizationLoaded && next is LocalizationLoaded
+              ? prev.locale != next.locale
+              : prev.runtimeType != next.runtimeType,
+      builder: (context, _) {
+        return BlocBuilder<ThemeBloc, ThemeState>(
+          builder: (context, state) {
+            final dark = state is ThemeLoaded && state.isDarkMode;
+            void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
+            return SettingsRow(
+              key: ValueKey('settings-theme-${dark ? 'dark' : 'light'}'),
+              color: const Color(0xFF8B5CF6),
+              icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+              title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
+              subtitle: context.tr(AppStrings.appearance),
+              trailing: Switch(value: dark, onChanged: (_) => toggle()),
+              onTap: toggle,
+            );
+          },
         );
       },
     );
