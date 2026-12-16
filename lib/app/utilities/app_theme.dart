@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../exports.dart';
@@ -46,6 +47,11 @@ class Themes {
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
+        // New identity: IBM Plex everywhere (Arabic glyphs come from the
+        // Arabic cut) and the new-look tokens for `context.nl`.
+        fontFamily: NewLookFonts.sans,
+        fontFamilyFallback: const [NewLookFonts.arabic],
+        extensions: const [NewLookColors.light],
         scaffoldBackgroundColor: AppColors.scaffoldBG,
         colorScheme: const ColorScheme.light(
           primary: AppColors.primary,
@@ -57,13 +63,16 @@ class Themes {
         ),
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(
-            color: AppColors.white,
+            color: AppColors.title,
           ),
           surfaceTintColor: Colors.transparent,
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.scaffoldBG,
+          foregroundColor: AppColors.title,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: AppColors.white,
+            fontFamily: NewLookFonts.sans,
+            fontFamilyFallback: [NewLookFonts.arabic],
+            color: AppColors.title,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
@@ -72,11 +81,11 @@ class Themes {
           color: AppColors.primary,
         ),
         floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: AppColors.primary.withValues(alpha: 0.8),
+          backgroundColor: AppColors.primary,
         ),
         cardTheme: CardThemeData(
           color: AppColors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
@@ -88,7 +97,7 @@ class Themes {
           iconColor: AppColors.description,
         ),
         dividerTheme: const DividerThemeData(
-          color: AppColors.description,
+          color: Color(0xFFE4DCCD),
           thickness: 0.5,
         ),
         inputDecorationTheme: InputDecorationTheme(
@@ -114,6 +123,11 @@ class Themes {
   static ThemeData get darkTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
+        // New identity: IBM Plex everywhere (Arabic glyphs come from the
+        // Arabic cut) and the new-look tokens for `context.nl`.
+        fontFamily: NewLookFonts.sans,
+        fontFamilyFallback: const [NewLookFonts.arabic],
+        extensions: const [NewLookColors.dark],
         scaffoldBackgroundColor: AppColors.darkScaffoldBG,
         colorScheme: const ColorScheme.dark(
           primary: AppColors.darkPrimary,
@@ -125,13 +139,16 @@ class Themes {
         ),
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(
-            color: AppColors.white,
+            color: AppColors.darkTitle,
           ),
           surfaceTintColor: Colors.transparent,
-          backgroundColor: AppColors.darkCardBG,
+          backgroundColor: AppColors.darkScaffoldBG,
+          foregroundColor: AppColors.darkTitle,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: AppColors.white,
+            fontFamily: NewLookFonts.sans,
+            fontFamilyFallback: [NewLookFonts.arabic],
+            color: AppColors.darkTitle,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
@@ -140,11 +157,11 @@ class Themes {
           color: AppColors.darkPrimary,
         ),
         floatingActionButtonTheme: FloatingActionButtonThemeData(
-          backgroundColor: AppColors.darkPrimary.withValues(alpha: 0.8),
+          backgroundColor: AppColors.darkPrimary,
         ),
         cardTheme: CardThemeData(
           color: AppColors.darkCardBG,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
