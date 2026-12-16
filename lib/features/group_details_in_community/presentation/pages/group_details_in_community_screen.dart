@@ -895,12 +895,12 @@ class _ProfileHeader extends StatelessWidget {
                                 ? const [
                                     Color(0xFF0B1220),
                                     Color(0xFF211B1E),
-                                    Color(0xFF0F172A),
+                                    Color(0xFF16131A),
                                   ]
                                 : const [
                                     Color(0xFFEFE9DE),
                                     Color(0xFFFFB3BD),
-                                    Color(0xFFE23B52),
+                                    Color(0xFFC44257),
                                   ],
                           ),
                         ),
@@ -970,7 +970,7 @@ class _ProfileHeader extends StatelessWidget {
                             size: 120.sp,
                             color: (isDark
                                     ? Colors.white
-                                    : const Color(0xFFC3122F))
+                                    : const Color(0xFF41131F))
                                 .withValues(alpha: 0.06),
                           ),
                         ),
@@ -1116,7 +1116,7 @@ class _ProfileHeader extends StatelessWidget {
                                               style: TextStyle(
                                                 color: isDark
                                                     ? Colors.white
-                                                    : const Color(0xFFC3122F),
+                                                    : const Color(0xFF41131F),
                                                 fontSize: 26.sp,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -1145,19 +1145,19 @@ class _ProfileHeader extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: (private
-                                              ? const Color(0xFFF59E0B)
+                                              ? const Color(0xFFC96A12)
                                               : (isDark
-                                                  ? const Color(0xFF2DD4BF)
-                                                  : const Color(0xFF0D9488)))
+                                                  ? const Color(0xFFC44257)
+                                                  : const Color(0xFFC44257)))
                                           .withValues(
                                               alpha: isDark ? 0.18 : 0.14),
                                       borderRadius: BorderRadius.circular(8.r),
                                       border: Border.all(
                                         color: (private
-                                                ? const Color(0xFFF59E0B)
+                                                ? const Color(0xFFC96A12)
                                                 : (isDark
-                                                    ? const Color(0xFF2DD4BF)
-                                                    : const Color(0xFF0D9488)))
+                                                    ? const Color(0xFFC44257)
+                                                    : const Color(0xFFC44257)))
                                             .withValues(alpha: 0.45),
                                       ),
                                     ),
@@ -1174,7 +1174,7 @@ class _ProfileHeader extends StatelessWidget {
                                                   ? const Color(0xFFFCD34D)
                                                   : const Color(0xFFB45309))
                                               : (isDark
-                                                  ? const Color(0xFF5EEAD4)
+                                                  ? const Color(0xFFFFB3BD)
                                                   : const Color(0xFF0F766E)),
                                         ),
                                         SizedBox(width: 4.w),
@@ -1210,7 +1210,7 @@ class _ProfileHeader extends StatelessWidget {
                                       fontWeight: FontWeight.w800,
                                       color: isDark
                                           ? Colors.white
-                                          : const Color(0xFF1F2937),
+                                          : const Color(0xFF16131A),
                                       letterSpacing: -0.4,
                                       shadows: isDark
                                           ? [
@@ -1238,7 +1238,7 @@ class _ProfileHeader extends StatelessWidget {
                                       letterSpacing: 1.2,
                                       color: isDark
                                           ? const Color(0xFFA5B4FC)
-                                          : const Color(0xFFC3122F),
+                                          : const Color(0xFF41131F),
                                       shadows: isDark
                                           ? null
                                           : [
@@ -1979,7 +1979,7 @@ class _Loading extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(8.w, top + 2.h, 12.w, 36.h),
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF16131A),
             child: Column(
               children: [
                 const Row(

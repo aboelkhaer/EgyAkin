@@ -129,12 +129,12 @@ class AboutHeroBanner extends StatelessWidget {
                       AppColors.darkCardBG,
                     ]
                   : [
-                      AppColors.primary.withOpacity(0.14),
+                      AppColors.brand(context).withOpacity(0.14),
                       AppColors.subBG,
                     ],
             ),
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: AppColors.primary.withOpacity(0.28)),
+            border: Border.all(color: AppColors.brand(context).withOpacity(0.28)),
           ),
           child: Column(
             children: [
@@ -145,7 +145,7 @@ class AboutHeroBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.18),
+                      color: AppColors.brand(context).withOpacity(0.18),
                       blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
@@ -341,7 +341,7 @@ class AboutPersonTile extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                            color: AppColors.brand(context),
                           ),
                         ),
                       ),

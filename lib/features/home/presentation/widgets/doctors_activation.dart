@@ -139,7 +139,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nl = HomeLook.of(context).nl;
-    final accent = nl?.warning ?? const Color(0xFFF59E0B);
+    final accent = nl?.warning ?? const Color(0xFFC96A12);
     // New look: the review button is the solid primary button.
     final buttonBg = nl?.primary ?? accent;
     final onButton = nl?.onPrimary ?? Colors.white;

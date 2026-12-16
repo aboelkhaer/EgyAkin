@@ -123,10 +123,11 @@ class _LatestTrendsHashtagsState extends State<LatestTrendsHashtags> {
                                                   // Or use Expanded
                                                   child: Text(
                                                     '${entry.key + 1}. #${entry.value.tag}',
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      color: Colors.blue,
+                                                      color: AppColors.brand(
+                                                          context),
                                                     ),
                                                     overflow:
                                                         TextOverflow.ellipsis,

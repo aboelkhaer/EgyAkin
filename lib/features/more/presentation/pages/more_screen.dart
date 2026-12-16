@@ -220,7 +220,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF3B82F6),
+                            iconBg: const Color(0xFF3B78E0),
                             icon: Icons.calculate_outlined,
                             title: context.tr(AppStrings.gfrCalculator),
                             subtitle: context.tr(AppStrings.clinicalTools),
@@ -229,7 +229,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFE23B52),
+                            iconBg: const Color(0xFFC44257),
                             icon: Icons.analytics_outlined,
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
@@ -250,7 +250,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFC3122F),
+                            iconBg: const Color(0xFF41131F),
                             icon: Icons.menu_book_outlined,
                             title: context.tr(AppStrings.articlesAndNews),
                             subtitle:
@@ -260,7 +260,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF0EA5E9),
+                            iconBg: const Color(0xFF3B78E0),
                             icon: Icons.local_library_outlined,
                             title: context.tr(AppStrings.kidneyGuides),
                             subtitle:
@@ -280,7 +280,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF14B8A6),
+                            iconBg: const Color(0xFFC44257),
                             icon: Icons.event_outlined,
                             title: context.tr(AppStrings.websiteEvents),
                             subtitle:
@@ -302,7 +302,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF22C55E),
+                            iconBg: const Color(0xFF2E8F5A),
                             icon: Icons.lock_outline_rounded,
                             title: context.tr(AppStrings.changePassword),
                             subtitle: context.tr(AppStrings.accountSecurity),
@@ -315,7 +315,7 @@ class _MoreScreenState extends State<MoreScreen> {
                             _MoreDivider(isDark: isDark),
                             _MoreTile(
                               isDark: isDark,
-                              iconBg: const Color(0xFFEF4444),
+                              iconBg: const Color(0xFFD23A4E),
                               icon: Icons.mark_email_unread_outlined,
                               title: context.tr(AppStrings.emailVerification),
                               subtitle: context.tr(AppStrings.verifyYourEmail),
@@ -332,7 +332,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           ],
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFEF4444),
+                            iconBg: const Color(0xFFD23A4E),
                             icon: Icons.block_rounded,
                             title: context.tr(AppStrings.blockedUsers),
                             subtitle: context.tr(AppStrings.privacySecurity),
@@ -344,7 +344,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF64748B),
+                            iconBg: const Color(0xFF6A6470),
                             icon: Icons.privacy_tip_outlined,
                             title: context.tr(AppStrings.privacyPolicy),
                             subtitle: context.tr(AppStrings.legalInformation),
@@ -363,7 +363,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF06B6D4),
+                            iconBg: const Color(0xFFC44257),
                             icon: Icons.mail_outline_rounded,
                             title: context.tr(AppStrings.contactUs),
                             subtitle: context.tr(AppStrings.getInTouch),
@@ -375,7 +375,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFF59E0B),
+                            iconBg: const Color(0xFFC96A12),
                             icon: Icons.info_outline_rounded,
                             title: context.tr(AppStrings.aboutUs),
                             subtitle: context.tr(AppStrings.aboutEgyAkin),
@@ -739,7 +739,7 @@ class _SyndicateTile extends StatelessWidget {
 
     return _MoreTile(
       isDark: isDark,
-      iconBg: const Color(0xFFF59E0B),
+      iconBg: const Color(0xFFC96A12),
       icon: Icons.badge_outlined,
       title: isPending
           ? context.tr(AppStrings.waitingForApproval)
@@ -814,7 +814,7 @@ class _ThemeTile extends StatelessWidget {
             final primary = HomeDashboardColors.primary(isDark);
             return _MoreTile(
               isDark: isDark,
-              iconBg: const Color(0xFFE23B52),
+              iconBg: const Color(0xFFC44257),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

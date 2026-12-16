@@ -527,7 +527,7 @@ class ProfileTabContent extends StatelessWidget {
     final items = <_MenuItemData>[
       _MenuItemData(
         icon: Icons.person_outline_rounded,
-        iconBg: const Color(0xFFE23B52),
+        iconBg: const Color(0xFFC44257),
         title: context.tr(AppStrings.account),
         subtitle: context.tr(AppStrings.manageYourPersonalInfo),
         onTap: () {
@@ -542,7 +542,7 @@ class ProfileTabContent extends StatelessWidget {
       items.add(
         _MenuItemData(
           icon: Icons.chat_bubble_outline_rounded,
-          iconBg: const Color(0xFF3B82F6),
+          iconBg: const Color(0xFF3B78E0),
           title: context.tr(AppStrings.consultation),
           subtitle: context.tr(AppStrings.initateOrViewConsultations),
           onTap: () {
@@ -565,7 +565,7 @@ class ProfileTabContent extends StatelessWidget {
       items.add(
         _MenuItemData(
           icon: Icons.emoji_events_outlined,
-          iconBg: const Color(0xFFF59E0B),
+          iconBg: const Color(0xFFC96A12),
           title: context.tr(AppStrings.achievements),
           subtitle: context.tr(AppStrings.exploreYourAccomplishments),
           onTap: () {
@@ -595,7 +595,7 @@ class ProfileTabContent extends StatelessWidget {
     items.add(
       _MenuItemData(
         icon: Icons.tune_rounded,
-        iconBg: const Color(0xFF22C55E),
+        iconBg: const Color(0xFF2E8F5A),
         title: context.tr(AppStrings.settingsAndMore),
         subtitle: context.tr(AppStrings.settingsAndMoreSubtitle),
         onTap: () {
@@ -725,10 +725,10 @@ class ProfileTabContent extends StatelessWidget {
             dialogIsDark ? HomeDashboardColors.cardBg(true) : Colors.white;
         final titleColor = dialogIsDark
             ? HomeDashboardColors.title(true)
-            : const Color(0xFF1F2937);
+            : const Color(0xFF16131A);
         final descColor = dialogIsDark
             ? HomeDashboardColors.subtitle(true)
-            : const Color(0xFF6B7280);
+            : const Color(0xFF6A6470);
         final primary = HomeDashboardColors.primary(dialogIsDark);
         final maxWidth = MediaQuery.sizeOf(dialogContext).width;
         final dialogWidth = maxWidth > 420 ? 340.0 : maxWidth - 48.0;
@@ -806,7 +806,7 @@ class ProfileTabContent extends StatelessWidget {
                               side: BorderSide(
                                 color: dialogIsDark
                                     ? HomeDashboardColors.border(true)
-                                    : const Color(0xFFE5E7EB),
+                                    : const Color(0xFFE4DCCD),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -1001,7 +1001,7 @@ class _ProfileHeader extends StatelessWidget {
                                 child: CircleAvatar(
                                   radius: avatarRadius,
                                   backgroundColor: isDark
-                                      ? const Color(0xFF2A2A2E)
+                                      ? const Color(0xFF3A3337)
                                       : const Color(0xFFF6F2EA),
                                   child: ClipOval(
                                     child: SizedBox(
@@ -1020,7 +1020,7 @@ class _ProfileHeader extends StatelessWidget {
                                               fontSize: 20.sp,
                                               fontWeight: FontWeight.w700,
                                               color: isDark
-                                                  ? const Color(0xFFD1D5DB)
+                                                  ? const Color(0xFFCFC6B6)
                                                   : primary,
                                             ),
                                           ),
@@ -1048,15 +1048,15 @@ class _ProfileHeader extends StatelessWidget {
                                     height: 36.w,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12.r),
-                                      gradient: const LinearGradient(
+                                      gradient: LinearGradient(
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
                                         colors: [
-                                          Color(0xFF22D3EE),
-                                          Color(0xFFC3122F),
-                                          Color(0xFFC3122F),
+                                          const Color(0xFFFFB3BD),
+                                          AppColors.brand(context),
+                                          AppColors.brand(context),
                                         ],
-                                        stops: [0.0, 0.55, 1.0],
+                                        stops: const [0.0, 0.55, 1.0],
                                       ),
                                       border: Border.all(
                                         color: Colors.white.withOpacity(
@@ -1066,7 +1066,7 @@ class _ProfileHeader extends StatelessWidget {
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: const Color(0xFF22D3EE)
+                                          color: const Color(0xFFFFB3BD)
                                               .withOpacity(
                                                   isDark ? 0.35 : 0.28),
                                           blurRadius: 14,
@@ -1120,7 +1120,7 @@ class _ProfileHeader extends StatelessWidget {
                                               child: Icon(
                                                 Icons.add_rounded,
                                                 size: 9.sp,
-                                                color: const Color(0xFFC3122F),
+                                                color: AppColors.brand(context),
                                               ),
                                             ),
                                           ),
@@ -1157,7 +1157,7 @@ class _ProfileHeader extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: isDark
                                   ? HomeDashboardColors.title(true)
-                                  : const Color(0xFF1F2937),
+                                  : const Color(0xFF16131A),
                             ),
                           ),
                         ),
@@ -1192,7 +1192,7 @@ class _ProfileHeader extends StatelessWidget {
                               size: 12.sp,
                               color: isDark
                                   ? const Color(0xFFFFB3BD)
-                                  : const Color(0xFFC3122F),
+                                  : const Color(0xFF41131F),
                             ),
                             SizedBox(width: 5.w),
                             Flexible(
@@ -1205,7 +1205,7 @@ class _ProfileHeader extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                   color: isDark
                                       ? const Color(0xFFFFB3BD)
-                                      : const Color(0xFFC3122F),
+                                      : const Color(0xFF41131F),
                                 ),
                               ),
                             ),
@@ -1307,9 +1307,9 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                         ]
                       : const [
                           Color(0xFF818CF8),
-                          Color(0xFF22D3EE),
-                          Color(0xFFE23B52),
-                          Color(0xFF67E8F9),
+                          Color(0xFFFFB3BD),
+                          Color(0xFFC44257),
+                          Color(0xFFFFB3BD),
                         ],
                   stops: const [0.0, 0.35, 0.7, 1.0],
                 ),
@@ -1357,8 +1357,8 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
               child: _GlowOrb(
                 size: 90,
                 color: isDark
-                    ? const Color(0xFF22D3EE).withOpacity(0.4)
-                    : const Color(0xFFA5F3FC).withOpacity(0.7),
+                    ? const Color(0xFFFFB3BD).withOpacity(0.4)
+                    : const Color(0xFFFFB3BD).withOpacity(0.7),
               ),
             ),
 
@@ -1378,7 +1378,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                       color: Colors.white.withOpacity(isDark ? 0.55 : 0.7),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF67E8F9).withOpacity(0.6),
+                          color: const Color(0xFFFFB3BD).withOpacity(0.6),
                           blurRadius: 6,
                         ),
                       ],
@@ -1456,12 +1456,12 @@ class _AnimatedBannerLogo extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF67E8F9).withOpacity(0.35 * glow),
+                      color: const Color(0xFFFFB3BD).withOpacity(0.35 * glow),
                       blurRadius: 16,
                       spreadRadius: 1,
                     ),
                     BoxShadow(
-                      color: const Color(0xFFE23B52).withOpacity(0.25 * glow),
+                      color: const Color(0xFFC44257).withOpacity(0.25 * glow),
                       blurRadius: 22,
                     ),
                   ],
@@ -1541,7 +1541,7 @@ class _LogoRingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFF67E8F9).withOpacity(0.35 + progress * 0.45);
+      ..color = const Color(0xFFFFB3BD).withOpacity(0.35 + progress * 0.45);
 
     const dashes = 14;
     const sweep = 6.28318 / dashes;
@@ -1616,8 +1616,8 @@ class _LiquidWavePainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: isDark
               ? [
-                  const Color(0xFFE23B52).withOpacity(0.55),
-                  const Color(0xFFC3122F).withOpacity(0.15),
+                  const Color(0xFFC44257).withOpacity(0.55),
+                  const Color(0xFF41131F).withOpacity(0.15),
                 ]
               : [
                   Colors.white.withOpacity(0.45),
@@ -1648,11 +1648,11 @@ class _LiquidWavePainter extends CustomPainter {
           end: Alignment.topRight,
           colors: isDark
               ? [
-                  const Color(0xFF22D3EE).withOpacity(0.5),
-                  const Color(0xFF2DD4BF).withOpacity(0.12),
+                  const Color(0xFFFFB3BD).withOpacity(0.5),
+                  const Color(0xFFC44257).withOpacity(0.12),
                 ]
               : [
-                  const Color(0xFF67E8F9).withOpacity(0.55),
+                  const Color(0xFFFFB3BD).withOpacity(0.55),
                   Colors.white.withOpacity(0.2),
                 ],
         ).createShader(Offset.zero & size),
@@ -1716,7 +1716,7 @@ class _BoldKidneyMarkPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 8
-        ..color = const Color(0xFF67E8F9).withOpacity(isDark ? 0.2 : 0.25)
+        ..color = const Color(0xFFFFB3BD).withOpacity(isDark ? 0.2 : 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
 
@@ -1724,7 +1724,7 @@ class _BoldKidneyMarkPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(c.dx - h * 0.08, c.dy + h * 0.02),
       5,
-      Paint()..color = const Color(0xFF22D3EE).withOpacity(0.85),
+      Paint()..color = const Color(0xFFFFB3BD).withOpacity(0.85),
     );
   }
 
@@ -1791,7 +1791,7 @@ class _VerificationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: isDark
-              ? const Color(0xFF22C55E).withOpacity(0.35)
+              ? const Color(0xFF2E8F5A).withOpacity(0.35)
               : const Color(0xFFA7F3D0),
         ),
       ),
@@ -1802,13 +1802,13 @@ class _VerificationCard extends StatelessWidget {
             height: 34.r,
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xFF22C55E).withOpacity(0.28)
+                  ? const Color(0xFF2E8F5A).withOpacity(0.28)
                   : const Color(0xFFD1FAE5),
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: Icon(
               Icons.verified_rounded,
-              color: isDark ? const Color(0xFF4ADE80) : const Color(0xFF10B981),
+              color: isDark ? const Color(0xFF2E8F5A) : const Color(0xFF2E8F5A),
               size: 18.sp,
             ),
           ),
@@ -1822,7 +1822,7 @@ class _VerificationCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.5.sp,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF1F2937),
+                    color: isDark ? Colors.white : const Color(0xFF16131A),
                   ),
                 ),
                 SizedBox(height: 1.h),
@@ -1832,8 +1832,8 @@ class _VerificationCard extends StatelessWidget {
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w500,
                     color: isDark
-                        ? const Color(0xFF9CA3AF)
-                        : const Color(0xFF6B7280),
+                        ? const Color(0xFF948A7B)
+                        : const Color(0xFF6A6470),
                   ),
                 ),
               ],
@@ -1881,7 +1881,7 @@ class _StatsGrid extends StatelessWidget {
                 child: _StatTile(
                   isDark: isDark,
                   icon: Icons.people_alt_rounded,
-                  iconBg: const Color(0xFFE23B52),
+                  iconBg: const Color(0xFFC44257),
                   value: patients,
                   label: context.tr(AppStrings.patients),
                   onTap: onPatients,
@@ -1892,7 +1892,7 @@ class _StatsGrid extends StatelessWidget {
                 child: _StatTile(
                   isDark: isDark,
                   icon: Icons.workspace_premium_rounded,
-                  iconBg: const Color(0xFFF59E0B),
+                  iconBg: const Color(0xFFC96A12),
                   value: score,
                   label: context.tr(AppStrings.score),
                   onTap: onScore,
@@ -1908,7 +1908,7 @@ class _StatsGrid extends StatelessWidget {
               child: _StatTile(
                 isDark: isDark,
                 icon: Icons.bookmark_rounded,
-                iconBg: const Color(0xFF3B82F6),
+                iconBg: const Color(0xFF3B78E0),
                 value: savedPosts,
                 label: context.tr(AppStrings.savedPosts),
                 onTap: onSaved,
@@ -1919,7 +1919,7 @@ class _StatsGrid extends StatelessWidget {
               child: _StatTile(
                 isDark: isDark,
                 icon: Icons.article_rounded,
-                iconBg: const Color(0xFF22C55E),
+                iconBg: const Color(0xFF2E8F5A),
                 value: allPosts,
                 label: context.tr(AppStrings.allPosts),
                 onTap: onAllPosts,

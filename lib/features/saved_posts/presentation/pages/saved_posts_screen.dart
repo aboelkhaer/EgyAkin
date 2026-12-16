@@ -602,7 +602,7 @@ class _PostsListHeader extends StatelessWidget {
                           Icons.arrow_back_ios_new_rounded,
                           size: 16.sp,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1F2937),
+                              isDark ? Colors.white : const Color(0xFF16131A),
                         ),
                       ),
                     ),
@@ -628,7 +628,7 @@ class _SavedPostsEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final border = isDark
         ? Colors.white.withOpacity(0.06)
         : const Color(0xFFE4DCCD);

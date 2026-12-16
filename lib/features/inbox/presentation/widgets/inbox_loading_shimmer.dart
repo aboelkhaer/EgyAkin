@@ -14,9 +14,9 @@ class InboxLoadingShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaffold = HomeDashboardColors.scaffold(isDark);
     final primary = HomeDashboardColors.primary(isDark);
-    final base = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEFE9DE);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3A3A) : const Color(0xFFF6F2EA);
+        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
 
     return Scaffold(
       backgroundColor: scaffold,
@@ -33,12 +33,12 @@ class InboxLoadingShimmer extends StatelessWidget {
                   end: Alignment.bottomLeft,
                   colors: isDark
                       ? [
-                          const Color(0xFFC3122F).withOpacity(0.40),
-                          const Color(0xFFC3122F).withOpacity(0.18),
-                          const Color(0xFFC3122F).withOpacity(0.0),
+                          const Color(0xFF41131F).withOpacity(0.40),
+                          const Color(0xFF41131F).withOpacity(0.18),
+                          const Color(0xFF41131F).withOpacity(0.0),
                         ]
                       : [
-                          const Color(0xFFE23B52).withOpacity(0.36),
+                          const Color(0xFFC44257).withOpacity(0.36),
                           const Color(0xFFFFB3BD).withOpacity(0.16),
                           const Color(0xFFFFB3BD).withOpacity(0.0),
                         ],

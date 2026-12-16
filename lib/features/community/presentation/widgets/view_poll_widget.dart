@@ -439,7 +439,7 @@ class _PollHeader extends StatelessWidget {
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w800,
                           height: 1.25,
-                          fontFamily: 'Tajawal',
+                          fontFamily: 'IBMPlexSansArabic',
                           color: HomeDashboardColors.title(isDark),
                         ),
                       ),
@@ -531,7 +531,7 @@ class _PollOptionTileState extends State<_PollOptionTile> {
     final primary = widget.primary;
     final isDark = widget.isDark;
     final accent = isLeading && !selected
-        ? const Color(0xFFD97706)
+        ? const Color(0xFFC96A12)
         : primary;
 
     final track = isDark
@@ -541,8 +541,8 @@ class _PollOptionTileState extends State<_PollOptionTile> {
         ? [primary.withOpacity(isDark ? 0.42 : 0.26), primary.withOpacity(0.08)]
         : isLeading
             ? [
-                const Color(0xFFF59E0B).withOpacity(isDark ? 0.32 : 0.18),
-                const Color(0xFFFBBF24).withOpacity(0.06),
+                const Color(0xFFC96A12).withOpacity(isDark ? 0.32 : 0.18),
+                const Color(0xFFC96A12).withOpacity(0.06),
               ]
             : [
                 primary.withOpacity(isDark ? 0.22 : 0.12),
@@ -563,7 +563,7 @@ class _PollOptionTileState extends State<_PollOptionTile> {
                 color: selected
                     ? primary
                     : isLeading
-                        ? const Color(0xFFF59E0B).withOpacity(0.5)
+                        ? const Color(0xFFC96A12).withOpacity(0.5)
                         : HomeDashboardColors.border(isDark).withOpacity(0.75),
                 width: 1.2,
               ),
@@ -626,7 +626,7 @@ class _PollOptionTileState extends State<_PollOptionTile> {
                               // when selection changes.
                               fontWeight: FontWeight.w700,
                               height: 1.3,
-                              fontFamily: 'Tajawal',
+                              fontFamily: 'IBMPlexSansArabic',
                               color: HomeDashboardColors.title(isDark),
                             ),
                           ),
@@ -720,7 +720,7 @@ class _IndexChip extends StatelessWidget {
         color: selected
             ? primary
             : isLeading
-                ? const Color(0xFFF59E0B)
+                ? const Color(0xFFC96A12)
                 : (isDark
                     ? Colors.white.withOpacity(0.07)
                     : Colors.white.withOpacity(0.9)),
@@ -1006,7 +1006,7 @@ class _AddOptionRowState extends State<_AddOptionRow>
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
-                  fontFamily: 'Tajawal',
+                  fontFamily: 'IBMPlexSansArabic',
                   color: HomeDashboardColors.title(isDark),
                 ),
                 decoration: InputDecoration(

@@ -328,15 +328,15 @@ class _SelectedFileTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.12),
+                color: AppColors.brand(context).withOpacity(0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 extension,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
             ),
@@ -519,7 +519,7 @@ class _AnalyzeActionButton extends StatelessWidget {
                     Colors.grey.shade400,
                   ]
                 : [
-                    AppColors.primary,
+                    AppColors.brand(context),
                     const Color(0xFF5A8BFF),
                   ],
           ),
@@ -527,7 +527,7 @@ class _AnalyzeActionButton extends StatelessWidget {
               ? []
               : [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.35),
+                    color: AppColors.brand(context).withOpacity(0.35),
                     blurRadius: 12,
                     offset: const Offset(0, 6),
                   )
@@ -675,7 +675,7 @@ class _StepLine extends StatelessWidget {
     final color = done
         ? Colors.green
         : active
-            ? AppColors.primary
+            ? AppColors.brand(context)
             : Colors.grey;
     return Row(
       children: [

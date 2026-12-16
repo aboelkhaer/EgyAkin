@@ -94,7 +94,7 @@ IconData _getIcon(DialogType dialogType) {
 Color _getIconColor(DialogType dialogType, bool isDarkMode) {
   switch (dialogType) {
     case DialogType.error:
-      return isDarkMode ? Colors.red.shade300 : Colors.red.shade700;
+      return isDarkMode ? const Color(0xFFE4677A) : const Color(0xFF8E1426);
     case DialogType.information:
       return isDarkMode ? AppColors.darkPrimary : AppColors.primary;
     case DialogType.success:

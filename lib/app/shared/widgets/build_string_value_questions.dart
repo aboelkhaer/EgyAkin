@@ -151,7 +151,7 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final muted = isDark ? AppColors.darkDescription : Colors.grey;
-        final title = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+        final title = isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         // Desktop: 44px sheet field with token colours and 15px text.
         final desktop = context.isDesktopLayout;
         final t = context.tokens;
@@ -169,7 +169,7 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
                         ? t.primary
                         : t.inputBorder)
                 : hasError
-                    ? const Color(0xFFEF4444)
+                    ? const Color(0xFFD23A4E)
                     : _focusNode.hasFocus
                         ? primary
                         : (isDark ? AppColors.darkBorder : Colors.grey.shade300);
@@ -248,7 +248,7 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
                           : TextStyle(
                               fontSize: 9.sp,
                               height: 1.2,
-                              color: const Color(0xFFEF4444),
+                              color: const Color(0xFFD23A4E),
                             ),
                     ),
                   ),

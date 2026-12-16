@@ -81,13 +81,13 @@ class HomeToolsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final nl = HomeLook.of(context).nl;
     final cardBg =
-        nl?.surface ?? (isDark ? const Color(0xFF1C1C1E) : Colors.white);
+        nl?.surface ?? (isDark ? const Color(0xFF342E31) : Colors.white);
     final iconBg = nl?.segmentTrack ??
         (isDark
             ? const Color(0xFF342E31)
             : HomeLook.of(context).primary.withOpacity(0.1));
     final iconColor = nl?.accent ??
-        (isDark ? const Color(0xFFE23B52) : HomeLook.of(context).primary);
+        (isDark ? const Color(0xFFC44257) : HomeLook.of(context).primary);
     final labelColor = nl?.text ??
         (isDark ? const Color(0xFFE0E0E0) : HomeLook.of(context).title);
 

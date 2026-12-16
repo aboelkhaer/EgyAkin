@@ -651,7 +651,7 @@ class _PatientsScreenHeader extends StatelessWidget {
                     child: Icon(
                       Icons.arrow_back_ios_new_rounded,
                       size: 16.sp,
-                      color: isDark ? Colors.white : const Color(0xFF1F2937),
+                      color: isDark ? Colors.white : const Color(0xFF16131A),
                     ),
                   ),
                 ),
@@ -698,7 +698,7 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = color ??
-        (isDark ? Colors.white : const Color(0xFF1F2937));
+        (isDark ? Colors.white : const Color(0xFF16131A));
 
     return Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,

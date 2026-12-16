@@ -612,7 +612,7 @@ class _MultiSelectField extends StatelessWidget {
                 padding: EdgeInsets.only(top: 4.h),
                 child: Text(
                   state.errorText!,
-                  style: TextStyle(color: Colors.red, fontSize: 11.sp),
+                  style: TextStyle(color: const Color(0xFFD23A4E), fontSize: 11.sp),
                 ),
               ),
           ],

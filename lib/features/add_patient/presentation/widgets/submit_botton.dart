@@ -11,7 +11,7 @@ class SubmitButton extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final buttonColor =
-            isDark ? const Color(0xFFC3122F) : AppColors.primary;
+            isDark ? const Color(0xFF41131F) : AppColors.primary;
 
         return Padding(
           padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 2.h),

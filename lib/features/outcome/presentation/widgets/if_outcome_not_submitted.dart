@@ -374,7 +374,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                   final questionId = question.id.toString();
                                   final isRequired =
                                       question.mandatory == true;
-                                  const errorRed = Color(0xFFEF4444);
+                                  const errorRed = Color(0xFFD23A4E);
                                   final showAi = _shouldShowAiBadge(
                                     cubit: cubit,
                                     question: question,
@@ -1037,15 +1037,15 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                   color: isSelected
                       ? primaryLocal.withValues(alpha: isDarkMode ? 0.28 : 0.14)
                       : (isDarkMode
-                          ? const Color(0xFF2A2A2E)
-                          : const Color(0xFFF3F4F6)),
+                          ? const Color(0xFF3A3337)
+                          : const Color(0xFFEFE9DE)),
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
                     color: isSelected
                         ? primaryLocal.withValues(alpha: 0.55)
                         : (isDarkMode
                             ? Colors.white.withValues(alpha: 0.08)
-                            : const Color(0xFFE5E7EB)),
+                            : const Color(0xFFE4DCCD)),
                   ),
                 ),
                 child: Text(
@@ -1057,7 +1057,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                         ? (isDarkMode ? Colors.white : primaryLocal)
                         : (isDarkMode
                             ? Colors.white70
-                            : const Color(0xFF4B5563)),
+                            : const Color(0xFF4A444F)),
                   ),
                 ),
               ),
@@ -1082,11 +1082,11 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
         final primaryLocal =
             isDarkMode ? AppColors.darkPrimary : AppColors.primary;
         final fieldBg =
-            isDarkMode ? const Color(0xFF2A2A2E) : const Color(0xFFF3F4F6);
+            isDarkMode ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
         final mutedLocal =
-            isDarkMode ? Colors.white54 : const Color(0xFF6B7280);
+            isDarkMode ? Colors.white54 : const Color(0xFF6A6470);
         final titleLocal =
-            isDarkMode ? Colors.white : const Color(0xFF111827);
+            isDarkMode ? Colors.white : const Color(0xFF16131A);
         final hasStoredAnswer = cubit.formData.containsKey(qidDate) ||
             (questionAnswer != null &&
                 questionAnswer.toString().trim().isNotEmpty);
@@ -1111,14 +1111,14 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                               ? ColorScheme.dark(
                                   primary: primaryLocal,
                                   onPrimary: Colors.white,
-                                  surface: const Color(0xFF1C1C1E),
+                                  surface: const Color(0xFF342E31),
                                   onSurface: Colors.white,
                                 )
                               : ColorScheme.light(
                                   primary: primaryLocal,
                                   onPrimary: Colors.white,
                                   surface: Colors.white,
-                                  onSurface: const Color(0xFF111827),
+                                  onSurface: const Color(0xFF16131A),
                                 ),
                         ),
                         child: child!,

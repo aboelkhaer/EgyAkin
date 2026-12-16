@@ -209,7 +209,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.18),
+                          color: AppColors.brand(context).withOpacity(0.18),
                           blurRadius: 40,
                           offset: const Offset(0, -12),
                         ),
@@ -268,7 +268,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withOpacity(0.2)
-                    : const Color(0xFFD1D5DB),
+                    : const Color(0xFFCFC6B6),
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
@@ -281,12 +281,12 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                   Container(
                     width: 40.r,
                     height: 40.r,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
                         colors: [
-                          AppColors.primary,
-                          Color(0xFFC3122F),
+                          AppColors.brand(context),
+                          AppColors.brand(context),
                         ],
                       ),
                     ),
@@ -318,10 +318,10 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                               height: 6.r,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: const Color(0xFF34D399),
+                                color: const Color(0xFF2E8F5A),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF34D399)
+                                    color: const Color(0xFF2E8F5A)
                                         .withOpacity(0.55),
                                     blurRadius: 6,
                                   ),
@@ -361,12 +361,12 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                             const Color(0xFF342E31),
                           ]
                         : [
-                            AppColors.primary.withOpacity(0.12),
+                            AppColors.brand(context).withOpacity(0.12),
                             const Color(0xFFF6F2EA),
                           ],
                   ),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.25),
+                    color: AppColors.brand(context).withOpacity(0.25),
                   ),
                 ),
                 child: Row(
@@ -428,7 +428,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       child: _StatPill(
                         label: context.tr(AppStrings.deliveredTo),
                         value: '$deliveredN',
-                        color: const Color(0xFFE23B52),
+                        color: const Color(0xFFC44257),
                         isDark: isDark,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                         _section(
                           context: context,
                           title: context.tr(AppStrings.deliveredTo),
-                          accent: const Color(0xFFE23B52),
+                          accent: const Color(0xFFC44257),
                           icon: Icons.done_all_rounded,
                           people: delivered,
                           kind: ChatDeliveryReceiptKind.delivered,
@@ -645,7 +645,7 @@ class _ReceiptProgressBar extends StatelessWidget {
             if (delivered > 0)
               Expanded(
                 flex: delivered,
-                child: Container(color: const Color(0xFFE23B52)),
+                child: Container(color: const Color(0xFFC44257)),
               ),
             if (remaining > 0)
               Expanded(
@@ -653,7 +653,7 @@ class _ReceiptProgressBar extends StatelessWidget {
                 child: Container(
                   color: isDark
                       ? Colors.white.withOpacity(0.12)
-                      : const Color(0xFFE5E7EB),
+                      : const Color(0xFFE4DCCD),
                 ),
               ),
             if (seen == 0 && delivered == 0 && remaining == 0)
@@ -662,7 +662,7 @@ class _ReceiptProgressBar extends StatelessWidget {
                 child: Container(
                   color: isDark
                       ? Colors.white.withOpacity(0.08)
-                      : const Color(0xFFE5E7EB),
+                      : const Color(0xFFE4DCCD),
                 ),
               ),
           ],
@@ -748,18 +748,18 @@ class _EmptyWaitingState extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.primary.withOpacity(0.35),
-                    const Color(0xFFC3122F).withOpacity(0.2),
+                    AppColors.brand(context).withOpacity(0.35),
+                    AppColors.brand(context).withOpacity(0.2),
                   ],
                 ),
                 border: Border.all(
-                  color: AppColors.primary.withOpacity(0.35),
+                  color: AppColors.brand(context).withOpacity(0.35),
                 ),
               ),
               child: Icon(
                 Icons.mark_chat_unread_rounded,
                 size: 26.sp,
-                color: AppColors.primary,
+                color: AppColors.brand(context),
               ),
             ),
             SizedBox(height: 14.h),
@@ -866,7 +866,7 @@ class _ReceiptUserRow extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.brand(context),
                           ),
                         ),
                       ),

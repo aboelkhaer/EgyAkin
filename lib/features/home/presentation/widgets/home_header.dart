@@ -396,9 +396,9 @@ class _AddButton extends StatelessWidget {
     // New look: the solid primary button.
     final nl = HomeLook.of(context).nl;
     final fill = nl?.primary ??
-        (isDark ? const Color(0xFF463E42) : const Color(0xFFC3122F));
+        (isDark ? const Color(0xFF463E42) : const Color(0xFF41131F));
     final border = nl?.primary ??
-        (isDark ? const Color(0xFFE23B52) : const Color(0xFFE23B52));
+        (isDark ? const Color(0xFFC44257) : const Color(0xFFC44257));
     final iconColor = nl?.onPrimary ??
         (isDark ? const Color(0xFFFFB3BD) : const Color(0xFFEFE9DE));
 

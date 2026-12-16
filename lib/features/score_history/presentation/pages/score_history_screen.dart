@@ -102,7 +102,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withOpacity(0.18)
-                            : const Color(0xFFD1D5DB),
+                            : const Color(0xFFCFC6B6),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),

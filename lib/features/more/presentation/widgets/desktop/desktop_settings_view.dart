@@ -62,14 +62,14 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.general),
       rows: [
         SettingsRow(
-          color: const Color(0xFF3B82F6),
+          color: const Color(0xFF3B78E0),
           icon: Icons.calculate_outlined,
           title: context.tr(AppStrings.gfrCalculator),
           subtitle: context.tr(AppStrings.clinicalTools),
           onTap: onGfr,
         ),
         SettingsRow(
-          color: const Color(0xFFE23B52),
+          color: const Color(0xFFC44257),
           icon: Icons.analytics_outlined,
           title: context.tr(AppStrings.analytics),
           subtitle: context.tr(AppStrings.insightsAndReports),
@@ -82,7 +82,7 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.privacySecurity),
       rows: [
         SettingsRow(
-          color: const Color(0xFF22C55E),
+          color: const Color(0xFF2E8F5A),
           icon: Icons.lock_outline_rounded,
           title: context.tr(AppStrings.changePassword),
           subtitle: context.tr(AppStrings.accountSecurity),
@@ -90,7 +90,7 @@ class DesktopSettingsView extends StatelessWidget {
         ),
         if (showEmailVerification)
           SettingsRow(
-            color: const Color(0xFFEF4444),
+            color: const Color(0xFFD23A4E),
             icon: Icons.mark_email_unread_outlined,
             title: context.tr(AppStrings.emailVerification),
             subtitle: context.tr(AppStrings.verifyYourEmail),
@@ -98,14 +98,14 @@ class DesktopSettingsView extends StatelessWidget {
           ),
         if (showSyndicate) _SyndicateRow(homeDataModel: homeDataModel),
         SettingsRow(
-          color: const Color(0xFFEF4444),
+          color: const Color(0xFFD23A4E),
           icon: Icons.block_rounded,
           title: context.tr(AppStrings.blockedUsers),
           subtitle: context.tr(AppStrings.privacySecurity),
           onTap: onBlockedUsers,
         ),
         SettingsRow(
-          color: const Color(0xFF64748B),
+          color: const Color(0xFF6A6470),
           icon: Icons.privacy_tip_outlined,
           title: context.tr(AppStrings.privacyPolicy),
           subtitle: context.tr(AppStrings.legalInformation),
@@ -126,14 +126,14 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.support),
       rows: [
         SettingsRow(
-          color: const Color(0xFF06B6D4),
+          color: const Color(0xFFC44257),
           icon: Icons.mail_outline_rounded,
           title: context.tr(AppStrings.contactUs),
           subtitle: context.tr(AppStrings.getInTouch),
           onTap: onContactUs,
         ),
         SettingsRow(
-          color: const Color(0xFFF59E0B),
+          color: const Color(0xFFC96A12),
           icon: Icons.info_outline_rounded,
           title: context.tr(AppStrings.aboutUs),
           subtitle: context.tr(AppStrings.aboutEgyAkin),
@@ -151,14 +151,14 @@ class DesktopSettingsView extends StatelessWidget {
           title: context.tr(AppStrings.adminTools),
           rows: [
             SettingsRow(
-              color: const Color(0xFFF59E0B),
+              color: const Color(0xFFC96A12),
               icon: Icons.restart_alt_rounded,
               title: context.tr(AppStrings.clearUpdateMessageToShowItAgain),
               subtitle: context.tr(AppStrings.adminOnlyClearUpdateMessageFlag),
               onTap: onClearUpdateFlag,
             ),
             SettingsRow(
-              color: const Color(0xFF64748B),
+              color: const Color(0xFF6A6470),
               icon: Icons.admin_panel_settings_outlined,
               title: context.tr(AppStrings.showCurrentUserPermissions),
               onTap: onShowPermissions,
@@ -363,7 +363,7 @@ class _SyndicateRow extends StatelessWidget {
     final isPending = homeDataModel.isSyndicateCardRequired ==
         VerificationBySyndicateCard.Pending.name;
     return SettingsRow(
-      color: const Color(0xFFF59E0B),
+      color: const Color(0xFFC96A12),
       icon: Icons.badge_outlined,
       title: isPending
           ? context.tr(AppStrings.waitingForApproval)
@@ -416,7 +416,7 @@ class _LanguageRow extends StatelessWidget {
             state is LocalizationLoaded ? state.locale.languageCode : 'en';
         return SettingsRow(
           key: const ValueKey('settings-language'),
-          color: const Color(0xFF06B6D4),
+          color: const Color(0xFFC44257),
           icon: Icons.language_rounded,
           title: context.tr('language'),
           subtitle: context.tr(AppStrings.appLanguage),
@@ -522,7 +522,7 @@ class _ThemeRow extends StatelessWidget {
             void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
             return SettingsRow(
               key: ValueKey('settings-theme-${dark ? 'dark' : 'light'}'),
-              color: const Color(0xFFE23B52),
+              color: const Color(0xFFC44257),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

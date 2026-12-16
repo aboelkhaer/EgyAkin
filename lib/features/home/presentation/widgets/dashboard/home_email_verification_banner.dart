@@ -53,9 +53,9 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                       Color(0xFF0E7490),
                     ]
                   : const [
-                      Color(0xFFC3122F),
-                      Color(0xFFC3122F),
-                      Color(0xFF06B6D4),
+                      Color(0xFF41131F),
+                      Color(0xFF41131F),
+                      Color(0xFFC44257),
                     ],
             ),
             boxShadow: nl != null
@@ -63,8 +63,8 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                 : [
               BoxShadow(
                 color: (isDark
-                        ? const Color(0xFFC3122F)
-                        : const Color(0xFFC3122F))
+                        ? const Color(0xFF41131F)
+                        : const Color(0xFF41131F))
                     .withOpacity(0.35),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
@@ -96,7 +96,7 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: nl?.panelGlow ??
-                          const Color(0xFF22D3EE).withOpacity(0.18),
+                          const Color(0xFFFFB3BD).withOpacity(0.18),
                     ),
                   ),
                 ),
@@ -177,14 +177,14 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11.5.sp,
                                       fontWeight: FontWeight.w800,
-                                      color: nl?.panel ?? const Color(0xFFC3122F),
+                                      color: nl?.panel ?? AppColors.brand(context),
                                     ),
                                   ),
                                   SizedBox(width: 4.w),
                                   Icon(
                                     Icons.arrow_forward_rounded,
                                     size: 14.sp,
-                                    color: nl?.panel ?? const Color(0xFFC3122F),
+                                    color: nl?.panel ?? AppColors.brand(context),
                                   ),
                                 ],
                               ),
@@ -237,7 +237,7 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = isVerified
         ? HomeLook.of(context).success
-        : const Color(0xFFF59E0B);
+        : const Color(0xFFC96A12);
     final cardBg = HomeLook.of(context).cardBg;
     final title = isVerified
         ? context.tr(AppStrings.emailVerified)
@@ -298,7 +298,7 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: isDark
                             ? HomeLook.of(context).title
-                            : const Color(0xFF111827),
+                            : const Color(0xFF16131A),
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -311,7 +311,7 @@ class ProfileEmailVerificationStatus extends StatelessWidget {
                         height: 1.3,
                         color: isDark
                             ? HomeLook.of(context).subtitle
-                            : const Color(0xFF6B7280),
+                            : const Color(0xFF6A6470),
                       ),
                     ),
                   ],

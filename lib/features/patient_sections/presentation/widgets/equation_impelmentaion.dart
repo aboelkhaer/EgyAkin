@@ -26,9 +26,9 @@ class EquationImplementation extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final cardBg = isDark ? AppColors.darkCardBG : Colors.white;
-        final titleColor = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+        final titleColor = isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         final labelColor =
-            isDark ? AppColors.darkDescription : const Color(0xFF6B7280);
+            isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
         final headerBg = isDark
             ? AppColors.darkPrimary.withOpacity(0.18)
             : const Color(0xFFEFE9DE);

@@ -24,11 +24,11 @@ class SectionCard extends StatelessWidget {
         final cardBg = isDark ? AppColors.darkCardBG : Colors.white;
         final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
         final titleColor =
-            isDark ? AppColors.darkTitle : const Color(0xFF111827);
+            isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         final muted =
-            isDark ? AppColors.darkDescription : const Color(0xFF9CA3AF);
-        const pending = Color(0xFFF59E0B);
-        const completed = Color(0xFF22C55E);
+            isDark ? AppColors.darkDescription : const Color(0xFF948A7B);
+        const pending = Color(0xFFC96A12);
+        const completed = Color(0xFF2E8F5A);
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
 
         final timeAgo = (updatedAt == null || updatedAt!.toString().isEmpty)

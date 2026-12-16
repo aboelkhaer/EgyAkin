@@ -229,7 +229,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final scaffold = HomeDashboardColors.scaffold(isDark);
-        final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+        final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
         final titleColor = HomeDashboardColors.title(isDark);
         final muted = HomeDashboardColors.subtitle(isDark);
 
@@ -508,7 +508,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                               question.question ==
                                                   AppStrings.nationalID;
                                       final questionId = question.id.toString();
-                                      const errorRed = Color(0xFFEF4444);
+                                      const errorRed = Color(0xFFD23A4E);
                                       final showAi = _shouldShowAiBadge(
                                         cubit: cubit,
                                         question: question,
@@ -1196,15 +1196,15 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                   color: isSelected
                       ? primaryLocal.withValues(alpha: isDarkModeLocal ? 0.28 : 0.14)
                       : (isDarkModeLocal
-                          ? const Color(0xFF2A2A2E)
-                          : const Color(0xFFF3F4F6)),
+                          ? const Color(0xFF3A3337)
+                          : const Color(0xFFEFE9DE)),
                   borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(
                     color: isSelected
                         ? primaryLocal.withValues(alpha: 0.55)
                         : (isDarkModeLocal
                             ? Colors.white.withValues(alpha: 0.08)
-                            : const Color(0xFFE5E7EB)),
+                            : const Color(0xFFE4DCCD)),
                   ),
                 ),
                 child: Text(
@@ -1216,7 +1216,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                         ? (isDarkModeLocal ? Colors.white : primaryLocal)
                         : (isDarkModeLocal
                             ? Colors.white70
-                            : const Color(0xFF4B5563)),
+                            : const Color(0xFF4A444F)),
                   ),
                 ),
               ),
@@ -1339,7 +1339,7 @@ class _AddPatientLoadingView extends StatelessWidget {
                 height: 48.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                  color: isDark ? const Color(0xFF342E31) : Colors.white,
                   border: Border.all(
                     color: primary.withValues(alpha: 0.35),
                   ),
@@ -1369,7 +1369,7 @@ class _AddPatientLoadingView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF111827),
+                color: isDark ? Colors.white : const Color(0xFF16131A),
               ),
             ),
             SizedBox(height: 6.h),
@@ -1379,7 +1379,7 @@ class _AddPatientLoadingView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white54 : const Color(0xFF6B7280),
+                color: isDark ? Colors.white54 : const Color(0xFF6A6470),
               ),
             ),
           ],
@@ -1396,9 +1396,9 @@ class _AddPatientFooterSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE4DCCD);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
     final highlight =
-        isDark ? const Color(0xFF3A3A40) : const Color(0xFFF5F5F7);
+        isDark ? const Color(0xFF3A3A40) : const Color(0xFFFBF8F2);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 2.h),
@@ -1523,7 +1523,7 @@ class _RoundIconButton extends StatelessWidget {
         height: 38.r,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF2A2A2E) : Colors.white,
+          color: isDark ? const Color(0xFF3A3337) : Colors.white,
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
@@ -1575,7 +1575,7 @@ class _MicButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFE23B52), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFC44257), 0.35)!,
                 ],
               ),
               boxShadow: [

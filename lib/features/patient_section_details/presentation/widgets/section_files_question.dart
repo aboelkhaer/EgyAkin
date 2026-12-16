@@ -48,13 +48,13 @@ class _SectionFilesQuestionState extends State<SectionFilesQuestion>
       widget.isDark ? AppColors.darkPrimary : AppColors.primary;
 
   Color get _title =>
-      widget.isDark ? Colors.white : const Color(0xFF111827);
+      widget.isDark ? Colors.white : const Color(0xFF16131A);
 
   Color get _muted =>
-      widget.isDark ? Colors.white54 : const Color(0xFF6B7280);
+      widget.isDark ? Colors.white54 : const Color(0xFF6A6470);
 
   Color get _surface =>
-      widget.isDark ? const Color(0xFF2A2A2E) : const Color(0xFFF6F2EA);
+      widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFF6F2EA);
 
   List<dynamic> _filesFor(PatientSectionDetailsCubit cubit) {
     final qid = cubit.questionModelList[widget.questionIndex].id.toString();

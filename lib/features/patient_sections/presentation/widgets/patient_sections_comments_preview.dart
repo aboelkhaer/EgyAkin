@@ -137,7 +137,7 @@ class _PatientSectionsCommentsPreviewState
                   letterSpacing: 0.7,
                   color: isDark
                       ? const Color(0xFF9A96A6)
-                      : const Color(0xFF9CA3AF),
+                      : const Color(0xFF948A7B),
                 ),
               ),
               if (_totalCount > 0) ...[
@@ -171,7 +171,7 @@ class _PatientSectionsCommentsPreviewState
                   height: 1,
                   color: isDark
                       ? const Color(0xFF2E2E36)
-                      : const Color(0xFFE5E7EB),
+                      : const Color(0xFFE4DCCD),
                 ),
               ),
             ],
@@ -307,7 +307,7 @@ class _PatientSectionsCommentsPreviewState
                                           primary,
                                           Color.lerp(
                                             primary,
-                                            const Color(0xFF1F2937),
+                                            const Color(0xFF16131A),
                                             0.28,
                                           )!,
                                         ],

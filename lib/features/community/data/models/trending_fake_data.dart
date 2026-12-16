@@ -73,33 +73,33 @@ class _TrendStyle {
 const List<_TrendStyle> _styles = [
   _TrendStyle(
     icon: Icons.local_fire_department_rounded,
-    lightColors: [Color(0xFFE23B52), Color(0xFFC3122F)],
-    darkColors: [Color(0xFFE23B52), Color(0xFF8E0E23)],
+    lightColors: [Color(0xFFC44257), Color(0xFF41131F)],
+    darkColors: [Color(0xFFC44257), Color(0xFF8E0E23)],
     accent: Color(0xFFFFB3BD),
   ),
   _TrendStyle(
     icon: Icons.groups_rounded,
     lightColors: [Color(0xFFDBEAFE), Color(0xFFBFDBFE)],
     darkColors: [Color(0xFF0C1E38), Color(0xFF122A4A)],
-    accent: Color(0xFF60A5FA),
+    accent: Color(0xFF3B78E0),
   ),
   _TrendStyle(
     icon: Icons.favorite_rounded,
     lightColors: [Color(0xFFD1FAE5), Color(0xFFA7F3D0)],
     darkColors: [Color(0xFF0C241C), Color(0xFF123528)],
-    accent: Color(0xFF34D399),
+    accent: Color(0xFF2E8F5A),
   ),
   _TrendStyle(
     icon: Icons.medical_services_rounded,
     lightColors: [Color(0xFFFFEDD5), Color(0xFFFED7AA)],
     darkColors: [Color(0xFF2A1D0C), Color(0xFF3A2810)],
-    accent: Color(0xFFFBBF24),
+    accent: Color(0xFFC96A12),
   ),
   _TrendStyle(
     icon: Icons.shield_rounded,
     lightColors: [Color(0xFFCCFBF1), Color(0xFF99F6E4)],
     darkColors: [Color(0xFF0C2422), Color(0xFF123330)],
-    accent: Color(0xFF2DD4BF),
+    accent: Color(0xFFC44257),
   ),
   _TrendStyle(
     icon: Icons.tag_rounded,

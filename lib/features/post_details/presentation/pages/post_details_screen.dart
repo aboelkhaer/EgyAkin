@@ -51,7 +51,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
           RefreshIndicator(
             onRefresh: () =>
                 cubit.getPostComments(widget.postModel.id.toString()),
-            color: AppColors.primary,
+            color: AppColors.brand(context),
             child: SingleChildScrollView(
               controller: cubit.postDetailsScrollController,
               physics: const AlwaysScrollableScrollPhysics(),
@@ -79,10 +79,10 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                         errorWidget: (context, url, error) {
                           return Container(
                             color: Colors.transparent,
-                            child: const Center(
+                            child: Center(
                               child: Icon(
                                 Icons.error_outline,
-                                color: AppColors.primary,
+                                color: AppColors.brand(context),
                                 size: 40.0,
                               ),
                             ),

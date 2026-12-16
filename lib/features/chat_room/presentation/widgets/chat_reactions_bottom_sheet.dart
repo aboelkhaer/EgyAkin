@@ -128,16 +128,16 @@ class _ChatReactionsBottomSheetState extends State<ChatReactionsBottomSheet> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final titleColor = isDark ? Colors.white : const Color(0xFF111827);
+        final titleColor = isDark ? Colors.white : const Color(0xFF16131A);
         final muted = isDark
             ? Colors.white.withOpacity(0.55)
-            : const Color(0xFF6B7280);
+            : const Color(0xFF6A6470);
         final divider = isDark
             ? Colors.white.withOpacity(0.06)
             : const Color(0xFFEEF0F4);
         final chipBg = isDark
             ? Colors.white.withOpacity(0.06)
-            : const Color(0xFFF3F4F6);
+            : const Color(0xFFEFE9DE);
 
         final total = widget.reactions.fold<int>(0, (s, g) => s + g.count);
         final users = _selectedGroup.users;
@@ -171,7 +171,7 @@ class _ChatReactionsBottomSheetState extends State<ChatReactionsBottomSheet> {
                         end: Alignment.bottomRight,
                         colors: [
                           AppColors.primary.withOpacity(0.9),
-                          const Color(0xFFE23B52),
+                          const Color(0xFFC44257),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12.r),
@@ -339,7 +339,7 @@ class _EmojiFilterChip extends StatelessWidget {
                         ? AppColors.primary
                         : (isDark
                             ? Colors.white.withOpacity(0.7)
-                            : const Color(0xFF4B5563)),
+                            : const Color(0xFF4A444F)),
                   ),
                 ),
               ],
@@ -384,7 +384,7 @@ class _ReactionUserRow extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   AppColors.primary.withOpacity(0.25),
-                  const Color(0xFFE23B52).withOpacity(0.18),
+                  const Color(0xFFC44257).withOpacity(0.18),
                 ],
               ),
             ),
@@ -406,7 +406,7 @@ class _ReactionUserRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppColors.brand(context),
                       ),
                     ),
             ),
@@ -424,7 +424,7 @@ class _ReactionUserRow extends StatelessWidget {
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.15,
-                      color: isMe ? AppColors.primary : titleColor,
+                      color: isMe ? AppColors.brand(context) : titleColor,
                     ),
                   ),
                 ),
@@ -433,7 +433,7 @@ class _ReactionUserRow extends StatelessWidget {
                   Icon(
                     Icons.verified_rounded,
                     size: 15.sp,
-                    color: const Color(0xFF22C55E),
+                    color: const Color(0xFF2E8F5A),
                   ),
                 ],
               ],

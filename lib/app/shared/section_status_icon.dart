@@ -8,7 +8,7 @@ class SectionStatusIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Icon(
       submitStatus ? AppIcons.isFinalSubmit : AppIcons.isFinalNotSubmit,
-      color: submitStatus ? AppColors.primary.withOpacity(0.7) : Colors.amber,
+      color: submitStatus ? AppColors.brand(context).withOpacity(0.7) : Colors.amber,
     );
   }
 }

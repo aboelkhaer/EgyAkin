@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Shared emoji painting for chat composer + bubbles.
 ///
-/// Tajawal has no emoji glyphs. At an Arabic (RTL) ↔ emoji boundary the
+/// The Arabic text font has no emoji glyphs. At an Arabic (RTL) ↔ emoji boundary the
 /// fallback run often leaves a visible hole. We paint emoji in their own
 /// span (system emoji fonts) and, for display-only text, wrap them with
 /// RLM so they stay glued to adjacent Arabic.
@@ -32,13 +32,13 @@ class ChatEmojiText {
       height: base?.height,
       fontWeight: base?.fontWeight,
       letterSpacing: 0,
-      // Prefer a real emoji face as primary so Tajawal never owns the run.
+      // Prefer a real emoji face as primary so the text font never owns the run.
       fontFamily: 'Apple Color Emoji',
       fontFamilyFallback: fallbacks,
     );
   }
 
-  /// Split [text] into Tajawal runs + emoji runs.
+  /// Split [text] into text runs + emoji runs.
   ///
   /// Set [glueWithRlm] only for **display** widgets (bubbles). Never enable
   /// it in [TextEditingController.buildTextSpan] — caret offsets must match

@@ -409,8 +409,8 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
     final avatarFg = widget.isOutgoing ? Colors.white70 : AppColors.primary;
     final micBadgeBg = widget.isOutgoing
         ? (_isSeenOrPlayed ? Colors.white : _unplayedPlayColor)
-        : (_isSeenOrPlayed ? AppColors.primary : _unplayedPlayColor);
-    final micBadgeFg = widget.isOutgoing ? AppColors.primary : Colors.white;
+        : (_isSeenOrPlayed ? AppColors.brand(context) : _unplayedPlayColor);
+    final micBadgeFg = widget.isOutgoing ? AppColors.brand(context) : Colors.white;
 
     final totalMs =
         _duration.inMilliseconds <= 0 ? 1 : _duration.inMilliseconds;

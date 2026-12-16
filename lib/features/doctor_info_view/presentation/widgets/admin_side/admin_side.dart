@@ -146,7 +146,7 @@ class AdminSide extends StatelessWidget {
                             child: _AdminMetaTile(
                               isDark: isDark,
                               icon: Icons.cake_outlined,
-                              accent: const Color(0xFF0EA5E9),
+                              accent: const Color(0xFF3B78E0),
                               label: context.tr(AppStrings.age),
                               value: data.age ?? context.tr(AppStrings.noData),
                             ),
@@ -156,7 +156,7 @@ class AdminSide extends StatelessWidget {
                             child: _AdminMetaTile(
                               isDark: isDark,
                               icon: Icons.badge_outlined,
-                              accent: const Color(0xFFE23B52),
+                              accent: const Color(0xFFC44257),
                               label: context.tr(AppStrings.id),
                               value: data.id.toString(),
                             ),
@@ -167,7 +167,7 @@ class AdminSide extends StatelessWidget {
                       _AdminMetaTile(
                         isDark: isDark,
                         icon: Icons.event_available_rounded,
-                        accent: const Color(0xFF14B8A6),
+                        accent: const Color(0xFFC44257),
                         label: context.tr(AppStrings.joinUs),
                         value: TimeAgoService.instance.formatTimeAgoFromString(
                           data.createdAt.toString(),
@@ -179,7 +179,7 @@ class AdminSide extends StatelessWidget {
                       _AdminMetaTile(
                         isDark: isDark,
                         icon: Icons.numbers_rounded,
-                        accent: const Color(0xFFF59E0B),
+                        accent: const Color(0xFFC96A12),
                         label: context.tr(AppStrings.registrationNumber),
                         value: data.registrationNumber ??
                             context.tr(AppStrings.noData),

@@ -368,7 +368,7 @@ class _OutcomeRoundIconButton extends StatelessWidget {
         height: 38.r,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF2A2A2E) : Colors.white,
+          color: isDark ? const Color(0xFF3A3337) : Colors.white,
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
@@ -423,7 +423,7 @@ class _OutcomeAiActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFE23B52), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFC44257), 0.35)!,
                 ],
               ),
               boxShadow: [

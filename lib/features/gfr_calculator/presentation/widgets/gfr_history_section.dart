@@ -238,7 +238,7 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
                 Icon(
                   Icons.history,
                   size: 18.sp,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
                 SizedBox(width: 8.w),
                 Text(
@@ -265,7 +265,7 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
                                 vertical: 3.h,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.1),
+                                color: AppColors.brand(context).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                               child: Text(
@@ -273,7 +273,7 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                 ),
                               ),
                             ),
@@ -288,14 +288,14 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
                               icon: Icon(
                                 Icons.delete_sweep_outlined,
                                 size: 16.sp,
-                                color: Colors.red.shade600,
+                                color: const Color(0xFFD23A4E),
                               ),
                               label: Text(
                                 context.tr(AppStrings.gfrClearAllHistory),
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.red.shade600,
+                                  color: const Color(0xFFD23A4E),
                                 ),
                               ),
                               style: TextButton.styleFrom(
@@ -435,10 +435,10 @@ class _HistoryEntryCard extends StatelessWidget {
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.12),
+                          color: AppColors.brand(context).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(6.r),
                           border: Border.all(
-                            color: AppColors.primary.withOpacity(0.35),
+                            color: AppColors.brand(context).withOpacity(0.35),
                           ),
                         ),
                         child: Text(
@@ -446,7 +446,7 @@ class _HistoryEntryCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 9.sp,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.brand(context),
                           ),
                         ),
                       ),
@@ -469,7 +469,7 @@ class _HistoryEntryCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.brand(context).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
@@ -477,7 +477,7 @@ class _HistoryEntryCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 9.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: AppColors.brand(context),
                   ),
                 ),
               ),
@@ -625,7 +625,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
               Text(
@@ -681,7 +681,7 @@ class _HistoryResultColumn extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.brand(context),
               ),
             ),
           ],
@@ -705,7 +705,7 @@ class _HistoryResultColumn extends StatelessWidget {
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.brand(context),
           ),
         ),
         if (primaryEgfr != null) ...[

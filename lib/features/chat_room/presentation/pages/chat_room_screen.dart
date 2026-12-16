@@ -85,7 +85,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     hashtagStyle: const TextStyle(
       color: AppColors.primary,
       fontWeight: FontWeight.w700,
-      fontFamily: 'Tajawal',
+      fontFamily: 'IBMPlexSansArabic',
       height: 1.2,
     ),
   );
@@ -2357,7 +2357,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                       ),
                                       decoration: BoxDecoration(
                                         color: isDarkMode
-                                            ? const Color(0xFF1E1E1E)
+                                            ? const Color(0xFF342E31)
                                             : Colors.white,
                                         borderRadius:
                                             BorderRadius.circular(12.r),
@@ -2480,7 +2480,7 @@ class _ChatEmptyMessagesState extends StatelessWidget {
                     border: Border.all(color: border),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.14),
+                        color: AppColors.brand(context).withOpacity(0.14),
                         blurRadius: 28,
                         offset: const Offset(0, 10),
                       ),
@@ -2490,7 +2490,7 @@ class _ChatEmptyMessagesState extends StatelessWidget {
                     isGroup
                         ? Icons.forum_rounded
                         : Icons.chat_bubble_outline_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.brand(context),
                     size: 32.sp,
                   ),
                 ),
@@ -2563,7 +2563,7 @@ class _BlockedMemberFooter extends StatelessWidget {
               color: blockedBg,
               border: Border(
                 top: BorderSide(
-                  color: const Color(0xFFE11D48).withOpacity(0.28),
+                  color: const Color(0xFFD23A4E).withOpacity(0.28),
                 ),
               ),
             ),
@@ -2573,7 +2573,7 @@ class _BlockedMemberFooter extends StatelessWidget {
                 Icon(
                   Icons.block_rounded,
                   size: 22.sp,
-                  color: const Color(0xFFE11D48),
+                  color: const Color(0xFFD23A4E),
                 ),
                 SizedBox(height: 8.h),
                 Text(
@@ -2611,16 +2611,16 @@ class _BlockedMemberFooter extends StatelessWidget {
                             height: 22.w,
                             child: const CircularProgressIndicator(
                               strokeWidth: 2.2,
-                              color: Color(0xFFE11D48),
+                              color: Color(0xFFD23A4E),
                             ),
                           )
                         : TextButton(
                             key: const ValueKey('unblock_btn'),
                             onPressed: onUnblock,
                             style: TextButton.styleFrom(
-                              foregroundColor: const Color(0xFFE11D48),
+                              foregroundColor: const Color(0xFFD23A4E),
                               backgroundColor:
-                                  const Color(0xFFE11D48).withOpacity(0.12),
+                                  const Color(0xFFD23A4E).withOpacity(0.12),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 16.w,
                                 vertical: 8.h,

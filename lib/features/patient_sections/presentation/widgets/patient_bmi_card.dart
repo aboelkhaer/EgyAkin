@@ -19,16 +19,16 @@ class PatientBmiCard extends StatelessWidget {
   Color _accentFor(String category, bool isDark) {
     final key = category.toLowerCase().trim();
     if (key.contains('under')) {
-      return const Color(0xFF0EA5E9);
+      return const Color(0xFF3B78E0);
     }
     if (key.contains('over') || key.contains('preobese')) {
-      return const Color(0xFFF59E0B);
+      return const Color(0xFFC96A12);
     }
     if (key.contains('obes') || key.contains('severe')) {
-      return const Color(0xFFEF4444);
+      return const Color(0xFFD23A4E);
     }
     if (key.contains('normal') || key.contains('healthy')) {
-      return const Color(0xFF22C55E);
+      return const Color(0xFF2E8F5A);
     }
     return isDark ? AppColors.darkPrimary : AppColors.primary;
   }
@@ -62,9 +62,9 @@ class PatientBmiCard extends StatelessWidget {
         final accent = _accentFor(category, isDark);
         final cardBg = isDark ? AppColors.darkCardBG : Colors.white;
         final titleColor =
-            isDark ? AppColors.darkTitle : const Color(0xFF111827);
+            isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         final labelColor =
-            isDark ? AppColors.darkDescription : const Color(0xFF6B7280);
+            isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
         final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
 
         return Container(

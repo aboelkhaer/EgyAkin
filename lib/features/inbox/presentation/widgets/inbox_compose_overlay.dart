@@ -196,8 +196,8 @@ class _ComposePanel extends StatelessWidget {
             _ComposeOptionTile(
               isDark: isDark,
               icon: Icons.groups_rounded,
-              iconColor: const Color(0xFF3B82F6),
-              iconBg: const Color(0xFF3B82F6).withValues(alpha: isDark ? 0.22 : 0.14),
+              iconColor: const Color(0xFF3B78E0),
+              iconBg: const Color(0xFF3B78E0).withValues(alpha: isDark ? 0.22 : 0.14),
               title: context.tr(AppStrings.startGroupChat),
               subtitle: context.tr(AppStrings.startGroupChatSubtitle),
               onTap: onGroup,

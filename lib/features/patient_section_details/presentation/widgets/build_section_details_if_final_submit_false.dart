@@ -201,7 +201,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
-        final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+        final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
         final muted = HomeDashboardColors.subtitle(isDark);
         final titleColor = HomeDashboardColors.title(isDark);
 
@@ -365,7 +365,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                     questionModel.mandatory == true ||
                                         questionModel.question ==
                                             AppStrings.nationalID;
-                                const errorRed = Color(0xFFEF4444);
+                                const errorRed = Color(0xFFD23A4E);
                                 final showAi = _shouldShowAiBadge(
                                   cubit: cubit,
                                   question: questionModel,
@@ -418,7 +418,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                                 ? (isDark
                                                     ? errorRed
                                                         .withValues(alpha: 0.14)
-                                                    : const Color(0xFFFEF2F2))
+                                                    : const Color(0xFFFBE9EC))
                                                 : cardBg,
                                             borderRadius:
                                                 BorderRadius.circular(16.r),

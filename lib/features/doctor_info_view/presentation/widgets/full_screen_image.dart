@@ -641,7 +641,7 @@ class _MediaActionsSheet extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.25),
+                              color: AppColors.brand(context).withValues(alpha: 0.25),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -696,7 +696,7 @@ class _MediaActionsSheet extends StatelessWidget {
                         child: _MediaActionCard(
                           icon: Icons.download_rounded,
                           label: context.tr(AppStrings.saveImage),
-                          accent: AppColors.primary,
+                          accent: AppColors.brand(context),
                           onTap: onSave,
                         ),
                       ),

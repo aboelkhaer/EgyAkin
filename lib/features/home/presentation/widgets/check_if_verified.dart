@@ -52,7 +52,7 @@ class CheckIfVerified extends StatelessWidget {
                     Icons.error_outline,
                     color: isDarkMode
                         ? AppColors.darkPrimary
-                        : Colors.blue.shade600,
+                        : AppColors.primary,
                     size: 16,
                   ),
                   const SizedBox(width: 2),
@@ -64,7 +64,7 @@ class CheckIfVerified extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: isDarkMode
                           ? AppColors.darkPrimary
-                          : Colors.blue.shade600,
+                          : AppColors.primary,
                     ),
                   ),
                   Icon(
@@ -72,7 +72,7 @@ class CheckIfVerified extends StatelessWidget {
                     size: 18,
                     color: isDarkMode
                         ? AppColors.darkPrimary
-                        : Colors.blue.shade600,
+                        : AppColors.primary,
                   ),
                 ],
               ),
@@ -84,10 +84,10 @@ class CheckIfVerified extends StatelessWidget {
                 onPressed: () {
                   context.read<HomeCubit>().setVerifyBanner();
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.cancel,
                   size: 20,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
             ),
@@ -131,7 +131,7 @@ class CheckIfVerified extends StatelessWidget {
                     Icons.error_outline,
                     color: isDarkMode
                         ? AppColors.darkPrimary
-                        : Colors.blue.shade600,
+                        : AppColors.primary,
                     size: 16,
                   ),
                   const SizedBox(width: 2),
@@ -146,7 +146,7 @@ class CheckIfVerified extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: isDarkMode
                           ? AppColors.darkPrimary
-                          : Colors.blue.shade600,
+                          : AppColors.primary,
                     ),
                   ),
                   isSyndicateCardRequired == 'Required'
@@ -211,7 +211,7 @@ class CheckIfVerified extends StatelessWidget {
                                   size: 18,
                                   color: isDarkMode
                                       ? AppColors.darkPrimary
-                                      : Colors.blue.shade600,
+                                      : AppColors.primary,
                                 );
                               },
                             );
@@ -228,10 +228,10 @@ class CheckIfVerified extends StatelessWidget {
                 onPressed: () {
                   context.read<HomeCubit>().setVerifyBanner();
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.cancel,
                   size: 20,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
             ),

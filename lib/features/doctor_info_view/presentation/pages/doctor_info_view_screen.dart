@@ -479,12 +479,12 @@ class _ProfileHeader extends StatelessWidget {
                     ? const [
                         Color(0xFF0B1220),
                         Color(0xFF211B1E),
-                        Color(0xFF0F172A),
+                        Color(0xFF16131A),
                       ]
                     : const [
                         Color(0xFFEFE9DE),
                         Color(0xFFFFB3BD),
-                        Color(0xFFE23B52),
+                        Color(0xFFC44257),
                       ],
               ),
             ),
@@ -537,12 +537,12 @@ class _ProfileHeader extends StatelessWidget {
                         data?.isSyndicateCardRequired == 'Verified';
                     final workplace = data?.workingplace?.trim() ?? '';
                     final titleColor =
-                        isDark ? Colors.white : const Color(0xFF1F2937);
+                        isDark ? Colors.white : const Color(0xFF16131A);
                     final mutedColor =
-                        isDark ? Colors.white70 : const Color(0xFF4B5563);
+                        isDark ? Colors.white70 : const Color(0xFF4A444F);
                     final specialtyColor = isDark
                         ? const Color(0xFFA5B4FC)
-                        : const Color(0xFFC3122F);
+                        : const Color(0xFF41131F);
 
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
@@ -567,15 +567,15 @@ class _ProfileHeader extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isDark
-                                        ? const Color(0xFF2DD4BF)
+                                        ? const Color(0xFFC44257)
                                             .withValues(alpha: 0.18)
                                         : const Color(0xFFCCFBF1),
                                     borderRadius: BorderRadius.circular(8.r),
                                     border: Border.all(
                                       color: isDark
-                                          ? const Color(0xFF2DD4BF)
+                                          ? const Color(0xFFC44257)
                                               .withValues(alpha: 0.45)
-                                          : const Color(0xFF5EEAD4),
+                                          : const Color(0xFFFFB3BD),
                                     ),
                                   ),
                                   child: Row(
@@ -585,7 +585,7 @@ class _ProfileHeader extends StatelessWidget {
                                         Icons.verified_rounded,
                                         size: 13.sp,
                                         color: isDark
-                                            ? const Color(0xFF5EEAD4)
+                                            ? const Color(0xFFFFB3BD)
                                             : const Color(0xFF0F766E),
                                       ),
                                       SizedBox(width: 4.w),
@@ -729,7 +729,7 @@ class _ProfileAvatar extends StatelessWidget {
                     child: Text(
                       initial,
                       style: TextStyle(
-                        color: isDark ? Colors.white : const Color(0xFFC3122F),
+                        color: isDark ? Colors.white : const Color(0xFF41131F),
                         fontSize: 28.sp,
                         fontWeight: FontWeight.w800,
                       ),
@@ -774,7 +774,7 @@ class _GlassIconButton extends StatelessWidget {
           child: Icon(
             icon,
             size: 17.sp,
-            color: isDark ? Colors.white : const Color(0xFF1F2937),
+            color: isDark ? Colors.white : const Color(0xFF16131A),
           ),
         ),
       ),
@@ -858,7 +858,7 @@ class _CredentialsCard extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : const Color(0xFFE5E7EB),
+                  : const Color(0xFFE4DCCD),
             ),
             boxShadow: isDark
                 ? null
@@ -1064,7 +1064,7 @@ class _MetricsRail extends StatelessWidget {
           if (verified)
             _MetricItem(
               icon: Icons.people_alt_rounded,
-              accent: const Color(0xFFE23B52),
+              accent: const Color(0xFFC44257),
               value: doctorInfo?.patientCount?.toString() ?? '0',
               label: context.tr(AppStrings.patients),
               onTap: () {
@@ -1087,7 +1087,7 @@ class _MetricsRail extends StatelessWidget {
           if (verified)
             _MetricItem(
               icon: Icons.workspace_premium_rounded,
-              accent: const Color(0xFFF59E0B),
+              accent: const Color(0xFFC96A12),
               value: doctorInfo?.scoreValue?.toString() ?? '0',
               label: context.tr(AppStrings.score),
               onTap: () {
@@ -1106,7 +1106,7 @@ class _MetricsRail extends StatelessWidget {
             ),
           _MetricItem(
             icon: Icons.bookmark_rounded,
-            accent: const Color(0xFF3B82F6),
+            accent: const Color(0xFF3B78E0),
             value: doctorInfo?.savedPostsCount?.toString() ?? '0',
             label: context.tr(AppStrings.savedPosts),
             onTap: () {
@@ -1123,7 +1123,7 @@ class _MetricsRail extends StatelessWidget {
           ),
           _MetricItem(
             icon: Icons.dynamic_feed_rounded,
-            accent: const Color(0xFF22C55E),
+            accent: const Color(0xFF2E8F5A),
             value: doctorInfo?.postsCount?.toString() ?? '0',
             label: context.tr(AppStrings.allPosts),
             onTap: () {

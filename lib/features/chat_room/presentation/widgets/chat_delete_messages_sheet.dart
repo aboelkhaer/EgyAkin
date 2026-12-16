@@ -63,7 +63,7 @@ class _ChatDeleteMessagesSheet extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+        final surface = isDark ? const Color(0xFF342E31) : Colors.white;
         final titleColor = isDark ? AppColors.darkTitle : AppColors.title;
         final subColor =
             isDark ? AppColors.darkDescription : AppColors.description;

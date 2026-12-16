@@ -281,14 +281,14 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                   fontSize: 12.5.sp,
                                   fontWeight: FontWeight.w500,
                                   height: 1.4,
-                                  fontFamily: 'Tajawal',
+                                  fontFamily: 'IBMPlexSansArabic',
                                   color: HomeDashboardColors.title(isDark),
                                 ),
                                 hashtagStyle: TextStyle(
                                   fontSize: 12.5.sp,
                                   fontWeight: FontWeight.w700,
                                   height: 1.4,
-                                  fontFamily: 'Tajawal',
+                                  fontFamily: 'IBMPlexSansArabic',
                                   color: primary,
                                 ),
                               ),
@@ -311,7 +311,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: replyModel.isLiked == true
-                                          ? const Color(0xFFE11D48)
+                                          ? const Color(0xFFD23A4E)
                                               .withOpacity(
                                               isDark ? 0.18 : 0.1,
                                             )
@@ -330,7 +330,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                                   .favorite_border_rounded,
                                           size: 13.sp,
                                           color: replyModel.isLiked == true
-                                              ? const Color(0xFFE11D48)
+                                              ? const Color(0xFFD23A4E)
                                               : HomeDashboardColors.subtitle(
                                                   isDark),
                                         ),
@@ -341,7 +341,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                             fontSize: 10.5.sp,
                                             fontWeight: FontWeight.w700,
                                             color: replyModel.isLiked == true
-                                                ? const Color(0xFFE11D48)
+                                                ? const Color(0xFFD23A4E)
                                                 : HomeDashboardColors
                                                     .subtitle(isDark),
                                           ),

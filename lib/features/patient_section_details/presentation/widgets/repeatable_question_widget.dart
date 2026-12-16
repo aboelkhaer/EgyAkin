@@ -104,7 +104,7 @@ class RepeatableQuestionWidget extends StatelessWidget {
         ),
         action: SnackBarAction(
           label: context.tr(AppStrings.undo),
-          textColor: AppColors.primary,
+          textColor: AppColors.brand(context),
           onPressed: () {
             final entries = _entriesFromCubit(cubit);
             if (isUpdate) {
@@ -179,9 +179,9 @@ class RepeatableQuestionWidget extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => _openSheet(context, entries: entries),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: AppColors.brand(context),
                     side: BorderSide(
-                      color: AppColors.primary.withValues(alpha: 0.45),
+                      color: AppColors.brand(context).withValues(alpha: 0.45),
                     ),
                     padding: EdgeInsets.symmetric(vertical: 10.h),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -190,7 +190,7 @@ class RepeatableQuestionWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                  icon: Icon(Icons.add, size: 16.sp, color: AppColors.primary),
+                  icon: Icon(Icons.add, size: 16.sp, color: AppColors.brand(context)),
                   label: Text(
                     context.tr(AppStrings.addReading),
                     style: TextStyle(
@@ -249,7 +249,7 @@ class _ReadingEntryCard extends StatelessWidget {
                         Icon(
                           Icons.calendar_today_outlined,
                           size: 11.sp,
-                          color: AppColors.primary,
+                          color: AppColors.brand(context),
                         ),
                         SizedBox(width: 4.w),
                         Flexible(
@@ -289,7 +289,7 @@ class _ReadingEntryCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.edit_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                   size: 17.sp,
                 ),
                 padding: EdgeInsets.all(4.w),
@@ -300,7 +300,7 @@ class _ReadingEntryCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.delete_outline,
-                  color: Colors.red.shade500,
+                  color: const Color(0xFFD23A4E),
                   size: 17.sp,
                 ),
                 padding: EdgeInsets.all(4.w),

@@ -15,7 +15,7 @@ String gfrCkdStageLabel(double egfr) {
 Color gfrCkdStageColor(double egfr) {
   if (egfr >= 60) return Colors.green.shade600;
   if (egfr >= 30) return Colors.orange.shade700;
-  return Colors.red.shade600;
+  return const Color(0xFFD23A4E);
 }
 
 /// The last calculation, shown in the desktop result card.
@@ -98,12 +98,12 @@ Future<void> showGfrResultDialog({
                       Container(
                         padding: EdgeInsets.all(10.w),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.12),
+                          color: AppColors.brand(context).withOpacity(0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.analytics_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.brand(context),
                           size: 22.sp,
                         ),
                       ),
@@ -186,7 +186,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
             color: theme.surfaceBg,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.2),
+              color: AppColors.brand(context).withOpacity(0.2),
             ),
           ),
           child: Column(
@@ -207,7 +207,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
                   fontSize: 36.sp,
                   fontWeight: FontWeight.w800,
                   height: 1,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
               SizedBox(height: 4.h),
@@ -329,7 +329,7 @@ class _NkfResultRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
               Text(

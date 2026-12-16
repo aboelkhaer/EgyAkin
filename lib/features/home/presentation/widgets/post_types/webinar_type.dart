@@ -58,10 +58,10 @@ class WebinarType extends StatelessWidget {
                           errorWidget: (context, url, error) {
                             return Container(
                               color: Colors.transparent,
-                              child: const Center(
+                              child: Center(
                                 child: Icon(
                                   Icons.error_outline,
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                   size: 40.0,
                                 ),
                               ),

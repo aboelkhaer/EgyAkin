@@ -39,7 +39,7 @@ class NotificationTabIcon extends StatelessWidget {
                                 homeData.unreadCount.toString() == '0'
                             ? const SizedBox.shrink()
                             : CircleAvatar(
-                                backgroundColor: Colors.red,
+                                backgroundColor: const Color(0xFFD23A4E),
                                 radius: 5.r,
                                 child: Text(
                                   homeData.unreadCount == null
@@ -127,7 +127,7 @@ class NotificationTabIcon extends StatelessWidget {
                                       '0'
                               ? const SizedBox.shrink()
                               : CircleAvatar(
-                                  backgroundColor: Colors.red,
+                                  backgroundColor: const Color(0xFFD23A4E),
                                   radius: 5.r,
                                   child: Text(
                                     cubit.homeDataModel.unreadCount == null

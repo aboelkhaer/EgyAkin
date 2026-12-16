@@ -113,7 +113,7 @@ class CommentCard extends StatelessWidget {
                         },
                         child: DoctorCircleAvatar(
                           doctor: commentModel.doctor,
-                          primary: AppColors.primary,
+                          primary: AppColors.brand(context),
                           size: 40.r,
                         ),
                       ),

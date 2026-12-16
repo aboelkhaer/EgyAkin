@@ -24,12 +24,12 @@ const List<(String, String, String)> _stages = [
 ];
 
 const List<Color> _stageColors = [
-  Color(0xFF16A34A),
+  Color(0xFF2E8F5A),
   Color(0xFF65A30D),
   Color(0xFFCA8A04),
   Color(0xFFEA580C),
-  Color(0xFFDC2626),
-  Color(0xFFB91C1C),
+  Color(0xFFD23A4E),
+  Color(0xFF8E1426),
 ];
 
 int _stageIndex(double egfr) =>

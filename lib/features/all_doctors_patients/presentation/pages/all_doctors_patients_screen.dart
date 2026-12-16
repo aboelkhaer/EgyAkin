@@ -505,7 +505,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                       // Export patients (filtered or all)
                       cubit.exportFilteredPatients(false);
                     },
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.8),
+                    backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
                     heroTag: 'export',
                     child: const Icon(
                       Icons.download,
@@ -586,7 +586,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                               // Export patients (filtered or all)
                               cubit.exportFilteredPatients(false);
                             },
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.8),
+                      backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
                       heroTag: 'export',
                       child: isExportLoading
                           ? const SizedBox(
@@ -634,7 +634,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                               cubit.totalPatientInFilter = 0;
                               cubit.getCurrentDoctorPatients();
                             },
-                            backgroundColor: AppColors.primary.withValues(alpha: 0.8),
+                            backgroundColor: AppColors.brand(context).withValues(alpha: 0.8),
                             heroTag: 'clear',
                             child: const Icon(
                               Icons.clear,

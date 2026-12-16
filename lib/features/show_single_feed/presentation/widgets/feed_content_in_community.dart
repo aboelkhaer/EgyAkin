@@ -280,8 +280,8 @@ class FeedContentInCommunity extends StatelessWidget {
                             size: 20.sp,
                             color: feedResponse.isSaved == true
                                 ? (isDarkMode
-                                    ? const Color(0xFFFBBF24)
-                                    : const Color(0xFFF59E0B))
+                                    ? const Color(0xFFC96A12)
+                                    : const Color(0xFFC96A12))
                                 : Colors.grey.shade400,
                           ),
                         ),

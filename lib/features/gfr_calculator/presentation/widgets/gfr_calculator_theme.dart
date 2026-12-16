@@ -18,7 +18,7 @@ class GfrCalculatorTheme {
   Color get cardBg => isDarkMode ? AppColors.darkCardBG : Colors.white;
 
   Color get surfaceBg =>
-      isDarkMode ? AppColors.darkSurface : const Color(0xFFF5F6FA);
+      isDarkMode ? AppColors.darkSurface : const Color(0xFFEFE9DE);
 
   Color get inputFill =>
       isDarkMode ? AppColors.darkSurface : Colors.white;
@@ -33,7 +33,7 @@ class GfrCalculatorTheme {
       isDarkMode ? AppColors.darkTitle : AppColors.title;
 
   Color get subtitle =>
-      isDarkMode ? AppColors.darkDescription : const Color(0xFF64748B);
+      isDarkMode ? AppColors.darkDescription : const Color(0xFF6A6470);
 
   Color get selectedFill =>
       isDarkMode ? AppColors.primary.withOpacity(0.18) : AppColors.primary.withOpacity(0.1);
@@ -52,7 +52,7 @@ class GfrCalculatorTheme {
       ? null
       : [
           BoxShadow(
-            color: const Color(0xFFC3122F).withOpacity(0.06),
+            color: AppColors.primary.withOpacity(0.06),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),

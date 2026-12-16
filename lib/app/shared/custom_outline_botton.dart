@@ -37,7 +37,7 @@ class CustomOutlineBotton extends StatelessWidget {
                     : BorderSide(
                         width: 2.0,
                         color:
-                            isFlatBotton ? AppColors.subBG : AppColors.primary,
+                            isFlatBotton ? AppColors.subBG : AppColors.brand(context),
                       ),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
@@ -45,7 +45,7 @@ class CustomOutlineBotton extends StatelessWidget {
               title,
               style: TextStyle(
                   color:
-                      isFlatBotton ? Colors.grey.shade600 : AppColors.primary,
+                      isFlatBotton ? Colors.grey.shade600 : AppColors.brand(context),
                   fontSize: 12.sp),
             ),
           ),

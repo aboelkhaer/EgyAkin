@@ -26,11 +26,11 @@ class ChatPendingImagesBanner extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF211B1E) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
         final accentColor = AppColors.primary;
         final textColor = isDark
             ? Colors.white.withOpacity(0.6)
-            : const Color(0xFF6B7280);
+            : const Color(0xFF6A6470);
         final count = files.length;
         final label = count > 1
             ? '$count ${context.tr(AppStrings.photosPlural)}'
@@ -47,7 +47,7 @@ class ChatPendingImagesBanner extends StatelessWidget {
                   top: BorderSide(
                     color: isDark
                         ? Colors.white.withOpacity(0.06)
-                        : const Color(0xFFE5E7EB),
+                        : const Color(0xFFE4DCCD),
                   ),
                 ),
               ),
@@ -141,7 +141,7 @@ class ChatPendingImagesBanner extends StatelessWidget {
                         size: 16.sp,
                         color: isDark
                             ? Colors.white.withOpacity(0.5)
-                            : const Color(0xFF9CA3AF),
+                            : const Color(0xFF948A7B),
                       ),
                     ),
                   ),

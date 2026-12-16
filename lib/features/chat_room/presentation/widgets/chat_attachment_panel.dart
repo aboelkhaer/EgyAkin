@@ -53,7 +53,7 @@ class ChatAttachmentPanel extends StatelessWidget {
                           _AttachmentOption(
                             label: context.tr(AppStrings.gallery),
                             icon: Icons.photo_library_rounded,
-                            color: const Color(0xFFE23B52),
+                            color: const Color(0xFFC44257),
                             onTap: onPhoto,
                             isDark: isDark,
                           ),
@@ -61,7 +61,7 @@ class ChatAttachmentPanel extends StatelessWidget {
                           _AttachmentOption(
                             label: context.tr(AppStrings.camera),
                             icon: Icons.photo_camera_rounded,
-                            color: const Color(0xFFEF4444),
+                            color: const Color(0xFFD23A4E),
                             onTap: onCamera,
                             isDark: isDark,
                           ),
@@ -69,7 +69,7 @@ class ChatAttachmentPanel extends StatelessWidget {
                           _AttachmentOption(
                             label: context.tr(AppStrings.document),
                             icon: Icons.insert_drive_file_rounded,
-                            color: const Color(0xFF3B82F6),
+                            color: const Color(0xFF3B78E0),
                             onTap: onDocument,
                             isDark: isDark,
                           ),

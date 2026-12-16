@@ -56,7 +56,7 @@ class TopDoctors extends StatelessWidget {
             // Check if user has viewTopDoctors permission before showing Container
             if (PermissionHelper.canPermission(AppPermissions.viewTopDoctors))
               Container(
-                // color: Colors.red,
+                // color: const Color(0xFFD23A4E),
                 margin: EdgeInsets.only(bottom: 10.h),
                 height: 105.h,
                 child: BlocBuilder<HomeCubit, HomeState>(

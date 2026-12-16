@@ -151,7 +151,7 @@ class ChatMessageMetaRow extends StatelessWidget {
                 fontSize: context.isRTL ? 12.sp : 10.sp,
                 height: context.isRTL ? 1.15 : 1.0,
                 color: timeColor,
-                fontFamily: context.isRTL ? 'Tajawal' : null,
+                fontFamily: context.isRTL ? 'IBMPlexSansArabic' : null,
                 fontWeight:
                     context.isRTL ? FontWeight.w500 : FontWeight.normal,
                 shadows: shadow,
@@ -226,7 +226,7 @@ class _MessageStatusTicks extends StatelessWidget {
         ? Colors.white
         : onPrimaryBackground
             ? Colors.white.withValues(alpha: 0.72)
-            : const Color(0xFF9CA3AF);
+            : const Color(0xFF948A7B);
     final seenColor = onImageOverlay || onPrimaryBackground
         ? const Color(0xFF53BDEB) // WhatsApp-like sky on media / purple
         : const Color(0xFF34B7F1);
@@ -257,7 +257,7 @@ class _MessageStatusTicks extends StatelessWidget {
       case ChatMessageStatus.pending:
         tick = icon(Icons.access_time_rounded, muted);
       case ChatMessageStatus.failed:
-        tick = icon(Icons.error_outline_rounded, const Color(0xFFEF4444));
+        tick = icon(Icons.error_outline_rounded, const Color(0xFFD23A4E));
       case ChatMessageStatus.sent:
         tick = icon(Icons.done_rounded, muted);
       case ChatMessageStatus.delivered:
@@ -987,7 +987,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                   fontSize: fontSize,
                   height: jumboCount == null ? 1.2 : 1.1,
                   fontWeight: FontWeight.w500,
-                  fontFamily: 'Tajawal',
+                  fontFamily: 'IBMPlexSansArabic',
                   fontFamilyFallback: const [
                     'Apple Color Emoji',
                     'Segoe UI Emoji',
@@ -1189,7 +1189,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                 child: Icon(
                   Icons.error_rounded,
                   size: 20.sp,
-                  color: const Color(0xFFEF4444),
+                  color: const Color(0xFFD23A4E),
                 ),
               ),
             ),
@@ -1207,7 +1207,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFFEF4444),
+                color: const Color(0xFFD23A4E),
               ),
             ),
           ),
@@ -1497,7 +1497,7 @@ class _IncomingBubble extends StatelessWidget {
                   padding: EdgeInsets.only(right: 6.w, bottom: 4.h),
                   child: CircleAvatar(
                     radius: 12.r,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    backgroundColor: AppColors.brand(context).withValues(alpha: 0.15),
                     child: avatarUrl != null && avatarUrl.isNotEmpty
                         ? ClipOval(
                             child: CustomCachedNetworkImage(
@@ -1510,7 +1510,7 @@ class _IncomingBubble extends StatelessWidget {
                         : Text(
                             avatarInitials,
                             style: TextStyle(
-                              color: AppColors.primary,
+                              color: AppColors.brand(context),
                               fontWeight: FontWeight.w600,
                               fontSize: 9.sp,
                             ),
@@ -1827,7 +1827,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final accentColor = reply.isOutgoing
         ? (isOutgoing ? Colors.white.withValues(alpha: 0.6) : AppColors.primary)
-        : const Color(0xFFE23B52);
+        : const Color(0xFFC44257);
     final bgColor = isOutgoing
         ? Colors.white.withValues(alpha: 0.12)
         : (isDarkMode
@@ -1844,7 +1844,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
         ? context.tr(AppStrings.you)
         : (reply.senderName.isEmpty ? 'Unknown' : reply.senderName);
     final nameColor = reply.isOutgoing
-        ? (isOutgoing ? Colors.white : AppColors.primary)
+        ? (isOutgoing ? Colors.white : AppColors.brand(context))
         : (isOutgoing ? Colors.white : accentColor);
 
     return ValueListenableBuilder<int>(
@@ -1889,7 +1889,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'Tajawal',
+                        fontFamily: 'IBMPlexSansArabic',
                         height: 1.2,
                         color: nameColor,
                       ),
@@ -1923,7 +1923,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: 'Tajawal',
+                                fontFamily: 'IBMPlexSansArabic',
                                 height: 1.2,
                                 color: textColor,
                                 fontFamilyFallback: const [

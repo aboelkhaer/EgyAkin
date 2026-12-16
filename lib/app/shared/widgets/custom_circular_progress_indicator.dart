@@ -10,13 +10,13 @@ class CustomCircularProgressIndicator extends StatelessWidget {
     return SizedBox(
       width: 30,
       height: 40.h,
-      child: const Column(
+      child: Column(
         children: [
           SizedBox(
             width: 30,
             height: 30,
             child: CircularProgressIndicator(
-              color: AppColors.primary,
+              color: AppColors.brand(context),
             ),
           ),
         ],

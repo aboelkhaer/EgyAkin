@@ -71,7 +71,7 @@ class AddCommentField extends StatelessWidget {
                           icon: Icon(
                             Icons.send_outlined,
                             size: 30,
-                            color: AppColors.primary.withOpacity(0.7),
+                            color: AppColors.brand(context).withOpacity(0.7),
                           ),
                         ),
                         SizedBox(
@@ -276,7 +276,7 @@ class AddCommentField extends StatelessWidget {
                           icon: Icon(
                             Icons.send_outlined,
                             size: 30,
-                            color: AppColors.primary.withOpacity(0.7),
+                            color: AppColors.brand(context).withOpacity(0.7),
                           ),
                         ),
                         SizedBox(

@@ -533,7 +533,7 @@ class _ChatInputBarState extends State<ChatInputBar>
             fontWeight: FontWeight.w700,
             fontSize: 15.sp,
             height: 1.2,
-            fontFamily: 'Tajawal',
+            fontFamily: 'IBMPlexSansArabic',
             fontFamilyFallback: const [
               'Apple Color Emoji',
               'Segoe UI Emoji',
@@ -641,7 +641,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                 height: 1.25,
                 color: textColor,
                 fontWeight: FontWeight.w500,
-                fontFamily: 'Tajawal',
+                fontFamily: 'IBMPlexSansArabic',
                 fontFamilyFallback: const [
                   'Apple Color Emoji',
                   'Segoe UI Emoji',
@@ -772,7 +772,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                                       leadingDistribution:
                                           TextLeadingDistribution.even,
                                     ),
-                                    cursorColor: AppColors.primary,
+                                    cursorColor: AppColors.brand(context),
                                     decoration: InputDecoration(
                                       isCollapsed: true,
                                       isDense: true,
@@ -835,7 +835,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                 child: _CircleIconButton(
                   size: _barHeight,
                   onPressed: widget.onSendText,
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.brand(context),
                   icon: widget.isEditing
                       ? Icons.check_rounded
                       : Icons.send_rounded,
@@ -885,15 +885,15 @@ class _ChatInputBarState extends State<ChatInputBar>
                     _requestHoldFinish(send: !_willCancel);
                   }
                 },
-                child: const SizedBox(
+                child: SizedBox(
                   width: _barHeight,
                   height: _barHeight,
                   child: Material(
-                    color: AppColors.primary,
-                    shape: CircleBorder(),
+                    color: AppColors.brand(context),
+                    shape: const CircleBorder(),
                     elevation: 0,
                     clipBehavior: Clip.antiAlias,
-                    child: Center(
+                    child: const Center(
                       child: Icon(
                         Icons.mic_rounded,
                         color: Colors.white,
@@ -911,7 +911,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     final surface = isDarkMode
         ? Colors.white.withOpacity(0.08)
         : AppColors.primary.withOpacity(0.06);
-    final cancelSurface = const Color(0xFFEF4444).withOpacity(0.12);
+    final cancelSurface = const Color(0xFFD23A4E).withOpacity(0.12);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
@@ -923,7 +923,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         borderRadius: BorderRadius.circular(28.r),
         border: Border.all(
           color: _willCancel
-              ? const Color(0xFFEF4444).withOpacity(0.35)
+              ? const Color(0xFFD23A4E).withOpacity(0.35)
               : (isDarkMode
                     ? Colors.white.withOpacity(0.08)
                     : AppColors.primary.withOpacity(0.12)),
@@ -934,9 +934,9 @@ class _ChatInputBarState extends State<ChatInputBar>
           if (_lockedMode)
             _RecIconButton(
               onTap: _onCancelTap,
-              color: const Color(0xFFEF4444).withOpacity(0.14),
+              color: const Color(0xFFD23A4E).withOpacity(0.14),
               icon: Icons.delete_rounded,
-              iconColor: const Color(0xFFEF4444),
+              iconColor: const Color(0xFFD23A4E),
             )
           else
             SizedBox(width: 6.w),
@@ -949,7 +949,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                 height: 10.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFEF4444),
+                  color: const Color(0xFFD23A4E),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(
@@ -972,7 +972,7 @@ class _ChatInputBarState extends State<ChatInputBar>
               letterSpacing: 0.3,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: _willCancel
-                  ? const Color(0xFFEF4444)
+                  ? const Color(0xFFD23A4E)
                   : (isDarkMode ? Colors.white : AppColors.title),
             ),
           ),
@@ -1014,7 +1014,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
                             color: _willCancel
-                                ? const Color(0xFFEF4444)
+                                ? const Color(0xFFD23A4E)
                                 : (isDarkMode
                                       ? Colors.white60
                                       : AppColors.description),
@@ -1077,7 +1077,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     required IconData icon,
     required bool ampBoost,
   }) {
-    final color = cancel ? const Color(0xFFEF4444) : AppColors.primary;
+    final color = cancel ? const Color(0xFFD23A4E) : AppColors.brand(context);
     final scale = cancel
         ? 0.92
         : (ampBoost ? (1.0 + (_amp.clamp(0.0, 1.0) * 0.14)) : 1.0);
@@ -1197,7 +1197,7 @@ class _LiveWaveform extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = cancel
-        ? const Color(0xFFEF4444)
+        ? const Color(0xFFD23A4E)
         : (isDark ? Colors.white : AppColors.primary);
     return SizedBox(
       height: 28.h,

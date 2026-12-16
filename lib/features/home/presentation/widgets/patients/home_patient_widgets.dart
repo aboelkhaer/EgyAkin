@@ -788,7 +788,7 @@ class PatientsListEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = HomeLook.of(context).primary;
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final border = isDark
         ? Colors.white.withOpacity(0.06)
         : const Color(0xFFE4DCCD);

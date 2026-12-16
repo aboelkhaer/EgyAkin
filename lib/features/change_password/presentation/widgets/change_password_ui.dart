@@ -131,12 +131,12 @@ class ChangePasswordHeroBanner extends StatelessWidget {
                       AppColors.darkCardBG,
                     ]
                   : [
-                      AppColors.primary.withOpacity(0.12),
+                      AppColors.brand(context).withOpacity(0.12),
                       AppColors.subBG,
                     ],
             ),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+            border: Border.all(color: AppColors.brand(context).withOpacity(0.25)),
           ),
           child: Column(
             children: [
@@ -147,7 +147,7 @@ class ChangePasswordHeroBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.15),
+                      color: AppColors.brand(context).withOpacity(0.15),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -156,7 +156,7 @@ class ChangePasswordHeroBanner extends StatelessWidget {
                 child: Icon(
                   Icons.lock_reset_rounded,
                   size: 40.sp,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
               SizedBox(height: 14.h),
@@ -216,7 +216,7 @@ class ChangePasswordSecurityTip extends StatelessWidget {
               Icon(
                 Icons.info_outline_rounded,
                 size: 18.sp,
-                color: AppColors.primary,
+                color: AppColors.brand(context),
               ),
               SizedBox(width: 10.w),
               Expanded(

@@ -126,33 +126,33 @@ class InboxThreadCard extends StatelessWidget {
   Color get _avatarBg {
     switch (thread.kind) {
       case InboxThreadKind.caseNote:
-        return const Color(0xFFF59E0B).withOpacity(0.16);
+        return const Color(0xFFC96A12).withOpacity(0.16);
       case InboxThreadKind.support:
-        return const Color(0xFF3B82F6).withOpacity(0.16);
+        return const Color(0xFF3B78E0).withOpacity(0.16);
       case InboxThreadKind.consult:
         return primary.withOpacity(0.14);
       case InboxThreadKind.patient:
-        return const Color(0xFF22C55E).withOpacity(0.14);
+        return const Color(0xFF2E8F5A).withOpacity(0.14);
       case InboxThreadKind.admin:
-        return const Color(0xFFEF4444).withOpacity(0.14);
+        return const Color(0xFFD23A4E).withOpacity(0.14);
       case InboxThreadKind.doctor:
       case InboxThreadKind.group:
-        return isDark ? const Color(0xFF2A2A2E) : const Color(0xFFF3F4F6);
+        return isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
     }
   }
 
   Color get _avatarFg {
     switch (thread.kind) {
       case InboxThreadKind.caseNote:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFC96A12);
       case InboxThreadKind.support:
-        return const Color(0xFF3B82F6);
+        return const Color(0xFF3B78E0);
       case InboxThreadKind.consult:
         return primary;
       case InboxThreadKind.patient:
-        return const Color(0xFF22C55E);
+        return const Color(0xFF2E8F5A);
       case InboxThreadKind.admin:
-        return const Color(0xFFEF4444);
+        return const Color(0xFFD23A4E);
       case InboxThreadKind.doctor:
       case InboxThreadKind.group:
         return HomeDashboardColors.subtitle(isDark);
@@ -253,8 +253,8 @@ class InboxThreadCard extends StatelessWidget {
                       color: thread.isOnline
                           ? HomeDashboardColors.online
                           : (isDark
-                              ? const Color(0xFF6B7280)
-                              : const Color(0xFF9CA3AF)),
+                              ? const Color(0xFF6A6470)
+                              : const Color(0xFF948A7B)),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: HomeDashboardColors.cardBg(isDark),
@@ -304,7 +304,7 @@ class InboxThreadCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color:
-                                    const Color(0xFFF59E0B).withOpacity(0.18),
+                                    const Color(0xFFC96A12).withOpacity(0.18),
                                 borderRadius: BorderRadius.circular(6.r),
                               ),
                               child: Text(
@@ -312,7 +312,7 @@ class InboxThreadCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 8.sp,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFD97706),
+                                  color: const Color(0xFFC96A12),
                                 ),
                               ),
                             ),
@@ -328,7 +328,7 @@ class InboxThreadCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color:
-                                    const Color(0xFFEF4444).withOpacity(0.14),
+                                    const Color(0xFFD23A4E).withOpacity(0.14),
                                 borderRadius: BorderRadius.circular(6.r),
                               ),
                               child: Text(
@@ -336,7 +336,7 @@ class InboxThreadCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 8.sp,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFDC2626),
+                                  color: const Color(0xFFD23A4E),
                                 ),
                               ),
                             ),
@@ -349,7 +349,7 @@ class InboxThreadCard extends StatelessWidget {
                       Icon(
                         Icons.verified_user_rounded,
                         size: 13.sp,
-                        color: const Color(0xFFEF4444),
+                        color: const Color(0xFFD23A4E),
                       ),
                       SizedBox(width: 4.w),
                     ],
@@ -408,7 +408,7 @@ class InboxThreadCard extends StatelessWidget {
                           ? _inboxPeerActivityLine(
                               context: context,
                               thread: thread,
-                              color: AppColors.primary,
+                              color: AppColors.brand(context),
                               fontSize: 11.sp,
                             )
                           : _InboxPreviewLine(
@@ -900,7 +900,7 @@ class _InboxStatusTicks extends StatelessWidget {
         return Icon(
           Icons.error_outline_rounded,
           size: 14.sp,
-          color: const Color(0xFFEF4444),
+          color: const Color(0xFFD23A4E),
         );
       case ChatMessageStatus.sent:
         return Icon(

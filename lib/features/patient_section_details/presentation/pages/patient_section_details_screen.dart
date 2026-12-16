@@ -238,7 +238,7 @@ class _PatientSectionDetailsScreenState
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: Colors.red,
+                                                color: const Color(0xFFD23A4E),
                                               ),
                                             ),
                                           ],
@@ -793,7 +793,7 @@ class _SectionRoundIconButton extends StatelessWidget {
         height: 38.r,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isDark ? const Color(0xFF2A2A2E) : Colors.white,
+          color: isDark ? const Color(0xFF3A3337) : Colors.white,
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.08)
@@ -847,7 +847,7 @@ class _SectionAiActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFE23B52), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFC44257), 0.35)!,
                 ],
               ),
               boxShadow: [
@@ -899,8 +899,8 @@ class _SectionDetailsLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final shimmer = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE4DCCD);
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
+    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
 
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),

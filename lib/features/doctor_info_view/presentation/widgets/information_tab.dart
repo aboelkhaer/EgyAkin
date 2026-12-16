@@ -45,40 +45,40 @@ class InformationTab extends StatelessWidget {
                     : <_InfoRowData>[
                         _InfoRowData(
                           icon: Icons.work_outline_rounded,
-                          accent: const Color(0xFFE23B52),
+                          accent: const Color(0xFFC44257),
                           label: context.tr(AppStrings.job),
                           value: data?.job ?? context.tr(AppStrings.noData),
                         ),
                         _InfoRowData(
                           icon: Icons.apartment_rounded,
-                          accent: const Color(0xFF0EA5E9),
+                          accent: const Color(0xFF3B78E0),
                           label: context.tr(AppStrings.workPlace),
                           value:
                               data?.workingplace ?? context.tr(AppStrings.noData),
                         ),
                         _InfoRowData(
                           icon: Icons.biotech_outlined,
-                          accent: const Color(0xFF14B8A6),
+                          accent: const Color(0xFFC44257),
                           label: context.tr(AppStrings.specialty),
                           value:
                               data?.specialty ?? context.tr(AppStrings.noData),
                         ),
                         _InfoRowData(
                           icon: Icons.school_outlined,
-                          accent: const Color(0xFFF59E0B),
+                          accent: const Color(0xFFC96A12),
                           label: context.tr(AppStrings.highestDegree),
                           value: data?.highestdegree ??
                               context.tr(AppStrings.noData),
                         ),
                         _InfoRowData(
                           icon: Icons.mail_outline_rounded,
-                          accent: const Color(0xFF3B82F6),
+                          accent: const Color(0xFF3B78E0),
                           label: context.tr(AppStrings.email),
                           value: data?.email ?? context.tr(AppStrings.noData),
                         ),
                         _InfoRowData(
                           icon: Icons.phone_outlined,
-                          accent: const Color(0xFF22C55E),
+                          accent: const Color(0xFF2E8F5A),
                           label: context.tr(AppStrings.phone),
                           value: data?.phone ?? context.tr(AppStrings.noData),
                         ),
@@ -144,14 +144,14 @@ class InformationTab extends StatelessWidget {
     String lang,
   ) {
     const accents = <Color>[
-      Color(0xFFE23B52),
-      Color(0xFF0EA5E9),
-      Color(0xFF14B8A6),
-      Color(0xFFF59E0B),
-      Color(0xFF3B82F6),
-      Color(0xFF22C55E),
-      Color(0xFFEF4444),
-      Color(0xFF64748B),
+      Color(0xFFC44257),
+      Color(0xFF3B78E0),
+      Color(0xFFC44257),
+      Color(0xFFC96A12),
+      Color(0xFF3B78E0),
+      Color(0xFF2E8F5A),
+      Color(0xFFD23A4E),
+      Color(0xFF6A6470),
     ];
     const icons = <IconData>[
       Icons.work_outline_rounded,

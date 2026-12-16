@@ -188,11 +188,11 @@ class _TrendingTabState extends State<TrendingTab>
                         isDark ? const Color(0xFF161B22) : Colors.white;
                     final border = isDark
                         ? Colors.white.withOpacity(0.06)
-                        : const Color(0xFFE5E7EB);
+                        : const Color(0xFFE4DCCD);
                     final muted =
-                        isDark ? Colors.white54 : const Color(0xFF6B7280);
+                        isDark ? Colors.white54 : const Color(0xFF6A6470);
                     final title =
-                        isDark ? Colors.white : const Color(0xFF111827);
+                        isDark ? Colors.white : const Color(0xFF16131A);
 
                     return RefreshIndicator(
                       onRefresh: _onRefresh,
@@ -290,8 +290,8 @@ class _TrendingEmptyState extends StatelessWidget {
     final subtitle = HomeDashboardColors.subtitle(isDark);
     final cardBg = isDark ? const Color(0xFF161B22) : Colors.white;
     final border =
-        isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE5E7EB);
-    final accent = isError ? const Color(0xFFEF4444) : primary;
+        isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE4DCCD);
+    final accent = isError ? const Color(0xFFD23A4E) : primary;
 
     return Center(
       child: Column(
@@ -672,7 +672,7 @@ class _RankedListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final growth = topic.growthPercent;
     final growthColor =
-        topic.isRising ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+        topic.isRising ? const Color(0xFF2E8F5A) : const Color(0xFFD23A4E);
 
     return Material(
       color: Colors.transparent,

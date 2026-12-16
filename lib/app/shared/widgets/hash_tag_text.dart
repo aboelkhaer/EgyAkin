@@ -108,7 +108,7 @@ class _HashtagTextState extends State<HashtagText> {
                           ? widget.trimExpandedText
                           : widget.trimCollapsedText,
                       style: TextStyle(
-                        color: isDarkMode ? AppColors.darkPrimary : Colors.blue,
+                        color: isDarkMode ? AppColors.darkPrimary : AppColors.primary,
                       ),
                     ),
                   if (widget.showLinkPreviews)
@@ -126,7 +126,7 @@ class _HashtagTextState extends State<HashtagText> {
     final defaultTextStyle = widget.style ??
         TextStyle(
           fontSize: 16,
-          fontFamily: 'Tajawal',
+          fontFamily: 'IBMPlexSansArabic',
           fontWeight: FontWeight.w500,
           height: 1.4,
           color: isDarkMode ? AppColors.darkTitle : Colors.black,
@@ -134,7 +134,7 @@ class _HashtagTextState extends State<HashtagText> {
 
     final hashtagStyle = widget.hashtagStyle ??
         defaultTextStyle.copyWith(
-          color: isDarkMode ? AppColors.darkPrimary : Colors.blue,
+          color: isDarkMode ? AppColors.darkPrimary : AppColors.primary,
           fontWeight: FontWeight.w700,
         );
 
@@ -198,7 +198,7 @@ class _HashtagTextState extends State<HashtagText> {
     final defaultStyle = widget.style ??
         TextStyle(
           fontSize: 16,
-          fontFamily: 'Tajawal',
+          fontFamily: 'IBMPlexSansArabic',
           fontWeight: FontWeight.w500,
           height: 1.4,
           color: isDarkMode ? AppColors.darkTitle : Colors.black,
@@ -207,7 +207,7 @@ class _HashtagTextState extends State<HashtagText> {
     final highlightStyle = defaultStyle.copyWith(
       backgroundColor:
           isDarkMode ? Colors.yellow.shade400 : Colors.yellow.shade200,
-      color: isDarkMode ? AppColors.darkPrimary : Colors.blue,
+      color: isDarkMode ? AppColors.darkPrimary : AppColors.primary,
     );
 
     if (widget.highlightWord == null ||

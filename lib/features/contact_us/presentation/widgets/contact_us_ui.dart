@@ -130,12 +130,12 @@ class ContactHeroBanner extends StatelessWidget {
                       AppColors.darkCardBG,
                     ]
                   : [
-                      AppColors.primary.withOpacity(0.12),
+                      AppColors.brand(context).withOpacity(0.12),
                       AppColors.subBG,
                     ],
             ),
             borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+            border: Border.all(color: AppColors.brand(context).withOpacity(0.25)),
           ),
           child: Column(
             children: [
@@ -146,7 +146,7 @@ class ContactHeroBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.15),
+                      color: AppColors.brand(context).withOpacity(0.15),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -229,10 +229,10 @@ class ContactInfoTile extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(8.w),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.12),
+                      color: AppColors.brand(context).withOpacity(0.12),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
-                    child: Icon(icon, color: AppColors.primary, size: 20.sp),
+                    child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
@@ -255,7 +255,7 @@ class ContactInfoTile extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.brand(context),
                           ),
                         ),
                       ],

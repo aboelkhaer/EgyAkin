@@ -56,7 +56,7 @@
 //                     borderRadius: BorderRadius.circular(80.r),
 //                     child: CircleAvatar(
 //                       radius: 40.r,
-//                       backgroundColor: AppColors.primary.withOpacity(0.8),
+//                       backgroundColor: AppColors.brand(context).withOpacity(0.8),
 //                       child: doctor.image == null
 //                           ? Text(
 //                               doctor.firstName == null

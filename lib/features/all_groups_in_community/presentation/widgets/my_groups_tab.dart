@@ -20,12 +20,12 @@ class MyGroupsTab extends StatefulWidget {
 
 class _MyGroupsTabState extends State<MyGroupsTab> {
   static const _accents = <Color>[
-    Color(0xFF22C55E),
-    Color(0xFFF59E0B),
-    Color(0xFFE23B52),
-    Color(0xFF3B82F6),
-    Color(0xFFEF4444),
-    Color(0xFF14B8A6),
+    Color(0xFF2E8F5A),
+    Color(0xFFC96A12),
+    Color(0xFFC44257),
+    Color(0xFF3B78E0),
+    Color(0xFFD23A4E),
+    Color(0xFFC44257),
   ];
 
   @override

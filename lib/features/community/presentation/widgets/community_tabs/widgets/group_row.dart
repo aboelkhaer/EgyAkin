@@ -53,7 +53,7 @@ class GroupRow extends StatelessWidget {
                         },
                         child: CircleAvatar(
                           radius: 18.r,
-                          backgroundColor: AppColors.primary.withOpacity(0.8),
+                          backgroundColor: AppColors.brand(context).withOpacity(0.8),
                           child: CustomCachedNetworkImage(
                             imageUrl: groupModel.groupImage.toString(),
                             height: 100.h,
@@ -138,7 +138,7 @@ class GroupRow extends StatelessWidget {
                                 },
                           style: TextButton.styleFrom(
                             foregroundColor:
-                                AppColors.primary, // Text and icon color
+                                AppColors.brand(context), // Text and icon color
                             disabledForegroundColor: Colors
                                 .grey, // Color when the button is disabled
                           ),

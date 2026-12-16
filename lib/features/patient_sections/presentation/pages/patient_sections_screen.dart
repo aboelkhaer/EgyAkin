@@ -190,8 +190,8 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                 },
                 child: Text(
                   context.tr(AppStrings.open),
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: AppColors.brand(context),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -922,7 +922,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                             ? _PillBadge(
                                 label:
                                     '$pendingCount ${context.tr(AppStrings.pendingLower)}',
-                                color: const Color(0xFFF59E0B),
+                                color: const Color(0xFFC96A12),
                                 isDark: isDark,
                               )
                             : null,
@@ -956,7 +956,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                           isDark: isDark,
                           label: context.tr(AppStrings.needsAttention),
                           count: pendingCount,
-                          color: const Color(0xFFF59E0B),
+                          color: const Color(0xFFC96A12),
                         ),
                       ),
                     ),
@@ -994,7 +994,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                           isDark: isDark,
                           label: context.tr(AppStrings.completed),
                           count: doneCount,
-                          color: const Color(0xFF22C55E),
+                          color: const Color(0xFF2E8F5A),
                         ),
                       ),
                     ),
@@ -1055,7 +1055,7 @@ class _HeaderGlowBackground extends StatelessWidget {
     final base = isDark
         ? HomeDashboardColors.headerDark
         : HomeDashboardColors.headerLight;
-    final glow = isDark ? const Color(0xFFC3122F) : AppColors.primary;
+    final glow = isDark ? const Color(0xFF41131F) : AppColors.primary;
     final scaffold = HomeDashboardColors.scaffold(isDark);
 
     return ClipRect(
@@ -1109,8 +1109,8 @@ class _HeaderGlowBackground extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        const Color(0xFFC3122F).withValues(alpha: 0.22),
-                        const Color(0xFFC3122F).withValues(alpha: 0),
+                        AppColors.brand(context).withValues(alpha: 0.22),
+                        AppColors.brand(context).withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -1128,8 +1128,8 @@ class _HeaderGlowBackground extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        AppColors.primary.withValues(alpha: 0.1),
-                        AppColors.primary.withValues(alpha: 0),
+                        AppColors.brand(context).withValues(alpha: 0.1),
+                        AppColors.brand(context).withValues(alpha: 0),
                       ],
                     ),
                   ),

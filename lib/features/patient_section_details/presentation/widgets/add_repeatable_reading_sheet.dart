@@ -494,7 +494,7 @@ class _SheetHeader extends StatelessWidget {
             child: Text(
               context.tr(AppStrings.cancel),
               style: TextStyle(
-                color: AppColors.primary,
+                color: AppColors.brand(context),
                 fontWeight: FontWeight.w600,
                 fontSize: 13.sp,
               ),
@@ -516,8 +516,8 @@ class _SheetHeader extends StatelessWidget {
               context.tr(AppStrings.save),
               style: TextStyle(
                 color: canSave
-                    ? AppColors.primary
-                    : AppColors.primary.withValues(alpha: 0.35),
+                    ? AppColors.brand(context)
+                    : AppColors.brand(context).withValues(alpha: 0.35),
                 fontWeight: FontWeight.w700,
                 fontSize: 13.sp,
               ),
@@ -603,7 +603,7 @@ class _ReadingFieldTile extends StatelessWidget {
             fontSize: 17.sp,
             fontWeight: FontWeight.w700,
             height: 1,
-            color: showError ? Colors.red.shade600 : AppColors.primary,
+            color: showError ? const Color(0xFFD23A4E) : AppColors.primary,
           ),
         ),
       );
@@ -681,7 +681,7 @@ class _ReadingFieldTile extends StatelessWidget {
         Color borderColor;
         Color fillColor;
         if (showError) {
-          borderColor = Colors.red.shade400;
+          borderColor = const Color(0xFFD23A4E);
           fillColor =
               isDarkMode ? const Color(0xFF3A2222) : const Color(0xFFFFEBEE);
         } else if (isValid && !isActive && hasValue) {
@@ -756,7 +756,7 @@ class _ReadingFieldTile extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 9.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.red.shade600,
+                                  color: const Color(0xFFD23A4E),
                                 ),
                               ),
                           ],

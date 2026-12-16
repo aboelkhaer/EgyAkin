@@ -71,25 +71,25 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        const warning = Color(0xFFF59E0B);
-        final dialogBg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-        final titleColor = isDark ? Colors.white : const Color(0xFF111827);
+        const warning = Color(0xFFC96A12);
+        final dialogBg = isDark ? const Color(0xFF2A2527) : Colors.white;
+        final titleColor = isDark ? Colors.white : const Color(0xFF16131A);
         final subtitleColor =
-            isDark ? const Color(0xFFA0A0A0) : const Color(0xFF6B7280);
+            isDark ? const Color(0xFFA0A0A0) : const Color(0xFF6A6470);
         final iconCircleBg =
             isDark ? const Color(0xFF3A2A14) : const Color(0xFFFFF1E0);
         final itemBg =
-            isDark ? const Color(0xFF242424) : const Color(0xFFF5F5F7);
+            isDark ? const Color(0xFF242424) : const Color(0xFFFBF8F2);
         final itemBorder =
             isDark ? const Color(0xFF333333) : const Color(0xFFEFE9DE);
         final itemIconBg =
             isDark ? const Color(0xFF3A2A14) : const Color(0xFFFFF1E0);
         final keepBg =
-            isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
         final keepBorder =
-            isDark ? const Color(0xFF3A3A3A) : const Color(0xFFE5E7EB);
+            isDark ? const Color(0xFF463E42) : const Color(0xFFE4DCCD);
         final keepText =
-            isDark ? const Color(0xFFE5E5E5) : const Color(0xFF374151);
+            isDark ? const Color(0xFFE5E5E5) : const Color(0xFF4A444F);
         final count = incompleteSections.length;
 
         return Material(
@@ -262,13 +262,13 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14.r),
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFC3122F), Color(0xFFE23B52)],
+                            colors: [Color(0xFF41131F), Color(0xFFC44257)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFC3122F)
+                              color: const Color(0xFF41131F)
                                   .withValues(alpha: isDark ? 0.45 : 0.35),
                               blurRadius: 14,
                               offset: const Offset(0, 5),

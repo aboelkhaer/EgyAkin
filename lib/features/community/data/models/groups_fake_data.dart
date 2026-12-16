@@ -49,7 +49,7 @@ class GroupsFakeData {
       memberCount: 342,
       unreadBadge: 5,
       icon: Icons.monitor_heart_outlined,
-      accent: Color(0xFFE23B52),
+      accent: Color(0xFFC44257),
       isJoined: true,
     ),
     CommunityGroupFake(
@@ -59,7 +59,7 @@ class GroupsFakeData {
       memberCount: 128,
       unreadBadge: 0,
       icon: Icons.assignment_outlined,
-      accent: Color(0xFFE23B52),
+      accent: Color(0xFFC44257),
       isJoined: true,
     ),
     CommunityGroupFake(
@@ -69,7 +69,7 @@ class GroupsFakeData {
       memberCount: 96,
       unreadBadge: 2,
       icon: Icons.volunteer_activism_outlined,
-      accent: Color(0xFFE23B52),
+      accent: Color(0xFFC44257),
       isJoined: true,
     ),
   ];
@@ -81,7 +81,7 @@ class GroupsFakeData {
       description: 'Protocols & patient pathways',
       memberCount: 214,
       icon: Icons.local_hospital_outlined,
-      accent: Color(0xFF22C55E),
+      accent: Color(0xFF2E8F5A),
     ),
     CommunityGroupFake(
       id: 'dg2',
@@ -89,7 +89,7 @@ class GroupsFakeData {
       description: 'Alameen General Hospital',
       memberCount: 89,
       icon: Icons.water_drop_outlined,
-      accent: Color(0xFFF59E0B),
+      accent: Color(0xFFC96A12),
     ),
     CommunityGroupFake(
       id: 'dg3',
@@ -97,7 +97,7 @@ class GroupsFakeData {
       description: 'Nutrition guidance for CKD',
       memberCount: 156,
       icon: Icons.restaurant_outlined,
-      accent: Color(0xFFE23B52),
+      accent: Color(0xFFC44257),
     ),
     CommunityGroupFake(
       id: 'dg4',
@@ -105,7 +105,7 @@ class GroupsFakeData {
       description: 'Acute kidney injury cases',
       memberCount: 203,
       icon: Icons.emergency_outlined,
-      accent: Color(0xFF3B82F6),
+      accent: Color(0xFF3B78E0),
     ),
   ];
 }

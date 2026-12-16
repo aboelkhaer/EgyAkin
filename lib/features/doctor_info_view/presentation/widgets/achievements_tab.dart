@@ -23,7 +23,7 @@ class AchievementsTab extends StatefulWidget {
 }
 
 class _AchievementsTabState extends State<AchievementsTab> {
-  static const _accent = Color(0xFFF59E0B);
+  static const _accent = Color(0xFFC96A12);
 
   @override
   void initState() {
@@ -105,7 +105,7 @@ class _AchievementsTabState extends State<AchievementsTab> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withOpacity(0.18)
-                            : const Color(0xFFD1D5DB),
+                            : const Color(0xFFCFC6B6),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -523,7 +523,7 @@ class _SheetHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withOpacity(0.18)
-                  : const Color(0xFFD1D5DB),
+                  : const Color(0xFFCFC6B6),
               borderRadius: BorderRadius.circular(99),
             ),
           ),
@@ -539,9 +539,9 @@ class _SheetHeader extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFFF59E0B),
+                      const Color(0xFFC96A12),
                       Color.lerp(
-                        const Color(0xFFF59E0B),
+                        const Color(0xFFC96A12),
                         primary,
                         0.35,
                       )!,
@@ -549,7 +549,7 @@ class _SheetHeader extends StatelessWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFF59E0B).withOpacity(0.35),
+                      color: const Color(0xFFC96A12).withOpacity(0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -646,7 +646,7 @@ class _AchievementCard extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              const Color(0xFFF59E0B)
+                              const Color(0xFFC96A12)
                                   .withOpacity(isDark ? 0.22 : 0.14),
                               primary.withOpacity(isDark ? 0.12 : 0.06),
                             ],
@@ -670,7 +670,7 @@ class _AchievementCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isDark
-                                ? const Color(0xFF2A2A2E)
+                                ? const Color(0xFF3A3337)
                                 : Colors.white,
                             border: Border.all(
                               color: HomeDashboardColors.border(isDark)
@@ -707,7 +707,7 @@ class _AchievementCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFF59E0B),
+                      color: const Color(0xFFC96A12),
                     ),
                   ),
                 ],
@@ -727,7 +727,7 @@ class _LoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shimmer = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE4DCCD);
+    final shimmer = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
 
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),

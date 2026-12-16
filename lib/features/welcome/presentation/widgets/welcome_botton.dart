@@ -32,7 +32,7 @@ class WeclomeBotton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFF1F2937), 0.22)!,
+                  Color.lerp(primary, const Color(0xFF16131A), 0.22)!,
                 ],
               ),
               boxShadow: [

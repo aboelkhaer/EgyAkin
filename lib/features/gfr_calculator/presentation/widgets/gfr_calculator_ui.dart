@@ -123,7 +123,7 @@ class GfrSelectOption extends StatelessWidget {
             color: selected ? theme.selectedFill : theme.surfaceBg,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: selected ? AppColors.primary : theme.borderStrong,
+              color: selected ? AppColors.brand(context) : theme.borderStrong,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -133,7 +133,7 @@ class GfrSelectOption extends StatelessWidget {
                 Icon(
                   icon,
                   size: 18.sp,
-                  color: selected ? AppColors.primary : theme.subtitle,
+                  color: selected ? AppColors.brand(context) : theme.subtitle,
                 ),
                 SizedBox(width: 10.w),
               ],
@@ -147,7 +147,7 @@ class GfrSelectOption extends StatelessWidget {
                         fontSize: 12.sp,
                         fontWeight:
                             selected ? FontWeight.w700 : FontWeight.w600,
-                        color: selected ? AppColors.primary : theme.title,
+                        color: selected ? AppColors.brand(context) : theme.title,
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -169,9 +169,9 @@ class GfrSelectOption extends StatelessWidget {
                 height: 20.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? AppColors.primary : Colors.transparent,
+                  color: selected ? AppColors.brand(context) : Colors.transparent,
                   border: Border.all(
-                    color: selected ? AppColors.primary : theme.borderStrong,
+                    color: selected ? AppColors.brand(context) : theme.borderStrong,
                     width: 1.5,
                   ),
                 ),
@@ -213,7 +213,7 @@ class GfrChoiceChip extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary : theme.cardBg,
+            color: selected ? AppColors.brand(context) : theme.cardBg,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
               color: selected ? AppColors.primary : theme.borderStrong,
@@ -283,7 +283,7 @@ class GfrCalculatorHeroBanner extends StatelessWidget {
                   ? null
                   : [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.12),
+                        color: AppColors.brand(context).withOpacity(0.12),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -291,7 +291,7 @@ class GfrCalculatorHeroBanner extends StatelessWidget {
             ),
             child: Icon(
               Icons.water_drop_outlined,
-              color: AppColors.primary,
+              color: AppColors.brand(context),
               size: 28.sp,
             ),
           ),

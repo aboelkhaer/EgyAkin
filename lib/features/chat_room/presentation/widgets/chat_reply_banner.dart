@@ -155,10 +155,10 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final bgColor =
-            isDark ? const Color(0xFF211B1E) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
         final accentColor = widget.isEditing
             ? AppColors.primary
-            : (message.isOutgoing ? AppColors.primary : const Color(0xFFE23B52));
+            : (message.isOutgoing ? AppColors.primary : const Color(0xFFC44257));
         final titleLabel = widget.isEditing
             ? context.tr(AppStrings.editingMessage)
             : (message.isOutgoing
@@ -169,7 +169,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
             : (isDark ? Colors.white : accentColor);
         final textColor = isDark
             ? Colors.white.withOpacity(0.6)
-            : const Color(0xFF6B7280);
+            : const Color(0xFF6A6470);
         final image = message.firstImageAttachment;
         final imageCount = message.imageAttachmentCount;
         final voice = image == null ? message.firstVoiceAttachment : null;
@@ -213,7 +213,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
                             top: BorderSide(
                               color: isDark
                                   ? Colors.white.withOpacity(0.06)
-                                  : const Color(0xFFE5E7EB),
+                                  : const Color(0xFFE4DCCD),
                             ),
                           ),
                         ),
@@ -266,7 +266,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
                                           style: TextStyle(
                                             fontSize: 13.sp,
                                             fontWeight: FontWeight.w700,
-                                            fontFamily: 'Tajawal',
+                                            fontFamily: 'IBMPlexSansArabic',
                                             height: 1.2,
                                             color: nameColor,
                                           ),
@@ -304,7 +304,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
                                             style: TextStyle(
                                               fontSize: 15.sp,
                                               fontWeight: FontWeight.w500,
-                                              fontFamily: 'Tajawal',
+                                              fontFamily: 'IBMPlexSansArabic',
                                               height: 1.2,
                                               color: textColor,
                                               fontFamilyFallback: const [
@@ -392,7 +392,7 @@ class _CloseReplyButtonState extends State<_CloseReplyButton> {
   Widget build(BuildContext context) {
     final color = widget.isDark
         ? Colors.white.withOpacity(0.5)
-        : const Color(0xFF9CA3AF);
+        : const Color(0xFF948A7B);
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),

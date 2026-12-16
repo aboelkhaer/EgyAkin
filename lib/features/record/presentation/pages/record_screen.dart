@@ -541,8 +541,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                             valueColor:
                                                 AlwaysStoppedAnimation<Color>(
                                               _isRecording
-                                                  ? Colors.redAccent
-                                                  : AppColors.primary,
+                                                  ? const Color(0xFFD23A4E)
+                                                  : AppColors.brand(context),
                                             ),
                                           ),
                                         ),
@@ -567,8 +567,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                                     : Icons.mic_none,
                                                 size: 34,
                                                 color: _isRecording
-                                                    ? Colors.red
-                                                    : AppColors.primary,
+                                                    ? const Color(0xFFD23A4E)
+                                                    : AppColors.brand(context),
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
@@ -618,7 +618,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 1.2),
                                               decoration: BoxDecoration(
-                                                color: Colors.redAccent,
+                                                color: const Color(0xFFD23A4E),
                                                 borderRadius:
                                                     BorderRadius.circular(3),
                                               ),
@@ -731,7 +731,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                       children: [
                                         Container(
                                           decoration: BoxDecoration(
-                                            color: AppColors.primary
+                                            color: AppColors.brand(context)
                                                 .withOpacity(0.14),
                                             shape: BoxShape.circle,
                                           ),
@@ -744,7 +744,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                                       ? Icons.replay
                                                       : Icons.play_arrow),
                                               size: 26,
-                                              color: AppColors.primary,
+                                              color: AppColors.brand(context),
                                             ),
                                           ),
                                         ),
@@ -1011,7 +1011,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                                       ? AppColors.darkBorder
                                                       : AppColors.primary
                                                           .withOpacity(0.35),
-                                                  textColor: AppColors.primary,
+                                                  textColor: AppColors.brand(context),
                                                   icon: _isRecordPaused
                                                       ? Icons.play_arrow_rounded
                                                       : Icons.pause_rounded,
@@ -1022,8 +1022,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                                 child: _ActionButton(
                                                   title: 'Stop',
                                                   onTap: _stopRecord,
-                                                  background: Colors.red,
-                                                  borderColor: Colors.red,
+                                                  background: const Color(0xFFD23A4E),
+                                                  borderColor: const Color(0xFFD23A4E),
                                                   textColor: Colors.white,
                                                   icon: Icons.stop_rounded,
                                                 ),
@@ -1040,8 +1040,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                               onTap: _recordFilePath == null
                                                   ? _startRecord
                                                   : _reRecord,
-                                              background: AppColors.primary,
-                                              borderColor: AppColors.primary,
+                                              background: AppColors.brand(context),
+                                              borderColor: AppColors.brand(context),
                                               textColor: Colors.white,
                                               icon: _recordFilePath == null
                                                   ? Icons.mic_rounded
@@ -1062,7 +1062,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                                     ? AppColors.darkBorder
                                                     : AppColors.primary
                                                         .withOpacity(0.35),
-                                                textColor: AppColors.primary,
+                                                textColor: AppColors.brand(context),
                                                 icon: Icons
                                                     .check_circle_outline_rounded,
                                               ),

@@ -165,7 +165,7 @@ class _CreatePostInCommunityScreenState
               },
               child: Text(
                 context.tr(AppStrings.delete),
-                style: const TextStyle(color: Colors.red),
+                style: const TextStyle(color: Color(0xFFD23A4E)),
               ),
             ),
           ],
@@ -1440,7 +1440,7 @@ class _WritingSheetState extends State<_WritingSheet> {
               ? null
               : [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.08),
+                    color: AppColors.brand(context).withOpacity(0.08),
                     blurRadius: 28,
                     offset: const Offset(0, 12),
                   ),
@@ -1548,7 +1548,7 @@ class _CharacterMeter extends StatelessWidget {
               minHeight: 3.h,
               backgroundColor: palette.line.withOpacity(0.55),
               valueColor: AlwaysStoppedAnimation(
-                nearLimit ? Colors.red : palette.accent,
+                nearLimit ? const Color(0xFFD23A4E) : palette.accent,
               ),
             ),
           ),
@@ -1559,7 +1559,7 @@ class _CharacterMeter extends StatelessWidget {
                                                   style: TextStyle(
             fontSize: 10.sp,
             fontWeight: FontWeight.w600,
-            color: nearLimit ? Colors.red : palette.muted,
+            color: nearLimit ? const Color(0xFFD23A4E) : palette.muted,
             letterSpacing: 0.2,
           ),
         ),
@@ -1733,7 +1733,7 @@ class _MiniIconBtn extends StatelessWidget {
           child: Icon(
             icon,
             size: 16.sp,
-            color: danger ? Colors.red : palette.ink,
+            color: danger ? const Color(0xFFD23A4E) : palette.ink,
           ),
                                       ),
                                     ),

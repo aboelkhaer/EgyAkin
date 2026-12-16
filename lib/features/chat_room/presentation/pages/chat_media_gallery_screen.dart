@@ -855,9 +855,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          const Color(0xFFC3122F)
+                          const Color(0xFF41131F)
                               .withOpacity(isDark ? 0.12 : 0.08),
-                          const Color(0xFFC3122F).withOpacity(0),
+                          const Color(0xFF41131F).withOpacity(0),
                         ],
                       ),
                     ),
@@ -898,9 +898,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                                 _images.isEmpty &&
                                 _voices.isEmpty &&
                                 _docs.isEmpty
-                            ? const Center(
+                            ? Center(
                                 child: CircularProgressIndicator(
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                 ),
                               )
                             : TabBarView(
@@ -953,8 +953,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       );
     }
     if (_images.isEmpty && _loadingImages) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(color: AppColors.brand(context)),
       );
     }
     if (_images.isEmpty) {
@@ -1028,9 +1028,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
                 child: SizedBox(
                   width: 22.r,
                   height: 22.r,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.primary,
+                    color: AppColors.brand(context),
                   ),
                 ),
               ),
@@ -1059,8 +1059,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
       );
     }
     if (_voices.isEmpty && _loadingVoices) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(color: AppColors.brand(context)),
       );
     }
     if (_voices.isEmpty) {
@@ -1089,9 +1089,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
               child: SizedBox(
                 width: 22.r,
                 height: 22.r,
-                child: const CircularProgressIndicator(
+                child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
             ),
@@ -1143,8 +1143,8 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     required Color border,
   }) {
     if (_docs.isEmpty && _loadingDocs) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(color: AppColors.brand(context)),
       );
     }
     if (_docs.isEmpty) {
@@ -1173,9 +1173,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
               child: SizedBox(
                 width: 22.r,
                 height: 22.r,
-                child: const CircularProgressIndicator(
+                child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.primary,
+                  color: AppColors.brand(context),
                 ),
               ),
             ),
@@ -1249,7 +1249,7 @@ class _GalleryHeader extends StatelessWidget {
             onPressed: onBack,
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.primary,
+              color: AppColors.brand(context),
               size: 18.sp,
             ),
           ),
@@ -1336,11 +1336,11 @@ class _SegmentedTabs extends StatelessWidget {
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         indicator: BoxDecoration(
-          color: AppColors.primary,
+          color: AppColors.brand(context),
           borderRadius: BorderRadius.circular(12.r),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.35),
+              color: AppColors.brand(context).withOpacity(0.35),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -1439,13 +1439,13 @@ class _SectionHeader extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.12),
+              color: AppColors.brand(context).withOpacity(0.12),
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
               '$count',
               style: TextStyle(
-                color: AppColors.primary,
+                color: AppColors.brand(context),
                 fontSize: 10.sp,
                 fontWeight: FontWeight.w700,
               ),
@@ -1633,13 +1633,13 @@ class _DocCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppColors.primary.withOpacity(0.22),
-                      AppColors.primary.withOpacity(0.08),
+                      AppColors.brand(context).withOpacity(0.22),
+                      AppColors.brand(context).withOpacity(0.08),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(13.r),
                 ),
-                child: Icon(_icon, color: AppColors.primary, size: 22.sp),
+                child: Icon(_icon, color: AppColors.brand(context), size: 22.sp),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -1716,13 +1716,13 @@ class _EmptyState extends StatelessWidget {
                 border: Border.all(color: border),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.12),
+                    color: AppColors.brand(context).withOpacity(0.12),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
                 ],
               ),
-              child: Icon(icon, color: AppColors.primary, size: 30.sp),
+              child: Icon(icon, color: AppColors.brand(context), size: 30.sp),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -2041,7 +2041,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
                                 height: 32,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: AppColors.primary.withOpacity(0.22),
+                                  color: AppColors.brand(context).withOpacity(0.22),
                                 ),
                                 child: const Icon(
                                   Icons.chat_bubble_outline_rounded,
@@ -2091,7 +2091,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.22),
+                color: AppColors.brand(context).withOpacity(0.22),
                 blurRadius: 20,
               ),
               BoxShadow(
@@ -2178,14 +2178,14 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
                     borderRadius: BorderRadius.circular(12),
                     gradient: LinearGradient(
                       colors: [
-                        AppColors.primary.withOpacity(0.28),
-                        AppColors.primary.withOpacity(0.1),
+                        AppColors.brand(context).withOpacity(0.28),
+                        AppColors.brand(context).withOpacity(0.1),
                       ],
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.insert_drive_file_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.brand(context),
                     size: 22,
                   ),
                 ),

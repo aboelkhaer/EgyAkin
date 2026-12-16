@@ -234,7 +234,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
             elevation: 0,
             leading: IconButton(
               icon: Icon(Icons.close_rounded,
-                  color: AppColors.primary, size: 22.sp),
+                  color: AppColors.brand(context), size: 22.sp),
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
@@ -305,7 +305,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
                                 leading: CircleAvatar(
                                   radius: 22.r,
                                   backgroundColor:
-                                      AppColors.primary.withOpacity(0.15),
+                                      AppColors.brand(context).withOpacity(0.15),
                                   child: t.imageUrl != null &&
                                           t.imageUrl!.isNotEmpty
                                       ? ClipOval(
@@ -321,7 +321,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
                                               ? t.title[0].toUpperCase()
                                               : '?',
                                           style: TextStyle(
-                                            color: AppColors.primary,
+                                            color: AppColors.brand(context),
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),

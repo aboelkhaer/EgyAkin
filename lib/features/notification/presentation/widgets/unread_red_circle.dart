@@ -14,7 +14,7 @@ class UnreadRedCircle extends StatelessWidget {
                           right: context.currentLocale?.languageCode == 'ar' ? 0 : null,
                           // top: 2.h,
                           child: CircleAvatar(
-                            backgroundColor: Colors.red,
+                            backgroundColor: const Color(0xFFD23A4E),
                             radius: 5.r,
                           ),
                         );

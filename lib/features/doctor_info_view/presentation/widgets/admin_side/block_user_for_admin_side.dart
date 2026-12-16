@@ -27,7 +27,7 @@ class BlockUserForAdminSide extends StatelessWidget {
         child: AdminActionCard(
           isDark: isDarkMode,
           icon: Icons.block_rounded,
-          accent: const Color(0xFFEF4444),
+          accent: const Color(0xFFD23A4E),
           title: context.tr(AppStrings.blocked),
           subtitle: blocked
               ? context.tr(AppStrings.yes)

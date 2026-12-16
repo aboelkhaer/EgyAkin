@@ -466,9 +466,9 @@ class ChatMessageListState extends State<ChatMessageList> {
                           child: SizedBox(
                             width: 20.r,
                             height: 20.r,
-                            child: const CircularProgressIndicator(
+                            child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: AppColors.primary,
+                              color: AppColors.brand(context),
                             ),
                           ),
                         ),
@@ -683,7 +683,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
 
   @override
   Widget build(BuildContext context) {
-    final accent = AppColors.primary;
+    final accent = AppColors.brand(context);
     final size = 32.r;
 
     return IgnorePointer(
@@ -748,7 +748,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                                 colors: [
                                   accent,
                                   Color.lerp(accent, Colors.white, 0.35)!,
-                                  Color.lerp(accent, const Color(0xFFC3122F), 0.35)!,
+                                  Color.lerp(accent, AppColors.brand(context), 0.35)!,
                                   accent,
                                 ],
                               ),
@@ -1294,13 +1294,13 @@ class _SwipeToReplyWrapperState extends State<_SwipeToReplyWrapper>
                       width: 32.r,
                       height: 32.r,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.14),
+                        color: AppColors.brand(context).withValues(alpha: 0.14),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.reply_rounded,
                         size: 18.sp,
-                        color: AppColors.primary,
+                        color: AppColors.brand(context),
                       ),
                     ),
                   ),
@@ -1415,8 +1415,8 @@ class _LongPressMessageTile extends StatelessWidget {
                     onMessageTap!(message);
                   }
                 : null,
-            splashColor: AppColors.primary.withValues(alpha: 0.12),
-            highlightColor: AppColors.primary.withValues(alpha: 0.08),
+            splashColor: AppColors.brand(context).withValues(alpha: 0.12),
+            highlightColor: AppColors.brand(context).withValues(alpha: 0.08),
             child: AnimatedContainer(
               duration: selectAnim,
               curve: selectCurve,
@@ -1449,7 +1449,7 @@ class _LongPressMessageTile extends StatelessWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: isSelected
-                                    ? AppColors.primary
+                                    ? AppColors.brand(context)
                                     : Colors.transparent,
                                 border: Border.all(
                                   color: isSelected
@@ -1593,7 +1593,7 @@ class _FlashHighlightState extends State<_FlashHighlight>
   Widget build(BuildContext context) {
     final glow = widget.isOutgoing
         ? AppColors.primary.withValues(alpha: 0.3)
-        : const Color(0xFFE23B52).withValues(alpha: 0.28);
+        : const Color(0xFFC44257).withValues(alpha: 0.28);
 
     return AnimatedBuilder(
       animation: _opacity,

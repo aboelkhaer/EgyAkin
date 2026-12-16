@@ -111,7 +111,7 @@ class FooterButtons extends StatelessWidget {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final barBg = isDark ? Colors.black : Colors.white;
         final topBorder =
-            isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
 
         return Container(
           decoration: BoxDecoration(
@@ -191,8 +191,8 @@ class _DeleteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const danger = Color(0xFFEF4444);
-    final bg = isDark ? const Color(0xFF2A1515) : const Color(0xFFFFE8E8);
+    const danger = Color(0xFFD23A4E);
+    final bg = isDark ? const Color(0xFF2A1515) : const Color(0xFFFBE9EC);
     final border = isDark ? const Color(0xFF7F2D2D) : const Color(0xFFF5A0A0);
 
     return Opacity(
@@ -255,14 +255,14 @@ class _PrimaryActionButton extends StatelessWidget {
         height: 48.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
-          gradient: const LinearGradient(
-            colors: [Color(0xFFC3122F), Color(0xFF5B6CFF)],
+          gradient: LinearGradient(
+            colors: [AppColors.brand(context), const Color(0xFF5B6CFF)],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFC3122F).withOpacity(isDark ? 0.45 : 0.32),
+              color: const Color(0xFF41131F).withOpacity(isDark ? 0.45 : 0.32),
               blurRadius: isDark ? 18 : 14,
               spreadRadius: isDark ? 0.5 : 0,
               offset: const Offset(0, 5),

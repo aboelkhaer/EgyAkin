@@ -337,15 +337,15 @@ class _BuildQuestionState extends State<BuildQuestion> {
                       color: isSelected
                           ? primaryLocal.withOpacity(isDarkMode ? 0.28 : 0.14)
                           : (isDarkMode
-                              ? const Color(0xFF2A2A2E)
-                              : const Color(0xFFF3F4F6)),
+                              ? const Color(0xFF3A3337)
+                              : const Color(0xFFEFE9DE)),
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(
                         color: isSelected
                             ? primaryLocal.withOpacity(0.55)
                             : (isDarkMode
                                 ? Colors.white.withOpacity(0.08)
-                                : const Color(0xFFE5E7EB)),
+                                : const Color(0xFFE4DCCD)),
                       ),
                     ),
                     child: Text(
@@ -357,7 +357,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
                             ? (isDarkMode ? Colors.white : primaryLocal)
                             : (isDarkMode
                                 ? Colors.white70
-                                : const Color(0xFF4B5563)),
+                                : const Color(0xFF4A444F)),
                       ),
                     ),
                   ),
@@ -394,8 +394,8 @@ class _BuildQuestionState extends State<BuildQuestion> {
                 padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
                 decoration: BoxDecoration(
                   color: isDarkMode
-                      ? const Color(0xFF2A2A2E)
-                      : const Color(0xFFF3F4F6),
+                      ? const Color(0xFF3A3337)
+                      : const Color(0xFFEFE9DE),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
@@ -480,8 +480,8 @@ class _SectionDateQuestionFieldState extends State<_SectionDateQuestionField> {
     final isDarkMode = widget.isDarkMode;
     final primaryLocal = isDarkMode ? AppColors.darkPrimary : AppColors.primary;
     final fieldBg = isDarkMode ? AppColors.darkCardBG : AppColors.subBG;
-    final mutedLocal = isDarkMode ? Colors.white54 : const Color(0xFF6B7280);
-    final titleLocal = isDarkMode ? Colors.white : const Color(0xFF111827);
+    final mutedLocal = isDarkMode ? Colors.white54 : const Color(0xFF6A6470);
+    final titleLocal = isDarkMode ? Colors.white : const Color(0xFF16131A);
     final hasStoredAnswer = cubit.formData.containsKey(qidDate) ||
         (questionAnswer != null && questionAnswer.toString().trim().isNotEmpty);
     final borderColor = _isSelected
@@ -624,14 +624,14 @@ class _SectionDateQuestionFieldState extends State<_SectionDateQuestionField> {
                   ? ColorScheme.dark(
                       primary: primaryLocal,
                       onPrimary: Colors.white,
-                      surface: const Color(0xFF1C1C1E),
+                      surface: const Color(0xFF342E31),
                       onSurface: Colors.white,
                     )
                   : ColorScheme.light(
                       primary: primaryLocal,
                       onPrimary: Colors.white,
                       surface: Colors.white,
-                      onSurface: const Color(0xFF111827),
+                      onSurface: const Color(0xFF16131A),
                     ),
             ),
             child: child!,
@@ -724,7 +724,7 @@ class _CompactDoubleQuestionFieldState
     final isDark = widget.isDarkMode;
     final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
     final muted = isDark ? AppColors.darkDescription : Colors.grey.shade500;
-    final title = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+    final title = isDark ? AppColors.darkTitle : const Color(0xFF16131A);
     final focused = _wholeFocus.hasFocus || _decimalFocus.hasFocus;
 
     return FormField<String>(
@@ -738,7 +738,7 @@ class _CompactDoubleQuestionFieldState
       builder: (state) {
         final hasError = state.hasError;
         final borderColor = hasError
-            ? const Color(0xFFEF4444)
+            ? const Color(0xFFD23A4E)
             : focused
                 ? primary
                 : (isDark ? AppColors.darkBorder : Colors.grey.shade300);
@@ -810,7 +810,7 @@ class _CompactDoubleQuestionFieldState
                   style: TextStyle(
                     fontSize: 9.sp,
                     height: 1.2,
-                    color: const Color(0xFFEF4444),
+                    color: const Color(0xFFD23A4E),
                   ),
                 ),
               ),

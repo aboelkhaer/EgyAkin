@@ -144,7 +144,7 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
             : Colors.black.withOpacity(0.05));
     final iconBg = onPrimary
         ? Colors.white.withOpacity(0.22)
-        : AppColors.primary.withOpacity(0.12);
+        : AppColors.brand(context).withOpacity(0.12);
 
     final row = Material(
       color: Colors.transparent,
@@ -175,13 +175,13 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
                         height: 18.r,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: onPrimary ? Colors.white : AppColors.primary,
+                          color: onPrimary ? Colors.white : AppColors.brand(context),
                         ),
                       )
                     : Icon(
                         Icons.insert_drive_file_rounded,
                         size: 22.sp,
-                        color: onPrimary ? Colors.white : AppColors.primary,
+                        color: onPrimary ? Colors.white : AppColors.brand(context),
                       ),
               ),
               SizedBox(width: 10.w),

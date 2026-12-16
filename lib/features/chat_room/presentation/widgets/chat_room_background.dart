@@ -147,7 +147,7 @@ class _ChatRoomBackgroundPainter extends CustomPainter {
       canvas,
       center: Offset(size.width * 0.12, size.height * 0.72),
       radius: size.width * 0.48,
-      color: const Color(0xFF14B8A6).withValues(alpha: isDark ? 0.10 : 0.08),
+      color: const Color(0xFFC44257).withValues(alpha: isDark ? 0.10 : 0.08),
     );
     _radialGlow(
       canvas,

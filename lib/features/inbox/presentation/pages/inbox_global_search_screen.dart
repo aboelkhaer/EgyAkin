@@ -672,12 +672,12 @@ class _Header extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: isDark
               ? [
-                  const Color(0xFFC3122F).withOpacity(0.34),
-                  const Color(0xFFC3122F).withOpacity(0.12),
+                  const Color(0xFF41131F).withOpacity(0.34),
+                  const Color(0xFF41131F).withOpacity(0.12),
                   Colors.transparent,
                 ]
               : [
-                  const Color(0xFFE23B52).withOpacity(0.30),
+                  const Color(0xFFC44257).withOpacity(0.30),
                   const Color(0xFFFFB3BD).withOpacity(0.12),
                   Colors.transparent,
                 ],
@@ -703,14 +703,14 @@ class _Header extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   height: 40.h,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                    color: isDark ? const Color(0xFF342E31) : Colors.white,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: focused
                           ? primary.withOpacity(0.55)
                           : (isDark
                               ? Colors.white.withOpacity(0.08)
-                              : const Color(0xFFE5E7EB)),
+                              : const Color(0xFFE4DCCD)),
                       width: focused ? 1.2 : 1,
                     ),
                     boxShadow: focused && !isDark
@@ -884,7 +884,7 @@ class _ChatResultTile extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: 6.h),
       child: Material(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? const Color(0xFF342E31) : Colors.white,
         borderRadius: BorderRadius.circular(14.r),
         child: InkWell(
           onTap: onTap,
@@ -991,19 +991,19 @@ class _MessageResultTile extends StatelessWidget {
         return (
           label: context.tr(AppStrings.chatTypeCaseGroup),
           icon: Icons.medical_services_outlined,
-          color: const Color(0xFF0EA5E9),
+          color: const Color(0xFF3B78E0),
         );
       case ChatApiType.socialGroup:
         return (
           label: context.tr(AppStrings.chatTypeSocialGroup),
           icon: Icons.public_rounded,
-          color: const Color(0xFF22C55E),
+          color: const Color(0xFF2E8F5A),
         );
       case ChatApiType.group:
         return (
           label: context.tr(AppStrings.chatTypeGroup),
           icon: Icons.groups_rounded,
-          color: const Color(0xFFE23B52),
+          color: const Color(0xFFC44257),
         );
       case ChatApiType.private:
       default:
@@ -1034,7 +1034,7 @@ class _MessageResultTile extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: 6.h),
       child: Material(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? const Color(0xFF342E31) : Colors.white,
         borderRadius: BorderRadius.circular(14.r),
         child: InkWell(
           onTap: onTap,
@@ -1301,7 +1301,7 @@ class _IdleBody extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: [
                       primary.withOpacity(0.18),
-                      const Color(0xFFE23B52).withOpacity(0.10),
+                      const Color(0xFFC44257).withOpacity(0.10),
                     ],
                   ),
                 ),

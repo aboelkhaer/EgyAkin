@@ -53,7 +53,7 @@ class ChatSelectionHeader extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       Icons.close_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.brand(context),
                       size: 22.sp,
                     ),
                   ),
@@ -97,8 +97,8 @@ class ChatSelectionHeader extends StatelessWidget {
                       icon: Icon(
                         Icons.forward_rounded,
                         color: canAct
-                            ? AppColors.primary
-                            : AppColors.primary.withOpacity(0.35),
+                            ? AppColors.brand(context)
+                            : AppColors.brand(context).withOpacity(0.35),
                         size: 22.sp,
                       ),
                     ),

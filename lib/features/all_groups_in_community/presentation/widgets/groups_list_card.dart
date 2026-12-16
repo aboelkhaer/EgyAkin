@@ -144,7 +144,7 @@ class GroupsJoinChip extends StatelessWidget {
                 ? primary
                 : (isDark
                     ? Colors.white.withOpacity(0.08)
-                    : const Color(0xFFF3F4F6)),
+                    : const Color(0xFFEFE9DE)),
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: Row(

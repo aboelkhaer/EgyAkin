@@ -168,8 +168,8 @@ class _SharePostSheetState extends State<_SharePostSheet> {
     final primary = HomeDashboardColors.primary(isDark);
     final title = HomeDashboardColors.title(isDark);
     final subtitle = HomeDashboardColors.subtitle(isDark);
-    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFEFE9DE);
-    final cardBg = isDark ? const Color(0xFF2C2C2E) : Colors.white;
+    final sheetBg = isDark ? const Color(0xFF342E31) : const Color(0xFFEFE9DE);
+    final cardBg = isDark ? const Color(0xFF3A3337) : Colors.white;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final thumb = _thumbUrl;
 
@@ -489,7 +489,7 @@ class _ShareActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = accentFilled
         ? primary
-        : (isDark ? const Color(0xFF2C2C2E) : Colors.white);
+        : (isDark ? const Color(0xFF3A3337) : Colors.white);
     final fg = accentFilled
         ? Colors.white
         : HomeDashboardColors.title(isDark);

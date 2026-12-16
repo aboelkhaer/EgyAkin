@@ -25,7 +25,7 @@ class VerifyEmailForAdmin extends StatelessWidget {
         child: AdminActionCard(
           isDark: isDarkMode,
           icon: Icons.mark_email_read_outlined,
-          accent: const Color(0xFF3B82F6),
+          accent: const Color(0xFF3B78E0),
           title: context.tr(AppStrings.emailVerification),
           subtitle: doctorInfo.data!.emailVerifiedAt == null
               ? context.tr(AppStrings.noData)

@@ -253,7 +253,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
           final title = HomeDashboardColors.title(isDark);
           final subtitle = HomeDashboardColors.subtitle(isDark);
           final scaffold =
-              isDark ? AppColors.darkScaffoldBG : const Color(0xFFF5F6FA);
+              isDark ? AppColors.darkScaffoldBG : const Color(0xFFEFE9DE);
           final canCreate = _nameController.text.trim().isNotEmpty &&
               _selected.isNotEmpty &&
               !_creating;
@@ -555,7 +555,7 @@ class _OutlinedField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final fill = isDark ? const Color(0xFF342E31) : Colors.white;
     final border = focused
         ? primary.withOpacity(0.85)
         : HomeDashboardColors.border(isDark).withOpacity(0.55);
@@ -964,7 +964,7 @@ class _ShimmerTileState extends State<_ShimmerTile>
   @override
   Widget build(BuildContext context) {
     final base =
-        widget.isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE8E9EE);
+        widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFE8E9EE);
     final highlight =
         widget.isDark ? const Color(0xFF3A3A40) : const Color(0xFFF4F5F8);
 
@@ -976,7 +976,7 @@ class _ShimmerTileState extends State<_ShimmerTile>
         return Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: widget.isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: widget.isDark ? const Color(0xFF342E31) : Colors.white,
             borderRadius: BorderRadius.circular(18.r),
           ),
           child: Row(
@@ -1168,8 +1168,8 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
     final imageUrl = user.image?.trim();
     final presenceColor = isOnline
         ? HomeDashboardColors.online
-        : (isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF));
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+        : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),

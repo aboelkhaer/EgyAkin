@@ -371,7 +371,7 @@ class _InboxScreenState extends State<InboxScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               context.tr(AppStrings.delete),
-              style: const TextStyle(color: Color(0xFFE11D48)),
+              style: const TextStyle(color: Color(0xFFD23A4E)),
             ),
           ),
         ],
@@ -934,15 +934,15 @@ class _InboxScreenState extends State<InboxScreen> {
                                   end: Alignment.bottomLeft,
                                   colors: isDark
                                       ? [
-                                          const Color(0xFFC3122F)
+                                          const Color(0xFF41131F)
                                               .withOpacity(0.40),
-                                          const Color(0xFFC3122F)
+                                          AppColors.brand(context)
                                               .withOpacity(0.18),
-                                          const Color(0xFFC3122F)
+                                          AppColors.brand(context)
                                               .withOpacity(0.0),
                                         ]
                                       : [
-                                          const Color(0xFFE23B52)
+                                          const Color(0xFFC44257)
                                               .withOpacity(0.36),
                                           const Color(0xFFFFB3BD)
                                               .withOpacity(0.16),
@@ -1616,12 +1616,12 @@ class _SearchField extends StatelessWidget {
         child: Ink(
           height: 42.h,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: isDark ? const Color(0xFF342E31) : Colors.white,
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: isDark
                   ? HomeDashboardColors.border(true).withOpacity(0.7)
-                  : const Color(0xFFE5E7EB),
+                  : const Color(0xFFE4DCCD),
             ),
             boxShadow: isDark
                 ? null
@@ -1777,7 +1777,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                           height: 18.r,
                           decoration: BoxDecoration(
                             color: widget.isDark
-                                ? const Color(0xFF2A2A2E)
+                                ? const Color(0xFF3A3337)
                                 : const Color(0xFFE4DCCD),
                             shape: BoxShape.circle,
                             boxShadow: [
@@ -1840,7 +1840,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                           height: 18.r,
                           decoration: BoxDecoration(
                             color: widget.isDark
-                                ? const Color(0xFF2A2A2E)
+                                ? const Color(0xFF3A3337)
                                 : const Color(0xFFE4DCCD),
                             shape: BoxShape.circle,
                             boxShadow: [
@@ -1891,7 +1891,7 @@ class _FilterChip extends StatelessWidget {
     return Material(
       color: selected
           ? primary
-          : (isDark ? const Color(0xFF2A2A2E) : const Color(0xFFF3F4F6)),
+          : (isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE)),
       borderRadius: BorderRadius.circular(20.r),
       child: InkWell(
         onTap: onTap,

@@ -238,7 +238,7 @@ class _CreateGroupInCommunityScreenState
                     (!widget.isCreateNewGroup && existingCoverUrl.isNotEmpty);
                 final useLightCoverChrome = !isDark && !hasCoverImage;
                 final coverFg = useLightCoverChrome
-                    ? const Color(0xFF1F2937)
+                    ? const Color(0xFF16131A)
                     : Colors.white;
 
                 return PopScope(

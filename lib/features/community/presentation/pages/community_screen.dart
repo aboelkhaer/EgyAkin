@@ -463,19 +463,19 @@ class _CommunityScreenState extends State<CommunityScreen>
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final scaffold =
-            isDark ? AppColors.darkScaffoldBG : const Color(0xFFF5F5F7);
+            isDark ? AppColors.darkScaffoldBG : const Color(0xFFFBF8F2);
 
         final horizontalInset = 14.w;
         final topInset = MediaQuery.paddingOf(context).top;
 
         // Opaque purple-tinted fills so feed never shows through gaps.
         final headerTop = Color.alphaBlend(
-          (isDark ? const Color(0xFFC3122F) : const Color(0xFFE23B52))
+          (isDark ? const Color(0xFF41131F) : const Color(0xFFC44257))
               .withOpacity(isDark ? 0.42 : 0.32),
           scaffold,
         );
         final headerBottom = Color.alphaBlend(
-          (isDark ? const Color(0xFFC3122F) : const Color(0xFFE23B52))
+          (isDark ? const Color(0xFF41131F) : const Color(0xFFC44257))
               .withOpacity(isDark ? 0.18 : 0.14),
           scaffold,
         );
@@ -648,10 +648,10 @@ class _CommunitySearchBar extends StatelessWidget {
         height: 42.h,
         padding: EdgeInsets.symmetric(horizontal: 14.w),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          color: isDark ? const Color(0xFF342E31) : Colors.white,
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFE5E7EB),
+            color: isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD),
           ),
         ),
         child: Row(
@@ -698,7 +698,7 @@ class _CommunityTabs extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF3F4F6),
+        color: isDark ? const Color(0xFF342E31) : const Color(0xFFEFE9DE),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: TabBar(
@@ -775,10 +775,10 @@ class _CreatePostStrip extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          color: isDark ? const Color(0xFF342E31) : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : const Color(0xFFE5E7EB),
+            color: isDark ? AppColors.darkBorder : const Color(0xFFE4DCCD),
           ),
         ),
         child: Row(

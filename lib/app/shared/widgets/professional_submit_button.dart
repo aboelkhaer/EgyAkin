@@ -20,7 +20,7 @@ class ProfessionalSubmitBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
     return Positioned(
       left: 0,
@@ -79,7 +79,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = isDark ? const Color(0xFFC3122F) : AppColors.primary;
+    final primary = isDark ? const Color(0xFF41131F) : AppColors.primary;
     final title = label ?? context.tr(AppStrings.submit);
     final hint = subtitle ?? 'Save your answers and continue';
     final enabled = !isLoading && onPressed != null;

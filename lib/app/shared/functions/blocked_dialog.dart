@@ -77,7 +77,7 @@ class _BlockedAccountDialog extends StatelessWidget {
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
         backgroundColor:
-            isDark ? AppColors.darkCardBG : const Color(0xFF1F2937),
+            isDark ? AppColors.darkCardBG : const Color(0xFF16131A),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
           side: BorderSide(

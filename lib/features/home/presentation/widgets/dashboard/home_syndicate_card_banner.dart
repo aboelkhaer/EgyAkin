@@ -74,7 +74,7 @@ class HomeSyndicateCardBanner extends StatelessWidget {
             ? null
             : [
           BoxShadow(
-            color: const Color(0xFFF59E0B).withOpacity(0.32),
+            color: const Color(0xFFC96A12).withOpacity(0.32),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -103,8 +103,8 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                             Color(0xFFB45309),
                           ]
                         : const [
-                            Color(0xFFF59E0B),
-                            Color(0xFFD97706),
+                            Color(0xFFC96A12),
+                            Color(0xFFC96A12),
                             Color(0xFFEA580C),
                           ])
                     : (isDark
@@ -115,8 +115,8 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                           ]
                         : const [
                             Color(0xFFEA580C),
-                            Color(0xFFF59E0B),
-                            Color(0xFFD97706),
+                            Color(0xFFC96A12),
+                            Color(0xFFC96A12),
                           ]),
               ),
             ),
@@ -303,7 +303,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = isPending
-        ? const Color(0xFFF59E0B)
+        ? const Color(0xFFC96A12)
         : const Color(0xFFEA580C);
     final cardBg = HomeLook.of(context).cardBg;
     final title = isPending
@@ -373,7 +373,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: isDark
                             ? HomeLook.of(context).title
-                            : const Color(0xFF111827),
+                            : const Color(0xFF16131A),
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -384,7 +384,7 @@ class ProfileSyndicateCardStatus extends StatelessWidget {
                         height: 1.3,
                         color: isDark
                             ? HomeLook.of(context).subtitle
-                            : const Color(0xFF6B7280),
+                            : const Color(0xFF6A6470),
                       ),
                     ),
                   ],

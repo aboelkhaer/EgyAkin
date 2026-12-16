@@ -46,7 +46,7 @@ void showCustomBottomSheet({
           final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
           final sheetColor = isDarkMode
               ? AppColors.darkScaffoldBG
-              : const Color(0xFFF5F5F7);
+              : const Color(0xFFFBF8F2);
 
           // Keep the sheet pinned to the physical bottom of the screen.
           // Keyboard avoidance is handled inside the sheet content (footer),

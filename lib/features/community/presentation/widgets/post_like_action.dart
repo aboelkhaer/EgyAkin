@@ -55,10 +55,10 @@ class PostLikeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final likedColor =
-        isDark ? const Color(0xFFFDA4AF) : const Color(0xFFE11D48);
+        isDark ? const Color(0xFFFDA4AF) : const Color(0xFFD23A4E);
     final muted = Colors.grey.shade400;
     final chipBg = isLiked
-        ? (isDark ? const Color(0xFF5C1A1A) : const Color(0xFFFFE4E6))
+        ? (isDark ? const Color(0xFF5C1A1A) : const Color(0xFFFBE9EC))
         : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04));
 
     return Row(

@@ -51,7 +51,7 @@ class HomeSearchBotton extends StatelessWidget {
           child: SizedBox(
             height: 55,
             child: TextField(
-              cursorColor: AppColors.primary,
+              cursorColor: AppColors.brand(context),
               onTapOutside: (event) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
@@ -65,15 +65,15 @@ class HomeSearchBotton extends StatelessWidget {
                 // Add a search icon or button to the search bar
                 prefixIcon: const Icon(
                   Icons.search,
-                  // color: AppColors.primary,
+                  // color: AppColors.brand(context),
                 ),
                 prefixIconColor: MaterialStateColor.resolveWith((states) =>
                     states.contains(MaterialState.focused)
-                        ? AppColors.primary
+                        ? AppColors.brand(context)
                         : Colors.grey),
                 suffixIconColor: MaterialStateColor.resolveWith((states) =>
                     states.contains(MaterialState.focused)
-                        ? AppColors.primary
+                        ? AppColors.brand(context)
                         : Colors.grey),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
@@ -84,7 +84,7 @@ class HomeSearchBotton extends StatelessWidget {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
-                  borderSide: const BorderSide(color: AppColors.primary),
+                  borderSide: BorderSide(color: AppColors.brand(context)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),

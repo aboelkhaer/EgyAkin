@@ -916,7 +916,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
                           Icons.arrow_back_ios_new_rounded,
                           size: 16.sp,
                           color:
-                              isDark ? Colors.white : const Color(0xFF1F2937),
+                              isDark ? Colors.white : const Color(0xFF16131A),
                         ),
                       ),
                     ),

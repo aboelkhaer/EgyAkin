@@ -11,9 +11,9 @@ class LanguageSelector extends StatelessWidget {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final titleColor =
-            isDark ? AppColors.darkTitle : const Color(0xFF111827);
+            isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         final muted =
-            isDark ? AppColors.darkDescription : const Color(0xFF6B7280);
+            isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
 
         return BlocBuilder<LocalizationBloc, LocalizationState>(
           builder: (context, state) {
@@ -42,14 +42,14 @@ class LanguageSelector extends StatelessWidget {
                         width: 32.r,
                         height: 32.r,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF06B6D4)
+                          color: const Color(0xFFC44257)
                               .withOpacity(isDark ? 0.18 : 0.12),
                           borderRadius: BorderRadius.circular(9.r),
                         ),
                         child: Icon(
                           Icons.language_rounded,
                           size: 15.sp,
-                          color: const Color(0xFF06B6D4),
+                          color: const Color(0xFFC44257),
                         ),
                       ),
                       SizedBox(width: 10.w),

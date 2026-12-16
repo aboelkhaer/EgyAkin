@@ -23,7 +23,7 @@ class Themes {
       return PageTransitionsTheme(
         builders: {
           for (final platform in TargetPlatform.values)
-            platform: FramedPageTransitionsBuilder(
+            platform: const FramedPageTransitionsBuilder(
               web,
               RouteLayout.maxWidthForRoute,
             ),

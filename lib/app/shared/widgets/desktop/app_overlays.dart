@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 const Duration _overlayDuration = Duration(milliseconds: 200);
 
 Color _barrier(BuildContext context) =>
-    const Color(0xFF111827).withValues(alpha: 0.45);
+    const Color(0xFF16131A).withValues(alpha: 0.45);
 
 /// Shows [builder] in a centred card [width] px wide (at most the window
 /// minus a margin). The child sizes its own height.

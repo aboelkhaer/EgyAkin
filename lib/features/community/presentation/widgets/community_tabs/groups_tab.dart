@@ -87,12 +87,12 @@ class _GroupsTabView extends StatefulWidget {
 
 class _GroupsTabViewState extends State<_GroupsTabView> {
   static const _accents = <Color>[
-    Color(0xFF22C55E),
-    Color(0xFFF59E0B),
-    Color(0xFFE23B52),
-    Color(0xFF3B82F6),
-    Color(0xFFEF4444),
-    Color(0xFF14B8A6),
+    Color(0xFF2E8F5A),
+    Color(0xFFC96A12),
+    Color(0xFFC44257),
+    Color(0xFF3B78E0),
+    Color(0xFFD23A4E),
+    Color(0xFFC44257),
   ];
 
   bool _isRefreshing = false;
@@ -524,7 +524,7 @@ class _YourGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final muted = HomeDashboardColors.subtitle(isDark);
     final titleStyle = TextStyle(
       fontSize: 12.sp,
@@ -620,7 +620,7 @@ class _DiscoverGroupRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final muted = HomeDashboardColors.subtitle(isDark);
     final statusLabel =
         translateGroupStatus(group.userStatus.toString(), context);
@@ -709,7 +709,7 @@ class _DiscoverGroupRow extends StatelessWidget {
                           ? primary
                           : (isDark
                               ? Colors.white.withOpacity(0.08)
-                              : const Color(0xFFF3F4F6)),
+                              : const Color(0xFFEFE9DE)),
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Row(
@@ -755,7 +755,7 @@ class _YourGroupsLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -848,7 +848,7 @@ class _YourGroupsEmpty extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          color: isDark ? const Color(0xFF342E31) : Colors.white,
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(
             color: isDark

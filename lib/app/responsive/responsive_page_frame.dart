@@ -43,7 +43,7 @@ class ResponsivePageFrame extends StatelessWidget {
     }
     final dark = Theme.of(context).brightness == Brightness.dark;
     return ColoredBox(
-      color: dark ? const Color(0xFF0E0D12) : const Color(0xFFEFE9DE),
+      color: dark ? const Color(0xFF2A2527) : const Color(0xFFEFE9DE),
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),

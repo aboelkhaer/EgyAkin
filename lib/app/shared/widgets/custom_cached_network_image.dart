@@ -42,7 +42,7 @@ class CustomCachedNetworkImage extends StatelessWidget {
         ? Lottie.asset(AppImages.imageLoader)
         : ColoredBox(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF1C1C1E)
+                ? const Color(0xFF342E31)
                 : const Color(0xFFE4DCCD),
           );
 

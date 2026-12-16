@@ -62,7 +62,7 @@ class ChatRoomHeader extends StatelessWidget {
             ? const Color(0xFFAEBAC1)
             : const Color(0xFF54656F);
         final subtitleColor = isBusy
-            ? AppColors.primary
+            ? AppColors.brand(context)
             : isGroup
                 ? idleSubtitleColor
                 : isOnline
@@ -127,7 +127,7 @@ class ChatRoomHeader extends StatelessWidget {
                       onClose != null
                           ? Icons.close_rounded
                           : Icons.arrow_back_ios_new_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.brand(context),
                       size: 18.sp,
                     ),
                   ),
@@ -204,7 +204,7 @@ class ChatRoomHeader extends StatelessWidget {
                                 visualDensity: VisualDensity.compact,
                                 icon: Icon(
                                   Icons.phone_outlined,
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                   size: 18.sp,
                                 ),
                               ),
@@ -213,7 +213,7 @@ class ChatRoomHeader extends StatelessWidget {
                                 padding: EdgeInsets.only(right: 4.w),
                                 child: Icon(
                                   Icons.info_outline_rounded,
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                   size: 18.sp,
                                 ),
                               ),
@@ -613,15 +613,15 @@ class _ChatAvatar extends StatelessWidget {
     final dotColor = isBusy
         ? AppColors.primary
         : isOnline
-            ? const Color(0xFF22C55E)
-            : (isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF));
+            ? const Color(0xFF2E8F5A)
+            : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         CircleAvatar(
           radius: 18.r,
-          backgroundColor: AppColors.primary.withOpacity(0.15),
+          backgroundColor: AppColors.brand(context).withOpacity(0.15),
           child: imageUrl != null && imageUrl!.isNotEmpty
               ? ClipOval(
                   child: ChatAuthCachedImage(
@@ -634,7 +634,7 @@ class _ChatAvatar extends StatelessWidget {
               : Text(
                   initials,
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: AppColors.brand(context),
                     fontWeight: FontWeight.w600,
                     fontSize: 11.sp,
                   ),

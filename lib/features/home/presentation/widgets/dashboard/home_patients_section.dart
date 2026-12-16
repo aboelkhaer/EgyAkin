@@ -257,7 +257,7 @@ class _EmptyPatientsCard extends StatelessWidget {
                         Color.lerp(
                               primary,
                               isDark
-                                  ? const Color(0xFF1F2937)
+                                  ? const Color(0xFF16131A)
                                   : const Color(0xFF8E0E23),
                               0.22,
                             ) ??

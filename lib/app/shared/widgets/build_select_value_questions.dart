@@ -195,7 +195,7 @@ class BuildSelectValueQuestion extends StatelessWidget {
         if (showAiFilledBanner) const AiFilledFieldBanner(),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.06),
+            color: AppColors.brand(context).withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(10),
           ),
           child: DropdownButtonFormField<dynamic>(
@@ -384,7 +384,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.10)
-                              : const Color(0xFFE5E7EB),
+                              : const Color(0xFFE4DCCD),
                         ),
                         boxShadow: [
                           BoxShadow(
@@ -514,7 +514,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
         final muted = isDark ? AppColors.darkDescription : Colors.grey;
-        final title = isDark ? AppColors.darkTitle : const Color(0xFF111827);
+        final title = isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         // Desktop: 44px field, 15px text, token colours.
         final desktop = context.isDesktopLayout;
         final t = context.tokens;
@@ -603,7 +603,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: state.hasError
-                              ? const Color(0xFFEF4444)
+                              ? const Color(0xFFD23A4E)
                               : _open
                                   ? primary
                                   : (isDark
@@ -628,7 +628,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                             : TextStyle(
                                 fontSize: 9.sp,
                                 height: 1.2,
-                                color: const Color(0xFFEF4444),
+                                color: const Color(0xFFD23A4E),
                               ),
                       ),
                     ),

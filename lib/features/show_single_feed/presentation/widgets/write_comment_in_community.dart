@@ -40,7 +40,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   TextStyle _hashtagStyle(Color primary) => TextStyle(
         color: primary,
         fontWeight: FontWeight.w700,
-        fontFamily: 'Tajawal',
+        fontFamily: 'IBMPlexSansArabic',
       );
 
   @override
@@ -49,11 +49,8 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     final cubit = context.read<ShowSingleFeedCubit>();
     _controller = HashtagTextEditingController(
       text: cubit.commentContent.text,
-      hashtagStyle: const TextStyle(
-        color: AppColors.primary,
-        fontWeight: FontWeight.w700,
-        fontFamily: 'Tajawal',
-      ),
+      // Theme is not readable in initState; build() restyles it per mode.
+      hashtagStyle: _hashtagStyle(AppColors.primary),
     );
     _hasText = _controller.text.trim().isNotEmpty;
     _textDirection =
@@ -355,7 +352,7 @@ class _ComposerShell extends StatelessWidget {
                       builder: (context) {
                         final fieldColor = isDark
                             ? AppColors.darkSurface
-                            : const Color(0xFFF3F4F6);
+                            : const Color(0xFFEFE9DE);
                         const barHeight = 44.0;
                         const maxLines = 5;
                         final borderColor =
@@ -386,7 +383,7 @@ class _ComposerShell extends StatelessWidget {
                                   fontSize: 14.sp,
                                   height: 1.2,
                                   fontWeight: FontWeight.w400,
-                                  fontFamily: 'Tajawal',
+                                  fontFamily: 'IBMPlexSansArabic',
                                   color: HomeDashboardColors.title(isDark),
                                 ),
                                 decoration: InputDecoration(
@@ -437,7 +434,7 @@ class _ComposerShell extends StatelessWidget {
                                           fontSize: 14.sp,
                                           height: 1.2,
                                           fontWeight: FontWeight.w500,
-                                          fontFamily: 'Tajawal',
+                                          fontFamily: 'IBMPlexSansArabic',
                                           color: HomeDashboardColors.subtitle(
                                             isDark,
                                           ),
@@ -488,7 +485,7 @@ class _SendCommentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = canSend || isSending;
-    final idleColor = isDark ? AppColors.darkSurface : const Color(0xFFF3F4F6);
+    final idleColor = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
     final iconIdle = HomeDashboardColors.subtitle(isDark);
 
     return TweenAnimationBuilder<double>(

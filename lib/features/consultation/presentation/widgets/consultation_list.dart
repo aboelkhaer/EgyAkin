@@ -180,7 +180,7 @@ class ConsultationList extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: isMine
-                                            ? const Color(0xFF22C55E)
+                                            ? const Color(0xFF2E8F5A)
                                             : titleColor,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 12.sp,
@@ -310,7 +310,7 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color =
-        isOpen ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
+        isOpen ? const Color(0xFF2E8F5A) : const Color(0xFFD23A4E);
 
     return Tooltip(
       message: isOpen ? openLabel : closedLabel,

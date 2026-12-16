@@ -302,7 +302,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     ),
                     borderSide: BorderSide(
                         color: widget.isOTP
-                            ? Colors.red
+                            ? const Color(0xFFD23A4E)
                             : desktop
                                 ? t.danger
                                 : borderColor),

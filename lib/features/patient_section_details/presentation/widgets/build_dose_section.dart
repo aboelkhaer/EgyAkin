@@ -236,7 +236,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -279,7 +279,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -321,7 +321,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -363,7 +363,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -427,7 +427,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                         });
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.brand(context),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -467,7 +467,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: AppColors.brand(context),
             ),
           ),
           content: Text(
@@ -498,7 +498,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                 Navigator.pop(dialogContext);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
+                backgroundColor: const Color(0xFFD23A4E),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: RoundedRectangleBorder(
@@ -683,7 +683,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               fontWeight: FontWeight.w500,
-                                              color: Colors.red,
+                                              color: const Color(0xFFD23A4E),
                                             ),
                                           ),
                                         ],
@@ -738,7 +738,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: Colors.red,
+                                                color: const Color(0xFFD23A4E),
                                               ),
                                             ),
                                           ],
@@ -789,7 +789,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: Colors.red,
+                                                color: const Color(0xFFD23A4E),
                                               ),
                                             ),
                                           ],
@@ -838,7 +838,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: Colors.red,
+                                                color: const Color(0xFFD23A4E),
                                               ),
                                             ),
                                           ],
@@ -887,7 +887,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: Colors.red,
+                                                color: const Color(0xFFD23A4E),
                                               ),
                                             ),
                                           ],
@@ -1002,7 +1002,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                               : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
-                                hasChanges() ? AppColors.primary : Colors.grey,
+                                hasChanges() ? AppColors.brand(context) : Colors.grey,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -1153,7 +1153,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -1195,7 +1195,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w500,
-                                      color: Colors.red,
+                                      color: const Color(0xFFD23A4E),
                                     ),
                                   ),
                                 ],
@@ -1291,12 +1291,12 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                         width: 60,
                                         height: 60,
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary
+                                          color: AppColors.brand(context)
                                               .withOpacity(0.1),
                                           borderRadius:
                                               BorderRadius.circular(30),
                                         ),
-                                        child: const Center(
+                                        child: Center(
                                           child: SizedBox(
                                             width: 30,
                                             height: 30,
@@ -1304,7 +1304,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                               strokeWidth: 3,
                                               valueColor:
                                                   AlwaysStoppedAnimation<Color>(
-                                                      AppColors.primary),
+                                                      AppColors.brand(context)),
                                             ),
                                           ),
                                         ),
@@ -1379,7 +1379,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.brand(context),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -1540,16 +1540,16 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.add,
                                 size: 18,
-                                color: AppColors.primary,
+                                color: AppColors.brand(context),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 context.tr(AppStrings.createNewDose),
-                                style: const TextStyle(
-                                  color: AppColors.primary,
+                                style: TextStyle(
+                                  color: AppColors.brand(context),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -1663,7 +1663,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                             ),
                             IconButton(
                               icon: Icon(Icons.add, size: 20.r),
-                              color: AppColors.primary,
+                              color: AppColors.brand(context),
                               onPressed: () {
                                 // Show add medication dialog
                                 _showAddMedicationDialog(
@@ -1772,24 +1772,24 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           padding: const EdgeInsets.symmetric(
                               vertical: 6, horizontal: 12),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
+                            color: AppColors.brand(context).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                                color: AppColors.primary.withOpacity(0.3)),
+                                color: AppColors.brand(context).withOpacity(0.3)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down,
                                 size: 14,
-                                color: AppColors.primary,
+                                color: AppColors.brand(context),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 context.tr(AppStrings.loadMore),
                                 style: TextStyle(
-                                  color: AppColors.primary,
+                                  color: AppColors.brand(context),
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -1935,7 +1935,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
 
   Widget _buildMedicationSearchField(bool isDark) {
     final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
-    final fill = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final fill = isDark ? const Color(0xFF342E31) : Colors.white;
     const fieldHeight = 48.0;
 
     return SizedBox(
@@ -2214,7 +2214,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                                                         : IconButton(
                                                                             icon: const Icon(Icons.delete,
                                                                                 size: 20,
-                                                                                color: Colors.redAccent),
+                                                                                color: Color(0xFFD23A4E)),
                                                                             onPressed:
                                                                                 () {
                                                                               // Show confirmation dialog

@@ -112,7 +112,7 @@ class AiConsultationBottomCta extends StatelessWidget {
                               primary,
                               Color.lerp(
                                 primary,
-                                const Color(0xFF1F2937),
+                                const Color(0xFF16131A),
                                 0.22,
                               )!,
                             ],

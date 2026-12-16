@@ -31,7 +31,7 @@ class ProfileImage extends StatelessWidget {
             ),
             child: CircleAvatar(
               radius: 35.r, // border size which contain profile picture
-              backgroundColor: AppColors.primary.withOpacity(0.4),
+              backgroundColor: AppColors.brand(context).withOpacity(0.4),
               child: CircleAvatar(
                 radius: 33.r,
                 backgroundColor: AppColors.white,
@@ -75,10 +75,10 @@ class ProfileImage extends StatelessWidget {
                                     errorWidget: (context, url, error) {
                                       return Container(
                                         color: Colors.transparent,
-                                        child: const Center(
+                                        child: Center(
                                           child: Icon(
                                             Icons.error_outline,
-                                            color: AppColors.primary,
+                                            color: AppColors.brand(context),
                                             size: 40.0,
                                           ),
                                         ),
@@ -89,13 +89,13 @@ class ProfileImage extends StatelessWidget {
                                     width: 100.w,
                                     height: 100.h,
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary.withOpacity(0.1),
+                                      color: AppColors.brand(context).withOpacity(0.1),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
                                       Icons.person,
                                       size: 50.r,
-                                      color: AppColors.primary,
+                                      color: AppColors.brand(context),
                                     ),
                                   ),
                           ),
@@ -183,10 +183,10 @@ class ProfileImage extends StatelessWidget {
                                             errorWidget: (context, url, error) {
                                               return Container(
                                                 color: Colors.transparent,
-                                                child: const Center(
+                                                child: Center(
                                                   child: Icon(
                                                     Icons.error_outline,
-                                                    color: AppColors.primary,
+                                                    color: AppColors.brand(context),
                                                     size: 40.0,
                                                   ),
                                                 ),
@@ -197,13 +197,13 @@ class ProfileImage extends StatelessWidget {
                                             width: 100.w,
                                             height: 100.h,
                                             decoration: BoxDecoration(
-                                              color: AppColors.primary.withOpacity(0.1),
+                                              color: AppColors.brand(context).withOpacity(0.1),
                                               shape: BoxShape.circle,
                                             ),
                                             child: Icon(
                                               Icons.person,
                                               size: 50.r,
-                                              color: AppColors.primary,
+                                              color: AppColors.brand(context),
                                             ),
                                           ),
                                   ),
@@ -230,7 +230,7 @@ class ProfileImage extends StatelessWidget {
               backgroundColor: AppColors.white,
               child: CircleAvatar(
                 radius: 13.r, // camera background
-                backgroundColor: AppColors.primary.withOpacity(0.8),
+                backgroundColor: AppColors.brand(context).withOpacity(0.8),
                 child: Icon(
                   Icons.camera_alt_outlined,
                   size: 16.r,

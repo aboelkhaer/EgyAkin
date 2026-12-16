@@ -391,7 +391,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w500,
                                           height: 1.45,
-                                          fontFamily: 'Tajawal',
+                                          fontFamily: 'IBMPlexSansArabic',
                                           color: HomeDashboardColors.title(
                                               isDark),
                                         ),
@@ -399,7 +399,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w700,
                                           height: 1.45,
-                                          fontFamily: 'Tajawal',
+                                          fontFamily: 'IBMPlexSansArabic',
                                           color: primary,
                                         ),
                                       ),
@@ -413,7 +413,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                           active:
                                               commentModel.isLiked == true,
                                           activeColor:
-                                              const Color(0xFFE11D48),
+                                              const Color(0xFFD23A4E),
                                           icon: commentModel.isLiked == true
                                               ? Icons.favorite_rounded
                                               : Icons
