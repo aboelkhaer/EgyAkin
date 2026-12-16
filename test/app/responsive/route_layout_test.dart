@@ -23,9 +23,15 @@ void main() {
     );
   });
 
-  test('reset password fills the window, like sign in', () {
-    expect(RouteLayout.maxWidthFor(AppRoutes.resetPassword), isNull);
-    expect(RouteLayout.maxWidthFor(AppRoutes.signIn), isNull);
+  test('new-look auth pages fill the window, like sign in', () {
+    for (final route in [
+      AppRoutes.signIn,
+      AppRoutes.resetPassword,
+      AppRoutes.changePassword,
+      AppRoutes.emailVerification,
+    ]) {
+      expect(RouteLayout.maxWidthFor(route), isNull, reason: route);
+    }
   });
 
   Future<double> frameWidth(WidgetTester tester, double window) async {

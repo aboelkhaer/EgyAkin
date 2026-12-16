@@ -6,12 +6,11 @@ import 'package:flutter/widgets.dart';
 /// `ResponsivePageFrame`). Routes not listed here fill the window: splash,
 /// home, the web view, deep-link redirects, and the onboarding/welcome/sign-in
 /// /register/reset-password pages, which center their own content over a
-/// full-bleed background.
+/// full-bleed background, and the new-look change password and email
+/// verification pages, which centre their form under a full-width bar.
 abstract final class RouteLayout {
   static const Map<String, double> _maxWidths = {
     // Short forms.
-    AppRoutes.emailVerification: ContentWidth.form,
-    AppRoutes.changePassword: ContentWidth.form,
     AppRoutes.contactUs: ContentWidth.form,
 
     // Feeds.
