@@ -86,7 +86,12 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
                 key: const ValueKey('desktop-shell-content'),
                 child: DesktopShellScope(
                   active: showSidebar,
-                  child: LayoutWidthMediaQuery(child: widget.child),
+                  // Pages without a Scaffold still get the app text style
+                  // (no yellow debug underline, Plex instead of the default).
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: LayoutWidthMediaQuery(child: widget.child),
+                  ),
                 ),
               ),
             ],
