@@ -1,9 +1,9 @@
-import 'package:egy_akin/app/responsive/auth_split_layout.dart';
-import 'package:egy_akin/app/responsive/breakpoints.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 
 import '../../../../exports.dart';
-import '../widgets/social_login_buttons.dart';
+import '../widgets/new_look/nl_auth_parts.dart';
+import '../widgets/new_look/nl_auth_shell.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -12,239 +12,221 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _introController;
-  late final Animation<double> _heroFade;
-  late final Animation<Offset> _heroSlide;
-  late final Animation<double> _cardFade;
-  late final Animation<Offset> _cardSlide;
-  late final Animation<double> _footerFade;
+class _SignInScreenState extends State<SignInScreen> {
+  NLSocialProvider? _lastUsed;
+
+  /// Social sign-in started from this screen, saved as "last used" once it
+  /// succeeds.
+  NLSocialProvider? _pending;
+
+  /// Last sign-in error, shown under the password field.
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _introController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-
-    _heroFade = CurvedAnimation(
-      parent: _introController,
-      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
-    );
-    _heroSlide = Tween<Offset>(
-      begin: const Offset(0, 0.18),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
-      ),
-    );
-    _cardFade = CurvedAnimation(
-      parent: _introController,
-      curve: const Interval(0.22, 0.72, curve: Curves.easeOut),
-    );
-    _cardSlide = Tween<Offset>(
-      begin: const Offset(0, 0.12),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: const Interval(0.22, 0.78, curve: Curves.easeOutCubic),
-      ),
-    );
-    _footerFade = CurvedAnimation(
-      parent: _introController,
-      curve: const Interval(0.55, 1.0, curve: Curves.easeOut),
-    );
-
-    _introController.forward();
+    NLLastUsedStore.read().then((value) {
+      if (mounted && value != null) setState(() => _lastUsed = value);
+    });
   }
 
-  @override
-  void dispose() {
-    _introController.dispose();
-    super.dispose();
+  void _clearError() {
+    if (_error != null) setState(() => _error = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = AuthenticationCubit.get(context);
-
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
-        final scaffold = HomeDashboardColors.scaffold(isDark);
-        final split = context.isExpandedWindow;
-
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-          child: Scaffold(
-            backgroundColor: scaffold,
-            body: AuthSplitLayout(
-              isDark: isDark,
-              brand: FadeTransition(
-                opacity: _heroFade,
-                child: SlideTransition(
-                  position: _heroSlide,
-                  child: _SignInHero(
-                    isDark: isDark,
-                    primary: primary,
-                    expanded: split,
-                  ),
-                ),
-              ),
-              form: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FadeTransition(
-                    opacity: _cardFade,
-                    child: SlideTransition(
-                      position: _cardSlide,
-                      child: Container(
-                        padding: EdgeInsets.fromLTRB(
-                          split ? 28 : 16.w,
-                          split ? 28 : 18.h,
-                          split ? 28 : 16.w,
-                          split ? 24 : 16.h,
-                        ),
-                        decoration: HomeDashboardDecor.card(isDark).copyWith(
-                          borderRadius: BorderRadius.circular(split ? 16 : 20.r),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              context.tr(AppStrings.signIn),
-                              style: TextStyle(
-                                fontSize: split ? 22 : 16.sp,
-                                fontWeight: FontWeight.w800,
-                                color: HomeDashboardColors.title(isDark),
-                              ),
-                            ),
-                            SizedBox(height: split ? 6 : 4.h),
-                            Text(
-                              context.tr(
-                                AppStrings.accessYourClinicalWorkspace,
-                              ),
-                              style: TextStyle(
-                                fontSize: split ? 14 : 11.sp,
-                                fontWeight: FontWeight.w500,
-                                color: HomeDashboardColors.subtitle(isDark),
-                              ),
-                            ),
-                            SizedBox(height: split ? 22 : 16.h),
-                            SignInForm(
-                              cubit: cubit,
-                              isDark: isDark,
-                            ),
-                            SizedBox(height: split ? 20 : 16.h),
-                            SignInBotton(
-                              cubit: cubit,
-                              isDark: isDark,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: split ? 22 : 18.h),
-                  FadeTransition(
-                    opacity: _footerFade,
-                    child: Column(
-                      children: [
-                        SocialLoginButtons(isDark: isDark),
-                        SizedBox(height: split ? 20 : 18.h),
-                        DontHaveAnAccountLine(isDark: isDark),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return NewLookTheme(
+      child: BlocConsumer<AuthenticationCubit, AuthenticationState>(
+        listener: (context, state) {
+          state.maybeWhen(
+            loaded: (doctorData, isSignInSuccess, isRegisterSuccess) {
+              final provider = _pending;
+              if (provider != null) {
+                unawaited(NLLastUsedStore.write(provider));
+              }
+              // Online immediately after login — don't wait for Home to open.
+              if (sl.isRegistered<ChatRealtimeService>()) {
+                unawaited(
+                  sl<ChatRealtimeService>().bootstrapFromLocalSession(),
+                );
+              }
+              Navigator.of(
+                context,
+              ).pushReplacementNamed(AppRoutes.home, arguments: 0);
+            },
+            error: (message) => setState(() {
+              _pending = null;
+              _error = message;
+            }),
+            initial: () {
+              _pending = null;
+            },
+            orElse: () => null,
+          );
+        },
+        builder: (context, state) {
+          final loading = state.maybeWhen(
+            loading: () => true,
+            orElse: () => false,
+          );
+          return NLAuthShell(
+            kind: NLAuthKind.signIn,
+            form: _SignInForm(
+              loading: loading,
+              error: _error,
+              lastUsed: _lastUsed,
+              onEdited: _clearError,
+              onSocialStart: (provider) {
+                _pending = provider;
+                _clearError();
+              },
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
 
-class _SignInHero extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final bool expanded;
-
-  const _SignInHero({
-    required this.isDark,
-    required this.primary,
-    this.expanded = false,
+class _SignInForm extends StatelessWidget {
+  const _SignInForm({
+    required this.loading,
+    required this.error,
+    required this.lastUsed,
+    required this.onEdited,
+    required this.onSocialStart,
   });
+
+  final bool loading;
+  final String? error;
+  final NLSocialProvider? lastUsed;
+  final VoidCallback onEdited;
+  final ValueChanged<NLSocialProvider> onSocialStart;
 
   @override
   Widget build(BuildContext context) {
-    final titleSize = expanded ? 36.0 : 24.sp;
-    final bodySize = expanded ? 15.0 : 12.sp;
-    final iconSize = expanded ? 88.0 : 72.r;
+    final cubit = AuthenticationCubit.get(context);
+    final c = context.nl;
+    final type = context.nlType;
+    final split = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: iconSize,
-          height: iconSize,
-          padding: EdgeInsets.all(expanded ? 16 : 12.r),
-          decoration: BoxDecoration(
-            color: HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(expanded ? 28 : 22.r),
-            border: Border.all(
-              color: HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: primary.withValues(alpha: isDark ? 0.28 : 0.16),
-                blurRadius: 22,
-                offset: const Offset(0, 10),
-              ),
+    void submit() {
+      onEdited();
+      cubit.signIn();
+    }
+
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NLTabs(
+            labels: [
+              context.tr(AppStrings.nlSignInTab),
+              context.tr(AppStrings.nlCreateAccountTab),
             ],
+            selected: 0,
+            height: split
+                ? 52
+                : (MediaQuery.sizeOf(context).width >= 600 ? 56 : 52),
+            onSelect: (_) =>
+                Navigator.of(context).pushReplacementNamed(AppRoutes.register),
           ),
-          child: Image.asset(
-            AppImages.appIcon,
-            fit: BoxFit.contain,
+          if (split) ...[
+            const SizedBox(height: 26),
+            Text(
+              context.tr(AppStrings.nlWelcomeBackDoctor),
+              style: type.heading1.copyWith(fontSize: 30, color: c.text),
+            ),
+          ],
+          const SizedBox(height: 18),
+          const NLOfflineLine(),
+          Form(
+            key: cubit.signInFormKey,
+            autovalidateMode: cubit.signInErrorValidCounter == 0
+                ? AutovalidateMode.disabled
+                : AutovalidateMode.onUserInteraction,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NLTextField(
+                  key: const ValueKey('nl-signin-email'),
+                  label: context.tr(AppStrings.email),
+                  initialValue: cubit.signInEmail,
+                  keyboardType: TextInputType.emailAddress,
+                  ltr: true,
+                  autofillHints: const [AutofillHints.email],
+                  onChanged: (value) {
+                    cubit.signInEmail = value;
+                    onEdited();
+                  },
+                  validator: (value) => AppValidators.emailValidator(value),
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                NLTextField(
+                  key: const ValueKey('nl-signin-password'),
+                  label: context.tr(AppStrings.password),
+                  trailing: NLLink(
+                    label: context.tr(AppStrings.nlForgotIt),
+                    minHeight: 24,
+                    onTap: () => Navigator.of(
+                      context,
+                    ).pushNamed(AppRoutes.resetPassword),
+                  ),
+                  initialValue: cubit.signInPassword,
+                  keyboardType: TextInputType.visiblePassword,
+                  obscureText: cubit.signInObscureText,
+                  onToggleObscure: () => cubit.showPasswordFunction(),
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.password],
+                  onChanged: (value) {
+                    cubit.signInPassword = value;
+                    onEdited();
+                  },
+                  validator: (value) => AppValidators.passwordValidator(value),
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) {
+                    if (!loading) submit();
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: expanded ? 28 : 16.h),
-        Text(
-          context.tr(AppStrings.welcomeBack),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: titleSize,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
-            color: HomeDashboardColors.title(isDark),
+          if (error != null && error!.isNotEmpty)
+            NLFieldMessage(
+              key: const ValueKey('nl-signin-error'),
+              text: error!,
+              icon: Icons.warning_amber_rounded,
+            ),
+          const SizedBox(height: 18),
+          NLPrimaryButton(
+            key: const ValueKey('nl-signin-button'),
+            label: context.tr(AppStrings.nlSignInTab),
+            loadingLabel: context.tr(AppStrings.nlSigningIn),
+            loading: loading,
+            onPressed: submit,
           ),
-        ),
-        SizedBox(height: expanded ? 12 : 6.h),
-        Text(
-          context.tr(AppStrings.signInToContinueCollaborating),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: bodySize,
-            height: 1.45,
-            fontWeight: FontWeight.w500,
-            color: HomeDashboardColors.subtitle(isDark),
+          const SizedBox(height: 18),
+          NLOrDivider(label: context.tr(AppStrings.or)),
+          const SizedBox(height: 18),
+          NLSocialButtons(
+            isDark: c.isDark,
+            enabled: !loading,
+            lastUsed: lastUsed,
+            onStart: onSocialStart,
           ),
-        ),
-        if (expanded) ...[
-          const SizedBox(height: 28),
-          Image.asset(
-            isDark ? AppImages.whiteEgyAkin : AppImages.blackEgyAkin,
-            height: 18,
-          ),
+          if (split) ...[
+            const SizedBox(height: 18),
+            Text(
+              context.tr(AppStrings.nlSameAccountAsWebsite),
+              style: type.small.copyWith(color: c.muted),
+            ),
+          ],
+          const SizedBox(height: 8),
         ],
-      ],
+      ),
     );
   }
 }
