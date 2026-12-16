@@ -1,4 +1,9 @@
+import 'dart:convert';
+
 import 'package:egy_akin/app/services/native_shared_auth.dart';
+import 'package:egy_akin/app/services/website_session/website_session.dart';
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/authentication/data/models/authentication_with_google_model_response.dart';
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -16,6 +21,11 @@ class SplashCubit extends Cubit<SplashState> {
         await sl<AppPreferences>().getString(AppLocalStrings.keyToken);
     bool? isWelcomed =
         await sl<AppPreferences>().getBool(AppLocalStrings.isWelcomed) ?? false;
+    // Web: someone already signed in on egyakin.com/account gets the same
+    // account here without a second sign-in.
+    if (kIsWeb && (token == null || token == AppStrings.empty)) {
+      token = await _adoptWebsiteSession();
+    }
     // Sessions from before the NotificationService extension shipped.
     unawaited(NativeSharedAuth.save(token));
     if (token != null && token != AppStrings.empty) {
@@ -51,6 +61,33 @@ class SplashCubit extends Cubit<SplashState> {
       appFreeze,
       forceUpdate,
     ));
+  }
+
+  /// Saves the website's sign-in the way Google sign-in does (token, doctor
+  /// data, permissions). Returns the token, or null when there is none.
+  Future<String?> _adoptWebsiteSession() async {
+    final body = await fetchWebsiteSession();
+    if (body == null) return null;
+    try {
+      final response = AuthenticationWithGoogleModelResponse.fromJson(body);
+      final data = response.data;
+      final token = data?.token ?? '';
+      if (data == null || token.isEmpty || data.doctorModel == null) {
+        return null;
+      }
+      final prefs = sl<AppPreferences>();
+      await prefs.setData(AppLocalStrings.keyToken, token);
+      await prefs.setDoctorData(data.doctorModel!);
+      if (data.permissions != null && data.permissions!.isNotEmpty) {
+        await prefs.setData(
+            AppLocalStrings.permissions, jsonEncode(data.permissions));
+        await PermissionHelper.refreshPermissions();
+      }
+      return token;
+    } catch (e) {
+      debugPrint('website session adopt failed: $e');
+      return null;
+    }
   }
 
   /// Refetch `/registration/questions` when Settings version differs.
