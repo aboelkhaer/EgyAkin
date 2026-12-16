@@ -30,6 +30,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   flutter_bloc: ^8.1.6
   flutter_keyboard_visibility: ^7.0.0
   flutter_launcher_icons: ^0.14.3

@@ -1,6 +1,7 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/responsive/desktop_app_shell.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/app/routes/web_url_observer.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/injection_container.dart' as di;
@@ -9,6 +10,7 @@ import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 /// FCM background isolate — must be a top-level function registered
 /// *before* [runApp]. Posts delivered receipt per backend contract.
@@ -61,6 +63,10 @@ Future<void> _initAnalytics() async {
 }
 
 void main() async {
+  // Web: real paths (egyakin.com/app/post/46) instead of #/ so links can be
+  // shared and opened directly. The server's .htaccess sends every unknown
+  // path under /app/ to index.html. No effect on mobile.
+  usePathUrlStrategy();
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   // Keep the native splash up until Flutter splash is ready (avoids white flash).
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
@@ -278,6 +284,7 @@ class _MyAppState extends State<MyApp> {
                         appRouteObserver,
                         AnalyticsRouteObserver(),
                         DesktopShellController.instance.observer,
+                        WebUrlRouteObserver(),
                       ],
                       debugShowCheckedModeBanner: false,
                       theme: Themes.lightTheme,
