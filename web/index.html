@@ -35,7 +35,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="EgyAkin — analysis of kidney disease data in Egypt. Patients, consultations, community and chat for doctors.">
-  <meta name="theme-color" content="#6b47e6">
+  <meta name="theme-color" content="#16131A">
 
   <!-- Google Sign-In (web). Must match OAuthWebConfig.googleWebClientId. -->
   <meta name="google-signin-client_id" content="520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com">
@@ -134,10 +134,12 @@
   </script>
 
   <style>
+    /* Same as the Flutter splash (new look): dark panel in light and dark
+       mode, logo, thin red progress bar. Shown until Flutter draws. */
     html, body {
       margin: 0;
       height: 100%;
-      background: #f5f5f7;
+      background: #16131A;
     }
     #egy-loading {
       position: fixed;
@@ -146,7 +148,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 32px;
       transition: opacity 240ms ease-out;
     }
     #egy-loading.egy-hide {
@@ -154,44 +156,44 @@
       pointer-events: none;
     }
     #egy-loading img {
-      width: 112px;
-      height: 112px;
-      border-radius: 28px;
-      box-shadow: 0 10px 30px rgba(107, 71, 230, 0.18);
-    }
-    #egy-loading .egy-spinner {
-      width: 28px;
-      height: 28px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
-      border: 3px solid rgba(107, 71, 230, 0.2);
-      border-top-color: #6b47e6;
-      animation: egy-spin 0.9s linear infinite;
+      background: #F6F2EA;
+      object-fit: cover;
+      box-shadow: 0 0 0 12px rgba(246, 242, 234, 0.08);
     }
-    @keyframes egy-spin {
-      to { transform: rotate(360deg); }
+    #egy-loading .egy-bar {
+      position: relative;
+      width: 160px;
+      height: 3px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #3A3337;
     }
-    html.egy-dark, html.egy-dark body { background: #121212; }
-    html.egy-dark #egy-loading .egy-spinner {
-      border-color: rgba(139, 92, 246, 0.25);
-      border-top-color: #8b5cf6;
+    #egy-loading .egy-bar::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 40%;
+      border-radius: 2px;
+      background: #FF4D63;
+      animation: egy-slide 1.2s ease-in-out infinite;
+    }
+    @keyframes egy-slide {
+      from { left: -40%; }
+      to { left: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #egy-loading .egy-bar::after { animation: none; left: 0; width: 100%; }
     }
   </style>
-  <script>
-    // Light unless the user saved dark, or saved "system" on a dark device.
-    (function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem('flutter.theme_mode') || '"light"');
-        var dark = saved === 'dark' || (saved === 'system' &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.classList.add('egy-dark');
-      } catch (e) {}
-    })();
-  </script>
 </head>
 <body>
   <div id="egy-loading" aria-label="Loading EgyAkin">
     <img src="icons/Icon-192.png" alt="EgyAkin">
-    <div class="egy-spinner"></div>
+    <div class="egy-bar"></div>
   </div>
   <script>
     // Called by FlutterNativeSplash.remove() on web (it throws if missing).
