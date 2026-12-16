@@ -1306,7 +1306,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                           Color(0xFF134E4A),
                         ]
                       : const [
-                          Color(0xFF818CF8),
+                          Color(0xFFFFB3BD),
                           Color(0xFFFFB3BD),
                           Color(0xFFD2566A),
                           Color(0xFFFFB3BD),

@@ -499,7 +499,7 @@ class _FileTileState extends State<_FileTile>
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
                 decoration: BoxDecoration(
                   color: widget.isDark
-                      ? const Color(0xFF232326)
+                      ? const Color(0xFF2A2527)
                       : Colors.white,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(

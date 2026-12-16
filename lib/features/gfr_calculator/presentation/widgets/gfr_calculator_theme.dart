@@ -13,7 +13,7 @@ class GfrCalculatorTheme {
   }
 
   Color get scaffoldBg =>
-      isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF0F2F8);
+      isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF6F2EA);
 
   Color get cardBg => isDarkMode ? AppColors.darkCardBG : Colors.white;
 
@@ -24,10 +24,10 @@ class GfrCalculatorTheme {
       isDarkMode ? AppColors.darkSurface : Colors.white;
 
   Color get border =>
-      isDarkMode ? AppColors.darkBorder : const Color(0xFFE2E6EF);
+      isDarkMode ? AppColors.darkBorder : const Color(0xFFF6F2EA);
 
   Color get borderStrong =>
-      isDarkMode ? AppColors.darkBorder : const Color(0xFFD0D7E4);
+      isDarkMode ? AppColors.darkBorder : const Color(0xFFF6F2EA);
 
   Color get title =>
       isDarkMode ? AppColors.darkTitle : AppColors.title;

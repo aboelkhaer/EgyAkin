@@ -464,7 +464,7 @@ class _EmojiReactionBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 5.h),
       decoration: BoxDecoration(
-        color: const Color(0xFF2B2B2E).withValues(alpha: 0.96),
+        color: const Color(0xFF2A2527).withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
@@ -538,7 +538,7 @@ class _MessageActionMenu extends StatelessWidget {
     return Container(
       width: 200.w,
       decoration: BoxDecoration(
-        color: const Color(0xFF2B2B2E).withValues(alpha: 0.96),
+        color: const Color(0xFF2A2527).withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(14.r),
         boxShadow: [
           BoxShadow(

@@ -966,7 +966,7 @@ class _ShimmerTileState extends State<_ShimmerTile>
     final base =
         widget.isDark ? const Color(0xFF3A3337) : const Color(0xFFE8E9EE);
     final highlight =
-        widget.isDark ? const Color(0xFF3A3A40) : const Color(0xFFF4F5F8);
+        widget.isDark ? const Color(0xFF342E31) : const Color(0xFFF4F5F8);
 
     return AnimatedBuilder(
       animation: _pulse,

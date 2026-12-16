@@ -136,7 +136,7 @@ class _PatientSectionsCommentsPreviewState
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
                   color: isDark
-                      ? const Color(0xFF9A96A6)
+                      ? const Color(0xFF948A7B)
                       : const Color(0xFF948A7B),
                 ),
               ),
@@ -170,7 +170,7 @@ class _PatientSectionsCommentsPreviewState
                 child: Container(
                   height: 1,
                   color: isDark
-                      ? const Color(0xFF2E2E36)
+                      ? const Color(0xFF342E31)
                       : const Color(0xFFE4DCCD),
                 ),
               ),

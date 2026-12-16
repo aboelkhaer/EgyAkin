@@ -893,7 +893,7 @@ class _ProfileHeader extends StatelessWidget {
                             end: Alignment.bottomRight,
                             colors: isDark
                                 ? const [
-                                    Color(0xFF0B1220),
+                                    Color(0xFF2A2527),
                                     Color(0xFF211B1E),
                                     Color(0xFF16131A),
                                   ]
@@ -1237,7 +1237,7 @@ class _ProfileHeader extends StatelessWidget {
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1.2,
                                       color: isDark
-                                          ? const Color(0xFFA5B4FC)
+                                          ? const Color(0xFFFFB3BD)
                                           : const Color(0xFF41131F),
                                       shadows: isDark
                                           ? null

@@ -378,7 +378,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                       constraints: BoxConstraints(maxHeight: 260.h),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xCC2C2C30)
+                            ? const Color(0xCC2A2527)
                             : Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(

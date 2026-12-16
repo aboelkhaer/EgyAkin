@@ -256,7 +256,7 @@ class _PrimaryActionButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           gradient: LinearGradient(
-            colors: [AppColors.brand(context), const Color(0xFF5B6CFF)],
+            colors: [AppColors.brand(context), const Color(0xFFD2566A)],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),

@@ -56,11 +56,11 @@ class ChatRoomHeader extends StatelessWidget {
                 .withOpacity(0.55);
         // High-contrast on frosted glass (AppColors.title/description wash out).
         final titleColor =
-            isDarkMode ? Colors.white : const Color(0xFF0B141A);
+            isDarkMode ? Colors.white : const Color(0xFF211B1E);
         final isBusy = peerActivity.isActive;
         final idleSubtitleColor = isDarkMode
-            ? const Color(0xFFAEBAC1)
-            : const Color(0xFF54656F);
+            ? const Color(0xFFCFC6B6)
+            : const Color(0xFF6A6470);
         final subtitleColor = isBusy
             ? AppColors.brand(context)
             : isGroup

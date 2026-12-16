@@ -133,7 +133,7 @@ class _HeaderSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headerBase =
-        isDark ? const Color(0xFF16141C) : const Color(0xFFF6F2EA);
+        isDark ? const Color(0xFF211B1E) : const Color(0xFFF6F2EA);
 
     return Container(
       width: double.infinity,

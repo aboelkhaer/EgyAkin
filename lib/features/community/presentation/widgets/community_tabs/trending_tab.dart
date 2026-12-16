@@ -185,7 +185,7 @@ class _TrendingTabState extends State<TrendingTab>
                     final rest = topics.skip(1).toList();
 
                     final cardBg =
-                        isDark ? const Color(0xFF161B22) : Colors.white;
+                        isDark ? const Color(0xFF2A2527) : Colors.white;
                     final border = isDark
                         ? Colors.white.withOpacity(0.06)
                         : const Color(0xFFE4DCCD);
@@ -288,7 +288,7 @@ class _TrendingEmptyState extends StatelessWidget {
     final primary = HomeDashboardColors.primary(isDark);
     final title = HomeDashboardColors.title(isDark);
     final subtitle = HomeDashboardColors.subtitle(isDark);
-    final cardBg = isDark ? const Color(0xFF161B22) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF2A2527) : Colors.white;
     final border =
         isDark ? Colors.white.withOpacity(0.07) : const Color(0xFFE4DCCD);
     final accent = isError ? const Color(0xFFD23A4E) : primary;

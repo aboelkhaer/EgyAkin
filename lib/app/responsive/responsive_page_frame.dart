@@ -49,7 +49,7 @@ class ResponsivePageFrame extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: dark ? const Color(0xFF121018) : Colors.white,
+              color: dark ? const Color(0xFF211B1E) : Colors.white,
               borderRadius: BorderRadius.circular(kIsWeb ? 12 : 0),
               border: kIsWeb
                   ? Border.all(

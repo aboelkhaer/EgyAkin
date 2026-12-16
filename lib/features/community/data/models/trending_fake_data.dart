@@ -79,8 +79,8 @@ const List<_TrendStyle> _styles = [
   ),
   _TrendStyle(
     icon: Icons.groups_rounded,
-    lightColors: [Color(0xFFDBEAFE), Color(0xFFBFDBFE)],
-    darkColors: [Color(0xFF0C1E38), Color(0xFF122A4A)],
+    lightColors: [Color(0xFFF6F2EA), Color(0xFFE4DCCD)],
+    darkColors: [Color(0xFF342E31), Color(0xFF342E31)],
     accent: Color(0xFF3B78E0),
   ),
   _TrendStyle(

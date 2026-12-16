@@ -29,7 +29,7 @@ class ChatSelectionHeader extends StatelessWidget {
             (isDarkMode ? AppColors.darkBorder : Colors.grey.shade300)
                 .withOpacity(0.55);
         final titleColor =
-            isDarkMode ? Colors.white : const Color(0xFF0B141A);
+            isDarkMode ? Colors.white : const Color(0xFF211B1E);
         final canAct = selectedCount > 0;
         final showForward = intent == ChatSelectionIntent.forward;
         final showDelete = intent == ChatSelectionIntent.delete;

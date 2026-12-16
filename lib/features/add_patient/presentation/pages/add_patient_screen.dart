@@ -757,7 +757,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                     decoration: desktop
                         ? const BoxDecoration()
                         : BoxDecoration(
-                      color: isDark ? const Color(0xFF0B0B0D) : Colors.white,
+                      color: isDark ? const Color(0xFF211B1E) : Colors.white,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(18.r),
                       ),
@@ -1398,7 +1398,7 @@ class _AddPatientFooterSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE4DCCD);
     final highlight =
-        isDark ? const Color(0xFF3A3A40) : const Color(0xFFFBF8F2);
+        isDark ? const Color(0xFF342E31) : const Color(0xFFFBF8F2);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(14.w, 6.h, 14.w, 2.h),

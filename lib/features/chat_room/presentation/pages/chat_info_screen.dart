@@ -984,7 +984,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         final title = HomeDashboardColors.title(isDark);
         final sub = HomeDashboardColors.subtitle(isDark);
         final scaffold =
-            isDark ? const Color(0xFF0B0B0F) : const Color(0xFFEFE9DE);
+            isDark ? const Color(0xFF211B1E) : const Color(0xFFEFE9DE);
         final surface = isDark ? const Color(0xFF342E31) : Colors.white;
         final initials = (widget.initials ??
                 ChatMappers.initialsFromTitle(

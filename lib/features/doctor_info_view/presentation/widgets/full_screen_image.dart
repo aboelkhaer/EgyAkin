@@ -599,7 +599,7 @@ class _MediaActionsSheet extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   const Color(0xFF342E31).withValues(alpha: 0.94),
-                  const Color(0xFF16121F).withValues(alpha: 0.96),
+                  const Color(0xFF2A2527).withValues(alpha: 0.96),
                 ],
               ),
               border: Border.all(

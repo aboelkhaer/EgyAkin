@@ -79,9 +79,9 @@ class AuthSplitLayout extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? const [
-                          Color(0xFF15131C),
-                          Color(0xFF1E1A2A),
-                          Color(0xFF121018),
+                          Color(0xFF211B1E),
+                          Color(0xFF2A2527),
+                          Color(0xFF211B1E),
                         ]
                       : [
                           primary.withValues(alpha: 0.10),

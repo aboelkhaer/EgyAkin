@@ -1061,8 +1061,8 @@ class _SaveFooter extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16.r),
                 gradient: LinearGradient(
                   colors: isDark
-                      ? [primary, const Color(0xFF5B6CFF)]
-                      : [primary, const Color(0xFF5B6CFF)],
+                      ? [primary, const Color(0xFFD2566A)]
+                      : [primary, const Color(0xFFD2566A)],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),

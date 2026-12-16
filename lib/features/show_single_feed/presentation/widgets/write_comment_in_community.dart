@@ -297,7 +297,7 @@ class _ComposerShell extends StatelessWidget {
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(12.w, 10, 12.w, 10 + bottomInset),
           decoration: BoxDecoration(
-            color: (isDark ? const Color(0xFF12101A) : Colors.white)
+            color: (isDark ? const Color(0xFF211B1E) : Colors.white)
                 .withValues(alpha: 0.94),
             border: Border(
               top: BorderSide(

@@ -1033,7 +1033,7 @@ class _FilterFooter extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, bottomInset),
           decoration: BoxDecoration(
-            color: (isDark ? const Color(0xFF12101A) : Colors.white)
+            color: (isDark ? const Color(0xFF211B1E) : Colors.white)
                 .withValues(alpha: 0.94),
             border: Border(
               top: BorderSide(

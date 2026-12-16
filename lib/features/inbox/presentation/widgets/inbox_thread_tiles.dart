@@ -1178,7 +1178,7 @@ class InboxSwipeableRow extends StatelessWidget {
   });
 
   static const _archiveGreen = Color(0xFF00A884);
-  static const _moreGray = Color(0xFF667781);
+  static const _moreGray = Color(0xFF6A6470);
   static const _unreadGreen = Color(0xFF00A884);
   static const _pinTeal = Color(0xFF25D366);
 

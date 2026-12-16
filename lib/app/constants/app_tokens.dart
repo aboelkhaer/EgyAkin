@@ -219,7 +219,7 @@ class AppPalette {
     dangerSoft: Color(0xFFFBE9EC),
     dangerBorder: Color(0x59A3192E),
     info: Color(0xFF1D5BD8),
-    infoSoft: Color(0xFFE6EEFC),
+    infoSoft: Color(0xFFF6F2EA),
     infoText: Color(0xFF1D5BD8),
   );
 
@@ -249,9 +249,9 @@ class AppPalette {
     danger: Color(0xFFE4677A),
     dangerSoft: Color(0xFF4A2329),
     dangerBorder: Color(0x59E4677A),
-    info: Color(0xFF7AA7FF),
-    infoSoft: Color(0xFF1E2A44),
-    infoText: Color(0xFF7AA7FF),
+    info: Color(0xFFFFB3BD),
+    infoSoft: Color(0xFF342E31),
+    infoText: Color(0xFFFFB3BD),
   );
 
   /// The palette drawn from new-look tokens: solid primary buttons, red

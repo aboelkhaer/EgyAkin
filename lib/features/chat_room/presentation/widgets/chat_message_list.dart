@@ -767,7 +767,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                                       ? [
                                           const Color(0xFF342E31)
                                               .withValues(alpha: 0.92),
-                                          const Color(0xFF17122A)
+                                          const Color(0xFF2A2527)
                                               .withValues(alpha: 0.96),
                                         ]
                                       : [

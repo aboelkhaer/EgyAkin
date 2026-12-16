@@ -289,7 +289,7 @@ class _ForwardedHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isOutgoing
         ? Colors.white.withValues(alpha: 0.78)
-        : (isDarkMode ? AppColors.darkDescription : const Color(0xFF8696A0));
+        : (isDarkMode ? AppColors.darkDescription : const Color(0xFF948A7B));
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1546,7 +1546,7 @@ Color _groupSenderNameColor(int? senderId, String name) {
     Color(0xFF53BDEB),
     Color(0xFFFF8A65),
     Color(0xFFDFB23C),
-    Color(0xFF7C9CFF),
+    Color(0xFFFFB3BD),
     Color(0xFF55C2A7),
     Color(0xFFE07AD3),
     Color(0xFF6ECB63),
