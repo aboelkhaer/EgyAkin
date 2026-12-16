@@ -5,12 +5,11 @@ import 'package:flutter/widgets.dart';
 /// How wide each pushed page is on tablet/desktop windows (see
 /// `ResponsivePageFrame`). Routes not listed here fill the window: splash,
 /// home, the web view, deep-link redirects, and the onboarding/welcome/sign-in
-/// /register pages, which center their own content over a full-bleed
-/// background.
+/// /register/reset-password pages, which center their own content over a
+/// full-bleed background.
 abstract final class RouteLayout {
   static const Map<String, double> _maxWidths = {
     // Short forms.
-    AppRoutes.resetPassword: ContentWidth.form,
     AppRoutes.emailVerification: ContentWidth.form,
     AppRoutes.changePassword: ContentWidth.form,
     AppRoutes.contactUs: ContentWidth.form,

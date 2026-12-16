@@ -18,9 +18,14 @@ void main() {
     }
     // Other routes are the same on desktop.
     expect(
-      RouteLayout.desktopMaxWidthFor(AppRoutes.resetPassword),
+      RouteLayout.desktopMaxWidthFor(AppRoutes.contactUs),
       ContentWidth.form,
     );
+  });
+
+  test('reset password fills the window, like sign in', () {
+    expect(RouteLayout.maxWidthFor(AppRoutes.resetPassword), isNull);
+    expect(RouteLayout.maxWidthFor(AppRoutes.signIn), isNull);
   });
 
   Future<double> frameWidth(WidgetTester tester, double window) async {
