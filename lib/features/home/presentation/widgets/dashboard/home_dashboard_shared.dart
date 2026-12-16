@@ -2,6 +2,8 @@ import 'package:egy_akin/app/constants/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'home_look.dart';
+
 class HomeDashboardColors {
   static const Color success = Color(0xFF22C55E);
   static const Color warning = Color(0xFFF59E0B);
@@ -75,8 +77,11 @@ class HomeInitialsAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? AppColors.primary.withValues(alpha: 0.15);
-    final fg = textColor ?? AppColors.primary;
+    final nl = HomeLook.of(context).nl;
+    final bg = backgroundColor ??
+        nl?.segmentTrack ??
+        AppColors.primary.withValues(alpha: 0.15);
+    final fg = textColor ?? nl?.text ?? AppColors.primary;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -101,9 +106,12 @@ class HomeInitialsAvatar extends StatelessWidget {
               width: 8.r,
               height: 8.r,
               decoration: BoxDecoration(
-                color: HomeDashboardColors.online,
+                color: HomeLook.of(context).online,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.2),
+                border: Border.all(
+                  color: nl?.surface ?? Colors.white,
+                  width: 1.2,
+                ),
               ),
             ),
           ),
@@ -138,7 +146,7 @@ class HomeSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
+    final primary = HomeLook.of(context).primary;
     final showAction = onAction != null &&
         (actionIconOnly || (actionLabel != null && actionLabel!.isNotEmpty));
 
@@ -155,7 +163,7 @@ class HomeSectionHeader extends StatelessWidget {
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
             height: 1.2,
-            color: HomeDashboardColors.title(isDark),
+            color: HomeLook.of(context).title,
           ),
         ),
         if (badgeCount != null || badgeText != null) ...[
@@ -166,7 +174,8 @@ class HomeSectionHeader extends StatelessWidget {
               vertical: 2.h,
             ),
             decoration: BoxDecoration(
-              color: primary.withValues(alpha: isDark ? 0.25 : 0.12),
+              color: HomeLook.of(context).nl?.segmentTrack ??
+                  primary.withValues(alpha: isDark ? 0.25 : 0.12),
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
@@ -252,14 +261,14 @@ class HomeUpdatedLabel extends StatelessWidget {
         Icon(
           Icons.sync_rounded,
           size: 12.sp,
-          color: HomeDashboardColors.subtitle(isDark),
+          color: HomeLook.of(context).subtitle,
         ),
         SizedBox(width: 4.w),
         Text(
           label,
           style: TextStyle(
             fontSize: 10.sp,
-            color: HomeDashboardColors.subtitle(isDark),
+            color: HomeLook.of(context).subtitle,
           ),
         ),
       ],
@@ -289,11 +298,14 @@ class DashboardEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = HomeDashboardColors.primary(isDark);
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final border = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : const Color(0xFFE8E8EE);
+    final primary = HomeLook.of(context).primary;
+    final nl = HomeLook.of(context).nl;
+    final cardBg =
+        nl?.surface ?? (isDark ? const Color(0xFF1C1C1E) : Colors.white);
+    final border = nl?.hairline ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : const Color(0xFFE8E8EE));
     final iconSize = compact ? 56.r : 88.r;
     final iconGlyph = compact ? 24.sp : 36.sp;
 
@@ -337,7 +349,7 @@ class DashboardEmptyState extends StatelessWidget {
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
-                        color: HomeDashboardColors.title(isDark),
+                        color: HomeLook.of(context).title,
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -349,7 +361,7 @@ class DashboardEmptyState extends StatelessWidget {
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w500,
                         height: 1.35,
-                        color: HomeDashboardColors.subtitle(isDark),
+                        color: HomeLook.of(context).subtitle,
                       ),
                     ),
                   ],
@@ -377,7 +389,7 @@ class DashboardEmptyState extends StatelessWidget {
                 fontSize: 16.sp,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
-                color: HomeDashboardColors.title(isDark),
+                color: HomeLook.of(context).title,
               ),
             ),
             SizedBox(height: 8.h),
@@ -388,7 +400,7 @@ class DashboardEmptyState extends StatelessWidget {
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.w500,
                 height: 1.45,
-                color: HomeDashboardColors.subtitle(isDark),
+                color: HomeLook.of(context).subtitle,
               ),
             ),
             if (hint != null && hint!.isNotEmpty) ...[
@@ -411,7 +423,7 @@ class DashboardEmptyState extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
-                          color: HomeDashboardColors.subtitle(isDark),
+                          color: HomeLook.of(context).subtitle,
                         ),
                       ),
                     ),

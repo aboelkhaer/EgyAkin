@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Design tokens for the desktop layout (windows ≥ 900px wide).
@@ -6,10 +7,27 @@ import 'package:flutter/material.dart';
 /// ScreenUtil's `.w`, `.h` or `.sp`. Colours come in a light and a dark set;
 /// read them with `AppTokens.colorsOf(context)` or `context.tokens`.
 abstract final class AppTokens {
-  static AppPalette colorsOf(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? AppPalette.dark
-      : AppPalette.light;
+  /// Inside a `NewLookTheme` (for now only the Home tab) the palette is
+  /// mapped from the new-look tokens; everywhere else it is unchanged.
+  static AppPalette colorsOf(BuildContext context) {
+    final theme = Theme.of(context);
+    final nl = theme.extension<NewLookColors>();
+    if (nl != null) {
+      return identical(nl, NewLookColors.dark)
+          ? _newLookDark
+          : identical(nl, NewLookColors.light)
+              ? _newLookLight
+              : AppPalette.fromNewLook(nl);
+    }
+    return theme.brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
+  }
+
+  static final AppPalette _newLookLight =
+      AppPalette.fromNewLook(NewLookColors.light);
+  static final AppPalette _newLookDark =
+      AppPalette.fromNewLook(NewLookColors.dark);
 }
 
 /// Spacing scale.
@@ -239,6 +257,39 @@ class AppPalette {
     infoSoft: Color(0xFF0C2A3D),
     infoText: Color(0xFF7DD3FC),
   );
+
+  /// The desktop palette drawn from the new-look tokens: solid primary
+  /// buttons, red accent for links and active items, warm neutrals.
+  factory AppPalette.fromNewLook(NewLookColors nl) => AppPalette(
+        primary: nl.primary,
+        onPrimary: nl.onPrimary,
+        primaryText: nl.accent,
+        primarySoft: nl.segmentTrack,
+        primaryBorder: nl.border,
+        primaryDisabled: nl.border,
+        page: nl.background,
+        surface: nl.surface,
+        surfaceMuted: nl.segmentTrack,
+        border: nl.hairline,
+        inputBorder: nl.fieldBorder,
+        divider: nl.hairline,
+        ink: nl.text,
+        inkSoft: nl.text,
+        muted: nl.muted,
+        rowHover: nl.background,
+        success: nl.success,
+        successSoft: nl.successFill,
+        successText: nl.success,
+        warning: nl.warning,
+        warningSoft: nl.warningFill,
+        warningText: nl.warning,
+        danger: nl.danger,
+        dangerSoft: nl.dangerFill,
+        dangerBorder: nl.danger.withValues(alpha: 0.35),
+        info: nl.info,
+        infoSoft: nl.infoFill,
+        infoText: nl.info,
+      );
 
   /// eGFR colour: under 30 danger, 30–59 warning, 60 and over success.
   Color egfr(num value) =>
