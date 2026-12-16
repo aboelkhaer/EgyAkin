@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+
+import '../new_look_theme.dart';
+
+/// Main action. Shows a spinner and [loadingLabel] while [loading]; taps are
+/// ignored then.
+class NLPrimaryButton extends StatelessWidget {
+  const NLPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+    this.loadingLabel,
+    this.arrow = true,
+    this.height = NewLookMetrics.buttonHeight,
+    this.expand = true,
+    this.fontSize = 17,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final String? loadingLabel;
+
+  /// Accent arrow after the label (mirrors in RTL).
+  final bool arrow;
+  final double height;
+  final bool expand;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final text = loading ? (loadingLabel ?? label) : label;
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (loading) ...[
+          SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.6,
+              color: c.onPrimary,
+              backgroundColor: c.onPrimary.withValues(alpha: .25),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.button.copyWith(fontSize: fontSize, color: c.onPrimary),
+          ),
+        ),
+        if (arrow && !loading) ...[
+          const SizedBox(width: 10),
+          Icon(Icons.arrow_forward_rounded, size: 20, color: c.accent),
+        ],
+      ],
+    );
+
+    return Semantics(
+      button: true,
+      enabled: onPressed != null && !loading,
+      label: text,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: height,
+        width: expand ? double.infinity : null,
+        child: AnimatedOpacity(
+          duration: NewLookMetrics.tap,
+          opacity: loading ? .85 : 1,
+          child: Material(
+            color: c.primary,
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+              onTap: loading ? null : onPressed,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Center(child: content),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Outlined button on the surface color.
+class NLSecondaryButton extends StatelessWidget {
+  const NLSecondaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.height = 52,
+    this.leading,
+    this.fontSize = 16,
+    this.weight = FontWeight.w700,
+    this.highlighted = false,
+    this.badge,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final double height;
+  final Widget? leading;
+  final double fontSize;
+  final FontWeight weight;
+
+  /// Accent outline (used with the "Last used" badge).
+  final bool highlighted;
+
+  /// Small pill sitting on the top edge, at the start side.
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final button = SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Material(
+        color: c.field,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          side: BorderSide(color: highlighted ? c.accent : c.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          onTap: onPressed,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 10)],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.label.copyWith(
+                    fontSize: fontSize,
+                    fontWeight: weight,
+                    color: c.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (badge == null) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        PositionedDirectional(top: -10, start: 10, child: badge!),
+      ],
+    );
+  }
+}
+
+/// Small accent pill: "Last used".
+class NLBadge extends StatelessWidget {
+  const NLBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: c.accent,
+        borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: context.nlType.family,
+          fontSize: 11,
+          height: 1.4,
+          fontWeight: FontWeight.w700,
+          color: c.onAccent,
+        ),
+      ),
+    );
+  }
+}
+
+/// Plain text link in the accent color, at least 44px tall.
+class NLLink extends StatelessWidget {
+  const NLLink({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.fontSize = 15,
+    this.weight = FontWeight.w500,
+    this.color,
+    this.minHeight = NewLookMetrics.minTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final double fontSize;
+  final FontWeight weight;
+  final Color? color;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Align(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: context.nlType.family,
+                fontSize: fontSize,
+                fontWeight: weight,
+                color: color ?? context.nl.accent,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
