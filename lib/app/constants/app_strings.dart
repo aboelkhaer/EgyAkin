@@ -1663,4 +1663,80 @@ class AppStrings {
   static const String videoLibrarySubtitle = 'Short explainer videos';
   static const String websiteEvents = 'Events';
   static const String websiteEventsSubtitle = 'Conferences and webinars';
+
+  // New look: sign-in, register, splash and onboarding.
+  static const String nlWelcomeBackDoctor =
+      'Welcome back, doctor';
+  static const String nlSignInTab =
+      'Sign in';
+  static const String nlCreateAccountTab =
+      'Create account';
+  static const String nlCreateAccountButton =
+      'Create the account';
+  static const String nlForgotIt =
+      'Forgot it?';
+  static const String nlSigningIn =
+      'Signing in…';
+  static const String nlCreatingAccount =
+      'Creating your account…';
+  static const String nlOffline =
+      'No internet. We will try again when it is back.';
+  static const String nlLastUsed =
+      'Last used';
+  static const String nlSameAccountAsWebsite =
+      'Same account as egyakin.com.';
+  static const String nlAppForDoctors =
+      'EGYAKIN APP · FOR DOCTORS';
+  static const String nlHeroPrefix =
+      'Every AKI case, from admission to';
+  static const String nlHeroEmphasis =
+      'recovery';
+  static const String nlJoinNetwork =
+      'Join the kidney doctors’ network.';
+  static const String nlFree =
+      'Free';
+  static const String nlArabicAndEnglish =
+      'Arabic & English';
+  static const String nlPhoneTabletWeb =
+      'Phone, tablet and web';
+  static const String nlSameAccountShort =
+      'Same account as egyakin.com';
+  static const String nlJoiningAs =
+      'I am joining as';
+  static const String nlStep1Of2 =
+      'Step 1 of 2 · Your account';
+  static const String nlStep2Of2 =
+      'Step 2 of 2 · Your professional details';
+  static const String nlNext =
+      'Next';
+  static const String nlSkip =
+      'Skip';
+  static const String nlBackToAccount =
+      'Back to account';
+  static const String nlHaveAccountSignIn =
+      'I have an account · Sign in';
+  static const String nlOnboardingTitle1 =
+      'Every AKI case in one registry';
+  static const String nlOnboardingBody1 =
+      'Causes, daily follow-up, Dialysis and the outcome at discharge, all in one place.';
+  static const String nlOnboardingTitle2 =
+      'Record by voice or with a lab photo';
+  static const String nlOnboardingBody2 =
+      'The app fills the fields from what you say or from a photo of the report, and you review them before saving.';
+  static const String nlOnboardingTitle3 =
+      'Discuss the case with colleagues';
+  static const String nlOnboardingBody3 =
+      'Consultations, groups and a community for kidney doctors in Egypt and around the world.';
+  static const String nlChatDoctorAhmed =
+      'Dr. Ahmed';
+  static const String nlChatDoctorMona =
+      'Dr. Mona';
+  static const String nlChatMessage1 =
+      'AKI after a catheterisation and Creatinine is rising. Should I start Dialysis?';
+  static const String nlChatMessage2 =
+      'If potassium is above 6.5 or there is no urine, yes. Send the labs.';
+  static const String nlChatMessage3 =
+      'OK, sending them now.';
+  static const String nlPasswordsDoNotMatch =
+      'Passwords don’t match.';
 }

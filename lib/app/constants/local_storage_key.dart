@@ -33,4 +33,8 @@ class AppLocalStrings {
   static const String pendingInviteToken = 'pending_invite_token';
   static const String pendingInviteConsultationId =
       'pending_invite_consultation_id';
+
+  /// 'google' or 'apple': the social sign-in used last on this device, for
+  /// the "Last used" badge. Kept on sign-out.
+  static const String lastSocialSignIn = 'last_social_sign_in';
 }
