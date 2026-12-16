@@ -184,7 +184,7 @@ class AppStrings {
       'Share your questions, suggestions, or report an issue…';
   static const String contactUsEmailSupport = 'Email Support';
   static const String contactUsVisitWebsite = 'Visit Website';
-  static const String contactUsSupportEmail = 'support@egyakin.com';
+  static const String contactUsSupportEmail = 'Darsh1980@mans.edu.eg';
   static const String contactUsWebsiteUrl = 'https://egyakin.com';
   static const String aboutUs = 'About us';
   static const String account = 'Account';

@@ -278,7 +278,8 @@ class _MyAppState extends State<MyApp> {
                         ? Themes.darkTheme
                         : Themes.lightTheme,
                     child: MaterialApp(
-                      title: AppStrings.appName,
+                      // Web: the browser tab says it is the app, not the site.
+                      title: kIsWeb ? 'EGYAKIN App' : AppStrings.appName,
                       navigatorKey: navigatorKey,
                       navigatorObservers: [
                         appRouteObserver,
