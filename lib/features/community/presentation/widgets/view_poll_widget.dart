@@ -397,10 +397,7 @@ class _PollHeader extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      primary,
-                      primary.withOpacity(0.72),
-                    ],
+                    colors: AppColors.brandGradientColors(context),
                   ),
                   borderRadius: BorderRadius.circular(11.r),
                   boxShadow: [
@@ -1046,10 +1043,7 @@ class _AddOptionRowState extends State<_AddOptionRow>
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      primary,
-                      primary.withOpacity(0.78),
-                    ],
+                    colors: AppColors.brandGradientColors(context),
                   ),
                   borderRadius: BorderRadius.circular(12.r),
                   boxShadow: [

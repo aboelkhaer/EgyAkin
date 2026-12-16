@@ -108,14 +108,7 @@ class AiConsultationBottomCta extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [
-                              primary,
-                              Color.lerp(
-                                primary,
-                                const Color(0xFF16131A),
-                                0.22,
-                              )!,
-                            ],
+                            colors: AppColors.brandGradientColors(context),
                           ),
                         ),
                         child: Padding(

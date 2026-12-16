@@ -1,4 +1,5 @@
 import '../../exports.dart';
+import '../theme/new_look/new_look_colors.dart';
 
 /// App-wide colours. Since the new identity (2026-12) these are the
 /// new-look tokens (see `NewLookColors`); names are kept so every screen
@@ -6,6 +7,15 @@ import '../../exports.dart';
 class AppColors {
   /// Brand colour for the current mode: wine black in light, wine red in
   /// dark (wine black would vanish on the dark page).
+  /// Colours of the main-button gradient (wine black shaded to red) for the
+  /// current mode; same as `NewLookColors.primaryGradient`.
+  static List<Color> brandGradientColors(BuildContext context) =>
+      (Theme.of(context).brightness == Brightness.dark
+              ? NewLookColors.dark
+              : NewLookColors.light)
+          .primaryGradient
+          .colors;
+
   static Color brand(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? darkPrimary : primary;
 

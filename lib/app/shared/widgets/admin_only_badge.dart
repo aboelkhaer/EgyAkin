@@ -236,7 +236,7 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
   }
 
   Widget _buildNeonBadge(bool isDarkMode) {
-    final neonColor = widget.badgeColor ?? Colors.cyan;
+    final neonColor = widget.badgeColor ?? const Color(0xFFD2566A);
     return Container(
       padding: widget.badgePadding ??
           EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
@@ -272,7 +272,7 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
         gradient: LinearGradient(
           colors: [
             Colors.purple.shade400,
-            Colors.pink.shade400,
+            const Color(0xFFC3122F),
             Colors.orange.shade400,
           ],
           begin: Alignment.topLeft,

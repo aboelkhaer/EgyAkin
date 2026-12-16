@@ -97,10 +97,7 @@ class PatientCommentsHeader extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          primary,
-                          Color.lerp(primary, const Color(0xFF16131A), 0.35)!,
-                        ],
+                        colors: AppColors.brandGradientColors(context),
                       ),
                       borderRadius: BorderRadius.circular(14.r),
                       boxShadow: [

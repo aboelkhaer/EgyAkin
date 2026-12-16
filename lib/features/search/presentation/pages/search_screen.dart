@@ -662,10 +662,7 @@ class _SearchFieldState extends State<_SearchField> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14.r),
                         gradient: LinearGradient(
-                          colors: [
-                            widget.primary,
-                            widget.primary.withOpacity(0.82),
-                          ],
+                          colors: AppColors.brandGradientColors(context),
                         ),
                         boxShadow: [
                           BoxShadow(
@@ -1230,10 +1227,7 @@ class _DoseResultCard extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  primary,
-                  primary.withOpacity(0.82),
-                ],
+                colors: AppColors.brandGradientColors(context),
               ),
             ),
             child: Row(

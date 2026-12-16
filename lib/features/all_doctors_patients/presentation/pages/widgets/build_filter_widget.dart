@@ -695,7 +695,7 @@ class _FilterHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(9.r),
                   gradient: LinearGradient(
-                    colors: [primary, primary.withValues(alpha: 0.75)],
+                    colors: AppColors.brandGradientColors(context),
                   ),
                 ),
                 child: Icon(
@@ -1074,7 +1074,7 @@ class _FilterFooter extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10.r),
                     gradient: LinearGradient(
-                      colors: [primary, primary.withValues(alpha: 0.82)],
+                      colors: AppColors.brandGradientColors(context),
                     ),
                     boxShadow: [
                       BoxShadow(

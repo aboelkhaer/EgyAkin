@@ -303,14 +303,7 @@ class _PatientSectionsCommentsPreviewState
                                       gradient: LinearGradient(
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
-                                        colors: [
-                                          primary,
-                                          Color.lerp(
-                                            primary,
-                                            const Color(0xFF16131A),
-                                            0.28,
-                                          )!,
-                                        ],
+                                        colors: AppColors.brandGradientColors(context),
                                       ),
                                       boxShadow: [
                                         BoxShadow(
@@ -411,14 +404,7 @@ class _PatientSectionsCommentsPreviewState
                                       gradient: LinearGradient(
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
-                                        colors: [
-                                          primary,
-                                          Color.lerp(
-                                            primary,
-                                            const Color(0xFF8E0E23),
-                                            0.35,
-                                          )!,
-                                        ],
+                                        colors: AppColors.brandGradientColors(context),
                                       ),
                                       boxShadow: [
                                         BoxShadow(

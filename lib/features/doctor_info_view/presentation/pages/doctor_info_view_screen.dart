@@ -1343,10 +1343,7 @@ class _SegmentedTabs extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(11.r),
                         gradient: LinearGradient(
-                          colors: [
-                            primary,
-                            primary.withValues(alpha: 0.82),
-                          ],
+                          colors: AppColors.brandGradientColors(context),
                         ),
                         boxShadow: [
                           BoxShadow(

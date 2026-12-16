@@ -846,10 +846,7 @@ class _SectionAiActionButton extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  primary,
-                  Color.lerp(primary, const Color(0xFFD2566A), 0.35)!,
-                ],
+                colors: AppColors.brandGradientColors(context),
               ),
               boxShadow: [
                 BoxShadow(
