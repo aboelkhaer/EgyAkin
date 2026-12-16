@@ -1747,4 +1747,62 @@ class AppStrings {
       'At least 1 number';
   static const String nlRuleOneLowercase =
       'At least 1 lowercase letter';
+  static const String nlStep1Of3Email =
+      'Step 1 of 3 · Your email';
+  static const String nlStep2Of3Code =
+      'Step 2 of 3 · Verification code';
+  static const String nlStep3Of3Password =
+      'Step 3 of 3 · New password';
+  static const String nlResetPasswordTitle =
+      'Reset your password';
+  static const String nlResetEmailHint =
+      'Enter the email of your account. We will send you a 4-digit code.';
+  static const String nlEnterTheCode =
+      'Enter the code';
+  static const String nlCodeSentTo =
+      'We sent a 4-digit code to';
+  static const String nlChange =
+      'Change';
+  static const String nlResendCodeIn =
+      'Resend the code in';
+  static const String nlResendCode =
+      'Resend the code';
+  static const String nlSendingCode =
+      'Sending the code…';
+  static const String nlCheckingCode =
+      'Checking the code…';
+  static const String nlSaving =
+      'Saving…';
+  static const String nlBackToSignIn =
+      'Back to sign in';
+  static const String nlNewPasswordHint =
+      'Choose a strong password for your account.';
+  static const String nlCurrentPassword =
+      'Current password';
+  static const String nlNewPassword =
+      'New password';
+  static const String nlChangePasswordHint =
+      'Enter your current password, then choose a new one.';
+  static const String nlPasswordTip =
+      'Do not share your password, and do not use it on other sites.';
+  static const String nlVerifyEmailHint =
+      'Verify your email to use every feature of the app.';
+  static const String nlVerifyNow =
+      'Verify now';
+  static const String nlNotNow =
+      'Not now';
+  static const String nlAccountBlockedTitle =
+      'Your account is blocked';
+  static const String nlAccountBlockedBody =
+      'You cannot use the app with this account. If you think this is a mistake, contact support.';
+  static const String nlContactSupport =
+      'Email support';
+  static const String nlUpdateRequiredTitle =
+      'Update the app to continue';
+  static const String nlUpdateRequiredBody =
+      'A new version of EGYAKIN is available. Update it to keep using the app.';
+  static const String nlUnavailableTitle =
+      'EGYAKIN is unavailable';
+  static const String nlUnavailableBody =
+      'We are working on the app now. Please try again later.';
 }
