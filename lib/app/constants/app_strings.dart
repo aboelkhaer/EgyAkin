@@ -1739,4 +1739,6 @@ class AppStrings {
       'OK, sending them now.';
   static const String nlPasswordsDoNotMatch =
       'Passwords don’t match.';
+  static const String nlCreateAnAccount =
+      'Create an account';
 }

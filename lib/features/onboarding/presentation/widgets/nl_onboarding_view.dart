@@ -193,8 +193,9 @@ class _Slide {
   List<Widget> accountButtons(BuildContext context) => [
     NLPrimaryButton(
       key: const ValueKey('nl-onboarding-create'),
-      label: context.tr(AppStrings.nlCreateAccountTab),
+      label: context.tr(AppStrings.nlCreateAnAccount),
       onPressed: onCreateAccount,
+      arrow: false,
     ),
     const SizedBox(height: 12),
     NLSecondaryButton(
