@@ -1650,4 +1650,17 @@ class AppStrings {
   static const String activityLabel = 'Activity';
   static const String whenLabel = 'When';
   static const String forResearchMembersOnly = 'For research members only';
+
+  // EGYAKIN website links
+  static const String egyakinWebsite = 'EGYAKIN website';
+  static const String learnSection = 'Learn';
+  static const String articlesAndGuides = 'Articles & guides';
+  static const String videoLibrary = 'Video library';
+  static const String articlesAndNews = 'Articles & news';
+  static const String articlesAndNewsSubtitle = 'Kidney articles for doctors and patients';
+  static const String kidneyGuides = 'Kidney guides';
+  static const String kidneyGuidesSubtitle = 'AKI staging, eGFR and KDIGO summaries';
+  static const String videoLibrarySubtitle = 'Short explainer videos';
+  static const String websiteEvents = 'Events';
+  static const String websiteEventsSubtitle = 'Conferences and webinars';
 }

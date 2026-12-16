@@ -1,7 +1,9 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/utilities/open_website.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
@@ -354,6 +356,35 @@ class _SidebarContent extends StatelessWidget {
                           _open(DesktopDestination.markedPatients, context),
                     ),
                   ],
+                  const SizedBox(height: 14),
+                  Divider(height: 1, color: t.divider),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+                    child: Text(
+                      '${context.tr(AppStrings.learnSection)} · egyakin.com',
+                      style: AppText.caption.copyWith(color: t.muted),
+                    ),
+                  ),
+                  _SidebarItem.tool(
+                    label: context.tr(AppStrings.articlesAndGuides),
+                    icon: Icons.menu_book_outlined,
+                    selected: false,
+                    external: true,
+                    onTap: () => openWebsite(WebsiteLinks.url(
+                      WebsiteLinks.articles,
+                      languageCode: context.currentLocale?.languageCode,
+                    )),
+                  ),
+                  _SidebarItem.tool(
+                    label: context.tr(AppStrings.videoLibrary),
+                    icon: Icons.ondemand_video_outlined,
+                    selected: false,
+                    external: true,
+                    onTap: () => openWebsite(WebsiteLinks.url(
+                      WebsiteLinks.learn,
+                      languageCode: context.currentLocale?.languageCode,
+                    )),
+                  ),
                 ],
               ),
             ),
@@ -403,7 +434,7 @@ class _SidebarItem extends StatelessWidget {
     this.badge = 0,
     this.mutedBadge = false,
     this.height = AppSize.navItem,
-  });
+  }) : external = false;
 
   const _SidebarItem.tool({
     required this.icon,
@@ -411,6 +442,7 @@ class _SidebarItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.badge = 0,
+    this.external = false,
   }) : mutedBadge = true,
        height = 38;
 
@@ -423,6 +455,9 @@ class _SidebarItem extends StatelessWidget {
   /// Plain grey number instead of a coloured pill (counts, not unread).
   final bool mutedBadge;
   final double height;
+
+  /// Opens a page outside the app (in a new tab): shows an arrow.
+  final bool external;
 
   @override
   Widget build(BuildContext context) {
@@ -461,6 +496,8 @@ class _SidebarItem extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (external)
+                      Icon(Icons.north_east_rounded, size: 14, color: t.muted),
                     if (badge > 0)
                       mutedBadge
                           ? Text(

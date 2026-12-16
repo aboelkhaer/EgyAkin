@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
+import 'package:egy_akin/app/utilities/open_website.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
 import 'package:flutter/cupertino.dart';
@@ -67,6 +69,14 @@ class _MoreScreenState extends State<MoreScreen> {
         title: context.tr(AppStrings.analytics),
       ),
     );
+  }
+
+  /// A page of egyakin.com, in the app's language, without leaving the app.
+  void _openWebsite(String path) {
+    openWebsite(WebsiteLinks.url(
+      path,
+      languageCode: context.currentLocale?.languageCode,
+    ));
   }
 
   void _openEmailVerification() {
@@ -224,6 +234,58 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
                             onTap: () => _openAnalytics(context, isDark),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 12.h),
+                      _SectionLabel(
+                        isDark: isDark,
+                        title: context
+                            .tr(AppStrings.egyakinWebsite)
+                            .toUpperCase(),
+                      ),
+                      SizedBox(height: 6.h),
+                      _SettingsGroup(
+                        isDark: isDark,
+                        children: [
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFFC3122F),
+                            icon: Icons.menu_book_outlined,
+                            title: context.tr(AppStrings.articlesAndNews),
+                            subtitle:
+                                context.tr(AppStrings.articlesAndNewsSubtitle),
+                            onTap: () => _openWebsite(WebsiteLinks.articles),
+                          ),
+                          _MoreDivider(isDark: isDark),
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFF0EA5E9),
+                            icon: Icons.local_library_outlined,
+                            title: context.tr(AppStrings.kidneyGuides),
+                            subtitle:
+                                context.tr(AppStrings.kidneyGuidesSubtitle),
+                            onTap: () => _openWebsite(WebsiteLinks.guides),
+                          ),
+                          _MoreDivider(isDark: isDark),
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFFF97316),
+                            icon: Icons.ondemand_video_outlined,
+                            title: context.tr(AppStrings.videoLibrary),
+                            subtitle:
+                                context.tr(AppStrings.videoLibrarySubtitle),
+                            onTap: () => _openWebsite(WebsiteLinks.learn),
+                          ),
+                          _MoreDivider(isDark: isDark),
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFF14B8A6),
+                            icon: Icons.event_outlined,
+                            title: context.tr(AppStrings.websiteEvents),
+                            subtitle:
+                                context.tr(AppStrings.websiteEventsSubtitle),
+                            onTap: () => _openWebsite(WebsiteLinks.events),
                           ),
                         ],
                       ),
