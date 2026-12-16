@@ -7,6 +7,7 @@ import 'package:egy_akin/features/authentication/data/models/authentication_with
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 
 import '../../../../exports.dart';
 
@@ -21,11 +22,11 @@ class SplashCubit extends Cubit<SplashState> {
         await sl<AppPreferences>().getString(AppLocalStrings.keyToken);
     bool? isWelcomed =
         await sl<AppPreferences>().getBool(AppLocalStrings.isWelcomed) ?? false;
-    // Web: someone already signed in on egyakin.com/account gets the same
-    // account here without a second sign-in.
-    if (kIsWeb && (token == null || token == AppStrings.empty)) {
-      token = await _adoptWebsiteSession();
-      if (token != null && isWelcomed != true) {
+    // Web: one browser, one signed-in member on egyakin.com and /app.
+    if (kIsWeb) {
+      final synced = await _syncWithWebsite(token);
+      token = synced.token;
+      if (synced.adopted && isWelcomed != true) {
         // A site member skips the first-run welcome and lands on home.
         isWelcomed = true;
         await sl<AppPreferences>().setBool(AppLocalStrings.isWelcomed, true);
@@ -68,11 +69,62 @@ class SplashCubit extends Cubit<SplashState> {
     ));
   }
 
+  /// Lines the app up with the website (see [decideWebSessionSync]): takes
+  /// the website's account, follows it to another one, or brings back its
+  /// expired session. Any failure leaves the app as it was.
+  Future<({String? token, bool adopted})> _syncWithWebsite(
+      String? token) async {
+    final hasToken = token != null && token != AppStrings.empty;
+    try {
+      final prefs = sl<AppPreferences>();
+      final appUserId = hasToken ? (await prefs.getDoctorData())?.id : null;
+      final action = decideWebSessionSync(
+        hasAppToken: hasToken,
+        appUserId: appUserId,
+        site: await fetchWebsiteStatus(),
+      );
+      switch (action) {
+        case WebSessionAction.keep:
+          return (token: token, adopted: false);
+        case WebSessionAction.adopt:
+          final body = await fetchWebsiteSession();
+          final adopted = body == null ? null : await _saveWebsiteSession(body);
+          return (token: adopted ?? token, adopted: adopted != null);
+        case WebSessionAction.switchToSite:
+          final body = await fetchWebsiteSession();
+          if (body == null) return (token: token, adopted: false);
+          await _signOutLocally();
+          final adopted = await _saveWebsiteSession(body);
+          return (token: adopted, adopted: adopted != null);
+        case WebSessionAction.resume:
+          final result = await resumeWebsiteSession(token!);
+          if (result != WebsiteResume.refused) {
+            return (token: token, adopted: false);
+          }
+          await _signOutLocally();
+          return (token: null, adopted: false);
+      }
+    } catch (e) {
+      debugPrint('website session sync failed: $e');
+      return (token: token, adopted: false);
+    }
+  }
+
+  /// Ends the app's session in this browser only: the website already did
+  /// (or moved on to another account), so it is not signed out again.
+  Future<void> _signOutLocally() async {
+    final prefs = sl<AppPreferences>();
+    try {
+      await clearChatSessionOnSignOut();
+    } catch (_) {}
+    await prefs.removeDoctorData(endWebsite: false);
+    await prefs.removeData(AppLocalStrings.permissions);
+    PermissionHelper.clearCache();
+  }
+
   /// Saves the website's sign-in the way Google sign-in does (token, doctor
   /// data, permissions). Returns the token, or null when there is none.
-  Future<String?> _adoptWebsiteSession() async {
-    final body = await fetchWebsiteSession();
-    if (body == null) return null;
+  Future<String?> _saveWebsiteSession(Map<String, dynamic> body) async {
     try {
       final response = AuthenticationWithGoogleModelResponse.fromJson(body);
       final data = response.data;
@@ -81,6 +133,7 @@ class SplashCubit extends Cubit<SplashState> {
         return null;
       }
       final prefs = sl<AppPreferences>();
+      markWebsiteSessionLinked(token);
       await prefs.setData(AppLocalStrings.keyToken, token);
       await prefs.setDoctorData(data.doctorModel!);
       if (data.permissions != null && data.permissions!.isNotEmpty) {

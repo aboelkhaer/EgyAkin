@@ -14,7 +14,7 @@ abstract class LocalStorageProcess {
   Future<dynamic> getDynamicData(String key);
   Future<void> clearAllData();
   Future<void> removeData(String key);
-  Future<void> removeDoctorData();
+  Future<void> removeDoctorData({bool endWebsite = true});
   Future<void> setDoctorData(DoctorModel doctorModel);
   Future<DoctorModel?> getDoctorData();
   Future<void> setBool(String key, bool value);
@@ -80,6 +80,10 @@ class AppPreferences implements LocalStorageProcess {
     await _sharedPreferences.setString(key, value);
     if (key == AppLocalStrings.keyToken) {
       unawaited(NativeSharedAuth.save(value as String?));
+      // Web: a sign-in inside /app signs the EGYAKIN website in too.
+      if (kIsWeb && value is String && value.isNotEmpty) {
+        unawaited(linkWebsiteSession(value));
+      }
     }
   }
 
@@ -117,15 +121,31 @@ class AppPreferences implements LocalStorageProcess {
   }
 
   @override
-  Future<void> removeDoctorData() async {
+  Future<void> removeDoctorData({bool endWebsite = true}) async {
+    // Web: [endWebsite] false when the website itself ended the session or
+    // moved on to another account, so it must not be signed out again.
+    final signedOutUserId = endWebsite && kIsWeb ? _storedDoctorId() : null;
     await _sharedPreferences.remove(AppLocalStrings.keyToken);
     unawaited(NativeSharedAuth.save(null));
-    unawaited(endWebsiteSession());
+    if (endWebsite) {
+      unawaited(endWebsiteSession(userId: signedOutUserId));
+    }
     await _sharedPreferences.remove(AppLocalStrings.doctorData);
     await _sharedPreferences.remove(AppLocalStrings.isExistVerificationBanner);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImageUrl);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImagePath);
     unawaited(AppAnalytics.reset());
+  }
+
+  int? _storedDoctorId() {
+    try {
+      final json = _sharedPreferences.getString(AppLocalStrings.doctorData);
+      if (json == null) return null;
+      final id = (jsonDecode(json) as Map<String, dynamic>)['id'];
+      return id is int ? id : int.tryParse('$id');
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
