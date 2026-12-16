@@ -61,7 +61,8 @@ class _DeleteFeedCommentDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const danger = HomeDashboardColors.danger;
+    // Destructive action: the darker red.
+    final danger = isDark ? AppColors.darkDestructive : AppColors.destructive;
     final title = context.tr(
       isReply ? AppStrings.deleteReplyQuestion : AppStrings.deleteCommentQuestion,
     );
@@ -258,8 +259,8 @@ class _DeleteFeedCommentDialog extends StatelessWidget {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    Color(0xFFEF4444),
-                                    Color(0xFFDC2626),
+                                    Color(0xFFD23A4E),
+                                    Color(0xFFD23A4E),
                                   ],
                                 ),
                                 boxShadow: [

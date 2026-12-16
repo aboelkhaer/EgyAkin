@@ -46,19 +46,19 @@ class _DeletePatientDialog extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        const danger = Color(0xFFEF4444);
-        final dialogBg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-        final titleColor = isDark ? Colors.white : const Color(0xFF111827);
+        final danger = isDark ? AppColors.darkDestructive : AppColors.destructive;
+        final dialogBg = isDark ? const Color(0xFF2A2527) : Colors.white;
+        final titleColor = isDark ? Colors.white : const Color(0xFF16131A);
         final descriptionColor =
             isDark ? const Color(0xFFA0A0A0) : const Color(0xFF666666);
         final iconBg =
-            isDark ? const Color(0xFF3A1C1C) : const Color(0xFFFFE8E8);
+            isDark ? const Color(0xFF4A2329) : const Color(0xFFFBE9EC);
         final cancelBg =
-            isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF3F4F6);
+            isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
         final cancelBorder =
-            isDark ? const Color(0xFF3A3A3A) : const Color(0xFFE5E7EB);
+            isDark ? const Color(0xFF463E42) : const Color(0xFFE4DCCD);
         final cancelText =
-            isDark ? const Color(0xFFE5E5E5) : const Color(0xFF374151);
+            isDark ? const Color(0xFFE5E5E5) : const Color(0xFF4A444F);
 
         return Material(
           color: Colors.transparent,

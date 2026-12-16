@@ -232,4 +232,44 @@ void main() {
       expect(taps, 0);
     });
   });
+
+  group('brand buttons', () {
+    void openButtons(BuildContext context) => showDialog<void>(
+          context: context,
+          builder: (_) => Material(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomElevatedButton(onPressed: () {}, title: 'Save'),
+                CustomElevatedButton(
+                    onPressed: () {}, title: 'Delete', isDelete: true),
+                NLPrimaryButton(label: 'Go', onPressed: () {}),
+              ],
+            ),
+          ),
+        );
+
+    Color? fill(WidgetTester tester, String label) => tester
+        .widget<ElevatedButton>(find.ancestor(
+            of: find.text(label), matching: find.byType(ElevatedButton)))
+        .style
+        ?.backgroundColor
+        ?.resolve({});
+
+    for (final dark in [false, true]) {
+      testWidgets('wine fill, darker red for delete, '
+          '${dark ? 'dark' : 'light'}', (tester) async {
+        await _pump(tester, openButtons, dark: dark);
+        expect(fill(tester, 'Save'),
+            dark ? AppColors.darkPrimary : AppColors.primary);
+        expect(fill(tester, 'Delete'),
+            dark ? AppColors.darkDestructive : AppColors.destructive);
+        final ink = tester.widget<Ink>(find.descendant(
+            of: find.byType(NLPrimaryButton), matching: find.byType(Ink)));
+        final nl = tester.element(find.byType(NLPrimaryButton)).nl;
+        expect((ink.decoration! as BoxDecoration).gradient,
+            nl.primaryGradient);
+      });
+    }
+  });
 }

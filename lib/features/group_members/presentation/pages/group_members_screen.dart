@@ -264,7 +264,9 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         child: ElevatedButton(
                           onPressed: () => Navigator.of(ctx).pop(true),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: HomeDashboardColors.danger,
+                            backgroundColor: isDark
+                                ? AppColors.darkDestructive
+                                : AppColors.destructive,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: EdgeInsets.symmetric(vertical: 12.h),

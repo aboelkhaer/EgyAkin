@@ -188,10 +188,12 @@ class _LeadingPrimary extends StatelessWidget {
         height: 50,
         width: double.infinity,
         child: Material(
-          color: c.primary,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: BoxDecoration(gradient: c.primaryGradient),
+            child: InkWell(
             onTap: loading ? null : onPressed,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -219,6 +221,7 @@ class _LeadingPrimary extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),

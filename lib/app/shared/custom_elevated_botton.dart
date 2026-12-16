@@ -42,12 +42,15 @@ class CustomElevatedButton extends StatelessWidget {
           child: ElevatedButton(
             onPressed: isDisable ? null : onPressed,
             style: ElevatedButton.styleFrom(
+                // Wine black (dark: wine red); delete actions a darker red.
                 backgroundColor: color ??
                     (isDelete
-                        ? Colors.red.shade800
+                        ? (isDarkMode
+                            ? AppColors.darkDestructive
+                            : AppColors.destructive)
                         : isDarkMode
-                            ? AppColors.darkPrimary.withOpacity(0.7)
-                            : AppColors.primary.withOpacity(0.7)),
+                            ? AppColors.darkPrimary
+                            : AppColors.primary),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
             child: Row(

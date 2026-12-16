@@ -49,7 +49,8 @@ class _DeleteCommentDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const danger = HomeDashboardColors.danger;
+    // Destructive action: the darker red.
+    final danger = isDark ? AppColors.darkDestructive : AppColors.destructive;
 
     return Center(
       child: Material(

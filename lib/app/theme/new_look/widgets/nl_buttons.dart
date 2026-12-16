@@ -59,7 +59,7 @@ class NLPrimaryButton extends StatelessWidget {
         ),
         if (arrow && !loading) ...[
           const SizedBox(width: 10),
-          Icon(Icons.arrow_forward_rounded, size: 20, color: c.accent),
+          Icon(Icons.arrow_forward_rounded, size: 20, color: c.onPrimary),
         ],
       ],
     );
@@ -76,14 +76,18 @@ class NLPrimaryButton extends StatelessWidget {
           duration: NewLookMetrics.tap,
           opacity: loading ? .85 : 1,
           child: Material(
-            color: c.primary,
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              onTap: loading ? null : onPressed,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Center(child: content),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              // Wine black shaded towards the brand red.
+              decoration: BoxDecoration(gradient: c.primaryGradient),
+              child: InkWell(
+                onTap: loading ? null : onPressed,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Center(child: content),
+                ),
               ),
             ),
           ),

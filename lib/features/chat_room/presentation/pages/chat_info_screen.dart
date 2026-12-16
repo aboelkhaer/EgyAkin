@@ -266,7 +266,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.darkPrimary
+                  : AppColors.destructive,
+            ),
             child: Text(context.tr(AppStrings.leaveGroup)),
           ),
         ],
@@ -437,9 +441,9 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-        final title = isDark ? Colors.white : const Color(0xFF111827);
-        final sub = isDark ? Colors.white60 : const Color(0xFF6B7280);
+        final surface = isDark ? const Color(0xFF342E31) : Colors.white;
+        final title = isDark ? Colors.white : const Color(0xFF16131A);
+        final sub = isDark ? Colors.white60 : const Color(0xFF6A6470);
         final primary = HomeDashboardColors.primary(isDark);
 
         return Padding(
@@ -484,11 +488,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                       height: 54.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFFF3B30).withOpacity(0.12),
+                        color: const Color(0xFFD23A4E).withOpacity(0.12),
                       ),
                       child: Icon(
                         Icons.person_remove_rounded,
-                        color: const Color(0xFFFF3B30),
+                        color: const Color(0xFFD23A4E),
                         size: 26.sp,
                       ),
                     ),
@@ -521,7 +525,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withOpacity(0.05)
-                            : const Color(0xFFF3F4F6),
+                            : const Color(0xFFEFE9DE),
                         borderRadius: BorderRadius.circular(14.r),
                       ),
                       child: Row(
@@ -588,7 +592,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF3B30),
+                          backgroundColor: const Color(0xFFD23A4E),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -755,10 +759,10 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
             dialogIsDark ? HomeDashboardColors.cardBg(true) : Colors.white;
         final titleColor = dialogIsDark
             ? HomeDashboardColors.title(true)
-            : const Color(0xFF1F2937);
+            : const Color(0xFF16131A);
         final descColor = dialogIsDark
             ? HomeDashboardColors.subtitle(true)
-            : const Color(0xFF6B7280);
+            : const Color(0xFF6A6470);
         final primary = HomeDashboardColors.primary(dialogIsDark);
         final maxWidth = MediaQuery.sizeOf(dialogContext).width;
         final dialogWidth = maxWidth > 420 ? 340.0 : maxWidth - 48.0;
@@ -836,7 +840,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               side: BorderSide(
                                 color: dialogIsDark
                                     ? HomeDashboardColors.border(true)
-                                    : const Color(0xFFE5E7EB),
+                                    : const Color(0xFFE4DCCD),
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -981,7 +985,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         final sub = HomeDashboardColors.subtitle(isDark);
         final scaffold =
             isDark ? const Color(0xFF0B0B0F) : const Color(0xFFEFE9DE);
-        final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+        final surface = isDark ? const Color(0xFF342E31) : Colors.white;
         final initials = (widget.initials ??
                 ChatMappers.initialsFromTitle(
                     _displayName ?? widget.displayName))
@@ -1210,15 +1214,15 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                 onTap: _blocking ? null : _toggleBlockPeer,
                                 borderRadius: BorderRadius.circular(12.r),
                                 splashColor:
-                                    const Color(0xFFFF3B30).withOpacity(0.14),
+                                    const Color(0xFFD23A4E).withOpacity(0.14),
                                 highlightColor:
-                                    const Color(0xFFFF3B30).withOpacity(0.08),
+                                    const Color(0xFFD23A4E).withOpacity(0.08),
                                 overlayColor:
                                     WidgetStateProperty.resolveWith((states) {
                                   if (states.contains(WidgetState.pressed) ||
                                       states.contains(WidgetState.hovered) ||
                                       states.contains(WidgetState.focused)) {
-                                    return const Color(0xFFFF3B30)
+                                    return const Color(0xFFD23A4E)
                                         .withOpacity(0.10);
                                   }
                                   return Colors.transparent;
@@ -1234,7 +1238,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                         blocked
                                             ? Icons.lock_open_rounded
                                             : Icons.block_rounded,
-                                        color: const Color(0xFFFF3B30),
+                                        color: const Color(0xFFD23A4E),
                                         size: 20.sp,
                                       ),
                                       SizedBox(width: 10.w),
@@ -1244,7 +1248,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                               ? context.tr(AppStrings.unblock)
                                               : context.tr(AppStrings.block),
                                           style: TextStyle(
-                                            color: const Color(0xFFFF3B30),
+                                            color: const Color(0xFFD23A4E),
                                             fontSize: 13.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -1257,7 +1261,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                           child:
                                               const CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: Color(0xFFFF3B30),
+                                            color: Color(0xFFD23A4E),
                                           ),
                                         ),
                                     ],
@@ -1402,13 +1406,13 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                         height: 16.w,
                                         child: const CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFFFF3B30),
+                                          color: Color(0xFFD23A4E),
                                         ),
                                       )
                                     : Text(
                                         context.tr(AppStrings.leaveGroup),
                                         style: TextStyle(
-                                          color: const Color(0xFFFF3B30),
+                                          color: const Color(0xFFD23A4E),
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -1701,7 +1705,7 @@ class _MemberRow extends StatelessWidget {
                             height: 18.w,
                             child: const CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFFFF3B30),
+                              color: Color(0xFFD23A4E),
                             ),
                           ),
                         )
@@ -1710,7 +1714,7 @@ class _MemberRow extends StatelessWidget {
                           visualDensity: VisualDensity.compact,
                           icon: Icon(
                             Icons.remove_circle_outline_rounded,
-                            color: const Color(0xFFFF3B30)
+                            color: const Color(0xFFD23A4E)
                                 .withOpacity(removeEnabled ? 1 : 0.35),
                             size: 18.sp,
                           ),
@@ -1738,8 +1742,8 @@ class _MembersShimmer extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final base = isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA);
-        final hi = isDark ? const Color(0xFF3A3A3C) : const Color(0xFFEFE9DE);
+        final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFE5E5EA);
+        final hi = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
 
         return Shimmer.fromColors(
           baseColor: base,
@@ -1924,9 +1928,9 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final title = isDark ? Colors.white : const Color(0xFF111827);
-    final sub = isDark ? Colors.white60 : const Color(0xFF6B7280);
+    final surface = isDark ? const Color(0xFF342E31) : Colors.white;
+    final title = isDark ? Colors.white : const Color(0xFF16131A);
+    final sub = isDark ? Colors.white60 : const Color(0xFF6A6470);
     final primary = HomeDashboardColors.primary(isDark);
     // Keyboard inset is applied by the parent bottom sheet — reading
     // viewInsets here caused rebuild thrash / panic while animating.
@@ -2038,7 +2042,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide(
                           color: _error != null
-                              ? const Color(0xFFFF3B30).withOpacity(0.55)
+                              ? const Color(0xFFD23A4E).withOpacity(0.55)
                               : (isDark
                                   ? Colors.white.withOpacity(0.12)
                                   : Colors.black.withOpacity(0.08)),
@@ -2048,7 +2052,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide(
                           color: _error != null
-                              ? const Color(0xFFFF3B30)
+                              ? const Color(0xFFD23A4E)
                               : primary,
                           width: 1.2,
                         ),
@@ -2079,7 +2083,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                               child: Text(
                                 _error!,
                                 style: TextStyle(
-                                  color: const Color(0xFFFF3B30),
+                                  color: const Color(0xFFD23A4E),
                                   fontSize: 10.5.sp,
                                   fontWeight: FontWeight.w500,
                                 ),
