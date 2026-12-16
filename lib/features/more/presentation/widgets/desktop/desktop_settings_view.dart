@@ -69,7 +69,7 @@ class DesktopSettingsView extends StatelessWidget {
           onTap: onGfr,
         ),
         SettingsRow(
-          color: const Color(0xFFC44257),
+          color: const Color(0xFFD2566A),
           icon: Icons.analytics_outlined,
           title: context.tr(AppStrings.analytics),
           subtitle: context.tr(AppStrings.insightsAndReports),
@@ -126,7 +126,7 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.support),
       rows: [
         SettingsRow(
-          color: const Color(0xFFC44257),
+          color: const Color(0xFFD2566A),
           icon: Icons.mail_outline_rounded,
           title: context.tr(AppStrings.contactUs),
           subtitle: context.tr(AppStrings.getInTouch),
@@ -416,7 +416,7 @@ class _LanguageRow extends StatelessWidget {
             state is LocalizationLoaded ? state.locale.languageCode : 'en';
         return SettingsRow(
           key: const ValueKey('settings-language'),
-          color: const Color(0xFFC44257),
+          color: const Color(0xFFD2566A),
           icon: Icons.language_rounded,
           title: context.tr('language'),
           subtitle: context.tr(AppStrings.appLanguage),
@@ -522,7 +522,7 @@ class _ThemeRow extends StatelessWidget {
             void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
             return SettingsRow(
               key: ValueKey('settings-theme-${dark ? 'dark' : 'light'}'),
-              color: const Color(0xFFC44257),
+              color: const Color(0xFFD2566A),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

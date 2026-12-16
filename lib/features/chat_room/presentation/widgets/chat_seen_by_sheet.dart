@@ -428,7 +428,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                       child: _StatPill(
                         label: context.tr(AppStrings.deliveredTo),
                         value: '$deliveredN',
-                        color: const Color(0xFFC44257),
+                        color: const Color(0xFFD2566A),
                         isDark: isDark,
                       ),
                     ),
@@ -471,7 +471,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                         _section(
                           context: context,
                           title: context.tr(AppStrings.deliveredTo),
-                          accent: const Color(0xFFC44257),
+                          accent: const Color(0xFFD2566A),
                           icon: Icons.done_all_rounded,
                           people: delivered,
                           kind: ChatDeliveryReceiptKind.delivered,
@@ -645,7 +645,7 @@ class _ReceiptProgressBar extends StatelessWidget {
             if (delivered > 0)
               Expanded(
                 flex: delivered,
-                child: Container(color: const Color(0xFFC44257)),
+                child: Container(color: const Color(0xFFD2566A)),
               ),
             if (remaining > 0)
               Expanded(

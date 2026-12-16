@@ -527,7 +527,7 @@ class ProfileTabContent extends StatelessWidget {
     final items = <_MenuItemData>[
       _MenuItemData(
         icon: Icons.person_outline_rounded,
-        iconBg: const Color(0xFFC44257),
+        iconBg: const Color(0xFFD2566A),
         title: context.tr(AppStrings.account),
         subtitle: context.tr(AppStrings.manageYourPersonalInfo),
         onTap: () {
@@ -1308,7 +1308,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                       : const [
                           Color(0xFF818CF8),
                           Color(0xFFFFB3BD),
-                          Color(0xFFC44257),
+                          Color(0xFFD2566A),
                           Color(0xFFFFB3BD),
                         ],
                   stops: const [0.0, 0.35, 0.7, 1.0],
@@ -1461,7 +1461,7 @@ class _AnimatedBannerLogo extends StatelessWidget {
                       spreadRadius: 1,
                     ),
                     BoxShadow(
-                      color: const Color(0xFFC44257).withOpacity(0.25 * glow),
+                      color: const Color(0xFFD2566A).withOpacity(0.25 * glow),
                       blurRadius: 22,
                     ),
                   ],
@@ -1616,7 +1616,7 @@ class _LiquidWavePainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: isDark
               ? [
-                  const Color(0xFFC44257).withOpacity(0.55),
+                  const Color(0xFFD2566A).withOpacity(0.55),
                   const Color(0xFF41131F).withOpacity(0.15),
                 ]
               : [
@@ -1649,7 +1649,7 @@ class _LiquidWavePainter extends CustomPainter {
           colors: isDark
               ? [
                   const Color(0xFFFFB3BD).withOpacity(0.5),
-                  const Color(0xFFC44257).withOpacity(0.12),
+                  const Color(0xFFD2566A).withOpacity(0.12),
                 ]
               : [
                   const Color(0xFFFFB3BD).withOpacity(0.55),
@@ -1881,7 +1881,7 @@ class _StatsGrid extends StatelessWidget {
                 child: _StatTile(
                   isDark: isDark,
                   icon: Icons.people_alt_rounded,
-                  iconBg: const Color(0xFFC44257),
+                  iconBg: const Color(0xFFD2566A),
                   value: patients,
                   label: context.tr(AppStrings.patients),
                   onTap: onPatients,

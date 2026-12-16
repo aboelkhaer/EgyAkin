@@ -73,8 +73,8 @@ class _TrendStyle {
 const List<_TrendStyle> _styles = [
   _TrendStyle(
     icon: Icons.local_fire_department_rounded,
-    lightColors: [Color(0xFFC44257), Color(0xFF41131F)],
-    darkColors: [Color(0xFFC44257), Color(0xFF8E0E23)],
+    lightColors: [Color(0xFFD2566A), Color(0xFF41131F)],
+    darkColors: [Color(0xFFD2566A), Color(0xFF8E0E23)],
     accent: Color(0xFFFFB3BD),
   ),
   _TrendStyle(
@@ -99,7 +99,7 @@ const List<_TrendStyle> _styles = [
     icon: Icons.shield_rounded,
     lightColors: [Color(0xFFCCFBF1), Color(0xFF99F6E4)],
     darkColors: [Color(0xFF0C2422), Color(0xFF123330)],
-    accent: Color(0xFFC44257),
+    accent: Color(0xFFD2566A),
   ),
   _TrendStyle(
     icon: Icons.tag_rounded,

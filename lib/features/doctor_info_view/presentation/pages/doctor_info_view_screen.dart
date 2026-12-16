@@ -484,7 +484,7 @@ class _ProfileHeader extends StatelessWidget {
                     : const [
                         Color(0xFFEFE9DE),
                         Color(0xFFFFB3BD),
-                        Color(0xFFC44257),
+                        Color(0xFFD2566A),
                       ],
               ),
             ),
@@ -567,13 +567,13 @@ class _ProfileHeader extends StatelessWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isDark
-                                        ? const Color(0xFFC44257)
+                                        ? const Color(0xFFD2566A)
                                             .withValues(alpha: 0.18)
                                         : const Color(0xFFCCFBF1),
                                     borderRadius: BorderRadius.circular(8.r),
                                     border: Border.all(
                                       color: isDark
-                                          ? const Color(0xFFC44257)
+                                          ? const Color(0xFFD2566A)
                                               .withValues(alpha: 0.45)
                                           : const Color(0xFFFFB3BD),
                                     ),
@@ -1064,7 +1064,7 @@ class _MetricsRail extends StatelessWidget {
           if (verified)
             _MetricItem(
               icon: Icons.people_alt_rounded,
-              accent: const Color(0xFFC44257),
+              accent: const Color(0xFFD2566A),
               value: doctorInfo?.patientCount?.toString() ?? '0',
               label: context.tr(AppStrings.patients),
               onTap: () {

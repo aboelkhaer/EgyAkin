@@ -262,7 +262,7 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14.r),
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF41131F), Color(0xFFC44257)],
+                            colors: [Color(0xFF41131F), Color(0xFFD2566A)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),

@@ -1593,7 +1593,7 @@ class _FlashHighlightState extends State<_FlashHighlight>
   Widget build(BuildContext context) {
     final glow = widget.isOutgoing
         ? AppColors.primary.withValues(alpha: 0.3)
-        : const Color(0xFFC44257).withValues(alpha: 0.28);
+        : const Color(0xFFD2566A).withValues(alpha: 0.28);
 
     return AnimatedBuilder(
       animation: _opacity,

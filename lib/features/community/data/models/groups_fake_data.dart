@@ -49,7 +49,7 @@ class GroupsFakeData {
       memberCount: 342,
       unreadBadge: 5,
       icon: Icons.monitor_heart_outlined,
-      accent: Color(0xFFC44257),
+      accent: Color(0xFFD2566A),
       isJoined: true,
     ),
     CommunityGroupFake(
@@ -59,7 +59,7 @@ class GroupsFakeData {
       memberCount: 128,
       unreadBadge: 0,
       icon: Icons.assignment_outlined,
-      accent: Color(0xFFC44257),
+      accent: Color(0xFFD2566A),
       isJoined: true,
     ),
     CommunityGroupFake(
@@ -69,7 +69,7 @@ class GroupsFakeData {
       memberCount: 96,
       unreadBadge: 2,
       icon: Icons.volunteer_activism_outlined,
-      accent: Color(0xFFC44257),
+      accent: Color(0xFFD2566A),
       isJoined: true,
     ),
   ];
@@ -97,7 +97,7 @@ class GroupsFakeData {
       description: 'Nutrition guidance for CKD',
       memberCount: 156,
       icon: Icons.restaurant_outlined,
-      accent: Color(0xFFC44257),
+      accent: Color(0xFFD2566A),
     ),
     CommunityGroupFake(
       id: 'dg4',

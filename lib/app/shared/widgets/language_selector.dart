@@ -42,14 +42,14 @@ class LanguageSelector extends StatelessWidget {
                         width: 32.r,
                         height: 32.r,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC44257)
+                          color: const Color(0xFFD2566A)
                               .withOpacity(isDark ? 0.18 : 0.12),
                           borderRadius: BorderRadius.circular(9.r),
                         ),
                         child: Icon(
                           Icons.language_rounded,
                           size: 15.sp,
-                          color: const Color(0xFFC44257),
+                          color: const Color(0xFFD2566A),
                         ),
                       ),
                       SizedBox(width: 10.w),

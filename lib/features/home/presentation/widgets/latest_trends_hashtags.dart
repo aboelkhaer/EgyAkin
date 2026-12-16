@@ -126,8 +126,11 @@ class _LatestTrendsHashtagsState extends State<LatestTrendsHashtags> {
                                                     style: TextStyle(
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      color: AppColors.brand(
-                                                          context),
+                                                      color: Theme.of(context)
+                                                                  .brightness ==
+                                                              Brightness.dark
+                                                          ? AppColors.darkAccent
+                                                          : AppColors.accent,
                                                     ),
                                                     overflow:
                                                         TextOverflow.ellipsis,

@@ -13,6 +13,10 @@ class AppColors {
   /// Wine black: black mixed with the brand red. Buttons, links, icons.
   static const Color primary = Color(0xFF41131F);
 
+  /// Brand red for links and hashtags, so they stand out from body text.
+  static const Color accent = Color(0xFFC3122F);
+  static const Color darkAccent = Color(0xFFFF6B7C);
+
   /// Delete, block, remove (light mode).
   static const Color destructive = Color(0xFF8E1426);
 
@@ -28,7 +32,7 @@ class AppColors {
   // Dark theme colors
   /// Wine red for dark mode: light enough to read on the dark page and
   /// deep enough for white text on it.
-  static const Color darkPrimary = Color(0xFFC44257);
+  static const Color darkPrimary = Color(0xFFD2566A);
 
   /// Delete, block, remove (dark mode).
   static const Color darkDestructive = Color(0xFFB3283D);

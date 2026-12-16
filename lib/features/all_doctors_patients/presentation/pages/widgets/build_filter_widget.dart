@@ -142,10 +142,10 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
     const accents = [
       Color(0xFF41131F),
       Color(0xFF3B78E0),
-      Color(0xFFC44257),
+      Color(0xFFD2566A),
       Color(0xFFC96A12),
       Color(0xFFD23A4E),
-      Color(0xFFC44257),
+      Color(0xFFD2566A),
     ];
     return accents[index % accents.length];
   }

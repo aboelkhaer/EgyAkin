@@ -50,7 +50,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     _controller = HashtagTextEditingController(
       text: cubit.commentContent.text,
       // Theme is not readable in initState; build() restyles it per mode.
-      hashtagStyle: _hashtagStyle(AppColors.primary),
+      hashtagStyle: _hashtagStyle(AppColors.accent),
     );
     _hasText = _controller.text.trim().isNotEmpty;
     _textDirection =
@@ -142,7 +142,9 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
             builder: (context, themeState) {
               final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
               final primary = HomeDashboardColors.primary(isDark);
-              _controller.updateHashtagStyle(_hashtagStyle(primary));
+              // Hashtags in the brand red so they stand out from the text.
+              _controller.updateHashtagStyle(_hashtagStyle(
+                  isDark ? AppColors.darkAccent : AppColors.accent));
 
               return BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
                 buildWhen: (previous, current) {

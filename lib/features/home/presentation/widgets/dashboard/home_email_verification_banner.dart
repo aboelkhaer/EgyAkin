@@ -55,7 +55,7 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                   : const [
                       Color(0xFF41131F),
                       Color(0xFF41131F),
-                      Color(0xFFC44257),
+                      Color(0xFFD2566A),
                     ],
             ),
             boxShadow: nl != null

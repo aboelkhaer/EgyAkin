@@ -529,7 +529,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         final controller = widget.controller;
         if (controller is HashtagTextEditingController) {
           controller.hashtagStyle = TextStyle(
-            color: isDarkMode ? AppColors.darkPrimary : AppColors.primary,
+            color: isDarkMode ? AppColors.darkAccent : AppColors.accent,
             fontWeight: FontWeight.w700,
             fontSize: 15.sp,
             height: 1.2,

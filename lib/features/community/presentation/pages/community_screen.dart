@@ -470,12 +470,12 @@ class _CommunityScreenState extends State<CommunityScreen>
 
         // Opaque purple-tinted fills so feed never shows through gaps.
         final headerTop = Color.alphaBlend(
-          (isDark ? const Color(0xFF41131F) : const Color(0xFFC44257))
+          (isDark ? const Color(0xFF41131F) : const Color(0xFFD2566A))
               .withOpacity(isDark ? 0.42 : 0.32),
           scaffold,
         );
         final headerBottom = Color.alphaBlend(
-          (isDark ? const Color(0xFF41131F) : const Color(0xFFC44257))
+          (isDark ? const Color(0xFF41131F) : const Color(0xFFD2566A))
               .withOpacity(isDark ? 0.18 : 0.14),
           scaffold,
         );

@@ -53,7 +53,7 @@ class ChatAttachmentPanel extends StatelessWidget {
                           _AttachmentOption(
                             label: context.tr(AppStrings.gallery),
                             icon: Icons.photo_library_rounded,
-                            color: const Color(0xFFC44257),
+                            color: const Color(0xFFD2566A),
                             onTap: onPhoto,
                             isDark: isDark,
                           ),

@@ -32,7 +32,7 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
         child: AdminActionCard(
           isDark: isDarkMode,
           icon: Icons.verified_user_outlined,
-          accent: const Color(0xFFC44257),
+          accent: const Color(0xFFD2566A),
           title: context.tr(AppStrings.syndicateCardStatus),
           subtitle: status,
           value: cubit.isSyndicateCardVerified,

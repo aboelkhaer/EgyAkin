@@ -38,7 +38,7 @@ class InboxLoadingShimmer extends StatelessWidget {
                           const Color(0xFF41131F).withOpacity(0.0),
                         ]
                       : [
-                          const Color(0xFFC44257).withOpacity(0.36),
+                          const Color(0xFFD2566A).withOpacity(0.36),
                           const Color(0xFFFFB3BD).withOpacity(0.16),
                           const Color(0xFFFFB3BD).withOpacity(0.0),
                         ],

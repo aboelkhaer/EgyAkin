@@ -942,7 +942,7 @@ class _InboxScreenState extends State<InboxScreen> {
                                               .withOpacity(0.0),
                                         ]
                                       : [
-                                          const Color(0xFFC44257)
+                                          const Color(0xFFD2566A)
                                               .withOpacity(0.36),
                                           const Color(0xFFFFB3BD)
                                               .withOpacity(0.16),

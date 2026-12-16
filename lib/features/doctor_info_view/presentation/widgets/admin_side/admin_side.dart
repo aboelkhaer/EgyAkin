@@ -156,7 +156,7 @@ class AdminSide extends StatelessWidget {
                             child: _AdminMetaTile(
                               isDark: isDark,
                               icon: Icons.badge_outlined,
-                              accent: const Color(0xFFC44257),
+                              accent: const Color(0xFFD2566A),
                               label: context.tr(AppStrings.id),
                               value: data.id.toString(),
                             ),
@@ -167,7 +167,7 @@ class AdminSide extends StatelessWidget {
                       _AdminMetaTile(
                         isDark: isDark,
                         icon: Icons.event_available_rounded,
-                        accent: const Color(0xFFC44257),
+                        accent: const Color(0xFFD2566A),
                         label: context.tr(AppStrings.joinUs),
                         value: TimeAgoService.instance.formatTimeAgoFromString(
                           data.createdAt.toString(),

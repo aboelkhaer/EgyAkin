@@ -229,7 +229,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFC44257),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.analytics_outlined,
                             title: context.tr(AppStrings.analytics),
                             subtitle: context.tr(AppStrings.insightsAndReports),
@@ -280,7 +280,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFC44257),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.event_outlined,
                             title: context.tr(AppStrings.websiteEvents),
                             subtitle:
@@ -363,7 +363,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFC44257),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.mail_outline_rounded,
                             title: context.tr(AppStrings.contactUs),
                             subtitle: context.tr(AppStrings.getInTouch),
@@ -814,7 +814,7 @@ class _ThemeTile extends StatelessWidget {
             final primary = HomeDashboardColors.primary(isDark);
             return _MoreTile(
               isDark: isDark,
-              iconBg: const Color(0xFFC44257),
+              iconBg: const Color(0xFFD2566A),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
               title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
               subtitle: context.tr(AppStrings.appearance),

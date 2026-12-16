@@ -400,7 +400,9 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                           fontWeight: FontWeight.w700,
                                           height: 1.45,
                                           fontFamily: 'IBMPlexSansArabic',
-                                          color: primary,
+                                          color: Theme.of(context).brightness == Brightness.dark
+                                              ? AppColors.darkAccent
+                                              : AppColors.accent,
                                         ),
                                       ),
                                     ),

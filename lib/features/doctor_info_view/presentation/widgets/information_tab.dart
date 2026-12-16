@@ -45,7 +45,7 @@ class InformationTab extends StatelessWidget {
                     : <_InfoRowData>[
                         _InfoRowData(
                           icon: Icons.work_outline_rounded,
-                          accent: const Color(0xFFC44257),
+                          accent: const Color(0xFFD2566A),
                           label: context.tr(AppStrings.job),
                           value: data?.job ?? context.tr(AppStrings.noData),
                         ),
@@ -58,7 +58,7 @@ class InformationTab extends StatelessWidget {
                         ),
                         _InfoRowData(
                           icon: Icons.biotech_outlined,
-                          accent: const Color(0xFFC44257),
+                          accent: const Color(0xFFD2566A),
                           label: context.tr(AppStrings.specialty),
                           value:
                               data?.specialty ?? context.tr(AppStrings.noData),
@@ -144,9 +144,9 @@ class InformationTab extends StatelessWidget {
     String lang,
   ) {
     const accents = <Color>[
-      Color(0xFFC44257),
+      Color(0xFFD2566A),
       Color(0xFF3B78E0),
-      Color(0xFFC44257),
+      Color(0xFFD2566A),
       Color(0xFFC96A12),
       Color(0xFF3B78E0),
       Color(0xFF2E8F5A),

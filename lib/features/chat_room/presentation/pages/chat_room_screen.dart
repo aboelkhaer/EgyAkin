@@ -83,7 +83,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   final HashtagTextEditingController _messageController =
       HashtagTextEditingController(
     hashtagStyle: const TextStyle(
-      color: AppColors.primary,
+      color: AppColors.accent,
       fontWeight: FontWeight.w700,
       fontFamily: 'IBMPlexSansArabic',
       height: 1.2,

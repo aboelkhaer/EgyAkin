@@ -847,7 +847,7 @@ class _SectionAiActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   primary,
-                  Color.lerp(primary, const Color(0xFFC44257), 0.35)!,
+                  Color.lerp(primary, const Color(0xFFD2566A), 0.35)!,
                 ],
               ),
               boxShadow: [

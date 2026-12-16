@@ -999,8 +999,8 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                   color: isOutgoing
                       ? const Color(0xFFB3E5FC)
                       : (isDarkMode
-                          ? AppColors.darkPrimary
-                          : AppColors.primary),
+                          ? AppColors.darkAccent
+                          : AppColors.accent),
                   fontWeight: FontWeight.w700,
                 );
                 final scope = ChatHashtagScope.maybeOf(context);
@@ -1827,7 +1827,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final accentColor = reply.isOutgoing
         ? (isOutgoing ? Colors.white.withValues(alpha: 0.6) : AppColors.primary)
-        : const Color(0xFFC44257);
+        : const Color(0xFFD2566A);
     final bgColor = isOutgoing
         ? Colors.white.withValues(alpha: 0.12)
         : (isDarkMode

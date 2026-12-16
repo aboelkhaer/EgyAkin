@@ -89,10 +89,10 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
   static const _accents = <Color>[
     Color(0xFF2E8F5A),
     Color(0xFFC96A12),
-    Color(0xFFC44257),
+    Color(0xFFD2566A),
     Color(0xFF3B78E0),
     Color(0xFFD23A4E),
-    Color(0xFFC44257),
+    Color(0xFFD2566A),
   ];
 
   bool _isRefreshing = false;
