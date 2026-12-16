@@ -595,7 +595,7 @@ class _DoctorPostsHeader extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Material(
-                    color: isDark ? const Color(0xFF2A2733) : Colors.white,
+                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
@@ -607,7 +607,7 @@ class _DoctorPostsHeader extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isDark
-                                ? const Color(0xFF3A3645)
+                                ? const Color(0xFF463E42)
                                 : const Color(0xFFEFE9DE),
                           ),
                         ),
@@ -646,7 +646,7 @@ class _AllPostsEmptyState extends StatelessWidget {
     final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
     final border = isDark
         ? Colors.white.withOpacity(0.06)
-        : const Color(0xFFE8E8EE);
+        : const Color(0xFFE4DCCD);
 
     return Center(
       child: Padding(

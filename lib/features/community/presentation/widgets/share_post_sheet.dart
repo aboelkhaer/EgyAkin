@@ -168,7 +168,7 @@ class _SharePostSheetState extends State<_SharePostSheet> {
     final primary = HomeDashboardColors.primary(isDark);
     final title = HomeDashboardColors.title(isDark);
     final subtitle = HomeDashboardColors.subtitle(isDark);
-    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFEFE9DE);
     final cardBg = isDark ? const Color(0xFF2C2C2E) : Colors.white;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final thumb = _thumbUrl;

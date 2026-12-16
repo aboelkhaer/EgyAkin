@@ -51,7 +51,7 @@ class AdminSide extends StatelessWidget {
                         HomeDashboardColors.cardBg(isDark),
                       ]
                     : [
-                        const Color(0xFFF5F3FF),
+                        const Color(0xFFF6F2EA),
                         Colors.white,
                       ],
               ),

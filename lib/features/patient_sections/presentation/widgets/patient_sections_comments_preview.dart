@@ -228,7 +228,7 @@ class _PatientSectionsCommentsPreviewState
                                 ]
                               : [
                                   primary.withOpacity(0.08),
-                                  const Color(0xFFFAFAFC),
+                                  const Color(0xFFF6F2EA),
                                   Colors.white,
                                 ],
                           stops: const [0, 0.34, 1],

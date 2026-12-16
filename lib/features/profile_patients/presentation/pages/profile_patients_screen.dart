@@ -896,7 +896,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Material(
-                    color: isDark ? const Color(0xFF2A2733) : Colors.white,
+                    color: isDark ? const Color(0xFF3A3337) : Colors.white,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
@@ -908,7 +908,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isDark
-                                ? const Color(0xFF3A3645)
+                                ? const Color(0xFF463E42)
                                 : const Color(0xFFEFE9DE),
                           ),
                         ),

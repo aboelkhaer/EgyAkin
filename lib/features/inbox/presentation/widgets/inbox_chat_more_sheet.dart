@@ -56,7 +56,7 @@ class _InboxChatMoreSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7);
+    final sheetBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFEFE9DE);
     final cardBg = isDark ? const Color(0xFF2C2C2E) : Colors.white;
     final title = HomeDashboardColors.title(isDark);
     final divider = isDark

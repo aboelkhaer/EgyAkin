@@ -765,7 +765,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                         top: BorderSide(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.06)
-                              : const Color(0xFFE8E8EE),
+                              : const Color(0xFFE4DCCD),
                         ),
                       ),
                       boxShadow: [
@@ -1396,7 +1396,7 @@ class _AddPatientFooterSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE8E8EE);
+    final base = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE4DCCD);
     final highlight =
         isDark ? const Color(0xFF3A3A40) : const Color(0xFFF5F5F7);
 
@@ -1527,7 +1527,7 @@ class _RoundIconButton extends StatelessWidget {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE8E8EE),
+                : const Color(0xFFE4DCCD),
           ),
           boxShadow: isDark
               ? null

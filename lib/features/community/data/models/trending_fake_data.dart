@@ -73,7 +73,7 @@ class _TrendStyle {
 const List<_TrendStyle> _styles = [
   _TrendStyle(
     icon: Icons.local_fire_department_rounded,
-    lightColors: [Color(0xFF9F7AEA), Color(0xFFC3122F)],
+    lightColors: [Color(0xFFE23B52), Color(0xFFC3122F)],
     darkColors: [Color(0xFFE23B52), Color(0xFF8E0E23)],
     accent: Color(0xFFFFB3BD),
   ),

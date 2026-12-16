@@ -632,7 +632,7 @@ class _PatientsScreenHeader extends StatelessWidget {
           child: Row(
             children: [
               Material(
-                color: isDark ? const Color(0xFF2A2733) : Colors.white,
+                color: isDark ? const Color(0xFF3A3337) : Colors.white,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
@@ -644,7 +644,7 @@ class _PatientsScreenHeader extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFF3A3645)
+                            ? const Color(0xFF463E42)
                             : const Color(0xFFEFE9DE),
                       ),
                     ),
@@ -701,7 +701,7 @@ class _HeaderIconButton extends StatelessWidget {
         (isDark ? Colors.white : const Color(0xFF1F2937));
 
     return Material(
-      color: isDark ? const Color(0xFF2A2733) : Colors.white,
+      color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -713,7 +713,7 @@ class _HeaderIconButton extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               color: isDark
-                  ? const Color(0xFF3A3645)
+                  ? const Color(0xFF463E42)
                   : const Color(0xFFEFE9DE),
             ),
           ),

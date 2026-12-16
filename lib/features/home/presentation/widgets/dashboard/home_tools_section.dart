@@ -84,10 +84,10 @@ class HomeToolsSection extends StatelessWidget {
         nl?.surface ?? (isDark ? const Color(0xFF1C1C1E) : Colors.white);
     final iconBg = nl?.segmentTrack ??
         (isDark
-            ? const Color(0xFF29253A)
+            ? const Color(0xFF342E31)
             : HomeLook.of(context).primary.withOpacity(0.1));
     final iconColor = nl?.accent ??
-        (isDark ? const Color(0xFFA29BFE) : HomeLook.of(context).primary);
+        (isDark ? const Color(0xFFE23B52) : HomeLook.of(context).primary);
     final labelColor = nl?.text ??
         (isDark ? const Color(0xFFE0E0E0) : HomeLook.of(context).title);
 

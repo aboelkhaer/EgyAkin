@@ -928,7 +928,7 @@ class _CoverPreview extends StatelessWidget {
               : const [
                   Color(0xFFF6F2EA),
                   Color(0xFFEFE9DE),
-                  Color(0xFFE0D7FF),
+                  Color(0xFFEFE9DE),
                 ],
         ),
       ),

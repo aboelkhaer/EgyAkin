@@ -189,11 +189,11 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                         end: Alignment.bottomCenter,
                         colors: isDark
                             ? const [
-                                Color(0xFF241C33),
+                                Color(0xFF342E31),
                                 Color(0xFF211B1E),
                               ]
                             : const [
-                                Color(0xFFF7F4FF),
+                                Color(0xFFF6F2EA),
                                 Colors.white,
                               ],
                       ),
@@ -358,7 +358,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                     colors: isDark
                         ? [
                             AppColors.primary.withOpacity(0.28),
-                            const Color(0xFF2A2140),
+                            const Color(0xFF342E31),
                           ]
                         : [
                             AppColors.primary.withOpacity(0.12),
@@ -850,7 +850,7 @@ class _ReceiptUserRow extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: isDark
                       ? Colors.white.withOpacity(0.08)
-                      : const Color(0xFFEDE9FE),
+                      : const Color(0xFFEFE9DE),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: image != null && image.isNotEmpty

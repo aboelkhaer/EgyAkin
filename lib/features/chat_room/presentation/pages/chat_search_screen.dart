@@ -542,7 +542,7 @@ class _SearchHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = isDark ? AppColors.darkSurface : const Color(0xFFF2F2F7);
+    final fill = isDark ? AppColors.darkSurface : const Color(0xFFEFE9DE);
     final iconColor = subColor;
     final fieldText = titleColor;
     final ring = focused

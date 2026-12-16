@@ -85,7 +85,7 @@ class AuthSplitLayout extends StatelessWidget {
                         ]
                       : [
                           primary.withValues(alpha: 0.10),
-                          const Color(0xFFF7F5FB),
+                          const Color(0xFFF6F2EA),
                           primary.withValues(alpha: 0.06),
                         ],
                 ),

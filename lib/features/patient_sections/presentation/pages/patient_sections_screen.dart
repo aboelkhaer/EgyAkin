@@ -1173,7 +1173,7 @@ class _CollapsingHeader extends StatelessWidget {
     final titleColor = HomeDashboardColors.title(isDark);
     final subtitleColor = HomeDashboardColors.subtitle(isDark);
     final circleBg = isDark
-        ? const Color(0xFF2A2733)
+        ? const Color(0xFF3A3337)
         : Colors.white;
     final circleBorder = HomeDashboardColors.border(isDark);
     final iconColor = HomeDashboardColors.title(isDark);

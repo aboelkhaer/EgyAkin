@@ -1002,7 +1002,7 @@ class _ProfileHeader extends StatelessWidget {
                                   radius: avatarRadius,
                                   backgroundColor: isDark
                                       ? const Color(0xFF2A2A2E)
-                                      : const Color(0xFFF3F0FF),
+                                      : const Color(0xFFF6F2EA),
                                   child: ClipOval(
                                     child: SizedBox(
                                       height: avatarRadius * 2,
@@ -1180,8 +1180,8 @@ class _ProfileHeader extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF2E2248)
-                              : const Color(0xFFF3E8FF),
+                              ? const Color(0xFF342E31)
+                              : const Color(0xFFEFE9DE),
                           borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Row(
@@ -1616,7 +1616,7 @@ class _LiquidWavePainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: isDark
               ? [
-                  const Color(0xFFA855F7).withOpacity(0.55),
+                  const Color(0xFFE23B52).withOpacity(0.55),
                   const Color(0xFFC3122F).withOpacity(0.15),
                 ]
               : [

@@ -765,7 +765,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                                   end: Alignment.bottomRight,
                                   colors: widget.isDarkMode
                                       ? [
-                                          const Color(0xFF2B2148)
+                                          const Color(0xFF342E31)
                                               .withValues(alpha: 0.92),
                                           const Color(0xFF17122A)
                                               .withValues(alpha: 0.96),

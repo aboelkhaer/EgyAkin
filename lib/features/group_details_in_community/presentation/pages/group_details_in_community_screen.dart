@@ -1967,10 +1967,10 @@ class _Loading extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final scaffold = HomeDashboardColors.scaffold(isDark);
-    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFEFE9DE);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3645) : const Color(0xFFF6F2EA);
-    final bone = isDark ? const Color(0xFF353142) : const Color(0xFFEFE9DE);
+        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
+    final bone = isDark ? const Color(0xFF463E42) : const Color(0xFFEFE9DE);
 
     return ColoredBox(
       color: scaffold,

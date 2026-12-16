@@ -14,7 +14,7 @@ class OutcomeLoadingShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final shimmer = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE8E8EE);
+    final shimmer = isDark ? const Color(0xFF2A2A2E) : const Color(0xFFE4DCCD);
 
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),
@@ -29,7 +29,7 @@ class OutcomeLoadingShimmer extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE8E8EE),
+                  : const Color(0xFFE4DCCD),
             ),
           ),
           child: Column(

@@ -12,9 +12,9 @@ class PatientSectionsLoadingShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaffold = isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F7);
-    final base = isDark ? const Color(0xFF2A2733) : const Color(0xFFEFE9DE);
+    final base = isDark ? const Color(0xFF3A3337) : const Color(0xFFEFE9DE);
     final highlight =
-        isDark ? const Color(0xFF3A3645) : const Color(0xFFF6F2EA);
+        isDark ? const Color(0xFF463E42) : const Color(0xFFF6F2EA);
     final card = isDark ? AppColors.darkCardBG : Colors.white;
     final border = isDark ? AppColors.darkBorder : const Color(0xFFEFE9DE);
     final glow = isDark ? const Color(0xFFC3122F) : const Color(0xFFFFB3BD);
@@ -133,7 +133,7 @@ class _HeaderSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headerBase =
-        isDark ? const Color(0xFF16141C) : const Color(0xFFF8F7FB);
+        isDark ? const Color(0xFF16141C) : const Color(0xFFF6F2EA);
 
     return Container(
       width: double.infinity,

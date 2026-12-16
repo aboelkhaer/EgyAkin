@@ -210,7 +210,7 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withOpacity(0.08)
-                          : const Color(0xFFE9E5F8),
+                          : const Color(0xFFEFE9DE),
                     ),
                     boxShadow: isDark
                         ? null
@@ -536,7 +536,7 @@ class _PollOptionTileState extends State<_PollOptionTile> {
 
     final track = isDark
         ? Colors.white.withOpacity(0.05)
-        : const Color(0xFFF6F4FC);
+        : const Color(0xFFF6F2EA);
     final fillColors = selected
         ? [primary.withOpacity(isDark ? 0.42 : 0.26), primary.withOpacity(0.08)]
         : isLeading
@@ -931,7 +931,7 @@ class _AddOptionRowState extends State<_AddOptionRow>
                       : const Color(0xFFF6F2EA),
                   isDark
                       ? Colors.white.withOpacity(0.03)
-                      : const Color(0xFFFAF8FF),
+                      : const Color(0xFFF6F2EA),
                 ],
         ),
         border: Border.all(

@@ -181,7 +181,7 @@ void main() {
     for (final dark in [false, true]) {
       final mode = dark ? 'dark' : 'light';
 
-      testWidgets('outside the new look keeps the old palette ($mode)', (
+      testWidgets('without new-look tokens uses the shared palette ($mode)', (
         tester,
       ) async {
         late HomeLook look;
@@ -241,7 +241,7 @@ void main() {
     }
   });
 
-  testWidgets('shared avatar keeps its colour outside Home', (tester) async {
+  testWidgets('shared avatar without new-look tokens keeps its colour', (tester) async {
     await _pump(
       tester,
       (_) => const HomeInitialsAvatar(initials: 'mo'),

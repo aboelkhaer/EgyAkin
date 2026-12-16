@@ -372,7 +372,7 @@ class _OutcomeRoundIconButton extends StatelessWidget {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : const Color(0xFFE8E8EE),
+                : const Color(0xFFE4DCCD),
           ),
           boxShadow: isDark
               ? null

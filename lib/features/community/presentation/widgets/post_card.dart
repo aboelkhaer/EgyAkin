@@ -71,7 +71,7 @@ class PostCard extends StatelessWidget {
             border: Border.all(
               color: isDarkMode
                   ? AppColors.darkBorder.withOpacity(0.7)
-                  : const Color(0xFFE8E8EE),
+                  : const Color(0xFFE4DCCD),
             ),
             boxShadow: isDarkMode
                 ? null

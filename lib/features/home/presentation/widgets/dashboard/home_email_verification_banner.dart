@@ -48,7 +48,7 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                   ? [nl.panel, nl.panel]
                   : isDark
                   ? const [
-                      Color(0xFF312E81),
+                      Color(0xFF463E42),
                       Color(0xFF8E0E23),
                       Color(0xFF0E7490),
                     ]

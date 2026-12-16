@@ -2022,7 +2022,7 @@ class _GoToMessageOverlayState extends State<_GoToMessageOverlay> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
-                            color: const Color(0xFF23202C),
+                            color: const Color(0xFF342E31),
                             border: Border.all(
                               color: Colors.white.withOpacity(0.12),
                             ),

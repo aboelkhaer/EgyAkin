@@ -402,7 +402,7 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
             : _unplayedPlayColor)
         : (_isSeenOrPlayed ? AppColors.primary : _unplayedPlayColor);
     final avatarBg = widget.isOutgoing
-        ? const Color(0xFF3D2E6B)
+        ? const Color(0xFF463E42)
         : (widget.isDarkMode
             ? Colors.white.withOpacity(0.12)
             : AppColors.primary.withOpacity(0.12));

@@ -126,7 +126,7 @@ class _ChatRoomBackgroundPainter extends CustomPainter {
             end: Alignment.bottomRight,
             colors: [
               Color(0xFFEFE9DE),
-              Color(0xFFF4F0FF),
+              Color(0xFFF6F2EA),
               Color(0xFFEEF6FF),
             ],
             stops: [0.0, 0.5, 1.0],

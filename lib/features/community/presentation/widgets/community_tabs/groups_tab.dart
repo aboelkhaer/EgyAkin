@@ -547,7 +547,7 @@ class _YourGroupCard extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE8E8EE),
+                  : const Color(0xFFE4DCCD),
             ),
           ),
           child: Column(
@@ -638,7 +638,7 @@ class _DiscoverGroupRow extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withOpacity(0.06)
-                  : const Color(0xFFE8E8EE),
+                  : const Color(0xFFE4DCCD),
             ),
           ),
           child: Row(
@@ -775,7 +775,7 @@ class _YourGroupsLoading extends StatelessWidget {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withOpacity(0.06)
-                      : const Color(0xFFE8E8EE),
+                      : const Color(0xFFE4DCCD),
                 ),
               ),
               child: Column(
@@ -853,7 +853,7 @@ class _YourGroupsEmpty extends StatelessWidget {
           border: Border.all(
             color: isDark
                 ? Colors.white.withOpacity(0.06)
-                : const Color(0xFFE8E8EE),
+                : const Color(0xFFE4DCCD),
           ),
         ),
         child: Text(

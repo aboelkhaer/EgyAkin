@@ -1407,7 +1407,7 @@ class _ChatPanePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = HomeDashboardColors.primary(isDark);
     return ColoredBox(
-      color: isDark ? const Color(0xFF211B1E) : const Color(0xFFF7F5FF),
+      color: isDark ? const Color(0xFF211B1E) : const Color(0xFFF6F2EA),
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(24.r),
@@ -1778,7 +1778,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                           decoration: BoxDecoration(
                             color: widget.isDark
                                 ? const Color(0xFF2A2A2E)
-                                : const Color(0xFFE8E8ED),
+                                : const Color(0xFFE4DCCD),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
@@ -1841,7 +1841,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                           decoration: BoxDecoration(
                             color: widget.isDark
                                 ? const Color(0xFF2A2A2E)
-                                : const Color(0xFFE8E8ED),
+                                : const Color(0xFFE4DCCD),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
