@@ -1,0 +1,172 @@
+import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
+import 'package:egy_akin/app/shared/functions/force_update_dialog.dart';
+import 'package:egy_akin/app/shared/functions/update_dialog.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Pumps a page with an "open" button that runs [open].
+Future<void> _pump(
+  WidgetTester tester,
+  void Function(BuildContext context) open, {
+  bool dark = false,
+  Size size = const Size(390, 844),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final theme = ThemeBloc();
+  if (dark) {
+    theme.emit(ThemeLoaded(themeMode: ThemeMode.dark, isDarkMode: true));
+  }
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ThemeBloc>.value(value: theme),
+        BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+      ],
+      child: ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, __) => MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => open(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('NLDialog', () {
+    for (final dark in [false, true]) {
+      testWidgets('title, message and both buttons, ${dark ? 'dark' : 'light'}',
+          (tester) async {
+        final calls = <String>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: NewLookTheme(
+              isDark: dark,
+              child: NLDialog(
+                icon: Icons.info_outline,
+                tone: NLDialogTone.info,
+                title: 'Title',
+                message: 'Message',
+                primaryLabel: 'Go',
+                onPrimary: () => calls.add('go'),
+                secondaryLabel: 'Later',
+                onSecondary: () => calls.add('later'),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Title'), findsOneWidget);
+        expect(find.text('Message'), findsOneWidget);
+        await tester.tap(find.text('Go'));
+        await tester.tap(find.text('Later'));
+        expect(calls, ['go', 'later']);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('blocked account', () {
+    testWidgets('new-look dialog; Close runs the sign-out callback', (
+      tester,
+    ) async {
+      var dismissed = 0;
+      await _pump(
+        tester,
+        (context) => showBlockedDialog(
+          context: context,
+          onDismissed: () => dismissed++,
+        ),
+      );
+      expect(find.byKey(const ValueKey('blocked-dialog')), findsOneWidget);
+      expect(find.text(AppStrings.nlAccountBlockedTitle), findsOneWidget);
+      expect(find.text(AppStrings.contactUsSupportEmail), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('blocked-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('blocked-dialog')), findsNothing);
+      expect(dismissed, 1);
+    });
+
+    testWidgets('dark builds', (tester) async {
+      await _pump(
+        tester,
+        (context) => showBlockedDialog(context: context, onDismissed: () {}),
+        dark: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const ValueKey('blocked-close')));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('force update', () {
+    Future<void> open(WidgetTester tester, {required bool isAndroid}) =>
+        _pump(
+          tester,
+          (context) => showForceUpdateDialog(
+            context: context,
+            isAndroid: isAndroid,
+            currentVersion: '1.2.0',
+            latestVersion: '1.3.0',
+          ),
+        );
+
+    testWidgets('iOS: App Store icon, never Google Play', (tester) async {
+      await open(tester, isAndroid: false);
+      expect(find.byKey(const ValueKey('force-update-dialog')), findsOneWidget);
+      expect(find.byIcon(Icons.apple), findsOneWidget);
+      expect(find.byIcon(Icons.shop_rounded), findsNothing);
+      expect(find.text('v1.2.0'), findsOneWidget);
+      expect(find.text('v1.3.0'), findsOneWidget);
+    });
+
+    testWidgets('Android: Google Play icon', (tester) async {
+      await open(tester, isAndroid: true);
+      expect(find.byIcon(Icons.shop_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.apple), findsNothing);
+    });
+
+    testWidgets('cannot be dismissed', (tester) async {
+      await open(tester, isAndroid: false);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('force-update-dialog')), findsOneWidget);
+    });
+  });
+
+  group("what's new", () {
+    for (final dark in [false, true]) {
+      testWidgets('list and Got it, ${dark ? 'dark' : 'light'}', (
+        tester,
+      ) async {
+        var dismissed = 0;
+        await _pump(
+          tester,
+          (context) => showUpdateDialog(
+            context: context,
+            onDismissed: () => dismissed++,
+          ),
+          dark: dark,
+        );
+        expect(find.byKey(const ValueKey('whats-new-dialog')), findsOneWidget);
+        expect(find.byType(NLGridPanel), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const ValueKey('whats-new-done')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('whats-new-dialog')), findsNothing);
+        expect(dismissed, 1);
+      });
+    }
+  });
+}

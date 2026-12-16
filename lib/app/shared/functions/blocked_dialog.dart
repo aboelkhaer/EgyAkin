@@ -1,4 +1,4 @@
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 
@@ -23,23 +23,7 @@ void showBlockedDialog({
     pageBuilder: (context, animation, secondaryAnimation) {
       return _BlockedAccountDialog(isDark: isDark);
     },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutBack,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOut,
-        ),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.88, end: 1).animate(curved),
-          child: child,
-        ),
-      );
-    },
+    transitionBuilder: nlDialogTransition,
   ).then((_) {
     _isDialogOpen = false;
     onDismissed();
@@ -121,262 +105,69 @@ class _BlockedAccountDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFE11D48);
-    const accentDeep = Color(0xFF9F1239);
-    final cardBg = HomeDashboardColors.cardBg(isDark);
-    final title = HomeDashboardColors.title(isDark);
-    final subtitle = HomeDashboardColors.subtitle(isDark);
-    final border = HomeDashboardColors.border(isDark);
-
-    return Center(
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: MediaQuery.sizeOf(context).width - 40.w,
-          constraints: BoxConstraints(maxWidth: 420.w),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: border.withOpacity(0.75)),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withOpacity(isDark ? 0.28 : 0.18),
-                blurRadius: 32,
-                offset: const Offset(0, 14),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Dramatic header band
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.fromLTRB(20.w, 22.h, 20.w, 28.h),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isDark
-                        ? const [
-                            Color(0xFF4C0519),
-                            Color(0xFF881337),
-                            Color(0xFF9F1239),
-                          ]
-                        : const [
-                            Color(0xFFFFE4E6),
-                            Color(0xFFFFE2E8),
-                            Color(0xFFFFCADA),
-                          ],
+    return NewLookTheme(
+      child: Builder(
+        builder: (context) {
+          final c = context.nl;
+          final type = context.nlType;
+          return NLDialog(
+            key: const ValueKey('blocked-dialog'),
+            icon: Icons.block_rounded,
+            tone: NLDialogTone.danger,
+            title: context.tr(AppStrings.nlAccountBlockedTitle),
+            message: context.tr(AppStrings.nlAccountBlockedBody),
+            primaryLabel: context.tr(AppStrings.nlContactSupport),
+            primaryLeading: Icons.mail_outline_rounded,
+            primaryKey: const ValueKey('blocked-contact-support'),
+            onPrimary: () => _openSupportEmail(context),
+            secondaryLabel: context.tr(AppStrings.close),
+            secondaryKey: const ValueKey('blocked-close'),
+            onSecondary: () => Navigator.of(context).pop(),
+            child: Semantics(
+              button: true,
+              label: AppStrings.contactUsSupportEmail,
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => _openSupportEmail(context),
+                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: NewLookMetrics.minTap,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.background,
+                    borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                    border: Border.all(color: c.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.support_agent_rounded,
+                          size: 18, color: c.muted),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          AppStrings.contactUsSupportEmail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.ltr,
+                          textAlign:
+                              Directionality.of(context) == TextDirection.rtl
+                                  ? TextAlign.right
+                                  : TextAlign.left,
+                          style: type.label.copyWith(color: c.text),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 72.r,
-                      height: 72.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [accent, accentDeep],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: accent.withOpacity(0.45),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.35),
-                          width: 2,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.gpp_bad_rounded,
-                        color: Colors.white,
-                        size: 34.sp,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    Text(
-                      LocalizationService.instance
-                          .translate(AppStrings.youAreBlocked),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: isDark ? Colors.white : accentDeep,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (isDark ? Colors.black : Colors.white)
-                            .withOpacity(isDark ? 0.28 : 0.55),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        LocalizationService.instance
-                            .translate(AppStrings.blocked),
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: isDark ? Colors.white70 : accentDeep,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      LocalizationService.instance.translate(
-                        AppStrings.pleaseContactSupportIfYouThinkThisIsAMistake,
-                      ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        height: 1.45,
-                        fontWeight: FontWeight.w500,
-                        color: subtitle,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    // Email chip
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () => _openSupportEmail(context),
-                        borderRadius: BorderRadius.circular(14.r),
-                        child: Ink(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 12.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: HomeDashboardColors.surfaceBg(isDark),
-                            borderRadius: BorderRadius.circular(14.r),
-                            border: Border.all(
-                              color: border.withOpacity(0.8),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36.r,
-                                height: 36.r,
-                                decoration: BoxDecoration(
-                                  color: accent.withOpacity(isDark ? 0.2 : 0.1),
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                child: Icon(
-                                  Icons.mail_outline_rounded,
-                                  color: accent,
-                                  size: 18.sp,
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      LocalizationService.instance.translate(
-                                        AppStrings.contactUsEmailSupport,
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: subtitle,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      AppStrings.contactUsSupportEmail,
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w700,
-                                        color: title,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.open_in_new_rounded,
-                                size: 16.sp,
-                                color: subtitle,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    SizedBox(
-                      height: 44.h,
-                      child: ElevatedButton(
-                        onPressed: () => _openSupportEmail(context),
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: accent,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          LocalizationService.instance
-                              .translate(AppStrings.contactUsEmailSupport),
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    SizedBox(
-                      height: 42.h,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          foregroundColor: subtitle,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          LocalizationService.instance
-                              .translate(AppStrings.close),
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w600,
-                            color: title,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

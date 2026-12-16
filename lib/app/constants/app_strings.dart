@@ -1803,6 +1803,4 @@ class AppStrings {
       'A new version of EGYAKIN is available. Update it to keep using the app.';
   static const String nlUnavailableTitle =
       'EGYAKIN is unavailable';
-  static const String nlUnavailableBody =
-      'We are working on the app now. Please try again later.';
 }

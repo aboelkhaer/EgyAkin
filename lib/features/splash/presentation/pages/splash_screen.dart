@@ -376,15 +376,18 @@ class _SplashScreenState extends State<SplashScreen>
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false,
-        child: AlertDialog(
-          title: Text(context.tr(AppStrings.error)),
-          content: Text(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.tr(AppStrings.ok)),
+        child: NewLookTheme(
+          child: Builder(
+            builder: (context) => NLDialog(
+              key: const ValueKey('app-unavailable-dialog'),
+              icon: Icons.construction_rounded,
+              tone: NLDialogTone.warning,
+              title: context.tr(AppStrings.nlUnavailableTitle),
+              message: message,
+              primaryLabel: context.tr(AppStrings.ok),
+              onPrimary: () => Navigator.pop(context),
             ),
-          ],
+          ),
         ),
       ),
     );
