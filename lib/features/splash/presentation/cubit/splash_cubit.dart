@@ -25,6 +25,11 @@ class SplashCubit extends Cubit<SplashState> {
     // account here without a second sign-in.
     if (kIsWeb && (token == null || token == AppStrings.empty)) {
       token = await _adoptWebsiteSession();
+      if (token != null && isWelcomed != true) {
+        // A site member skips the first-run welcome and lands on home.
+        isWelcomed = true;
+        await sl<AppPreferences>().setBool(AppLocalStrings.isWelcomed, true);
+      }
     }
     // Sessions from before the NotificationService extension shipped.
     unawaited(NativeSharedAuth.save(token));
