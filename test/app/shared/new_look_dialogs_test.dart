@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/custom_dialog.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/force_update_dialog.dart';
 import 'package:egy_akin/app/shared/functions/update_dialog.dart';
@@ -168,5 +169,67 @@ void main() {
         expect(dismissed, 1);
       });
     }
+  });
+
+  group('shared custom dialog', () {
+    for (final dark in [false, true]) {
+      testWidgets('new-look card keeps buttons and callbacks, '
+          '${dark ? 'dark' : 'light'}', (tester) async {
+        final calls = <String>[];
+        await _pump(
+          tester,
+          (context) => showCustomDialog(
+            context: context,
+            title: 'Delete?',
+            description: 'This cannot be undone.',
+            coloredButtonText: 'Delete',
+            coloredButtonOnTap: () => calls.add('delete'),
+            noColoredButtonText: 'Cancel',
+            noColoredButtonOnTap: () => calls.add('cancel'),
+          ),
+          dark: dark,
+        );
+        expect(find.byKey(const Key('custom-dialog')), findsOneWidget);
+        expect(find.byType(NLDialog), findsOneWidget);
+        expect(find.text('This cannot be undone.'), findsOneWidget);
+        await tester.tap(find.text('Delete'));
+        await tester.tap(find.text('Cancel'));
+        expect(calls, ['delete', 'cancel']);
+      });
+    }
+
+    testWidgets('one button and a list description', (tester) async {
+      await _pump(
+        tester,
+        (context) => showCustomDialog(
+          context: context,
+          title: 'Missing',
+          description: ['Name', 'Age'],
+          coloredButtonText: 'OK',
+          coloredButtonOnTap: () {},
+          isNoColorShow: false,
+        ),
+      );
+      expect(find.byType(NLSecondaryButton), findsNothing);
+      expect(find.textContaining('Name'), findsOneWidget);
+    });
+
+    testWidgets('disabled main button does nothing', (tester) async {
+      var taps = 0;
+      await _pump(
+        tester,
+        (context) => showCustomDialog(
+          context: context,
+          title: 'Wait',
+          description: 'Body',
+          coloredButtonText: 'Send',
+          coloredButtonOnTap: () => taps++,
+          isNoColorShow: false,
+          isColoredButtonDisable: true,
+        ),
+      );
+      await tester.tap(find.text('Send'));
+      expect(taps, 0);
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../exports.dart';
 
 showCustomDialog(
@@ -14,79 +16,44 @@ showCustomDialog(
     int? textFormFieldMaxLines,
     bool isColoredButtonDisable = false,
     required VoidCallback coloredButtonOnTap}) {
-  Size size = MediaQuery.of(context).size;
-
   // Get theme state from context
   final themeBloc = context.read<ThemeBloc>();
   final themeState = themeBloc.state;
   final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
 
+  // New identity: the shared new-look dialog card. Buttons, barrier and
+  // callbacks are the same as before.
   return showGeneralDialog(
-      barrierColor: Colors.black.withOpacity(0.5),
-      transitionBuilder: (context, a1, a2, widget) {
-        return Transform.scale(
-          scale: a1.value,
-          child: Opacity(
-            opacity: a1.value,
-            child: AlertDialog(
-              shape:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(16.0)),
-              title: Text(
-                title,
-                style: TextStyle(
-                  color: isDarkMode ? AppColors.darkTitle : AppColors.title,
-                ),
-              ),
-              scrollable: true,
-              backgroundColor: isDarkMode ? AppColors.darkCardBG : Colors.white,
-              content: descriptionWidget(
-                  description,
-                  isWithTextField,
-                  onChangedTextFormField,
-                  textFormFieldMaxLines,
-                  textInputType,
-                  isDarkMode),
-              actions: [
-                isNoColorShow
-                    ? TextButton(
-                        onPressed: noColoredButtonOnTap,
-                        style: ButtonStyle(
-                          overlayColor: MaterialStateColor.resolveWith(
-                            (states) => Colors.transparent,
-                          ),
-                        ),
-                        child: Text(
-                          noColoredButtonText!,
-                          style: TextStyle(
-                            color: isDarkMode
-                                ? AppColors.darkDescription
-                                : Colors.grey.shade600,
-                          ),
-                        ))
-                    : const SizedBox.shrink(),
-                SizedBox(
-                  width: size.width * 0.23,
-                  child: CustomElevatedButton(
-                    onPressed: coloredButtonOnTap,
-                    title: coloredButtonText,
-                    isDisable: isColoredButtonDisable,
-                  ),
-                ),
-              ],
-              actionsPadding: EdgeInsets.only(
-                  bottom: 20,
-                  right: context.currentLocale?.languageCode == 'ar' ? 0 : 20,
-                  left: context.currentLocale?.languageCode == 'ar' ? 20 : 0),
-            ),
-          ),
-        );
-      },
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      transitionBuilder: nlDialogTransition,
       transitionDuration: const Duration(milliseconds: 200),
       barrierDismissible: true,
       barrierLabel: '',
       context: context,
       pageBuilder: (context, animation1, animation2) {
-        return Container();
+        return NewLookTheme(
+          isDark: isDarkMode,
+          child: NLDialog(
+            key: const Key('custom-dialog'),
+            title: title,
+            message: (!isWithTextField && description is String)
+                ? description
+                : null,
+            child: (!isWithTextField && description is String)
+                ? null
+                : descriptionWidget(
+                    description,
+                    isWithTextField,
+                    onChangedTextFormField,
+                    textFormFieldMaxLines,
+                    textInputType,
+                    isDarkMode),
+            primaryLabel: coloredButtonText,
+            onPrimary: isColoredButtonDisable ? null : coloredButtonOnTap,
+            secondaryLabel: isNoColorShow ? noColoredButtonText : null,
+            onSecondary: noColoredButtonOnTap,
+          ),
+        );
       });
 }
 
