@@ -88,18 +88,17 @@ class _WebViewScreenState extends State<WebViewScreen> {
               widget.title,
               style: TextStyle(
                 fontSize: 16.sp,
-                color: isDarkMode ? AppColors.darkTitle : Colors.white,
+                color: isDarkMode ? AppColors.darkTitle : AppColors.title,
               ),
             ),
-            backgroundColor:
-                isDarkMode ? AppColors.darkCardBG : AppColors.primary,
-            foregroundColor: isDarkMode ? AppColors.darkTitle : Colors.white,
-            systemOverlayStyle: SystemUiOverlayStyle.light,
+            systemOverlayStyle: isDarkMode
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
             elevation: 0,
             leading: IconButton(
               icon: Icon(
                 Icons.arrow_back,
-                color: isDarkMode ? AppColors.darkTitle : Colors.white,
+                color: isDarkMode ? AppColors.darkTitle : AppColors.title,
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -107,7 +106,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
               IconButton(
                 icon: Icon(
                   Icons.refresh,
-                  color: isDarkMode ? AppColors.darkTitle : Colors.white,
+                  color: isDarkMode ? AppColors.darkTitle : AppColors.title,
                 ),
                 onPressed: () {
                   setState(() {

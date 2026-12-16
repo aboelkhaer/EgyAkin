@@ -431,8 +431,8 @@ class _RecordScreenState extends State<RecordScreen> {
               (_recordLimit.inMilliseconds * remainingRatio.toDouble()).round(),
         );
         final bgGradient = isDarkMode
-            ? [const Color(0xFF11161E), const Color(0xFF0B0F14)]
-            : [const Color(0xFFF7FAFF), const Color(0xFFEFF4FF)];
+            ? [const Color(0xFF211B1E), const Color(0xFF211B1E)]
+            : [const Color(0xFFF6F2EA), const Color(0xFFF6F2EA)];
 
         return BlocConsumer<RecordCubit, RecordState>(
             listenWhen: (prev, curr) {
@@ -468,8 +468,6 @@ class _RecordScreenState extends State<RecordScreen> {
                     title: const Text('Record Answers'),
                     centerTitle: true,
                     elevation: 0,
-                    backgroundColor:
-                        isDarkMode ? AppColors.darkCardBG : AppColors.primary,
                   ),
                   body: Container(
                     decoration: BoxDecoration(
@@ -500,7 +498,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                         ]
                                       : [
                                           Colors.white,
-                                          const Color(0xFFF3F7FF),
+                                          const Color(0xFFF6F2EA),
                                         ],
                                 ),
                                 border: Border.all(
@@ -1166,7 +1164,7 @@ class _ProfessionalAnalysisLoaderState
                 ]
               : [
                   Colors.white,
-                  const Color(0xFFF3F7FF),
+                  const Color(0xFFF6F2EA),
                 ],
         ),
         border: Border.all(

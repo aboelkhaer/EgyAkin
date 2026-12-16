@@ -49,6 +49,7 @@ Future<void> showHintDialog({
                     width: 100.w, // Takes all available width
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
+                        foregroundColor: Colors.white,
                         backgroundColor: isDarkMode
                             ? AppColors.darkPrimary
                             : AppColors.primary,

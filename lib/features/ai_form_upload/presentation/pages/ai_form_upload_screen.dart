@@ -65,12 +65,10 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
               (context.watch<ThemeBloc>().state as ThemeLoaded).isDarkMode;
           return Scaffold(
             backgroundColor:
-                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF7FAFF),
+                isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF6F2EA),
             appBar: AppBar(
               title: const Text('AI Image Analysis'),
               centerTitle: true,
-              backgroundColor:
-                  isDarkMode ? AppColors.darkCardBG : AppColors.primary,
             ),
             body: Padding(
               padding: const EdgeInsets.all(16),
@@ -520,7 +518,7 @@ class _AnalyzeActionButton extends StatelessWidget {
                   ]
                 : [
                     AppColors.brand(context),
-                    const Color(0xFF5A8BFF),
+                    const Color(0xFFD2566A),
                   ],
           ),
           boxShadow: (!isEnabled || isSubmitting)

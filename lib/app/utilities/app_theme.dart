@@ -82,6 +82,7 @@ class Themes {
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.white,
         ),
         cardTheme: CardThemeData(
           color: AppColors.white,
@@ -158,6 +159,7 @@ class Themes {
         ),
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: AppColors.darkPrimary,
+          foregroundColor: AppColors.white,
         ),
         cardTheme: CardThemeData(
           color: AppColors.darkCardBG,

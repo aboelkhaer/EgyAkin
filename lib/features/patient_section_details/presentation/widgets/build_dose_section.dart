@@ -427,6 +427,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                         });
                       },
                       style: ElevatedButton.styleFrom(
+                        foregroundColor: Colors.white,
                         backgroundColor: AppColors.brand(context),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         elevation: 0,
@@ -1001,6 +1002,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
+                            foregroundColor: Colors.white,
                             backgroundColor:
                                 hasChanges() ? AppColors.brand(context) : Colors.grey,
                             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1379,6 +1381,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
+                          foregroundColor: Colors.white,
                           backgroundColor: AppColors.brand(context),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           elevation: 0,

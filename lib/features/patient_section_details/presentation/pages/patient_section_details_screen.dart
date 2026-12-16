@@ -317,6 +317,7 @@ class _PatientSectionDetailsScreenState
                                           Navigator.pop(context);
                                         },
                                   style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
                                     backgroundColor: _recommendationController
                                             .text
                                             .trim()
