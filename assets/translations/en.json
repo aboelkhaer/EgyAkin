@@ -1405,5 +1405,13 @@
   "Conflict found, try again later": "Conflict found, try again later",
   "Time out, try again late": "Time out, try again late",
   "Cache error, try again later": "Cache error, try again later",
-  "Please check your internet connection": "Please check your internet connection"
+  "Please check your internet connection": "Please check your internet connection",
+  "Underweight": "Underweight",
+  "Normal": "Normal",
+  "Overweight": "Overweight",
+  "Obese": "Obese",
+  "Obesity": "Obesity",
+  "Obesity Class I": "Obesity Class I",
+  "Obesity Class Ii": "Obesity Class Ii",
+  "Obesity Class Iii": "Obesity Class Iii"
 }

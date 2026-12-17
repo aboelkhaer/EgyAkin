@@ -77,8 +77,9 @@ class EquationImplementation extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _EqRow(
-                          label: currentCreatinineLocalization ??
-                              context.tr(AppStrings.currentGfr),
+                          // Server sends English labels; translate the known ones.
+                          label: context.tr(
+                              currentCreatinineLocalization ?? AppStrings.currentGfr),
                           value: currentCreatinineValue ?? '—',
                           labelColor: labelColor,
                           valueColor: titleColor,
@@ -86,8 +87,9 @@ class EquationImplementation extends StatelessWidget {
                       ),
                       Expanded(
                         child: _EqRow(
-                          label: basalCreatinineLocalization ??
-                              context.tr(AppStrings.basalCrGfr),
+                          // Server sends English labels; translate the known ones.
+                          label: context.tr(
+                              basalCreatinineLocalization ?? AppStrings.basalCrGfr),
                           value: basalCreatinineValue ?? '—',
                           labelColor: labelColor,
                           valueColor: titleColor,
@@ -95,8 +97,9 @@ class EquationImplementation extends StatelessWidget {
                       ),
                       Expanded(
                         child: _EqRow(
-                          label: creatinineOnDischargeLocalization ??
-                              context.tr(AppStrings.dischargeGfr),
+                          // Server sends English labels; translate the known ones.
+                          label: context.tr(
+                              creatinineOnDischargeLocalization ?? AppStrings.dischargeGfr),
                           value: creatinineOnDischargeValue ?? '—',
                           labelColor: labelColor,
                           valueColor: titleColor,

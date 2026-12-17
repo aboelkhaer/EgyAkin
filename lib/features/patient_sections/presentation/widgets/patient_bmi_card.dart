@@ -155,7 +155,7 @@ class PatientBmiCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          _prettyCategory(category),
+                          context.tr(_prettyCategory(category)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
