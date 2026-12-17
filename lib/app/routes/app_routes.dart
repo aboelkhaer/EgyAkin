@@ -936,6 +936,7 @@ class RouteGenerator {
             return MaterialPageRoute(
               builder: (_) => MultiBlocProvider(
                 providers: [
+                  BlocProvider.value(value: di.resolveHomeCubit()),
                   BlocProvider.value(value: di.sl<CommunityCubit>()),
                   BlocProvider.value(value: di.sl<TrendingCubit>()),
                   BlocProvider.value(value: di.sl<GroupsCubit>()),
@@ -963,8 +964,11 @@ class RouteGenerator {
           if (args.containsKey('currentDoctorModel') &&
               args.containsKey('homeDataModel')) {
             return MaterialPageRoute(
-              builder: (_) => BlocProvider<InboxCubit>.value(
-                value: di.sl<InboxCubit>(),
+              builder: (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: di.resolveHomeCubit()),
+                  BlocProvider.value(value: di.sl<InboxCubit>()),
+                ],
                 child: InboxScreen(
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
