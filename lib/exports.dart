@@ -69,16 +69,12 @@ export 'package:egy_akin/features/authentication/data/datasources/authentication
 export 'package:egy_akin/app/shared/functions/app_validator.dart';
 export 'package:egy_akin/app/shared/functions/translate_group_status.dart';
 export 'package:egy_akin/features/authentication/presentation/cubit/authentication_cubit.dart';
-export 'package:egy_akin/features/authentication/presentation/widgets/sign_in_form.dart';
 export 'package:egy_akin/features/authentication/presentation/cubit/authentication_state.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/auth_image.dart';
-export 'package:egy_akin/features/authentication/presentation/widgets/sign_in_botton.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/dont_have_an_account_line.dart';
 export 'package:egy_akin/features/authentication/domain/usecases/sign_in_usecase.dart';
 export 'package:flutter_pw_validator/flutter_pw_validator.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/already_have_an_account_line.dart';
-export 'package:egy_akin/features/authentication/presentation/widgets/register_botton.dart';
-export 'package:egy_akin/features/authentication/presentation/widgets/register_form.dart';
 export 'package:egy_akin/app/shared/widgets/custom_circular_progress_indicator.dart';
 export 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 export 'package:egy_akin/features/authentication/presentation/pages/register_screen.dart';
@@ -88,9 +84,6 @@ export 'package:egy_akin/features/onboarding/presentation/pages/onboarding_scree
 export 'package:egy_akin/features/splash/presentation/pages/splash_screen.dart';
 export 'package:egy_akin/features/welcome/presentation/cubit/welcome_cubit.dart';
 export 'package:egy_akin/features/welcome/presentation/pages/welcome_screen.dart';
-export 'package:egy_akin/features/welcome/presentation/widgets/welcome_botton.dart';
-export 'package:egy_akin/features/welcome/presentation/widgets/you_can_start_right_away_line.dart';
-export 'package:egy_akin/features/onboarding/presentation/widgets/onboarding_dots.dart';
 export 'package:egy_akin/features/reset_password/presentation/cubit/reset_password_cubit.dart';
 export 'package:egy_akin/app/utilities/base_usecase.dart';
 export 'package:egy_akin/features/reset_password/data/models/reset_password_model_response.dart';
@@ -102,9 +95,7 @@ export 'package:egy_akin/features/reset_password/data/repositories/reset_passwor
 export 'package:egy_akin/features/reset_password/domain/usecases/send_email_for_reset_password_usecase.dart';
 export 'package:egy_akin/features/reset_password/domain/usecases/verify_otp_for_reset_password_usecase.dart';
 export 'package:egy_akin/features/reset_password/presentation/cubit/reset_password_state.dart';
-export 'package:egy_akin/features/reset_password/presentation/widgets/reset_password_botton.dart';
 export 'package:egy_akin/features/reset_password/presentation/widgets/otp_row.dart';
-export 'package:egy_akin/features/reset_password/presentation/widgets/otp_all_content.dart';
 export 'package:egy_akin/features/reset_password/domain/usecases/change_password_for_reset_password_usecase.dart';
 export 'package:egy_akin/features/reset_password/presentation/widgets/steps/first_step.dart';
 export 'package:egy_akin/features/reset_password/presentation/widgets/steps/second_step.dart';

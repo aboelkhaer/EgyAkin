@@ -128,14 +128,6 @@ flutter:
     - assets/translations/
     - assets/sounds/
   fonts:
-    - family: Tajawal
-      fonts:
-        - asset: assets/fonts/Tajawal-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Tajawal-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Tajawal-Bold.ttf
-          weight: 700
     # IBM Plex (SIL OFL 1.1, see assets/fonts/ibm_plex/OFL.txt).
     # Used only by the new-look sign-in, register, splash and onboarding.
     - family: IBMPlexSans
