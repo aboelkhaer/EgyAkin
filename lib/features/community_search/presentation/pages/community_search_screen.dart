@@ -152,7 +152,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      IconButton(
+                      IconButton(tooltip: context.tr(AppStrings.add), 
                         onPressed: () {
                           navigatorKey.currentState?.pushNamed(
                             AppRoutes.createPostInCommunity,

@@ -365,7 +365,7 @@ class _SelectedFileTile extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
+            IconButton(tooltip: context.tr(AppStrings.remove), 
               onPressed: onRemove,
               icon: Icon(
                 Icons.close,

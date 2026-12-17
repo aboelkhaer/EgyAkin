@@ -489,9 +489,11 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 context.tr('Tap to watch on TikTok'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.primary,
+                  color: isDarkMode
+                      ? AppColors.darkPrimaryText
+                      : AppColors.primary,
                   fontWeight: FontWeight.w500,
                 ),
               ),

@@ -1709,7 +1709,7 @@ class _MemberRow extends StatelessWidget {
                             ),
                           ),
                         )
-                      : IconButton(
+                      : IconButton(tooltip: context.tr(AppStrings.removeMember), 
                           onPressed: removeEnabled ? onRemove : null,
                           visualDensity: VisualDensity.compact,
                           icon: Icon(

@@ -1664,7 +1664,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                 ],
                               ),
                             ),
-                            IconButton(
+                            IconButton(tooltip: context.tr(AppStrings.add), 
                               icon: Icon(Icons.add, size: 20.r),
                               color: AppColors.brand(context),
                               onPressed: () {
@@ -1984,7 +1984,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
             ),
             suffixIcon: searchText.isEmpty
                 ? null
-                : IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
+                : IconButton(tooltip: context.tr(AppStrings.clear), 
                     onPressed: () {
                       searchContentController.clear();
                       _handleSearchChanged('');
@@ -2184,14 +2184,14 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                                                           .roleAdmin)
                                                                 Row(
                                                                   children: [
-                                                                    IconButton(
-                                                                      icon: const Icon(
+                                                                    IconButton(tooltip: context.tr(AppStrings.edit), 
+                                                                      icon: Icon(
                                                                           Icons
                                                                               .edit,
                                                                           size:
                                                                               20,
                                                                           color:
-                                                                              Colors.blueAccent),
+                                                                              context.tokens.primaryText),
                                                                       onPressed:
                                                                           () {
                                                                         // Open edit modal
@@ -2214,7 +2214,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                                                                                 child: CircularProgressIndicator(
                                                                                   strokeWidth: 2,
                                                                                 )))
-                                                                        : IconButton(
+                                                                        : IconButton(tooltip: context.tr(AppStrings.delete), 
                                                                             icon: const Icon(Icons.delete,
                                                                                 size: 20,
                                                                                 color: Color(0xFFD23A4E)),

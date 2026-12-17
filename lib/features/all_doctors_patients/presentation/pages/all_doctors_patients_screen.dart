@@ -184,7 +184,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () {
-                  return IconButton(
+                  return IconButton(tooltip: context.tr(AppStrings.filter), 
                     onPressed: () {},
                     icon: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -213,7 +213,7 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                   isExportLoaded,
                   fileUrl,
                 ) {
-                  return IconButton(
+                  return IconButton(tooltip: context.tr(AppStrings.filter), 
                     onPressed: () {
                       _openFilterSheet(context, cubit, response.filters);
                     },

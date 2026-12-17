@@ -88,7 +88,7 @@ class ChatSelectionHeader extends StatelessWidget {
                     ),
                   ),
                   if (showForward)
-                    IconButton(
+                    IconButton(tooltip: context.tr(AppStrings.forward), 
                       onPressed: canAct ? onForward : null,
                       padding: EdgeInsets.zero,
                       constraints:
@@ -103,7 +103,7 @@ class ChatSelectionHeader extends StatelessWidget {
                       ),
                     ),
                   if (showDelete)
-                    IconButton(
+                    IconButton(tooltip: context.tr(AppStrings.delete), 
                       onPressed: canAct ? onDelete : null,
                       padding: EdgeInsets.zero,
                       constraints:

@@ -473,7 +473,7 @@ class _FullScreenImageState extends State<FullScreenImage>
                   left: 4,
                   child: Opacity(
                     opacity: bgOpacity,
-                    child: IconButton(
+                    child: IconButton(tooltip: context.tr(AppStrings.share), 
                       key: _shareButtonKey,
                       icon: _busy
                           ? const SizedBox(

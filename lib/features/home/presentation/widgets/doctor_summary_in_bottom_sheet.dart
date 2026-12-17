@@ -22,7 +22,7 @@
 //           onTap: () {},
 //           child: Tooltip(
 //             message: 'Request for consultation',
-//             child: IconButton(
+//             child: IconButton(tooltip: context.tr(AppStrings.comment), 
 //               icon: const Icon(Icons.chat_bubble_outline),
 //               onPressed: () {
 //                 navigatorKey.currentState

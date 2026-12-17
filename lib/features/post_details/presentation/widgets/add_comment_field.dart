@@ -66,7 +66,7 @@ class AddCommentField extends StatelessWidget {
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton(
+                        IconButton(tooltip: context.tr(AppStrings.send), 
                           onPressed: () {},
                           icon: Icon(
                             Icons.send_outlined,
@@ -199,7 +199,7 @@ class AddCommentField extends StatelessWidget {
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton(
+                        IconButton(tooltip: context.tr(AppStrings.send), 
                           onPressed: () {
                             if (!accountVerification) {
                               showCustomDialog(

@@ -284,7 +284,7 @@ class _ReadingEntryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
+              IconButton(tooltip: context.tr(AppStrings.edit), 
                 onPressed: onEdit,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
@@ -295,7 +295,7 @@ class _ReadingEntryCard extends StatelessWidget {
                 padding: EdgeInsets.all(4.w),
                 constraints: BoxConstraints(minWidth: 28.w, minHeight: 28.w),
               ),
-              IconButton(
+              IconButton(tooltip: context.tr(AppStrings.delete), 
                 onPressed: onDelete,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(

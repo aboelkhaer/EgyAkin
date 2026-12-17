@@ -640,7 +640,7 @@ class _OutlinedField extends StatelessWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
             child: hasClear
-                ? IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
+                ? IconButton(tooltip: context.tr(AppStrings.clear), 
                     key: const ValueKey('clear'),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
