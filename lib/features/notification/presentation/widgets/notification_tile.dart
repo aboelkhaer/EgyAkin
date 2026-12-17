@@ -64,18 +64,9 @@ class NotificationTile extends StatelessWidget {
             border: Border.all(
               color: HomeDashboardColors.border(isDarkMode).withOpacity(0.75),
             ),
-            gradient: isRead
-                ? null
-                : LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      _accent.withOpacity(isDarkMode ? 0.22 : 0.12),
-                      _sheet,
-                    ],
-                    stops: const [0.0, 0.18],
-                  ),
-            color: isRead ? _sheet : null,
+            // Unread shows by the accent bar and dot; a left-anchored glow
+            // sat on the wrong side in Arabic.
+            color: _sheet,
             boxShadow: isDarkMode
                 ? null
                 : [

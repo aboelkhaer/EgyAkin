@@ -41,8 +41,8 @@ class HomeStatsSection extends StatelessWidget {
           child: _StatCard(
             isDark: isDark,
             icon: Icons.apartment_rounded,
-            iconColor: HomeLook.of(context).info,
-            tint: HomeLook.of(context).info,
+            iconColor: HomeLook.of(context).primary,
+            tint: HomeLook.of(context).primary,
             value: '$allPatientsCount',
             delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
             label: context.tr(AppStrings.allPatients),
@@ -53,8 +53,8 @@ class HomeStatsSection extends StatelessWidget {
           child: _StatCard(
             isDark: isDark,
             icon: Icons.workspace_premium_rounded,
-            iconColor: HomeLook.of(context).score,
-            tint: HomeLook.of(context).score,
+            iconColor: HomeLook.of(context).primary,
+            tint: HomeLook.of(context).primary,
             value: '$score',
             delta: scoreDelta != 0 ? '↑$scoreDelta' : null,
             label: context.tr(AppStrings.score),
