@@ -833,9 +833,7 @@ class PostCard extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: feed.isSaved == true
-                                ? (isDarkMode
-                                    ? const Color(0xFF3D2E0A)
-                                    : const Color(0xFFFEF3C7))
+                                ? context.tokens.primarySoft
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10.r),
                           ),
@@ -845,9 +843,7 @@ class PostCard extends StatelessWidget {
                                 : Icons.bookmark_outline,
                             size: 20.sp,
                             color: feed.isSaved == true
-                                ? (isDarkMode
-                                    ? const Color(0xFFC96A12)
-                                    : const Color(0xFFC96A12))
+                                ? context.tokens.primaryText
                                 : Colors.grey.shade400,
                           ),
                         ),

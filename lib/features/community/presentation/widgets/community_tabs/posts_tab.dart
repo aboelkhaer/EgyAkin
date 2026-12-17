@@ -119,6 +119,13 @@ class _PostsTabState extends State<PostsTab> {
                     ),
                   );
                 },
+                error: (message) => Padding(
+                  padding: EdgeInsets.only(top: chromeInset),
+                  child: LoadErrorView(
+                    message: message,
+                    onRetry: () => CommunityCubit.get(context).getAllFeeds(),
+                  ),
+                ),
                 loaded: (
                   feedsResponse,
                   isDeletePostLoading,
