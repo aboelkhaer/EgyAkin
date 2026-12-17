@@ -211,7 +211,7 @@ class GfrChoiceChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20.r),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
           decoration: BoxDecoration(
             color: selected ? AppColors.brand(context) : theme.cardBg,
             borderRadius: BorderRadius.circular(20.r),
@@ -228,13 +228,19 @@ class GfrChoiceChip extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : theme.title,
+          // One line that shrinks to fit, so a term like "Creatinine" is
+          // never broken mid-word at large text sizes.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : theme.title,
+              ),
             ),
           ),
         ),

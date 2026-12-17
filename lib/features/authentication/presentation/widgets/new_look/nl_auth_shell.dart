@@ -398,9 +398,16 @@ class _PhoneSignIn extends StatelessWidget {
                 children: [
                   const NLBrandMark(logoSize: 32, fontSize: 16),
                   const SizedBox(height: 20),
-                  Text(
-                    context.tr(AppStrings.nlWelcomeBackDoctor),
-                    style: type.heading1.copyWith(color: c.panelText),
+                  // One line that shrinks at large text sizes, so it never
+                  // runs under the form sheet.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      context.tr(AppStrings.nlWelcomeBackDoctor),
+                      maxLines: 1,
+                      style: type.heading1.copyWith(color: c.panelText),
+                    ),
                   ),
                 ],
               ),
