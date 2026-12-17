@@ -72,6 +72,10 @@ class _AllGroupsTabState extends State<AllGroupsTab> {
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () => GroupsListLoading(isDark: isDark),
+                error: (message) => LoadErrorView(
+                  message: message,
+                  onRetry: cubit.getAllGroups,
+                ),
                 loaded: (
                   response,
                   snackBarMessage,

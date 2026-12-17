@@ -130,6 +130,12 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
             builder: (context, state) {
               return state.maybeWhen(
                 orElse: () => GroupsListLoading(isDark: isDark),
+                error: (message) => LoadErrorView(
+                  message: message,
+                  onRetry: () => cubit.getGroupsInvitations(
+                      widget.currentDoctorModel.id.toString(),
+                    ),
+                ),
                 loaded: (
                   response,
                   snackBarMessage,
