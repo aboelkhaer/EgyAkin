@@ -96,7 +96,7 @@ class _BlockedAccountDialog extends StatelessWidget {
         ),
         action: SnackBarAction(
           label: LocalizationService.instance.translate(AppStrings.ok),
-          textColor: isDark ? AppColors.darkPrimary : Colors.white,
+          textColor: isDark ? AppColors.darkPrimaryText : Colors.white,
           onPressed: () {},
         ),
       ),

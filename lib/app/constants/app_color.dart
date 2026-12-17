@@ -43,6 +43,9 @@ class AppColors {
   /// Wine red for dark mode: light enough to read on the dark page and
   /// deep enough for white text on it.
   static const Color darkPrimary = Color(0xFFD2566A);
+  /// Wine for text on dark surfaces; darkPrimary is a fill and reads at
+  /// only ~3.3:1 as text on #342E31. Same as the dark primaryText token.
+  static const Color darkPrimaryText = Color(0xFFFF6B7C);
 
   /// Delete, block, remove (dark mode).
   static const Color darkDestructive = Color(0xFFB3283D);

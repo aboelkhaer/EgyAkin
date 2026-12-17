@@ -330,7 +330,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
         final titleColor = isDark ? AppColors.darkTitle : AppColors.title;
         final subColor =
             isDark ? AppColors.darkDescription : AppColors.description;
-        final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
+        final primary = isDark ? AppColors.darkPrimaryText : AppColors.primary;
         final q = _query.trim();
 
         return GestureDetector(

@@ -268,7 +268,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? AppColors.darkPrimary
+                  ? AppColors.darkPrimaryText
                   : AppColors.destructive,
             ),
             child: Text(context.tr(AppStrings.leaveGroup)),

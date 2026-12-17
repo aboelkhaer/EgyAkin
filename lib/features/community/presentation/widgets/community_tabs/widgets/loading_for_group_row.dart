@@ -109,7 +109,7 @@ class LoadingForGroupRow extends StatelessWidget {
                                       context.tr(AppStrings.join),
                                       style: TextStyle(
                                         color: isDarkMode
-                                            ? AppColors.darkPrimary
+                                            ? AppColors.darkPrimaryText
                                             : AppColors.primary,
                                         fontSize: 14,
                                       ),

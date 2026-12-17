@@ -49,7 +49,7 @@ void customSnackBar({required BuildContext context, required String message}) {
         : SnackBarBehavior.fixed,
     action: SnackBarAction(
       label: context.tr(AppStrings.ok),
-      textColor: isDarkMode ? AppColors.darkPrimary : Colors.white,
+      textColor: isDarkMode ? AppColors.darkPrimaryText : Colors.white,
       onPressed: () {},
     ),
   );

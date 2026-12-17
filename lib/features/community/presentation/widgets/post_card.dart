@@ -125,7 +125,7 @@ class PostCard extends StatelessWidget {
                                       feed.group!.name.toString(),
                                       style: TextStyle(
                                         color: isDarkMode
-                                            ? AppColors.darkPrimary
+                                            ? AppColors.darkPrimaryText
                                             : AppColors.primary,
                                         fontWeight: FontWeight.w600,
                                       ),

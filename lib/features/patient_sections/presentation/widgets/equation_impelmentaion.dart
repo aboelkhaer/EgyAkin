@@ -66,7 +66,7 @@ class EquationImplementation extends StatelessWidget {
                     fontSize: 9.5.sp,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.3,
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                    color: isDark ? AppColors.darkPrimaryText : AppColors.primary,
                   ),
                 ),
               ),
