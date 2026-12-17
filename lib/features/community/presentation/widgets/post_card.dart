@@ -66,23 +66,23 @@ class PostCard extends StatelessWidget {
                   border: Border.all(color: tokens.border),
                 )
               : BoxDecoration(
-            color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-            borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: isDarkMode
-                  ? AppColors.darkBorder.withOpacity(0.7)
-                  : const Color(0xFFE4DCCD),
-            ),
-            boxShadow: isDarkMode
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-          ),
+                  color: isDarkMode ? AppColors.darkCardBG : Colors.white,
+                  borderRadius: BorderRadius.circular(18.r),
+                  border: Border.all(
+                    color: isDarkMode
+                        ? AppColors.darkBorder.withOpacity(0.7)
+                        : const Color(0xFFE4DCCD),
+                  ),
+                  boxShadow: isDarkMode
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                ),
           child: Column(
             children: [
               Container(
@@ -307,12 +307,12 @@ class PostCard extends StatelessWidget {
                                                   feed.doctor!.specialty,
                                                   context.tr(AppStrings.member),
                                                 ]
-                                                    .map((e) =>
-                                                        (e ?? '').trim())
+                                                    .map(
+                                                        (e) => (e ?? '').trim())
                                                     .firstWhere(
                                                       (e) => e.isNotEmpty,
-                                                      orElse: () => context
-                                                          .tr(AppStrings.member),
+                                                      orElse: () => context.tr(
+                                                          AppStrings.member),
                                                     ),
                                               ) ??
                                               context.tr(AppStrings.member),
@@ -382,7 +382,11 @@ class PostCard extends StatelessWidget {
                                                       cubit.postIdDeleted)) {
                                                 return Row(
                                                   children: [
-                                                    IconButton(tooltip: MaterialLocalizations.of(context).showMenuTooltip, 
+                                                    IconButton(
+                                                        tooltip:
+                                                            MaterialLocalizations
+                                                                    .of(context)
+                                                                .showMenuTooltip,
                                                         onPressed: () {},
                                                         hoverColor:
                                                             Colors.transparent,
@@ -410,9 +414,11 @@ class PostCard extends StatelessWidget {
 
                                               // Owner: edit/delete own post.
                                               // Admin: edit/delete any post.
-                                              final canManage = canManageFeedPost(
+                                              final canManage =
+                                                  canManageFeedPost(
                                                 feed: feed,
-                                                currentDoctor: currentDoctorModel,
+                                                currentDoctor:
+                                                    currentDoctorModel,
                                                 homeData: homeDataModel,
                                               );
                                               if (!canManage) {
@@ -428,152 +434,137 @@ class PostCard extends StatelessWidget {
                                               );
 
                                               void onSelected(String value) {
-                                                        switch (value) {
-                                                          case 'Report':
-                                                            debugPrint(
-                                                                'Report clicked');
-                                                            break;
-                                                          case 'Edit':
-                                                            navigatorKey
-                                                                .currentState
-                                                                ?.pushNamed(
-                                                              AppRoutes
-                                                                  .createPostInCommunity,
-                                                              arguments:
-                                                                  AppRoutesArgs
-                                                                      .createPostInCommunityRouteArgs(
-                                                                currentDoctorModel:
-                                                                    currentDoctorModel,
-                                                                homeDataModel:
-                                                                    homeDataModel,
-                                                                feed: feed,
-                                                              ),
-                                                            );
-                                                            break;
-                                                          case 'Delete':
-                                                            if (isGroupPosts ||
-                                                                isCommunitySearch) {
-                                                              showDeleteFeedPostDialog(
-                                                                context:
-                                                                    context,
-                                                                onConfirm: () {
-                                                                  onDeleteAdditional!();
-                                                                },
-                                                              );
-                                                            } else {
-                                                              showDeleteFeedPostDialog(
-                                                                context:
-                                                                    context,
-                                                                onConfirm: () {
-                                                                  cubit
-                                                                      .deletePost(
-                                                                    feed.id
-                                                                        .toString(),
-                                                                  );
-                                                                },
-                                                              );
-                                                            }
+                                                switch (value) {
+                                                  case 'Report':
+                                                    debugPrint(
+                                                        'Report clicked');
+                                                    break;
+                                                  case 'Edit':
+                                                    navigatorKey.currentState
+                                                        ?.pushNamed(
+                                                      AppRoutes
+                                                          .createPostInCommunity,
+                                                      arguments: AppRoutesArgs
+                                                          .createPostInCommunityRouteArgs(
+                                                        currentDoctorModel:
+                                                            currentDoctorModel,
+                                                        homeDataModel:
+                                                            homeDataModel,
+                                                        feed: feed,
+                                                      ),
+                                                    );
+                                                    break;
+                                                  case 'Delete':
+                                                    if (isGroupPosts ||
+                                                        isCommunitySearch) {
+                                                      showDeleteFeedPostDialog(
+                                                        context: context,
+                                                        onConfirm: () {
+                                                          onDeleteAdditional!();
+                                                        },
+                                                      );
+                                                    } else {
+                                                      showDeleteFeedPostDialog(
+                                                        context: context,
+                                                        onConfirm: () {
+                                                          cubit.deletePost(
+                                                            feed.id.toString(),
+                                                          );
+                                                        },
+                                                      );
+                                                    }
 
-                                                            break;
-                                                        }
-                                                      }
+                                                    break;
+                                                }
+                                              }
 
                                               if (context.isDesktopLayout) {
-                                                return DesktopPostMenuButton(onSelected: onSelected);
+                                                return DesktopPostMenuButton(
+                                                    onSelected: onSelected);
                                               }
 
                                               return PopupMenuButton<String>(
-                                                      icon: const Icon(
-                                                          Icons.more_vert),
-                                                      onSelected: onSelected,
-                                                      itemBuilder: (BuildContext
-                                                          context) {
-                                                        return [
-                                                          PopupMenuItem(
-                                                            value: 'Edit',
-                                                            child:
-                                                                AdminOnlyBadge(
-                                                              showBadge:
-                                                                  showAdminBadge,
-                                                              style: BadgeStyle
-                                                                  .premium,
-                                                              fontSize: 6.sp,
-                                                              badgePadding: EdgeInsets
-                                                                  .symmetric(
-                                                                      horizontal:
-                                                                          3.w,
-                                                                      vertical:
-                                                                          0.5.h),
-                                                              showIcon: false,
-                                                              glowEffect: true,
-                                                              pulseAnimation:
-                                                                  true,
-                                                              badgeText: 'A',
-                                                              top: -5,
-                                                              right: -5,
-                                                              child: Row(
-                                                                children: [
-                                                                  const Icon(
-                                                                      Icons
-                                                                          .edit,
-                                                                      color: AppColors
-                                                                          .description),
-                                                                  SizedBox(
-                                                                      width:
-                                                                          8.w),
-                                                                  Text(
-                                                                    context.tr(
-                                                                        AppStrings
-                                                                            .edit),
-                                                                  ),
-                                                                ],
-                                                              ),
+                                                icon:
+                                                    const Icon(Icons.more_vert),
+                                                onSelected: onSelected,
+                                                itemBuilder:
+                                                    (BuildContext context) {
+                                                  return [
+                                                    PopupMenuItem(
+                                                      value: 'Edit',
+                                                      child: AdminOnlyBadge(
+                                                        showBadge:
+                                                            showAdminBadge,
+                                                        style:
+                                                            BadgeStyle.premium,
+                                                        fontSize: 6.sp,
+                                                        badgePadding: EdgeInsets
+                                                            .symmetric(
+                                                                horizontal: 3.w,
+                                                                vertical:
+                                                                    0.5.h),
+                                                        showIcon: false,
+                                                        glowEffect: true,
+                                                        pulseAnimation: true,
+                                                        badgeText: 'A',
+                                                        top: -5,
+                                                        right: -5,
+                                                        child: Row(
+                                                          children: [
+                                                            const Icon(
+                                                                Icons.edit,
+                                                                color: AppColors
+                                                                    .description),
+                                                            SizedBox(
+                                                                width: 8.w),
+                                                            Text(
+                                                              context.tr(
+                                                                  AppStrings
+                                                                      .edit),
                                                             ),
-                                                          ),
-                                                          PopupMenuItem(
-                                                            value: 'Delete',
-                                                            child:
-                                                                AdminOnlyBadge(
-                                                              showBadge:
-                                                                  showAdminBadge,
-                                                              style: BadgeStyle
-                                                                  .premium,
-                                                              fontSize: 6.sp,
-                                                              badgePadding: EdgeInsets
-                                                                  .symmetric(
-                                                                      horizontal:
-                                                                          3.w,
-                                                                      vertical:
-                                                                          0.5.h),
-                                                              showIcon: false,
-                                                              glowEffect: true,
-                                                              pulseAnimation:
-                                                                  true,
-                                                              badgeText: 'A',
-                                                              top: -5,
-                                                              right: -5,
-                                                              child: Row(
-                                                                children: [
-                                                                  const Icon(
-                                                                      Icons
-                                                                          .delete,
-                                                                      color: AppColors
-                                                                          .description),
-                                                                  SizedBox(
-                                                                      width:
-                                                                          8.w),
-                                                                  Text(
-                                                                    context.tr(
-                                                                        AppStrings
-                                                                            .delete),
-                                                                  ),
-                                                                ],
-                                                              ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    PopupMenuItem(
+                                                      value: 'Delete',
+                                                      child: AdminOnlyBadge(
+                                                        showBadge:
+                                                            showAdminBadge,
+                                                        style:
+                                                            BadgeStyle.premium,
+                                                        fontSize: 6.sp,
+                                                        badgePadding: EdgeInsets
+                                                            .symmetric(
+                                                                horizontal: 3.w,
+                                                                vertical:
+                                                                    0.5.h),
+                                                        showIcon: false,
+                                                        glowEffect: true,
+                                                        pulseAnimation: true,
+                                                        badgeText: 'A',
+                                                        top: -5,
+                                                        right: -5,
+                                                        child: Row(
+                                                          children: [
+                                                            const Icon(
+                                                                Icons.delete,
+                                                                color: AppColors
+                                                                    .description),
+                                                            SizedBox(
+                                                                width: 8.w),
+                                                            Text(
+                                                              context.tr(
+                                                                  AppStrings
+                                                                      .delete),
                                                             ),
-                                                          ),
-                                                        ];
-                                                      },
-                                                    );
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ];
+                                                },
+                                              );
                                             },
                                           );
                                         },
@@ -766,13 +757,12 @@ class PostCard extends StatelessWidget {
                           } else {
                             cubit.addLikeOrUnlikeOnPost(
                               feed.id.toString(),
-                              likeOrUnlike:
-                                  feed.isLiked! ? 'unlike' : 'like',
+                              likeOrUnlike: feed.isLiked! ? 'unlike' : 'like',
                             );
                           }
                         },
                       ),
-                      SizedBox(width: 14.w),
+                      SizedBox(width: 4.w),
                       GestureDetector(
                         onTap: () {
                           navigatorKey.currentState?.pushNamed(
@@ -787,27 +777,39 @@ class PostCard extends StatelessWidget {
                             ),
                           );
                         },
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.mode_comment_outlined,
-                              color: Colors.grey.shade400,
-                              size: 20.sp,
+                        behavior: HitTestBehavior.opaque,
+                        child: Semantics(
+                          button: true,
+                          label:
+                              '${context.tr(AppStrings.comment)} ${feed.commentsCount ?? 0}',
+                          excludeSemantics: true,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                                minWidth: 44, minHeight: 44),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.mode_comment_outlined,
+                                  color: context.tokens.muted,
+                                  size: 20.sp,
+                                ),
+                                SizedBox(width: 5.w),
+                                Text(
+                                  feed.commentsCount?.toString() ?? '0',
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.1,
+                                    color: context.tokens.muted,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(width: 5.w),
-                            Text(
-                              feed.commentsCount?.toString() ?? '0',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                height: 1.1,
-                                color: Colors.grey.shade400,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                      SizedBox(width: 14.w),
+                      SizedBox(width: 6.w),
                       ShareButton(feed: feed),
                       const Spacer(),
                       // Save — fixed size; badge color only when saved
@@ -828,8 +830,8 @@ class PostCard extends StatelessWidget {
                         splashColor: Colors.transparent,
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          width: 34.r,
-                          height: 34.r,
+                          width: 44,
+                          height: 44,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: feed.isSaved == true
@@ -844,7 +846,8 @@ class PostCard extends StatelessWidget {
                             size: 20.sp,
                             color: feed.isSaved == true
                                 ? context.tokens.primaryText
-                                : Colors.grey.shade400,
+                                : context.tokens.muted,
+                            semanticLabel: context.tr(AppStrings.save),
                           ),
                         ),
                       ),

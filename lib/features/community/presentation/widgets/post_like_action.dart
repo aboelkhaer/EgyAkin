@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/features/group_members/presentation/pages/group_members_screen.dart';
 
 import '../../../../exports.dart';
@@ -55,33 +56,47 @@ class PostLikeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final likedColor =
-        isDark ? const Color(0xFFFDA4AF) : const Color(0xFFD23A4E);
-    final muted = Colors.grey.shade400;
+        isDark ? const Color(0xFFFDA4AF) : const Color(0xFFC3122F);
+    final muted = context.tokens.muted;
     final chipBg = isLiked
         ? (isDark ? const Color(0xFF5C1A1A) : const Color(0xFFFBE9EC))
-        : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04));
+        : (isDark
+            ? Colors.white.withOpacity(0.06)
+            : Colors.black.withOpacity(0.04));
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Compact heart — same visual height as comment icon
-        GestureDetector(
-          onTap: onToggleLike,
-          behavior: HitTestBehavior.opaque,
-          child: Icon(
-            isLiked ? Icons.favorite : Icons.favorite_border,
-            size: 20.sp,
-            color: isLiked ? likedColor : muted,
+        Semantics(
+          button: true,
+          selected: isLiked,
+          label: context.tr(AppStrings.likeTag),
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: onToggleLike,
+            behavior: HitTestBehavior.opaque,
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                child: Align(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Icon(
+                      isLiked ? Icons.favorite : Icons.favorite_border,
+                      size: 20.sp,
+                      color: isLiked ? likedColor : muted,
+                    ))),
           ),
         ),
-        SizedBox(width: 6.w),
         // Count chip — horizontal tap target, compact vertically
         GestureDetector(
           onTap: likesCount > 0 ? () => _openLikers(context) : null,
           behavior: HitTestBehavior.opaque,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(minHeight: 32),
+            alignment: Alignment.center,
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
             decoration: BoxDecoration(
               color: chipBg,
