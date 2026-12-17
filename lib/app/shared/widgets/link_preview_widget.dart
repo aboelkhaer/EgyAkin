@@ -377,14 +377,14 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
       color: isDarkMode ? AppColors.darkBorder : Colors.grey[100],
       child: Row(
         children: [
-          const Icon(Icons.link, color: Colors.blue, size: 24),
+          Icon(Icons.link, color: isDarkMode ? AppColors.darkPrimaryText : AppColors.primary, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Link',
+                  context.tr('Link'),
                   style: TextStyle(
                     color: isDarkMode
                         ? AppColors.darkDescription
@@ -396,8 +396,8 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
                 const SizedBox(height: 4),
                 Text(
                   widget.url,
-                  style: const TextStyle(
-                    color: Colors.blue,
+                  style: TextStyle(
+                    color: isDarkMode ? AppColors.darkPrimaryText : AppColors.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -417,7 +417,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
               ],
             ),
           ),
-          const Icon(Icons.open_in_new, color: Colors.blue, size: 20),
+          Icon(Icons.open_in_new, color: isDarkMode ? AppColors.darkPrimaryText : AppColors.primary, size: 20),
         ],
       ),
     );
@@ -485,13 +485,13 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
             ],
           ),
           if (_isTikTok)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Tap to watch on TikTok',
-                style: TextStyle(
+                context.tr('Tap to watch on TikTok'),
+                style: const TextStyle(
                   fontSize: 12,
-                  color: Colors.blue,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w500,
                 ),
               ),

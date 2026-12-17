@@ -419,7 +419,7 @@
   "Search for doses": "البحث عن الجرعات",
   "s Outcome": " نتيجة",
   "To add outcome you must verify your syndicate card.": "يجب عليك التحقق من رقم النقابة لإضافة نتيجة.",
-  "Patient comments": "تعليقات علي المريض",
+  "Patient comments": "تعليقات على المريض",
   "Request Consultation": "طلب الاستشارة",
   "Sections": "الأقسام",
   "From Doctor": "من الطبيب",
@@ -482,7 +482,7 @@
   "Submitted by": "ارسل بواسطة",
   "You must verify your email address to enjoy all features": "يجب عليك تفعيل عنوان بريدك الإلكتروني لتتمكن من الاستفادة من جميع الميزات",
   "To add patients, you must verify your syndicate card": "لإضافة مرضى يجب التحقق من بطاقة النقابة",
-  "The Syndicate card is being processed for verification.": "في انتظار الموافقة علي كارت النقابة...",
+  "The Syndicate card is being processed for verification.": "في انتظار الموافقة على بطاقة النقابة...",
   "Filter": "فلتر",
   "Add doctors to consultation": "إضافة أطباء إلى الاستشارة",
   "Create Group": "إنشاء مجموعة",
@@ -1427,5 +1427,7 @@
   "Obesity": "سمنة",
   "Obesity Class I": "سمنة درجة أولى",
   "Obesity Class Ii": "سمنة درجة ثانية",
-  "Obesity Class Iii": "سمنة درجة ثالثة"
+  "Obesity Class Iii": "سمنة درجة ثالثة",
+  "Link": "رابط",
+  "Tap to watch on TikTok": "اضغط للمشاهدة على TikTok"
 }

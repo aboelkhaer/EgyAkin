@@ -271,9 +271,9 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.purple.shade400,
+            const Color(0xFF7D1A2D),
             const Color(0xFFC3122F),
-            Colors.orange.shade400,
+            const Color(0xFFD2566A),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -281,7 +281,7 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
         borderRadius: widget.borderRadius ?? BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.purple.withValues(alpha: 0.4),
+            color: const Color(0xFFC3122F).withValues(alpha: 0.35),
             blurRadius: 8,
             offset: const Offset(0, 2),
             spreadRadius: 1,
