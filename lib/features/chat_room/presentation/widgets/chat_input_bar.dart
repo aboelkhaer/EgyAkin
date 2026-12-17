@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
@@ -972,7 +973,7 @@ class _ChatInputBarState extends State<ChatInputBar>
               letterSpacing: 0.3,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: _willCancel
-                  ? const Color(0xFFD23A4E)
+                  ? context.tokens.danger
                   : (isDarkMode ? Colors.white : AppColors.title),
             ),
           ),
@@ -1014,7 +1015,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
                             color: _willCancel
-                                ? const Color(0xFFD23A4E)
+                                ? context.tokens.danger
                                 : (isDarkMode
                                       ? Colors.white60
                                       : AppColors.description),

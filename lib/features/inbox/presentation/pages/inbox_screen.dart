@@ -371,7 +371,7 @@ class _InboxScreenState extends State<InboxScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               context.tr(AppStrings.delete),
-              style: const TextStyle(color: Color(0xFFD23A4E)),
+              style: TextStyle(color: context.tokens.danger),
             ),
           ),
         ],

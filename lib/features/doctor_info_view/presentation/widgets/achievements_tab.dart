@@ -707,7 +707,7 @@ class _AchievementCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFC96A12),
+                      color: context.tokens.warning,
                     ),
                   ),
                 ],

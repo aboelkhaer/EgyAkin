@@ -238,7 +238,7 @@ class _PatientSectionDetailsScreenState
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 fontWeight: FontWeight.w500,
-                                                color: const Color(0xFFD23A4E),
+                                                color: context.tokens.danger,
                                               ),
                                             ),
                                           ],

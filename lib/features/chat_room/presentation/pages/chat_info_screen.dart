@@ -1248,7 +1248,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                               ? context.tr(AppStrings.unblock)
                                               : context.tr(AppStrings.block),
                                           style: TextStyle(
-                                            color: const Color(0xFFD23A4E),
+                                            color: context.tokens.danger,
                                             fontSize: 13.sp,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -1412,7 +1412,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                     : Text(
                                         context.tr(AppStrings.leaveGroup),
                                         style: TextStyle(
-                                          color: const Color(0xFFD23A4E),
+                                          color: context.tokens.danger,
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -2083,7 +2083,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                               child: Text(
                                 _error!,
                                 style: TextStyle(
-                                  color: const Color(0xFFD23A4E),
+                                  color: context.tokens.danger,
                                   fontSize: 10.5.sp,
                                   fontWeight: FontWeight.w500,
                                 ),

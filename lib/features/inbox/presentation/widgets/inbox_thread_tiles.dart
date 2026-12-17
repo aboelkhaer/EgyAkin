@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -313,7 +314,7 @@ class InboxThreadCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 8.sp,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFC96A12),
+                                  color: context.tokens.warning,
                                 ),
                               ),
                             ),
@@ -337,7 +338,7 @@ class InboxThreadCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 8.sp,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFD23A4E),
+                                  color: context.tokens.danger,
                                 ),
                               ),
                             ),

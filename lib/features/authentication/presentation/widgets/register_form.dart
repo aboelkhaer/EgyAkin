@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
@@ -612,7 +613,7 @@ class _MultiSelectField extends StatelessWidget {
                 padding: EdgeInsets.only(top: 4.h),
                 child: Text(
                   state.errorText!,
-                  style: TextStyle(color: const Color(0xFFD23A4E), fontSize: 11.sp),
+                  style: TextStyle(color: context.tokens.danger, fontSize: 11.sp),
                 ),
               ),
           ],

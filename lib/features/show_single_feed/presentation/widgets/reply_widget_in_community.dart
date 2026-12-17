@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
@@ -343,7 +344,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                             fontSize: 10.5.sp,
                                             fontWeight: FontWeight.w700,
                                             color: replyModel.isLiked == true
-                                                ? const Color(0xFFD23A4E)
+                                                ? context.tokens.danger
                                                 : HomeDashboardColors
                                                     .subtitle(isDark),
                                           ),

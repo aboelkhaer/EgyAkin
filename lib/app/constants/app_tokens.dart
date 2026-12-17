@@ -246,7 +246,7 @@ class AppPalette {
     warning: Color(0xFFFDB022),
     warningSoft: Color(0xFF463619),
     warningText: Color(0xFFFDB022),
-    danger: Color(0xFFE4677A),
+    danger: Color(0xFFEE7D8E),
     dangerSoft: Color(0xFF4A2329),
     dangerBorder: Color(0x59E4677A),
     info: Color(0xFFFFB3BD),

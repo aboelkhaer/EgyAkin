@@ -165,7 +165,7 @@ class _CreatePostInCommunityScreenState
               },
               child: Text(
                 context.tr(AppStrings.delete),
-                style: const TextStyle(color: Color(0xFFD23A4E)),
+                style: TextStyle(color: context.tokens.danger),
               ),
             ),
           ],
@@ -1559,7 +1559,7 @@ class _CharacterMeter extends StatelessWidget {
                                                   style: TextStyle(
             fontSize: 10.sp,
             fontWeight: FontWeight.w600,
-            color: nearLimit ? const Color(0xFFD23A4E) : palette.muted,
+            color: nearLimit ? context.tokens.danger : palette.muted,
             letterSpacing: 0.2,
           ),
         ),

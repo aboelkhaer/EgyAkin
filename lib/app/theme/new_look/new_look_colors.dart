@@ -171,7 +171,7 @@ class NewLookColors extends ThemeExtension<NewLookColors> {
     onPrimary: Color(0xFFFFFFFF),
     accent: Color(0xFFFF6B7C),
     onAccent: Color(0xFF1E1A1C),
-    danger: Color(0xFFE4677A),
+    danger: Color(0xFFEE7D8E),
     dangerFill: Color(0xFF4A2329),
     warning: Color(0xFFFDB022),
     warningFill: Color(0xFF463619),

@@ -756,7 +756,7 @@ class _ReadingFieldTile extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 9.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFD23A4E),
+                                  color: context.tokens.danger,
                                 ),
                               ),
                           ],

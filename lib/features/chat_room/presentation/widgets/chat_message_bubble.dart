@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -1207,7 +1208,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFFD23A4E),
+                color: context.tokens.danger,
               ),
             ),
           ),

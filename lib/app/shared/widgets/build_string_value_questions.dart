@@ -248,7 +248,7 @@ class _CompactQuestionTextFieldState extends State<_CompactQuestionTextField> {
                           : TextStyle(
                               fontSize: 9.sp,
                               height: 1.2,
-                              color: const Color(0xFFD23A4E),
+                              color: context.tokens.danger,
                             ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'dart:developer';
 
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
@@ -810,7 +811,7 @@ class _CompactDoubleQuestionFieldState
                   style: TextStyle(
                     fontSize: 9.sp,
                     height: 1.2,
-                    color: const Color(0xFFD23A4E),
+                    color: context.tokens.danger,
                   ),
                 ),
               ),
