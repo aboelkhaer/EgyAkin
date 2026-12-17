@@ -267,10 +267,11 @@ class _MyAppState extends State<MyApp> {
                 designSize: responsiveDesignSize(MediaQuery.sizeOf(context)),
                 minTextAdapt: true,
                 splitScreenMode: true,
-                child: MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: const TextScaler.linear(1.0)),
+                // Follow the phone's text size up to 1.3x; screens were
+                // checked at that size. Never smaller than the design.
+                child: MediaQuery.withClampedTextScaling(
+                  minScaleFactor: 1.0,
+                  maxScaleFactor: 1.3,
                   child: AnimatedTheme(
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeInOut,

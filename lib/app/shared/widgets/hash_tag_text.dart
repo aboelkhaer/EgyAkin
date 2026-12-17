@@ -274,6 +274,9 @@ class _HashtagTextState extends State<HashtagText> {
       text: span,
       maxLines: widget.trimLines,
       textDirection: _getTextDirection(widget.content),
+      // Measure at the user's text size, or "See more" is decided on
+      // smaller text than what is drawn.
+      textScaler: MediaQuery.textScalerOf(context),
     );
     tp.layout(maxWidth: maxWidth);
     return tp.didExceedMaxLines;
