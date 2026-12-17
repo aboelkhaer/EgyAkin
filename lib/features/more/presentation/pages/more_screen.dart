@@ -739,7 +739,7 @@ class _SyndicateTile extends StatelessWidget {
 
     return _MoreTile(
       isDark: isDark,
-      iconBg: const Color(0xFFC96A12),
+      iconBg: isPending ? const Color(0xFFC96A12) : const Color(0xFFD2566A),
       icon: Icons.badge_outlined,
       title: isPending
           ? context.tr(AppStrings.waitingForApproval)

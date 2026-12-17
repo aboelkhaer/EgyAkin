@@ -1908,7 +1908,7 @@ class _StatsGrid extends StatelessWidget {
               child: _StatTile(
                 isDark: isDark,
                 icon: Icons.bookmark_rounded,
-                iconBg: const Color(0xFF3B78E0),
+                iconBg: const Color(0xFFD2566A),
                 value: savedPosts,
                 label: context.tr(AppStrings.savedPosts),
                 onTap: onSaved,
@@ -1919,7 +1919,7 @@ class _StatsGrid extends StatelessWidget {
               child: _StatTile(
                 isDark: isDark,
                 icon: Icons.article_rounded,
-                iconBg: const Color(0xFF2E8F5A),
+                iconBg: const Color(0xFFD2566A),
                 value: allPosts,
                 label: context.tr(AppStrings.allPosts),
                 onTap: onAllPosts,

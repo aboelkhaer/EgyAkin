@@ -363,7 +363,7 @@ class _SyndicateRow extends StatelessWidget {
     final isPending = homeDataModel.isSyndicateCardRequired ==
         VerificationBySyndicateCard.Pending.name;
     return SettingsRow(
-      color: const Color(0xFFC96A12),
+      color: isPending ? const Color(0xFFC96A12) : const Color(0xFFD2566A),
       icon: Icons.badge_outlined,
       title: isPending
           ? context.tr(AppStrings.waitingForApproval)
