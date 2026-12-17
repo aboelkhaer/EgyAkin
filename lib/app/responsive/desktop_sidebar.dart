@@ -183,7 +183,7 @@ class _SidebarContent extends StatelessWidget {
       case DesktopDestination.profile:
         _goToTab(homeCubit.profileTabIndex);
       case DesktopDestination.notifications:
-        HomeActions.openNotifications(homeCubit);
+        HomeActions.openDesktopNotifications(homeCubit);
       case DesktopDestination.gfrCalculator:
         HomeActions.openGfrCalculator(home);
       case DesktopDestination.consultations:

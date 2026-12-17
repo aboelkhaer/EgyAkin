@@ -106,32 +106,45 @@ abstract final class HomeActions {
   }
 
   /// Opens the notifications page and clears the unread badge.
+  /// Phone / narrow layout: always a normal push (bottom nav unchanged).
   static void openNotifications(HomeCubit cubit) {
     if (cubit.isUnreadNotification ||
         (int.tryParse(cubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0) {
       cubit.removeNotificationCount();
     }
-    final args = AppRoutesArgs.notificationRouteArgs(
-      currentDoctorModel: cubit.currentDoctorModel,
-      accountVerification: cubit.accountVerification ?? false,
-      isSyndicateCardRequired: cubit.isSyndicateCardRequired,
-      currentDoctorRole: cubit.currentDoctorRole,
-      currentDoctorPoints: cubit.doctorScore == null
-          ? 0
-          : int.tryParse(cubit.doctorScore!) ?? 0,
-      homeDataModel: cubit.homeDataModel,
-    );
-    final ctx = navigatorKey.currentContext;
-    if (ctx != null && ctx.isDesktopLayout) {
-      openDesktopFullscreen(
-        routeName: AppRoutes.notification,
-        arguments: args,
-      );
-      return;
-    }
     navigatorKey.currentState?.pushNamed(
       AppRoutes.notification,
-      arguments: args,
+      arguments: AppRoutesArgs.notificationRouteArgs(
+        currentDoctorModel: cubit.currentDoctorModel,
+        accountVerification: cubit.accountVerification ?? false,
+        isSyndicateCardRequired: cubit.isSyndicateCardRequired,
+        currentDoctorRole: cubit.currentDoctorRole,
+        currentDoctorPoints: cubit.doctorScore == null
+            ? 0
+            : int.tryParse(cubit.doctorScore!) ?? 0,
+        homeDataModel: cubit.homeDataModel,
+      ),
+    );
+  }
+
+  /// Desktop sidebar: Notifications as a replaced full-content route.
+  static void openDesktopNotifications(HomeCubit cubit) {
+    if (cubit.isUnreadNotification ||
+        (int.tryParse(cubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0) {
+      cubit.removeNotificationCount();
+    }
+    openDesktopFullscreen(
+      routeName: AppRoutes.notification,
+      arguments: AppRoutesArgs.notificationRouteArgs(
+        currentDoctorModel: cubit.currentDoctorModel,
+        accountVerification: cubit.accountVerification ?? false,
+        isSyndicateCardRequired: cubit.isSyndicateCardRequired,
+        currentDoctorRole: cubit.currentDoctorRole,
+        currentDoctorPoints: cubit.doctorScore == null
+            ? 0
+            : int.tryParse(cubit.doctorScore!) ?? 0,
+        homeDataModel: cubit.homeDataModel,
+      ),
     );
   }
 
