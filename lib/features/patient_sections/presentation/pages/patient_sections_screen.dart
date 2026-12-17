@@ -1260,7 +1260,7 @@ class _CollapsingHeader extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w700,
-                    color: primary,
+                    color: isDark ? AppColors.darkPrimaryText : primary,
                   ),
                 ),
               ),

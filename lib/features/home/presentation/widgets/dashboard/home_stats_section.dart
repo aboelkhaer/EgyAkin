@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
@@ -137,9 +138,9 @@ class _StatCard extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                      fontSize: 8.sp,
+                      fontSize: 9.5.sp,
                       fontWeight: FontWeight.w700,
-                      color: HomeLook.of(context).success,
+                      color: context.tokens.successText,
                     ),
                   ),
                 ),

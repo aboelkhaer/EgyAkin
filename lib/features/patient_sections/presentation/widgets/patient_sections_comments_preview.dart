@@ -136,8 +136,8 @@ class _PatientSectionsCommentsPreviewState
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
                   color: isDark
-                      ? const Color(0xFF948A7B)
-                      : const Color(0xFF948A7B),
+                      ? const Color(0xFFB0A797)
+                      : const Color(0xFF766D60),
                 ),
               ),
               if (_totalCount > 0) ...[

@@ -240,7 +240,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                     ? t.muted
                     : isDarkMode
                         ? AppColors.darkDescription
-                        : Colors.grey,
+                        : const Color(0xFF6A6470),
                 fontSize: desktop ? 15 : 12.sp),
             errorStyle: widget.isOTP
                 ? const TextStyle(height: 0, fontSize: 0)

@@ -330,7 +330,10 @@ class NotificationAvatar extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: context.isDesktopLayout ? 14 : 14.sp,
-            color: accent,
+            // Dark tiles: lift the letter so it reads on the tinted circle.
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Color.lerp(accent, Colors.white, 0.55)
+                : accent,
           ),
         ),
       ),

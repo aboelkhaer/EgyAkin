@@ -594,7 +594,7 @@ class _NotificationHeader extends StatelessWidget {
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.3,
-                            color: accent,
+                            color: isDark ? AppColors.darkPrimaryText : accent,
                           ),
                         ),
                         SizedBox(height: 2.h),
@@ -619,7 +619,7 @@ class _NotificationHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white60 : muted,
+                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
                 ),
               ),
             ],

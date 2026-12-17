@@ -513,7 +513,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
         final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
-        final muted = isDark ? AppColors.darkDescription : Colors.grey;
+        final muted = isDark ? AppColors.darkDescription : const Color(0xFF6A6470);
         final title = isDark ? AppColors.darkTitle : const Color(0xFF16131A);
         // Desktop: 44px field, 15px text, token colours.
         final desktop = context.isDesktopLayout;

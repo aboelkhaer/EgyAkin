@@ -2179,7 +2179,9 @@ class _SignOutCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5.sp,
                           fontWeight: FontWeight.w700,
-                          color: HomeDashboardColors.danger,
+                          color: isDark
+                              ? const Color(0xFFFF8A8A)
+                              : HomeDashboardColors.danger,
                         ),
                       ),
               ),
