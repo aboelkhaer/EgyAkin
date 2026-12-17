@@ -62,7 +62,7 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.general),
       rows: [
         SettingsRow(
-          color: const Color(0xFF3B78E0),
+          color: const Color(0xFFD2566A),
           icon: Icons.calculate_outlined,
           title: context.tr(AppStrings.gfrCalculator),
           subtitle: context.tr(AppStrings.clinicalTools),
@@ -82,7 +82,7 @@ class DesktopSettingsView extends StatelessWidget {
       title: context.tr(AppStrings.privacySecurity),
       rows: [
         SettingsRow(
-          color: const Color(0xFF2E8F5A),
+          color: const Color(0xFFD2566A),
           icon: Icons.lock_outline_rounded,
           title: context.tr(AppStrings.changePassword),
           subtitle: context.tr(AppStrings.accountSecurity),
@@ -133,7 +133,7 @@ class DesktopSettingsView extends StatelessWidget {
           onTap: onContactUs,
         ),
         SettingsRow(
-          color: const Color(0xFFC96A12),
+          color: const Color(0xFFD2566A),
           icon: Icons.info_outline_rounded,
           title: context.tr(AppStrings.aboutUs),
           subtitle: context.tr(AppStrings.aboutEgyAkin),

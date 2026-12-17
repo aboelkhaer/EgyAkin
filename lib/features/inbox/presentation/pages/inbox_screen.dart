@@ -882,18 +882,9 @@ class _InboxScreenState extends State<InboxScreen> {
               loading: () => InboxLoadingShimmer(isDark: isDark),
               error: (message) => Scaffold(
                 backgroundColor: scaffold,
-                body: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(message),
-                      SizedBox(height: 12.h),
-                      TextButton(
-                        onPressed: () => inboxCubit.refresh(),
-                        child: Text(context.tr(AppStrings.tryAgain)),
-                      ),
-                    ],
-                  ),
+                body: LoadErrorView(
+                  message: message,
+                  onRetry: () => inboxCubit.refresh(),
                 ),
               ),
               loaded: (threads, counts, filter, isLastPage, currentPage,

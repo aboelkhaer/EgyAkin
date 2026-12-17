@@ -78,7 +78,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, doctorId: '9');
-    expect(find.text("Dr.Sara's Patients"), findsWidgets);
+    expect(find.text("Dr. Sara's Patients"), findsWidgets);
     expect(find.textContaining('Ahmed Samir'), findsWidgets);
     expect(find.byType(AppSegmentedTabs), findsNothing);
     expect(find.text(AppStrings.searchPatients), findsNothing);

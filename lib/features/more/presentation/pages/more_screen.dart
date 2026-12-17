@@ -220,7 +220,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF3B78E0),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.calculate_outlined,
                             title: context.tr(AppStrings.gfrCalculator),
                             subtitle: context.tr(AppStrings.clinicalTools),
@@ -260,7 +260,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF3B78E0),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.local_library_outlined,
                             title: context.tr(AppStrings.kidneyGuides),
                             subtitle:
@@ -270,7 +270,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFF97316),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.ondemand_video_outlined,
                             title: context.tr(AppStrings.videoLibrary),
                             subtitle:
@@ -302,7 +302,7 @@ class _MoreScreenState extends State<MoreScreen> {
                         children: [
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFF2E8F5A),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.lock_outline_rounded,
                             title: context.tr(AppStrings.changePassword),
                             subtitle: context.tr(AppStrings.accountSecurity),
@@ -375,7 +375,7 @@ class _MoreScreenState extends State<MoreScreen> {
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,
-                            iconBg: const Color(0xFFC96A12),
+                            iconBg: const Color(0xFFD2566A),
                             icon: Icons.info_outline_rounded,
                             title: context.tr(AppStrings.aboutUs),
                             subtitle: context.tr(AppStrings.aboutEgyAkin),

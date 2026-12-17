@@ -217,7 +217,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
 
   String _title(BuildContext context) => _isOwnProfile
       ? context.tr(AppStrings.patients)
-      : 'Dr.${capitalizeFirstText(widget.doctorFirstName)}\'s ${LocalizationService.instance.translate(AppStrings.patients)}';
+      : 'Dr. ${capitalizeFirstText(widget.doctorFirstName)}\'s ${LocalizationService.instance.translate(AppStrings.patients)}';
 
   /// Desktop: the shared patients table, with My / Marked on the own
   /// profile and only this doctor's patients otherwise.

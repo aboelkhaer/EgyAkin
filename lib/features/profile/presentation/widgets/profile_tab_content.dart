@@ -542,7 +542,7 @@ class ProfileTabContent extends StatelessWidget {
       items.add(
         _MenuItemData(
           icon: Icons.chat_bubble_outline_rounded,
-          iconBg: const Color(0xFF3B78E0),
+          iconBg: const Color(0xFFD2566A),
           title: context.tr(AppStrings.consultation),
           subtitle: context.tr(AppStrings.initateOrViewConsultations),
           onTap: () {
@@ -565,7 +565,7 @@ class ProfileTabContent extends StatelessWidget {
       items.add(
         _MenuItemData(
           icon: Icons.emoji_events_outlined,
-          iconBg: const Color(0xFFC96A12),
+          iconBg: const Color(0xFFD2566A),
           title: context.tr(AppStrings.achievements),
           subtitle: context.tr(AppStrings.exploreYourAccomplishments),
           onTap: () {
@@ -595,7 +595,7 @@ class ProfileTabContent extends StatelessWidget {
     items.add(
       _MenuItemData(
         icon: Icons.tune_rounded,
-        iconBg: const Color(0xFF2E8F5A),
+        iconBg: const Color(0xFFD2566A),
         title: context.tr(AppStrings.settingsAndMore),
         subtitle: context.tr(AppStrings.settingsAndMoreSubtitle),
         onTap: () {
@@ -1302,8 +1302,8 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
                       ? const [
                           Color(0xFF342E31),
                           Color(0xFF8E0E23),
-                          Color(0xFF0E7490),
-                          Color(0xFF134E4A),
+                          Color(0xFF5A1626),
+                          Color(0xFF41131F),
                         ]
                       : const [
                           Color(0xFFFFB3BD),
@@ -1347,7 +1347,7 @@ class _ProfileBannerArtState extends State<_ProfileBannerArt>
               child: _GlowOrb(
                 size: 110,
                 color: isDark
-                    ? const Color(0xFFF0ABFC).withOpacity(0.45)
+                    ? const Color(0xFFFFB3BD).withOpacity(0.35)
                     : Colors.white.withOpacity(0.55),
               ),
             ),

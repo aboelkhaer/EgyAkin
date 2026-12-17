@@ -20,7 +20,7 @@ String doctorName({
     if (body.isEmpty) return '';
     return body.startsWith('Dr.') || body.startsWith('Dr ')
         ? body
-        : 'Dr.$body';
+        : 'Dr. $body';
   }
   if (lastCap.isEmpty) return firstCap;
   return '$firstCap $lastCap';
