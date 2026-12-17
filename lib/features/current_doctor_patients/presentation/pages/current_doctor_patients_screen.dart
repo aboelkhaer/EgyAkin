@@ -132,7 +132,7 @@ class _CurrentDoctorPatientsScreenState
                               }
                               final shown = response.data?.data?.length ?? 0;
                               return Padding(
-                                padding: EdgeInsets.only(right: 4.w),
+                                padding: EdgeInsetsDirectional.only(end: 4.w),
                                 child: FadeIn(
                                   child: Text(
                                     '$shown ${context.tr(AppStrings.of)} ${cubit.totalPatientInFilter}',

@@ -296,7 +296,7 @@ class _EmojiFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(right: 4.w),
+      padding: EdgeInsetsDirectional.only(end: 4.w),
       child: Material(
         color: selected
             ? (isDark ? Colors.white.withOpacity(0.12) : Colors.white)

@@ -332,9 +332,9 @@ class HomePatientCard extends StatelessWidget {
                   width: 5.w,
                   decoration: BoxDecoration(
                     color: accent,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(20.r),
-                      bottomLeft: Radius.circular(20.r),
+                    borderRadius: BorderRadiusDirectional.only(
+                      topStart: Radius.circular(20.r),
+                      bottomStart: Radius.circular(20.r),
                     ),
                   ),
                 ),
@@ -721,7 +721,7 @@ class _PatientMetricsRow extends StatelessWidget {
         ),
         Expanded(
           child: Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -745,7 +745,7 @@ class _PatientMetricsRow extends StatelessWidget {
                     deltaLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w700,

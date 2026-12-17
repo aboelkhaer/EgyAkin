@@ -1268,7 +1268,7 @@ class _CollapsingHeader extends StatelessWidget {
           ),
           ClipRect(
             child: Align(
-              alignment: Alignment.topLeft,
+              alignment: AlignmentDirectional.topStart,
               heightFactor: subtitleOpacity,
               child: Opacity(
                 opacity: subtitleOpacity,

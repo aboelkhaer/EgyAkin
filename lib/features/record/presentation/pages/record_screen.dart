@@ -1257,7 +1257,7 @@ class _ProfessionalAnalysisLoaderState
                         final w = (maxW * widthFactor).clamp(0.0, maxW);
                         if (w < 1) return const SizedBox.shrink();
                         return Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: AnimatedBuilder(
                             animation: _shimmer,
                             builder: (context, child) {

@@ -599,7 +599,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                       height: kSectionQuestionFieldHeight,
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(horizontal: 12.w),
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCardBG : AppColors.subBG,
                         borderRadius: BorderRadius.circular(10),

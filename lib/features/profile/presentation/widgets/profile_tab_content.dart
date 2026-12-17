@@ -2164,7 +2164,7 @@ class _SignOutCard extends StatelessWidget {
               Expanded(
                 child: loading
                     ? Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: SizedBox(
                           width: 18.r,
                           height: 18.r,

@@ -47,7 +47,7 @@ class HomeTabLoading extends StatelessWidget {
           _FadeIn(
             delayMs: 70,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Shimmer.fromColors(
                 baseColor: base,
                 highlightColor: highlight,
@@ -271,7 +271,7 @@ class _SearchSkeleton extends StatelessWidget {
           color: bone,
           borderRadius: BorderRadius.circular(12.r),
         ),
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: _Bone(width: 160.w, height: 10.h, color: bone, radius: 5.r),
       ),
     );
@@ -297,7 +297,7 @@ class _StatsSkeleton extends StatelessWidget {
       children: List.generate(3, (i) {
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(left: i == 0 ? 0 : 8.w),
+            padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
             child: Shimmer.fromColors(
               baseColor: base,
               highlightColor: highlight,
@@ -663,7 +663,7 @@ class _ToolsSkeleton extends StatelessWidget {
         children: List.generate(4, (i) {
           return Expanded(
             child: Padding(
-              padding: EdgeInsets.only(left: i == 0 ? 0 : 8.w),
+              padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
                 decoration: HomeLook.of(context).card(),
@@ -720,7 +720,7 @@ class _WeekSkeleton extends StatelessWidget {
               children: List.generate(3, (i) {
                 return Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(left: i == 0 ? 0 : 8.w),
+                    padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8.w),
                     child: Column(
                       children: [
                         _Bone(

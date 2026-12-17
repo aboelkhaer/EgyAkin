@@ -381,7 +381,7 @@ class _UnavailableBody extends StatelessWidget {
       children: [
         SizedBox(height: top + 8.h),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: IconButton(
             onPressed: onBack,
             icon: Icon(

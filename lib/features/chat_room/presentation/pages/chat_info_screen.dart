@@ -1276,7 +1276,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                     if (widget.isGroup) ...[
                       SizedBox(height: 18.h),
                       Padding(
-                        padding: EdgeInsets.only(left: 4.w, bottom: 6.h),
+                        padding: EdgeInsetsDirectional.only(start: 4.w, bottom: 6.h),
                         child: Row(
                           children: [
                             Expanded(

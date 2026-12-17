@@ -1741,11 +1741,11 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
             opacity: moreOnLeft ? 1 : 0,
             duration: const Duration(milliseconds: 180),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: SizedBox(
                 width: isRtl ? 36.w : fadeWidth,
                 child: Stack(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   children: [
                     Container(
                       width: fadeWidth + (isRtl ? 8.w : 0),
@@ -1762,7 +1762,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                     ),
                     if (isRtl)
                       Padding(
-                        padding: EdgeInsets.only(left: 4.w),
+                        padding: EdgeInsetsDirectional.only(start: 4.w),
                         child: Container(
                           width: 18.r,
                           height: 18.r,
@@ -1804,11 +1804,11 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
             opacity: moreOnRight ? 1 : 0,
             duration: const Duration(milliseconds: 180),
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: SizedBox(
                 width: isRtl ? fadeWidth : 36.w,
                 child: Stack(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   children: [
                     Container(
                       width: fadeWidth + (isRtl ? 0 : 8.w),
@@ -1825,7 +1825,7 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
                     ),
                     if (!isRtl)
                       Padding(
-                        padding: EdgeInsets.only(right: 4.w),
+                        padding: EdgeInsetsDirectional.only(end: 4.w),
                         child: Container(
                           width: 18.r,
                           height: 18.r,

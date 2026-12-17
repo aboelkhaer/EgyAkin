@@ -43,10 +43,10 @@ class PatientCommentsLoadingList extends StatelessWidget {
                   height: 78.h,
                   decoration: BoxDecoration(
                     color: bone,
-                    borderRadius: BorderRadius.only(
-                      topRight: Radius.circular(16.r),
-                      bottomLeft: Radius.circular(16.r),
-                      bottomRight: Radius.circular(16.r),
+                    borderRadius: BorderRadiusDirectional.only(
+                      topEnd: Radius.circular(16.r),
+                      bottomStart: Radius.circular(16.r),
+                      bottomEnd: Radius.circular(16.r),
                     ),
                   ),
                 ),

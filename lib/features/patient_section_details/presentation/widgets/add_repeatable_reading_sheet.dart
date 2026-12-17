@@ -629,7 +629,7 @@ class _ReadingFieldTile extends StatelessWidget {
 
     if (valueLineHeight == null) {
       return Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(
           value ?? '',
           style: TextStyle(
@@ -647,7 +647,7 @@ class _ReadingFieldTile extends StatelessWidget {
         height: valueLineHeight,
         width: double.infinity,
         child: Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: child,
         ),
       );
@@ -657,7 +657,7 @@ class _ReadingFieldTile extends StatelessWidget {
       height: valueLineHeight,
       width: double.infinity,
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(
           value ?? '',
           style: TextStyle(
@@ -773,7 +773,7 @@ class _ReadingFieldTile extends StatelessWidget {
                   ),
                   if (trailing != null)
                     Padding(
-                      padding: EdgeInsets.only(left: 6.w),
+                      padding: EdgeInsetsDirectional.only(start: 6.w),
                       child: trailing,
                     ),
                 ],
@@ -927,7 +927,7 @@ class _QuickChips extends StatelessWidget {
             final isSelected = selectedIndex == index;
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(left: index == 0 ? 0 : 6.w),
+                padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : 6.w),
                 child: GestureDetector(
                   onTap: () => onSelected(index),
                   child: Container(

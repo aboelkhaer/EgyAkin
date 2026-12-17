@@ -61,7 +61,7 @@ class LoadingForGroupRow extends StatelessWidget {
                                     ),
                                   ),
                             Padding(
-                              padding: EdgeInsets.only(left: isTrends ? 0 : 10),
+                              padding: EdgeInsetsDirectional.only(start: isTrends ? 0 : 10),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,

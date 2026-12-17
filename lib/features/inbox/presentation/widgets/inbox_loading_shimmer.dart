@@ -93,7 +93,7 @@ class InboxLoadingShimmer extends StatelessWidget {
                         Row(
                           children: List.generate(4, (i) {
                             return Padding(
-                              padding: EdgeInsets.only(right: 8.w),
+                              padding: EdgeInsetsDirectional.only(end: 8.w),
                               child: Container(
                                 height: 30.h,
                                 width: (56 + i * 10).w,
@@ -185,7 +185,7 @@ class _ThreadRowBone extends StatelessWidget {
                     children: [
                       Expanded(
                         child: FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           widthFactor: titleWidth,
                           child: Container(
                             height: 11.h,
@@ -208,7 +208,7 @@ class _ThreadRowBone extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
                   FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     widthFactor: previewWidth,
                     child: Container(
                       height: 9.h,
@@ -220,7 +220,7 @@ class _ThreadRowBone extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     widthFactor: previewWidth * 0.65,
                     child: Container(
                       height: 9.h,

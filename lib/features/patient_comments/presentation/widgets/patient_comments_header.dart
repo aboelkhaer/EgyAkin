@@ -87,7 +87,7 @@ class PatientCommentsHeader extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: EdgeInsets.only(left: 12.w, right: 4.w),
+              padding: EdgeInsetsDirectional.only(start: 12.w, end: 4.w),
               child: Row(
                 children: [
                   Container(

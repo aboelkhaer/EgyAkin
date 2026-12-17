@@ -737,7 +737,7 @@ class _FilterHeader extends StatelessWidget {
               ),
               if (activeCount > 0)
                 Container(
-                  margin: EdgeInsets.only(right: 4.w),
+                  margin: EdgeInsetsDirectional.only(end: 4.w),
                   padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
                   decoration: BoxDecoration(
                     color: primary.withValues(alpha: isDark ? 0.28 : 0.14),

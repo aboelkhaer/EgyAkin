@@ -1285,7 +1285,7 @@ class _SwipeToReplyWrapperState extends State<_SwipeToReplyWrapper>
           children: [
             if (progress > 0.08)
               Padding(
-                padding: EdgeInsets.only(left: 10.w),
+                padding: EdgeInsetsDirectional.only(start: 10.w),
                 child: Opacity(
                   opacity: progress,
                   child: Transform.scale(
@@ -1433,7 +1433,7 @@ class _LongPressMessageTile extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       widthFactor: selectionMode ? 1 : 0,
                       child: Padding(
-                        padding: EdgeInsets.only(left: 8.w, right: 2.w),
+                        padding: EdgeInsetsDirectional.only(start: 8.w, end: 2.w),
                         child: AnimatedScale(
                           duration: selectAnim,
                           curve: selectCurve,

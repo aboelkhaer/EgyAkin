@@ -534,7 +534,7 @@ class _HistoryEntryCard extends StatelessWidget {
           ] else ...[
             SizedBox(height: 10.h),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: _HistoryResultColumn(
                 resultText: resultText,
                 primaryEgfr: primaryEgfr,

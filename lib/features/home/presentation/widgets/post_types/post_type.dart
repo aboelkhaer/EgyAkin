@@ -51,9 +51,9 @@ class PostType extends StatelessWidget {
                     postModel.mediaPath!.isEmpty
                         ? const SizedBox.shrink()
                         : ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(8),
-                                bottomLeft: Radius.circular(8)),
+                            borderRadius: const BorderRadiusDirectional.only(
+                                topStart: Radius.circular(8),
+                                bottomStart: Radius.circular(8)),
                             child: Hero(
                               tag: 'postImage${postModel.id}',
                               child: CachedNetworkImage(

@@ -1188,7 +1188,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
               onTap: onResend,
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: EdgeInsets.only(right: 6.w, bottom: 2.h),
+                padding: EdgeInsetsDirectional.only(end: 6.w, bottom: 2.h),
                 child: Icon(
                   Icons.error_rounded,
                   size: 20.sp,
@@ -1204,7 +1204,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
           onTap: onResend,
           behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: EdgeInsets.only(right: 2.w),
+            padding: EdgeInsetsDirectional.only(end: 2.w),
             child: Text(
               context.tr(AppStrings.resend),
               style: TextStyle(

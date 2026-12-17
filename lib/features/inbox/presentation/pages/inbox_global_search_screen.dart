@@ -805,7 +805,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: 4.w, bottom: 2.h),
+      padding: EdgeInsetsDirectional.only(start: 4.w, bottom: 2.h),
       child: Text(
         label.toUpperCase(),
         style: TextStyle(
@@ -1092,7 +1092,7 @@ class _MessageResultTile extends StatelessWidget {
                           ),
                           if (time.isNotEmpty)
                             Padding(
-                              padding: EdgeInsets.only(left: 8.w),
+                              padding: EdgeInsetsDirectional.only(start: 8.w),
                               child: Text(
                                 time,
                                 style: TextStyle(

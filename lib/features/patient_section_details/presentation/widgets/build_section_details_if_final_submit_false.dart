@@ -649,7 +649,7 @@ class _RemoveAllFilesAction extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: EdgeInsets.only(left: 8.w),
+        padding: EdgeInsetsDirectional.only(start: 8.w),
         child: Text(
           context.tr(AppStrings.removeAll),
           style: TextStyle(

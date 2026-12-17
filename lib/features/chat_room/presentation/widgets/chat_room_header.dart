@@ -210,7 +210,7 @@ class ChatRoomHeader extends StatelessWidget {
                               ),
                             if (onInfo != null)
                               Padding(
-                                padding: EdgeInsets.only(right: 4.w),
+                                padding: EdgeInsetsDirectional.only(end: 4.w),
                                 child: Icon(
                                   Icons.info_outline_rounded,
                                   color: AppColors.brand(context),
@@ -571,7 +571,7 @@ class _TypingDotsState extends State<_TypingDots>
               t < 0.5 ? t * 2 : (1 - t) * 2,
             );
             return Padding(
-              padding: EdgeInsets.only(left: index == 0 ? 0 : 2.w),
+              padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : 2.w),
               child: Opacity(
                 opacity: 0.35 + (0.65 * bounce),
                 child: Transform.translate(

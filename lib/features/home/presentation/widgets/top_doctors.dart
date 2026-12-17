@@ -118,7 +118,7 @@ class TopDoctors extends StatelessWidget {
                                   );
                                 },
                                 child: Container(
-                                  margin: EdgeInsets.only(right: 10.w),
+                                  margin: EdgeInsetsDirectional.only(end: 10.w),
                                   padding: const EdgeInsets.all(10),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,

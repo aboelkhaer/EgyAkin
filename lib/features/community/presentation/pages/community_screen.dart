@@ -517,7 +517,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                       children: [
                         if (!widget.isEmbeddedInHomeTab)
                           Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: IconButton(
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),

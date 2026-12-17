@@ -109,7 +109,7 @@ class _StatCard extends StatelessWidget {
                 fit: FlexFit.loose,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     value,
                     maxLines: 1,
