@@ -18,8 +18,8 @@ class AchievementCheck extends StatelessWidget {
             (currentDoctorId == notificationDoctorId)) ||
         currentDoctorId == notificationDoctorId) {
       return Flexible(
-        child: RichText(
-          text: TextSpan(
+        child: Text.rich(
+          TextSpan(
             text: context.tr(AppStrings.congratulations),
             style: TextStyle(color: AppColors.title, fontSize: 12.sp),
             children: <TextSpan>[
@@ -50,8 +50,8 @@ class AchievementCheck extends StatelessWidget {
             (currentDoctorId != notificationDoctorId)) ||
         currentDoctorId != notificationDoctorId) {
       return Flexible(
-        child: RichText(
-          text: TextSpan(
+        child: Text.rich(
+          TextSpan(
             text: 'Dr.$notificationDoctorName',
             style: TextStyle(color: AppColors.title, fontSize: 12.sp),
             children: <TextSpan>[

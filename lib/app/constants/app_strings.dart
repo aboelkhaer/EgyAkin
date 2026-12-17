@@ -138,6 +138,13 @@ class AppStrings {
   static const String noInternetConnectionFoundCheckYourConnection =
       'No Internet Connection Found\nCheck Your Connection';
   static const String tryAgain = 'Try Again';
+  static const String pleaseWaitAMoment = 'Please wait a moment';
+  static const String heightAndWeight = 'Height & weight';
+  static const String genderAndAge = 'Gender & age';
+  static const String primaryRaceFreeEquation =
+      'Primary race-free equation (2021)';
+  static const String sobhEquationLabel = 'Sobh Equation';
+  static const String mdrdEquationSubtitle = '4-variable IDMS equation';
 
   static const String feedback = 'Feedback';
   static const String send = 'Send';

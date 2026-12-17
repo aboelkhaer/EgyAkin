@@ -4,6 +4,13 @@ import 'package:flutter/material.dart';
 class ChatTextDirection {
   ChatTextDirection._();
 
+  /// Wraps [text] in first strong isolate marks, so a one line preview in
+  /// the other script keeps its own order ("Any slides?" does not show as
+  /// "?Any slides" in an Arabic list) while the line keeps the list's
+  /// alignment.
+  static String isolate(String text) =>
+      text.isEmpty ? text : '\u2068$text\u2069';
+
   static final RegExp arabicStrong = RegExp(
     r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
   );

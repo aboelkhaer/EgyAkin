@@ -127,7 +127,7 @@ class _EquationSection extends StatelessWidget {
               SizedBox(height: 14.h),
               GfrSelectOption(
                 label: context.tr(AppStrings.nkfEgfrCalculator),
-                subtitle: 'Primary race-free equation (2021)',
+                subtitle: context.tr(AppStrings.primaryRaceFreeEquation),
                 icon: Icons.medical_services_outlined,
                 selected:
                     cubit.equationType == GfrCalculatorCubit.equationNkfEgfr,
@@ -137,7 +137,7 @@ class _EquationSection extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               GfrSelectOption(
-                label: 'Sobh Equation',
+                label: context.tr(AppStrings.sobhEquationLabel),
                 icon: Icons.straighten_outlined,
                 selected: cubit.equationType == 'Sobh Equation',
                 onTap: () => cubit.changeEquationTypeValue('Sobh Equation'),
@@ -145,7 +145,7 @@ class _EquationSection extends StatelessWidget {
               SizedBox(height: 8.h),
               GfrSelectOption(
                 label: 'MDRD (2006)',
-                subtitle: '4-variable IDMS equation',
+                subtitle: context.tr(AppStrings.mdrdEquationSubtitle),
                 icon: Icons.calculate_outlined,
                 selected: cubit.equationType == 'MDRD',
                 onTap: () => cubit.changeEquationTypeValue('MDRD'),
@@ -321,7 +321,7 @@ class _SobhFieldsSection extends StatelessWidget {
           GfrSectionHeader(
             icon: Icons.height_outlined,
             title:
-                '${context.tr(AppStrings.height)} & ${context.tr(AppStrings.weight)}',
+                context.tr(AppStrings.heightAndWeight),
           ),
           SizedBox(height: 12.h),
           Row(
@@ -431,7 +431,7 @@ class _PatientInputsSection extends StatelessWidget {
                   GfrSectionHeader(
                     icon: Icons.person_outline,
                     title:
-                        '${context.tr(AppStrings.gender)} & ${context.tr(AppStrings.age)}',
+                        context.tr(AppStrings.genderAndAge),
                   ),
                   SizedBox(height: 12.h),
                   Row(

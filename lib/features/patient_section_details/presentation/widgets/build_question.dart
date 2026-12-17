@@ -158,7 +158,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
               validator: (val) {
                 if (cubit.questionModelList[widget.index].mandatory == true &&
                     (val == null || val.isEmpty)) {
-                  return AppStrings.thisFieldIsRequired;
+                  return context.tr(AppStrings.thisFieldIsRequired);
                 }
 
                 return null;
@@ -211,7 +211,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
                     (answers == null ||
                         answers.toString().trim().isEmpty ||
                         answers == AppStrings.empty)) {
-                  return AppStrings.thisFieldIsRequired;
+                  return context.tr(AppStrings.thisFieldIsRequired);
                 }
                 return null;
               },
@@ -316,7 +316,7 @@ class _BuildQuestionState extends State<BuildQuestion> {
                 if (cubit.questionModelList[widget.index].mandatory == true &&
                     answers.contains(AppStrings.others)) {
                   if (val == null || val.isEmpty) {
-                    return AppStrings.thisFieldIsRequired;
+                    return context.tr(AppStrings.thisFieldIsRequired);
                   }
                 }
                 return null;
@@ -731,7 +731,7 @@ class _CompactDoubleQuestionFieldState
       initialValue: widget.initialWhole,
       validator: (_) {
         if (widget.isMandatory && _wholeController.text.trim().isEmpty) {
-          return AppStrings.thisFieldIsRequired;
+          return context.tr(AppStrings.thisFieldIsRequired);
         }
         return null;
       },

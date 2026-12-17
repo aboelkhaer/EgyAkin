@@ -41,6 +41,27 @@ void main() {
     expect(ago(const Duration(days: 400)), '1 year ago');
   });
 
+  testWidgets('Arabic uses one, two, few and many forms', (tester) async {
+    await tester.runAsync(
+      () => LocalizationService.instance.changeLanguage('ar'),
+    );
+    addTearDown(
+      () => tester.runAsync(
+        () => LocalizationService.instance.changeLanguage('en'),
+      ),
+    );
+    final context = await pumpContext(tester);
+    String ago(Duration d) => TimeAgoService.instance.formatTimeAgo(
+      DateTime.now().subtract(d),
+      context,
+    );
+    expect(ago(const Duration(hours: 1, minutes: 5)), 'منذ ساعة');
+    expect(ago(const Duration(hours: 2, minutes: 5)), 'منذ ساعتين');
+    expect(ago(const Duration(days: 3, hours: 1)), 'منذ 3 أيام');
+    expect(ago(const Duration(days: 12, hours: 1)), 'منذ 12 يومًا');
+    expect(ago(const Duration(minutes: 1, seconds: 10)), 'منذ دقيقة');
+  });
+
   testWidgets('desktopTimeAgo is empty without a valid date', (tester) async {
     final context = await pumpContext(tester);
     expect(desktopTimeAgo(context, null), '');

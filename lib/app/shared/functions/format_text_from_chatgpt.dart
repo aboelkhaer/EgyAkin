@@ -39,8 +39,8 @@ class FormattedTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
+    return Text.rich(
+      TextSpan(
         style: const TextStyle(fontSize: 16.0, color: Colors.black),
         children: TextFormatter.formatText(inputText),
       ),

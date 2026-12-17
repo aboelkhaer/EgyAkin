@@ -751,8 +751,8 @@ class _LabeledField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        RichText(
-          text: TextSpan(
+        Text.rich(
+          TextSpan(
             text: label,
             style: AppText.secondary.copyWith(
               color: t.ink,

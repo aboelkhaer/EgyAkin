@@ -460,8 +460,8 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                                     CrossAxisAlignment.center,
                                                 children: [
                                                   Expanded(
-                                                    child: RichText(
-                                                      text: TextSpan(
+                                                    child: Text.rich(
+                                                      TextSpan(
                                                         children: [
                                                           TextSpan(
                                                             text:

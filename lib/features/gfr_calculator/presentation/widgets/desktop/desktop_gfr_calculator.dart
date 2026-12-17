@@ -361,7 +361,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           key: 'height',
           label: context.tr(AppStrings.heightCm),
           controller: _height,
-          error: AppStrings.pleaseEnterHeight,
+          error: context.tr(AppStrings.pleaseEnterHeight),
           onChanged: (v) => cubit.heightForm = v,
         ),
         _number(
@@ -369,7 +369,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           key: 'weight',
           label: context.tr(AppStrings.weightKg),
           controller: _weight,
-          error: AppStrings.pleaseEnterWeight,
+          error: context.tr(AppStrings.pleaseEnterWeight),
           onChanged: (v) => cubit.weightForm = v,
         ),
       ],

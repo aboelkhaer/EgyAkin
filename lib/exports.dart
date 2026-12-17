@@ -80,6 +80,7 @@ export 'package:egy_akin/features/authentication/presentation/widgets/already_ha
 export 'package:egy_akin/features/authentication/presentation/widgets/register_botton.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/register_form.dart';
 export 'package:egy_akin/app/shared/widgets/custom_circular_progress_indicator.dart';
+export 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 export 'package:egy_akin/features/authentication/presentation/pages/register_screen.dart';
 export 'package:egy_akin/features/authentication/presentation/pages/sign_in_screen.dart';
 export 'package:egy_akin/features/onboarding/presentation/cubit/onboarding_cubit.dart';

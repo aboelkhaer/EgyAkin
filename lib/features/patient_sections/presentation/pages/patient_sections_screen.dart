@@ -589,6 +589,11 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                   const loading = Center(child: CircularProgressIndicator());
                   return state.maybeWhen(
                     orElse: () => loading,
+                    error: (message) => LoadErrorView(
+                      message: message,
+                      onRetry: () =>
+                          cubit.getPatientSections(widget.patientId),
+                    ),
                     loaded: (
                       response,
                       isDelete,
@@ -613,6 +618,11 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
 
                 return state.maybeWhen(
                   orElse: () => PatientSectionsLoadingShimmer(isDark: isDark),
+                  error: (message) => LoadErrorView(
+                    message: message,
+                    showBack: true,
+                    onRetry: () => cubit.getPatientSections(widget.patientId),
+                  ),
                   loaded: (
                     response,
                     isDelete,

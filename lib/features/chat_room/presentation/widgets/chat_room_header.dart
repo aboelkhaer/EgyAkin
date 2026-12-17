@@ -502,12 +502,15 @@ class _AnimatedStatusLine extends StatelessWidget {
                 child: AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                    height: 1.15,
-                  ),
+                  // Keep the app font: this style replaces the inherited one.
+                  style: DefaultTextStyle.of(context).style.merge(
+                        TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                          height: 1.15,
+                        ),
+                      ),
                   child: Text(
                     text,
                     maxLines: 1,

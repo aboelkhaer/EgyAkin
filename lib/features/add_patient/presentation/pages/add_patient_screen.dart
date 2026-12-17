@@ -386,6 +386,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                           },
                           builder: (context, state) {
                             return state.maybeWhen(
+                              error: (message) => LoadErrorView(
+                                message: message,
+                                onRetry: cubit.getPatientHistoryForAddPatient,
+                              ),
                               orElse: () => _AddPatientLoadingView(
                                 isDark: isDark,
                                 primary: primary,
@@ -631,8 +635,8 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                                               .center,
                                                       children: [
                                                         Expanded(
-                                                          child: RichText(
-                                                            text: TextSpan(
+                                                          child: Text.rich(
+                                                            TextSpan(
                                                               children: [
                                                                 if (!desktop)
                                                                 TextSpan(
@@ -899,6 +903,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                     onSubmit: null,
                                   )
                                 : _AddPatientFooterSkeleton(isDark: isDark),
+                            error: (_) => const SizedBox.shrink(),
                             orElse: () => desktop
                                 ? DesktopAddPatientFooter(
                                     isLoading: false,
@@ -1233,7 +1238,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
           child: CustomElevatedButton(
             onPressed: () async {},
             title: questionAnswer == null
-                ? AppStrings.addDate
+                ? context.tr(AppStrings.addDate)
                 : stringDateTostring(questionAnswer),
             hasIcon: true,
           ),
@@ -1280,7 +1285,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
             questionModel.answer[AppStrings.otherField] == AppStrings.empty) {
           customSnackBar(
               message:
-                  '${AppStrings.enterAllRequiredFieldsPlease} \n{${questionModel.question}}',
+                  '${context.tr(AppStrings.enterAllRequiredFieldsPlease)} \n{${questionModel.question}}',
               context: context);
 
           isValid = false;
@@ -1292,7 +1297,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               questionModel.answer == AppStrings.empty)) {
         customSnackBar(
             message:
-                '${AppStrings.enterAllRequiredFieldsPlease} \n{${questionModel.question}}',
+                '${context.tr(AppStrings.enterAllRequiredFieldsPlease)} \n{${questionModel.question}}',
             context: context);
 
         isValid = false;
@@ -1374,7 +1379,7 @@ class _AddPatientLoadingView extends StatelessWidget {
             ),
             SizedBox(height: 6.h),
             Text(
-              'Please wait a moment',
+              context.tr(AppStrings.pleaseWaitAMoment),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11.sp,

@@ -486,8 +486,8 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                                                           .center,
                                                   children: [
                                                     Expanded(
-                                                      child: RichText(
-                                                        text: TextSpan(
+                                                      child: Text.rich(
+                                                        TextSpan(
                                                           children: [
                                                             if (!desktop)
                                                             TextSpan(

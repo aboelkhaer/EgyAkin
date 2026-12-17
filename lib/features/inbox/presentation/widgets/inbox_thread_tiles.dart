@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
@@ -844,7 +845,7 @@ class _InboxPreviewLine extends StatelessWidget {
     FontWeight weight,
   ) {
     final text = Text(
-      label,
+      ChatTextDirection.isolate(label),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(

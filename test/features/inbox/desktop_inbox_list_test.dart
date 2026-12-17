@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_header.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
@@ -79,7 +80,7 @@ void main() {
     );
 
     expect(find.text('Dr. Sara Elhosary'), findsOneWidget);
-    expect(find.text('Repeat potassium at 6 pm'), findsOneWidget);
+    expect(find.text(ChatTextDirection.isolate('Repeat potassium at 6 pm')), findsOneWidget);
     expect(find.text('2'), findsOneWidget); // unread badge
     expect(find.byIcon(Icons.push_pin_rounded), findsOneWidget);
     expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);

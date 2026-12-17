@@ -44,7 +44,7 @@ class _SubmitButtonForOutcomeState extends State<SubmitButtonForOutcome> {
         showCustomDialog(
           context: context,
           title: AppStrings.emailVerification,
-          description: AppStrings.toAddOutcomeYouMustVerifyYourEmailAddress,
+          description: context.tr(AppStrings.toAddOutcomeYouMustVerifyYourEmailAddress),
           noColoredButtonOnTap: () {
             Navigator.of(context).pop();
           },
@@ -80,7 +80,7 @@ class _SubmitButtonForOutcomeState extends State<SubmitButtonForOutcome> {
             context: context,
             title: context.tr(AppStrings.syndicateCardVerification),
             description: context.tr(
-              AppStrings.toAddOutcomeYouMustVerifyYourSyndicateCard,
+              context.tr(AppStrings.toAddOutcomeYouMustVerifyYourSyndicateCard),
             ),
             noColoredButtonOnTap: () {
               Navigator.of(context).pop();
@@ -102,7 +102,7 @@ class _SubmitButtonForOutcomeState extends State<SubmitButtonForOutcome> {
           context: context,
           title: context.tr(AppStrings.emailVerification),
           description: context.tr(
-            AppStrings.toAddOutcomeYouMustVerifyYourEmailAddress,
+            context.tr(AppStrings.toAddOutcomeYouMustVerifyYourEmailAddress),
           ),
           noColoredButtonOnTap: () {
             Navigator.of(context).pop();

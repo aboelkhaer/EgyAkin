@@ -41,12 +41,22 @@ class TimeAgoService {
   }
 
   String _getTranslation(BuildContext context, String key, bool isArabic, int number) {
-    // For Arabic pluralization, try to use the plural key first if number > 1
-    if (isArabic && number > 1) {
-      final pluralKey = '${key}_plural';
-      final pluralTranslation = context.tr(pluralKey);
-      if (pluralTranslation != pluralKey) {
-        return pluralTranslation;
+    // Arabic counts: one ("منذ ساعة"), two ("منذ ساعتين"), 3 to 10
+    // ("منذ 3 ساعات") and 11 or more, which uses the base key.
+    if (isArabic && number >= 1) {
+      final form = number == 1
+          ? 'one'
+          : number == 2
+              ? 'two'
+              : number <= 10
+                  ? 'few'
+                  : null;
+      if (form != null) {
+        final formKey = '${key}_$form';
+        final formTranslation = context.tr(formKey);
+        if (formTranslation != formKey) {
+          return formTranslation;
+        }
       }
     }
     

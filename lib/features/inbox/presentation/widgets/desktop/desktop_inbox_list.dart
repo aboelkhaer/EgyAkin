@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -435,7 +436,7 @@ class _DesktopInboxRowState extends State<DesktopInboxRow> {
         ],
         Expanded(
           child: Text(
-            text,
+            ChatTextDirection.isolate(text),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,

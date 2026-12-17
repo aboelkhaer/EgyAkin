@@ -428,7 +428,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                               final lang = LocalizationService
                                   .instance.currentLanguageCode;
                               final label = isChoose
-                                  ? AppStrings.choose
+                                  ? context.tr(AppStrings.choose)
                                   : optionLabelFor(
                                       value: value,
                                       optionLabels: widget.optionLabels,
@@ -537,7 +537,9 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                   children: [
                     Expanded(
                       child: Text(
-                        widget.displayHint,
+                        widget.displayHint == AppStrings.choose
+                            ? context.tr(AppStrings.choose)
+                            : widget.displayHint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: desktop
