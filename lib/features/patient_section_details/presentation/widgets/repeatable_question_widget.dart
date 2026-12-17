@@ -227,7 +227,7 @@ class _ReadingEntryCard extends StatelessWidget {
 
         return Container(
           margin: EdgeInsets.only(bottom: 6.h),
-          padding: EdgeInsets.fromLTRB(10.w, 6.h, 4.w, 6.h),
+          padding: EdgeInsetsDirectional.fromSTEB(10.w, 6.h, 4.w, 6.h),
           decoration: BoxDecoration(
             color: AppColors.primary.withValues(alpha: isDarkMode ? 0.12 : 0.06),
             borderRadius: BorderRadius.circular(8.r),

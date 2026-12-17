@@ -686,7 +686,7 @@ class _Header extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(6.w, 4.h, 14.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(6.w, 4.h, 14.w, 12.h),
           child: Row(
             children: [
               IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
@@ -1178,7 +1178,7 @@ class _ChatTypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(5.w, 2.h, 6.w, 2.h),
+      padding: EdgeInsetsDirectional.fromSTEB(5.w, 2.h, 6.w, 2.h),
       decoration: BoxDecoration(
         color: color.withOpacity(isDark ? 0.16 : 0.10),
         borderRadius: BorderRadius.circular(20.r),

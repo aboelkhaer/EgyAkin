@@ -330,7 +330,7 @@ class _HeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(6.w, 4.h, 16.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(6.w, 4.h, 16.w, 8.h),
       child: Row(
         children: [
           IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 

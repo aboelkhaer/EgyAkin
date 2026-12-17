@@ -43,7 +43,7 @@ class SendConsultationBottomCta extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 10.h, 10.w, 10.h),
+            padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 10.w, 10.h),
             child: Row(
               children: [
                 Container(

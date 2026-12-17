@@ -172,7 +172,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
                   : null,
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(14.w, 0, 8.w, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 8.w, 0),
               child: Row(
                 children: [
                   Expanded(

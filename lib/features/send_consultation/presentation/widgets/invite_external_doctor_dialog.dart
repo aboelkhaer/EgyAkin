@@ -105,7 +105,7 @@ class InviteFromSearchPanel extends StatelessWidget {
                             color: primary.withOpacity(isDark ? 0.4 : 0.25),
                           ),
                         ),
-                        padding: EdgeInsets.fromLTRB(14.w, 14.h, 12.w, 14.h),
+                        padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 12.w, 14.h),
                         child: Row(
                           children: [
                             Container(

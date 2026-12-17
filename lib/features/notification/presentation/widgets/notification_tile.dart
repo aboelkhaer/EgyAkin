@@ -89,7 +89,7 @@ class NotificationTile extends StatelessWidget {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(12.w, 12.h, 10.w, 12.h),
+                      padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

@@ -101,7 +101,7 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(14.w, 14.h, 10.w, 14.h),
+                  padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 10.w, 14.h),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

@@ -538,7 +538,7 @@ class _MoreHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(10.w, 2.h, 14.w, 10.h),
+          padding: EdgeInsetsDirectional.fromSTEB(10.w, 2.h, 14.w, 10.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -574,7 +574,7 @@ class ChatLinkComposerPreview extends StatelessWidget {
       child: InkWell(
         onTap: onTap ?? () => openChatLink(url),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(12.w, 10.h, 8.w, 10.h),
+          padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 8.w, 10.h),
           child: Row(
             children: [
               ClipRRect(

@@ -840,7 +840,7 @@ class _HistoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 16, 18, 14),
+            padding: const EdgeInsetsDirectional.fromSTEB(22, 16, 18, 14),
             child: Row(
               children: [
                 Container(

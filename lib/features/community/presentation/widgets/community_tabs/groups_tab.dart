@@ -631,7 +631,7 @@ class _DiscoverGroupRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18.r),
         child: Ink(
-          padding: EdgeInsets.fromLTRB(12.w, 12.h, 10.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: BorderRadius.circular(18.r),

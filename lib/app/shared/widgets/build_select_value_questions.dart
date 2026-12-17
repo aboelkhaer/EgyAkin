@@ -419,7 +419,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                           radius: Radius.circular(8.r),
                           child: ListView.builder(
                             controller: _overlayScrollController,
-                            padding: EdgeInsets.fromLTRB(0, 6.h, 8.w, 6.h),
+                            padding: EdgeInsetsDirectional.fromSTEB(0, 6.h, 8.w, 6.h),
                             shrinkWrap: true,
                             itemCount: items.length,
                             itemBuilder: (context, i) {

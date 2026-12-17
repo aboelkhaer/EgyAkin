@@ -1081,7 +1081,7 @@ class _StudioTopBar extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(14.w, 6.h, 18.w, 8.h),
+        padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 18.w, 8.h),
         child: Row(
           children: [
             Material(
@@ -1171,7 +1171,7 @@ class _IdentityPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(8.w, 8.h, 14.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 14.w, 8.h),
       decoration: BoxDecoration(
         color: palette.sheet.withOpacity(palette.isDark ? 0.85 : 0.95),
         borderRadius: BorderRadius.circular(999),

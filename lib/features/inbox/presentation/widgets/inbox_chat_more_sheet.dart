@@ -80,7 +80,7 @@ class _InboxChatMoreSheet extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(12.w, 12.h, 8.w, 10.h),
+                    padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 8.w, 10.h),
                     child: Row(
                       children: [
                         _SheetAvatar(

@@ -275,7 +275,7 @@ class _PrimaryActionButton extends StatelessWidget {
             onTap: isDisabled ? null : onPressed,
             borderRadius: BorderRadius.circular(16.r),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 6.h, 7.w, 6.h),
+              padding: EdgeInsetsDirectional.fromSTEB(12.w, 6.h, 7.w, 6.h),
               child: Row(
                 children: [
                   Expanded(

@@ -1529,7 +1529,7 @@ class _MuteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 8.h, 8.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 8.h, 8.w, 8.h),
       child: Row(
         children: [
           Container(

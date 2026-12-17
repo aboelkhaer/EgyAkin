@@ -710,7 +710,7 @@ class _FeedHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(4.w, topInset + 4.h, 8.w, 12.h),
+      padding: EdgeInsetsDirectional.fromSTEB(4.w, topInset + 4.h, 8.w, 12.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,

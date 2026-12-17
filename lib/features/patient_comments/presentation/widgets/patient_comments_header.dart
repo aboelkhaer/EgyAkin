@@ -39,7 +39,7 @@ class PatientCommentsHeader extends StatelessWidget {
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(12.w, top + 6.h, 16.w, 14.h),
+        padding: EdgeInsetsDirectional.fromSTEB(12.w, top + 6.h, 16.w, 14.h),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,

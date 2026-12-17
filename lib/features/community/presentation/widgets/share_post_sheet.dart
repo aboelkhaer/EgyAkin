@@ -203,7 +203,7 @@ class _SharePostSheetState extends State<_SharePostSheet> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 16.h, 12.w, 8.h),
+                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 16.h, 12.w, 8.h),
                     child: Row(
                       children: [
                         Expanded(

@@ -28,7 +28,7 @@ class AdminActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(12.w, 12.h, 8.w, 12.h),
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 8.w, 12.h),
       decoration: HomeDashboardDecor.card(isDark).copyWith(
         borderRadius: BorderRadius.circular(14.r),
       ),

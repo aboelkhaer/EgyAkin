@@ -181,7 +181,7 @@ class _DoctorChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(22.r),
         child: Container(
-          padding: EdgeInsets.fromLTRB(6.w, 4.h, canRemove ? 6.w : 12.w, 4.h),
+          padding: EdgeInsetsDirectional.fromSTEB(6.w, 4.h, canRemove ? 6.w : 12.w, 4.h),
           decoration: BoxDecoration(
             color: primary.withOpacity(isDark ? 0.18 : 0.1),
             borderRadius: BorderRadius.circular(22.r),
@@ -251,7 +251,7 @@ class _EmailChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding:
-          EdgeInsets.fromLTRB(6.w, 4.h, onRemove != null ? 6.w : 12.w, 4.h),
+          EdgeInsetsDirectional.fromSTEB(6.w, 4.h, onRemove != null ? 6.w : 12.w, 4.h),
       decoration: BoxDecoration(
         color: primary.withOpacity(isDark ? 0.18 : 0.1),
         borderRadius: BorderRadius.circular(22.r),

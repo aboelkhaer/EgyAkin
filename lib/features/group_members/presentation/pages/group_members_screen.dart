@@ -901,7 +901,7 @@ class _MemberTile extends StatelessWidget {
         onLongPress: onRemove,
         borderRadius: BorderRadius.circular(16.r),
         child: Ink(
-          padding: EdgeInsets.fromLTRB(12.w, 10.h, 10.w, 10.h),
+          padding: EdgeInsetsDirectional.fromSTEB(12.w, 10.h, 10.w, 10.h),
           decoration: BoxDecoration(
             color: HomeDashboardColors.cardBg(isDark),
             borderRadius: BorderRadius.circular(16.r),

@@ -31,7 +31,7 @@ class SendConsultationHeader extends StatelessWidget {
               .copyWith(statusBarColor: Colors.transparent),
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(12.w, top + 8.h, 16.w, 16.h),
+        padding: EdgeInsetsDirectional.fromSTEB(12.w, top + 8.h, 16.w, 16.h),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,

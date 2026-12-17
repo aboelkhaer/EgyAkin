@@ -1242,7 +1242,7 @@ class _GalleryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(8.w, 4.h, 16.w, 0),
+      padding: EdgeInsetsDirectional.fromSTEB(8.w, 4.h, 16.w, 0),
       child: Row(
         children: [
           IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 

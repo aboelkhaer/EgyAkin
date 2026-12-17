@@ -33,7 +33,7 @@ class GroupsListCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18.r),
         child: Ink(
-          padding: EdgeInsets.fromLTRB(12.w, 12.h, 10.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
           decoration: HomeDashboardDecor.card(isDark),
           child: Row(
             children: [
@@ -205,7 +205,7 @@ class GroupsListLoading extends StatelessWidget {
           baseColor: base,
           highlightColor: highlight,
           child: Container(
-            padding: EdgeInsets.fromLTRB(12.w, 12.h, 10.w, 12.h),
+            padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 10.w, 12.h),
             decoration: HomeDashboardDecor.card(isDark),
             child: Row(
               children: [

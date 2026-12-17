@@ -402,7 +402,7 @@ class _PollTopBar extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(14.w, 6.h, 18.w, 8.h),
+        padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 18.w, 8.h),
         child: Row(
           children: [
             Material(

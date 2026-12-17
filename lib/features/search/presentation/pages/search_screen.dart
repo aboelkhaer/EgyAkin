@@ -410,7 +410,7 @@ class _SearchHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(12.w, topInset + 8.h, 16.w, 12.h),
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, topInset + 8.h, 16.w, 12.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,

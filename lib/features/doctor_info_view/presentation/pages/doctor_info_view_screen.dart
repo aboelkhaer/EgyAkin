@@ -470,7 +470,7 @@ class _ProfileHeader extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(8.w, top + 4.h, 12.w, 34.h),
+            padding: EdgeInsetsDirectional.fromSTEB(8.w, top + 4.h, 12.w, 34.h),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,

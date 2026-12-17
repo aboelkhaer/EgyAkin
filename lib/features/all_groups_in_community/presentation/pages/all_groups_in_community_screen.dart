@@ -253,7 +253,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                     child: SlideTransition(
                       position: _headerSlide,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(8.w, top + 6.h, 12.w, 8.h),
+                        padding: EdgeInsetsDirectional.fromSTEB(8.w, top + 6.h, 12.w, 8.h),
                         child: Row(
                           children: [
                             IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 

@@ -514,7 +514,7 @@ class _HeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(6.w, 4.h, 16.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(6.w, 4.h, 16.w, 8.h),
       child: Row(
         children: [
           IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
@@ -797,7 +797,7 @@ class _SelectedChip extends StatelessWidget {
         child: child,
       ),
       child: Container(
-        padding: EdgeInsets.fromLTRB(3.w, 2.h, 5.w, 2.h),
+        padding: EdgeInsetsDirectional.fromSTEB(3.w, 2.h, 5.w, 2.h),
         decoration: BoxDecoration(
           color: primary.withOpacity(isDark ? 0.22 : 0.12),
           borderRadius: BorderRadius.circular(18.r),

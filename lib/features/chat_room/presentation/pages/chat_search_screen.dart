@@ -550,7 +550,7 @@ class _SearchHeader extends StatelessWidget {
         : Colors.transparent;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(2.w, 4.h, 12.w, 6.h),
+      padding: EdgeInsetsDirectional.fromSTEB(2.w, 4.h, 12.w, 6.h),
       child: Row(
         children: [
           IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 

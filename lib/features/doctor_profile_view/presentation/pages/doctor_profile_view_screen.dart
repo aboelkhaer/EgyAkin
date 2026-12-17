@@ -1088,7 +1088,7 @@ class _SaveFooter extends StatelessWidget {
                   onTap: enabled ? onSave : null,
                   borderRadius: BorderRadius.circular(16.r),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(14.w, 6.h, 8.w, 6.h),
+                    padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 8.w, 6.h),
                     child: Row(
                       children: [
                         Expanded(

@@ -629,7 +629,7 @@ class _PatientsScreenHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 4.h, 10.w, 12.h),
+          padding: EdgeInsetsDirectional.fromSTEB(14.w, 4.h, 10.w, 12.h),
           child: Row(
             children: [
               Material(

@@ -658,7 +658,7 @@ class _FilterHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(12.w, 6.h, 10.w, 8.h),
+      padding: EdgeInsetsDirectional.fromSTEB(12.w, 6.h, 10.w, 8.h),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
