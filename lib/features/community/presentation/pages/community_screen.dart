@@ -430,6 +430,54 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   Widget _buildDesktop(BuildContext context) {
+    final feedHeader = DesktopCommunityComposer(
+      doctor: widget.currentDoctorModel,
+      onTap: _openCreatePost,
+    );
+    // Fade between Feeds / Trending / Groups when switching underline tabs.
+    final tabBody = AnimatedBuilder(
+      animation: _tabController,
+      builder: (context, _) {
+        final index = _tabController.index.clamp(0, 2);
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.02),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(
+            key: ValueKey('community-desktop-tab-$index'),
+            child: switch (index) {
+              1 => TrendingTab(
+                  homeDataModel: widget.homeDataModel,
+                  currentDoctorModel: widget.currentDoctorModel,
+                ),
+              2 => GroupsTab(
+                  key: ValueKey(
+                    'community_groups_${widget.currentDoctorModel.id}',
+                  ),
+                  homeDataModel: widget.homeDataModel,
+                  currentDoctorModel: widget.currentDoctorModel,
+                ),
+              _ => PostsTab(
+                  homeDataModel: widget.homeDataModel,
+                  currentDoctorModel: widget.currentDoctorModel,
+                  feedsScrollController: feedsScrollController,
+                  listHeader: feedHeader,
+                ),
+            },
+          ),
+        );
+      },
+    );
     return Scaffold(
       backgroundColor: context.tokens.page,
       resizeToAvoidBottomInset: false,
@@ -443,12 +491,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           onBack: widget.isEmbeddedInHomeTab
               ? null
               : () => navigatorKey.currentState?.pop(),
-          body: _communityTabs(
-            feedHeader: DesktopCommunityComposer(
-              doctor: widget.currentDoctorModel,
-              onTap: _openCreatePost,
-            ),
-          ),
+          body: tabBody,
           side: _desktopSide(),
         ),
       ),

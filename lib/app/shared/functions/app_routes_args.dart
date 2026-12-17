@@ -327,6 +327,16 @@ class AppRoutesArgs {
     };
   }
 
+  static Map<String, dynamic> inboxRouteArgs({
+    required HomeModelResponse homeDataModel,
+    required DoctorModel currentDoctorModel,
+  }) {
+    return {
+      'homeDataModel': homeDataModel,
+      'currentDoctorModel': currentDoctorModel,
+    };
+  }
+
   static Map<String, dynamic> showSingleFeedRouteArgs({
     required HomeModelResponse homeDataModel,
     required DoctorModel currentDoctorModel,

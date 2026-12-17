@@ -23,10 +23,14 @@ class InboxScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
 
+  /// When true (desktop full-screen route), show a back control to leave Chats.
+  final bool showBack;
+
   const InboxScreen({
     super.key,
     required this.currentDoctorModel,
     required this.homeDataModel,
+    this.showBack = false,
   });
 
   @override
@@ -577,10 +581,22 @@ class _InboxScreenState extends State<InboxScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.tr(AppStrings.inbox),
-              style: AppText.pageTitle.copyWith(color: t.ink),
-            ),
+            if (widget.showBack)
+              AppPageHeader(
+                title: context.tr(AppStrings.inbox),
+                breadcrumbs: [
+                  AppBreadcrumb(
+                    context.tr(AppStrings.back),
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                  AppBreadcrumb(context.tr(AppStrings.inbox)),
+                ],
+              )
+            else
+              Text(
+                context.tr(AppStrings.inbox),
+                style: AppText.pageTitle.copyWith(color: t.ink),
+              ),
             const SizedBox(height: AppSpace.lg),
             Expanded(
               child: AppCard(

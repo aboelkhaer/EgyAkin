@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
@@ -62,24 +64,74 @@ abstract final class HomeActions {
     );
   }
 
+  /// Pops back to home (if needed) then pushes [routeName], so desktop
+  /// Community / Chats / Notifications open as full screens without stacking.
+  static void openDesktopFullscreen({
+    required String routeName,
+    required Object arguments,
+  }) {
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return;
+    final shell = DesktopShellController.instance;
+    if (shell.topPageName == routeName) return;
+    if (!shell.homeIsTopPage) {
+      navigator.popUntil(
+        (route) => RouteLayout.nameOf(route) == AppRoutes.home,
+      );
+    }
+    navigator.pushNamed(routeName, arguments: arguments);
+  }
+
+  /// Desktop: Community as its own full-screen route (no sidebar).
+  static void openCommunity(HomeCubit cubit, {int initialTab = 0}) {
+    openDesktopFullscreen(
+      routeName: AppRoutes.community,
+      arguments: AppRoutesArgs.communityRouteArgs(
+        homeDataModel: cubit.homeDataModel,
+        currentDoctorModel: cubit.currentDoctorModel,
+        initialTab: initialTab,
+      ),
+    );
+  }
+
+  /// Desktop: Chats / inbox as its own full-screen route (no sidebar).
+  static void openInbox(HomeCubit cubit) {
+    openDesktopFullscreen(
+      routeName: AppRoutes.inbox,
+      arguments: AppRoutesArgs.inboxRouteArgs(
+        homeDataModel: cubit.homeDataModel,
+        currentDoctorModel: cubit.currentDoctorModel,
+      ),
+    );
+  }
+
   /// Opens the notifications page and clears the unread badge.
   static void openNotifications(HomeCubit cubit) {
     if (cubit.isUnreadNotification ||
         (int.tryParse(cubit.homeDataModel.unreadCount ?? '0') ?? 0) > 0) {
       cubit.removeNotificationCount();
     }
+    final args = AppRoutesArgs.notificationRouteArgs(
+      currentDoctorModel: cubit.currentDoctorModel,
+      accountVerification: cubit.accountVerification ?? false,
+      isSyndicateCardRequired: cubit.isSyndicateCardRequired,
+      currentDoctorRole: cubit.currentDoctorRole,
+      currentDoctorPoints: cubit.doctorScore == null
+          ? 0
+          : int.tryParse(cubit.doctorScore!) ?? 0,
+      homeDataModel: cubit.homeDataModel,
+    );
+    final ctx = navigatorKey.currentContext;
+    if (ctx != null && ctx.isDesktopLayout) {
+      openDesktopFullscreen(
+        routeName: AppRoutes.notification,
+        arguments: args,
+      );
+      return;
+    }
     navigatorKey.currentState?.pushNamed(
       AppRoutes.notification,
-      arguments: AppRoutesArgs.notificationRouteArgs(
-        currentDoctorModel: cubit.currentDoctorModel,
-        accountVerification: cubit.accountVerification ?? false,
-        isSyndicateCardRequired: cubit.isSyndicateCardRequired,
-        currentDoctorRole: cubit.currentDoctorRole,
-        currentDoctorPoints: cubit.doctorScore == null
-            ? 0
-            : int.tryParse(cubit.doctorScore!) ?? 0,
-        homeDataModel: cubit.homeDataModel,
-      ),
+      arguments: args,
     );
   }
 

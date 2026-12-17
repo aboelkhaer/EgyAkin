@@ -4,6 +4,7 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/responsive/desktop_sidebar.dart';
 import 'package:egy_akin/app/responsive/layout_width_media_query.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
+import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/injection_container.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:flutter/material.dart';
@@ -72,7 +73,9 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final showSidebar = context.isDesktopLayout && controller.hasHome;
+        final showSidebar = context.isDesktopLayout &&
+            controller.hasHome &&
+            !RouteLayout.hidesDesktopSidebar(controller.topPageName);
         _showSidebar = showSidebar;
         return ColoredBox(
           color: context.tokens.page,

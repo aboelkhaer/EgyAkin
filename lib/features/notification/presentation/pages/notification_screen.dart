@@ -97,6 +97,9 @@ class _NotificationScreenState extends State<NotificationScreen>
         currentDoctorPoints: widget.currentDoctorPoints,
         homeDataModel: widget.homeDataModel,
         scrollController: _cubit.scrollController,
+        onBack: widget.isEmbeddedInHomeTab
+            ? null
+            : () => Navigator.of(context).maybePop(),
       );
     }
 

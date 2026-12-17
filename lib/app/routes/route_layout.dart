@@ -79,6 +79,8 @@ abstract final class RouteLayout {
   /// Routes with their own desktop layout: on desktop (≥ 900px) they fill
   /// the content area instead of the centred column above.
   static const Set<String> _desktopFullWidth = {
+    AppRoutes.community,
+    AppRoutes.inbox,
     AppRoutes.notification,
     AppRoutes.consultation,
     AppRoutes.outcome,
@@ -100,6 +102,10 @@ abstract final class RouteLayout {
     AppRoutes.profilePatients,
     AppRoutes.showSingleFeed,
     AppRoutes.chatRoom,
+    AppRoutes.inboxMemberSearch,
+    AppRoutes.inboxGroupCreate,
+    AppRoutes.inboxArchived,
+    AppRoutes.inboxGlobalSearch,
     AppRoutes.blockedUsers,
     AppRoutes.consultationFromAi,
     AppRoutes.changePassword,
@@ -108,8 +114,40 @@ abstract final class RouteLayout {
     AppRoutes.aboutUs,
   };
 
+  /// Community / Chats / Notifications (and their child pages) hide the
+  /// desktop sidebar so they open as full-screen routes.
+  static const Set<String> _desktopImmersive = {
+    AppRoutes.community,
+    AppRoutes.communitySearch,
+    AppRoutes.showSingleFeed,
+    AppRoutes.postDetails,
+    AppRoutes.savedPosts,
+    AppRoutes.allDoctorPosts,
+    AppRoutes.allGroupsInCommunity,
+    AppRoutes.groupDetailsInCommunity,
+    AppRoutes.createPostInCommunity,
+    AppRoutes.createGroupInCommunity,
+    AppRoutes.inviteMemberToGroupInCommunity,
+    AppRoutes.createPoll,
+    AppRoutes.inbox,
+    AppRoutes.chatRoom,
+    AppRoutes.chatInfo,
+    AppRoutes.chatMediaGallery,
+    AppRoutes.chatAddMembers,
+    AppRoutes.chatForward,
+    AppRoutes.chatSearch,
+    AppRoutes.inboxMemberSearch,
+    AppRoutes.inboxGroupCreate,
+    AppRoutes.inboxArchived,
+    AppRoutes.inboxGlobalSearch,
+    AppRoutes.notification,
+  };
+
   static bool fillsDesktop(Route<dynamic>? route) =>
       _desktopFullWidth.contains(nameOf(route));
+
+  static bool hidesDesktopSidebar(String? routeName) =>
+      routeName != null && _desktopImmersive.contains(routeName);
 
   static double? maxWidthForRoute(Route<dynamic>? route) =>
       maxWidthFor(nameOf(route));
