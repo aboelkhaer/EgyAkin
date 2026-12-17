@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_lock_widget.dart';
@@ -702,7 +703,11 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
       child: InkWell(
@@ -725,6 +730,7 @@ class _RoundIconButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

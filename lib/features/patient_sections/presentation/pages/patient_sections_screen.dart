@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'dart:ui' as ui;
 
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
@@ -1429,7 +1430,11 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: Material(
       color: background,
       elevation: isDark ? 0 : 1.5,
       shadowColor: Colors.black.withValues(alpha: 0.12),
@@ -1447,6 +1452,7 @@ class _RoundIconButton extends StatelessWidget {
           child: Icon(icon, size: 16.sp, color: iconColor),
         ),
       ),
+    ),
     );
   }
 }

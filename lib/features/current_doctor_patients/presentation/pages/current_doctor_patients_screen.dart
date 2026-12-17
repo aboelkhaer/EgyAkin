@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widgets/build_filter_widget.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
@@ -700,7 +701,11 @@ class _HeaderIconButton extends StatelessWidget {
     final fg = color ??
         (isDark ? Colors.white : const Color(0xFF16131A));
 
-    return Material(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
       child: InkWell(
@@ -720,6 +725,7 @@ class _HeaderIconButton extends StatelessWidget {
           child: Icon(icon, size: 18.sp, color: fg),
         ),
       ),
+    ),
     );
   }
 }

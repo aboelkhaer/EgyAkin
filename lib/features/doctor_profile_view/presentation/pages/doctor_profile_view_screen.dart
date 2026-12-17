@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
@@ -666,7 +667,11 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
       child: InkWell(
@@ -691,6 +696,7 @@ class _RoundIconButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

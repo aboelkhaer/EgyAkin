@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/outcome/presentation/widgets/if_outcome_not_submitted.dart';
@@ -361,7 +362,11 @@ class _OutcomeRoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 38.r,
@@ -391,6 +396,7 @@ class _OutcomeRoundIconButton extends StatelessWidget {
           textDirection: Directionality.of(context),
         ),
       ),
+    ),
     );
   }
 }

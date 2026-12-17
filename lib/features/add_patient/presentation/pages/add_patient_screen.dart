@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'dart:developer';
 import 'package:egy_akin/app/constants/app_tokens.dart';
@@ -1521,7 +1522,11 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: iconSemanticLabel(context, icon),
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 38.r,
@@ -1550,6 +1555,7 @@ class _RoundIconButton extends StatelessWidget {
           color: HomeDashboardColors.title(isDark),
         ),
       ),
+    ),
     );
   }
 }
