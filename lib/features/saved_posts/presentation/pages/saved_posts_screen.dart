@@ -305,7 +305,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                   cubit.postIdDeleted)) {
                                             return Row(
                                               children: [
-                                                IconButton(
+                                                IconButton(tooltip: MaterialLocalizations.of(context).showMenuTooltip, 
                                                     onPressed: () {},
                                                     hoverColor:
                                                         Colors.transparent,

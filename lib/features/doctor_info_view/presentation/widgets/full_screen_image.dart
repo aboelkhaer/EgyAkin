@@ -498,7 +498,7 @@ class _FullScreenImageState extends State<FullScreenImage>
                   right: 12,
                   child: Opacity(
                     opacity: bgOpacity,
-                    child: IconButton(
+                    child: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                       icon: const Icon(
                         Icons.close,
                         color: Colors.white,

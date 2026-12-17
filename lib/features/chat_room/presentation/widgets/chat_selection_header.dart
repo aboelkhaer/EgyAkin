@@ -45,7 +45,7 @@ class ChatSelectionHeader extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
               child: Row(
                 children: [
-                  IconButton(
+                  IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                     onPressed: onClose,
                     padding: EdgeInsets.zero,
                     constraints:

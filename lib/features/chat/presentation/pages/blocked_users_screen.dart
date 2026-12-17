@@ -192,7 +192,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
             backgroundColor: scaffold,
             elevation: 0,
             scrolledUnderElevation: 0,
-            leading: IconButton(
+            leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
               icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
               color: title,
               onPressed: () => Navigator.of(context).maybePop(),

@@ -1245,7 +1245,7 @@ class _GalleryHeader extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(8.w, 4.h, 16.w, 0),
       child: Row(
         children: [
-          IconButton(
+          IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
             onPressed: onBack,
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,

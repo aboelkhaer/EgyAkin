@@ -110,7 +110,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
                   child: Row(
                     children: [
-                      IconButton(
+                      IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                         onPressed: () {
                           navigatorKey.currentState?.pop();
                         },

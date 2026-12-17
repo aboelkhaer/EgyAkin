@@ -232,7 +232,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
           appBar: AppBar(
             backgroundColor: bg,
             elevation: 0,
-            leading: IconButton(
+            leading: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
               icon: Icon(Icons.close_rounded,
                   color: AppColors.brand(context), size: 22.sp),
               onPressed: () => Navigator.of(context).pop(),

@@ -634,7 +634,7 @@ class ChatLinkComposerPreview extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
+              IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                 onPressed: onDismiss,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(

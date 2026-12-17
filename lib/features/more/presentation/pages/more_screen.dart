@@ -544,7 +544,7 @@ class _MoreHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  IconButton(
+                  IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                     onPressed: onBack,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(

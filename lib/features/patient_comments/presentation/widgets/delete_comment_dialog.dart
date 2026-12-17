@@ -119,7 +119,7 @@ class _DeleteCommentDialog extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
+                  IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                     onPressed: () => Navigator.of(context).pop(),
                     visualDensity: VisualDensity.compact,
                     icon: Icon(

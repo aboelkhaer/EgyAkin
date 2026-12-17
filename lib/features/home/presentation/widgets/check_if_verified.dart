@@ -80,7 +80,7 @@ class CheckIfVerified extends StatelessWidget {
             Positioned(
               right: 0,
               bottom: 1,
-              child: IconButton(
+              child: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                 onPressed: () {
                   context.read<HomeCubit>().setVerifyBanner();
                 },
@@ -224,7 +224,7 @@ class CheckIfVerified extends StatelessWidget {
             Positioned(
               right: 0,
               bottom: 1,
-              child: IconButton(
+              child: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                 onPressed: () {
                   context.read<HomeCubit>().setVerifyBanner();
                 },

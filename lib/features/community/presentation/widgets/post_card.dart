@@ -382,7 +382,7 @@ class PostCard extends StatelessWidget {
                                                       cubit.postIdDeleted)) {
                                                 return Row(
                                                   children: [
-                                                    IconButton(
+                                                    IconButton(tooltip: MaterialLocalizations.of(context).showMenuTooltip, 
                                                         onPressed: () {},
                                                         hoverColor:
                                                             Colors.transparent,

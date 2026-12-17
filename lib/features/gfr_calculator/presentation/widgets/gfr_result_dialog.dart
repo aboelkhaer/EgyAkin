@@ -118,7 +118,7 @@ Future<void> showGfrResultDialog({
                           ),
                         ),
                       ),
-                      IconButton(
+                      IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                         onPressed: () => Navigator.pop(dialogContext),
                         icon: Icon(
                           Icons.close,

@@ -58,7 +58,7 @@ class HomeSearchBotton extends StatelessWidget {
                 hintText: '${context.tr(AppStrings.search)}...',
 
                 // Add a clear button to the search bar
-                suffixIcon: IconButton(
+                suffixIcon: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                   icon: const Icon(Icons.clear),
                   onPressed: () {},
                 ),

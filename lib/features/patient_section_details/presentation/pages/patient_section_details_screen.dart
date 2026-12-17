@@ -188,7 +188,7 @@ class _PatientSectionDetailsScreenState
                                       ),
                                     ],
                                   ),
-                                  IconButton(
+                                  IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                                     onPressed: () {
                                       Navigator.pop(context);
                                       _recommendationController.clear();

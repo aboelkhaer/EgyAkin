@@ -259,7 +259,7 @@ class HomeSyndicateCardBanner extends StatelessWidget {
                         ),
                       ),
                       if (onDismiss != null)
-                        IconButton(
+                        IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                           onPressed: onDismiss,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,

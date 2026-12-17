@@ -382,7 +382,7 @@ class _UnavailableBody extends StatelessWidget {
         SizedBox(height: top + 8.h),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: IconButton(
+          child: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
             onPressed: onBack,
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
@@ -728,7 +728,7 @@ class _FeedHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconButton(
+          IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
             onPressed: onBack,
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,

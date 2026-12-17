@@ -256,7 +256,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                         padding: EdgeInsets.fromLTRB(8.w, top + 6.h, 12.w, 8.h),
                         child: Row(
                           children: [
-                            IconButton(
+                            IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                               onPressed: () => Navigator.pop(context),
                               icon: Icon(
                                 Icons.arrow_back_ios_new_rounded,

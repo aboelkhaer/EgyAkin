@@ -1013,7 +1013,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                 backgroundColor: scaffold,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                leading: IconButton(
+                leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                   icon: Icon(Icons.arrow_back_ios_new_rounded,
                       color: primary, size: 17.sp),
                   onPressed: _popInfo,

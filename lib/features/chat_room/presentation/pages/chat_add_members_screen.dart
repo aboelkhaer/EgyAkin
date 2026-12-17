@@ -517,7 +517,7 @@ class _HeaderBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(6.w, 4.h, 16.w, 8.h),
       child: Row(
         children: [
-          IconButton(
+          IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
             onPressed: () => Navigator.of(context).pop(),
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
@@ -669,7 +669,7 @@ class _OutlinedField extends StatelessWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
             child: hasClear
-                ? IconButton(
+                ? IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                     key: const ValueKey('clear'),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,

@@ -141,7 +141,7 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
             backgroundColor: scaffold,
             elevation: 0,
             scrolledUnderElevation: 0,
-            leading: IconButton(
+            leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
               icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
               color: title,
               onPressed: () => Navigator.pop(context),

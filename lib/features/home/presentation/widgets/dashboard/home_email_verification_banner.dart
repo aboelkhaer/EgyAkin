@@ -192,7 +192,7 @@ class HomeEmailVerificationBanner extends StatelessWidget {
                           ],
                         ),
                       ),
-                      IconButton(
+                      IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                         onPressed: onDismiss,
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,

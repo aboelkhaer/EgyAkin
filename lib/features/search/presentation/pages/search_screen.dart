@@ -639,7 +639,7 @@ class _SearchFieldState extends State<_SearchField> {
                 ),
               ),
               if (hasText)
-                IconButton(
+                IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                   onPressed: widget.onClear,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(

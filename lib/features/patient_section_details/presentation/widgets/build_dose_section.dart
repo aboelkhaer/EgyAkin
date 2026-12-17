@@ -183,7 +183,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           ],
                         ),
                       ),
-                      IconButton(
+                      IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                         onPressed: () {
                           Navigator.pop(context);
                           // Clear controllers
@@ -633,7 +633,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                               ),
                             ],
                           ),
-                          IconButton(
+                          IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                             onPressed: () {
                               Navigator.pop(context);
                               contentController.dispose();
@@ -1104,7 +1104,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                             ),
                           ],
                         ),
-                        IconButton(
+                        IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                           onPressed: () {
                             Navigator.pop(context);
                             // Clear controllers
@@ -1984,7 +1984,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
             ),
             suffixIcon: searchText.isEmpty
                 ? null
-                : IconButton(
+                : IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
                     onPressed: () {
                       searchContentController.clear();
                       _handleSearchChanged('');

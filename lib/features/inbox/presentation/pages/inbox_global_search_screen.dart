@@ -689,7 +689,7 @@ class _Header extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(6.w, 4.h, 14.w, 12.h),
           child: Row(
             children: [
-              IconButton(
+              IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                 onPressed: onBack,
                 icon: Icon(
                   Icons.arrow_back_ios_new_rounded,

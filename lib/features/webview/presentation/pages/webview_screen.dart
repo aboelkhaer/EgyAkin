@@ -95,7 +95,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
             elevation: 0,
-            leading: IconButton(
+            leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
               icon: Icon(
                 Icons.arrow_back,
                 color: isDarkMode ? AppColors.darkTitle : AppColors.title,
