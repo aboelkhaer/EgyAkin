@@ -1285,7 +1285,7 @@ class _SwipeToReplyWrapperState extends State<_SwipeToReplyWrapper>
           children: [
             if (progress > 0.08)
               Padding(
-                padding: EdgeInsetsDirectional.only(start: 10.w),
+                padding: EdgeInsets.only(left: 10.w),
                 child: Opacity(
                   opacity: progress,
                   child: Transform.scale(
