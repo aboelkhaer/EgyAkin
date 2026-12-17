@@ -39,10 +39,12 @@ double _reactionBottomOffset(BuildContext context) => context.isDesktopLayout
 
 String _localizedBubbleTime(BuildContext context, ChatMessageItem message) {
   final createdAt = message.createdAt;
+  // Isolated so "10:24 AM" keeps its order inside an Arabic bubble.
   if (createdAt != null) {
-    return ChatMappers.formatMessageTime(createdAt.toIso8601String());
+    return ChatTextDirection.isolate(
+        ChatMappers.formatMessageTime(createdAt.toIso8601String()));
   }
-  return message.timeLabel;
+  return ChatTextDirection.isolate(message.timeLabel);
 }
 
 class ChatMessageBubble extends StatelessWidget {
