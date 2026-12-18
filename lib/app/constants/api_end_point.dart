@@ -181,6 +181,9 @@ class ApiEndPoint {
   static const webToolsCode = '$baseUrl/api/v4/web-tools/code';
   static const siteTools = '$baseUrl/api/v4/site-tools';
 
+  /// Age, sex and governorate from an Egyptian national ID (v4 only).
+  static const nationalIdParse = '$baseUrl/api/v4/national-id/parse';
+
   /// Ably TokenRequest — app root, not under `/api/v3`.
   static const ablyToken = '$baseUrl/broadcasting/ably-token';
 }

@@ -1,0 +1,15 @@
+{
+  "value": true,
+  "message": "Section updated",
+  "warnings": [
+    {
+      "question_id": 80,
+      "reading_index": 1,
+      "value": "15",
+      "message": "Creatinine 15 mg/dL is unusual. Check it.",
+      "warn_min": 0.2,
+      "warn_max": 12,
+      "unit": "mg/dL"
+    }
+  ]
+}

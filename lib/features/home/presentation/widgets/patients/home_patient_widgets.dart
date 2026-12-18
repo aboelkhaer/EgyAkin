@@ -436,7 +436,7 @@ class HomePatientCard extends StatelessWidget {
                             ),
                             child: _PatientMetricsRow(
                               isDark: isDark,
-                              egfr: patient.egfr ?? 0,
+                              egfr: patient.egfr,
                               egfrDelta: patient.egfrDelta,
                               bmi: patient.bmi,
                             ),
@@ -620,7 +620,9 @@ String _formatCompactNum(num value) {
 
 class _PatientMetricsRow extends StatelessWidget {
   final bool isDark;
-  final num egfr;
+
+  /// Null (v4: an input is missing) shows "—", never 0.
+  final num? egfr;
   final num? egfrDelta;
   final num? bmi;
 
@@ -643,7 +645,7 @@ class _PatientMetricsRow extends StatelessWidget {
             ? HomeLook.of(context).success
             : HomeLook.of(context).danger);
     final deltaLabel = _formatCompactNum(delta.abs());
-    final bmiValue = bmi ?? 0;
+    final bmiValue = bmi;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -663,7 +665,7 @@ class _PatientMetricsRow extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               Text(
-                _formatCompactNum(bmiValue),
+                bmiValue == null ? '—' : _formatCompactNum(bmiValue),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -695,7 +697,7 @@ class _PatientMetricsRow extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: _formatCompactNum(egfr),
+                        text: egfr == null ? '—' : _formatCompactNum(egfr!),
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w800,
