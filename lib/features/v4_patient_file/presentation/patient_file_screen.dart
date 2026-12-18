@@ -2,6 +2,7 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
 import 'patient_file_cubit.dart';
@@ -45,6 +46,7 @@ class PatientFileScreen extends StatefulWidget {
     this.suggestions,
     this.onOpenDiscussion,
     this.onAddData,
+    this.onAddDataWith,
     this.offerAddData = false,
     this.labsTabKey,
   });
@@ -72,6 +74,10 @@ class PatientFileScreen extends StatefulWidget {
   /// Opens the Add data (AI) sheet. Null, or the server's
   /// `features.ai_entry` false, hides the banner.
   final VoidCallback? onAddData;
+
+  /// Add data (spec 4.1) from the footer (null: the sheet's menu) and the
+  /// completeness quick buttons. Shown with `features.ai_entry` to editors.
+  final ValueChanged<AddDataOption?>? onAddDataWith;
 
   /// The file was just created: offer Add data once (G28).
   final bool offerAddData;
@@ -184,6 +190,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                     ? state.overview.mainEpisode
                     : null,
                 onReview: widget.onReview,
+                onAddData: state is PatientFileReady
+                    ? _addDataFor(state.overview)
+                    : null,
               ),
               Expanded(
                 child: switch (state) {
@@ -207,6 +216,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
       ),
     );
   }
+
+  ValueChanged<AddDataOption?>? _addDataFor(PatientOverview o) =>
+      o.aiEntry && o.canEdit ? widget.onAddDataWith : null;
 
   Widget _body(
     BuildContext context,
@@ -301,12 +313,29 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   color: context.nl.surface,
                   border: Border(top: BorderSide(color: context.nl.hairline)),
                 ),
-                child: NLPrimaryButton(
-                  key: const ValueKey('patient-file-review'),
-                  label: context
-                      .tr('Review {episode}')
-                      .replaceAll('{episode}', main.name),
-                  onPressed: () => widget.onReview(main),
+                child: Row(
+                  children: [
+                    if (_addDataFor(o) case final add?) ...[
+                      Expanded(
+                        child: NLSecondaryButton(
+                          key: const ValueKey('patient-file-add-data'),
+                          label: context.tr('Add data'),
+                          onPressed: () => add(null),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      flex: 2,
+                      child: NLPrimaryButton(
+                        key: const ValueKey('patient-file-review'),
+                        label: context
+                            .tr('Review {episode}')
+                            .replaceAll('{episode}', main.name),
+                        onPressed: () => widget.onReview(main),
+                      ),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -353,7 +382,11 @@ class _Overview extends StatelessWidget {
     final todo = sum?.todo ?? const <SummaryToDo>[];
     final left = <Widget>[
       if (main != null && main.isOpen && main.completeness != null)
-        CompletenessCard(episode: main, onFillMissing: fillMissing),
+        CompletenessCard(
+          episode: main,
+          onFillMissing: fillMissing,
+          onQuickAdd: o.aiEntry && o.canEdit ? screen.onAddDataWith : null,
+        ),
       if (ToDoCard.hasItems(o, todo))
         ToDoCard(
           overview: o,
@@ -420,10 +453,15 @@ class _Overview extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.review, required this.onReview});
+  const _TopBar({
+    required this.review,
+    required this.onReview,
+    this.onAddData,
+  });
 
   final PatientEpisode? review;
   final ValueChanged<PatientEpisode> onReview;
+  final ValueChanged<AddDataOption?>? onAddData;
 
   @override
   Widget build(BuildContext context) {
@@ -456,6 +494,19 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+          if (wide && onAddData != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: IntrinsicWidth(
+                child: NLSecondaryButton(
+                  key: const ValueKey('patient-file-add-data'),
+                  label: context.tr('Add data'),
+                  height: NewLookMetrics.denseButtonHeight,
+                  fontSize: 14,
+                  onPressed: () => onAddData!(null),
+                ),
+              ),
+            ),
           if (wide && episode != null && episode.isOpen)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),

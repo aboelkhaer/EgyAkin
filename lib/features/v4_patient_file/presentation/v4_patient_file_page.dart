@@ -24,6 +24,9 @@ import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dar
     show showCentersSheet;
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
@@ -60,7 +63,12 @@ class V4PatientFilePage extends StatefulWidget {
     this.openCalculators,
     this.reportApi,
     this.templatesApi,
+    this.aiEntry,
   });
+
+  /// Add data (4.1–4.3) for this patient; defaults to the app's AI draft
+  /// API. Used only with `features.ai_entry`.
+  final AiEntry Function(PatientOverview overview)? aiEntry;
 
   /// Discharge templates (4.8), shown only with `features.treatment_templates`.
   final TemplatesApi? templatesApi;
@@ -169,6 +177,73 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       )..load();
 
+  AiEntry? _ai;
+
+  /// Bumped after each AI flow so the pending-draft banner reads again.
+  int _aiTick = 0;
+
+  AiEntry? _aiEntryFor(PatientOverview o) {
+    if (!o.aiEntry || !o.canEdit) return null;
+    final make = widget.aiEntry;
+    if (make != null) return _ai ??= make(o);
+    if (!sl.isRegistered<AiDraftApi>()) return null;
+    return _ai ??= AiEntry(
+      api: sl<AiDraftApi>(),
+      patientId: patientId,
+      episodes: [
+        for (final e in o.episodes)
+          if (e.isOpen && !e.isPopulation) (id: e.id, name: e.name),
+      ],
+      episodeId: o.mainEpisode?.id,
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    );
+  }
+
+  /// After Apply: everything the draft may have filled reloads.
+  void _afterAi(PatientFileCubit file) {
+    unawaited(file.refresh());
+    unawaited(_data?.load());
+    unawaited(_meds?.load());
+    unawaited(_trends?.load());
+    unawaited(_report?.load());
+  }
+
+  Future<void> _addData(BuildContext context, AddDataOption? option) async {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    final ai = _aiEntryFor(state.overview);
+    if (ai == null) return;
+    if (await ai.addData(context, option: option)) _afterAi(file);
+    if (mounted) setState(() => _aiTick++);
+  }
+
+  Widget? _notice(BuildContext context, PatientFileState state) {
+    final centers = _centers;
+    final ai = state is PatientFileReady ? _aiEntryFor(state.overview) : null;
+    final pending = ai == null
+        ? null
+        : PendingAiDraftBanner(
+            key: ValueKey('ai-pending-$_aiTick'),
+            store: ai.store,
+            patientId: patientId,
+            onReview: (id) async {
+              final file = context.read<PatientFileCubit>();
+              if (await ai.review(context, draftId: id)) _afterAi(file);
+            },
+          );
+    final assistant = centers == null ? null : AssistantBanner(api: centers);
+    if (pending == null) return assistant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?assistant,
+        if (assistant != null) const SizedBox(height: 8),
+        pending,
+      ],
+    );
+  }
+
   String get patientId => widget.patientId;
   VoidCallback get openSections => widget.openSections;
   PatientApiV4 get _client => widget.api ?? sl<PatientApiV4>();
@@ -230,6 +305,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         buildWhen: (a, b) =>
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
+            _aiOn(a) != _aiOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
           episodeTabKey: 'data',
@@ -244,9 +320,19 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onCalculators: () => _calculators(context),
           suggestions: _suggestionsBanner(context, fileState),
           offerAddData: widget.offerAddData,
-          onAddData: widget.onAddData,
+          onAddData:
+              widget.onAddData ??
+              (fileState is PatientFileReady &&
+                      _aiEntryFor(fileState.overview) != null
+                  ? () => _addData(context, null)
+                  : null),
+          onAddDataWith:
+              fileState is PatientFileReady &&
+                  _aiEntryFor(fileState.overview) != null
+              ? (option) => _addData(context, option)
+              : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
-          notice: _centers == null ? null : AssistantBanner(api: _centers!),
+          notice: _notice(context, fileState),
           tabs: [
             PatientFileTab(
               key: 'data',
@@ -434,6 +520,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       await table.close();
     }
   }
+
+  static bool _aiOn(PatientFileState s) =>
+      s is PatientFileReady && s.overview.aiEntry && s.overview.canEdit;
 
   static bool _reportOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.report;

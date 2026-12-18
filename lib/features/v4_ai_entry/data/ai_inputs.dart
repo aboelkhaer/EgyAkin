@@ -1,0 +1,102 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
+
+import '../../../app/utilities/local_files.dart';
+
+/// Records the doctor's voice for Add data and guided discharge. Behind an
+/// interface so screens can be tested without the plugin.
+abstract class AiRecorder {
+  Future<bool> start();
+
+  /// The recording, or null when nothing was recorded.
+  Future<File?> stop();
+
+  /// Loudness 0..1 while recording (level bars).
+  Stream<double> get levels;
+
+  Future<void> dispose();
+}
+
+class PluginAiRecorder implements AiRecorder {
+  final AudioRecorder _recorder = AudioRecorder();
+
+  @override
+  Future<bool> start() async {
+    if (!await _recorder.hasPermission()) return false;
+    final path = kIsWeb
+        ? ''
+        : '${(await getTemporaryDirectory()).path}/ai_case_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    await _recorder.start(
+      // Same as the section recorder: browsers get WAV at a speech rate.
+      kIsWeb
+          ? const RecordConfig(
+              encoder: AudioEncoder.wav,
+              sampleRate: 16000,
+              numChannels: 1,
+            )
+          : const RecordConfig(encoder: AudioEncoder.aacLc, bitRate: 128000),
+      path: path,
+    );
+    return true;
+  }
+
+  @override
+  Future<File?> stop() async {
+    final path = await _recorder.stop();
+    if (path == null || path.isEmpty) return null;
+    return kIsWeb
+        ? LocalFiles.fromXFile(XFile(path, mimeType: 'audio/wav'))
+        : File(path);
+  }
+
+  @override
+  Stream<double> get levels => _recorder
+      .onAmplitudeChanged(const Duration(milliseconds: 100))
+      // dBFS -45..0 → 0..1.
+      .map((a) => ((a.current + 45) / 45).clamp(0.0, 1.0).toDouble());
+
+  @override
+  Future<void> dispose() => _recorder.dispose();
+}
+
+/// Photos and files for Add data.
+abstract class AiFilePicker {
+  /// From the camera (phones) or the gallery.
+  Future<List<File>> photos({bool camera = false});
+
+  /// PDFs and images from files.
+  Future<List<File>> files();
+}
+
+class PluginAiFilePicker implements AiFilePicker {
+  const PluginAiFilePicker();
+
+  @override
+  Future<List<File>> photos({bool camera = false}) async {
+    final picker = ImagePicker();
+    if (camera) {
+      final shot = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+      );
+      return shot == null ? const [] : [LocalFiles.fromXFile(shot)];
+    }
+    final picked = await picker.pickMultiImage(imageQuality: 85);
+    return [for (final x in picked) LocalFiles.fromXFile(x)];
+  }
+
+  @override
+  Future<List<File>> files() async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'heic'],
+    );
+    return [for (final f in picked) ?LocalFiles.fromPlatformFile(f)];
+  }
+}

@@ -8,6 +8,9 @@ import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
@@ -134,6 +137,12 @@ class _Meds implements MedicationsApi {
 }
 
 class _Templates implements TemplatesApi {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _Ai implements AiDraftApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -400,5 +409,37 @@ void main() {
     expect(menu, findsNothing);
     await pump(true);
     expect(menu, findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Add data only with features.ai_entry', (tester) async {
+    final store = MemoryPendingAiDraftStore();
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(features: {'ai_entry': on}),
+          api: _Api(),
+          aiEntry: (o) => AiEntry(api: _Ai(), patientId: '45', store: store),
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(false);
+    expect(find.byKey(const ValueKey('patient-file-add-data')), findsNothing);
+    expect(find.byKey(const ValueKey('overview-quick-paste')), findsNothing);
+
+    store.ids['45'] = 'd9';
+    await pump(true);
+    expect(find.byKey(const ValueKey('patient-file-add-data')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-pending-banner')), findsOneWidget);
+    final quick = find.byKey(const ValueKey('overview-quick-paste'));
+    await tester.ensureVisible(quick);
+    await tester.tap(quick);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-data-paste-step')), findsOneWidget);
   }, variant: desktopWidths);
 }
