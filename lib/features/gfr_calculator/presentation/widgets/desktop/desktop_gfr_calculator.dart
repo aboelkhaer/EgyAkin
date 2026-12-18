@@ -3,6 +3,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result_dialog.dart';
 import 'package:intl/intl.dart';
 
@@ -292,7 +293,9 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     final showCreatinine = !isNkf || cubit.showNkfCreatinineField;
     final showCystatin = isNkf && cubit.showNkfCystatinField;
 
-    final fields = <Widget>[
+    // Biomarker stays full-width so "Creatinine" / "Cystatin C" are never
+    // squeezed into a half column with ellipsis.
+    final fullWidth = <Widget>[
       if (isNkf)
         _choice(
           context,
@@ -318,6 +321,9 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
             cubit.changeNkfBiomarkerMode(v);
           },
         ),
+    ];
+
+    final fields = <Widget>[
       if (showCreatinine) _creatinineField(context),
       if (showCystatin)
         _number(
@@ -335,6 +341,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
         controller: _age,
         error: AppStrings.pleaseEnterAge,
         decimal: false,
+        inputFormatters: gfrAgeInputFormatters,
         onChanged: (v) => cubit.ageForm = v,
       ),
       _choice(
@@ -376,6 +383,10 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     ];
 
     final rows = <Widget>[];
+    for (final field in fullWidth) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpace.lg));
+      rows.add(field);
+    }
     for (var i = 0; i < fields.length; i += 2) {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpace.lg));
       rows.add(
@@ -416,6 +427,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
               controller: _creatinine,
               error: AppStrings.pleaseEnterCreatinineLevel,
               decimal: true,
+              inputFormatters: gfrCreatinineInputFormatters,
               onChanged: (v) => cubit.creatinineForm = v,
             ),
           ),
@@ -449,6 +461,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     required String error,
     required ValueChanged<String> onChanged,
     bool decimal = true,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return AppFieldLabel(
       label: label,
@@ -459,6 +472,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
         controller: controller,
         error: error,
         decimal: decimal,
+        inputFormatters: inputFormatters,
         onChanged: onChanged,
       ),
     );
@@ -471,12 +485,14 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     required String error,
     required bool decimal,
     required ValueChanged<String> onChanged,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return CustomTextFormField(
       key: ValueKey('gfr-$key'),
       title: '',
       textFormFieldController: controller,
       textInputType: TextInputType.numberWithOptions(decimal: decimal),
+      inputFormatters: inputFormatters,
       validator: (value) =>
           value == null || value.trim().isEmpty ? context.tr(error) : null,
       onChanged: onChanged,

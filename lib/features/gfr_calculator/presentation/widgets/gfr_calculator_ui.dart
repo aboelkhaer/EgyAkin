@@ -1,6 +1,36 @@
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/exports.dart';
 
+/// Digits + one optional decimal. Length covers mg/dL (~99.99) and µmol/L (~9999.9).
+const int kGfrCreatinineMaxLength = 7;
+
+final List<TextInputFormatter> gfrCreatinineInputFormatters = [
+  LengthLimitingTextInputFormatter(kGfrCreatinineMaxLength),
+  _GfrDecimalInputFormatter(),
+];
+
+/// Whole years only; 3 digits covers a realistic adult age range (1–120+).
+const int kGfrAgeMaxLength = 3;
+
+final List<TextInputFormatter> gfrAgeInputFormatters = [
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(kGfrAgeMaxLength),
+];
+
+/// Allows only `123`, `123.`, or `123.45` — no letters or second dots.
+class _GfrDecimalInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    if (text.isEmpty) return newValue;
+    if (RegExp(r'^\d*\.?\d*$').hasMatch(text)) return newValue;
+    return oldValue;
+  }
+}
+
 /// Card shell for GFR calculator sections.
 class GfrSectionCard extends StatelessWidget {
   final Widget child;

@@ -199,13 +199,16 @@ class _ChoiceButton extends StatelessWidget {
             hoverColor: t.rowHover,
             child: Container(
               height: height,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Align(
-                widthFactor: 1,
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   label,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: fontSize,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,

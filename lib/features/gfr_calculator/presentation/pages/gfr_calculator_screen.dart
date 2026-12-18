@@ -232,6 +232,7 @@ class _NkfBiomarkerSection extends StatelessWidget {
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
+                          inputFormatters: gfrCreatinineInputFormatters,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return context.tr(
@@ -271,6 +272,7 @@ class _NkfBiomarkerSection extends StatelessWidget {
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    inputFormatters: gfrCreatinineInputFormatters,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return context.tr(
@@ -458,6 +460,7 @@ class _PatientInputsSection extends StatelessWidget {
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
                     title: context.tr(AppStrings.age),
                     textInputType: TextInputType.number,
+                    inputFormatters: gfrAgeInputFormatters,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return context.tr(AppStrings.pleaseEnterAge);
@@ -488,6 +491,7 @@ class _PatientInputsSection extends StatelessWidget {
                       textInputType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      inputFormatters: gfrCreatinineInputFormatters,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return context.tr(
