@@ -47,7 +47,7 @@ cd "$(dirname "$0")/.."
 # manifest.json, so it answers there as soon as the symlink is in place.
 # SKIP_APP_PATH_CHECK=1 skips this.
 if [ "${SKIP_APP_PATH_CHECK:-}" != "1" ]; then
-  if ! curl -fsS --max-time 30 "${SITE}/manifest.json" 2>/dev/null | grep -q '"EgyAkin"'; then
+  if ! curl -fsS --max-time 30 "${SITE}/manifest.json" 2>/dev/null | grep -qi '"egyakin'; then
     echo "${SITE}/manifest.json does not serve the app yet. Create the 'app' symlink on the server first (or set SKIP_APP_PATH_CHECK=1)." >&2
     exit 1
   fi
