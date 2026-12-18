@@ -1616,5 +1616,17 @@
   "Record, take photos or paste notes. Name and IDs are never sent.": "Record, take photos or paste notes. Name and IDs are never sent.",
   "Add data": "Add data",
   "Open insights · you decide": "Open insights · you decide",
-  "Control group": "Control group"
+  "Control group": "Control group",
+  "My registries": "My registries",
+  "Follow-up due": "Follow-up due",
+  "No follow-up is due.": "No follow-up is due.",
+  "Patients show here from a week before their follow-up date.": "Patients show here from a week before their follow-up date.",
+  "{n} patients": "{n} patients",
+  "Show more": "Show more",
+  "No patients here.": "No patients here.",
+  "Follow-up {date}": "Follow-up {date}",
+  "Suggested": "Suggested",
+  "Due": "Due",
+  "Show all": "Show all",
+  "Show less": "Show less"
 }

@@ -1,0 +1,284 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../exports.dart';
+import '../../v4_patient_api/patient_api_models.dart';
+import '../../v4_patient_file/domain/patient_overview.dart';
+import 'patients_list_cubit.dart';
+
+/// A v4 patients list (`GET v4/patients` with filters), e.g. Follow-up due
+/// from the home Tools entry. Needs a [PatientsListCubit] above it.
+class V4PatientsListScreen extends StatelessWidget {
+  const V4PatientsListScreen({
+    super.key,
+    required this.title,
+    required this.onOpen,
+    this.emptyTitle,
+    this.emptyHint,
+    this.header,
+  });
+
+  final String title;
+  final ValueChanged<String> onOpen;
+  final String? emptyTitle;
+  final String? emptyHint;
+
+  /// Above the list, e.g. active filter chips (P2-F7).
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return NLPageScaffold(
+      title: title,
+      maxWidth: 760,
+      child: BlocBuilder<PatientsListCubit, PatientsListState>(
+        builder: (context, s) {
+          final cubit = context.read<PatientsListCubit>();
+          final children = <Widget>[
+            if (header != null) ...[header!, const SizedBox(height: 12)],
+          ];
+          if (s.loading) {
+            children.addAll([
+              for (var i = 0; i < 4; i++)
+                Container(
+                  key: i == 0 ? const ValueKey('patients-skeleton') : null,
+                  height: 76,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: c.segmentTrack,
+                    borderRadius: BorderRadius.circular(
+                      NewLookMetrics.cardRadius,
+                    ),
+                  ),
+                ),
+            ]);
+          } else if (s.failed) {
+            children.addAll([
+              NLNotice(
+                text: context.tr("Couldn't load. Try again."),
+                kind: NLNoticeKind.warning,
+                icon: Icons.warning_amber_rounded,
+              ),
+              const SizedBox(height: 12),
+              NLSecondaryButton(
+                key: const ValueKey('patients-retry'),
+                label: context.tr('Retry'),
+                onPressed: cubit.load,
+              ),
+            ]);
+          } else if (s.items.isEmpty) {
+            children.add(
+              Padding(
+                key: const ValueKey('patients-empty'),
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Column(
+                  children: [
+                    Icon(Icons.inbox_outlined, size: 40, color: c.muted),
+                    const SizedBox(height: 10),
+                    Text(
+                      emptyTitle ?? context.tr('No patients here.'),
+                      textAlign: TextAlign.center,
+                      style: type.label.copyWith(color: c.text),
+                    ),
+                    if (emptyHint != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        emptyHint!,
+                        textAlign: TextAlign.center,
+                        style: type.small.copyWith(color: c.muted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          } else {
+            if (s.total != null) {
+              children.add(
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    context.tr('{n} patients').replaceAll('{n}', '${s.total}'),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                ),
+              );
+            }
+            children.addAll([
+              for (final p in s.items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: PatientListRow(item: p, onTap: () => onOpen(p.id)),
+                ),
+            ]);
+            if (s.hasMore) {
+              children.add(
+                NLSecondaryButton(
+                  key: const ValueKey('patients-more'),
+                  label: context.tr('Show more'),
+                  onPressed: s.loadingMore ? null : cubit.loadMore,
+                ),
+              );
+            }
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One patient: name (masked by the server for non-owners), age, gender,
+/// episodes, completeness and follow-up date.
+class PatientListRow extends StatelessWidget {
+  const PatientListRow({super.key, required this.item, required this.onTap});
+
+  final PatientListItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final p = item;
+    final details = [
+      if (p.age != null) context.tr('{n} y').replaceAll('{n}', '${p.age}'),
+      if (p.gender != null)
+        context.tr(p.gender == 'female' ? 'Female' : 'Male'),
+      ?p.hospital,
+    ].join(' · ');
+    final percent = p.completeness?.percent;
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+      child: InkWell(
+        key: ValueKey('patient-row-${p.id}'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+            border: Border.all(color: c.hairline),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (!p.isOwner) ...[
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 14,
+                            color: c.muted,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            p.name ??
+                                context
+                                    .tr('Case #{id}')
+                                    .replaceAll('{id}', p.id),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.label.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          color: c.muted,
+                        ),
+                      ),
+                    if (p.episodes.isNotEmpty || p.followUpDate != null) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final e in p.episodes) _Chip(label: _episode(e)),
+                          if (p.followUpDate != null)
+                            _Chip(
+                              label: context
+                                  .tr('Follow-up {date}')
+                                  .replaceAll(
+                                    '{date}',
+                                    intl.DateFormat(
+                                      'd MMM',
+                                    ).format(p.followUpDate!),
+                                  ),
+                              warning: p.followUpDue,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (percent != null) ...[
+                const SizedBox(width: 10),
+                Text(
+                  '$percent%',
+                  textDirection: TextDirection.ltr,
+                  style: type.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: p.completeness?.minimumComplete == false
+                        ? c.warning
+                        : c.text,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _episode(PatientEpisode e) =>
+      e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}';
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, this.warning = false});
+
+  final String label;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: warning ? c.warningFill : c.segmentTrack,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: context.nlType.small.copyWith(
+          fontSize: 12,
+          color: warning ? c.warning : c.text,
+        ),
+      ),
+    );
+  }
+}

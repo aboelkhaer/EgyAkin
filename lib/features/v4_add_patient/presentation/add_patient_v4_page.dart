@@ -10,6 +10,7 @@ import '../../v4_form/data/remembered_answers.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import 'add_patient_v4_cubit.dart';
 import 'add_patient_v4_screen.dart';
+import 'find_patient_screen.dart';
 
 /// [AddPatientApi] over the v4 patient API.
 class PatientApiAddPatient implements AddPatientApi {
@@ -54,9 +55,15 @@ class AddPatientV4Page extends StatelessWidget {
     required this.openFile,
     this.api,
     this.centersApi,
+    this.initialTypeKey,
+    this.initialId,
   });
 
   final String doctorId;
+
+  /// From Find patient's "New patient with this ID".
+  final String? initialTypeKey;
+  final String? initialId;
 
   /// Opens a patient file (new or existing) in place of this page.
   final ValueChanged<String> openFile;
@@ -80,7 +87,10 @@ class AddPatientV4Page extends StatelessWidget {
         },
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       )..load(),
-      child: AddPatientV4Screen(
+      child: _Prefill(
+        typeKey: initialTypeKey,
+        id: initialId,
+        child: AddPatientV4Screen(
         onCreated: (id) {
           final s = context.read<AddPatientV4Cubit>().state;
           unawaited(
@@ -106,6 +116,67 @@ class AddPatientV4Page extends StatelessWidget {
           );
           return file?.path;
         },
+      ),
+      ),
+    );
+  }
+}
+
+/// Fills the ID once (Find patient → new patient with this ID).
+class _Prefill extends StatefulWidget {
+  const _Prefill({required this.child, this.typeKey, this.id});
+
+  final Widget child;
+  final String? typeKey;
+  final String? id;
+
+  @override
+  State<_Prefill> createState() => _PrefillState();
+}
+
+class _PrefillState extends State<_Prefill> {
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.id;
+    if (id == null || id.isEmpty) return;
+    final cubit = context.read<AddPatientV4Cubit>();
+    if (widget.typeKey != null) cubit.setType(widget.typeKey!);
+    cubit.setId(id);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Find patient by ID (spec 2.3) as opened from the home Tools entry.
+class FindPatientV4Page extends StatelessWidget {
+  const FindPatientV4Page({
+    super.key,
+    required this.openFile,
+    required this.onNewPatient,
+    this.api,
+    this.centersApi,
+  });
+
+  final ValueChanged<String> openFile;
+  final void Function(String typeKey, String value) onNewPatient;
+  final AddPatientApi? api;
+  final CentersApi? centersApi;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => AddPatientV4Cubit(
+        api ?? PatientApiAddPatient(sl<PatientApiV4>()),
+        track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+      )..load(),
+      child: FindPatientScreen(
+        onOpenFile: openFile,
+        onNewPatient: onNewPatient,
+        notice: centersApi != null || sl.isRegistered<CentersApi>()
+            ? AssistantBanner(api: centersApi ?? sl<CentersApi>())
+            : null,
       ),
     );
   }

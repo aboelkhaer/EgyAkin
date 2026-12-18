@@ -3,6 +3,7 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import '../../../../../exports.dart';
+import '../../../../v4_home/home_v4_entries.dart';
 
 class HomeToolsSection extends StatelessWidget {
   final bool isDark;
@@ -16,7 +17,12 @@ class HomeToolsSection extends StatelessWidget {
     required this.tools,
     required this.currentDoctorModel,
     required this.homeDataModel,
+    this.extraEntries = const [],
   });
+
+  /// v4 entries (P2-F6), drawn in the same tile style in rows of 4 under
+  /// today's tools. Empty (v3) leaves the section as it was.
+  final List<HomeV4Entry> extraEntries;
 
   IconData _iconFor(String name) {
     switch (name) {
@@ -91,6 +97,92 @@ class HomeToolsSection extends StatelessWidget {
     final labelColor = nl?.text ??
         (isDark ? const Color(0xFFE0E0E0) : HomeLook.of(context).title);
 
+    Widget tile({
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      Key? key,
+      int? count,
+      String? hint,
+    }) {
+      final base = Material(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(18.r),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18.r),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(8.w, 14.h, 8.w, 12.h),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18.r),
+              border: nl != null ? Border.all(color: nl.hairline) : null,
+              boxShadow: isDark || nl != null
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 42.r,
+                  height: 42.r,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Icon(icon, size: 22.sp, color: iconColor),
+                ),
+                SizedBox(height: 10.h),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: labelColor,
+                  ),
+                ),
+                if (hint != null)
+                  Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.sp,
+                      color: nl?.muted ?? labelColor,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if ((count ?? 0) <= 0) {
+        return key == null ? base : KeyedSubtree(key: key, child: base);
+      }
+      return Stack(
+        key: key,
+        clipBehavior: Clip.none,
+        children: [
+          base,
+          PositionedDirectional(
+            top: 6.h,
+            end: 6.w,
+            child: HomeEntryBadge(count: count!),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -108,66 +200,38 @@ class HomeToolsSection extends StatelessWidget {
             for (var i = 0; i < tools.length; i++) ...[
               if (i > 0) SizedBox(width: 10.w),
               Expanded(
-                child: Material(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(18.r),
-                  child: InkWell(
-                    onTap: () => _onToolTap(context, tools[i]),
-                    borderRadius: BorderRadius.circular(18.r),
-                    child: Container(
-                      padding: EdgeInsets.fromLTRB(8.w, 14.h, 8.w, 12.h),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18.r),
-                        border: nl != null
-                            ? Border.all(color: nl.hairline)
-                            : null,
-                        boxShadow: isDark || nl != null
-                            ? null
-                            : [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 42.r,
-                            height: 42.r,
-                            decoration: BoxDecoration(
-                              color: iconBg,
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            child: Icon(
-                              _iconFor(tools[i].iconName),
-                              size: 22.sp,
-                              color: iconColor,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Text(
-                            _labelFor(context, tools[i]),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w600,
-                              color: labelColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: tile(
+                  icon: _iconFor(tools[i].iconName),
+                  label: _labelFor(context, tools[i]),
+                  onTap: () => _onToolTap(context, tools[i]),
                 ),
               ),
             ],
           ],
         ),
+        for (var r = 0; r < extraEntries.length; r += 4) ...[
+          SizedBox(height: 10.h),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = r; i < r + 4; i++) ...[
+                if (i > r) SizedBox(width: 10.w),
+                Expanded(
+                  child: i < extraEntries.length
+                      ? tile(
+                          key: ValueKey('home-entry-${extraEntries[i].key}'),
+                          icon: extraEntries[i].icon,
+                          label: extraEntries[i].label,
+                          onTap: extraEntries[i].open,
+                          count: extraEntries[i].count,
+                          hint: extraEntries[i].hint,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
     );
   }
