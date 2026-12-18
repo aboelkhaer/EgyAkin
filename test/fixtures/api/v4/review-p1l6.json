@@ -1,0 +1,30 @@
+{
+    "value": true,
+    "data": {
+        "percent": 100,
+        "minimum_complete": true,
+        "missing_count": 0,
+        "follow_up_date": null,
+        "follow_up_due": false,
+        "sections": [],
+        "warnings": [
+            {
+                "rule_key": "outcome_death_renal_improved",
+                "severity": "review",
+                "message": "Patient outcome is Death, but the renal outcome shows improvement. Please check both answers.",
+                "question_ids": [
+                    79,
+                    82
+                ],
+                "section_id": 8
+            }
+        ],
+        "out_of_range": [
+            {
+                "question_id": 71,
+                "section_id": 6,
+                "message": "Creatinine readings: 22 mg/dL is unusual (expected 0.2–15 mg/dL). Please check it."
+            }
+        ]
+    }
+}

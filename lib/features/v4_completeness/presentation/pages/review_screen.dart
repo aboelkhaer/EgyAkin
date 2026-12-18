@@ -155,8 +155,10 @@ class _ReviewBody extends StatelessWidget {
                   : () => onGoToField(w.sectionId!, w.questionIds.first),
               child: NLNotice(
                 text: w.message,
-                kind: NLNoticeKind.warning,
-                icon: Icons.warning_amber_rounded,
+                kind: w.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
+                icon: w.isInfo
+                    ? Icons.info_outline_rounded
+                    : Icons.warning_amber_rounded,
               ),
             ),
           ),

@@ -57,6 +57,22 @@ void main() {
       expect(r.warnings.last.sectionId, '4');
     });
 
+    test('live P1-L6 review: severity review, numeric ids', () {
+      final r = CompletenessReport.fromResponse(_fixture('review-p1l6.json'));
+      expect(r.percent, 100);
+      expect(r.missingCount, 0);
+      expect(r.warnings, hasLength(2));
+      final rule = r.warnings.first;
+      expect(rule.severity, 'review');
+      expect(rule.isInfo, isFalse);
+      expect(rule.questionIds, ['79', '82']);
+      expect(rule.sectionId, '8');
+      expect(r.warnings.last.severity, isNull);
+      expect(r.warnings.last.questionIds, ['71']);
+      // Warnings still count as issues: "Submit anyway" is offered.
+      expect(r.hasIssues, isTrue);
+    });
+
     test('bad bodies give an empty report, percent clamped', () {
       expect(CompletenessReport.fromResponse(null).percent, 0);
       expect(CompletenessReport.fromResponse('x').hasIssues, isFalse);
