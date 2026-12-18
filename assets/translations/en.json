@@ -1706,5 +1706,6 @@
   "Manage registry": "Manage registry",
   "Choose…": "Choose…",
   "Accept both": "Accept both",
-  "Choose what to accept": "Choose what to accept"
+  "Choose what to accept": "Choose what to accept",
+  "An input is out of range. Check the values.": "An input is out of range. Check the values."
 }

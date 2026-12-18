@@ -1720,5 +1720,6 @@
   "Manage registry": "إدارة السجل",
   "Choose…": "اختر…",
   "Accept both": "قبول الاثنين",
-  "Choose what to accept": "اختر ما تريد قبوله"
+  "Choose what to accept": "اختر ما تريد قبوله",
+  "An input is out of range. Check the values.": "إحدى القيم خارج النطاق. راجع القيم."
 }

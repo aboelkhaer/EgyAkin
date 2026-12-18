@@ -73,7 +73,10 @@ class ComputedField extends StatelessWidget {
                         child: Directionality(
                           textDirection: TextDirection.ltr,
                           child: Text(
-                            [v!.value!, ?v.unit].join(' '),
+                            [
+                              v!.isBool ? context.tr(v.value!) : v.value!,
+                              ?v.unit,
+                            ].join(' '),
                             textAlign:
                                 Directionality.of(context) == TextDirection.rtl
                                 ? TextAlign.right
@@ -101,6 +104,15 @@ class ComputedField extends StatelessWidget {
               key: ValueKey('computed-not-calculable-${q.id}'),
               style: type.body.copyWith(color: c.muted),
             ),
+            if (v?.reason == 'invalid_inputs')
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  context.tr('An input is out of range. Check the values.'),
+                  key: ValueKey('computed-invalid-${q.id}'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              ),
             for (final m in v?.missingInputs ?? const <MissingInput>[])
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -114,7 +126,7 @@ class ComputedField extends StatelessWidget {
                         style: type.small.copyWith(color: c.muted),
                       ),
                     ),
-                    if (onGoToField != null)
+                    if (onGoToField != null && m.canGoTo)
                       NLLink(
                         key: ValueKey('computed-go-${q.id}-${m.questionId}'),
                         label: context.tr('Go to field'),

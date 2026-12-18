@@ -449,5 +449,64 @@ void main() {
       await tap(tester, 'computed-go-500-71');
       expect(went?.sectionId, '6');
     }, variant: looks);
+
+    testWidgets('P3-L3 reasons, inputs outside the bank, yes/no and text', (
+      tester,
+    ) async {
+      final missing = FormQuestion.fromJson({
+        'id': 501,
+        'question': 'URR',
+        'type': 'computed',
+        'computed': {
+          'status': 'not_calculable',
+          'reason': 'missing_inputs',
+          'missing_inputs': [
+            {
+              'question_id': null,
+              'section_id': null,
+              'code': 'post_bun',
+              'label': 'Post-dialysis BUN',
+            },
+          ],
+        },
+      })!;
+      await pump(tester, ComputedField(question: missing, onGoToField: (_) {}));
+      expect(find.text('Needs Post-dialysis BUN'), findsOneWidget);
+      expect(find.text('Go to field'), findsNothing);
+
+      final invalid = FormQuestion.fromJson({
+        'id': 502,
+        'question': 'TSAT',
+        'type': 'computed',
+        'computed': {
+          'status': 'not_calculable',
+          'reason': 'invalid_inputs',
+          'missing_inputs': [],
+        },
+      })!;
+      await pump(tester, ComputedField(question: invalid));
+      expect(
+        find.byKey(const ValueKey('computed-invalid-502')),
+        findsOneWidget,
+      );
+
+      final chronic = FormQuestion.fromJson({
+        'id': 503,
+        'question': 'CKD chronicity',
+        'type': 'computed',
+        'computed': {'status': 'ok', 'value': true, 'unit': null},
+      })!;
+      await pump(tester, ComputedField(question: chronic));
+      expect(find.text('Yes'), findsOneWidget);
+
+      final albuminuria = FormQuestion.fromJson({
+        'id': 504,
+        'question': 'Albuminuria',
+        'type': 'computed',
+        'computed': {'status': 'ok', 'value': 'A2', 'unit': null},
+      })!;
+      await pump(tester, ComputedField(question: albuminuria));
+      expect(find.text('A2'), findsOneWidget);
+    }, variant: looks);
   });
 }
