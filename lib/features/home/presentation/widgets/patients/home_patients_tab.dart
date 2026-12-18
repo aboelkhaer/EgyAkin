@@ -12,6 +12,9 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/des
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_state.dart';
 import 'package:egy_akin/injection_container.dart' as di;
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_research/data/research_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/spss_export_sheet.dart';
 
 import '../../../../../exports.dart';
 
@@ -641,6 +644,13 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     }
   }
 
+  /// v4 only: own cases as an SPSS package (spec 5.4), next to today's
+  /// export. Null on v3, so nothing changes there.
+  VoidCallback? get _spssExport =>
+      PatientApiSwitch.useV4 && di.sl.isRegistered<ResearchApi>()
+          ? () => showSpssExportSheet(context, di.sl<ResearchApi>())
+          : null;
+
   void _downloadPatients() {
     if (_filterCubit.isClosed) return;
     _filterCubit.exportFilteredPatients(_showMyOnly);
@@ -1015,6 +1025,24 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                       ),
                                       SizedBox(width: 12.w),
                                     ],
+                                    if (_showMyOnly &&
+                                        _spssExport != null) ...[
+                                      GestureDetector(
+                                        key: const ValueKey(
+                                          'patients-export-spss',
+                                        ),
+                                        onTap: _spssExport,
+                                        child: Text(
+                                          'SPSS',
+                                          style: TextStyle(
+                                            fontSize: 12.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: primary,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 12.w),
+                                    ],
                                     GestureDetector(
                                       onTap: (_preparingFilters ||
                                               isApplyFilterLoading)
@@ -1358,6 +1386,15 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         hasMore: more && rows.isNotEmpty,
         isLoadingMore: loadingMore,
         onLoadMore: _loadNextPage,
+        extraActions: [
+          if (scope == DesktopPatientScope.my && _spssExport != null)
+            AppButton.secondary(
+              key: const ValueKey('patients-export-spss'),
+              label: context.tr('Export for SPSS'),
+              icon: Icons.table_chart_outlined,
+              onPressed: _spssExport,
+            ),
+        ],
         emptyMessage: _usingFilteredResults && listTools
             ? context.tr(AppStrings.noPatientsMatchThisFilter)
             : context.tr(AppStrings.noPatientsYet),

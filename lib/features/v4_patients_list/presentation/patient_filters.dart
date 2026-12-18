@@ -9,6 +9,8 @@ import '../../v4_medications/presentation/medicine_editor_sheet.dart'
     show OptionPill;
 import '../../v4_patient_api/patient_api_models.dart';
 import '../../v4_patient_api/patient_api_v4.dart';
+import '../../v4_research/data/research_api.dart';
+import '../../v4_research/presentation/saved_filters.dart';
 import 'patients_list_cubit.dart';
 
 /// The filters of the v4 patients list (spec 2.14). Query names are the
@@ -115,10 +117,14 @@ class PatientFiltersBar extends StatefulWidget {
     this.base = const {},
     this.sources,
     this.hideFollowUpDue = false,
+    this.savedFilters,
   });
 
   final Map<String, Object?> base;
   final PatientFilterSources? sources;
+
+  /// Saved filters (spec 5.5, `v4/cohorts`); null hides them.
+  final ResearchApi? savedFilters;
 
   /// The list is already "follow-up due".
   final bool hideFollowUpDue;
@@ -129,15 +135,93 @@ class PatientFiltersBar extends StatefulWidget {
 
 class PatientFiltersBarState extends State<PatientFiltersBar> {
   PatientFilters _filters = PatientFilters.none;
+  List<SavedFilter> _saved = const [];
+  SavedFilter? _active;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.savedFilters?.savedFilters().then((v) {
+      if (mounted) setState(() => _saved = v);
+    }, onError: (Object _) {});
+  }
 
   void apply(PatientFilters f) {
-    setState(() => _filters = f);
+    setState(() {
+      _filters = f;
+      _active = null;
+    });
     context.read<PatientsListCubit>().setFilters({
       ...widget.base,
       ...f.toQuery(),
     });
     for (final name in f.used) {
       unawaited(AppAnalytics.track('patients_filter_used', {'filter': name}));
+    }
+  }
+
+  void _applySaved(SavedFilter f) {
+    if (_active?.id == f.id) {
+      apply(PatientFilters.none);
+      return;
+    }
+    setState(() {
+      _filters = PatientFilters.none;
+      _active = f;
+    });
+    context.read<PatientsListCubit>().setFilters({
+      ...widget.base,
+      ...f.definition,
+    });
+  }
+
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// From the sheet: name it, save it, then it is the active filter.
+  Future<bool> _save(PatientFilters f) async {
+    final api = widget.savedFilters;
+    if (api == null) return false;
+    final name = await askFilterName(context);
+    if (name == null || !mounted) return false;
+    final failed = context.tr("Couldn't save. Try again.");
+    try {
+      final saved = await api.saveFilter(name, f.toQuery());
+      unawaited(AppAnalytics.track('filter_saved', const {}));
+      if (saved != null && mounted) {
+        setState(() => _saved = [..._saved, saved]);
+      }
+      return true;
+    } catch (_) {
+      if (mounted) _snack(failed);
+      return false;
+    }
+  }
+
+  Future<void> _savedAction(SavedFilter f, SavedFilterAction action) async {
+    final api = widget.savedFilters!;
+    final failed = context.tr("Couldn't save. Try again.");
+    try {
+      if (action == SavedFilterAction.delete) {
+        await api.deleteFilter(f.id);
+        if (!mounted) return;
+        if (_active?.id == f.id) apply(PatientFilters.none);
+        setState(() => _saved = [..._saved.where((s) => s.id != f.id)]);
+      } else {
+        final name = await askFilterName(context, initial: f.name);
+        if (name == null || name == f.name) return;
+        await api.renameFilter(f.id, name);
+        if (!mounted) return;
+        setState(() {
+          _saved = [
+            for (final s in _saved) s.id == f.id ? s.copyWith(name: name) : s,
+          ];
+          if (_active?.id == f.id) _active = _active!.copyWith(name: name);
+        });
+      }
+    } catch (_) {
+      if (mounted) _snack(failed);
     }
   }
 
@@ -150,6 +234,7 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
         initial: _filters,
         sources: sources,
         hideFollowUpDue: widget.hideFollowUpDue,
+        onSave: widget.savedFilters == null ? null : _save,
       ),
     );
     if (picked != null && mounted) apply(picked);
@@ -169,6 +254,18 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_saved.isNotEmpty)
+          SavedFiltersRow(
+            filters: _saved,
+            activeId: _active?.id,
+            activeCount: _active == null
+                ? null
+                : context.select<PatientsListCubit, int?>(
+                    (cubit) => cubit.state.loading ? null : cubit.state.total,
+                  ),
+            onTap: _applySaved,
+            onAction: _savedAction,
+          ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton.icon(
@@ -243,11 +340,15 @@ class PatientFiltersSheet extends StatefulWidget {
     required this.initial,
     required this.sources,
     this.hideFollowUpDue = false,
+    this.onSave,
   });
 
   final PatientFilters initial;
   final PatientFilterSources sources;
   final bool hideFollowUpDue;
+
+  /// "Save this filter" (spec 5.5); true once saved. Null hides it.
+  final Future<bool> Function(PatientFilters)? onSave;
 
   @override
   State<PatientFiltersSheet> createState() => _PatientFiltersSheetState();
@@ -404,6 +505,23 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
                 ),
             ],
           ),
+          if (widget.onSave != null && !_f.isEmpty) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('filter-save'),
+                onPressed: () async {
+                  final f = _f;
+                  final nav = Navigator.of(context);
+                  if (await widget.onSave!(f)) nav.pop(f);
+                },
+                style: TextButton.styleFrom(foregroundColor: c.accent),
+                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                label: Text(context.tr('Save this filter')),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Row(
             children: [

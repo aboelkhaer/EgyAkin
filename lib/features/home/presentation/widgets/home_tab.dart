@@ -24,6 +24,8 @@ import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_foll
 import 'package:egy_akin/features/v4_home/home_v4_entries.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_research/data/research_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/snapshot_study.dart';
 import '../../../../exports.dart';
 
 int _parseHomeInt(String? raw) {
@@ -313,6 +315,16 @@ class _HomeTabState extends State<HomeTab> {
                     ).entries(context)
                   : const <HomeV4Entry>[];
 
+              // v4 only: "Join the study" banner and progress cards.
+              final Widget? snapshotStudies =
+                  PatientApiSwitch.useV4 && sl.isRegistered<ResearchApi>()
+                      ? NewLookTheme(
+                          child: SnapshotStudiesSection(
+                            api: sl<ResearchApi>(),
+                          ),
+                        )
+                      : null;
+
               void openPatient(
                 PatientHomeDataModel patient, {
                 required bool isAllDataOpen,
@@ -397,6 +409,8 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 SizedBox(height: 12.h),
                 banners,
+                // v4 only: open snapshot studies (spec 5.1).
+                ?snapshotStudies,
               ];
 
               final mainSections = <Widget>[
@@ -562,7 +576,12 @@ class _HomeTabState extends State<HomeTab> {
                       drafts: _draftsFor(homeData),
                       hasUnreadNotifications: homeCubit.isUnreadNotification ||
                           _parseHomeInt(homeData.unreadCount) > 0,
-                      banners: banners,
+                      banners: snapshotStudies == null
+                          ? banners
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [banners, snapshotStudies],
+                            ),
                       adminSection: DoctorsActivation(isDark: isDarkMode),
                       toolsRow: v4Entries.isEmpty
                           ? null
