@@ -148,6 +148,20 @@ void main() {
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
   }, variant: _looks);
 
+  testWidgets('server contract: owner file renders, population indented', (
+    tester,
+  ) async {
+    await _pump(tester, _Repo('contract/patient-overview-owner.json'));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Ahmed Mostafa Ali'), findsOneWidget);
+    expect(find.byKey(const ValueKey('registry-10')), findsOneWidget);
+    final parent = tester.getRect(find.byKey(const ValueKey('registry-9')));
+    final child = tester.getRect(find.byKey(const ValueKey('registry-10')));
+    final rtl = _looks.currentValue!.rtl;
+    expect(rtl ? child.right < parent.right : child.left > parent.left, isTrue);
+    expect(find.byKey(const ValueKey('patient-file-review')), findsOneWidget);
+  }, variant: _looks);
+
   testWidgets('load failure offers retry', (tester) async {
     final repo = _Repo('patient-overview.json', fail: true);
     await _pump(tester, repo);

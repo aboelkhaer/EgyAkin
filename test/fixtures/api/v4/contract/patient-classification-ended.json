@@ -1,0 +1,37 @@
+{
+    "value": true,
+    "data": {
+        "id": 7,
+        "classification_key": "ckd",
+        "name": "CKD",
+        "stage": {
+            "key": "ckd_g3b",
+            "label": "G3b"
+        },
+        "status": "ended",
+        "is_population": false,
+        "parent_episode_id": null,
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "registry_no": "CKD-0412",
+        "started_at": "2025-03-02",
+        "submitted_at": null,
+        "ended_at": "2026-12-01",
+        "end_reason": "Started haemodialysis",
+        "ends_on": "manual",
+        "completeness": {
+            "percent": 62,
+            "missing_count": 9,
+            "minimum_complete": true
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "value": false,
+    "message": "Potassium 45 mEq/L is not possible. Check the value.",
+    "errors": {
+        "71": [
+            "Potassium 45 mEq/L is not possible. Check the value."
+        ]
+    },
+    "out_of_range": [
+        {
+            "question_id": 71,
+            "reading_index": null,
+            "value": "45",
+            "message": "Potassium 45 mEq/L is not possible. Check the value.",
+            "hard_min": 1,
+            "hard_max": 10,
+            "unit": "mEq/L"
+        }
+    ]
+}

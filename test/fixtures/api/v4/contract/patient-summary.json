@@ -1,0 +1,101 @@
+{
+    "value": true,
+    "data": {
+        "kidney_function": {
+            "egfr_ckd_epi_current": {
+                "value": 38.2,
+                "unit": "mL/min/1.73m²",
+                "date": "2026-11-28",
+                "status": "ok"
+            },
+            "egfr_ckd_epi_basal": {
+                "value": 52.0,
+                "unit": "mL/min/1.73m²",
+                "date": "2025-03-02",
+                "status": "ok"
+            },
+            "egfr_ckd_epi_discharge": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            },
+            "egfr_sobh_current": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            },
+            "crcl": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            },
+            "bmi": {
+                "value": 27.4,
+                "unit": "kg/m²",
+                "date": "2026-11-28",
+                "status": "ok"
+            },
+            "map": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            },
+            "aki_stage": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            },
+            "albuminuria": {
+                "value": null,
+                "unit": null,
+                "date": null,
+                "status": "not_computable"
+            }
+        },
+        "trends": [
+            {
+                "question_id": 71,
+                "label": "Creatinine",
+                "unit": "mg/dL",
+                "points": [
+                    {
+                        "date": "2026-10-01",
+                        "value": 3.4
+                    },
+                    {
+                        "date": "2026-11-28",
+                        "value": 2.1
+                    }
+                ]
+            }
+        ],
+        "todo": [
+            {
+                "key": "missing_core",
+                "label": "Add the basal creatinine",
+                "section_id": 6,
+                "episode_id": 7
+            },
+            {
+                "key": "follow_up",
+                "label": "3-month follow-up due 18 Jan",
+                "section_id": 8,
+                "episode_id": 9
+            }
+        ],
+        "discussion": {
+            "count": 2,
+            "latest": {
+                "id": 601,
+                "author": "Dr. Karim Fouad",
+                "text": "Check potassium tomorrow.",
+                "created_at": "2026-11-29T11:00:00.000000Z"
+            }
+        }
+    }
+}

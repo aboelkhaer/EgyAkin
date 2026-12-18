@@ -53,10 +53,16 @@ class PatientEpisode {
     this.startedAt,
     this.submittedAt,
     this.completeness,
+    this.parentEpisodeId,
+    this.registryNo,
   });
 
   final String id;
   final String name;
+
+  /// A population episode sits inside this one (e.g. pregnancy in AKI).
+  final String? parentEpisodeId;
+  final String? registryNo;
   final String? classificationKey;
   final String? stageLabel;
   final EpisodeStatus status;
@@ -89,6 +95,8 @@ class PatientEpisode {
       startedAt: _date(raw['started_at']),
       submittedAt: _date(raw['submitted_at']),
       completeness: EpisodeCompleteness.fromJson(raw['completeness']),
+      parentEpisodeId: _str(raw['parent_episode_id']),
+      registryNo: _str(raw['registry_no']),
     );
   }
 }
@@ -170,10 +178,14 @@ class PatientOverview {
     this.followUpDate,
     this.followUpDue = false,
     this.suggestions = const [],
+    this.canEdit = true,
   });
 
   final String id;
   final bool isOwner;
+
+  /// `permissions.edit`: false makes the file read-only (no Review).
+  final bool canEdit;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -244,6 +256,9 @@ class PatientOverview {
       followUpDate: followUp is Map ? _date(followUp['date']) : null,
       followUpDue: followUp is Map && followUp['due'] == true,
       suggestions: _list(data['suggestions'], PatientSuggestion.fromJson),
+      canEdit: data['permissions'] is Map
+          ? (data['permissions'] as Map)['edit'] != false
+          : true,
     );
   }
 }

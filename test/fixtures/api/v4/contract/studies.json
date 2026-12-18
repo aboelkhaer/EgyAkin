@@ -1,0 +1,26 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 4,
+            "name": "AKI outcomes thesis 2026",
+            "type": "thesis",
+            "ethics_ref": "MS.21.03.1452",
+            "center": {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true
+            },
+            "starts_at": "2026-03-01",
+            "ends_at": "2027-03-01",
+            "active": true,
+            "patients_count": 38
+        }
+    ]
+}

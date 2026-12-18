@@ -1,0 +1,19 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 101,
+            "name": "Dr. Mona Saleh",
+            "image": "https://api.egyakin.com/storage/profile_images/101.jpg",
+            "role": "owner",
+            "joined_at": "2025-03-02T07:00:00.000000Z"
+        },
+        {
+            "id": 102,
+            "name": "Dr. Karim Fouad",
+            "image": null,
+            "role": "contributor",
+            "joined_at": "2026-10-02T07:00:00.000000Z"
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "value": true,
+    "data": [
+        {
+            "date": "2025-03-02",
+            "episode_id": 7,
+            "label": "CKD G3a",
+            "state": "done"
+        },
+        {
+            "date": "2026-10-01",
+            "episode_id": 9,
+            "label": "AKI on CKD",
+            "state": "done"
+        },
+        {
+            "date": "2026-10-20",
+            "episode_id": 9,
+            "label": "AKI submitted",
+            "state": "done"
+        },
+        {
+            "date": "2026-11-28",
+            "episode_id": 7,
+            "label": "CKD G3b",
+            "state": "suggested"
+        },
+        {
+            "date": "2027-01-18",
+            "episode_id": 9,
+            "label": "3-month follow-up",
+            "state": "due"
+        }
+    ]
+}

@@ -281,33 +281,59 @@ class RegistriesCard extends StatelessWidget {
             )
           : Column(
               children: [
-                for (final e in episodes)
-                  _Row(
-                    key: ValueKey('registry-${e.id}'),
-                    leading: Icon(
-                      e.status == EpisodeStatus.open
-                          ? Icons.folder_open_rounded
-                          : Icons.lock_outline_rounded,
-                      color: e.isPopulation ? c.muted : c.accent,
+                for (final e in _ordered(episodes))
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start:
+                          e.parentEpisodeId != null &&
+                              episodes.any((p) => p.id == e.parentEpisodeId)
+                          ? 24
+                          : 0,
                     ),
-                    label: e.stageLabel == null
-                        ? e.name
-                        : '${e.name} · ${e.stageLabel}',
-                    detail: [
-                      switch (e.status) {
-                        EpisodeStatus.open => context.tr('Open'),
-                        EpisodeStatus.submitted => context.tr('Submitted'),
-                        EpisodeStatus.ended => context.tr('Ended'),
-                      },
-                      if (e.completeness?.percent != null)
-                        '${e.completeness!.percent}%',
-                    ].join(' · '),
-                    onTap: () => onOpenEpisode(e),
+                    child: _Row(
+                      key: ValueKey('registry-${e.id}'),
+                      leading: Icon(
+                        e.status == EpisodeStatus.open
+                            ? Icons.folder_open_rounded
+                            : Icons.lock_outline_rounded,
+                        color: e.isPopulation ? c.muted : c.accent,
+                      ),
+                      label: e.stageLabel == null
+                          ? e.name
+                          : '${e.name} · ${e.stageLabel}',
+                      detail: [
+                        switch (e.status) {
+                          EpisodeStatus.open => context.tr('Open'),
+                          EpisodeStatus.submitted => context.tr('Submitted'),
+                          EpisodeStatus.ended => context.tr('Ended'),
+                        },
+                        if (e.registryNo != null) e.registryNo!,
+                        if (e.completeness?.percent != null)
+                          '${e.completeness!.percent}%',
+                      ].join(' · '),
+                      onTap: () => onOpenEpisode(e),
+                    ),
                   ),
               ],
             ),
     );
   }
+}
+
+/// Each population episode right after the episode it sits in.
+List<PatientEpisode> _ordered(List<PatientEpisode> episodes) {
+  final ids = episodes.map((e) => e.id).toSet();
+  final roots = episodes
+      .where(
+        (e) => e.parentEpisodeId == null || !ids.contains(e.parentEpisodeId),
+      )
+      .toList();
+  return [
+    for (final r in roots) ...[
+      r,
+      ...episodes.where((e) => e.parentEpisodeId == r.id),
+    ],
+  ];
 }
 
 /// Journey list (the full timeline is P2-F6).

@@ -1,0 +1,102 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 1,
+            "key": "aki",
+            "name": "AKI",
+            "name_ar": "الفشل الكلوي الحاد",
+            "kind": "registry",
+            "badge": null,
+            "color": "#8C1D40",
+            "icon": "aki",
+            "ends_on": "submit",
+            "implies": [],
+            "sections": [
+                {
+                    "id": 3,
+                    "name": "Cause of AKI"
+                }
+            ],
+            "children": []
+        },
+        {
+            "id": 2,
+            "key": "ckd",
+            "name": "CKD",
+            "name_ar": "الفشل الكلوي المزمن",
+            "kind": "registry",
+            "badge": null,
+            "color": null,
+            "icon": null,
+            "ends_on": "manual",
+            "implies": [],
+            "sections": [
+                {
+                    "id": 30,
+                    "name": "CKD history"
+                }
+            ],
+            "children": [
+                {
+                    "id": 21,
+                    "key": "ckd_g3a",
+                    "name": "G3a",
+                    "name_ar": null,
+                    "kind": "registry",
+                    "badge": null,
+                    "color": null,
+                    "icon": null,
+                    "ends_on": "manual",
+                    "implies": [],
+                    "sections": [],
+                    "children": []
+                },
+                {
+                    "id": 22,
+                    "key": "ckd_g3b",
+                    "name": "G3b",
+                    "name_ar": null,
+                    "kind": "registry",
+                    "badge": null,
+                    "color": null,
+                    "icon": null,
+                    "ends_on": "manual",
+                    "implies": [],
+                    "sections": [],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "key": "hd",
+            "name": "Haemodialysis",
+            "name_ar": null,
+            "kind": "registry",
+            "badge": "beta",
+            "color": null,
+            "icon": null,
+            "ends_on": "manual",
+            "implies": [
+                "ckd"
+            ],
+            "sections": [],
+            "children": []
+        },
+        {
+            "id": 8,
+            "key": "pregnancy",
+            "name": "Pregnancy",
+            "name_ar": null,
+            "kind": "population",
+            "badge": null,
+            "color": null,
+            "icon": null,
+            "ends_on": "manual",
+            "implies": [],
+            "sections": [],
+            "children": []
+        }
+    ]
+}

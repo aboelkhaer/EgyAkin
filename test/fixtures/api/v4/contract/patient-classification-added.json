@@ -1,0 +1,24 @@
+{
+    "value": true,
+    "data": {
+        "id": 10,
+        "classification_key": "pregnancy",
+        "name": "Pregnancy",
+        "stage": null,
+        "status": "open",
+        "is_population": true,
+        "parent_episode_id": 9,
+        "center": null,
+        "registry_no": null,
+        "started_at": "2026-10-01",
+        "submitted_at": null,
+        "ended_at": null,
+        "end_reason": null,
+        "ends_on": "manual",
+        "completeness": {
+            "percent": 50,
+            "missing_count": 2,
+            "minimum_complete": false
+        }
+    }
+}

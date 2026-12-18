@@ -86,7 +86,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _TopBar(
-                review: state is PatientFileReady
+                review: state is PatientFileReady && state.overview.canEdit
                     ? state.overview.mainEpisode
                     : null,
                 onReview: widget.onReview,
@@ -173,7 +173,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                 ),
               ),
             ),
-            if (!wide && main != null && main.isOpen && _tab == 0)
+            if (!wide && o.canEdit && main != null && main.isOpen && _tab == 0)
               Container(
                 padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
                 decoration: BoxDecoration(

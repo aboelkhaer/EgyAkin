@@ -1,0 +1,253 @@
+{
+    "about": "Phase 2 v4 patient API contract. Paths are under /api/v4. Success: {value:true,data}; failure: {value:false,message,...}. Every key is always sent (null or [] when empty). Date-times ISO 8601 UTC; dates YYYY-MM-DD. provisional = shape may still change; the building package will tell Flutter.",
+    "fixtures": [
+        {
+            "file": "patients-lookup-found.json",
+            "method": "POST",
+            "path": "/api/v4/patients/lookup",
+            "status": 200,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-lookup-none.json",
+            "method": "POST",
+            "path": "/api/v4/patients/lookup",
+            "status": 200,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-lookup-throttled.json",
+            "method": "POST",
+            "path": "/api/v4/patients/lookup",
+            "status": 429,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-create.json",
+            "method": "POST",
+            "path": "/api/v4/patients",
+            "status": 201,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-create-duplicate.json",
+            "method": "POST",
+            "path": "/api/v4/patients",
+            "status": 409,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-create-invalid.json",
+            "method": "POST",
+            "path": "/api/v4/patients",
+            "status": 422,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "patients-list.json",
+            "method": "GET",
+            "path": "/api/v4/patients",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": false
+        },
+        {
+            "file": "patient-overview-owner.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": false
+        },
+        {
+            "file": "patient-overview-contributor.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": false
+        },
+        {
+            "file": "patient-forbidden.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}",
+            "status": 403,
+            "built_by": "P2-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-not-found.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}",
+            "status": 404,
+            "built_by": "P2-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-summary.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/summary",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": true
+        },
+        {
+            "file": "patient-files.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/files",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": true
+        },
+        {
+            "file": "patient-journey.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/journey",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": false
+        },
+        {
+            "file": "patient-form.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/form?episode={episode}",
+            "status": 200,
+            "built_by": "P2-L8",
+            "provisional": true
+        },
+        {
+            "file": "patient-answers-save.json",
+            "method": "PUT",
+            "path": "/api/v4/patients/{id}/answers",
+            "status": 200,
+            "built_by": "P2-L10",
+            "provisional": true
+        },
+        {
+            "file": "patient-answers-out-of-range.json",
+            "method": "PUT",
+            "path": "/api/v4/patients/{id}/answers",
+            "status": 422,
+            "built_by": "P2-L10",
+            "provisional": true
+        },
+        {
+            "file": "patient-observations.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/observations?question_id={question}",
+            "status": 200,
+            "built_by": "P2-L10",
+            "provisional": false
+        },
+        {
+            "file": "patient-observation-saved.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/observations",
+            "status": 201,
+            "built_by": "P2-L10",
+            "provisional": false
+        },
+        {
+            "file": "patient-classification-added.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/classifications",
+            "status": 201,
+            "built_by": "P2-L7",
+            "provisional": false
+        },
+        {
+            "file": "patient-classification-ended.json",
+            "method": "PATCH",
+            "path": "/api/v4/patients/{id}/classifications/{episode}",
+            "status": 200,
+            "built_by": "P2-L7",
+            "provisional": false
+        },
+        {
+            "file": "patient-classification-end-invalid.json",
+            "method": "PATCH",
+            "path": "/api/v4/patients/{id}/classifications/{episode}",
+            "status": 422,
+            "built_by": "P2-L7",
+            "provisional": false
+        },
+        {
+            "file": "patient-episode-submitted.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/episodes/{episode}/submit",
+            "status": 200,
+            "built_by": "P2-L7",
+            "provisional": false
+        },
+        {
+            "file": "patient-completeness.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/completeness?episode={episode}",
+            "status": 200,
+            "built_by": "P2-L10",
+            "provisional": false
+        },
+        {
+            "file": "patient-consent.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/consent",
+            "status": 201,
+            "built_by": "P2-L12",
+            "provisional": false
+        },
+        {
+            "file": "patient-care-team.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/contributors/{user}",
+            "status": 200,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
+            "file": "classifications.json",
+            "method": "GET",
+            "path": "/api/v4/classifications",
+            "status": 200,
+            "built_by": "P2-L7",
+            "provisional": false
+        },
+        {
+            "file": "centers.json",
+            "method": "GET",
+            "path": "/api/v4/centers?search={text}",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite.json",
+            "method": "POST",
+            "path": "/api/v4/centers/{id}/invites",
+            "status": 201,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "dictionary-items.json",
+            "method": "GET",
+            "path": "/api/v4/dictionaries/{key}/items?search={text}&parent={code}",
+            "status": 200,
+            "built_by": "P2-L11",
+            "provisional": false
+        },
+        {
+            "file": "studies.json",
+            "method": "GET",
+            "path": "/api/v4/studies",
+            "status": 200,
+            "built_by": "P2-L12",
+            "provisional": false
+        }
+    ]
+}
