@@ -1,0 +1,282 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../../exports.dart';
+import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
+import '../domain/form_models.dart';
+import '../domain/form_status.dart';
+import 'data_tab_cubit.dart';
+import 'widgets/auto_filled_pill.dart';
+import 'widgets/v4_question_field.dart';
+
+/// Marks answers set by "All normal" until the doctor edits them.
+const allNormalSource = 'all_normal';
+
+/// One section of the generic v4 form (spec 2.7), driven by `/form`: its
+/// visible questions, show-if children indented with "Shown because …",
+/// sub-sections, the "All normal / none" button and the state pills.
+/// Reads and edits through [DataTabCubit]; saving is P2-F4's.
+class SectionFormView extends StatefulWidget {
+  const SectionFormView({
+    super.key,
+    required this.episodeId,
+    required this.sectionId,
+    this.canEdit = true,
+    this.focusQuestionId,
+    this.footer,
+  });
+
+  final String episodeId;
+  final String sectionId;
+  final bool canEdit;
+
+  /// Highlighted and scrolled to (search result, "Go to field").
+  final String? focusQuestionId;
+  final Widget? footer;
+
+  @override
+  State<SectionFormView> createState() => _SectionFormViewState();
+}
+
+class _SectionFormViewState extends State<SectionFormView> {
+  /// Bumped when answers change from outside a field (All normal, Undo,
+  /// state cleared) so fields rebuild with the new values.
+  int _revision = 0;
+  final _focusKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusQuestionId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _focusKey.currentContext;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(ctx, alignment: .2);
+        }
+      });
+    }
+  }
+
+  static FormSection? _find(List<FormSection> list, String id) {
+    for (final s in list) {
+      if (s.id == id) return s;
+      final hit = _find(s.children, id);
+      if (hit != null) return hit;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DataTabCubit, DataTabState>(
+      builder: (context, state) {
+        final cubit = context.read<DataTabCubit>();
+        final reader = cubit.readerFor(widget.episodeId);
+        final section = reader == null
+            ? null
+            : _find(reader.form.sections, widget.sectionId);
+        if (reader == null || section == null) {
+          return const SizedBox.shrink();
+        }
+        final editable = widget.canEdit && !section.locked;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (section.locked)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: NLNotice(
+                  text: context.tr('Final submit is done. These answers are read-only.'),
+                  kind: NLNoticeKind.info,
+                  icon: Icons.lock_outline_rounded,
+                ),
+              ),
+            if (editable && section.allowAllNormal)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: IntrinsicWidth(
+                    child: AllNormalButton(
+                      sectionId: section.id,
+                      questions: [
+                        for (final q in section.allQuestions)
+                          if (reader.statusOf(q) != QuestionStatus.notApplicable)
+                            q.normalValueQuestion,
+                      ],
+                      currentAnswers: () => {
+                        for (final q in section.allQuestions)
+                          q.id: reader.answerOf(q)?.isPickedState == true
+                              ? q.id
+                              : reader.answerOf(q)?.value,
+                      },
+                      onFill: (fills) {
+                        cubit.setAnswers(widget.episodeId, {
+                          for (final e in fills.entries)
+                            e.key: FormAnswer(
+                              value: e.value,
+                              source: allNormalSource,
+                            ),
+                        });
+                        setState(() => _revision++);
+                      },
+                      onUndo: (ids) {
+                        cubit.discard(widget.episodeId, ids);
+                        setState(() => _revision++);
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ..._sectionBody(context, reader, section, editable, true),
+            if (widget.footer != null) ...[
+              const SizedBox(height: 16),
+              widget.footer!,
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _sectionBody(
+    BuildContext context,
+    FormReader reader,
+    FormSection section,
+    bool editable,
+    bool parentVisible,
+  ) {
+    final c = context.nl;
+    final cubit = context.read<DataTabCubit>();
+    final visible = parentVisible && reader.sectionVisible(section);
+    if (!visible) return const [];
+    final out = <Widget>[];
+    for (final q in section.questions) {
+      final status = reader.statusOf(q);
+      if (status == QuestionStatus.notApplicable) continue;
+      final answer = reader.answerOf(q);
+      final because = q.conditions.isEmpty ? null : _shownBecause(context, reader, q);
+      Widget field = V4QuestionField(
+        key: ValueKey('field-${q.id}-$_revision'),
+        question: q,
+        answer: answer,
+        status: status,
+        enabled: editable,
+        shownBecause: because,
+        highlighted: q.id == widget.focusQuestionId,
+        onChanged: (a) {
+          final wasState = answer?.isPickedState == true;
+          cubit.setAnswer(widget.episodeId, q.id, a);
+          if (wasState || (a?.isPickedState ?? false)) {
+            setState(() => _revision++);
+          }
+        },
+      );
+      if (answer?.source == allNormalSource) {
+        field = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            field,
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AutoFilledPill(label: 'Set by All normal', muted: true),
+            ),
+          ],
+        );
+      }
+      if (q.id == widget.focusQuestionId) {
+        field = KeyedSubtree(key: _focusKey, child: field);
+      }
+      out.add(
+        q.conditions.isEmpty
+            ? field
+            : Container(
+                margin: const EdgeInsetsDirectional.only(start: 8),
+                padding: const EdgeInsetsDirectional.only(start: 12),
+                decoration: BoxDecoration(
+                  border: BorderDirectional(
+                    start: BorderSide(color: c.hairline, width: 2),
+                  ),
+                ),
+                child: field,
+              ),
+      );
+      out.add(Divider(height: 1, color: c.hairline));
+    }
+    for (final child in section.children) {
+      final childBody = _sectionBody(context, reader, child, editable, visible);
+      if (childBody.isEmpty) continue;
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 16, bottom: 4),
+          child: Text(
+            child.nameFor(context.currentLocale?.languageCode ?? 'en'),
+            style: context.nlType.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+        ),
+      );
+      out.addAll(childBody);
+    }
+    return out;
+  }
+
+  /// "Shown because <question> is <value>" from the first group that holds.
+  String? _shownBecause(BuildContext context, FormReader reader, FormQuestion q) {
+    final questions = {for (final x in reader.form.allQuestions) x.id: x};
+    for (final cond in q.conditions) {
+      if (cond.operator == 'has_classification') {
+        return context
+            .tr('Shown because the patient has {name}')
+            .replaceAll('{name}', FormValues.texts(cond.value).join(', '));
+      }
+      final dep = questions[cond.dependsOnQuestionId];
+      if (dep == null) continue;
+      final value = FormValues.texts(reader.answerOf(dep)?.value);
+      if (value.isEmpty) continue;
+      return context
+          .tr('Shown because "{question}" is {value}')
+          .replaceAll('{question}', dep.question)
+          .replaceAll('{value}', value.map(context.tr).join(', '));
+    }
+    return null;
+  }
+}
+
+/// The section form as its own page (phone), over the Data tab's cubit.
+class SectionFormPage extends StatelessWidget {
+  const SectionFormPage({
+    super.key,
+    required this.cubit,
+    required this.episodeId,
+    required this.sectionId,
+    required this.title,
+    this.canEdit = true,
+    this.focusQuestionId,
+  });
+
+  final DataTabCubit cubit;
+  final String episodeId;
+  final String sectionId;
+  final String title;
+  final bool canEdit;
+  final String? focusQuestionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: cubit,
+      child: NLPageScaffold(
+        title: title,
+        maxWidth: 720,
+        child: SectionFormView(
+          episodeId: episodeId,
+          sectionId: sectionId,
+          canEdit: canEdit,
+          focusQuestionId: focusQuestionId,
+        ),
+      ),
+    );
+  }
+}

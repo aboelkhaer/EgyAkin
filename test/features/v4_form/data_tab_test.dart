@@ -1,0 +1,326 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
+import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
+import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+dynamic _c(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
+
+/// The contract form plus an AI-filled answer, an "Others" select, a
+/// question type this app does not know and an "All normal" section.
+dynamic _form() {
+  final raw = _c('patient-form.json');
+  final sections = raw['data']['sections'] as List;
+  final history = sections.first as Map;
+  (history['questions'] as List).addAll([
+    {
+      'id': 330,
+      'question': 'Smoking',
+      'type': 'select',
+      'values': ['Never', 'Current', 'Others'],
+      'mandatory': true,
+      'allowed_states': ['unknown', 'declined'],
+      'conditions': [],
+      'answer': {
+        'value': 'Current',
+        'state': 'answered',
+        'source': 'ai_draft',
+        'confirmed': true,
+      },
+    },
+    {
+      'id': 999,
+      'question': 'Body map',
+      'type': 'body_map',
+      'mandatory': true,
+      'conditions': [],
+      'answer': null,
+    },
+  ]);
+  sections.add({
+    'id': 50,
+    'key': 'exam',
+    'name': 'Examination',
+    'sort': 8,
+    'scope_default': 'episode',
+    'allow_all_normal': true,
+    'questions': [
+      {
+        'id': 501,
+        'question': 'Edema',
+        'type': 'select',
+        'values': ['None', 'Mild', 'Severe'],
+        'normal_value': 'None',
+        'mandatory': true,
+        'allowed_states': ['not_assessed'],
+        'conditions': [],
+        'answer': null,
+      },
+    ],
+  });
+  return raw;
+}
+
+class _Look {
+  const _Look(this.width, {this.dark = false, this.rtl = false});
+  final double width;
+  final bool dark;
+  final bool rtl;
+
+  @override
+  String toString() =>
+      '${width.toInt()}${dark ? ' dark' : ''}${rtl ? ' rtl' : ''}';
+}
+
+final _looks = ValueVariant<_Look>({
+  const _Look(390),
+  const _Look(390, dark: true, rtl: true),
+  const _Look(1280),
+  const _Look(1280, dark: true),
+});
+
+Future<DataTabCubit> _pump(
+  WidgetTester tester, {
+  bool failFirst = false,
+  List<DataEpisode>? episodes,
+  bool canEdit = true,
+}) async {
+  final look = _looks.currentValue!;
+  final size = Size(look.width, 1600);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  var calls = 0;
+  final cubit = DataTabCubit(
+    loadForm: (id) async {
+      calls++;
+      if (failFirst && calls == 1) throw Exception('offline');
+      return PatientForm.fromResponse(_form());
+    },
+    episodes:
+        episodes ??
+        const [
+          DataEpisode(id: '7', name: 'AKI · Stage 2', classificationKey: 'aki'),
+          DataEpisode(id: '3', name: 'AKI 2024', isOpen: false),
+        ],
+    activeClassifications: const {'aki'},
+  );
+  await cubit.load();
+  addTearDown(cubit.close);
+  await tester.pumpWidget(
+    DesktopShellScope(
+      active: look.width >= 900,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+        ],
+        child: ScreenUtilInit(
+          designSize: responsiveDesignSize(size),
+          builder: (_, __) => MaterialApp(
+            theme: ThemeData(
+              brightness: look.dark ? Brightness.dark : Brightness.light,
+            ),
+            builder: (context, child) => Directionality(
+              textDirection: look.rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child!,
+            ),
+            home: Scaffold(
+              body: BlocProvider.value(
+                value: cubit,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: DataTab(canEdit: canEdit, wide: look.width >= 900),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return cubit;
+}
+
+Future<void> _openHistory(WidgetTester tester) async {
+  final row = find.byKey(const ValueKey('section-row-7-1'));
+  await tester.ensureVisible(row);
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('sections once, episodes, counts and filters', (tester) async {
+    final cubit = await _pump(tester);
+    expect(tester.takeException(), isNull);
+
+    // Patient-level history once (from the first episode), then episodes.
+    expect(find.byKey(const ValueKey('data-patient-sections')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-row-7-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-row-3-1')), findsNothing);
+    expect(find.byKey(const ValueKey('data-episode-7')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-row-7-6')), findsOneWidget);
+
+    // Submitted episode collapsed with a lock until tapped.
+    expect(find.byKey(const ValueKey('section-row-3-6')), findsNothing);
+    await tester.tap(find.text('AKI 2024'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('section-row-3-6')), findsOneWidget);
+
+    // History: DM to confirm; Examination: edema missing (×2 episodes);
+    // smoking AI-filled once.
+    expect(find.text('1 to confirm'), findsOneWidget);
+    expect(find.text('To confirm (1)'), findsOneWidget);
+    expect(find.text('Missing (2)'), findsOneWidget);
+    expect(find.text('AI-filled (1)'), findsOneWidget);
+
+    final chip = find.byKey(const ValueKey('data-filter-toConfirm'));
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('section-row-7-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-row-7-50')), findsNothing);
+    expect(cubit.state.filter, DataFilter.toConfirm);
+  }, variant: _looks);
+
+  testWidgets('search jumps to the question', (tester) async {
+    await _pump(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('data-search')),
+        matching: find.byType(TextFormField),
+      ),
+      'creat',
+    );
+    await tester.pumpAndSettle();
+    // Creatinine is an episode question: one hit per episode.
+    expect(find.byKey(const ValueKey('search-hit-7-71')), findsOneWidget);
+    expect(find.byKey(const ValueKey('search-hit-3-71')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('search-hit-7-71')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('v4-question-71')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Phone: the section opened as its own page; go back to the tab.
+    if (_looks.currentValue!.width < 900) {
+      await tester.tap(find.byKey(const ValueKey('nl-page-back')));
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('data-search')),
+        matching: find.byType(TextFormField),
+      ).first,
+      'zzzz',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('search-empty')), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('section form: show-if, AI tag, unknown type, other answer', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester);
+    await _openHistory(tester);
+
+    // DM = Yes (carried, unconfirmed) → duration shown with its reason.
+    expect(find.byKey(const ValueKey('to-confirm-16')), findsOneWidget);
+    expect(find.byKey(const ValueKey('v4-question-310')), findsOneWidget);
+    expect(find.byKey(const ValueKey('shown-because-310')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-tag-330')), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-app-999')), findsOneWidget);
+    expect(find.text('Update the app to answer this'), findsOneWidget);
+
+    // DM = No hides the duration at once; editing confirms the pre-fill.
+    await tester.tap(find.byKey(const ValueKey('option-16-No')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('v4-question-310')), findsNothing);
+    expect(find.byKey(const ValueKey('to-confirm-16')), findsNothing);
+    expect(cubit.state.drafts['7']!['16']!.value, 'No');
+
+    // Editing an AI answer drops the tag.
+    await tester.tap(find.byKey(const ValueKey('option-330-Never')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-tag-330')), findsNothing);
+
+    // "Others" opens its text field.
+    await tester.tap(find.byKey(const ValueKey('option-330-Others')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('other-text-330')), findsOneWidget);
+
+    // Other answer → Declined, shown as a chip, counted as answered.
+    final other = find.byKey(const ValueKey('other-answer-330'));
+    await tester.ensureVisible(other);
+    await tester.tap(other);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('state-option-declined')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('state-chip-330')), findsOneWidget);
+    expect(cubit.state.drafts['7']!['330']!.state, 'declined');
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
+
+  testWidgets('All normal fills empty answers and Undo clears them', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester);
+    final row = find.byKey(const ValueKey('section-row-7-50'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('all-normal-50')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.drafts['7']!['501']!.value, 'None');
+    expect(find.text('Set by All normal'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.drafts['7']!.containsKey('501'), isFalse);
+  }, variant: _looks);
+
+  testWidgets('a submitted episode opens read-only', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('AKI 2024'));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('section-row-3-50'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('all-normal-50')), findsNothing);
+    expect(find.byKey(const ValueKey('other-answer-501')), findsNothing);
+  }, variant: _looks);
+
+  testWidgets('a failed episode retries on its own', (tester) async {
+    final cubit = await _pump(
+      tester,
+      failFirst: true,
+      episodes: const [DataEpisode(id: '7', name: 'AKI')],
+    );
+    expect(find.byKey(const ValueKey('data-retry')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('data-retry')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.formOf('7'), isNotNull);
+    expect(find.byKey(const ValueKey('section-row-7-1')), findsOneWidget);
+  }, variant: _looks);
+
+  test('SectionFormPage keeps the cubit it is given', () {
+    final cubit = DataTabCubit(
+      loadForm: (_) async => PatientForm.fromResponse(_form()),
+      episodes: const [DataEpisode(id: '7', name: 'AKI')],
+    );
+    final page = SectionFormPage(
+      cubit: cubit,
+      episodeId: '7',
+      sectionId: '1',
+      title: 'History',
+    );
+    expect(page.cubit, same(cubit));
+    cubit.close();
+  });
+}
