@@ -68,7 +68,8 @@
                             "confirmed": false,
                             "carried_from_episode_id": 9,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
-                        }
+                        },
+                        "computed": null
                     },
                     {
                         "id": 310,
@@ -106,7 +107,8 @@
                                 ]
                             }
                         ],
-                        "answer": null
+                        "answer": null,
+                        "computed": null
                     },
                     {
                         "id": 320,
@@ -142,7 +144,8 @@
                             "confirmed": true,
                             "carried_from_episode_id": null,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
-                        }
+                        },
+                        "computed": null
                     }
                 ],
                 "children": []
@@ -212,6 +215,101 @@
                             "confirmed": true,
                             "carried_from_episode_id": null,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null
+                    },
+                    {
+                        "id": 512,
+                        "code": "ckd_tsat",
+                        "question": "TSAT",
+                        "type": "computed",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "values": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [],
+                        "conditions": [],
+                        "answer": null,
+                        "computed": {
+                            "status": "ok",
+                            "reason": null,
+                            "value": 20.0,
+                            "unit": "%",
+                            "formula": "tsat",
+                            "version": "1",
+                            "input_date": "2026-11-01",
+                            "inputs": [
+                                {
+                                    "label": "Serum iron",
+                                    "value": 60.0,
+                                    "date": "2026-11-01"
+                                },
+                                {
+                                    "label": "TIBC",
+                                    "value": 300.0,
+                                    "date": "2026-11-01"
+                                }
+                            ],
+                            "reference": "TSAT = serum iron / TIBC × 100 (KDIGO Anemia in CKD 2012).",
+                            "missing_inputs": []
+                        }
+                    },
+                    {
+                        "id": 530,
+                        "code": "hd_urr",
+                        "question": "URR",
+                        "type": "computed",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "values": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [],
+                        "conditions": [],
+                        "answer": null,
+                        "computed": {
+                            "status": "not_calculable",
+                            "reason": "missing_inputs",
+                            "value": null,
+                            "unit": "%",
+                            "formula": "urr",
+                            "version": "1",
+                            "input_date": null,
+                            "inputs": [],
+                            "reference": "URR = (pre-HD BUN − post-HD BUN) / pre-HD BUN × 100 (KDOQI Hemodialysis Adequacy 2015).",
+                            "missing_inputs": [
+                                {
+                                    "question_id": 528,
+                                    "code": "hd_post_hd_bun",
+                                    "label": "Post-HD BUN",
+                                    "section_id": 6
+                                }
+                            ]
                         }
                     }
                 ],
@@ -272,7 +370,8 @@
                             "not_assessed"
                         ],
                         "conditions": [],
-                        "answer": null
+                        "answer": null,
+                        "computed": null
                     }
                 ],
                 "children": []

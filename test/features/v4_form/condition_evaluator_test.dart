@@ -229,7 +229,11 @@ void main() {
       expect(dm.scope, 'carried');
       expect(dm.answer!.isCarriedUnconfirmed, isTrue);
       expect(dm.allowedStates, ['unknown', 'not_assessed', 'declined']);
-      final scr = form.sections[1].questions.single;
+      final scr = form.sections[1].questions.first;
+      expect(form.sections[1].questions.map((q) => q.type).skip(1), [
+        'computed',
+        'computed',
+      ]);
       expect(scr.units.map((u) => u.unit), ['mg/dL', 'µmol/L']);
       expect(scr.range.hardMax, 40);
       expect(form.sections[2].instances.single.id, '3');

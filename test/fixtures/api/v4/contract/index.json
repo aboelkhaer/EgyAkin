@@ -242,6 +242,54 @@
             "provisional": false
         },
         {
+            "file": "patient-suggestions.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/suggestions",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-suggestion-accepted.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/suggestions/{suggestion}/accept",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-suggestions-accept.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/suggestions/accept",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-suggestions-dismiss.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/suggestions/dismiss",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
+            "file": "patient-suggestion-dismissed.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/suggestions/{suggestion}/dismiss",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
+            "file": "registries-mine.json",
+            "method": "GET",
+            "path": "/api/v4/registries/mine",
+            "status": 200,
+            "built_by": "P3-L1",
+            "provisional": false
+        },
+        {
             "file": "studies.json",
             "method": "GET",
             "path": "/api/v4/studies",
