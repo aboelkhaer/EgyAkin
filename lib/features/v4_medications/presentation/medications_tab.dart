@@ -5,10 +5,12 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
+import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
 import 'medicine_editor_sheet.dart';
 import 'medications_cubit.dart';
 import 'medications_labels.dart';
+import 'templates_sheets.dart';
 
 /// The Medications tab of the patient file (spec 4.4). Needs a
 /// [MedicationsCubit] above it. The v3 dose screen is not touched.
@@ -20,7 +22,11 @@ class MedicationsTab extends StatelessWidget {
     this.canEdit = true,
     this.wide = false,
     this.egfr,
+    this.templatesApi,
   });
+
+  /// Discharge templates (spec 4.8); null hides Apply / Save as template.
+  final TemplatesApi? templatesApi;
 
   final MedicationsApi api;
   final String patientId;
@@ -59,6 +65,33 @@ class MedicationsTab extends StatelessWidget {
         stop: (date, reason) => cubit.stop(m.id, date, reason),
       ),
     );
+  }
+
+  Future<void> _applyTemplate(BuildContext context) async {
+    final cubit = context.read<MedicationsCubit>();
+    final applied = await showApplyTemplateSheet(
+      context,
+      api: templatesApi!,
+      patientId: patientId,
+    );
+    if (applied == true) await cubit.load();
+  }
+
+  Future<void> _saveTemplate(
+    BuildContext context,
+    List<Medication> medicines,
+  ) async {
+    final saved = await showSaveTemplateSheet(
+      context,
+      api: templatesApi!,
+      patientId: patientId,
+      medicines: medicines,
+    );
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('Template saved'))),
+      );
+    }
   }
 
   @override
@@ -160,6 +193,19 @@ class MedicationsTab extends StatelessWidget {
                 onAdd: () => _edit(context, setting),
                 onEdit: (m) => _edit(context, setting, initial: m),
                 onStop: (m) => _stop(context, m),
+                onApplyTemplate:
+                    templatesApi != null &&
+                        canEdit &&
+                        setting == MedicationSetting.discharge
+                    ? () => _applyTemplate(context)
+                    : null,
+                onSaveTemplate:
+                    templatesApi != null &&
+                        canEdit &&
+                        setting == MedicationSetting.discharge &&
+                        s.inSetting(setting).isNotEmpty
+                    ? () => _saveTemplate(context, s.inSetting(setting))
+                    : null,
               ),
               const SizedBox(height: 12),
             ],
@@ -191,8 +237,12 @@ class _SettingCard extends StatelessWidget {
     required this.onAdd,
     required this.onEdit,
     required this.onStop,
+    this.onApplyTemplate,
+    this.onSaveTemplate,
   });
 
+  final VoidCallback? onApplyTemplate;
+  final VoidCallback? onSaveTemplate;
   final MedicationSetting setting;
   final List<Medication> items;
   final MedicationOptions options;
@@ -232,6 +282,36 @@ class _SettingCard extends StatelessWidget {
                   style: TextButton.styleFrom(foregroundColor: c.accent),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: Text(context.tr('Add')),
+                ),
+              if (onApplyTemplate != null || onSaveTemplate != null)
+                PopupMenuButton<String>(
+                  key: ValueKey('meds-templates-${setting.value}'),
+                  tooltip: context.tr('Templates'),
+                  icon: Icon(Icons.more_vert_rounded, color: c.muted),
+                  color: c.surface,
+                  onSelected: (v) => v == 'apply'
+                      ? onApplyTemplate?.call()
+                      : onSaveTemplate?.call(),
+                  itemBuilder: (_) => [
+                    if (onApplyTemplate != null)
+                      PopupMenuItem(
+                        key: const ValueKey('meds-apply-template'),
+                        value: 'apply',
+                        child: Text(
+                          context.tr('Apply template'),
+                          style: type.body.copyWith(color: c.text),
+                        ),
+                      ),
+                    if (onSaveTemplate != null)
+                      PopupMenuItem(
+                        key: const ValueKey('meds-save-template'),
+                        value: 'save',
+                        child: Text(
+                          context.tr('Save as template'),
+                          style: type.body.copyWith(color: c.text),
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),

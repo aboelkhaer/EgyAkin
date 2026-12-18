@@ -23,6 +23,7 @@ import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
@@ -58,7 +59,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.labTrendsApi,
     this.openCalculators,
     this.reportApi,
+    this.templatesApi,
   });
+
+  /// Discharge templates (4.8), shown only with `features.treatment_templates`.
+  final TemplatesApi? templatesApi;
 
   /// The Report tab (P4-F2); defaults to the registered one.
   final ReportApi? reportApi;
@@ -147,6 +152,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     patientId,
     track: (event, props) => unawaited(AppAnalytics.track(event, props)),
   )..load();
+
+  TemplatesApi? get _templatesApi =>
+      widget.templatesApi ??
+      (sl.isRegistered<TemplatesApi>() ? sl<TemplatesApi>() : null);
 
   ReportApi? get _reportApi =>
       widget.reportApi ??
@@ -328,6 +337,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                         canEdit: state.overview.canEdit,
                         wide: constraints.maxWidth >= 900,
                         egfr: state.overview.lastEgfr,
+                        templatesApi: state.overview.treatmentTemplates
+                            ? _templatesApi
+                            : null,
                       ),
                     ),
                   );

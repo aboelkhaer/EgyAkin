@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
@@ -127,6 +128,12 @@ class _Meds implements MedicationsApi {
   @override
   Future<MedicationOptions> options() async => MedicationOptions.empty;
 
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _Templates implements TemplatesApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -361,5 +368,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('report-preview')), findsOneWidget);
     expect(find.text('Lupus nephritis'), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Discharge templates only with features.treatment_templates', (
+    tester,
+  ) async {
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(
+            medications: true,
+            features: {'treatment_templates': on},
+          ),
+          api: _Api(),
+          medicationsApi: _Meds(),
+          templatesApi: _Templates(),
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Medications').first);
+      await tester.pumpAndSettle();
+    }
+
+    final menu = find.byKey(const ValueKey('meds-templates-discharge'));
+    await pump(false);
+    expect(find.byKey(const ValueKey('meds-setting-discharge')), findsOneWidget);
+    expect(menu, findsNothing);
+    await pump(true);
+    expect(menu, findsOneWidget);
   }, variant: desktopWidths);
 }

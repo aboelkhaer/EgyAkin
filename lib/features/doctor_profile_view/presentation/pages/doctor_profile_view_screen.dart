@@ -10,6 +10,9 @@ import '../../../../exports.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../v4_centers/data/centers_api.dart';
 import '../../../v4_centers/presentation/profile_center_card.dart';
+import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
 
 class DoctorProfileViewScreen extends StatefulWidget {
@@ -502,6 +505,13 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                   NewLookTheme(
                                     child: ProfileCenterCard(
                                       api: sl<CentersApi>(),
+                                    ),
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  NewLookTheme(
+                                    child: ProfileTemplatesCard(
+                                      api: sl<TemplatesApi>(),
+                                      medicationsApi: sl<MedicationsApi>(),
                                     ),
                                   ),
                                 ],
