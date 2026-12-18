@@ -284,20 +284,34 @@ class FormQuestion {
 
 /// What a computed question needs before it can be calculated.
 class MissingInput {
-  const MissingInput({required this.questionId, required this.label, this.sectionId});
+  const MissingInput({
+    required this.label,
+    this.questionId,
+    this.sectionId,
+    this.code,
+  });
 
-  final String questionId;
+  /// Null when the input is not a question of the bank (no "Go to field").
+  final String? questionId;
   final String label;
+
+  /// Null when the input is not in this form.
   final String? sectionId;
+  final String? code;
+
+  bool get canGoTo => questionId != null;
 
   static MissingInput? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['question_id']);
-    if (id == null) return null;
+    final code = _str(raw['code']);
+    final label = _str(raw['label']) ?? _str(raw['question']) ?? code ?? id;
+    if (label == null) return null;
     return MissingInput(
       questionId: id,
-      label: _str(raw['label']) ?? _str(raw['question']) ?? id,
+      label: label,
       sectionId: _str(raw['section_id']),
+      code: code,
     );
   }
 }
@@ -337,9 +351,18 @@ class ComputedValue {
     this.inputs = const [],
     this.reference,
     this.missingInputs = const [],
+    this.reason,
+    this.isBool = false,
   });
 
   final bool calculable;
+
+  /// Why it can't be calculated: missing_inputs, invalid_inputs,
+  /// not_available (P3-L3), or null.
+  final String? reason;
+
+  /// A yes/no result (e.g. ckd_chronicity): [value] is "Yes" or "No".
+  final bool isBool;
   final String? value;
   final String? unit;
   final String? formula;
@@ -351,10 +374,14 @@ class ComputedValue {
 
   static ComputedValue? fromJson(dynamic raw) {
     if (raw is! Map) return null;
-    final value = _str(raw['value']);
+    final rawValue = raw['value'];
+    final isBool = rawValue is bool;
+    final value = isBool ? (rawValue ? 'Yes' : 'No') : _str(rawValue);
     return ComputedValue(
       calculable: raw['status'] == 'ok' && value != null,
       value: value,
+      isBool: isBool,
+      reason: _str(raw['reason']),
       unit: _str(raw['unit']),
       formula: _str(raw['formula']),
       version: _str(raw['version']),

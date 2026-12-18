@@ -295,6 +295,7 @@ class _SectionFormViewState extends State<SectionFormView> {
 
   /// "Go to field" from a calculated value that misses an input.
   void _goTo(BuildContext context, MissingInput m) {
+    if (!m.canGoTo) return;
     final cubit = context.read<DataTabCubit>();
     final sectionId = m.sectionId ?? widget.sectionId;
     final section = cubit.sectionOf(widget.episodeId, sectionId);
