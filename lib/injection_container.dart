@@ -56,6 +56,7 @@ import 'exports.dart';
 import 'features/v4_completeness/data/completeness_repository.dart';
 import 'features/v4_patient_api/patient_api_v4.dart';
 import 'features/v4_medications/data/medications_api.dart';
+import 'features/v4_labs/data/lab_trends_api.dart';
 import 'features/v4_registries/data/registries_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
@@ -435,6 +436,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
+  sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));
   sl.registerLazySingleton<NationalIdRepository>(
       () => DioNationalIdRepository(sl()));
   sl.registerLazySingleton<RegistriesApi>(() => DioRegistriesApi(sl()));

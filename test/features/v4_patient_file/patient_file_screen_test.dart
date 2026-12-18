@@ -78,6 +78,9 @@ Future<PatientFileCubit> _pump(
   ValueChanged<SummaryToDo>? onOpenToDo,
   VoidCallback? onAddData,
   bool offerAddData = false,
+  List<PatientFileTab> tabs = const [],
+  String? labsTabKey,
+  VoidCallback? onAllLabs,
 }) async {
   final look = _looks.currentValue!;
   final size = Size(look.width, 1400);
@@ -112,6 +115,9 @@ Future<PatientFileCubit> _pump(
                 onOpenToDo: onOpenToDo,
                 onAddData: onAddData,
                 offerAddData: offerAddData,
+                tabs: tabs,
+                labsTabKey: labsTabKey,
+                onAllLabs: onAllLabs,
               ),
             ),
           ),
@@ -229,6 +235,41 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('todo-item-0')));
     await tester.tap(find.byKey(const ValueKey('todo-item-0')));
     expect(openedToDo?.sectionId, '6');
+  }, variant: _looks);
+
+  testWidgets('All labs opens the Labs & trends tab when it exists', (
+    tester,
+  ) async {
+    var pushed = 0;
+    final labsTab = PatientFileTab(
+      key: 'labs',
+      label: 'Labs & trends',
+      builder: (_) => const Text('labs tab body'),
+    );
+    await _pump(
+      tester,
+      _Repo('patient-overview.json', withSummary: true),
+      tabs: [labsTab],
+      labsTabKey: 'labs',
+      onAllLabs: () => pushed++,
+    );
+    await tester.ensureVisible(find.text('All labs'));
+    await tester.tap(find.text('All labs'));
+    await tester.pumpAndSettle();
+    expect(find.text('labs tab body'), findsOneWidget);
+    expect(pushed, 0);
+
+    // No such tab: the old page opens.
+    await _pump(
+      tester,
+      _Repo('patient-overview.json', withSummary: true),
+      labsTabKey: 'labs',
+      onAllLabs: () => pushed++,
+    );
+    await tester.ensureVisible(find.text('All labs'));
+    await tester.tap(find.text('All labs'));
+    await tester.pumpAndSettle();
+    expect(pushed, 1);
   }, variant: _looks);
 
   testWidgets('no summary: cards hidden, file still opens', (tester) async {

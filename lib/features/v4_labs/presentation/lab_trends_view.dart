@@ -1,0 +1,654 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../exports.dart';
+import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/domain/computed_details.dart';
+import '../../v4_form/domain/form_models.dart';
+import '../../v4_patient_file/presentation/widgets/calculations_card.dart';
+import '../domain/lab_trends.dart';
+import 'lab_trend_chart.dart';
+import 'lab_trends_cubit.dart';
+
+/// The Labs & trends tab of the patient file (spec 4.10). Needs a
+/// [LabTrendsCubit] above it.
+class LabTrendsView extends StatelessWidget {
+  const LabTrendsView({
+    super.key,
+    this.wide = false,
+    this.onAddReading,
+    this.onTableView,
+    this.onGoToField,
+    this.onCalculators,
+  });
+
+  final bool wide;
+
+  /// Opens the add reading sheet (2.8); null hides the button.
+  final VoidCallback? onAddReading;
+
+  /// Opens the lab × date table; null hides the button.
+  final VoidCallback? onTableView;
+
+  /// A calculated value's missing input.
+  final ValueChanged<MissingInput>? onGoToField;
+  final VoidCallback? onCalculators;
+
+  /// Chips shown before "More…".
+  static const chipCount = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<LabTrendsCubit, LabTrendsState>(
+      builder: (context, s) {
+        final cubit = context.read<LabTrendsCubit>();
+        if (s.loading && s.labs.isEmpty) return const _Skeleton();
+        if (s.failed && s.labs.isEmpty) {
+          return _Problem(onRetry: cubit.load);
+        }
+        final buttons = _Buttons(
+          onAddReading: onAddReading,
+          onTableView: onTableView,
+        );
+        final calcs = CalculationsCard(
+          calculations: s.calculations,
+          onGoToField: onGoToField,
+          onCalculators: onCalculators,
+        );
+        if (s.labs.isEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLCard(
+                key: const ValueKey('lab-trends-empty'),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      context.tr('No lab readings yet.'),
+                      style: context.nlType.body.copyWith(
+                        color: context.nl.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    buttons,
+                  ],
+                ),
+              ),
+              if (s.calculations.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                calcs,
+              ],
+            ],
+          );
+        }
+        final chart = _ChartCard(state: s);
+        final table = _ValuesCard(state: s);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (s.outOfRange.isNotEmpty) ...[
+              _OutOfRangeStrip(items: s.outOfRange, onOpen: cubit.select),
+              const SizedBox(height: 12),
+            ],
+            _Chips(state: s),
+            const SizedBox(height: 12),
+            NLSegmented(
+              key: const ValueKey('lab-range'),
+              options: [context.tr('1 year'), context.tr('All')],
+              selected: s.range == LabRange.year ? 0 : 1,
+              onSelect: (i) =>
+                  cubit.setRange(i == 0 ? LabRange.year : LabRange.all),
+            ),
+            const SizedBox(height: 12),
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: chart),
+                  const SizedBox(width: 16),
+                  Expanded(flex: 2, child: table),
+                ],
+              )
+            else ...[
+              chart,
+              const SizedBox(height: 12),
+              table,
+            ],
+            const SizedBox(height: 12),
+            buttons,
+            if (s.calculations.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              calcs,
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+String _value(num v) => formatComputedNumber(v);
+
+String _withUnit(num v, String? unit) =>
+    unit == null ? _value(v) : '${_value(v)} $unit';
+
+class _OutOfRangeStrip extends StatelessWidget {
+  const _OutOfRangeStrip({required this.items, required this.onOpen});
+
+  final List<OutOfRangeLab> items;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return NLCard(
+      key: const ValueKey('lab-out-of-range'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr('Out of range now'),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.danger,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final i in items)
+                InkWell(
+                  key: ValueKey('lab-out-${i.code}'),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => onOpen(i.code),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.dangerFill,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            i.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.small.copyWith(color: c.text),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            _withUnit(i.value, i.unit),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.ltr,
+                            style: type.small.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: c.danger,
+                            ),
+                          ),
+                        ),
+                        _SideArrow(side: i.side),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideArrow extends StatelessWidget {
+  const _SideArrow({required this.side});
+
+  final OutOfRange side;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: context.tr(side == OutOfRange.high ? 'High' : 'Low'),
+    child: Icon(
+      side == OutOfRange.high
+          ? Icons.arrow_upward_rounded
+          : Icons.arrow_downward_rounded,
+      size: 16,
+      color: context.nl.danger,
+    ),
+  );
+}
+
+class _Chips extends StatelessWidget {
+  const _Chips({required this.state});
+
+  final LabTrendsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<LabTrendsCubit>();
+    final withReadings = [
+      for (final l in state.labs)
+        if (l.count > 0) l,
+    ];
+    final shown = withReadings.take(LabTrendsView.chipCount).toList();
+    final selected = state.labs.where((l) => l.code == state.selected);
+    if (selected.isNotEmpty && !shown.contains(selected.first)) {
+      shown.add(selected.first);
+    }
+    final more =
+        state.chartable.length > shown.length ||
+        withReadings.length > shown.length;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final l in shown)
+          _Chip(
+            key: ValueKey('lab-chip-${l.code}'),
+            label: l.label,
+            selected: l.code == state.selected,
+            onTap: () => cubit.select(l.code),
+          ),
+        if (more)
+          _Chip(
+            key: const ValueKey('lab-chip-more'),
+            label: context.tr('More…'),
+            selected: false,
+            onTap: () => _more(context, cubit),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _more(BuildContext context, LabTrendsCubit cubit) async {
+    final labs = state.chartable;
+    final code = await showCentersSheet<String>(
+      context,
+      builder: (sheet) => ListView(
+        key: const ValueKey('lab-more-sheet'),
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          Text(
+            sheet.tr('All labs'),
+            style: sheet.nlType.heading2.copyWith(
+              fontSize: 18,
+              color: sheet.nl.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final l in labs)
+            ListTile(
+              key: ValueKey('lab-more-${l.code}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l.label,
+                style: sheet.nlType.body.copyWith(color: sheet.nl.text),
+              ),
+              trailing: Text(
+                sheet
+                    .tr('{count} readings')
+                    .replaceAll('{count}', '${l.count}'),
+                style: sheet.nlType.small.copyWith(color: sheet.nl.muted),
+              ),
+              onTap: () => Navigator.of(sheet).pop(l.code),
+            ),
+        ],
+      ),
+    );
+    if (code != null) await cubit.select(code);
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? c.text : c.surface,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: selected ? c.text : c.border),
+          ),
+          child: Text(
+            label,
+            style: context.nlType.small.copyWith(
+              fontWeight: FontWeight.w600,
+              color: selected ? c.background : c.text,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChartCard extends StatelessWidget {
+  const _ChartCard({required this.state});
+
+  final LabTrendsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final s = state.series;
+    final lab = state.labs.where((l) => l.code == state.selected).firstOrNull;
+    final title = s?.label ?? lab?.label ?? '';
+    final unit = s?.unit ?? lab?.unit;
+    final normal = s == null ? null : rangeText(s.refMin, s.refMax);
+    Widget body;
+    if (state.seriesFailed) {
+      body = _Problem(
+        onRetry: context.read<LabTrendsCubit>().retrySeries,
+        compact: true,
+      );
+    } else if (s == null) {
+      body = SizedBox(
+        height: 220,
+        child: Center(
+          child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
+        ),
+      );
+    } else if (s.isEmpty) {
+      body = SizedBox(
+        height: 120,
+        child: Center(
+          child: Text(
+            context.tr('No readings in this period.'),
+            key: const ValueKey('lab-chart-empty'),
+            style: type.body.copyWith(color: c.muted),
+          ),
+        ),
+      );
+    } else {
+      body = LabTrendChart(series: s);
+    }
+    return NLCard(
+      key: const ValueKey('lab-chart-card'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  unit == null ? title : '$title ($unit)',
+                  style: type.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+              ),
+              if (state.seriesLoading && s != null)
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: c.muted,
+                  ),
+                ),
+            ],
+          ),
+          if (normal != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                context.tr('Normal {range}').replaceAll('{range}', normal),
+                key: const ValueKey('lab-normal-range'),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            ),
+          const SizedBox(height: 12),
+          body,
+          if (s?.slope != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                context
+                    .tr('Slope {value}')
+                    .replaceAll(
+                      '{value}',
+                      [
+                        formatComputedNumber(s!.slope!.value, digits: 1),
+                        ?s.slope!.unit,
+                      ].join(' '),
+                    ),
+                key: const ValueKey('lab-slope'),
+                style: type.small.copyWith(color: c.text),
+              ),
+            ),
+          if (s != null && s.shaded.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: c.dangerFill,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _shadeLegend(context, s),
+                      key: const ValueKey('lab-shaded-legend'),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _shadeLegend(BuildContext context, LabSeries s) {
+  final labels = s.shaded.map((x) => x.label).whereType<String>().toSet();
+  return labels.isEmpty ? context.tr('AKI periods') : labels.join(' · ');
+}
+
+class _ValuesCard extends StatelessWidget {
+  const _ValuesCard({required this.state});
+
+  final LabTrendsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final s = state.series;
+    if (s == null || s.isEmpty) return const SizedBox.shrink();
+    final fmt = intl.DateFormat('d MMM yyyy');
+    final normal = rangeText(s.refMin, s.refMax);
+    return NLCard(
+      key: const ValueKey('lab-values'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr('Values'),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final (i, p) in s.points.reversed.indexed) ...[
+            if (i > 0) Divider(height: 1, color: c.hairline),
+            Padding(
+              key: ValueKey('lab-value-$i'),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      fmt.format(p.date),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _withUnit(p.value, s.unit),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: TextDirection.ltr,
+                                style: type.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: s.outOf(p) == null ? c.text : c.danger,
+                                ),
+                              ),
+                            ),
+                            if (s.outOf(p) case final side?)
+                              _SideArrow(side: side),
+                          ],
+                        ),
+                        if (s.outOf(p) != null && normal != null)
+                          Text(
+                            '($normal)',
+                            textDirection: TextDirection.ltr,
+                            style: type.small.copyWith(color: c.muted),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({this.onAddReading, this.onTableView});
+
+  final VoidCallback? onAddReading;
+  final VoidCallback? onTableView;
+
+  @override
+  Widget build(BuildContext context) {
+    final add = onAddReading == null
+        ? null
+        : NLPrimaryButton(
+            key: const ValueKey('lab-add-reading'),
+            label: context.tr('Add reading'),
+            onPressed: onAddReading,
+          );
+    final table = onTableView == null
+        ? null
+        : NLSecondaryButton(
+            key: const ValueKey('lab-table-view'),
+            label: context.tr('Table view'),
+            onPressed: onTableView,
+          );
+    return Row(
+      children: [
+        if (add != null) Expanded(child: add),
+        if (add != null && table != null) const SizedBox(width: 12),
+        if (table != null) Expanded(child: table),
+      ],
+    );
+  }
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Column(
+      key: const ValueKey('lab-trends-skeleton'),
+      children: [
+        for (final h in [36.0, 48.0, 240.0])
+          Container(
+            height: h,
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: c.segmentTrack,
+              borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Problem extends StatelessWidget {
+  const _Problem({required this.onRetry, this.compact = false});
+
+  final VoidCallback onRetry;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('lab-trends-problem'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      NLNotice(
+        text: context.tr("Couldn't load. Try again."),
+        kind: NLNoticeKind.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      SizedBox(height: compact ? 8 : 12),
+      NLSecondaryButton(
+        key: const ValueKey('lab-trends-retry'),
+        label: context.tr('Retry'),
+        onPressed: onRetry,
+      ),
+    ],
+  );
+}
