@@ -1,0 +1,252 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../exports.dart';
+import '../v4_centers/presentation/widgets/choice_row.dart';
+import '../v4_patient_api/patient_api_models.dart' show DictionaryItem;
+import '../v4_patient_api/patient_api_v4.dart';
+import 'lookup_cubit.dart';
+
+/// The app's dictionary search: `GET v4/dictionaries/{key}/items`.
+DictionarySearch defaultDictionarySearch() =>
+    (key, search) => sl<PatientApiV4>().dictionaryItems(key, search: search);
+
+/// Items picked in this run, so a saved code shows its title again.
+final Map<String, DictionaryItem> _picked = {};
+
+/// The item for a saved [code]: the picked one when known, else the code.
+DictionaryItem dictionaryItemFor(String code) =>
+    _picked[code] ?? DictionaryItem(code: code, label: code);
+
+String dictionaryLabel(DictionaryItem item, String lang) =>
+    lang == 'ar' && item.labelAr != null ? item.labelAr! : item.label;
+
+/// Opens the search sheet; returns the picked item (single) or null.
+Future<DictionaryItem?> showDictionaryLookup(
+  BuildContext context, {
+  required String dictionaryKey,
+  DictionarySearch? search,
+  Set<String> exclude = const {},
+}) => showCentersSheet<DictionaryItem>(
+  context,
+  builder: (_) => BlocProvider(
+    create: (_) => LookupCubit(
+      search ?? defaultDictionarySearch(),
+      dictionaryKey,
+      track: (e, p) => unawaited(AppAnalytics.track(e, p)),
+    ),
+    child: DictionaryLookupSheet(exclude: exclude),
+  ),
+);
+
+class DictionaryLookupSheet extends StatelessWidget {
+  const DictionaryLookupSheet({super.key, this.exclude = const {}});
+
+  /// Codes already chosen (multi-select).
+  final Set<String> exclude;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    return BlocBuilder<LookupCubit, LookupState>(
+      builder: (context, s) {
+        final cubit = context.read<LookupCubit>();
+        final items = s.items.where((i) => !exclude.contains(i.code)).toList();
+        return SingleChildScrollView(
+          key: const ValueKey('lookup-sheet'),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLTextField(
+                key: const ValueKey('lookup-search'),
+                label: context.tr('Search'),
+                hint: context.tr('Name or code'),
+                autofocus: true,
+                onChanged: cubit.setQuery,
+                suffixIcon: const Icon(Icons.search_rounded, size: 20),
+              ),
+              const SizedBox(height: 12),
+              if (s.status == LookupStatus.searching)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                )
+              else if (s.status == LookupStatus.failed) ...[
+                NLNotice(
+                  text: context.tr("Couldn't load. Try again."),
+                  kind: NLNoticeKind.warning,
+                  icon: Icons.warning_amber_rounded,
+                ),
+                const SizedBox(height: 8),
+                NLSecondaryButton(
+                  key: const ValueKey('lookup-retry'),
+                  label: context.tr('Retry'),
+                  onPressed: cubit.retry,
+                ),
+              ] else if (s.status == LookupStatus.done && items.isEmpty)
+                Text(
+                  context.tr('No match. Check spelling or try the code.'),
+                  key: const ValueKey('lookup-none'),
+                  style: type.small.copyWith(color: c.muted),
+                )
+              else
+                for (final item in items)
+                  InkWell(
+                    key: ValueKey('lookup-item-${item.code}'),
+                    onTap: () => Navigator.of(context).pop(item),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 64,
+                            child: Text(
+                              item.code,
+                              textDirection: TextDirection.ltr,
+                              style: type.small.copyWith(
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.w600,
+                                color: c.accent,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              dictionaryLabel(item, lang),
+                              style: type.small.copyWith(color: c.text),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A field that opens the dictionary search (spec 2.9, ICD-10 first).
+/// Single: the chosen item is the field value. Multiple: chips with ×.
+class DictionaryLookupField extends StatelessWidget {
+  const DictionaryLookupField({
+    super.key,
+    required this.dictionaryKey,
+    required this.label,
+    required this.values,
+    required this.onChanged,
+    this.multiple = false,
+    this.enabled = true,
+    this.search,
+  });
+
+  final String dictionaryKey;
+  final String label;
+
+  /// Chosen items. An item known only by its code has its code as label.
+  final List<DictionaryItem> values;
+  final ValueChanged<List<DictionaryItem>> onChanged;
+  final bool multiple;
+  final bool enabled;
+  final DictionarySearch? search;
+
+  Future<void> _pick(BuildContext context) async {
+    final item = await showDictionaryLookup(
+      context,
+      dictionaryKey: dictionaryKey,
+      search: search,
+      exclude: multiple ? {for (final v in values) v.code} : const {},
+    );
+    if (item == null) return;
+    _picked[item.code] = item;
+    onChanged(multiple ? [...values, item] : [item]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    final single = !multiple && values.isNotEmpty ? values.first : null;
+    String text(DictionaryItem i) =>
+        i.label == i.code ? i.code : '${i.code} · ${dictionaryLabel(i, lang)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label.isNotEmpty) ...[
+          Text(label, style: type.small.copyWith(color: c.muted)),
+          const SizedBox(height: 6),
+        ],
+        InkWell(
+          key: ValueKey('lookup-field-$dictionaryKey'),
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          onTap: enabled ? () => _pick(context) : null,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              border: Border.all(color: c.border),
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    single != null
+                        ? text(single)
+                        : context.tr('Search name or code'),
+                    style: type.small.copyWith(
+                      color: single != null ? c.text : c.muted,
+                    ),
+                  ),
+                ),
+                if (single != null && enabled)
+                  InkWell(
+                    key: const ValueKey('lookup-clear'),
+                    onTap: () => onChanged(const []),
+                    child: Icon(Icons.close_rounded, size: 18, color: c.muted),
+                  )
+                else
+                  Icon(Icons.search_rounded, size: 18, color: c.muted),
+              ],
+            ),
+          ),
+        ),
+        if (multiple && values.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final v in values)
+                InputChip(
+                  key: ValueKey('lookup-chip-${v.code}'),
+                  label: Text(
+                    text(v),
+                    style: type.small.copyWith(fontSize: 12),
+                  ),
+                  onDeleted: enabled
+                      ? () => onChanged([
+                          for (final o in values)
+                            if (o.code != v.code) o,
+                        ])
+                      : null,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

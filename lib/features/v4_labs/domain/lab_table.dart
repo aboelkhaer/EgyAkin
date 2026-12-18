@@ -1,0 +1,151 @@
+import '../../v4_form/domain/form_models.dart';
+import '../../v4_form/domain/number_range.dart';
+import '../../v4_patient_api/patient_api_models.dart' show Observation;
+
+/// One row of the lab × date table: a listed lab (a repeatable form
+/// question) or an extra lab the doctor typed (G22).
+class LabRow {
+  const LabRow({
+    required this.key,
+    required this.name,
+    this.questionId,
+    this.code,
+    this.unit,
+    this.units = const [],
+    this.range = const NumberRange(),
+    this.extra = false,
+  });
+
+  /// `q{questionId}` for a listed lab, `x{typed name}` for an extra one.
+  final String key;
+  final String name;
+  final String? questionId;
+  final String? code;
+  final String? unit;
+  final List<UnitOption> units;
+  final NumberRange range;
+
+  /// Typed by a doctor; not reviewed by the admin yet.
+  final bool extra;
+
+  factory LabRow.of(FormQuestion q) => LabRow(
+    key: 'q${q.id}',
+    name: q.question,
+    questionId: q.id,
+    code: q.code,
+    unit: q.unit,
+    units: q.units,
+    range: q.range,
+  );
+
+  /// The main unit first, then the accepted ones (G23).
+  List<String> get unitChoices {
+    final out = <String>[?unit];
+    for (final u in units) {
+      if (!out.contains(u.unit)) {
+        u.isMain ? out.insert(0, u.unit) : out.add(u.unit);
+      }
+    }
+    return out;
+  }
+}
+
+/// The table: rows (labs), date columns (newest first) and the cells.
+class LabTable {
+  const LabTable({
+    this.rows = const [],
+    this.dates = const [],
+    this.cells = const {},
+    this.extraQuestionId,
+  });
+
+  final List<LabRow> rows;
+
+  /// Day columns, newest first. A null entry is the "No date" column, last.
+  final List<DateTime?> dates;
+
+  /// `rowKey|yyyy-mm-dd` (or `rowKey|` for no date) → readings that day.
+  final Map<String, List<Observation>> cells;
+
+  /// The generic "additional lab" question (G22), when the form has one.
+  final String? extraQuestionId;
+
+  bool get isEmpty => cells.isEmpty;
+  bool get hasNoDate => dates.contains(null);
+
+  List<Observation> cell(LabRow row, DateTime? day) =>
+      cells['${row.key}|${dayKey(day)}'] ?? const [];
+
+  /// Rows that have at least one reading.
+  List<LabRow> get rowsWithReadings => [
+    for (final r in rows)
+      if (dates.any((d) => cell(r, d).isNotEmpty)) r,
+  ];
+
+  static String dayKey(DateTime? d) => d == null
+      ? ''
+      : '${d.year.toString().padLeft(4, '0')}-'
+            '${d.month.toString().padLeft(2, '0')}-'
+            '${d.day.toString().padLeft(2, '0')}';
+
+  /// Code of the generic question that holds extra labs (assumed, P2-L13).
+  static const extraLabCode = 'additional_lab';
+
+  /// Builds the table from the form's repeatable questions and the
+  /// patient's observations. Readings of unknown questions without a
+  /// typed name are left out.
+  factory LabTable.build(
+    Iterable<FormQuestion> questions,
+    List<Observation> observations,
+  ) {
+    final rows = <LabRow>[];
+    final byQuestion = <String, LabRow>{};
+    String? extraId;
+    for (final q in questions) {
+      if (q.code == extraLabCode) {
+        extraId = q.id;
+        continue;
+      }
+      if (q.type != FormQuestionType.repeatable ||
+          byQuestion.containsKey(q.id)) {
+        continue;
+      }
+      final row = LabRow.of(q);
+      byQuestion[q.id] = row;
+      rows.add(row);
+    }
+    final extras = <String, LabRow>{};
+    final cells = <String, List<Observation>>{};
+    final days = <String, DateTime?>{};
+    for (final o in observations) {
+      LabRow? row;
+      final typed = o.typedName;
+      if (typed != null) {
+        final key = 'x${typed.toLowerCase()}';
+        row = extras[key] ??= LabRow(
+          key: key,
+          name: typed,
+          questionId: o.questionId,
+          unit: o.typedUnit ?? o.unit,
+          extra: true,
+        );
+      } else {
+        row = byQuestion[o.questionId];
+      }
+      if (row == null) continue;
+      final at = o.observedAt?.toLocal();
+      final day = at == null ? null : DateTime(at.year, at.month, at.day);
+      final dk = dayKey(day);
+      days[dk] = day;
+      (cells['${row.key}|$dk'] ??= []).add(o);
+    }
+    final dates = days.values.whereType<DateTime>().toList()
+      ..sort((a, b) => b.compareTo(a));
+    return LabTable(
+      rows: [...rows, ...extras.values],
+      dates: [...dates, if (days.containsKey('')) null],
+      cells: cells,
+      extraQuestionId: extraId,
+    );
+  }
+}

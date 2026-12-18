@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
+import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
@@ -78,6 +79,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
   late bool _ongoing =
       widget.initial?.ongoing ?? widget.initial?.endDate == null;
   late String _indication = widget.initial?.indicationText ?? '';
+  late String? _indicationCode = widget.initial?.indicationCode;
   late String? _adherence = widget.initial?.adherence;
   List<String> _strengths = const [];
   bool _saving = false;
@@ -143,7 +145,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
           indicationText: _indication.trim().isEmpty
               ? null
               : _indication.trim(),
-          indicationCode: widget.initial?.indicationCode,
+          indicationCode: _indicationCode,
           adherence: _adherence,
         ),
       );
@@ -398,6 +400,17 @@ class _MedicineEditorState extends State<MedicineEditor> {
               ),
             ),
           title(context.tr('Indication')),
+          DictionaryLookupField(
+            key: const ValueKey('med-indication-icd10'),
+            dictionaryKey: 'icd10',
+            label: '',
+            values: [
+              if (_indicationCode != null) dictionaryItemFor(_indicationCode!),
+            ],
+            onChanged: (items) =>
+                setState(() => _indicationCode = items.firstOrNull?.code),
+          ),
+          const SizedBox(height: 8),
           NLTextField(
             key: const ValueKey('med-indication'),
             label: '',

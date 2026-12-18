@@ -2,9 +2,12 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patient_filters.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
 import 'package:egy_akin/features/web_tools/app_link.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
+
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../exports.dart';
 import 'home_v4_entries.dart';
@@ -63,27 +66,46 @@ class HomeV4Navigation {
     ),
   );
 
-  void openFollowUpDue() => _nav?.push(
-    MaterialPageRoute<void>(
-      builder: (context) => BlocProvider(
-        create: (_) {
-          final api = sl<PatientApiV4>();
-          return PatientsListCubit(
-            (page, filters) => api.patients(page: page, filters: filters),
-            filters: const {'follow_up_due': 1},
-          )..load();
-        },
-        child: V4PatientsListScreen(
-          title: context.tr('Follow-up due'),
-          emptyTitle: context.tr('No follow-up is due.'),
-          emptyHint: context.tr(
-            'Patients show here from a week before their follow-up date.',
+  void openFollowUpDue() {
+    final filtersKey = GlobalKey<PatientFiltersBarState>();
+    _nav?.push(
+      MaterialPageRoute<void>(
+        builder: (context) => BlocProvider(
+          create: (_) {
+            final api = sl<PatientApiV4>();
+            return PatientsListCubit(
+              (page, filters) => api.patients(page: page, filters: filters),
+              filters: const {'follow_up_due': 1},
+            )..load();
+          },
+          child: V4PatientsListScreen(
+            header: PatientFiltersBar(
+              key: filtersKey,
+              base: const {'follow_up_due': 1},
+              hideFollowUpDue: true,
+            ),
+            emptyAction: Builder(
+              builder: (context) =>
+                  context.watch<PatientsListCubit>().state.filters.length > 1
+                  ? NLLink(
+                      key: const ValueKey('patients-clear-filters'),
+                      label: context.tr('Clear filters'),
+                      onTap: () =>
+                          filtersKey.currentState?.apply(PatientFilters.none),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            title: context.tr('Follow-up due'),
+            emptyTitle: context.tr('No follow-up is due.'),
+            emptyHint: context.tr(
+              'Patients show here from a week before their follow-up date.',
+            ),
+            onOpen: openFile,
           ),
-          onOpen: openFile,
         ),
       ),
-    ),
-  );
+    );
+  }
 
   List<HomeV4Entry> entries(BuildContext context) => homeV4Entries(
     context,

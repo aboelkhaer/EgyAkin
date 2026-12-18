@@ -1,0 +1,261 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../exports.dart';
+import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
+import '../domain/lab_table.dart';
+import 'labs_table_cubit.dart';
+
+/// Add a reading (spec 2.8): pick a lab, unit (G23), value and date; or
+/// "Not in the list? Add it" for a lab the admin hasn't listed (G22).
+/// Pops with the save warning (or '').
+class AddReadingSheet extends StatefulWidget {
+  const AddReadingSheet({super.key});
+
+  @override
+  State<AddReadingSheet> createState() => _AddReadingSheetState();
+}
+
+class _AddReadingSheetState extends State<AddReadingSheet> {
+  String _search = '';
+  LabRow? _lab;
+  bool _extra = false;
+  String _name = '';
+  String _extraUnit = '';
+  String? _unit;
+  String _value = '';
+  DateTime _date = DateTime.now();
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(now.year - 30),
+      lastDate: now,
+    );
+    if (d != null && mounted) setState(() => _date = d);
+  }
+
+  bool get _canSave =>
+      !_saving &&
+      _value.trim().isNotEmpty &&
+      (_lab != null || (_extra && _name.trim().length >= 2));
+
+  Future<void> _save() async {
+    final cubit = context.read<LabsTableCubit>();
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final warning = _extra
+          ? await cubit.addExtraLab(
+              name: _name,
+              unit: _extraUnit,
+              value: _value,
+              date: _date,
+            )
+          : await cubit.addReading(
+              row: _lab!,
+              value: _value,
+              date: _date,
+              unit: _unit,
+            );
+      if (mounted) Navigator.of(context).pop(warning ?? '');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e is PatientApiException && e.message != null
+            ? e.message
+            : centersErrorText(context, e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final table = context.read<LabsTableCubit>().state.table;
+    final lab = _lab;
+
+    Widget heading(String t) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        t,
+        style: type.label.copyWith(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: c.text,
+        ),
+      ),
+    );
+
+    if (lab == null && !_extra) {
+      final q = _search.trim().toLowerCase();
+      final labs = [
+        for (final r in table.rows)
+          if (!r.extra && (q.isEmpty || r.name.toLowerCase().contains(q))) r,
+      ];
+      return SingleChildScrollView(
+        key: const ValueKey('add-reading-sheet'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heading(context.tr('Add reading')),
+            NLTextField(
+              key: const ValueKey('add-lab-search'),
+              label: context.tr('Search'),
+              hint: context.tr('Lab name'),
+              onChanged: (v) => setState(() => _search = v),
+              suffixIcon: const Icon(Icons.search_rounded, size: 20),
+            ),
+            const SizedBox(height: 8),
+            for (final r in labs)
+              InkWell(
+                key: ValueKey('add-lab-${r.key}'),
+                onTap: () => setState(() {
+                  _lab = r;
+                  _unit = r.unitChoices.firstOrNull;
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.name,
+                          style: type.small.copyWith(color: c.text),
+                        ),
+                      ),
+                      if (r.unit != null)
+                        Text(
+                          r.unit!,
+                          textDirection: TextDirection.ltr,
+                          style: type.small.copyWith(color: c.muted),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            if (table.extraQuestionId != null) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: NLLink(
+                  key: const ValueKey('add-lab-extra-open'),
+                  label: context.tr('Not in the list? Add it'),
+                  onTap: () => setState(() {
+                    _extra = true;
+                    _name = _search.trim();
+                  }),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    final units = lab?.unitChoices ?? const <String>[];
+    return SingleChildScrollView(
+      key: const ValueKey('add-reading-sheet'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heading(lab?.name ?? context.tr('Add a lab')),
+          if (_extra) ...[
+            NLTextField(
+              key: const ValueKey('extra-name'),
+              label: context.tr('Lab name'),
+              initialValue: _name,
+              onChanged: (v) => setState(() => _name = v),
+            ),
+            const SizedBox(height: 10),
+            NLTextField(
+              key: const ValueKey('extra-unit'),
+              label: context.tr('Unit'),
+              hint: 'ng/mL',
+              ltr: true,
+              onChanged: (v) => _extraUnit = v,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.tr(
+                'Charts, calculations and statistics leave it out until it is reviewed.',
+              ),
+              style: type.small.copyWith(fontSize: 12, color: c.muted),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (units.length > 1) ...[
+            Text(
+              context.tr('Unit'),
+              style: type.small.copyWith(color: c.muted),
+            ),
+            const SizedBox(height: 6),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: NLSegmented(
+                key: const ValueKey('add-unit'),
+                options: units,
+                selected: units.indexOf(_unit ?? units.first).clamp(0, 99),
+                onSelect: (i) => setState(() => _unit = units[i]),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          NLTextField(
+            key: const ValueKey('add-value'),
+            label: units.length == 1
+                ? '${context.tr('Value')} (${units.first})'
+                : context.tr('Value'),
+            ltr: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (v) => setState(() => _value = v),
+          ),
+          const SizedBox(height: 10),
+          InkWell(
+            key: const ValueKey('add-date'),
+            onTap: _pickDate,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.event_outlined, size: 18, color: c.muted),
+                  const SizedBox(width: 8),
+                  Text(
+                    intl.DateFormat('d MMM yyyy').format(_date),
+                    style: type.small.copyWith(color: c.text),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            NLNotice(
+              text: _error!,
+              kind: NLNoticeKind.danger,
+              icon: Icons.error_outline_rounded,
+            ),
+          ],
+          const SizedBox(height: 12),
+          NLPrimaryButton(
+            key: const ValueKey('add-save'),
+            label: context.tr('Save'),
+            loading: _saving,
+            onPressed: _canSave ? _save : null,
+          ),
+        ],
+      ),
+    );
+  }
+}

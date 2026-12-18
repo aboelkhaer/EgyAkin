@@ -16,6 +16,7 @@ class V4PatientsListScreen extends StatelessWidget {
     this.emptyTitle,
     this.emptyHint,
     this.header,
+    this.emptyAction,
   });
 
   final String title;
@@ -25,6 +26,9 @@ class V4PatientsListScreen extends StatelessWidget {
 
   /// Above the list, e.g. active filter chips (P2-F7).
   final Widget? header;
+
+  /// Under the empty state (e.g. "Clear filters").
+  final Widget? emptyAction;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +93,10 @@ class V4PatientsListScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: type.small.copyWith(color: c.muted),
                       ),
+                    ],
+                    if (emptyAction != null) ...[
+                      const SizedBox(height: 12),
+                      emptyAction!,
                     ],
                   ],
                 ),

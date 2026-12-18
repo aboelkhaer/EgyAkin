@@ -10,6 +10,7 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
@@ -141,6 +142,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onFollowUp: () => _dataOf(context)?.setFilter(DataFilter.missing),
           onReview: (episode) => _review(context, episode),
           onOpenToDo: (t) => _openToDo(context, t),
+          onAllLabs: () => _openLabs(context),
           offerAddData: widget.offerAddData,
           onAddData: widget.onAddData,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
@@ -198,6 +200,19 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                 },
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _openLabs(BuildContext context) {
+    final state = context.read<PatientFileCubit>().state;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => LabsTablePage(
+          patientId: patientId,
+          api: _client,
+          canEdit: state is PatientFileReady && state.overview.canEdit,
         ),
       ),
     );
