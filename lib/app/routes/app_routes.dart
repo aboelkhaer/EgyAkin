@@ -1,6 +1,8 @@
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
+import 'package:egy_akin/features/v4_research/data/my_research_api.dart'
+    show AnswerPlace;
 import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
@@ -467,6 +469,9 @@ class RouteGenerator {
                 builder: (context) => V4PatientFilePage(
                   patientId: args['patientId'] as String,
                   offerAddData: args['justCreated'] == true,
+                  openAt: args['openAt'] is AnswerPlace
+                      ? args['openAt'] as AnswerPlace
+                      : null,
                   openSections: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: sections),
                   ),

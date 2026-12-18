@@ -7,6 +7,10 @@ import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_pa
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/v4_research/data/research_api.dart';
+import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
+import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
+import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
 import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
 import 'package:egy_akin/features/v4_registries/presentation/my_registries_page.dart';
 import 'package:egy_akin/features/web_tools/app_link.dart';
@@ -155,10 +159,7 @@ class HomeV4Navigation {
             )..load();
           },
           child: V4PatientsListScreen(
-            header: PatientFiltersBar(
-              base: base,
-              savedFilters: _savedFilters,
-            ),
+            header: PatientFiltersBar(base: base, savedFilters: _savedFilters),
             title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
             onOpen: openFile,
           ),
@@ -167,8 +168,43 @@ class HomeV4Navigation {
     );
   }
 
+  /// The patient file at one answer (My research Fix / Open case).
+  void openPlace(AnswerPlace place) => _nav?.pushNamed(
+    AppRoutes.patientSections,
+    arguments: {
+      ...AppRoutesArgs.patientSectionsRouteArguments(
+        patientId: place.patientId,
+        currentDoctorModel: doctor,
+        currentDoctorPoints: HomeActions.parseHomeInt(homeData.scoreValue),
+        currentDoctorRole: homeData.role.toString(),
+        homeDataModel: homeData,
+        isAllDataOpen: false,
+      ),
+      'openAt': place,
+    },
+  );
+
+  /// My research (spec 5.6).
+  void openMyResearch() => _nav?.push(
+    MaterialPageRoute<void>(
+      builder: (_) => NewLookTheme(
+        child: MyResearchPage(
+          api: sl<MyResearchApi>(),
+          onOpenPlace: openPlace,
+          openUrl: (url) => unawaited(
+            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+          ),
+          certificate: sl.isRegistered<ResearchMeApi>()
+              ? CertificateCard(api: sl<ResearchMeApi>(), showOptIn: false)
+              : null,
+        ),
+      ),
+    ),
+  );
+
   List<HomeV4Entry> entries(BuildContext context) => homeV4Entries(
     context,
+    onResearch: sl.isRegistered<MyResearchApi>() ? openMyResearch : null,
     onFindPatient: () => openFindPatient(context),
     onMyRegistries: sl.isRegistered<RegistriesApi>() ? openMyRegistries : null,
     onFollowUpDue: openFollowUpDue,

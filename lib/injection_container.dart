@@ -63,6 +63,7 @@ import 'features/v4_ai_entry/data/ai_draft_api.dart';
 import 'features/v4_insights/data/insights_api.dart';
 import 'features/v4_research/data/research_me_api.dart';
 import 'features/v4_research/data/research_api.dart';
+import 'features/v4_research/data/my_research_api.dart';
 import 'features/v4_registries/data/registries_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
@@ -449,6 +450,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<InsightsApi>(() => DioInsightsApi(sl()));
   sl.registerLazySingleton<ResearchMeApi>(() => DioResearchMeApi(sl()));
   sl.registerLazySingleton<ResearchApi>(() => DioResearchApi(sl()));
+  sl.registerLazySingleton<MyResearchApi>(() => DioMyResearchApi(sl()));
   sl.registerLazySingleton<NationalIdRepository>(
       () => DioNationalIdRepository(sl()));
   sl.registerLazySingleton<RegistriesApi>(() => DioRegistriesApi(sl()));

@@ -59,6 +59,7 @@ class AppAnalytics {
     'filled_fields',
     'cases',
     'variables',
+    'issue',
   };
 
   static bool _enabled = false;

@@ -30,7 +30,8 @@ import 'package:egy_akin/features/v4_insights/presentation/insights_cubit.dart';
 import 'package:egy_akin/features/v4_insights/presentation/insights_widgets.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
-import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart'
+    show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 import 'package:egy_akin/features/v4_registries/presentation/suggestions_banner.dart';
@@ -44,6 +45,7 @@ import '../domain/patient_summary.dart';
 import 'widgets/summary_cards.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
+import '../../v4_research/data/my_research_api.dart';
 
 /// The v4 patient file as opened from the app (`patient_api_version` 4).
 /// The Data tab (P2-F3) shows the v4 form and saves it (P2-F4): "Fill
@@ -57,6 +59,7 @@ class V4PatientFilePage extends StatefulWidget {
     this.repository,
     this.api,
     this.centersApi,
+    this.openAt,
     this.offerAddData = false,
     this.onAddData,
     this.openFileUrl,
@@ -109,6 +112,10 @@ class V4PatientFilePage extends StatefulWidget {
   final PatientFileRepository? repository;
   final PatientApiV4? api;
   final CentersApi? centersApi;
+
+  /// Opens this section at this question once the file loads (a "Fix"
+  /// from My research, spec 5.6).
+  final AnswerPlace? openAt;
 
   @override
   State<V4PatientFilePage> createState() => _V4PatientFilePageState();
@@ -212,7 +219,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ? _insightsFor(state.overview)
         : null;
     if (cubit == null) return null;
-    final dismiss = canEdit && state is PatientFileReady && state.overview.canEdit;
+    final dismiss =
+        canEdit && state is PatientFileReady && state.overview.canEdit;
     return (focus) => BlocProvider.value(
       value: cubit,
       child: InsightsStrip(
@@ -332,6 +340,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
       recordsApi: _RecordsApi(client, patientId),
+      answerHistory: sl.isRegistered<MyResearchApi>()
+          ? (questionId) =>
+                sl<MyResearchApi>().answerHistory(patientId, questionId)
+          : null,
       episodes: episodes,
       activeClassifications: {
         for (final e in o.episodes)
@@ -347,7 +359,36 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         widget.repository ?? sl<PatientFileRepository>(),
         patientId,
       )..load(),
-      child: BlocBuilder<PatientFileCubit, PatientFileState>(
+      child: BlocListener<PatientFileCubit, PatientFileState>(
+        listenWhen: (_, s) => s is PatientFileReady && !_openedAt,
+        listener: (context, _) {
+          final at = widget.openAt;
+          _openedAt = true;
+          if (at == null || !at.isExact) return;
+          final navigator = Navigator.of(context);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            unawaited(
+              _goToField(
+                context,
+                navigator,
+                at.episodeId!,
+                at.sectionId!,
+                at.questionId!,
+              ),
+            );
+          });
+        },
+        child: _buildFile(context),
+      ),
+    );
+  }
+
+  bool _openedAt = false;
+
+  Widget _buildFile(BuildContext context) {
+    return Builder(
+      builder: (context) => BlocBuilder<PatientFileCubit, PatientFileState>(
         buildWhen: (a, b) =>
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
@@ -358,8 +399,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           episodeTabKey: 'data',
           labsTabKey: 'labs',
           onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
-          onFillMissing: (_) =>
-              _dataOf(context)?.setFilter(DataFilter.missing),
+          onFillMissing: (_) => _dataOf(context)?.setFilter(DataFilter.missing),
           onFollowUp: () => _dataOf(context)?.setFilter(DataFilter.missing),
           onReview: (episode) => _review(context, episode),
           onOpenToDo: (t) => _openToDo(context, t),
@@ -663,8 +703,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     if (data == null) return;
     final inEpisode = data.sectionOf(episodeId, sectionId);
     final patientLevel = data.state.patientLevelEpisodeId;
-    final owner = (inEpisode == null || inEpisode.isPatientLevel) &&
-            patientLevel != null
+    final owner =
+        (inEpisode == null || inEpisode.isPatientLevel) && patientLevel != null
         ? patientLevel
         : episodeId;
     final section = data.sectionOf(owner, sectionId);
@@ -719,13 +759,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             fileState is PatientFileReady ? fileState.summary : null,
           ),
           load: () => client.review(patientId, episodeId: episode.id),
-          onGoToField: (sectionId, questionId) => _goToField(
-            context,
-            navigator,
-            episode.id,
-            sectionId,
-            questionId,
-          ),
+          onGoToField: (sectionId, questionId) =>
+              _goToField(context, navigator, episode.id, sectionId, questionId),
           onSubmit: ({required withMissing}) async {
             await client.submitEpisode(patientId, episode.id);
             final CompletenessReport report = await client

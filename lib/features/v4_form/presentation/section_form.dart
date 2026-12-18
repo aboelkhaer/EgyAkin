@@ -5,6 +5,7 @@ import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
+import '../../v4_research/presentation/answer_history_sheet.dart';
 import '../data/national_id_repository.dart';
 import '../domain/form_models.dart';
 import '../domain/national_id.dart';
@@ -266,6 +267,41 @@ class _SectionFormViewState extends State<SectionFormView> {
               child: AutoFilledPill(label: 'Set by All normal', muted: true),
             ),
           ],
+        );
+      }
+      // Answer history (spec 5.3): long-press; desktop shows "History".
+      final history = cubit.answerHistory;
+      if (history != null && answer != null && answer.hasValue) {
+        void open() => showAnswerHistory(
+          context,
+          question: q.question,
+          load: () => history(q.id),
+        );
+        field = GestureDetector(
+          key: ValueKey('answer-history-${q.id}'),
+          behavior: HitTestBehavior.translucent,
+          onLongPress: open,
+          child: context.isDesktopLayout
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    field,
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton.icon(
+                        key: ValueKey('answer-history-open-${q.id}'),
+                        onPressed: open,
+                        style: TextButton.styleFrom(
+                          foregroundColor: c.muted,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        icon: const Icon(Icons.history_rounded, size: 16),
+                        label: Text(context.tr('History')),
+                      ),
+                    ),
+                  ],
+                )
+              : field,
         );
       }
       if (q.id == _focus) {

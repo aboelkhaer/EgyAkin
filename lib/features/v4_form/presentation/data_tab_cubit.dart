@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 
@@ -148,6 +149,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     DataTrack? track,
     this.canSeeIdentity = true,
     this.recordsApi,
+    this.answerHistory,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -168,6 +170,9 @@ class DataTabCubit extends Cubit<DataTabState> {
   final void Function(AnswersSaveResult result)? onSaved;
 
   bool get canSave => _saveAnswers != null;
+
+  /// An answer's changes (spec 5.3); null hides History.
+  final Future<List<AnswerRevision>> Function(String questionId)? answerHistory;
 
   /// False for a non-owner: identity answers are masked, read-only and
   /// never sent.
