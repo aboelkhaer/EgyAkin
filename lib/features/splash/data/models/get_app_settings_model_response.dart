@@ -10,6 +10,9 @@ class GetAppSettingsModelResponse with _$GetAppSettingsModelResponse {
     @JsonKey(name: 'app_freeze') bool? appFreeze,
     @JsonKey(name: 'force_update') bool? forceUpdate,
     @JsonKey(name: 'registration_form_version') String? registrationFormVersion,
+
+    /// v4 only: which patient screens to open (3 old, 4 new). Absent → 3.
+    @JsonKey(name: 'patient_api_version') int? patientApiVersion,
   }) = _GetAppSettingsModelResponse;
   factory GetAppSettingsModelResponse.fromJson(Map<String, dynamic> json) =>
       _$GetAppSettingsModelResponseFromJson(json);

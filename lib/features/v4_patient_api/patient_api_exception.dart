@@ -1,0 +1,80 @@
+import 'package:dio/dio.dart';
+
+import 'patient_api_models.dart';
+
+enum PatientApiFailure {
+  offline,
+  signedOut,
+  forbidden,
+  notFound,
+
+  /// 409 on create: the national ID already has a file ([card]).
+  duplicate,
+
+  /// 422: field [errors].
+  invalid,
+
+  /// 429: try again after [retryAfter].
+  throttled,
+  failed,
+}
+
+class PatientApiException implements Exception {
+  const PatientApiException(
+    this.failure, {
+    this.message,
+    this.errors = const {},
+    this.card,
+    this.retryAfter,
+  });
+
+  final PatientApiFailure failure;
+
+  /// The server's own message (already in the user's language).
+  final String? message;
+  final Map<String, List<String>> errors;
+  final PatientCard? card;
+  final Duration? retryAfter;
+
+  factory PatientApiException.fromDio(DioException e) {
+    final status = e.response?.statusCode;
+    final body = e.response?.data;
+    final map = body is Map ? body : const {};
+    final message = map['message']?.toString();
+    if (status == null) {
+      return PatientApiException(switch (e.type) {
+        DioExceptionType.connectionError ||
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.receiveTimeout ||
+        DioExceptionType.sendTimeout => PatientApiFailure.offline,
+        _ => PatientApiFailure.failed,
+      });
+    }
+    final errors = <String, List<String>>{};
+    final raw = map['errors'];
+    if (raw is Map) {
+      raw.forEach((k, v) {
+        errors['$k'] = v is List ? v.map((e) => '$e').toList() : ['$v'];
+      });
+    }
+    final retry = num.tryParse('${map['retry_after']}');
+    return PatientApiException(
+      switch (status) {
+        401 => PatientApiFailure.signedOut,
+        403 => PatientApiFailure.forbidden,
+        404 => PatientApiFailure.notFound,
+        409 => PatientApiFailure.duplicate,
+        422 => PatientApiFailure.invalid,
+        429 => PatientApiFailure.throttled,
+        _ => PatientApiFailure.failed,
+      },
+      message: message,
+      errors: errors,
+      card: PatientCard.fromJson(map['card']),
+      retryAfter: retry == null ? null : Duration(seconds: retry.toInt()),
+    );
+  }
+
+  @override
+  String toString() => 'PatientApiException($failure, $message)';
+}

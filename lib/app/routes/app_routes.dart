@@ -1,4 +1,6 @@
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.dart';
 import 'package:egy_akin/features/chat_room/presentation/pages/chat_forward_picker_screen.dart';
@@ -410,19 +412,32 @@ class RouteGenerator {
               args.containsKey('currentDoctorPoints') &&
               args.containsKey('homeDataModel') &&
               args.containsKey('isAllDataOpen')) {
-            return MaterialPageRoute(
-              builder: (_) => BlocProvider<PatientSectionsCubit>(
-                create: (context) => di.sl<PatientSectionsCubit>(),
-                child: PatientSectionsScreen(
+            Widget sections(BuildContext _) =>
+                BlocProvider<PatientSectionsCubit>(
+                  create: (context) => di.sl<PatientSectionsCubit>(),
+                  child: PatientSectionsScreen(
+                    patientId: args['patientId'] as String,
+                    currentDoctorModel:
+                        args['currentDoctorModel'] as DoctorModel,
+                    currentDoctorRole: args['currentDoctorRole'] as String,
+                    currentDoctorPoints: args['currentDoctorPoints'] as int,
+                    homeDataModel: args['homeDataModel'] as HomeModelResponse,
+                    isAllDataOpen: args['isAllDataOpen'] as bool,
+                  ),
+                );
+            // patient_api_version 4 (admin setting): the v4 patient file.
+            if (PatientApiSwitch.useV4) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (context) => V4PatientFilePage(
                   patientId: args['patientId'] as String,
-                  currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
-                  currentDoctorRole: args['currentDoctorRole'] as String,
-                  currentDoctorPoints: args['currentDoctorPoints'] as int,
-                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
-                  isAllDataOpen: args['isAllDataOpen'] as bool,
+                  openSections: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: sections),
+                  ),
                 ),
-              ),
-            );
+              );
+            }
+            return MaterialPageRoute(builder: sections);
           } else {
             return unDefinedRoute();
           }

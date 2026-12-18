@@ -1,0 +1,201 @@
+import 'package:dio/dio.dart';
+
+import '../../app/constants/api_end_point.dart';
+import '../../app/services/dio_factory.dart';
+import '../v4_completeness/domain/completeness.dart';
+import '../v4_patient_file/domain/patient_overview.dart';
+import 'patient_api_exception.dart';
+import 'patient_api_models.dart';
+
+/// The v4 patient API (P2-L1 contract). Every call throws
+/// [PatientApiException] on failure. Identity never goes in a URL: the
+/// national ID travels in request bodies only.
+class PatientApiV4 {
+  PatientApiV4(this._dioFactory);
+
+  final DioFactory _dioFactory;
+
+  static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
+
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Object? body,
+  }) async {
+    final dio = await _dioFactory.getDio();
+    try {
+      final response = await dio.request<dynamic>(
+        '$_base$path',
+        queryParameters: query,
+        data: body,
+        options: Options(method: method),
+      );
+      return response.data;
+    } on DioException catch (e) {
+      throw PatientApiException.fromDio(e);
+    }
+  }
+
+  Map<String, dynamic> _q(Map<String, Object?> q) => {
+    for (final e in q.entries)
+      if (e.value != null && '${e.value}'.isNotEmpty) e.key: e.value,
+  };
+
+  // Patients
+
+  Future<PatientListPage> patients({
+    int page = 1,
+    Map<String, Object?> filters = const {},
+  }) async => PatientListPage.fromResponse(
+    await _send('GET', '/patients', query: _q({'page': page, ...filters})),
+  );
+
+  /// `{type, value, country}`.
+  Future<LookupResult> lookup({
+    required String type,
+    required String value,
+    String country = 'EG',
+  }) async => LookupResult.fromResponse(
+    await _send(
+      'POST',
+      '/patients/lookup',
+      body: {'type': type, 'value': value, 'country': country},
+    ),
+  );
+
+  /// 409 → [PatientApiFailure.duplicate] with the existing file's card.
+  Future<PatientOverview> create(Map<String, dynamic> body) async =>
+      PatientOverview.fromResponse(
+        await _send('POST', '/patients', body: body),
+      );
+
+  Future<PatientOverview> overview(String patientId) async =>
+      PatientOverview.fromResponse(await _send('GET', '/patients/$patientId'));
+
+  Future<List<JourneyItem>> journey(String patientId) async =>
+      JourneyItem.listFromResponse(
+        await _send('GET', '/patients/$patientId/journey'),
+      );
+
+  Future<CompletenessReport> completeness(
+    String patientId, {
+    String? episodeId,
+  }) async => CompletenessReport.fromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/completeness',
+      query: _q({'episode': episodeId}),
+    ),
+  );
+
+  Future<CompletenessReport> review(
+    String patientId, {
+    String? episodeId,
+  }) async => CompletenessReport.fromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/review',
+      query: _q({'episode': episodeId}),
+    ),
+  );
+
+  // Episodes
+
+  Future<PatientEpisode?> addClassification(
+    String patientId,
+    Map<String, dynamic> body,
+  ) async => episodeFromResponse(
+    await _send('POST', '/patients/$patientId/classifications', body: body),
+  );
+
+  /// End, change stage, or `status=removed` (added by mistake).
+  Future<PatientEpisode?> updateClassification(
+    String patientId,
+    String episodeId,
+    Map<String, dynamic> body,
+  ) async => episodeFromResponse(
+    await _send(
+      'PATCH',
+      '/patients/$patientId/classifications/$episodeId',
+      body: body,
+    ),
+  );
+
+  Future<PatientEpisode?> submitEpisode(
+    String patientId,
+    String episodeId,
+  ) async => episodeFromResponse(
+    await _send('POST', '/patients/$patientId/episodes/$episodeId/submit'),
+  );
+
+  // Labs
+
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+  }) async => Observation.listFromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/observations',
+      query: _q({'question_id': questionId}),
+    ),
+  );
+
+  Future<Observation?> addObservation(
+    String patientId,
+    Map<String, dynamic> body,
+  ) async => Observation.fromResponse(
+    await _send('POST', '/patients/$patientId/observations', body: body),
+  );
+
+  // Care team, consent
+
+  Future<List<CareMember>> addContributor(
+    String patientId,
+    String userId,
+  ) async => careTeamFromResponse(
+    await _send('POST', '/patients/$patientId/contributors/$userId'),
+  );
+
+  Future<List<CareMember>> removeContributor(
+    String patientId,
+    String userId,
+  ) async => careTeamFromResponse(
+    await _send('DELETE', '/patients/$patientId/contributors/$userId'),
+  );
+
+  Future<ConsentRecord?> recordConsent(
+    String patientId,
+    Map<String, dynamic> body,
+  ) async => ConsentRecord.fromResponse(
+    await _send('POST', '/patients/$patientId/consent', body: body),
+  );
+
+  // Lists
+
+  Future<List<ClassificationNode>> classifications() async =>
+      ClassificationNode.listFromResponse(
+        await _send('GET', '/classifications'),
+      );
+
+  Future<List<Center>> centers({String? search}) async =>
+      Center.listFromResponse(
+        await _send('GET', '/centers', query: _q({'search': search})),
+      );
+
+  Future<List<Study>> studies() async =>
+      Study.listFromResponse(await _send('GET', '/studies'));
+
+  Future<List<DictionaryItem>> dictionaryItems(
+    String key, {
+    String? search,
+    String? parent,
+  }) async => DictionaryItem.listFromResponse(
+    await _send(
+      'GET',
+      '/dictionaries/$key/items',
+      query: _q({'search': search, 'parent': parent}),
+    ),
+  );
+}

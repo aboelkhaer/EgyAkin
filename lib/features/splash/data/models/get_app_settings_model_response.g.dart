@@ -12,6 +12,7 @@ _$GetAppSettingsModelResponseImpl _$$GetAppSettingsModelResponseImplFromJson(
       appFreeze: json['app_freeze'] as bool?,
       forceUpdate: json['force_update'] as bool?,
       registrationFormVersion: json['registration_form_version'] as String?,
+      patientApiVersion: (json['patient_api_version'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$$GetAppSettingsModelResponseImplToJson(
@@ -20,4 +21,5 @@ Map<String, dynamic> _$$GetAppSettingsModelResponseImplToJson(
       'app_freeze': instance.appFreeze,
       'force_update': instance.forceUpdate,
       'registration_form_version': instance.registrationFormVersion,
+      'patient_api_version': instance.patientApiVersion,
     };

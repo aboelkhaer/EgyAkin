@@ -1,0 +1,188 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:egy_akin/features/splash/data/models/get_app_settings_model_response.dart';
+import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+dynamic _c(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
+
+PatientApiException _error(String fixture, int status) =>
+    PatientApiException.fromDio(
+      DioException(
+        requestOptions: RequestOptions(path: '/x'),
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: RequestOptions(path: '/x'),
+          statusCode: status,
+          data: _c(fixture),
+        ),
+      ),
+    );
+
+void main() {
+  test('every contract fixture is covered here', () {
+    final index = (_c('index.json') as Map)['fixtures'] as List;
+    final covered = {
+      'patients-lookup-found.json', 'patients-lookup-none.json',
+      'patients-lookup-throttled.json', 'patients-create.json',
+      'patients-create-duplicate.json', 'patients-create-invalid.json',
+      'patients-list.json', 'patient-overview-owner.json',
+      'patient-overview-contributor.json', 'patient-forbidden.json',
+      'patient-not-found.json', 'patient-journey.json',
+      'patient-observations.json', 'patient-observation-saved.json',
+      'patient-classification-added.json',
+      'patient-classification-ended.json',
+      'patient-classification-end-invalid.json',
+      'patient-episode-submitted.json', 'patient-completeness.json',
+      'patient-consent.json', 'patient-care-team.json',
+      'classifications.json', 'centers.json', 'center-invite.json',
+      'dictionary-items.json', 'studies.json',
+      // Provisional: modelled by their screen packages once final.
+      'patient-summary.json', 'patient-files.json', 'patient-form.json',
+      'patient-answers-save.json', 'patient-answers-out-of-range.json',
+    };
+    final files = index.map((e) => (e as Map)['file']).toSet();
+    expect(files.difference(covered), isEmpty);
+  });
+
+  test('patients list with paging', () {
+    final page = PatientListPage.fromResponse(_c('patients-list.json'));
+    expect(page.items, isNotEmpty);
+    final first = page.items.first;
+    expect(first.id, '45');
+    expect(first.episodes.first.stageLabel, 'G3b');
+    expect(first.completeness?.missingCount, 9);
+    expect(page.meta.hasMore, isTrue);
+    expect(page.meta.total, 47);
+  });
+
+  test('lookup found, none and throttled', () {
+    final found = LookupResult.fromResponse(_c('patients-lookup-found.json'));
+    expect(found.exists, isTrue);
+    expect(found.card?.patientId, '45');
+    expect(found.card?.maskedName, isNot(contains('Ahmed')));
+    expect(found.card?.classifications, contains('CKD'));
+    expect(found.card?.ownerName, 'Dr. Mona Saleh');
+    expect(
+      LookupResult.fromResponse(_c('patients-lookup-none.json')).exists,
+      isFalse,
+    );
+    final throttled = _error('patients-lookup-throttled.json', 429);
+    expect(throttled.failure, PatientApiFailure.throttled);
+    expect(throttled.retryAfter, const Duration(seconds: 60));
+  });
+
+  test('create: ok, duplicate with card, invalid with field errors', () {
+    final created = PatientOverview.fromResponse(_c('patients-create.json'));
+    expect(created.id, '45');
+    final dup = _error('patients-create-duplicate.json', 409);
+    expect(dup.failure, PatientApiFailure.duplicate);
+    expect(dup.card?.patientId, '45');
+    final invalid = _error('patients-create-invalid.json', 422);
+    expect(invalid.failure, PatientApiFailure.invalid);
+    expect(invalid.errors.keys, contains('consent.method'));
+  });
+
+  test('forbidden and not found', () {
+    expect(
+      _error('patient-forbidden.json', 403).failure,
+      PatientApiFailure.forbidden,
+    );
+    final nf = _error('patient-not-found.json', 404);
+    expect(nf.failure, PatientApiFailure.notFound);
+    expect(nf.message, 'Patient not found.');
+  });
+
+  test('offline', () {
+    final e = PatientApiException.fromDio(
+      DioException(
+        requestOptions: RequestOptions(path: '/x'),
+        type: DioExceptionType.connectionError,
+      ),
+    );
+    expect(e.failure, PatientApiFailure.offline);
+  });
+
+  test('episodes: added, ended, submitted; end without reason', () {
+    final added = episodeFromResponse(_c('patient-classification-added.json'));
+    expect(added?.isPopulation, isTrue);
+    expect(added?.parentEpisodeId, '9');
+    final ended = episodeFromResponse(_c('patient-classification-ended.json'));
+    expect(ended?.status, EpisodeStatus.ended);
+    final submitted = episodeFromResponse(_c('patient-episode-submitted.json'));
+    expect(submitted?.status, EpisodeStatus.submitted);
+    final invalid = _error('patient-classification-end-invalid.json', 422);
+    expect(invalid.errors.keys, containsAll(['ended_at', 'end_reason']));
+  });
+
+  test('observations and a saved one with a warning', () {
+    final list = Observation.listFromResponse(_c('patient-observations.json'));
+    expect(list.first.questionId, '71');
+    expect(list.first.value, 2.1);
+    expect(list.first.enteredBy, 'Dr. Mona Saleh');
+    final saved = Observation.fromResponse(
+      _c('patient-observation-saved.json'),
+    );
+    expect(saved?.warning, contains('unusual'));
+  });
+
+  test('completeness per episode, consent, care team', () {
+    final r = CompletenessReport.fromResponse(_c('patient-completeness.json'));
+    expect(r.percent, 62);
+    expect(r.missingCount, 9);
+    final consent = ConsentRecord.fromResponse(_c('patient-consent.json'));
+    expect(consent?.givenBy, 'guardian');
+    expect(consent?.method, 'written');
+    final team = careTeamFromResponse(_c('patient-care-team.json'));
+    expect(team.first.isOwner, isTrue);
+  });
+
+  test('lists: classifications, centers, studies, dictionary', () {
+    final tree = ClassificationNode.listFromResponse(
+      _c('classifications.json'),
+    );
+    expect(tree.first.key, 'aki');
+    expect(tree.first.nameFor('ar'), isNot('AKI'));
+    final centers = Center.listFromResponse(_c('centers.json'));
+    expect(centers.first.nameFor('en'), 'Mansoura University Hospital');
+    expect(centers.first.verified, isTrue);
+    expect(Study.listFromResponse(_c('studies.json')).first.id, '4');
+    final items = DictionaryItem.listFromResponse(_c('dictionary-items.json'));
+    expect(items.first.code, 'N18');
+    expect(items.first.hasChildren, isTrue);
+  });
+
+  group('patient_api_version switch', () {
+    tearDown(() => PatientApiSwitch.apply(null));
+
+    test('defaults to 3; only 4 opens the new file', () {
+      expect(PatientApiSwitch.useV4, isFalse);
+      PatientApiSwitch.apply(4);
+      expect(PatientApiSwitch.useV4, isTrue);
+      PatientApiSwitch.apply(7);
+      expect(PatientApiSwitch.version, 3);
+    });
+
+    test('settings carry it on v4 and leave it out on v3', () {
+      expect(
+        GetAppSettingsModelResponse.fromJson({
+          'patient_api_version': 4,
+        }).patientApiVersion,
+        4,
+      );
+      expect(
+        GetAppSettingsModelResponse.fromJson({
+          'app_freeze': false,
+        }).patientApiVersion,
+        isNull,
+      );
+    });
+  });
+}
