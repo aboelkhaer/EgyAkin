@@ -1,0 +1,38 @@
+{
+  "value": true,
+  "message": "OK",
+  "footer": "EgyAkin suggests; the doctor decides.",
+  "data": [
+    {
+      "rule_key": "aki_nephrotoxic_review",
+      "rule_id": 12,
+      "rule_version": 3,
+      "kind": "suggestion",
+      "severity": "warning",
+      "message": "AKI stage 2 and an NSAID is listed. Review nephrotoxic medicines.",
+      "section_id": "31",
+      "question_ids": ["q-nsaid"],
+      "reference_text": "KDIGO AKI guideline 2012, 3.1",
+      "reference_url": "https://kdigo.org/guidelines/acute-kidney-injury/"
+    },
+    {
+      "rule_key": "ckd_urine_acr",
+      "rule_id": 14,
+      "rule_version": 1,
+      "kind": "reminder",
+      "severity": "info",
+      "message": "No urine ACR in the last 12 months.",
+      "section_id": "31",
+      "question_ids": []
+    },
+    {
+      "rule_key": "dialysis_access",
+      "rule_id": 20,
+      "rule_version": 2,
+      "severity": "review",
+      "message": "Dialysis started: record the access.",
+      "section_id": "40",
+      "question_ids": ["q-access"]
+    }
+  ]
+}

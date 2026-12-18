@@ -5,6 +5,8 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../exports.dart';
 import '../../../v4_patient_file/domain/patient_summary.dart';
 import '../../../v4_patient_file/presentation/widgets/summary_cards.dart';
+import '../../../v4_insights/data/insights_api.dart';
+import '../../../v4_insights/presentation/insights_widgets.dart';
 import '../../domain/completeness.dart';
 import '../widgets/completeness_ring.dart';
 import '../widgets/missing_list.dart';
@@ -19,7 +21,22 @@ class ReviewScreen extends StatefulWidget {
     required this.onGoToField,
     required this.onSubmit,
     this.calculated = const [],
+    this.onDismissInsight,
+    this.onInsightShown,
+    this.onInsightGoToField,
+    this.insightsFooter,
   });
+
+  /// Insights (4.11): Dismiss with a reason. Null hides Dismiss.
+  final Future<bool> Function(
+    ReviewWarning insight,
+    InsightDismissReason reason,
+    String? note,
+  )?
+  onDismissInsight;
+  final ValueChanged<ReviewWarning>? onInsightShown;
+  final ValueChanged<ReviewWarning>? onInsightGoToField;
+  final String? insightsFooter;
 
   /// "Calculated for you" (AKI stage, eGFR, Sobh, BMI; read-only). Empty
   /// hides the card.
@@ -40,8 +57,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late Future<CompletenessReport> _report = _load();
   bool _submitting = false;
 
+  /// Rules dismissed on this screen; hidden at once.
+  final Set<String> _dismissed = {};
+
   Future<CompletenessReport> _load() async {
     final report = await widget.load();
+    for (final i in report.insights) {
+      widget.onInsightShown?.call(i);
+    }
     unawaited(
       AppAnalytics.track('review_screen_opened', {
         'missing': report.missingCount,
@@ -98,6 +121,25 @@ class _ReviewScreenState extends State<ReviewScreen> {
             submitting: _submitting,
             onGoToField: widget.onGoToField,
             onSubmit: () => _submit(report),
+            insights: [
+              for (final i in report.insights)
+                if (i.rule == null || !_dismissed.contains(i.rule)) i,
+            ],
+            insightsFooter: widget.insightsFooter,
+            onInsightGoToField: widget.onInsightGoToField,
+            onDismissInsight: widget.onDismissInsight == null
+                ? null
+                : (insight, reason, note) async {
+                    final ok = await widget.onDismissInsight!(
+                      insight,
+                      reason,
+                      note,
+                    );
+                    if (ok && mounted && insight.rule != null) {
+                      setState(() => _dismissed.add(insight.rule!));
+                    }
+                    return ok;
+                  },
           );
         },
       ),
@@ -112,8 +154,21 @@ class _ReviewBody extends StatelessWidget {
     required this.submitting,
     required this.onGoToField,
     required this.onSubmit,
+    required this.insights,
+    this.insightsFooter,
+    this.onDismissInsight,
+    this.onInsightGoToField,
   });
 
+  final List<ReviewWarning> insights;
+  final String? insightsFooter;
+  final Future<bool> Function(
+    ReviewWarning insight,
+    InsightDismissReason reason,
+    String? note,
+  )?
+  onDismissInsight;
+  final ValueChanged<ReviewWarning>? onInsightGoToField;
   final CompletenessReport report;
   final List<CalculatedValue> calculated;
   final bool submitting;
@@ -170,7 +225,7 @@ class _ReviewBody extends StatelessWidget {
           const SizedBox(height: 16),
           CalculatedForYouCard(values: calculated),
         ],
-        if (report.insights.isNotEmpty) ...[
+        if (insights.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
             context.tr('Open insights · you decide'),
@@ -180,21 +235,29 @@ class _ReviewBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (final (i, w) in report.insights.indexed)
+          for (final (i, w) in insights.indexed)
             Padding(
               key: ValueKey('review-insight-$i'),
               padding: const EdgeInsets.only(bottom: 8),
-              child: InkWell(
-                onTap: w.questionIds.isEmpty || w.sectionId == null
+              child: InsightTile(
+                insight: w,
+                onGoToField: w.questionIds.isEmpty || w.sectionId == null
                     ? null
-                    : () => onGoToField(w.sectionId!, w.questionIds.first),
-                child: NLNotice(
-                  text: w.message,
-                  kind: NLNoticeKind.info,
-                  icon: Icons.lightbulb_outline_rounded,
-                ),
+                    : () {
+                        onInsightGoToField?.call(w);
+                        onGoToField(w.sectionId!, w.questionIds.first);
+                      },
+                onDismiss: onDismissInsight == null
+                    ? null
+                    : (reason, note) => onDismissInsight!(w, reason, note),
               ),
             ),
+          Text(
+            insightsFooter ??
+                context.tr('EgyAkin suggests; the doctor decides.'),
+            key: const ValueKey('review-insights-footer'),
+            style: type.small.copyWith(color: c.muted),
+          ),
         ],
         const SizedBox(height: 16),
         if (report.hasIssues && first != null && firstSection != null) ...[
