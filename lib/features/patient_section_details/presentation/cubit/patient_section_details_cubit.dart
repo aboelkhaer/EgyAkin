@@ -1633,6 +1633,19 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
     return true;
   }
 
+  /// A voice result with no content must never clear an existing answer.
+  bool _isEmptyVoiceValue(dynamic value) {
+    if (value is String) return value.trim().isEmpty;
+    if (value is List) return value.isEmpty;
+    if (value is Map) {
+      if (value.isEmpty) return true;
+      if (value.containsKey(AppStrings.answers)) {
+        return _isEmptyVoiceValue(value[AppStrings.answers]);
+      }
+    }
+    return false;
+  }
+
   void applyVoiceAnswers(Map<String, dynamic> answersMap) {
     if (questionModelList.isEmpty) return;
     final updatedQuestionModelList =
@@ -1644,9 +1657,18 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
       final textKey = (question.question ?? '').trim().toLowerCase();
       dynamic value = answersMap[idKey];
       value ??= answersMap[textKey];
-      if (value == null) continue;
+      if (value == null || _isEmptyVoiceValue(value)) continue;
 
-      final normalizedValue = _normalizeVoiceAnswer(question, value);
+      dynamic normalizedValue;
+      if (question.type == AppStrings.questionTypeRepeatable) {
+        normalizedValue = RepeatableReadingEntry.mergeIncomingReadings(
+          formData[idKey] ?? question.answer,
+          value,
+        );
+        if (normalizedValue == null) continue;
+      } else {
+        normalizedValue = _normalizeVoiceAnswer(question, value);
+      }
       formData[idKey] = normalizedValue;
       updatedQuestionModelList[i] = question.copyWith(answer: normalizedValue);
       if (_hasDisplayableAiAnswer(question, normalizedValue)) {
