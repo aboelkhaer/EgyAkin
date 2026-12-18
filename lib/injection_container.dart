@@ -58,6 +58,7 @@ import 'features/v4_patient_api/patient_api_v4.dart';
 import 'features/v4_medications/data/medications_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
+import 'features/v4_form/data/national_id_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
 
 GetIt sl = GetIt.instance;
@@ -433,6 +434,8 @@ Future<void> diInit() async {
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
+  sl.registerLazySingleton<NationalIdRepository>(
+      () => DioNationalIdRepository(sl()));
   sl.registerLazySingleton<AiFormUploadRepo>(
       () => AiFormUploadRepoImpl(sl(), sl()));
   sl.registerLazySingleton<SplashRepository>(
