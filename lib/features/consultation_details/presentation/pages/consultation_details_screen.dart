@@ -17,6 +17,9 @@ class ConsultationDetailsScreen extends StatefulWidget {
   final bool isReceivedConsultation;
   final bool isOpen;
 
+  /// From the list row when details omit patient_info / patient_id.
+  final String? patientId;
+
   /// Shown in the desktop consultations page beside the list, with the
   /// desktop layout: the close button calls [onClose] instead of going back,
   /// and Add doctors opens the add-doctors flow in a side panel.
@@ -31,6 +34,7 @@ class ConsultationDetailsScreen extends StatefulWidget {
     required this.consultationId,
     required this.patientName,
     required this.isOpen,
+    this.patientId,
     this.embedded = false,
     this.onClose,
   });
@@ -58,18 +62,41 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
     super.dispose();
   }
 
-  void _openPatient(PatientHomeDataModel patient) {
+  int get _doctorPoints {
+    final raw = widget.homeDataModel.scoreValue;
+    if (raw == null || raw.trim().isEmpty) return 0;
+    return num.tryParse(raw.trim())?.toInt() ?? 0;
+  }
+
+  /// Prefer patient_info.id, then details.patient_id, then the list row id.
+  String? _patientIdOf(GetConsultationDetailsModelResponse details) {
+    final fromModel = details.patientModel?.id?.toString().trim();
+    if (fromModel != null && fromModel.isNotEmpty) return fromModel;
+    final fromDetails = details.patientId?.trim();
+    if (fromDetails != null && fromDetails.isNotEmpty) return fromDetails;
+    final fromList = widget.patientId?.trim();
+    if (fromList != null && fromList.isNotEmpty) return fromList;
+    return null;
+  }
+
+  void _openPatientById(String patientId) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.patientSections,
       arguments: AppRoutesArgs.patientSectionsRouteArguments(
-        patientId: patient.id.toString(),
+        patientId: patientId,
         currentDoctorRole: widget.homeDataModel.role.toString(),
-        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorPoints: _doctorPoints,
         currentDoctorModel: widget.currentDoctorModel,
         homeDataModel: widget.homeDataModel,
         isAllDataOpen: true,
       ),
     );
+  }
+
+  void _openPatient(PatientHomeDataModel patient) {
+    final id = patient.id?.toString().trim() ?? '';
+    if (id.isEmpty) return;
+    _openPatientById(id);
   }
 
   void _openOutcome(PatientHomeDataModel patient) {
@@ -84,7 +111,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         doctorId: patient.doctor?.id.toString() ?? '',
         isSyndicateCardRequired: widget.homeDataModel.isSyndicateCardRequired!,
         currentDoctorRole: widget.homeDataModel.role.toString(),
-        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorPoints: _doctorPoints,
         homeDataModel: widget.homeDataModel,
       ),
     );
@@ -98,7 +125,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
         currentDoctorModel: widget.currentDoctorModel,
         verified: widget.homeDataModel.verified!,
         patientName: patient.name.toString(),
-        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorPoints: _doctorPoints,
         currentDoctorRole: widget.homeDataModel.role.toString(),
         homeDataModel: widget.homeDataModel,
         isSyndicateCardRequired: widget.homeDataModel.isSyndicateCardRequired!,
@@ -183,12 +210,13 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
               isLocked,
             ) {
               final patient = consultDetails.patientModel;
+              final patientId = _patientIdOf(consultDetails);
               return DesktopConsultationDetailsPane(
                 details: consultDetails,
                 patientName: widget.patientName,
                 currentDoctorId: widget.currentDoctorModel.id.toString(),
                 canManageLock: _canManageLock(consultDetails),
-                showAddDoctors: !isLocked && patient != null,
+                showAddDoctors: !isLocked && patientId != null,
                 isLocking: isLocking,
                 isSending: isSendingConsultation,
                 replyController: _replyController,
@@ -204,9 +232,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                 onToggleLock: _toggleConsultationLock,
                 onAddDoctors: () => _openAddDoctorsPanel(consultDetails),
                 onClose: widget.onClose ?? () {},
-                onOpenPatient: patient == null
+                onOpenPatient: patientId == null
                     ? null
-                    : () => _openPatient(patient),
+                    : () => _openPatientById(patientId),
                 onOutcome: patient == null ? null : () => _openOutcome(patient),
                 onAddComment: patient == null
                     ? null

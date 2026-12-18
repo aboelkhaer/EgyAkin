@@ -374,6 +374,7 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
               homeDataModel: widget.homeDataModel,
               consultationId: selected.id.toString(),
               patientName: selected.patientName ?? '',
+              patientId: selected.patientId,
               isReceivedConsultation: _selectedIsReceived,
               isOpen: selected.isOpen ?? false,
               embedded: true,

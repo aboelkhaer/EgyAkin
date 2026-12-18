@@ -116,12 +116,19 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                   style: AppText.caption.copyWith(color: t.muted),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.cardTitle.copyWith(color: t.ink),
-                ),
+                if (onOpenPatient != null && name.isNotEmpty)
+                  AppLink(
+                    label: name,
+                    onTap: onOpenPatient,
+                    style: AppText.cardTitle.copyWith(color: t.primaryText),
+                  )
+                else
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.cardTitle.copyWith(color: t.ink),
+                  ),
                 if (asked.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
