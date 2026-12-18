@@ -1454,5 +1454,10 @@
   "Add missing now": "أكمل الناقص الآن",
   "3-month follow-up due": "متابعة الـ 3 أشهر مستحقة",
   "Open my weekly list": "افتح قائمتي الأسبوعية",
-  "My cases due": "حالاتي المستحقة"
+  "My cases due": "حالاتي المستحقة",
+  "Unlikely value. Check it before saving.": "قيمة غير متوقعة. راجعها قبل الحفظ.",
+  "This value is not possible. Check it.": "هذه القيمة غير ممكنة. راجعها.",
+  "This national ID is not valid.": "الرقم القومي غير صحيح.",
+  "From ID": "من الرقم القومي",
+  "From your last case": "من آخر حالة لك"
 }

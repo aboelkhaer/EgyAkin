@@ -1,0 +1,38 @@
+{
+    "potassium": {
+        "id": 95,
+        "question": "K mEq/L",
+        "values": null,
+        "type": "string",
+        "keyboard_type": "number",
+        "mandatory": false,
+        "hidden": false,
+        "updated_at": "2026-12-18T10:00:00.000000Z",
+        "answer": null,
+        "unit": "mEq/L",
+        "ref_min": 3.5,
+        "ref_max": 5,
+        "warn_min": 2.5,
+        "warn_max": 6.5,
+        "hard_min": 1,
+        "hard_max": 12
+    },
+    "text_question": {
+        "id": 10001,
+        "question": "Notes",
+        "values": null,
+        "type": "string",
+        "keyboard_type": "text",
+        "mandatory": false,
+        "hidden": false,
+        "updated_at": "2026-12-18T10:00:00.000000Z",
+        "answer": null,
+        "unit": null,
+        "ref_min": null,
+        "ref_max": null,
+        "warn_min": null,
+        "warn_max": null,
+        "hard_min": null,
+        "hard_max": null
+    }
+}

@@ -52,6 +52,9 @@ class AppAnalytics {
     'warnings',
     'with_missing',
     'section',
+    'kind',
+    'question_code',
+    'filled_fields',
   };
 
   static bool _enabled = false;

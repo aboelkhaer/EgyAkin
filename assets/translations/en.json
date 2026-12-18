@@ -1440,5 +1440,10 @@
   "Add missing now": "Add missing now",
   "3-month follow-up due": "3-month follow-up due",
   "Open my weekly list": "Open my weekly list",
-  "My cases due": "My cases due"
+  "My cases due": "My cases due",
+  "Unlikely value. Check it before saving.": "Unlikely value. Check it before saving.",
+  "This value is not possible. Check it.": "This value is not possible. Check it.",
+  "This national ID is not valid.": "This national ID is not valid.",
+  "From ID": "From ID",
+  "From your last case": "From your last case"
 }
