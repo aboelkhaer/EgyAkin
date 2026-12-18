@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:egy_akin/features/splash/data/models/get_app_settings_model_response.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
+import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
+import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
@@ -31,6 +33,9 @@ void main() {
     final index = (_c('index.json') as Map)['fixtures'] as List;
     final covered = {
       'identifier-types.json',
+      // P4-L4
+      'patient-calculations.json', 'patient-labs.json', 'patient-lab.json',
+      'patient-lab-empty.json',
       'patients-lookup-found.json', 'patients-lookup-none.json',
       'patients-lookup-throttled.json', 'patients-create.json',
       'patients-create-duplicate.json', 'patients-create-invalid.json',
@@ -71,6 +76,61 @@ void main() {
     expect(id.unique, isTrue);
     expect(types.last.unique, isFalse);
     expect(types[1].countryCode, isNull);
+  });
+
+  test('calculations (P4-L4)', () {
+    final list = PatientCalculation.listFromResponse(
+      _c('patient-calculations.json'),
+    );
+    expect(list.map((c) => c.key), ['aki_stage_kdigo_cr', 'kfre_4v', 'map']);
+    final aki = list.first;
+    expect(aki.questionId, isNull);
+    expect(aki.nameFor('ar'), 'مرحلة الفشل الكلوي الحاد (KDIGO)');
+    expect(aki.value.calculable, isTrue);
+    final lines = {for (final d in aki.value.detailLines) d.label: d.value};
+    expect(lines['Baseline creatinine'], '1');
+    expect(lines['Baseline from'], 'Basal creatinine');
+    expect(lines['Peak creatinine'], '2.4 · 2 Dec 2026');
+    expect(lines['Current creatinine'], '1.6 · 5 Dec 2026');
+    expect(lines['Ratio to baseline'], '×2.4');
+    expect(lines.containsKey('Dialysis (KRT)'), isFalse);
+    final kfre = list[1];
+    expect(kfre.questionId, '541');
+    expect(kfre.sectionId, '31');
+    expect(kfre.value.detailLines.map((d) => '${d.label}: ${d.value}'), [
+      '2-year risk: 6.1%',
+      '5-year risk: 21.4%',
+      'eGFR used: 20.6',
+    ]);
+    final map = list.last;
+    expect(map.value.calculable, isFalse);
+    expect(map.value.message, 'Missing: DBP');
+  });
+
+  test('labs index and series (P4-L4)', () {
+    final labs = LabIndexItem.listFromResponse(_c('patient-labs.json'));
+    expect(labs.map((l) => l.code), ['71', 'ckd_cystatin_c']);
+    expect(labs.first.count, 6);
+    expect(labs.first.latestValue, 2.1);
+    expect(labs.first.latestOutOfRange, OutOfRange.high);
+    expect(labs.last.latestOutOfRange, isNull);
+
+    final na = LabSeries.fromResponse(_c('patient-lab.json'), code: '231');
+    expect(na.label, 'Serum Na mEq/L');
+    expect(na.questionId, '231');
+    expect(na.unitChoices, ['mEq/L', 'mmol/L']);
+    expect((na.refMin, na.refMax), (135, 145));
+    expect(na.points.map((p) => p.value), [131, 135, 139]);
+    expect(na.outOf(na.points.first), OutOfRange.low);
+    expect(na.outOf(na.points.last), isNull);
+    expect(na.bands, isEmpty);
+
+    final empty = LabSeries.fromResponse(
+      _c('patient-lab-empty.json'),
+      code: 'ckd_cystatin_c',
+    );
+    expect(empty.isEmpty, isTrue);
+    expect(empty.hasRange, isFalse);
   });
 
   test('patients list with paging', () {

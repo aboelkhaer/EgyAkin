@@ -1,0 +1,15 @@
+{
+    "value": true,
+    "data": {
+        "question_id": 1204,
+        "code": "ckd_cystatin_c",
+        "label": "Cystatin C",
+        "unit": "mg/L",
+        "unit_choices": [],
+        "ref_min": null,
+        "ref_max": null,
+        "points": [],
+        "empty": true,
+        "chart_url": "https://api.egyakin.com/api/v4/charts/45/ckd_cystatin_c.svg?expires=1767225600&signature=9b1c…"
+    }
+}

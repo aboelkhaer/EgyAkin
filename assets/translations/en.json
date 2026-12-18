@@ -1772,5 +1772,7 @@
   "Templates": "Templates",
   "They are added to Discharge. Edit them after.": "They are added to Discharge. Edit them after.",
   "{count} medicines": "{count} medicines",
-  "{count} templates": "{count} templates"
+  "{count} templates": "{count} templates",
+  "eGFR used": "eGFR used",
+  "Current creatinine": "Current creatinine"
 }

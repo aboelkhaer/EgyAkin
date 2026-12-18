@@ -1,0 +1,29 @@
+{
+    "value": true,
+    "data": [
+        {
+            "code": "71",
+            "question_id": 71,
+            "label": "Creatinine readings",
+            "unit": "mg/dL",
+            "count": 6,
+            "latest": {
+                "value": 2.1,
+                "date": "2026-11-28",
+                "out_of_range": "high"
+            }
+        },
+        {
+            "code": "ckd_cystatin_c",
+            "question_id": 1204,
+            "label": "Cystatin C",
+            "unit": "mg/L",
+            "count": 2,
+            "latest": {
+                "value": 1.1,
+                "date": "2026-11-28",
+                "out_of_range": null
+            }
+        }
+    ]
+}

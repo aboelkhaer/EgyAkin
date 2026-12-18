@@ -81,8 +81,14 @@ List<ComputedDetail> computedDetails(Map<String, dynamic>? details) {
     );
   }
 
+  // kfre_4v also sends the eGFR it used.
+  final egfr = _num(d['egfr']);
+  if (egfr != null) {
+    out.add(ComputedDetail('eGFR used', formatComputedNumber(egfr, digits: 1)));
+  }
+
   // aki_stage_kdigo_cr: {baseline, baseline_method, peak, peak_date,
-  // ratio, krt}.
+  // ratio, current, current_date, krt}.
   final baseline = _num(d['baseline']);
   if (baseline != null) {
     out.add(
@@ -107,6 +113,18 @@ List<ComputedDetail> computedDetails(Map<String, dynamic>? details) {
         [
           formatComputedNumber(peak),
           _date(d['peak_date']),
+        ].where((s) => s.isNotEmpty).join(' · '),
+      ),
+    );
+  }
+  final current = _num(d['current']);
+  if (current != null) {
+    out.add(
+      ComputedDetail(
+        'Current creatinine',
+        [
+          formatComputedNumber(current),
+          _date(d['current_date']),
         ].where((s) => s.isNotEmpty).join(' · '),
       ),
     );
