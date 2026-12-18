@@ -1,7 +1,6 @@
-import 'dart:ui';
-
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
+import 'package:egy_akin/features/profile/presentation/widgets/profile_banner_art.dart';
 
 import '../../../../../exports.dart';
 
@@ -233,8 +232,8 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    const avatar = 118.0;
-    const cover = 168.0;
+    const avatar = 124.0;
+    const cover = 220.0;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppCard(
@@ -252,74 +251,7 @@ class _HeroCard extends StatelessWidget {
                 child: SizedBox(
                   height: cover,
                   width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              t.primary,
-                              Color.lerp(t.primary, const Color(0xFF342E31), 0.35)!,
-                              Color.lerp(t.primary, const Color(0xFF16131A), 0.55)!,
-                            ],
-                            stops: const [0, 0.55, 1],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: -40,
-                        right: -30,
-                        child: _GlowOrb(
-                          size: 200,
-                          color: Colors.white.withValues(alpha: 0.16),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: -50,
-                        left: 80,
-                        child: _GlowOrb(
-                          size: 160,
-                          color: Colors.white.withValues(alpha: 0.10),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0),
-                                Colors.black.withValues(
-                                  alpha: isDark ? 0.35 : 0.18,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Soft brand watermark
-                      const Positioned(
-                        right: 28,
-                        bottom: 18,
-                        child: Opacity(
-                          opacity: 0.22,
-                          child: Text(
-                            'EgyAkin',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: ProfileBannerArt(isDark: isDark, wide: true),
                 ),
               ),
               PositionedDirectional(
@@ -332,6 +264,8 @@ class _HeroCard extends StatelessWidget {
                   userId: widget.userId,
                   revision: widget.imageRevision,
                   onTap: widget.onAvatarTap,
+                  onCameraTap: widget.onChangePhoto,
+                  isCameraBusy: widget.isCameraBusy,
                 ),
               ),
             ],
@@ -339,9 +273,9 @@ class _HeroCard extends StatelessWidget {
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               28 + avatar + 22,
-              18,
+              20,
               24,
-              22,
+              24,
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -371,26 +305,43 @@ class _HeroCard extends StatelessWidget {
                       ],
                     ),
                     if (widget.specialtyLine.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.work_outline_rounded,
-                            size: 15,
-                            color: t.muted,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              widget.specialtyLine,
-                              style: AppText.body.copyWith(
-                                color: t.muted,
-                                fontSize: 14,
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF342E31)
+                              : t.primarySoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.medical_services_outlined,
+                              size: 15,
+                              color: isDark
+                                  ? const Color(0xFFFFB3BD)
+                                  : t.primaryText,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                widget.specialtyLine,
+                                style: AppText.body.copyWith(
+                                  color: isDark
+                                      ? const Color(0xFFFFB3BD)
+                                      : t.primaryText,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ],
@@ -439,25 +390,6 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
-class _GlowOrb extends StatelessWidget {
-  const _GlowOrb({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ImageFiltered(
-      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      ),
-    );
-  }
-}
-
 // ─── Stats ──────────────────────────────────────────────────────────────────
 
 class _StatsRow extends StatelessWidget {
@@ -465,29 +397,50 @@ class _StatsRow extends StatelessWidget {
 
   final List<DesktopProfileStat> stats;
 
+  /// Prefer one equal row; when wrapping, avoid a lonely single tile.
+  int _columnsFor(double width, int count) {
+    if (count <= 1) return 1;
+    if (width < 520) return 1;
+    if (width < 720) return count == 3 ? 3 : 2;
+    const minTile = 148.0;
+    var cols = (width / minTile).floor().clamp(1, count);
+    while (cols > 1 && count > cols && count % cols == 1) {
+      cols--;
+    }
+    return cols;
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (stats.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final perRow = constraints.maxWidth >= 900
-            ? stats.length.clamp(1, 4)
-            : (constraints.maxWidth >= 640 ? 2 : 1);
-        return Wrap(
-          spacing: AppSpace.md,
-          runSpacing: AppSpace.md,
+        final cols = _columnsFor(constraints.maxWidth, stats.length);
+        final rows = <List<DesktopProfileStat>>[];
+        for (var i = 0; i < stats.length; i += cols) {
+          final end = (i + cols).clamp(0, stats.length);
+          rows.add(stats.sublist(i, end));
+        }
+        return Column(
           children: [
-            for (final stat in stats)
-              SizedBox(
-                width: perRow == 1
-                    ? constraints.maxWidth
-                    : (constraints.maxWidth - AppSpace.md * (perRow - 1)) /
-                        perRow,
-                child: AppKpiTile(
-                  label: stat.label,
-                  value: stat.value,
-                  onTap: stat.onTap,
-                ),
+            for (var r = 0; r < rows.length; r++) ...[
+              if (r > 0) const SizedBox(height: AppSpace.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = 0; c < rows[r].length; c++) ...[
+                    if (c > 0) const SizedBox(width: AppSpace.md),
+                    Expanded(
+                      child: AppKpiTile(
+                        label: rows[r][c].label,
+                        value: rows[r][c].value,
+                        onTap: rows[r][c].onTap,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            ],
           ],
         );
       },
@@ -665,6 +618,8 @@ class _Avatar extends StatelessWidget {
     required this.userId,
     required this.revision,
     required this.onTap,
+    this.onCameraTap,
+    this.isCameraBusy = false,
   });
 
   final double size;
@@ -673,55 +628,120 @@ class _Avatar extends StatelessWidget {
   final int? userId;
   final int revision;
   final VoidCallback onTap;
+  final VoidCallback? onCameraTap;
+  final bool isCameraBusy;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: t.primarySoft,
-            border: Border.all(color: t.surface, width: 5),
-            boxShadow: [
-              BoxShadow(
-                color: t.primary.withValues(alpha: 0.35),
-                blurRadius: 22,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.18),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipOval(
-            child: LocalProfileAvatarImage(
-              imageUrl: imageUrl,
-              userId: userId,
-              revision: revision,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
               width: size,
               height: size,
-              fallback: Center(
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontSize: size * 0.28,
-                    fontWeight: FontWeight.w700,
-                    color: t.primaryText,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: t.primarySoft,
+                border: Border.all(color: t.surface, width: 5),
+                boxShadow: [
+                  BoxShadow(
+                    color: t.primary.withValues(alpha: 0.35),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: LocalProfileAvatarImage(
+                  imageUrl: imageUrl,
+                  userId: userId,
+                  revision: revision,
+                  width: size,
+                  height: size,
+                  fallback: Center(
+                    child: Text(
+                      initials,
+                      style: TextStyle(
+                        fontSize: size * 0.28,
+                        fontWeight: FontWeight.w700,
+                        color: t.primaryText,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
+        if (onCameraTap != null)
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: isCameraBusy ? null : onCameraTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFFFB3BD),
+                        Color(0xFFD2566A),
+                        Color(0xFF8E0E23),
+                      ],
+                      stops: [0.0, 0.55, 1.0],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: isDark ? 0.28 : 0.7),
+                      width: 1.6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB3BD)
+                            .withValues(alpha: isDark ? 0.35 : 0.28),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: isCameraBusy
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 1.8,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.photo_camera_rounded,
+                            size: 17,
+                            color: Colors.white,
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
