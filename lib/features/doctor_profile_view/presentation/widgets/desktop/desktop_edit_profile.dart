@@ -8,6 +8,9 @@ import 'package:egy_akin/features/authentication/data/models/registration_questi
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
+import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 /// Desktop edit-profile page: the fields in two columns inside Basic info
@@ -70,6 +73,13 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
                 const SizedBox(height: AppSpace.lg),
                 NewLookTheme(
                   child: ProfileCenterCard(api: sl<CentersApi>()),
+                ),
+                const SizedBox(height: AppSpace.lg),
+                NewLookTheme(
+                  child: ProfileTemplatesCard(
+                    api: sl<TemplatesApi>(),
+                    medicationsApi: sl<MedicationsApi>(),
+                  ),
                 ),
               ],
               const SizedBox(height: AppSpace.lg),
