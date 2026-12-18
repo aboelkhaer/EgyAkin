@@ -2,6 +2,9 @@ import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
+import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
+import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 
 import '../../../exports.dart';
@@ -21,12 +24,14 @@ class V4PatientFilePage extends StatefulWidget {
     required this.openSections,
     this.repository,
     this.api,
+    this.centersApi,
   });
 
   final String patientId;
   final VoidCallback openSections;
   final PatientFileRepository? repository;
   final PatientApiV4? api;
+  final CentersApi? centersApi;
 
   @override
   State<V4PatientFilePage> createState() => _V4PatientFilePageState();
@@ -39,6 +44,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   String get patientId => widget.patientId;
   VoidCallback get openSections => widget.openSections;
   PatientApiV4 get _client => widget.api ?? sl<PatientApiV4>();
+  CentersApi? get _centers =>
+      widget.centersApi ??
+      (sl.isRegistered<CentersApi>() ? sl<CentersApi>() : null);
 
   @override
   void dispose() {
@@ -87,6 +95,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onFillMissing: (_) => openSections(),
           onFollowUp: openSections,
           onReview: (episode) => _review(context, episode),
+          onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
+          notice: _centers == null ? null : AssistantBanner(api: _centers!),
           tabs: [
             PatientFileTab(
               key: 'data',
@@ -109,6 +119,17 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ),
       ),
     );
+  }
+
+  Future<void> _addStudy(BuildContext context, PatientOverview o) async {
+    final cubit = context.read<PatientFileCubit>();
+    final study = await showStudyTagSheet(
+      context,
+      api: _centers!,
+      patientId: patientId,
+      taggedIds: o.studyIds.toSet(),
+    );
+    if (study != null) await cubit.load();
   }
 
   Future<void> _review(BuildContext context, PatientEpisode episode) async {

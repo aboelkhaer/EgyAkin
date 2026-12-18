@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:egy_akin/app/constants/oauth_web_config.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/app/shared/functions/device_info_helper.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -114,6 +115,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   String registerInviteCode = '';
   /// Deep-link token (`egyakin://invite/{token}`) — no typing needed.
   String? registerInviteToken;
+  /// Center invite token (`/tools/invite/{token}`), sent as `center_token`.
+  String? registerCenterToken;
   bool inviteEmailLocked = false;
   bool isMedicalStatistics = false;
   int registerErrorValid = 0;
@@ -265,6 +268,17 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         .toList();
   }
 
+  @visibleForTesting
+  Map<String, dynamic> registerBodyForTest(String deviceId) =>
+      _buildRegisterBody(deviceId);
+
+  /// Prefill the center from an invite link (`/tools/invite/{token}`).
+  void applyCenterToken(String? token) {
+    final t = token?.trim();
+    registerCenterToken = t == null || t.isEmpty ? null : t;
+    refreshScreen();
+  }
+
   Map<String, dynamic> _buildRegisterBody(String deviceId) {
     final body = <String, dynamic>{
       'dynamic_form': true,
@@ -319,6 +333,10 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     final token = registerInviteToken?.trim();
     if (code.isNotEmpty) body['invite_code'] = code;
     if (token != null && token.isNotEmpty) body['invite_token'] = token;
+    final centerToken = registerCenterToken?.trim();
+    if (centerToken != null && centerToken.isNotEmpty) {
+      body['center_token'] = centerToken;
+    }
     return body;
   }
 
@@ -360,6 +378,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
             }
             // Clear one-time invite credentials after a successful register.
             registerInviteToken = null;
+            registerCenterToken = null;
+            await CenterInviteLink.clear();
             registerInviteCode = '';
             inviteEmailLocked = false;
             await DeepLinkHandler().clearPendingInviteToken();

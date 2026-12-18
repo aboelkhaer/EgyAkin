@@ -12,7 +12,11 @@ class FindPatientScreen extends StatelessWidget {
     super.key,
     required this.onOpenFile,
     required this.onNewPatient,
+    this.notice,
   });
+
+  /// Shown above the search, e.g. the data assistant banner.
+  final Widget? notice;
 
   final ValueChanged<String> onOpenFile;
 
@@ -32,6 +36,7 @@ class FindPatientScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (notice != null) ...[notice!, const SizedBox(height: 14)],
               NLSegmented(
                 key: const ValueKey('find-type'),
                 options: [for (final t in s.types) t.nameFor(lang)],

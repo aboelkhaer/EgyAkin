@@ -1,5 +1,8 @@
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
+import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_centers/presentation/center_invite_notice.dart';
 
 import '../../../../exports.dart';
 import '../widgets/new_look/nl_auth_parts.dart';
@@ -22,6 +25,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   int _step = 1;
   bool _step1Tried = false;
 
+  /// Center invite token from `/tools/invite/{token}` (P2-F8).
+  String? _centerToken;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +36,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       cubit.loadRegistrationForm();
     }
     _consumePendingInviteToken();
+    _consumePendingCenterToken();
+  }
+
+  Future<void> _consumePendingCenterToken() async {
+    final token = await CenterInviteLink.pending();
+    if (!mounted || token == null) return;
+    context.read<AuthenticationCubit>().applyCenterToken(token);
+    setState(() => _centerToken = token);
+  }
+
+  void _centerInviteExpired() {
+    context.read<AuthenticationCubit>().applyCenterToken(null);
+    unawaited(CenterInviteLink.clear());
   }
 
   Future<void> _consumePendingInviteToken() async {
@@ -77,13 +96,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
             );
             return NLAuthShell(
               kind: NLAuthKind.register,
-              form: _RegisterForm(
-                step: _step,
-                step1Key: _step1Key,
-                step1Tried: _step1Tried,
-                loading: loading,
-                onNext: _next,
-                onBack: _back,
+              form: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_centerToken != null &&
+                      sl.isRegistered<CentersApi>()) ...[
+                    CenterInviteNotice(
+                      api: sl<CentersApi>(),
+                      token: _centerToken!,
+                      onExpired: _centerInviteExpired,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  _RegisterForm(
+                    step: _step,
+                    step1Key: _step1Key,
+                    step1Tried: _step1Tried,
+                    loading: loading,
+                    onNext: _next,
+                    onBack: _back,
+                  ),
+                ],
               ),
             );
           },

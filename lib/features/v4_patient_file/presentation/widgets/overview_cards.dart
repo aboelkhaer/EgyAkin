@@ -382,9 +382,12 @@ class JourneyCard extends StatelessWidget {
 
 /// Care team, consent and studies.
 class CareTeamCard extends StatelessWidget {
-  const CareTeamCard({super.key, required this.overview});
+  const CareTeamCard({super.key, required this.overview, this.onAddStudy});
 
   final PatientOverview overview;
+
+  /// Opens the study / thesis tag sheet; null hides "Add to study".
+  final VoidCallback? onAddStudy;
 
   @override
   Widget build(BuildContext context) {
@@ -428,6 +431,15 @@ class CareTeamCard extends StatelessWidget {
             _Row(
               leading: Icon(Icons.school_outlined, color: c.muted),
               label: s,
+            ),
+          if (onAddStudy != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NLLink(
+                key: const ValueKey('overview-add-study'),
+                label: context.tr('Add to a study'),
+                onTap: onAddStudy!,
+              ),
             ),
         ],
       ),

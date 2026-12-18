@@ -180,6 +180,7 @@ class PatientOverview {
     this.careTeam = const [],
     this.consentGiven,
     this.studies = const [],
+    this.studyIds = const [],
     this.followUpDate,
     this.followUpDue = false,
     this.suggestions = const [],
@@ -209,6 +210,9 @@ class PatientOverview {
   /// Null: no consent row (old cases).
   final bool? consentGiven;
   final List<String> studies;
+
+  /// Ids of [studies], same order where the server sends objects.
+  final List<String> studyIds;
   final DateTime? followUpDate;
   final bool followUpDue;
   final List<PatientSuggestion> suggestions;
@@ -254,6 +258,10 @@ class PatientOverview {
               _ => null,
             }
           : null,
+      studyIds: _list(
+        data['studies'],
+        (s) => s is Map ? _str(s['id']) : null,
+      ),
       studies: _list(
         data['studies'],
         (s) => s is Map ? _str(s['name']) : _str(s),

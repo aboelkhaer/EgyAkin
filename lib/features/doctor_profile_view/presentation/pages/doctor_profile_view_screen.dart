@@ -7,6 +7,10 @@ import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynam
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import '../../../v4_centers/data/centers_api.dart';
+import '../../../v4_centers/presentation/profile_center_card.dart';
+import '../../../v4_patient_api/patient_api_switch.dart';
 
 class DoctorProfileViewScreen extends StatefulWidget {
   const DoctorProfileViewScreen({super.key});
@@ -492,6 +496,14 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                     ],
                                   ),
                                 ],
+                                ],
+                                if (PatientApiSwitch.useV4) ...[
+                                  SizedBox(height: 10.h),
+                                  NewLookTheme(
+                                    child: ProfileCenterCard(
+                                      api: sl<CentersApi>(),
+                                    ),
+                                  ),
                                 ],
                                 SizedBox(height: 20.h),
                                 if (_canDeleteAccount(currentDoctorModel)) ...[

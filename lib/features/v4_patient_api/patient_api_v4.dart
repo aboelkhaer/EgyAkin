@@ -220,8 +220,87 @@ class PatientApiV4 {
         await _send('GET', '/centers', query: _q({'search': search})),
       );
 
+  Future<Center?> requestCenter({
+    required String name,
+    String? governorate,
+    String? city,
+  }) async => Center.fromResponse(
+    await _send(
+      'POST',
+      '/centers',
+      body: _q({'name': name, 'governorate': governorate, 'city': city}),
+    ),
+  );
+
+  Future<MyCenters> myCenters() async =>
+      MyCenters.fromResponse(await _send('GET', '/me/centers'));
+
+  Future<MyCenters> setMainCenter(String centerId) async =>
+      MyCenters.fromResponse(
+        await _send('PUT', '/me/center', body: {'center_id': centerId}),
+      );
+
+  /// Public: called before sign-in from the sign-up screen.
+  Future<CenterInvite> centerInvite(String token) async =>
+      CenterInvite.fromResponse(
+        token,
+        await _send('GET', '/center-invites/${Uri.encodeComponent(token)}'),
+      );
+
+  /// A signed-in doctor joins the invite's center.
+  Future<Center?> acceptCenterInvite(String token) async {
+    final body = await _send(
+      'POST',
+      '/center-invites/${Uri.encodeComponent(token)}/accept',
+    );
+    final data = body is Map ? body['data'] : null;
+    return Center.fromJson(data is Map ? data['center'] : null);
+  }
+
+  // Studies
+
   Future<List<Study>> studies() async =>
       Study.listFromResponse(await _send('GET', '/studies'));
+
+  Future<Study?> createStudy({
+    required String name,
+    required String type,
+    String? supervisorName,
+  }) async => Study.fromResponse(
+    await _send(
+      'POST',
+      '/studies',
+      body: _q({'name': name, 'type': type, 'supervisor_name': supervisorName}),
+    ),
+  );
+
+  Future<Study?> tagStudy(String studyId, String patientId) async =>
+      Study.fromResponse(
+        await _send(
+          'POST',
+          '/studies/$studyId/patients',
+          body: {'patient_id': patientId},
+        ),
+      );
+
+  // Data assistant
+
+  Future<AssistantStatus> assistantStatus() async =>
+      AssistantStatus.fromResponse(await _send('GET', '/me/assistant'));
+
+  Future<AssistantStatus> setSupervisor(String doctorId) async =>
+      AssistantStatus.fromResponse(
+        await _send('PUT', '/me/assistant', body: {'supervisor_id': doctorId}),
+      );
+
+  Future<List<SupervisorDoctor>> searchSupervisors(String search) async =>
+      SupervisorDoctor.listFromResponse(
+        await _send(
+          'GET',
+          '/me/assistant/supervisors',
+          query: _q({'search': search}),
+        ),
+      );
 
   Future<List<DictionaryItem>> dictionaryItems(
     String key, {
