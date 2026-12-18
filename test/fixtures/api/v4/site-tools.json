@@ -1,27 +1,16 @@
 {
-  "value": true,
-  "data": [
-    {
-      "key": "my-cases-due",
-      "path": "/tools/my-cases-due",
-      "title": "My cases due",
-      "title_en": "My cases due",
-      "title_ar": "حالاتي المستحقة",
-      "level": "verified_doctor",
-      "visible_in_app": true,
-      "active": true,
-      "can_open": true
-    },
-    {
-      "key": "research-panel",
-      "path": "/tools/research",
-      "title": "Research",
-      "title_en": "Research",
-      "title_ar": "",
-      "level": "role:researcher",
-      "visible_in_app": true,
-      "active": true,
-      "can_open": false
-    }
-  ]
+    "data": [
+        {
+            "key": "my-cases-due",
+            "path": "/tools/my-cases-due",
+            "title": "Cases due",
+            "title_en": "Cases due",
+            "title_ar": "الحالات المستحقة",
+            "level": "verified_doctor",
+            "visible_in_app": true,
+            "active": true,
+            "can_open": true
+        }
+    ],
+    "value": true
 }

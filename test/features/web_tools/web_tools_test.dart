@@ -45,18 +45,32 @@ void main() {
   group('contract fixtures', () {
     test('code response is read from data', () {
       final code = WebToolCode.fromResponse(_fixture('web-tools-code.json'))!;
-      expect(code.url, contains('/tools/enter?code=abc123'));
+      expect(code.url, contains('/tools/enter?code='));
+      expect(code.url, contains('inapp=1'));
       expect(code.tool, 'my-cases-due');
       expect(code.expiresIn, 60);
-      expect(code.titleFor('ar'), 'حالاتي المستحقة');
-      expect(code.titleFor('en'), 'My cases due');
+      expect(code.titleFor('ar'), 'الحالات المستحقة');
+      expect(code.titleFor('en'), 'Cases due');
     });
 
-    test('site tools list with Arabic falling back to English', () {
+    test('site tools list', () {
       final tools = SiteTool.listFromResponse(_fixture('site-tools.json'));
-      expect(tools.map((t) => t.key), ['my-cases-due', 'research-panel']);
-      expect(tools.last.titleFor('ar'), 'Research');
-      expect(tools.last.canOpen, isFalse);
+      expect(tools.map((t) => t.key), ['my-cases-due']);
+      expect(tools.single.path, '/tools/my-cases-due');
+      expect(tools.single.titleFor('ar'), 'الحالات المستحقة');
+      expect(tools.single.canOpen, isTrue);
+    });
+
+    test('Arabic title falls back to English; can_open false is kept', () {
+      final tool = SiteTool.fromJson({
+        'key': 'research',
+        'path': '/tools/research',
+        'title_en': 'Research',
+        'title_ar': '',
+        'can_open': false,
+      });
+      expect(tool.titleFor('ar'), 'Research');
+      expect(tool.canOpen, isFalse);
     });
 
     test('a response without data is not a code', () {
