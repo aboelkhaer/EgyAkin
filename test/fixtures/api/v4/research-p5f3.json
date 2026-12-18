@@ -1,0 +1,58 @@
+{
+  "_note": "Assumed shapes (P5-F3, Flutter). Laravel P5-L2/L3 not landed yet.",
+  "member_studies": {
+    "data": [
+      {
+        "id": 7,
+        "name": "Lupus nephritis outcomes",
+        "groups": [
+          { "id": 1, "name": "Control" },
+          { "id": 2, "name": "Intervention" }
+        ]
+      },
+      { "id": 9, "name": "AKI snapshot", "groups": [] }
+    ]
+  },
+  "enrolments": {
+    "data": [
+      {
+        "study": { "id": 9, "name": "AKI snapshot" },
+        "group": null,
+        "status": "enrolled",
+        "enrolled_at": "2026-11-02T10:00:00Z",
+        "consent": true,
+        "eligibility": "eligible",
+        "counter": { "enrolled": 12, "target": 40 },
+        "visits": [
+          { "id": 31, "name": "Baseline", "due_at": "2026-11-02", "done_at": "2026-11-02T12:00:00Z" },
+          { "id": 32, "name": "Day 7", "due_at": "2026-11-09", "done_at": null },
+          { "id": 33, "name": "Day 30", "due_at": "2026-12-02", "done_at": null }
+        ]
+      }
+    ]
+  },
+  "eligibility_unknown": {
+    "data": {
+      "result": "unknown",
+      "rules": [
+        { "label": "Age 18 or older", "kind": "inclusion", "result": "meets" },
+        {
+          "label": "Biopsy-proven lupus nephritis",
+          "kind": "inclusion",
+          "result": "missing",
+          "episode_id": 501,
+          "section_id": 12,
+          "question_id": 88
+        }
+      ]
+    }
+  },
+  "eligibility_ineligible": {
+    "data": {
+      "result": "ineligible",
+      "rules": [
+        { "label": "On dialysis", "kind": "exclusion", "result": "fails" }
+      ]
+    }
+  }
+}

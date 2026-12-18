@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
@@ -46,6 +47,9 @@ import 'widgets/summary_cards.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 import '../../v4_research/data/my_research_api.dart';
+import '../../v4_research/data/studies_api.dart';
+import '../../v4_research/presentation/studies_tile.dart';
+import '../../v4_research/presentation/study_form_page.dart';
 
 /// The v4 patient file as opened from the app (`patient_api_version` 4).
 /// The Data tab (P2-F3) shows the v4 form and saves it (P2-F4): "Fill
@@ -59,6 +63,7 @@ class V4PatientFilePage extends StatefulWidget {
     this.repository,
     this.api,
     this.centersApi,
+    this.studiesApi,
     this.openAt,
     this.offerAddData = false,
     this.onAddData,
@@ -112,6 +117,9 @@ class V4PatientFilePage extends StatefulWidget {
   final PatientFileRepository? repository;
   final PatientApiV4? api;
   final CentersApi? centersApi;
+
+  /// Studies tile (P5-F3); defaults to the registered one.
+  final StudiesApi? studiesApi;
 
   /// Opens this section at this question once the file loads (a "Fix"
   /// from My research, spec 5.6).
@@ -316,17 +324,64 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }
 
   /// One Data tab cubit per set of episodes, so edits survive tab changes.
-  DataTabCubit _dataFor(PatientOverview o, PatientFileCubit file) {
-    final episodes = [
-      for (final e in o.episodes)
-        if (!e.isPopulation)
-          DataEpisode(
-            id: e.id,
-            name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
-            isOpen: e.isOpen,
-            classificationKey: e.classificationKey,
+  List<DataEpisode> _episodesOf(PatientOverview o) => [
+    for (final e in o.episodes)
+      if (!e.isPopulation)
+        DataEpisode(
+          id: e.id,
+          name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+          isOpen: e.isOpen,
+          classificationKey: e.classificationKey,
+        ),
+  ];
+
+  StudiesApi? get _studiesApi =>
+      widget.studiesApi ??
+      (sl.isRegistered<StudiesApi>() ? sl<StudiesApi>() : null);
+
+  /// The Studies tile (P5-F3) for the Overview.
+  Widget? _studiesTile(BuildContext context, PatientOverview o) {
+    final api = _studiesApi;
+    if (api == null) return null;
+    final cubit = context.read<PatientFileCubit>();
+    return StudiesTile(
+      key: ValueKey('studies-$patientId'),
+      api: api,
+      patientId: patientId,
+      canEdit: o.canEdit,
+      onOpenForm: (enrolment, visit) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => NewLookTheme(
+            child: StudyFormPage(
+              api: api,
+              patientId: patientId,
+              enrolment: enrolment,
+              visit: visit,
+              canEdit: o.canEdit,
+              episodes: _episodesOf(o),
+              saveAnswers: (items) => _client.saveAnswers(patientId, items),
+              onSaved: () => unawaited(cubit.refresh()),
+            ),
           ),
-    ];
+        ),
+      ),
+      onGoToAnswer: (place) {
+        if (!place.isExact) return;
+        unawaited(
+          _goToField(
+            context,
+            Navigator.of(context),
+            place.episodeId!,
+            place.sectionId!,
+            place.questionId!,
+          ),
+        );
+      },
+    );
+  }
+
+  DataTabCubit _dataFor(PatientOverview o, PatientFileCubit file) {
+    final episodes = _episodesOf(o);
     final signature = episodes.map((e) => '${e.id}:${e.isOpen}').join(',');
     final current = _data;
     if (current != null && signature == _dataEpisodes) return current;
@@ -419,6 +474,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               ? (option) => _addData(context, option)
               : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
+          studies: (o) => _studiesTile(context, o),
           notice: _notice(context, fileState),
           tabs: [
             PatientFileTab(
