@@ -181,6 +181,12 @@ class ApiEndPoint {
   static const webToolsCode = '$baseUrl/api/v4/web-tools/code';
   static const siteTools = '$baseUrl/api/v4/site-tools';
 
+  /// Case completeness and the review before final submit (v4 only).
+  static String patientCompleteness(String patientId) =>
+      '$baseUrl/api/v4/patients/$patientId/completeness';
+  static String patientReview(String patientId) =>
+      '$baseUrl/api/v4/patients/$patientId/review';
+
   /// Ably TokenRequest — app root, not under `/api/v3`.
   static const ablyToken = '$baseUrl/broadcasting/ably-token';
 }

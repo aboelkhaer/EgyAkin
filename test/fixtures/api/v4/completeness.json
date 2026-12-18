@@ -1,0 +1,36 @@
+{
+    "value": true,
+    "data": {
+        "percent": 25,
+        "minimum_complete": false,
+        "missing_count": 3,
+        "follow_up_date": null,
+        "follow_up_due": false,
+        "sections": [
+            {
+                "section_id": 1,
+                "name": "Patient history",
+                "missing": [
+                    {
+                        "question_id": 7,
+                        "question": "Age"
+                    },
+                    {
+                        "question_id": 13,
+                        "question": "Cough"
+                    }
+                ]
+            },
+            {
+                "section_id": 6,
+                "name": "Laboratory results",
+                "missing": [
+                    {
+                        "question_id": 71,
+                        "question": "Creatinine readings"
+                    }
+                ]
+            }
+        ]
+    }
+}

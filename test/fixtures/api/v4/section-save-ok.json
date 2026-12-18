@@ -4,6 +4,7 @@
     "ai_hint": null,
     "ai_voice_time": null,
     "always_open": false,
+    "allow_all_normal": false,
     "data": [
         {
             "id": 71,
@@ -26,7 +27,9 @@
             "warn_min": 0.2,
             "warn_max": 20,
             "hard_min": 0.05,
-            "hard_max": 40
+            "hard_max": 40,
+            "is_core": false,
+            "normal_value": null
         },
         {
             "id": 72,
@@ -44,7 +47,9 @@
             "warn_min": 0.2,
             "warn_max": 20,
             "hard_min": 0.05,
-            "hard_max": 40
+            "hard_max": 40,
+            "is_core": false,
+            "normal_value": null
         },
         {
             "id": 95,
@@ -62,7 +67,9 @@
             "warn_min": 2.5,
             "warn_max": 6.5,
             "hard_min": 1,
-            "hard_max": 12
+            "hard_max": 12,
+            "is_core": false,
+            "normal_value": null
         },
         {
             "id": 10001,
@@ -80,7 +87,9 @@
             "warn_min": null,
             "warn_max": null,
             "hard_min": null,
-            "hard_max": null
+            "hard_max": null,
+            "is_core": false,
+            "normal_value": null
         }
     ],
     "message": "Section updated successfully.",
