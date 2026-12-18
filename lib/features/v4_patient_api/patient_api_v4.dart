@@ -205,11 +205,12 @@ class PatientApiV4 {
   Future<List<Observation>> observations(
     String patientId, {
     String? questionId,
+    String? episodeId,
   }) async => Observation.listFromResponse(
     await _send(
       'GET',
       '/patients/$patientId/observations',
-      query: _q({'question_id': questionId}),
+      query: _q({'question_id': questionId, 'episode': episodeId}),
     ),
   );
 
@@ -219,6 +220,21 @@ class PatientApiV4 {
   ) async => Observation.fromResponse(
     await _send('POST', '/patients/$patientId/observations', body: body),
   );
+
+  Future<Observation?> updateObservation(
+    String patientId,
+    String observationId,
+    Map<String, dynamic> body,
+  ) async => Observation.fromResponse(
+    await _send(
+      'PATCH',
+      '/patients/$patientId/observations/$observationId',
+      body: body,
+    ),
+  );
+
+  Future<void> deleteObservation(String patientId, String observationId) =>
+      _send('DELETE', '/patients/$patientId/observations/$observationId');
 
   // Care team, consent
 

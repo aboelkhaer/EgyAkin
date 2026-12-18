@@ -1680,5 +1680,21 @@
   "Forms": "Forms",
   "Strengths": "Strengths",
   "Routes": "Routes",
-  "Products": "Products"
+  "Products": "Products",
+  "Add a lab": "Add a lab",
+  "Add the first reading": "Add the first reading",
+  "As entered": "As entered",
+  "Below minimum": "Below minimum",
+  "Charts, calculations and statistics leave it out until it is reviewed.": "Charts, calculations and statistics leave it out until it is reviewed.",
+  "Clear filters": "Clear filters",
+  "Lab": "Lab",
+  "Lab name": "Lab name",
+  "Labs": "Labs",
+  "Name or code": "Name or code",
+  "No match. Check spelling or try the code.": "No match. Check spelling or try the code.",
+  "Not in the list? Add it": "Not in the list? Add it",
+  "Not reviewed": "Not reviewed",
+  "Registry": "Registry",
+  "Search name or code": "Search name or code",
+  "Study": "Study"
 }

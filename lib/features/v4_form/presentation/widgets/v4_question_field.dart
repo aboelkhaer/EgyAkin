@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_lookup/dictionary_lookup.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
@@ -293,8 +294,19 @@ class V4QuestionField extends StatelessWidget {
           onChanged: (list) => _setValue(list),
         );
       case FormQuestionType.lookup:
-        // The search sheet (ICD-10, organisms) comes with P2-F7; until then
-        // the code is typed.
+        final key = q.dictionaryKey;
+        if (key != null) {
+          final code = FormValues.texts(value).firstOrNull;
+          return DictionaryLookupField(
+            key: ValueKey('lookup-${q.id}'),
+            dictionaryKey: key,
+            label: _label,
+            values: [if (code != null) dictionaryItemFor(code)],
+            enabled: canEdit,
+            onChanged: (items) => _setValue(items.firstOrNull?.code),
+          );
+        }
+        // No dictionary named: the code is typed.
         return NLTextField(
           key: ValueKey('lookup-${q.id}'),
           label: _label,

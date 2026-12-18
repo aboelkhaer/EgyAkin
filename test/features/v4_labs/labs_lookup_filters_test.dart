@@ -1,0 +1,440 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:egy_akin/exports.dart' hide Center;
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_labs/domain/lab_table.dart';
+import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
+import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
+import 'package:egy_akin/features/v4_lookup/dictionary_lookup.dart';
+import 'package:egy_akin/features/v4_lookup/lookup_cubit.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patient_filters.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+dynamic _c(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
+
+/// The contract form, with the generic "additional lab" question added
+/// when [extra] (P2-L13).
+PatientForm _form({bool extra = false}) {
+  final body = _c('patient-form.json') as Map;
+  if (extra) {
+    final sections = (body['data'] as Map)['sections'] as List;
+    ((sections.first as Map)['questions'] as List).add({
+      'id': 999,
+      'code': 'additional_lab',
+      'question': 'Additional lab',
+      'type': 'repeatable',
+      'keyboard_type': 'number',
+    });
+  }
+  return PatientForm.fromResponse(body);
+}
+
+class _Api implements PatientApiV4 {
+  _Api({this.extra = false});
+
+  final bool extra;
+  final posted = <Map<String, dynamic>>[];
+  final searched = <String>[];
+
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async =>
+      _form(extra: extra);
+
+  @override
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+    String? episodeId,
+  }) async {
+    final list = Observation.listFromResponse(_c('patient-observations.json'));
+    return [
+      ...list,
+      for (final (i, b) in posted.indexed)
+        Observation(
+          id: '${950 + i}',
+          questionId: '${b['question_id']}',
+          value: num.tryParse('${b['value']}'),
+          unit: b['unit'] as String?,
+          observedAt: DateTime.parse(b['observed_at'] as String),
+          typedName: b['typed_name'] as String?,
+          typedUnit: b['typed_unit'] as String?,
+          reviewStatus: b['typed_name'] == null ? null : 'pending',
+        ),
+    ];
+  }
+
+  @override
+  Future<Observation?> addObservation(
+    String patientId,
+    Map<String, dynamic> body,
+  ) async {
+    posted.add(body);
+    return Observation.fromResponse(_c('patient-observation-saved.json'));
+  }
+
+  @override
+  Future<List<DictionaryItem>> dictionaryItems(
+    String key, {
+    String? search,
+    String? parent,
+  }) async {
+    searched.add('$key:$search');
+    if (search == 'zz') return const [];
+    return DictionaryItem.listFromResponse(_c('dictionary-items.json'));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+class _Look {
+  const _Look(this.width, {this.dark = false, this.rtl = false});
+  final double width;
+  final bool dark;
+  final bool rtl;
+
+  @override
+  String toString() =>
+      '${width.toInt()}${dark ? ' dark' : ''}${rtl ? ' rtl' : ''}';
+}
+
+final _looks = ValueVariant<_Look>({
+  const _Look(390),
+  const _Look(390, dark: true, rtl: true),
+  const _Look(1280),
+  const _Look(1280, dark: true),
+});
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  _Look? look,
+  bool page = false,
+}) async {
+  final l = look ?? _looks.currentValue ?? const _Look(390);
+  tester.view.physicalSize = Size(l.width, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+        BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+      ],
+      child: ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, __) => MaterialApp(
+          theme: ThemeData(
+            brightness: l.dark ? Brightness.dark : Brightness.light,
+          ),
+          builder: (context, c) => Directionality(
+            textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: c!,
+          ),
+          home: page
+              ? child
+              : Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _type(WidgetTester tester, String key, String text) =>
+    tester.enterText(
+      find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(EditableText),
+      ),
+      text,
+    );
+
+void main() {
+  group('lab table', () {
+    test('built from the form and fixed observations', () {
+      final t = LabTable.build(
+        _form().allQuestions,
+        Observation.listFromResponse(_c('patient-observations.json')),
+      );
+      expect(t.rows.map((r) => r.name), ['Creatinine', 'Tacrolimus trough']);
+      final scr = t.rows.first;
+      expect(scr.unitChoices, ['mg/dL', 'µmol/L']);
+      expect(t.rows.last.extra, isTrue);
+      expect(t.dates, hasLength(2));
+      expect(t.dates.first!.isAfter(t.dates.last!), isTrue);
+      expect(t.cell(scr, t.dates.first).single.originalUnit, 'µmol/L');
+      expect(t.hasNoDate, isFalse);
+      expect(t.extraQuestionId, isNull);
+      expect(
+        LabTable.build(
+          _form(extra: true).allQuestions,
+          const [],
+        ).extraQuestionId,
+        '999',
+      );
+    });
+
+    test('a reading without a date goes to the No date column', () {
+      final t = LabTable.build(_form().allQuestions, [
+        const Observation(id: '1', questionId: '71', value: 1),
+      ]);
+      expect(t.dates, [null]);
+      expect(t.hasNoDate, isTrue);
+    });
+
+    test('unit picker sends the chosen unit; extra lab is typed', () async {
+      final api = _Api(extra: true);
+      final events = <String>[];
+      final cubit = LabsTableCubit(
+        api,
+        '45',
+        track: (e, p) => events.add('$e $p'),
+      );
+      await cubit.load();
+      final scr = cubit.state.table.rows.first;
+      final warning = await cubit.addReading(
+        row: scr,
+        value: ' 176.8 ',
+        unit: 'µmol/L',
+        date: DateTime(2026, 12, 2),
+      );
+      expect(api.posted.last, {
+        'question_id': '71',
+        'value': '176.8',
+        'unit': 'µmol/L',
+        'observed_at': '2026-12-02',
+      });
+      expect(warning, contains('unusual'));
+      expect(events.last, 'observation_added {code: scr}');
+
+      await cubit.addExtraLab(
+        name: 'Cyclosporin',
+        unit: 'ng/mL',
+        value: '120',
+        date: DateTime(2026, 12, 3),
+      );
+      expect(api.posted.last['question_id'], '999');
+      expect(api.posted.last['typed_name'], 'Cyclosporin');
+      expect(
+        cubit.state.table.rows.where((r) => r.extra).map((r) => r.name),
+        contains('Cyclosporin'),
+      );
+      await cubit.close();
+    });
+
+    testWidgets('table, pending pill, add a reading', (tester) async {
+      final api = _Api(extra: true);
+      await _pump(tester, LabsTablePage(patientId: '45', api: api), page: true);
+      expect(find.byKey(const ValueKey('lab-row-q71')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('lab-not-reviewed-xtacrolimus trough')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('labs-no-date')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('µmol/L'));
+      await tester.pumpAndSettle();
+      await _type(tester, 'add-value', '200');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-save')));
+      await tester.pumpAndSettle();
+      expect(api.posted.single['unit'], 'µmol/L');
+      expect(find.byKey(const ValueKey('add-reading-sheet')), findsNothing);
+      // The save warning shows.
+      expect(find.textContaining('unusual'), findsOneWidget);
+    }, variant: _looks);
+
+    testWidgets('empty table asks for the first reading', (tester) async {
+      await _pump(
+        tester,
+        BlocProvider(
+          create: (_) => LabsTableCubit(_EmptyApi(), '45')..load(),
+          child: const LabsTableView(),
+        ),
+        look: const _Look(390),
+      );
+      expect(find.byKey(const ValueKey('labs-empty')), findsOneWidget);
+      expect(find.text('Add the first reading'), findsOneWidget);
+    });
+  });
+
+  group('lookup', () {
+    test('debounced, 2 letters at least, tracks', () async {
+      final api = _Api();
+      final events = <String>[];
+      final cubit = LookupCubit(
+        (k, s) => api.dictionaryItems(k, search: s),
+        'icd10',
+        debounce: Duration.zero,
+        track: (e, p) => events.add('$e $p'),
+      );
+      cubit.setQuery('n');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(api.searched, isEmpty);
+      cubit.setQuery('n1');
+      cubit.setQuery('n18');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(api.searched, ['icd10:n18']);
+      expect(cubit.state.items, hasLength(2));
+      expect(events.single, 'dictionary_search {key: icd10, has_result: true}');
+      await cubit.close();
+    });
+
+    testWidgets('field picks an item and clears it', (tester) async {
+      final api = _Api();
+      var values = <DictionaryItem>[];
+      await _pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => DictionaryLookupField(
+            dictionaryKey: 'icd10',
+            label: 'Diagnosis',
+            values: values,
+            search: (k, s) => api.dictionaryItems(k, search: s),
+            onChanged: (v) => setState(() => values = v),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('lookup-field-icd10')));
+      await tester.pumpAndSettle();
+      await _type(tester, 'lookup-search', 'zz');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lookup-none')), findsOneWidget);
+      await _type(tester, 'lookup-search', 'N18');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('lookup-item-N18.4')));
+      await tester.pumpAndSettle();
+      expect(values.single.code, 'N18.4');
+      expect(find.textContaining('N18.4'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('lookup-clear')));
+      await tester.pumpAndSettle();
+      expect(values, isEmpty);
+    }, variant: _looks);
+  });
+
+  group('filters', () {
+    test('query params', () {
+      const ckd = ClassificationNode(id: '1', key: 'ckd', name: 'CKD');
+      const g3b = ClassificationNode(id: '2', key: 'ckd_g3b', name: 'G3b');
+      const f = PatientFilters(
+        registry: ckd,
+        stage: g3b,
+        icd10: [
+          DictionaryItem(code: 'N18', label: 'CKD'),
+          DictionaryItem(code: 'N18.4', label: 'CKD 4'),
+        ],
+        center: Center(id: '5', name: 'Mansoura'),
+        study: Study(id: '9', name: 'Thesis'),
+        belowMinimum: true,
+      );
+      expect(f.toQuery(), {
+        'classification': 'ckd',
+        'stage': 'ckd_g3b',
+        'icd10': 'N18,N18.4',
+        'center_id': '5',
+        'study_id': '9',
+        'minimum_complete': 0,
+      });
+      expect(PatientFilters.none.toQuery(), isEmpty);
+    });
+
+    testWidgets('sheet applies filters on top of the list base', (
+      tester,
+    ) async {
+      final asked = <Map<String, Object?>>[];
+      final cubit = PatientsListCubit((page, filters) async {
+        asked.add(filters);
+        return PatientListPage.fromResponse(_c('patients-list.json'));
+      }, filters: const {'follow_up_due': 1});
+      await cubit.load();
+      final sources = PatientFilterSources(
+        registries: () async => const [
+          ClassificationNode(
+            id: '1',
+            key: 'ckd',
+            name: 'CKD',
+            kind: 'registry',
+            children: [
+              ClassificationNode(id: '2', key: 'ckd_g3b', name: 'G3b'),
+            ],
+          ),
+        ],
+        centers: () async => const [],
+        studies: () async => const [],
+      );
+      await _pump(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: PatientFiltersBar(
+            base: const {'follow_up_due': 1},
+            hideFollowUpDue: true,
+            sources: sources,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('patients-filter')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('filter-follow-up-due')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('filter-registry-ckd')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('filter-stage-ckd_g3b')));
+      await tester.tap(find.byKey(const ValueKey('filter-below-minimum')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('filter-apply')));
+      await tester.tap(find.byKey(const ValueKey('filter-apply')));
+      await tester.pumpAndSettle();
+      expect(asked.last, {
+        'follow_up_due': 1,
+        'classification': 'ckd',
+        'stage': 'ckd_g3b',
+        'minimum_complete': 0,
+      });
+      expect(
+        find.byKey(const ValueKey('filter-chip-registry')),
+        findsOneWidget,
+      );
+
+      // Removing the registry chip drops its stage too.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('filter-chip-registry')),
+          matching: find.byType(Icon),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(asked.last, {'follow_up_due': 1, 'minimum_complete': 0});
+      await cubit.close();
+    }, variant: _looks);
+  });
+}
+
+class _EmptyApi implements PatientApiV4 {
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async =>
+      _form();
+
+  @override
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+    String? episodeId,
+  }) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}

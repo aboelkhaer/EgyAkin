@@ -436,6 +436,9 @@ class Observation {
     this.reviewStatus,
     this.enteredBy,
     this.warning,
+    this.typedName,
+    this.typedUnit,
+    this.state,
   });
 
   final String id;
@@ -458,6 +461,15 @@ class Observation {
   /// Unusual-value warning from the save.
   final String? warning;
 
+  /// Extra labs (G22): the name and unit the doctor typed.
+  final String? typedName;
+  final String? typedUnit;
+
+  /// `answered` or an answer state (unknown, not_assessed, …).
+  final String? state;
+
+  bool get pendingReview => reviewStatus == 'pending';
+
   static Observation? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['id']);
@@ -478,6 +490,9 @@ class Observation {
       reviewStatus: _str(raw['review_status']),
       enteredBy: by is Map ? _str(by['name']) : null,
       warning: _str(raw['warning']),
+      typedName: _str(raw['typed_name']),
+      typedUnit: _str(raw['typed_unit']),
+      state: _str(raw['state']),
     );
   }
 
