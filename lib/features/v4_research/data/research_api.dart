@@ -30,6 +30,8 @@ class OpenStudy {
     this.endsAt,
     this.registryName,
     this.registryNameAr,
+    this.description,
+    this.descriptionAr,
     this.targetN,
     this.extraQuestions = 0,
     this.joined = false,
@@ -47,6 +49,13 @@ class OpenStudy {
   final DateTime? endsAt;
   final String? registryName;
   final String? registryNameAr;
+
+  /// What the study is about (P5-L1).
+  final String? description;
+  final String? descriptionAr;
+
+  String? descriptionFor(String lang) =>
+      lang == 'ar' && descriptionAr != null ? descriptionAr : description;
   final int? targetN;
 
   /// How many extra questions the study adds.
@@ -90,6 +99,8 @@ class OpenStudy {
       endsAt: _date(raw['ends_at']),
       registryName: c is Map ? _str(c['name']) : _str(c),
       registryNameAr: c is Map ? _str(c['name_ar']) : null,
+      description: _str(raw['description']),
+      descriptionAr: _str(raw['description_ar']),
       targetN: _int(raw['target_n'] ?? raw['target']),
       extraQuestions: extra is List
           ? extra.length

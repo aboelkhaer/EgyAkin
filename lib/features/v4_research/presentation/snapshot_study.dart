@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/research_api.dart';
 
 typedef ResearchTrack = void Function(String event, Map<String, Object> props);
@@ -253,11 +254,13 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
     try {
       await widget.api.joinStudy(widget.study.id);
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (e) {
+      // 422 when the study ended or is full: the server says why.
+      final message = e is PatientApiException ? e.message : null;
       if (mounted) {
         setState(() {
           _joining = false;
-          _error = failed;
+          _error = message ?? failed;
         });
       }
     }
@@ -268,6 +271,9 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
     final c = context.nl;
     final type = context.nlType;
     final s = widget.study;
+    final description = s.descriptionFor(
+      context.currentLocale?.languageCode ?? 'en',
+    );
     final lang = context.currentLocale?.languageCode ?? 'en';
     Widget row(IconData icon, String label, String value) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -304,6 +310,14 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
               color: c.text,
             ),
           ),
+          if (description != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              description,
+              key: const ValueKey('join-study-description'),
+              style: type.body.copyWith(color: c.muted),
+            ),
+          ],
           const SizedBox(height: 14),
           if (dates.isNotEmpty)
             row(Icons.event_outlined, context.tr('Dates'), dates),

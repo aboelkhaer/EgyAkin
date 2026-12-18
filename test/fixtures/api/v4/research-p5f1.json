@@ -7,6 +7,8 @@
         "id": 21,
         "name": "AKI in December",
         "short_name": "AKI-Dec",
+        "description": "Every AKI case you see in December.",
+        "description_ar": "كل حالة فشل كلوي حاد تراها في ديسمبر.",
         "type": "snapshot",
         "visibility": "open",
         "starts_at": "2026-12-01",
