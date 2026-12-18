@@ -1,0 +1,22 @@
+{
+    "value": true,
+    "data": {
+        "percent": 62,
+        "minimum_complete": true,
+        "missing_count": 9,
+        "follow_up_date": "2027-01-18",
+        "follow_up_due": false,
+        "sections": [
+            {
+                "section_id": 6,
+                "name": "Laboratory results",
+                "missing": [
+                    {
+                        "question_id": 72,
+                        "question": "Basal creatinine, if available"
+                    }
+                ]
+            }
+        ]
+    }
+}

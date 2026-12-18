@@ -1,0 +1,12 @@
+{
+    "value": false,
+    "message": "The national ID must be 14 digits.",
+    "errors": {
+        "identifier.value": [
+            "The national ID must be 14 digits."
+        ],
+        "consent.method": [
+            "Choose how the patient gave consent."
+        ]
+    }
+}

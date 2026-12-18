@@ -1,0 +1,170 @@
+{
+    "value": true,
+    "data": {
+        "id": 45,
+        "is_owner": false,
+        "role": "contributor",
+        "name": "A**** M****** A**",
+        "age": 54,
+        "gender": "male",
+        "hospital": "Mansoura University Hospital",
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "created_at": "2025-03-02T07:00:00.000000Z",
+        "updated_at": "2026-11-30T12:05:00.000000Z",
+        "last_egfr": {
+            "value": 38.2,
+            "date": "2026-11-28"
+        },
+        "flags": [
+            {
+                "key": "allergy_penicillin",
+                "label": "Penicillin allergy",
+                "kind": "allergy"
+            },
+            {
+                "key": "high_risk",
+                "label": "High risk",
+                "kind": "risk"
+            }
+        ],
+        "episodes": [
+            {
+                "id": 7,
+                "classification_key": "ckd",
+                "name": "CKD",
+                "stage": {
+                    "key": "ckd_g3b",
+                    "label": "G3b"
+                },
+                "status": "open",
+                "is_population": false,
+                "parent_episode_id": null,
+                "center": {
+                    "id": 3,
+                    "name": "Mansoura University Hospital",
+                    "name_ar": "مستشفى جامعة المنصورة",
+                    "country_code": "EG",
+                    "governorate": "Dakahlia",
+                    "city": "Mansoura",
+                    "type": "university",
+                    "parent_id": null,
+                    "verified": true
+                },
+                "registry_no": "CKD-0412",
+                "started_at": "2025-03-02",
+                "submitted_at": null,
+                "ended_at": null,
+                "end_reason": null,
+                "ends_on": "manual",
+                "completeness": {
+                    "percent": 62,
+                    "missing_count": 9,
+                    "minimum_complete": true
+                }
+            },
+            {
+                "id": 9,
+                "classification_key": "aki",
+                "name": "AKI",
+                "stage": null,
+                "status": "submitted",
+                "is_population": false,
+                "parent_episode_id": null,
+                "center": {
+                    "id": 3,
+                    "name": "Mansoura University Hospital",
+                    "name_ar": "مستشفى جامعة المنصورة",
+                    "country_code": "EG",
+                    "governorate": "Dakahlia",
+                    "city": "Mansoura",
+                    "type": "university",
+                    "parent_id": null,
+                    "verified": true
+                },
+                "registry_no": null,
+                "started_at": "2026-10-01",
+                "submitted_at": "2026-10-20T09:00:00.000000Z",
+                "ended_at": "2026-10-20",
+                "end_reason": null,
+                "ends_on": "submit",
+                "completeness": {
+                    "percent": 100,
+                    "missing_count": 0,
+                    "minimum_complete": true
+                }
+            },
+            {
+                "id": 10,
+                "classification_key": "pregnancy",
+                "name": "Pregnancy",
+                "stage": null,
+                "status": "open",
+                "is_population": true,
+                "parent_episode_id": 9,
+                "center": null,
+                "registry_no": null,
+                "started_at": "2026-10-01",
+                "submitted_at": null,
+                "ended_at": null,
+                "end_reason": null,
+                "ends_on": "manual",
+                "completeness": {
+                    "percent": 50,
+                    "missing_count": 2,
+                    "minimum_complete": false
+                }
+            }
+        ],
+        "care_team": [
+            {
+                "id": 101,
+                "name": "Dr. Mona Saleh",
+                "image": "https://api.egyakin.com/storage/profile_images/101.jpg",
+                "role": "owner",
+                "joined_at": "2025-03-02T07:00:00.000000Z"
+            },
+            {
+                "id": 102,
+                "name": "Dr. Karim Fouad",
+                "image": null,
+                "role": "contributor",
+                "joined_at": "2026-10-02T07:00:00.000000Z"
+            }
+        ],
+        "consent": {
+            "status": "given",
+            "method": "verbal"
+        },
+        "studies": [
+            {
+                "id": 4,
+                "name": "AKI outcomes thesis 2026"
+            }
+        ],
+        "follow_up": {
+            "date": "2027-01-18",
+            "due": false
+        },
+        "suggestions": [
+            {
+                "key": "ckd_stage_change",
+                "message": "Latest eGFR 38.2 fits stage G3b. Confirm the stage change?"
+            }
+        ],
+        "permissions": {
+            "edit": true,
+            "delete": false,
+            "manage_care_team": false
+        }
+    }
+}

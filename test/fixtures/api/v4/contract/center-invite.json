@@ -1,0 +1,12 @@
+{
+    "value": true,
+    "data": {
+        "id": 5,
+        "center_id": 3,
+        "token": "c7Jx2pQe9LmA",
+        "url": "https://egyakin.com/tools/invite/c7Jx2pQe9LmA",
+        "expires_at": "2026-12-31T22:00:00.000000Z",
+        "max_uses": 20,
+        "uses": 0
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "value": true,
+    "data": [
+        {
+            "code": "N18",
+            "label": "Chronic kidney disease (CKD)",
+            "label_ar": null,
+            "parent_code": null,
+            "has_children": true
+        },
+        {
+            "code": "N18.4",
+            "label": "Chronic kidney disease, stage 4 (severe)",
+            "label_ar": null,
+            "parent_code": "N18",
+            "has_children": false
+        }
+    ]
+}

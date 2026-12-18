@@ -1,0 +1,34 @@
+{
+    "value": true,
+    "data": {
+        "saved": [
+            {
+                "question_id": 16,
+                "episode_id": null,
+                "state": "answered"
+            },
+            {
+                "question_id": 72,
+                "episode_id": 7,
+                "state": "unknown"
+            }
+        ],
+        "warnings": [
+            {
+                "question_id": 71,
+                "reading_index": 0,
+                "value": "14.2",
+                "message": "Creatinine 14.2 mg/dL is unusual. Please check it.",
+                "warn_min": 0.2,
+                "warn_max": 12,
+                "unit": "mg/dL"
+            }
+        ],
+        "completeness": {
+            "percent": 64,
+            "missing_count": 8,
+            "minimum_complete": true
+        },
+        "joined_as": "contributor"
+    }
+}

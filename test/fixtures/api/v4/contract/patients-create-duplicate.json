@@ -1,0 +1,38 @@
+{
+    "value": false,
+    "message": "This patient is already registered.",
+    "patient_id": 45,
+    "card": {
+        "patient_id": 45,
+        "name": "A**** M****** A**",
+        "age": 54,
+        "gender": "male",
+        "classifications": [
+            {
+                "key": "ckd",
+                "name": "CKD"
+            },
+            {
+                "key": "aki",
+                "name": "AKI"
+            }
+        ],
+        "owner": {
+            "id": 101,
+            "name": "Dr. Mona Saleh"
+        },
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "is_on_care_team": false,
+        "created_at": "2025-03-02T07:00:00.000000Z"
+    }
+}

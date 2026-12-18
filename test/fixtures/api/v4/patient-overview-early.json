@@ -1,0 +1,1 @@
+{"value":true,"data":{"id":46,"is_owner":false,"name":null,"age":null,"gender":null,"hospital":null,"updated_at":null,"last_egfr":null,"flags":[],"episodes":[],"care_team":[{"id":3,"name":"Dr. Mona","image":null,"role":"owner"}],"consent":null,"studies":[],"follow_up":{"date":null,"due":false},"suggestions":[]}}

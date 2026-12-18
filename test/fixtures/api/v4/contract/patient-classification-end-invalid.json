@@ -1,0 +1,12 @@
+{
+    "value": false,
+    "message": "Give the end date and the reason.",
+    "errors": {
+        "ended_at": [
+            "Give the end date."
+        ],
+        "end_reason": [
+            "Give the reason."
+        ]
+    }
+}

@@ -52,6 +52,8 @@ class AppAnalytics {
     'warnings',
     'with_missing',
     'section',
+    'is_owner',
+    'tab',
     'kind',
     'question_code',
     'filled_fields',
