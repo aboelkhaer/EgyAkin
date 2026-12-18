@@ -257,6 +257,13 @@ class ChatRoomHeader extends StatelessWidget {
         ? t.primaryText
         : (!isGroup && isOnline ? t.successText : t.muted);
     final url = imageUrl?.trim() ?? '';
+    final initialsText = Text(
+      initials,
+      style: AppText.secondary.copyWith(
+        color: t.primaryText,
+        fontWeight: FontWeight.w600,
+      ),
+    );
 
     Widget iconButton(IconData icon, String tooltip, VoidCallback? onTap) =>
         IconButton(
@@ -304,14 +311,9 @@ class ChatRoomHeader extends StatelessWidget {
                                       width: 40,
                                       height: 40,
                                       fit: BoxFit.cover,
+                                      errorWidget: Center(child: initialsText),
                                     )
-                                  : Text(
-                                      initials,
-                                      style: AppText.secondary.copyWith(
-                                        color: t.primaryText,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                                  : initialsText,
                             ),
                             if (!isGroup && (isOnline || isBusy))
                               PositionedDirectional(
@@ -618,6 +620,14 @@ class _ChatAvatar extends StatelessWidget {
         : isOnline
             ? const Color(0xFF2E8F5A)
             : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
+    final initialsText = Text(
+      initials,
+      style: TextStyle(
+        color: AppColors.brand(context),
+        fontWeight: FontWeight.w600,
+        fontSize: 11.sp,
+      ),
+    );
 
     return Stack(
       clipBehavior: Clip.none,
@@ -632,16 +642,10 @@ class _ChatAvatar extends StatelessWidget {
                     width: 36.r,
                     height: 36.r,
                     fit: BoxFit.cover,
+                    errorWidget: Center(child: initialsText),
                   ),
                 )
-              : Text(
-                  initials,
-                  style: TextStyle(
-                    color: AppColors.brand(context),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11.sp,
-                  ),
-                ),
+              : initialsText,
         ),
         if (showPresence)
           Positioned(
