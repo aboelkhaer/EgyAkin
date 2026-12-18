@@ -2,6 +2,14 @@
     "about": "Phase 2 v4 patient API contract. Paths are under /api/v4. Success: {value:true,data}; failure: {value:false,message,...}. Every key is always sent (null or [] when empty). Date-times ISO 8601 UTC; dates YYYY-MM-DD. provisional = shape may still change; the building package will tell Flutter.",
     "fixtures": [
         {
+            "file": "identifier-types.json",
+            "method": "GET",
+            "path": "/api/v4/identifier-types",
+            "status": 200,
+            "built_by": "P2-L5",
+            "provisional": false
+        },
+        {
             "file": "patients-lookup-found.json",
             "method": "POST",
             "path": "/api/v4/patients/lookup",
