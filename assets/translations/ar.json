@@ -1786,5 +1786,7 @@
   "Templates": "القوالب",
   "They are added to Discharge. Edit them after.": "تُضاف إلى أدوية الخروج. يمكنك تعديلها بعد ذلك.",
   "{count} medicines": "{count} أدوية",
-  "{count} templates": "{count} قوالب"
+  "{count} templates": "{count} قوالب",
+  "eGFR used": "eGFR المستخدم",
+  "Current creatinine": "Creatinine الحالي"
 }

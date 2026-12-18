@@ -1,0 +1,37 @@
+{
+    "value": true,
+    "data": {
+        "question_id": 231,
+        "code": "231",
+        "label": "Serum Na mEq/L",
+        "unit": "mEq/L",
+        "unit_choices": [
+            "mEq/L",
+            "mmol/L"
+        ],
+        "ref_min": 135.0,
+        "ref_max": 145.0,
+        "points": [
+            {
+                "value": 131.0,
+                "date": "2026-11-01",
+                "observed_at": "2026-11-01 08:00:00",
+                "out_of_range": "low"
+            },
+            {
+                "value": 135.0,
+                "date": "2026-11-15",
+                "observed_at": "2026-11-15 08:00:00",
+                "out_of_range": null
+            },
+            {
+                "value": 139.0,
+                "date": "2026-11-28",
+                "observed_at": "2026-11-28 08:00:00",
+                "out_of_range": null
+            }
+        ],
+        "empty": false,
+        "chart_url": "https://api.egyakin.com/api/v4/charts/45/231.svg?expires=1767225600&signature=3f2a…"
+    }
+}
