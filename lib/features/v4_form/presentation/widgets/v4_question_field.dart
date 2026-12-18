@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../exports.dart';
 import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
+import 'computed_field.dart';
 import 'smart_number_field.dart';
 
 /// One v4 question (spec 2.7): the field for its type, the "Other answer"
@@ -24,7 +25,11 @@ class V4QuestionField extends StatelessWidget {
     this.serverMessage,
     this.serverRefused = false,
     this.onConfirm,
+    this.onGoToField,
   });
+
+  /// For a calculated value that is missing an input.
+  final ValueChanged<MissingInput>? onGoToField;
 
   /// Confirms a carried pre-fill as it is ("To confirm"). Null hides it.
   final VoidCallback? onConfirm;
@@ -58,6 +63,9 @@ class V4QuestionField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (question.isComputed) {
+      return ComputedField(question: question, onGoToField: onGoToField);
+    }
     final c = context.nl;
     final type = context.nlType;
     final q = question;

@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
+import 'package:egy_akin/features/v4_events/domain/event_record.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
@@ -79,6 +81,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       onSaved: (_) => unawaited(file.refresh()),
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+      canSeeIdentity: o.isOwner,
+      recordsApi: _RecordsApi(client, patientId),
       episodes: episodes,
       activeClassifications: {
         for (final e in o.episodes)
@@ -228,4 +232,35 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
     await cubit.load();
   }
+}
+
+/// Event records over the v4 API for one patient.
+class _RecordsApi implements EventRecordsApi {
+  _RecordsApi(this._api, this._patientId);
+
+  final PatientApiV4 _api;
+  final String _patientId;
+
+  @override
+  Future<List<EventRecord>> records(String episodeId, String sectionId) =>
+      _api.instances(_patientId, episodeId, sectionId);
+
+  @override
+  Future<EventRecord?> addRecord(
+    String episodeId,
+    String sectionId,
+    DateTime occurredAt,
+  ) => _api.addInstance(_patientId, episodeId, sectionId, occurredAt);
+
+  @override
+  Future<void> updateRecord(String recordId, DateTime occurredAt) =>
+      _api.updateInstance(_patientId, recordId, occurredAt);
+
+  @override
+  Future<void> deleteRecord(String recordId) =>
+      _api.deleteInstance(_patientId, recordId);
+
+  @override
+  Future<AnswersSaveResult> saveAnswers(List<Map<String, dynamic>> items) =>
+      _api.saveAnswers(_patientId, items);
 }

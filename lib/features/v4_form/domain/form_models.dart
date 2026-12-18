@@ -62,6 +62,12 @@ abstract final class AnswerState {
   };
 }
 
+/// Identity questions (Name, National ID, Phone, Email). The server masks
+/// them for non-owners; the app never sends them for a non-owner.
+abstract final class IdentityQuestions {
+  static const ids = {'1', '4', '5', '6'};
+}
+
 /// Question kinds (`questions.scope`).
 abstract final class QuestionScope {
   static const fixed = 'fixed';
@@ -202,6 +208,7 @@ class FormQuestion {
     this.allowedStates = const [],
     this.conditions = const [],
     this.answer,
+    this.computed,
   });
 
   final String id;
@@ -222,6 +229,11 @@ class FormQuestion {
   final List<String> allowedStates;
   final List<FormCondition> conditions;
   final FormAnswer? answer;
+
+  /// Set for `type: computed` (never editable).
+  final ComputedValue? computed;
+
+  bool get isComputed => type == FormQuestionType.computed;
 
   bool get isKnownType => FormQuestionType.known.contains(type);
 
@@ -265,6 +277,91 @@ class FormQuestion {
       allowedStates: _list(raw['allowed_states'], _str),
       conditions: _list(raw['conditions'], FormCondition.fromJson),
       answer: FormAnswer.fromJson(raw['answer']),
+      computed: ComputedValue.fromJson(raw['computed']),
+    );
+  }
+}
+
+/// What a computed question needs before it can be calculated.
+class MissingInput {
+  const MissingInput({required this.questionId, required this.label, this.sectionId});
+
+  final String questionId;
+  final String label;
+  final String? sectionId;
+
+  static MissingInput? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['question_id']);
+    if (id == null) return null;
+    return MissingInput(
+      questionId: id,
+      label: _str(raw['label']) ?? _str(raw['question']) ?? id,
+      sectionId: _str(raw['section_id']),
+    );
+  }
+}
+
+/// One input used by a calculation (info sheet).
+class ComputedInput {
+  const ComputedInput({required this.label, this.value, this.date});
+
+  final String label;
+  final String? value;
+  final DateTime? date;
+
+  static ComputedInput? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final label = _str(raw['label']);
+    if (label == null) return null;
+    return ComputedInput(
+      label: label,
+      value: _str(raw['value']),
+      date: _date(raw['date']),
+    );
+  }
+}
+
+/// A calculated value (`questions[].computed`, P3-L3, assumed shape):
+/// `{status: ok|not_calculable, value, unit, formula, version, input_date,
+/// inputs:[{label,value,date}], reference, missing_inputs:[{question_id,
+/// label, section_id}]}`.
+class ComputedValue {
+  const ComputedValue({
+    this.calculable = false,
+    this.value,
+    this.unit,
+    this.formula,
+    this.version,
+    this.inputDate,
+    this.inputs = const [],
+    this.reference,
+    this.missingInputs = const [],
+  });
+
+  final bool calculable;
+  final String? value;
+  final String? unit;
+  final String? formula;
+  final String? version;
+  final DateTime? inputDate;
+  final List<ComputedInput> inputs;
+  final String? reference;
+  final List<MissingInput> missingInputs;
+
+  static ComputedValue? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final value = _str(raw['value']);
+    return ComputedValue(
+      calculable: raw['status'] == 'ok' && value != null,
+      value: value,
+      unit: _str(raw['unit']),
+      formula: _str(raw['formula']),
+      version: _str(raw['version']),
+      inputDate: _date(raw['input_date']),
+      inputs: _list(raw['inputs'], ComputedInput.fromJson),
+      reference: _str(raw['reference']),
+      missingInputs: _list(raw['missing_inputs'], MissingInput.fromJson),
     );
   }
 }

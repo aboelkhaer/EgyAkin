@@ -21,6 +21,7 @@
                 "allow_all_normal": false,
                 "locked": false,
                 "has_unconfirmed": true,
+                "conditions": [],
                 "instances": [],
                 "questions": [
                     {
@@ -158,6 +159,7 @@
                 "allow_all_normal": false,
                 "locked": false,
                 "has_unconfirmed": false,
+                "conditions": [],
                 "instances": [],
                 "questions": [
                     {
@@ -227,6 +229,14 @@
                 "allow_all_normal": false,
                 "locked": false,
                 "has_unconfirmed": false,
+                "conditions": [
+                    {
+                        "group": 0,
+                        "depends_on_question_id": null,
+                        "operator": "has_classification",
+                        "value": "pd"
+                    }
+                ],
                 "instances": [
                     {
                         "id": 3,

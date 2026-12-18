@@ -110,7 +110,7 @@
             "method": "GET",
             "path": "/api/v4/patients/{id}/journey",
             "status": 200,
-            "built_by": "P2-L11",
+            "built_by": "P2-L7",
             "provisional": false
         },
         {

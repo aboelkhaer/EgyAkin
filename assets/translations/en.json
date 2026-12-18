@@ -1579,5 +1579,17 @@
   "Could not save. Try again.": "Could not save. Try again.",
   "Confirm all unchanged ({n})": "Confirm all unchanged ({n})",
   "Save {n} changes": "Save {n} changes",
-  "Saving": "Saving"
+  "Saving": "Saving",
+  "Record deleted": "Record deleted",
+  "Could not load the records.": "Could not load the records.",
+  "No {label} recorded": "No {label} recorded",
+  "Add record": "Add record",
+  "No date": "No date",
+  "New {label}": "New {label}",
+  "Save record": "Save record",
+  "Calculated": "Calculated",
+  "How this is calculated": "How this is calculated",
+  "Not calculable": "Not calculable",
+  "Needs {input}": "Needs {input}",
+  "This section is locked because the case was submitted.": "This section is locked because the case was submitted."
 }

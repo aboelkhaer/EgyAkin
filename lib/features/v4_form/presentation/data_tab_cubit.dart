@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_events/domain/event_record.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
@@ -47,7 +48,7 @@ class FieldMessage {
   final bool refused;
 }
 
-enum SectionSaveError { offline, failed, invalid }
+enum SectionSaveError { offline, failed, invalid, locked }
 
 class DataTabState {
   const DataTabState({
@@ -83,9 +84,9 @@ class DataTabState {
       '$episodeId:$sectionId';
 
   PatientForm? formOf(String episodeId) => switch (forms[episodeId]) {
-        EpisodeFormReady(:final form) => form,
-        _ => null,
-      };
+    EpisodeFormReady(:final form) => form,
+    _ => null,
+  };
 
   /// Patient-level sections are read once, from the first loaded form.
   String? get patientLevelEpisodeId {
@@ -112,24 +113,23 @@ class DataTabState {
     Set<String>? saving,
     Map<String, Map<String, FieldMessage>>? messages,
     Map<String, SectionSaveError>? saveErrors,
-  }) =>
-      DataTabState(
-        episodes: episodes ?? this.episodes,
-        forms: forms ?? this.forms,
-        drafts: drafts ?? this.drafts,
-        filter: filter ?? this.filter,
-        query: query ?? this.query,
-        saving: saving ?? this.saving,
-        messages: messages ?? this.messages,
-        saveErrors: saveErrors ?? this.saveErrors,
-      );
+  }) => DataTabState(
+    episodes: episodes ?? this.episodes,
+    forms: forms ?? this.forms,
+    drafts: drafts ?? this.drafts,
+    filter: filter ?? this.filter,
+    query: query ?? this.query,
+    saving: saving ?? this.saving,
+    messages: messages ?? this.messages,
+    saveErrors: saveErrors ?? this.saveErrors,
+  );
 }
 
 typedef FormLoader = Future<PatientForm> Function(String episodeId);
 
 /// `PUT v4/patients/{id}/answers` with the batch items.
-typedef AnswersSaver = Future<AnswersSaveResult> Function(
-    List<Map<String, dynamic>> answers);
+typedef AnswersSaver =
+    Future<AnswersSaveResult> Function(List<Map<String, dynamic>> answers);
 
 /// Draft marker for a carried answer the doctor confirmed as it is.
 const carriedConfirmSource = 'carried_confirmed';
@@ -146,17 +146,19 @@ class DataTabCubit extends Cubit<DataTabState> {
     AnswersSaver? saveAnswers,
     this.onSaved,
     DataTrack? track,
-  })  : _loadForm = loadForm,
-        _saveAnswers = saveAnswers,
-        _track = track,
-        super(
-          DataTabState(
-            episodes: [
-              ...episodes.where((e) => e.isOpen),
-              ...episodes.where((e) => !e.isOpen),
-            ],
-          ),
-        );
+    this.canSeeIdentity = true,
+    this.recordsApi,
+  }) : _loadForm = loadForm,
+       _saveAnswers = saveAnswers,
+       _track = track,
+       super(
+         DataTabState(
+           episodes: [
+             ...episodes.where((e) => e.isOpen),
+             ...episodes.where((e) => !e.isOpen),
+           ],
+         ),
+       );
 
   final FormLoader _loadForm;
   final AnswersSaver? _saveAnswers;
@@ -166,6 +168,17 @@ class DataTabCubit extends Cubit<DataTabState> {
   final void Function(AnswersSaveResult result)? onSaved;
 
   bool get canSave => _saveAnswers != null;
+
+  /// False for a non-owner: identity answers are masked, read-only and
+  /// never sent.
+  final bool canSeeIdentity;
+
+  /// Event records of repeating sections (P3-F1); null shows them as plain
+  /// questions.
+  final EventRecordsApi? recordsApi;
+
+  bool isEditable(FormQuestion q) =>
+      canSeeIdentity || !IdentityQuestions.ids.contains(q.id);
 
   /// Keys of the patient's active classifications (`has_classification`).
   final Set<String> activeClassifications;
@@ -260,16 +273,21 @@ class DataTabCubit extends Cubit<DataTabState> {
     final reader = readerFor(episodeId);
     final drafts = state.drafts[episodeId];
     if (section == null || reader == null || drafts == null) return const [];
-    final episode = section.isPatientLevel ? null : episodeId;
+    // The server refuses writes to a locked section (422).
+    if (section.locked) return const [];
+    // Always the form being edited; the server routes patient-level and
+    // shared answers itself.
+    final episode = episodeId;
     final items = <Map<String, dynamic>>[];
     for (final q in section.allQuestions) {
       if (!drafts.containsKey(q.id)) continue;
+      if (!isEditable(q)) continue;
       if (reader.statusOf(q) == QuestionStatus.notApplicable) continue;
       final a = drafts[q.id];
       if (a != null && a.isCarriedUnconfirmed) continue;
       final item = <String, dynamic>{
         'question_id': q.id,
-        'episode_id': episode
+        'episode_id': episode,
       };
       if (a == null) {
         item['value'] = null;
@@ -366,8 +384,9 @@ class DataTabCubit extends Cubit<DataTabState> {
       );
       _track?.call('section_saved', {
         'section': sectionId,
-        'answered':
-            items.where((i) => i['value'] != null || i['state'] != null).length,
+        'answered': items
+            .where((i) => i['value'] != null || i['state'] != null)
+            .length,
       });
       onSaved?.call(result);
       return true;
@@ -391,6 +410,7 @@ class DataTabCubit extends Cubit<DataTabState> {
             key: switch (failure) {
               PatientApiFailure.offline => SectionSaveError.offline,
               PatientApiFailure.invalid => SectionSaveError.invalid,
+              PatientApiFailure.forbidden => SectionSaveError.locked,
               _ => SectionSaveError.failed,
             },
           },
@@ -401,6 +421,8 @@ class DataTabCubit extends Cubit<DataTabState> {
   }
 
   /// Reloads every loaded form without showing the skeleton.
+  Future<void> refreshForms() => _refreshForms();
+
   Future<void> _refreshForms() async {
     final ids = [
       for (final e in state.episodes)
