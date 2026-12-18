@@ -207,4 +207,22 @@ void main() {
     await tester.tap(find.text('Case A'));
     expect(opened?.id, 9);
   }, variant: _widths);
+
+  testWidgets('follow-up due section opens the weekly list', (tester) async {
+    Widget section({VoidCallback? weekly}) => SingleChildScrollView(
+      child: HomeFollowUpDueSection(
+        isDark: false,
+        patients: const [PatientHomeDataModel(id: 9, name: 'Case A')],
+        onOpen: (_) {},
+        onOpenWeeklyList: weekly,
+      ),
+    );
+    await pumpDesktop(tester, section());
+    expect(find.byKey(const ValueKey('home-weekly-list')), findsNothing);
+
+    var opened = 0;
+    await pumpDesktop(tester, section(weekly: () => opened++));
+    await tester.tap(find.byKey(const ValueKey('home-weekly-list')));
+    expect(opened, 1);
+  }, variant: _widths);
 }

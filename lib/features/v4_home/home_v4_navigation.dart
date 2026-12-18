@@ -3,6 +3,8 @@ import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_pag
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
+import 'package:egy_akin/features/web_tools/app_link.dart';
+import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
 import '../../exports.dart';
 import 'home_v4_entries.dart';
@@ -32,6 +34,17 @@ class HomeV4Navigation {
       homeDataModel: homeData,
       isAllDataOpen: false,
     ),
+  );
+
+  /// The weekly "My cases due" tool page (P1-W1, site_tools key
+  /// `my-cases-due`). A patient link on it opens the patient file.
+  Future<void> openCasesDue(BuildContext context) => openWebTool(
+    context,
+    tool: 'my-cases-due',
+    title: context.tr('My cases due'),
+    onAppLink: (link) {
+      if (link is PatientAppLink) openFile(link.patientId);
+    },
   );
 
   void openFindPatient(BuildContext context) => _nav?.push(
