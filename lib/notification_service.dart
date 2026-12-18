@@ -6,6 +6,7 @@ import 'package:egy_akin/app/services/app_screen_tracker.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/injection_container.dart' as di;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -698,6 +699,18 @@ class NotificationServices {
               currentDoctorModel: doctor,
               homeDataModel: homeData,
             ),
+          );
+          return;
+        case 'cases_due':
+          // Weekly digest (P1-W1): type_id is the week, e.g. "2026-W51".
+          final navContext = navigatorKey.currentContext;
+          if (navContext == null || !navContext.mounted) break;
+          unawaited(
+            HomeV4Navigation(
+              homeCubit: home,
+              doctor: doctor,
+              homeData: homeData,
+            ).openCasesDue(navContext),
           );
           return;
         case 'group_join_declined':

@@ -477,8 +477,14 @@ class _HomeTabState extends State<HomeTab> {
                             onOpen: resumeDraft,
                             totalCount:
                                 homeData.data?.followUpDueCount,
-                            // The weekly list link comes with the
-                            // "my-cases-due" tool (P1-W1).
+                            // The weekly "my-cases-due" tool (P1-W1).
+                            onOpenWeeklyList: PatientApiSwitch.useV4
+                                ? () => HomeV4Navigation(
+                                      homeCubit: homeCubit,
+                                      doctor: currentDoctor,
+                                      homeData: homeData,
+                                    ).openCasesDue(context)
+                                : null,
                           ),
                         ],
                       ],
