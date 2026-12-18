@@ -95,5 +95,15 @@ void main() {
       expect(f.messageFor('95'), contains('not possible'));
       expect(f.messageFor('1'), isNull);
     });
+
+    test('a 422 without out_of_range is the v3 identity error', () {
+      final f = SectionSaveFeedback.fromResponse({
+        'value': false,
+        'message': 'National ID is not valid',
+        'errors': {'7': ['bad']},
+      });
+      expect(f.isRefused, isFalse);
+      expect(f.messageFor('7'), isNull);
+    });
   });
 }

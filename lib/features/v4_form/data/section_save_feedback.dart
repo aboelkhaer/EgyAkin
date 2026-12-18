@@ -1,8 +1,12 @@
 /// What a v4 section save says about number values (P1-L3).
 ///
-/// 200: `{"value": true, "message", "warnings": [ ... ]}` (always present).
-/// 422: `{"value": false, "message", "errors": {"95": ["..."]},
-///        "out_of_range": [ ... ]}` (nothing saved).
+/// 200: v3's full body (section questions and message) plus
+///      `"warnings": [ ... ]` (unlikely new values, and stored values that are
+///      out of range: those never block a save).
+/// 422 range refusal: `{"value": false, "message", "errors": {"95": ["..."]},
+///      "out_of_range": [ ... ]}` (nothing saved).
+/// 422 without `out_of_range` is the v3 identity error (national ID etc.):
+///      not ours, left to the existing handling.
 class ValueMessage {
   const ValueMessage({
     required this.questionId,
@@ -59,7 +63,8 @@ class SectionSaveFeedback {
     if (body is! Map) return const SectionSaveFeedback();
     final errors = <String, List<String>>{};
     final rawErrors = body['errors'];
-    if (rawErrors is Map) {
+    final isRangeRefusal = body['out_of_range'] is List;
+    if (isRangeRefusal && rawErrors is Map) {
       rawErrors.forEach((key, value) {
         final messages = value is List
             ? value.map((e) => e.toString()).toList()
