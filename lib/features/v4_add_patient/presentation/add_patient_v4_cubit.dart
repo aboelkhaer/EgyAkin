@@ -1,0 +1,627 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/patient_api_models.dart';
+
+enum LookupStatus { idle, checking, none, found, throttled, failed }
+
+enum ConsentMethod { verbal, written }
+
+/// Steps of v4 add patient (spec 2.2): who, registries, consent and center.
+enum AddPatientV4Step { identity, registries, consent }
+
+/// Everything the add-patient screen calls, so tests can fake it.
+abstract class AddPatientApi {
+  Future<List<IdentifierType>> identifierTypes();
+  Future<LookupResult> lookup({
+    required String type,
+    required String value,
+    String country,
+  });
+  Future<List<ClassificationNode>> classifications();
+  Future<List<Center>> centers({String? search});
+
+  /// Returns the new patient's id.
+  Future<String> create(Map<String, dynamic> body);
+  Future<void> uploadConsent(
+    String patientId, {
+    required Map<String, dynamic> fields,
+    required String filePath,
+  });
+}
+
+class AddPatientV4State {
+  const AddPatientV4State({
+    this.step = AddPatientV4Step.identity,
+    this.types = IdentifierType.fallback,
+    this.typeKey = IdentifierType.nationalIdKey,
+    this.idValue = '',
+    this.noId = false,
+    this.lookup = LookupStatus.idle,
+    this.card,
+    this.phone = '',
+    this.phoneShared = false,
+    this.name = '',
+    this.age = '',
+    this.gender,
+    this.hospital = '',
+    this.department = '',
+    this.remembered = const {},
+    this.tree = const [],
+    this.treeFailed = false,
+    this.selected = const {},
+    this.implied = const {},
+    this.consent,
+    this.guardianName = '',
+    this.guardianRelation = '',
+    this.consentPhoto,
+    this.centers = const [],
+    this.centerId,
+    this.creating = false,
+    this.errors = const {},
+    this.message,
+    this.duplicate,
+    this.createdId,
+  });
+
+  final AddPatientV4Step step;
+  final List<IdentifierType> types;
+  final String typeKey;
+  final String idValue;
+
+  /// "The patient has no ID": name + age only (server checks near matches).
+  final bool noId;
+  final LookupStatus lookup;
+
+  /// The existing file for this ID (lookup), without identity.
+  final PatientCard? card;
+  final String phone;
+
+  /// The phone is on another file: a warning only (several share a phone).
+  final bool phoneShared;
+  final String name;
+  final String age;
+
+  /// male | female
+  final String? gender;
+  final String hospital;
+  final String department;
+
+  /// Fields pre-filled "From your last case" (cleared when edited).
+  final Set<String> remembered;
+  final List<ClassificationNode> tree;
+  final bool treeFailed;
+  final Set<String> selected;
+
+  /// Keys added because another one implies them (HD → CKD).
+  final Set<String> implied;
+  final ConsentMethod? consent;
+  final String guardianName;
+  final String guardianRelation;
+  final String? consentPhoto;
+  final List<Center> centers;
+  final String? centerId;
+  final bool creating;
+
+  /// 422 field errors by key (`identifier.value`, `consent.method` …).
+  final Map<String, String> errors;
+  final String? message;
+
+  /// 409 on create: the file that already has this ID.
+  final PatientCard? duplicate;
+  final String? createdId;
+
+  IdentifierType get type => types.firstWhere(
+    (t) => t.key == typeKey,
+    orElse: () => types.first,
+  );
+
+  int? get ageYears => int.tryParse(age.trim());
+
+  bool get isMinor {
+    final a = ageYears;
+    return a != null && a < 18;
+  }
+
+  bool get identityValid =>
+      (noId || type.isComplete(idValue)) &&
+      lookup != LookupStatus.found &&
+      name.trim().isNotEmpty &&
+      (ageYears != null && ageYears! >= 0 && ageYears! < 130) &&
+      gender != null;
+
+  bool get registriesValid => selected.isNotEmpty;
+
+  bool get consentValid =>
+      consent != null &&
+      (!isMinor ||
+          (guardianName.trim().isNotEmpty &&
+              guardianRelation.trim().isNotEmpty));
+
+  bool get canCreate =>
+      identityValid && registriesValid && consentValid && !creating;
+
+  AddPatientV4State copyWith({
+    AddPatientV4Step? step,
+    List<IdentifierType>? types,
+    String? typeKey,
+    String? idValue,
+    bool? noId,
+    LookupStatus? lookup,
+    PatientCard? Function()? card,
+    String? phone,
+    bool? phoneShared,
+    String? name,
+    String? age,
+    String? Function()? gender,
+    String? hospital,
+    String? department,
+    Set<String>? remembered,
+    List<ClassificationNode>? tree,
+    bool? treeFailed,
+    Set<String>? selected,
+    Set<String>? implied,
+    ConsentMethod? Function()? consent,
+    String? guardianName,
+    String? guardianRelation,
+    String? Function()? consentPhoto,
+    List<Center>? centers,
+    String? Function()? centerId,
+    bool? creating,
+    Map<String, String>? errors,
+    String? Function()? message,
+    PatientCard? Function()? duplicate,
+    String? Function()? createdId,
+  }) => AddPatientV4State(
+    step: step ?? this.step,
+    types: types ?? this.types,
+    typeKey: typeKey ?? this.typeKey,
+    idValue: idValue ?? this.idValue,
+    noId: noId ?? this.noId,
+    lookup: lookup ?? this.lookup,
+    card: card == null ? this.card : card(),
+    phone: phone ?? this.phone,
+    phoneShared: phoneShared ?? this.phoneShared,
+    name: name ?? this.name,
+    age: age ?? this.age,
+    gender: gender == null ? this.gender : gender(),
+    hospital: hospital ?? this.hospital,
+    department: department ?? this.department,
+    remembered: remembered ?? this.remembered,
+    tree: tree ?? this.tree,
+    treeFailed: treeFailed ?? this.treeFailed,
+    selected: selected ?? this.selected,
+    implied: implied ?? this.implied,
+    consent: consent == null ? this.consent : consent(),
+    guardianName: guardianName ?? this.guardianName,
+    guardianRelation: guardianRelation ?? this.guardianRelation,
+    consentPhoto: consentPhoto == null ? this.consentPhoto : consentPhoto(),
+    centers: centers ?? this.centers,
+    centerId: centerId == null ? this.centerId : centerId(),
+    creating: creating ?? this.creating,
+    errors: errors ?? this.errors,
+    message: message == null ? this.message : message(),
+    duplicate: duplicate == null ? this.duplicate : duplicate(),
+    createdId: createdId == null ? this.createdId : createdId(),
+  );
+}
+
+/// v4 add patient (spec 2.2/2.20, P2-F2): ID lookup while typing (400 ms),
+/// the existing-file card, a shared-phone warning, the registry tree with
+/// implied registries, consent (guardian under 18) and the case center.
+class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
+  AddPatientV4Cubit(
+    this._api, {
+    this.debounce = const Duration(milliseconds: 400),
+    Map<String, String> remembered = const {},
+    void Function(String event, Map<String, Object> props)? track,
+  }) : _track = track ?? ((_, __) {}),
+       super(
+         AddPatientV4State(
+           hospital: remembered['hospital'] ?? '',
+           department: remembered['department'] ?? '',
+           remembered: {
+             for (final e in remembered.entries)
+               if (e.value.trim().isNotEmpty) e.key,
+           },
+         ),
+       );
+
+  final AddPatientApi _api;
+  final Duration debounce;
+  final void Function(String event, Map<String, Object> props) _track;
+  Timer? _idTimer;
+  Timer? _phoneTimer;
+  int _lookupSeq = 0;
+
+  Future<void> load() async {
+    await Future.wait([_loadTypes(), loadTree(), searchCenters('')]);
+  }
+
+  Future<void> _loadTypes() async {
+    try {
+      final types = await _api.identifierTypes();
+      if (isClosed || types.isEmpty) return;
+      final keep = types.any((t) => t.key == state.typeKey);
+      emit(
+        state.copyWith(
+          types: types,
+          typeKey: keep ? state.typeKey : types.first.key,
+        ),
+      );
+    } catch (_) {
+      // Fallback list stays.
+    }
+  }
+
+  Future<void> loadTree() async {
+    try {
+      final tree = await _api.classifications();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          // Populations are suggested by rules on the file, never picked here.
+          tree: tree.where((n) => n.kind != 'population').toList(),
+          treeFailed: false,
+        ),
+      );
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(treeFailed: true));
+    }
+  }
+
+  Future<void> searchCenters(String text) async {
+    try {
+      final centers = await _api.centers(search: text.trim().isEmpty ? null : text);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          centers: centers,
+          centerId: state.centerId == null && centers.isNotEmpty
+              ? () => centers.first.id
+              : null,
+        ),
+      );
+    } catch (_) {
+      // The center stays optional.
+    }
+  }
+
+  // Step 1
+
+  void setType(String key) {
+    _idTimer?.cancel();
+    emit(
+      state.copyWith(
+        typeKey: key,
+        idValue: '',
+        lookup: LookupStatus.idle,
+        card: () => null,
+        errors: _without('identifier.value'),
+      ),
+    );
+  }
+
+  void setNoId(bool value) {
+    _idTimer?.cancel();
+    emit(
+      state.copyWith(
+        noId: value,
+        idValue: value ? '' : state.idValue,
+        lookup: LookupStatus.idle,
+        card: () => null,
+      ),
+    );
+  }
+
+  void setId(String value) {
+    final v = value.trim();
+    _idTimer?.cancel();
+    emit(
+      state.copyWith(
+        idValue: v,
+        lookup: LookupStatus.idle,
+        card: () => null,
+        errors: _without('identifier.value'),
+      ),
+    );
+    if (!state.type.isComplete(v)) return;
+    _idTimer = Timer(debounce, () => _lookupId(state.type, v));
+  }
+
+  Future<void> _lookupId(IdentifierType type, String value) async {
+    final seq = ++_lookupSeq;
+    emit(state.copyWith(lookup: LookupStatus.checking));
+    try {
+      final result = await _api.lookup(
+        type: type.key,
+        value: value,
+        country: type.countryCode ?? 'EG',
+      );
+      if (isClosed || seq != _lookupSeq || state.idValue != value) return;
+      _track('patient_lookup', {'found': result.exists});
+      if (result.exists && !type.unique) {
+        // Phone as the ID: several patients may share it; warn only.
+        emit(state.copyWith(lookup: LookupStatus.none, phoneShared: true));
+        return;
+      }
+      emit(
+        state.copyWith(
+          lookup: result.exists ? LookupStatus.found : LookupStatus.none,
+          card: () => result.card,
+        ),
+      );
+    } on PatientApiException catch (e) {
+      if (isClosed || seq != _lookupSeq) return;
+      emit(
+        state.copyWith(
+          lookup: e.failure == PatientApiFailure.throttled
+              ? LookupStatus.throttled
+              : LookupStatus.failed,
+        ),
+      );
+    } catch (_) {
+      if (!isClosed && seq == _lookupSeq) {
+        emit(state.copyWith(lookup: LookupStatus.failed));
+      }
+    }
+  }
+
+  void setPhone(String value) {
+    final v = value.trim();
+    _phoneTimer?.cancel();
+    emit(state.copyWith(phone: v, phoneShared: false));
+    final phoneType = state.types.firstWhere(
+      (t) => t.key == IdentifierType.phoneKey,
+      orElse: () => IdentifierType.fallback.last,
+    );
+    if (!phoneType.isComplete(v)) return;
+    _phoneTimer = Timer(debounce, () async {
+      try {
+        final r = await _api.lookup(
+          type: phoneType.key,
+          value: v,
+          country: phoneType.countryCode ?? 'EG',
+        );
+        if (!isClosed && state.phone == v) {
+          emit(state.copyWith(phoneShared: r.exists));
+        }
+      } catch (_) {
+        // A warning only: nothing to show when it fails.
+      }
+    });
+  }
+
+  void setName(String v) =>
+      emit(state.copyWith(name: v, errors: _without('name')));
+  void setAge(String v) =>
+      emit(state.copyWith(age: v.trim(), errors: _without('age')));
+  void setGender(String v) => emit(state.copyWith(gender: () => v));
+  void setHospital(String v) => emit(
+    state.copyWith(hospital: v, remembered: {...state.remembered}..remove('hospital')),
+  );
+  void setDepartment(String v) => emit(
+    state.copyWith(
+      department: v,
+      remembered: {...state.remembered}..remove('department'),
+    ),
+  );
+
+  // Step 2
+
+  /// The node and its parent, wherever it sits in the tree.
+  (ClassificationNode, ClassificationNode?)? _find(String key) {
+    for (final n in state.tree) {
+      if (n.key == key) return (n, null);
+      for (final c in n.children) {
+        if (c.key == key) return (c, n);
+      }
+    }
+    return null;
+  }
+
+  void toggleClassification(String key) {
+    final hit = _find(key);
+    if (hit == null) return;
+    final (node, parent) = hit;
+    final selected = {...state.selected};
+    final implied = {...state.implied};
+    if (selected.contains(key)) {
+      selected.remove(key);
+      implied.remove(key);
+      for (final c in node.children) {
+        selected.remove(c.key);
+      }
+    } else {
+      selected.add(key);
+      implied.remove(key);
+      if (parent != null) {
+        // One stage per registry: picking a stage picks its registry too.
+        for (final sibling in parent.children) {
+          if (sibling.key != key) selected.remove(sibling.key);
+        }
+        if (selected.add(parent.key)) implied.add(parent.key);
+      }
+      for (final k in node.implies) {
+        if (selected.add(k)) implied.add(k);
+      }
+    }
+    emit(state.copyWith(selected: selected, implied: implied));
+  }
+
+  // Step 3
+
+  void setConsent(ConsentMethod m) => emit(
+    state.copyWith(
+      consent: () => m,
+      consentPhoto: m == ConsentMethod.verbal ? () => null : null,
+      errors: _without('consent.method'),
+    ),
+  );
+  void setGuardianName(String v) => emit(state.copyWith(guardianName: v));
+  void setGuardianRelation(String v) =>
+      emit(state.copyWith(guardianRelation: v));
+  void setConsentPhoto(String? path) =>
+      emit(state.copyWith(consentPhoto: () => path));
+  void setCenter(String? id) => emit(state.copyWith(centerId: () => id));
+
+  // Steps
+
+  void goTo(AddPatientV4Step step) => emit(state.copyWith(step: step));
+
+  bool next() {
+    final ok = switch (state.step) {
+      AddPatientV4Step.identity => state.identityValid,
+      AddPatientV4Step.registries => state.registriesValid,
+      AddPatientV4Step.consent => state.consentValid,
+    };
+    if (!ok) return false;
+    final i = state.step.index;
+    if (i < AddPatientV4Step.values.length - 1) {
+      emit(state.copyWith(step: AddPatientV4Step.values[i + 1]));
+    }
+    return true;
+  }
+
+  void back() {
+    final i = state.step.index;
+    if (i > 0) emit(state.copyWith(step: AddPatientV4Step.values[i - 1]));
+  }
+
+  Map<String, dynamic> get requestBody {
+    final s = state;
+    return {
+      if (!s.noId)
+        'identifier': {
+          'type': s.type.key,
+          'value': s.idValue,
+          'country': s.type.countryCode ?? 'EG',
+        },
+      'name': s.name.trim(),
+      'age': s.ageYears,
+      'gender': s.gender,
+      if (s.phone.isNotEmpty) 'phone': s.phone,
+      if (s.hospital.trim().isNotEmpty) 'hospital': s.hospital.trim(),
+      if (s.department.trim().isNotEmpty) 'department': s.department.trim(),
+      'center_id': s.centerId,
+      'classifications': [
+        for (final k in s.selected) {'classification_key': k},
+      ],
+      'consent': {
+        'method': s.consent?.name,
+        'given_by': s.isMinor ? 'guardian' : 'patient',
+        if (s.isMinor) 'guardian_name': s.guardianName.trim(),
+        if (s.isMinor) 'guardian_relation': s.guardianRelation.trim(),
+      },
+    };
+  }
+
+  /// Creates the file; on 409 shows the existing file's card.
+  Future<void> create() async {
+    if (!state.canCreate) return;
+    emit(
+      state.copyWith(
+        creating: true,
+        errors: const {},
+        message: () => null,
+        duplicate: () => null,
+      ),
+    );
+    try {
+      final id = await _api.create(requestBody);
+      final photo = state.consentPhoto;
+      if (photo != null) {
+        try {
+          await _api.uploadConsent(
+            id,
+            fields: {
+              'kind': 'registry',
+              'method': 'written',
+              'given_by': state.isMinor ? 'guardian' : 'patient',
+            },
+            filePath: photo,
+          );
+        } catch (_) {
+          // The file exists; the photo can be added again from the file.
+        }
+      }
+      if (!isClosed) {
+        emit(state.copyWith(creating: false, createdId: () => id));
+      }
+    } on PatientApiException catch (e) {
+      if (isClosed) return;
+      switch (e.failure) {
+        case PatientApiFailure.duplicate:
+          emit(
+            state.copyWith(
+              creating: false,
+              duplicate: () => e.card,
+              step: AddPatientV4Step.identity,
+            ),
+          );
+        case PatientApiFailure.invalid:
+          final errors = {
+            for (final entry in e.errors.entries)
+              if (entry.value.isNotEmpty) entry.key: entry.value.first,
+          };
+          emit(
+            state.copyWith(
+              creating: false,
+              errors: errors,
+              message: () => e.message,
+              step: _stepFor(errors.keys),
+            ),
+          );
+        default:
+          emit(
+            state.copyWith(
+              creating: false,
+              message: () => e.failure == PatientApiFailure.offline
+                  ? 'Saving needs internet'
+                  : (e.message ?? "Couldn't save. Try again."),
+            ),
+          );
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            creating: false,
+            message: () => "Couldn't save. Try again.",
+          ),
+        );
+      }
+    }
+  }
+
+  void clearDuplicate() => emit(state.copyWith(duplicate: () => null));
+
+  /// The doctor chose to open the file that already has this ID.
+  void openedExisting() => _track('existing_file_opened', const {});
+
+  static AddPatientV4Step _stepFor(Iterable<String> keys) {
+    for (final k in keys) {
+      if (k.startsWith('identifier') ||
+          const {'name', 'age', 'gender', 'phone', 'hospital', 'department'}
+              .contains(k)) {
+        return AddPatientV4Step.identity;
+      }
+    }
+    for (final k in keys) {
+      if (k.startsWith('classifications')) return AddPatientV4Step.registries;
+    }
+    return AddPatientV4Step.consent;
+  }
+
+  Map<String, String> _without(String key) =>
+      state.errors.containsKey(key) ? ({...state.errors}..remove(key)) : state.errors;
+
+  @override
+  Future<void> close() {
+    _idTimer?.cancel();
+    _phoneTimer?.cancel();
+    return super.close();
+  }
+}

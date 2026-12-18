@@ -48,6 +48,7 @@ class PatientEpisode {
     required this.name,
     this.classificationKey,
     this.stageLabel,
+    this.stageKey,
     this.status = EpisodeStatus.open,
     this.isPopulation = false,
     this.startedAt,
@@ -65,6 +66,9 @@ class PatientEpisode {
   final String? registryNo;
   final String? classificationKey;
   final String? stageLabel;
+
+  /// The stage child episode's classification key (e.g. `ckd_g3b`).
+  final String? stageKey;
   final EpisodeStatus status;
 
   /// Population episodes (pregnancy, cardiac surgery) draw dashed.
@@ -86,6 +90,7 @@ class PatientEpisode {
       name: name,
       classificationKey: _str(raw['classification_key']),
       stageLabel: stage is Map ? _str(stage['label']) : _str(stage),
+      stageKey: stage is Map ? _str(stage['key']) : null,
       status: switch (raw['status']) {
         'submitted' => EpisodeStatus.submitted,
         'ended' => EpisodeStatus.ended,

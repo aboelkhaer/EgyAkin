@@ -186,6 +186,30 @@ class PatientApiV4 {
 
   // Lists
 
+  /// `GET v4/identifier-types` (admin data; app falls back to
+  /// [IdentifierType.fallback]).
+  Future<List<IdentifierType>> identifierTypes() async =>
+      IdentifierType.listFromResponse(await _send('GET', '/identifier-types'));
+
+  /// Uploads the signed consent photo (`method=written`).
+  Future<ConsentRecord?> uploadConsent(
+    String patientId, {
+    required Map<String, dynamic> fields,
+    required String filePath,
+  }) async => ConsentRecord.fromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/consent',
+      body: FormData.fromMap({
+        ...fields,
+        'file': await MultipartFile.fromFile(filePath),
+      }),
+    ),
+  );
+
+  /// The printable consent form (AR + EN), opened in the system viewer.
+  static String get consentFormUrl => '$_base/consent-form.pdf';
+
   Future<List<ClassificationNode>> classifications() async =>
       ClassificationNode.listFromResponse(
         await _send('GET', '/classifications'),

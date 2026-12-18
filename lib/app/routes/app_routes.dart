@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
@@ -382,6 +383,29 @@ class RouteGenerator {
               args.containsKey('currentDoctorRole') &&
               args.containsKey('currentDoctorPoints') &&
               args.containsKey('homeDataModel')) {
+            // patient_api_version 4 (admin setting): v4 add patient, then
+            // the new file in place of it.
+            if (PatientApiSwitch.useV4) {
+              final doctor = args['currentDoctorModel'] as DoctorModel;
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (context) => AddPatientV4Page(
+                  doctorId: '${doctor.id ?? ''}',
+                  openFile: (patientId) => Navigator.of(context)
+                      .pushReplacementNamed(
+                        AppRoutes.patientSections,
+                        arguments: <String, dynamic>{
+                          'patientId': patientId,
+                          'currentDoctorModel': doctor,
+                          'currentDoctorRole': args['currentDoctorRole'],
+                          'currentDoctorPoints': args['currentDoctorPoints'],
+                          'homeDataModel': args['homeDataModel'],
+                          'isAllDataOpen': false,
+                        },
+                      ),
+                ),
+              );
+            }
             return MaterialPageRoute(
               builder: (_) => BlocProvider<AddPatientCubit>(
                 create: (context) =>
