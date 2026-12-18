@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
+import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
+import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
@@ -18,9 +21,10 @@ dynamic _c(String name) =>
     jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
 
 class _Repo implements PatientFileRepository {
-  _Repo({this.medications = false});
+  _Repo({this.medications = false, this.features = const {}});
 
   final bool medications;
+  final Map<String, Object> features;
   int loads = 0;
 
   @override
@@ -30,6 +34,10 @@ class _Repo implements PatientFileRepository {
     if (medications) {
       final data = body['data'] as Map;
       data['features'] = {...?(data['features'] as Map?), 'medications': true};
+    }
+    if (features.isNotEmpty) {
+      final data = body['data'] as Map;
+      data['features'] = {...?(data['features'] as Map?), ...features};
     }
     return PatientOverview.fromResponse(body);
   }
@@ -45,6 +53,39 @@ class _Repo implements PatientFileRepository {
   @override
   Future<List<PatientFileItem>> files(String patientId) async =>
       PatientFileItem.listFromResponse(_c('patient-files.json'));
+}
+
+class _Trends implements LabTrendsApi {
+  @override
+  Future<List<LabIndexItem>> labs(String patientId) async =>
+      LabIndexItem.listFromResponse({
+        'data': [
+          {'code': 'creatinine', 'label': 'Creatinine', 'count': 2},
+        ],
+      });
+
+  @override
+  Future<LabSeries> series(
+    String patientId,
+    String code,
+    LabRange range,
+  ) async => LabSeries.fromResponse({
+    'data': {
+      'code': code,
+      'label': 'Creatinine',
+      'points': [
+        {'value': 1.1, 'date': '2026-11-01'},
+        {'value': 1.3, 'date': '2026-12-01'},
+      ],
+    },
+  }, code: code);
+
+  @override
+  Future<List<OutOfRangeLab>> outOfRange(String patientId) async => const [];
+
+  @override
+  Future<List<PatientCalculation>> calculations(String patientId) async =>
+      const [];
 }
 
 class _Meds implements MedicationsApi {
@@ -216,5 +257,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('meds-setting-current')), findsOneWidget);
     expect(find.byKey(const ValueKey('med-row-1')), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Labs & trends tab only with features.lab_trends', (
+    tester,
+  ) async {
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(features: {'lab_trends': on}),
+          api: _Api(),
+          labTrendsApi: _Trends(),
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(false);
+    expect(find.text('Labs & trends'), findsNothing);
+
+    await pump(true);
+    await tester.tap(find.text('Labs & trends').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('lab-chart-creatinine')), findsOneWidget);
+    expect(find.byKey(const ValueKey('lab-table-view')), findsOneWidget);
   }, variant: desktopWidths);
 }

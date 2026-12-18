@@ -1734,5 +1734,20 @@
   "Peak creatinine": "أعلى Creatinine",
   "Ratio to baseline": "النسبة إلى القيمة الأساسية",
   "Dialysis (KRT)": "Dialysis (KRT)",
-  "Weight used": "الوزن المستخدم"
+  "Weight used": "الوزن المستخدم",
+  "Labs & trends": "التحاليل والمنحنيات",
+  "{lab} chart, {count} readings": "منحنى {lab}، {count} قراءات",
+  "No lab readings yet.": "لا توجد قراءات تحاليل بعد.",
+  "1 year": "سنة",
+  "Out of range now": "خارج المعدل الطبيعي الآن",
+  "High": "مرتفع",
+  "Low": "منخفض",
+  "More…": "المزيد…",
+  "{count} readings": "{count} قراءات",
+  "No readings in this period.": "لا توجد قراءات في هذه الفترة.",
+  "Normal {range}": "الطبيعي {range}",
+  "Slope {value}": "معدل التغير {value}",
+  "AKI periods": "فترات AKI",
+  "Values": "القيم",
+  "Table view": "عرض الجدول"
 }

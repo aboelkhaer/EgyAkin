@@ -10,7 +10,14 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/v4_labs/presentation/add_reading_sheet.dart';
+import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
+import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
+import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
+import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart'
+    show showCentersSheet;
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
@@ -43,7 +50,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.openFileUrl,
     this.medicationsApi,
     this.registriesApi,
+    this.labTrendsApi,
   });
+
+  /// Labs & trends (P4-F2); defaults to the registered one.
+  final LabTrendsApi? labTrendsApi;
 
   /// Medicines (P4-F1); defaults to the registered one.
   final MedicationsApi? medicationsApi;
@@ -74,6 +85,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
   String _dataEpisodes = '';
   MedicationsCubit? _meds;
+  LabTrendsCubit? _trends;
   SuggestionsCubit? _suggestions;
 
   RegistriesApi? get _registriesApi =>
@@ -112,6 +124,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     track: (event, props) => unawaited(AppAnalytics.track(event, props)),
   )..load();
 
+  LabTrendsApi? get _trendsApi =>
+      widget.labTrendsApi ??
+      (sl.isRegistered<LabTrendsApi>() ? sl<LabTrendsApi>() : null);
+
+  LabTrendsCubit _trendsCubit(LabTrendsApi api) => _trends ??= LabTrendsCubit(
+    api,
+    patientId,
+    track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+  )..load();
+
   String get patientId => widget.patientId;
   VoidCallback get openSections => widget.openSections;
   PatientApiV4 get _client => widget.api ?? sl<PatientApiV4>();
@@ -123,6 +145,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   void dispose() {
     _data?.close();
     _meds?.close();
+    _trends?.close();
     _suggestions?.close();
     super.dispose();
   }
@@ -168,9 +191,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         patientId,
       )..load(),
       child: BlocBuilder<PatientFileCubit, PatientFileState>(
-        buildWhen: (a, b) => _medsOn(a) != _medsOn(b),
+        buildWhen: (a, b) =>
+            _medsOn(a) != _medsOn(b) || _trendsOn(a) != _trendsOn(b),
         builder: (context, fileState) => PatientFileScreen(
           episodeTabKey: 'data',
+          labsTabKey: 'labs',
           onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
           onFillMissing: (_) =>
               _dataOf(context)?.setFilter(DataFilter.missing),
@@ -211,6 +236,48 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                 );
               },
             ),
+            if (_trendsOn(fileState) && _trendsApi != null)
+              PatientFileTab(
+                key: 'labs',
+                label: context.tr('Labs & trends'),
+                builder: (context) {
+                  final state = context.read<PatientFileCubit>().state;
+                  if (state is! PatientFileReady) {
+                    return const SizedBox.shrink();
+                  }
+                  final canEdit = state.overview.canEdit;
+                  final episodeId = state.overview.mainEpisode?.id;
+                  return BlocProvider.value(
+                    value: _trendsCubit(_trendsApi!),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => LabTrendsView(
+                        wide: constraints.maxWidth >= 900,
+                        onAddReading: canEdit
+                            ? () => _addReading(context)
+                            : null,
+                        onTableView: () => _openLabs(context),
+                        onGoToField: episodeId == null
+                            ? null
+                            : (m) {
+                                final sectionId = m.sectionId;
+                                final questionId = m.questionId;
+                                if (sectionId == null || questionId == null) {
+                                  return;
+                                }
+                                _goToField(
+                                  context,
+                                  Navigator.of(context),
+                                  episodeId,
+                                  sectionId,
+                                  questionId,
+                                  canEdit: canEdit,
+                                );
+                              },
+                      ),
+                    ),
+                  );
+                },
+              ),
             if (_medsOn(fileState) && _medsApi != null)
               PatientFileTab(
                 key: 'medications',
@@ -253,6 +320,39 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       ),
     );
   }
+
+  /// Add reading from Labs & trends: the lab × date table's sheet, then
+  /// the trends and the file reload.
+  Future<void> _addReading(BuildContext context) async {
+    final file = context.read<PatientFileCubit>();
+    final table = LabsTableCubit(
+      _client,
+      patientId,
+      track: (e, p) => unawaited(AppAnalytics.track(e, p)),
+    );
+    try {
+      await table.load();
+      if (!context.mounted || table.state.failed) return;
+      final warning = await showCentersSheet<String>(
+        context,
+        builder: (_) =>
+            BlocProvider.value(value: table, child: const AddReadingSheet()),
+      );
+      if (warning == null) return;
+      if (warning.isNotEmpty && context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(warning)));
+      }
+      unawaited(_trends?.load());
+      unawaited(file.refresh());
+    } finally {
+      await table.close();
+    }
+  }
+
+  static bool _trendsOn(PatientFileState s) =>
+      s is PatientFileReady && s.overview.labTrends;
 
   static bool _medsOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.medications;

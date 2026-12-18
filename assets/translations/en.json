@@ -1720,5 +1720,20 @@
   "Peak creatinine": "Peak creatinine",
   "Ratio to baseline": "Ratio to baseline",
   "Dialysis (KRT)": "Dialysis (KRT)",
-  "Weight used": "Weight used"
+  "Weight used": "Weight used",
+  "Labs & trends": "Labs & trends",
+  "{lab} chart, {count} readings": "{lab} chart, {count} readings",
+  "No lab readings yet.": "No lab readings yet.",
+  "1 year": "1 year",
+  "Out of range now": "Out of range now",
+  "High": "High",
+  "Low": "Low",
+  "More…": "More…",
+  "{count} readings": "{count} readings",
+  "No readings in this period.": "No readings in this period.",
+  "Normal {range}": "Normal {range}",
+  "Slope {value}": "Slope {value}",
+  "AKI periods": "AKI periods",
+  "Values": "Values",
+  "Table view": "Table view"
 }

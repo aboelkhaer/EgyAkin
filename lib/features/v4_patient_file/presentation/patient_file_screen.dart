@@ -46,7 +46,12 @@ class PatientFileScreen extends StatefulWidget {
     this.onOpenDiscussion,
     this.onAddData,
     this.offerAddData = false,
+    this.labsTabKey,
   });
+
+  /// The Labs & trends tab. When it is in [tabs], Trends "All labs"
+  /// switches to it instead of calling [onAllLabs].
+  final String? labsTabKey;
 
   /// Opens a `/summary` to-do row (its section in the Data tab).
   final ValueChanged<SummaryToDo>? onOpenToDo;
@@ -97,6 +102,13 @@ class PatientFileScreen extends StatefulWidget {
 
 class _PatientFileScreenState extends State<PatientFileScreen> {
   int _tab = 0;
+
+  @override
+  void didUpdateWidget(PatientFileScreen old) {
+    super.didUpdateWidget(old);
+    // A tab went away (its feature was turned off): back to Overview.
+    if (_tab > widget.tabs.length) _tab = 0;
+  }
   bool _tracked = false;
   bool _addDataDismissed = false;
 
@@ -128,6 +140,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   void _openToDo(SummaryToDo t) {
     _showEpisodeTab();
     widget.onOpenToDo?.call(t);
+  }
+
+  /// Trends "All labs": the Labs & trends tab when there is one.
+  VoidCallback? get _allLabs {
+    final key = widget.labsTabKey;
+    final i = key == null ? -1 : widget.tabs.indexWhere((t) => t.key == key);
+    if (i >= 0) return () => _selectTab(i + 1);
+    return widget.onAllLabs;
   }
 
   void _followUp() {
@@ -263,6 +283,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                               openEpisode: _openEpisode,
                               fillMissingOf: _fillMissing,
                               followUp: _followUp,
+                              allLabs: _allLabs,
                             )
                           else
                             widget.tabs[_tab - 1].builder(context),
@@ -306,8 +327,10 @@ class _Overview extends StatelessWidget {
     required this.openEpisode,
     required this.fillMissingOf,
     required this.followUp,
+    this.allLabs,
   });
 
+  final VoidCallback? allLabs;
   final PatientOverview overview;
   final List<JourneyItem> journey;
   final PatientSummary? summary;
@@ -351,7 +374,7 @@ class _Overview extends StatelessWidget {
       if (sum != null && sum.hasKidneyFunction)
         KidneyFunctionCard(summary: sum, onCalculators: screen.onCalculators),
       if (sum != null && sum.hasTrends)
-        TrendsCard(trends: sum.trends, onAllLabs: screen.onAllLabs),
+        TrendsCard(trends: sum.trends, onAllLabs: allLabs),
       if (sum != null && sum.hasDiscussion)
         DiscussionCard(
           discussion: sum.discussion!,

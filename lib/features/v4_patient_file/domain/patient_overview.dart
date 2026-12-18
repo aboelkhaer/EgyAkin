@@ -192,6 +192,9 @@ class PatientOverview {
     this.canEdit = true,
     this.aiEntry = false,
     this.medications = false,
+    this.labTrends = false,
+    this.report = false,
+    this.treatmentTemplates = false,
   });
 
   final String id;
@@ -207,6 +210,15 @@ class PatientOverview {
   /// `features.medications`: the Medications tab exists (Phase 4). Absent
   /// is false, so the tab stays hidden.
   final bool medications;
+
+  /// `features.lab_trends`: the Labs & trends tab exists (P4-L4/L5).
+  final bool labTrends;
+
+  /// `features.report`: the Report tab exists (Phase 4 task 26).
+  final bool report;
+
+  /// `features.treatment_templates`: discharge templates exist (task 25).
+  final bool treatmentTemplates;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -293,6 +305,15 @@ class PatientOverview {
       medications:
           data['features'] is Map &&
           (data['features'] as Map)['medications'] == true,
+      labTrends:
+          data['features'] is Map &&
+          (data['features'] as Map)['lab_trends'] == true,
+      report:
+          data['features'] is Map &&
+          (data['features'] as Map)['report'] == true,
+      treatmentTemplates:
+          data['features'] is Map &&
+          (data['features'] as Map)['treatment_templates'] == true,
     );
   }
 }
