@@ -4,7 +4,8 @@
 //   events_this_month}, by_stage: [{key, label, count}], about_path,
 //   manage_path}]
 // GET v4/patients/{id}/suggestions → data: [{id, group_id, kind, message,
-//   label}]
+//   label, …}]; POST …/suggestions/accept|dismiss {ids} → {data:
+//   {accepted|dismissed: [ids], pending: [same shape]}} (P3-L1 fixtures).
 
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
@@ -142,6 +143,13 @@ class RegistrySuggestion {
 
   static List<RegistrySuggestion> listFromResponse(dynamic body) =>
       _list(_data(body), fromJson);
+
+  /// `data.pending` of an accept/dismiss answer; null when absent.
+  static List<RegistrySuggestion>? pendingFromResponse(dynamic body) {
+    final data = _data(body);
+    final pending = data is Map ? data['pending'] : null;
+    return pending is List ? _list(pending, fromJson) : null;
+  }
 
   /// Rows grouped by [groupId] (a row without one is its own group), in
   /// the server's order.

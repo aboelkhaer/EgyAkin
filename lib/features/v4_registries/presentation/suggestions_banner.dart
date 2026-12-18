@@ -65,16 +65,20 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
     emit(SuggestionsState(items: state.items, loading: false, busy: true));
     final ids = [for (final r in rows) r.id];
     try {
-      accept
+      final pending = accept
           ? await _api.accept(patientId, ids)
           : await _api.dismiss(patientId, ids);
       if (isClosed) return;
+      // The server's pending list wins: an accept may add a new one
+      // (e.g. the T stage after a transplant).
       emit(
         SuggestionsState(
-          items: [
-            for (final s in state.items)
-              if (!ids.contains(s.id)) s,
-          ],
+          items:
+              pending ??
+              [
+                for (final s in state.items)
+                  if (!ids.contains(s.id)) s,
+              ],
           loading: false,
         ),
       );
