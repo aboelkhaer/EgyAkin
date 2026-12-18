@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../app/constants/api_end_point.dart';
 import '../../app/services/dio_factory.dart';
 import '../v4_completeness/domain/completeness.dart';
+import '../v4_events/domain/event_record.dart';
 import '../v4_form/domain/form_models.dart';
 import '../v4_patient_file/domain/patient_overview.dart';
 import 'patient_api_exception.dart';
@@ -126,6 +127,51 @@ class PatientApiV4 {
       body: {'answers': answers},
     ),
   );
+
+  // Event records (repeating sections, P3-L2)
+
+  Future<List<EventRecord>> instances(
+    String patientId,
+    String episodeId,
+    String sectionId,
+  ) async => EventRecord.listFromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/episodes/$episodeId/instances',
+      query: {'section': sectionId},
+    ),
+  );
+
+  Future<EventRecord?> addInstance(
+    String patientId,
+    String episodeId,
+    String sectionId,
+    DateTime occurredAt,
+  ) async => EventRecord.fromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/episodes/$episodeId/instances',
+      body: {'section_id': sectionId, 'occurred_at': _day(occurredAt)},
+    ),
+  );
+
+  Future<void> updateInstance(
+    String patientId,
+    String instanceId,
+    DateTime occurredAt,
+  ) => _send(
+    'PUT',
+    '/patients/$patientId/instances/$instanceId',
+    body: {'occurred_at': _day(occurredAt)},
+  );
+
+  Future<void> deleteInstance(String patientId, String instanceId) =>
+      _send('DELETE', '/patients/$patientId/instances/$instanceId');
+
+  static String _day(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   Future<PatientEpisode?> addClassification(
     String patientId,

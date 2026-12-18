@@ -1,0 +1,416 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../exports.dart';
+import '../../v4_form/domain/form_models.dart';
+import '../../v4_form/domain/form_status.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart';
+import '../domain/event_record.dart';
+import 'event_records_cubit.dart';
+
+/// A repeating section as a card of records (spec 3.2): one row per record
+/// (date · type, detail), "Add record", and a sheet to add or edit one. On
+/// desktop the sheet opens as a side panel. Needs an [EventRecordsCubit].
+class EventRecordsCard extends StatelessWidget {
+  const EventRecordsCard({super.key, this.canEdit = true});
+
+  final bool canEdit;
+
+  static const wideWidth = 900.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return BlocConsumer<EventRecordsCubit, EventRecordsState>(
+      listenWhen: (a, b) => a.pendingDelete == null && b.pendingDelete != null,
+      listener: (context, state) {
+        final cubit = context.read<EventRecordsCubit>();
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        messenger?.hideCurrentSnackBar();
+        messenger?.showSnackBar(
+          SnackBar(
+            key: const ValueKey('record-deleted'),
+            duration: cubit.undoWindow,
+            content: Text(context.tr('Record deleted')),
+            action: SnackBarAction(
+              label: context.tr('Undo'),
+              onPressed: cubit.undoDelete,
+            ),
+          ),
+        );
+      },
+      builder: (context, state) {
+        final cubit = context.read<EventRecordsCubit>();
+        final section = cubit.section;
+        final label = section.instanceLabel ?? section.name;
+        return Column(
+          key: ValueKey('records-${section.id}'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            switch (state.load) {
+              RecordsLoad.loading => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                ),
+              ),
+              RecordsLoad.failed => Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('Could not load the records.'),
+                      style: type.small.copyWith(color: c.danger),
+                    ),
+                  ),
+                  NLLink(
+                    key: ValueKey('records-retry-${section.id}'),
+                    label: context.tr('Try again'),
+                    onTap: cubit.load,
+                  ),
+                ],
+              ),
+              RecordsLoad.ready when state.records.isEmpty => Padding(
+                key: ValueKey('records-empty-${section.id}'),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  context
+                      .tr('No {label} recorded')
+                      .replaceAll('{label}', label.toLowerCase()),
+                  style: type.body.copyWith(color: c.muted),
+                ),
+              ),
+              RecordsLoad.ready => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final r in state.records)
+                    _RecordRow(
+                      record: r,
+                      section: section,
+                      onTap: () => _open(context, r),
+                    ),
+                ],
+              ),
+            },
+            if (canEdit && state.load == RecordsLoad.ready) ...[
+              const SizedBox(height: 8),
+              NLSecondaryButton(
+                key: ValueKey('record-add-${section.id}'),
+                label: context.tr('Add record'),
+                leading: const Icon(Icons.add_rounded),
+                onPressed: () => _open(context, null),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _open(BuildContext context, EventRecord? record) {
+    final cubit = context.read<EventRecordsCubit>();
+    Widget sheet(BuildContext _) => BlocProvider.value(
+      value: cubit,
+      child: RecordSheet(record: record, canEdit: canEdit),
+    );
+    if (MediaQuery.sizeOf(context).width >= wideWidth) {
+      return showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: context.tr('Close'),
+        pageBuilder: (dialogContext, _, __) => Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Material(
+            color: dialogContext.nl.surface,
+            child: SizedBox(
+              width: 440,
+              height: double.infinity,
+              child: SafeArea(child: sheet(dialogContext)),
+            ),
+          ),
+        ),
+      );
+    }
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      backgroundColor: context.nl.surface,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.9,
+          child: sheet(sheetContext),
+        ),
+      ),
+    );
+  }
+}
+
+/// "date · type" and a detail line, read from the record's answers: the
+/// first select answer is the type, the next answer the detail.
+class _RecordRow extends StatelessWidget {
+  const _RecordRow({
+    required this.record,
+    required this.section,
+    required this.onTap,
+  });
+
+  final EventRecord record;
+  final FormSection section;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final date = record.occurredAt;
+    String? kind;
+    String? detail;
+    for (final q in section.allQuestions) {
+      final a = record.answers[q.id];
+      if (a == null) continue;
+      final text = a.isPickedState
+          ? context.tr(AnswerState.label(a.state))
+          : FormValues.texts(a.value).map(context.tr).join(', ');
+      if (text.isEmpty) continue;
+      if (kind == null && q.type == FormQuestionType.select) {
+        kind = text;
+      } else {
+        detail ??= text;
+      }
+    }
+    final title = [
+      date == null
+          ? context.tr('No date')
+          : intl.DateFormat('d MMM yyyy').format(date),
+      ?kind,
+    ].join(' · ');
+    return InkWell(
+      key: ValueKey('record-${record.id}'),
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: c.info, width: 2),
+              ),
+              child: Text(
+                date == null ? '?' : '${date.day}',
+                style: type.small.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: c.info,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: type.label.copyWith(color: c.text)),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                ],
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
+              color: c.muted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Add or edit one record: date, the section's fields, Delete and Save.
+class RecordSheet extends StatefulWidget {
+  const RecordSheet({super.key, this.record, this.canEdit = true});
+
+  final EventRecord? record;
+  final bool canEdit;
+
+  @override
+  State<RecordSheet> createState() => _RecordSheetState();
+}
+
+class _RecordSheetState extends State<RecordSheet> {
+  late DateTime? _date = widget.record?.occurredAt ?? DateTime.now();
+  final Map<String, FormAnswer?> _edits = {};
+  int _revision = 0;
+
+  FormAnswer? _answerOf(String id) =>
+      _edits.containsKey(id) ? _edits[id] : widget.record?.answers[id];
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? now,
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _save() async {
+    final cubit = context.read<EventRecordsCubit>();
+    final navigator = Navigator.of(context);
+    final ok = await cubit.save(
+      record: widget.record,
+      occurredAt: _date!,
+      answers: Map.of(_edits),
+    );
+    if (ok && mounted) navigator.pop();
+  }
+
+  void _delete() {
+    final record = widget.record;
+    if (record == null) return;
+    context.read<EventRecordsCubit>().delete(record);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final cubit = context.read<EventRecordsCubit>();
+    final section = cubit.section;
+    final editable = widget.canEdit && !section.locked;
+    final isNew = widget.record == null;
+    final label = section.instanceLabel ?? section.name;
+    return BlocBuilder<EventRecordsCubit, EventRecordsState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              children: [
+                Text(
+                  isNew
+                      ? context.tr('New {label}').replaceAll('{label}', label)
+                      : label,
+                  style: type.heading2.copyWith(fontSize: 18, color: c.text),
+                ),
+                const SizedBox(height: 12),
+                NLTextField(
+                  key: ValueKey(
+                    'record-date-${_date?.toIso8601String() ?? ''}',
+                  ),
+                  label: '${context.tr('Date')} *',
+                  readOnly: true,
+                  enabled: editable,
+                  ltr: true,
+                  initialValue: _date == null
+                      ? ''
+                      : intl.DateFormat('d MMM yyyy').format(_date!),
+                  suffixIcon: const Icon(Icons.calendar_today_rounded),
+                  onTap: editable ? _pickDate : null,
+                ),
+                for (final q in section.allQuestions)
+                  V4QuestionField(
+                    key: ValueKey('record-field-${q.id}-$_revision'),
+                    question: q,
+                    answer: _answerOf(q.id),
+                    status: _answerOf(q.id) == null
+                        ? QuestionStatus.empty
+                        : QuestionStatus.answered,
+                    enabled: editable,
+                    serverMessage: state.refused[q.id],
+                    serverRefused: state.refused.containsKey(q.id),
+                    onChanged: (a) {
+                      final wasState = _answerOf(q.id)?.isPickedState == true;
+                      setState(() {
+                        _edits[q.id] = a;
+                        if (wasState || (a?.isPickedState ?? false)) {
+                          _revision++;
+                        }
+                      });
+                    },
+                  ),
+                if (state.error != null) ...[
+                  const SizedBox(height: 8),
+                  NLNotice(
+                    key: const ValueKey('record-error'),
+                    kind: state.error == 'offline'
+                        ? NLNoticeKind.warning
+                        : NLNoticeKind.danger,
+                    text: switch (state.error) {
+                      'offline' => context.tr(
+                        'Saving needs internet. Your answers stay here.',
+                      ),
+                      'invalid' => context.tr(
+                        'Some answers were not saved. Check the marked fields.',
+                      ),
+                      _ => context.tr('Could not save. Try again.'),
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (editable)
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.hairline)),
+              ),
+              child: Row(
+                children: [
+                  if (!isNew) ...[
+                    Expanded(
+                      child: NLSecondaryButton(
+                        key: const ValueKey('record-delete'),
+                        label: context.tr('Delete'),
+                        leading: Icon(
+                          Icons.delete_outline_rounded,
+                          color: c.danger,
+                        ),
+                        onPressed: state.saving ? null : _delete,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    flex: 2,
+                    child: NLPrimaryButton(
+                      key: const ValueKey('record-save'),
+                      label: context.tr('Save record'),
+                      arrow: false,
+                      loading: state.saving,
+                      onPressed: _date == null || state.saving ? null : _save,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

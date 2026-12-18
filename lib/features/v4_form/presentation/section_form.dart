@@ -1,7 +1,10 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
+import '../../v4_events/presentation/event_records_card.dart';
+import '../../v4_events/presentation/event_records_cubit.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 import 'data_tab_cubit.dart';
@@ -85,7 +88,9 @@ class _SectionFormViewState extends State<SectionFormView> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: NLNotice(
-                  text: context.tr('Final submit is done. These answers are read-only.'),
+                  text: context.tr(
+                    'Final submit is done. These answers are read-only.',
+                  ),
                   kind: NLNoticeKind.info,
                   icon: Icons.lock_outline_rounded,
                 ),
@@ -100,7 +105,8 @@ class _SectionFormViewState extends State<SectionFormView> {
                       sectionId: section.id,
                       questions: [
                         for (final q in section.allQuestions)
-                          if (reader.statusOf(q) != QuestionStatus.notApplicable)
+                          if (reader.statusOf(q) !=
+                              QuestionStatus.notApplicable)
                             q.normalValueQuestion,
                       ],
                       currentAnswers: () => {
@@ -153,17 +159,36 @@ class _SectionFormViewState extends State<SectionFormView> {
     final visible = parentVisible && reader.sectionVisible(section);
     if (!visible) return const [];
     final out = <Widget>[];
+    final records = cubit.recordsApi;
+    if (section.repeating && records != null) {
+      out.add(
+        BlocProvider(
+          key: ValueKey('records-provider-${widget.episodeId}-${section.id}'),
+          create: (_) => EventRecordsCubit(
+            api: records,
+            episodeId: widget.episodeId,
+            section: section,
+            track: (e, p) => unawaited(AppAnalytics.track(e, p)),
+            onChanged: () => unawaited(cubit.refreshForms()),
+          )..load(),
+          child: EventRecordsCard(canEdit: editable),
+        ),
+      );
+      return out;
+    }
     for (final q in section.questions) {
       final status = reader.statusOf(q);
       if (status == QuestionStatus.notApplicable) continue;
       final answer = reader.answerOf(q);
-      final because = q.conditions.isEmpty ? null : _shownBecause(context, reader, q);
+      final because = q.conditions.isEmpty
+          ? null
+          : _shownBecause(context, reader, q);
       Widget field = V4QuestionField(
         key: ValueKey('field-${q.id}-$_revision'),
         question: q,
         answer: answer,
         status: status,
-        enabled: editable,
+        enabled: editable && cubit.isEditable(q),
         shownBecause: because,
         highlighted: q.id == widget.focusQuestionId,
         serverMessage: state.messages[widget.episodeId]?[q.id]?.text,
@@ -175,6 +200,7 @@ class _SectionFormViewState extends State<SectionFormView> {
                 cubit.confirmOne(widget.episodeId, q.id, answer);
                 setState(() => _revision++);
               },
+        onGoToField: (m) => _goTo(context, m),
         onChanged: (a) {
           final wasState = answer?.isPickedState == true;
           cubit.setAnswer(widget.episodeId, q.id, a);
@@ -234,8 +260,33 @@ class _SectionFormViewState extends State<SectionFormView> {
     return out;
   }
 
+  /// "Go to field" from a calculated value that misses an input.
+  void _goTo(BuildContext context, MissingInput m) {
+    final cubit = context.read<DataTabCubit>();
+    final sectionId = m.sectionId ?? widget.sectionId;
+    final section = cubit.sectionOf(widget.episodeId, sectionId);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SectionFormPage(
+          cubit: cubit,
+          episodeId: widget.episodeId,
+          sectionId: sectionId,
+          title:
+              section?.nameFor(context.currentLocale?.languageCode ?? 'en') ??
+              '',
+          canEdit: widget.canEdit,
+          focusQuestionId: m.questionId,
+        ),
+      ),
+    );
+  }
+
   /// "Shown because <question> is <value>" from the first group that holds.
-  String? _shownBecause(BuildContext context, FormReader reader, FormQuestion q) {
+  String? _shownBecause(
+    BuildContext context,
+    FormReader reader,
+    FormQuestion q,
+  ) {
     final questions = {for (final x in reader.form.allQuestions) x.id: x};
     for (final cond in q.conditions) {
       if (cond.operator == 'has_classification') {
@@ -300,6 +351,9 @@ class _SaveBar extends StatelessWidget {
                 SectionSaveError.failed => context.tr(
                   'Could not save. Try again.',
                 ),
+                SectionSaveError.locked => context.tr(
+                  'This section is locked because the case was submitted.',
+                ),
               },
             ),
             const SizedBox(height: 12),
@@ -321,9 +375,7 @@ class _SaveBar extends StatelessWidget {
             key: const ValueKey('section-save'),
             label: pending == 0
                 ? context.tr('Saved')
-                : context
-                      .tr('Save {n} changes')
-                      .replaceAll('{n}', '$pending'),
+                : context.tr('Save {n} changes').replaceAll('{n}', '$pending'),
             arrow: false,
             loading: saving,
             loadingLabel: context.tr('Saving'),

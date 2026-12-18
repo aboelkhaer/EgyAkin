@@ -76,9 +76,11 @@ void main() {
       expect(server.saved, isEmpty);
 
       // A draft that is still an unconfirmed carry is skipped too.
-      final carried = c.readerFor('7')!.answerOf(
-        c.state.formOf('7')!.allQuestions.firstWhere((q) => q.id == '16'),
-      )!;
+      final carried = c
+          .readerFor('7')!
+          .answerOf(
+            c.state.formOf('7')!.allQuestions.firstWhere((q) => q.id == '16'),
+          )!;
       expect(carried.isCarriedUnconfirmed, true);
       c.setAnswer('7', '16', carried);
       expect(c.pendingItems('7', '1'), isEmpty);
@@ -96,7 +98,7 @@ void main() {
       expect(c.pendingItems('7', '1'), [
         {
           'question_id': '16',
-          'episode_id': null,
+          'episode_id': '7',
           'value': 'Yes',
           'confirmed': true,
         },
@@ -111,7 +113,7 @@ void main() {
       await c.close();
     });
 
-    test('edits are sent as manual; patient-level ones without episode', () async {
+    test('edits are sent as manual, always with the form\'s episode', () async {
       final server = _Server();
       final c = _cubit(server);
       await c.load();
@@ -120,13 +122,18 @@ void main() {
       expect(c.pendingItems('7', '1'), [
         {
           'question_id': '16',
-          'episode_id': null,
+          'episode_id': '7',
           'value': 'No',
           'source': 'manual',
         },
       ]);
       expect(c.pendingItems('7', '6'), [
-        {'question_id': '71', 'episode_id': '7', 'value': null, 'source': 'manual'},
+        {
+          'question_id': '71',
+          'episode_id': '7',
+          'value': null,
+          'source': 'manual',
+        },
       ]);
       // "All normal" fills go out as manual too.
       c.setAnswer(
@@ -152,10 +159,7 @@ void main() {
       // 310 shows only when 16 is Yes.
       c.setAnswer('7', '16', const FormAnswer(value: 'No', source: 'manual'));
       c.setAnswer('7', '310', const FormAnswer(value: '5', source: 'manual'));
-      expect(
-        c.pendingItems('7', '1').map((i) => i['question_id']),
-        ['16'],
-      );
+      expect(c.pendingItems('7', '1').map((i) => i['question_id']), ['16']);
       await c.close();
     });
 
@@ -190,6 +194,40 @@ void main() {
       expect(c.state.saving, isEmpty);
       await c.close();
     });
+  });
+
+  test('a non-owner never sends identity answers', () async {
+    final server = _Server();
+    final c = DataTabCubit(
+      loadForm: server.load,
+      episodes: const [DataEpisode(id: '7', name: 'AKI')],
+      saveAnswers: server.save,
+      canSeeIdentity: false,
+    );
+    await c.load();
+    const q = FormQuestion(id: '4', question: 'National ID', type: 'string');
+    expect(c.isEditable(q), false);
+    c.setAnswer('7', '16', const FormAnswer(value: 'No', source: 'manual'));
+    expect(c.pendingItems('7', '1'), hasLength(1));
+    await c.close();
+  });
+
+  test('a locked section refuses with 403 and is never sent', () async {
+    final server = _Server()
+      ..fail = const PatientApiException(PatientApiFailure.forbidden);
+    final c = _cubit(server);
+    await c.load();
+    c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+    expect(await c.saveSection('7', '6'), false);
+    expect(c.state.saveErrors['7:6'], SectionSaveError.locked);
+    await c.close();
+
+    final locked = _Server()..locked = true;
+    final c2 = _cubit(locked);
+    await c2.load();
+    c2.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+    expect(c2.pendingItems('7', '6'), isEmpty);
+    await c2.close();
   });
 
   group('screen', () {

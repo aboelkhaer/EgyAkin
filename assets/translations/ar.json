@@ -1593,5 +1593,17 @@
   "Could not save. Try again.": "تعذر الحفظ. حاول مرة أخرى.",
   "Confirm all unchanged ({n})": "تأكيد كل ما لم يتغير ({n})",
   "Save {n} changes": "حفظ {n} تغييرات",
-  "Saving": "جارٍ الحفظ"
+  "Saving": "جارٍ الحفظ",
+  "Record deleted": "تم حذف السجل",
+  "Could not load the records.": "تعذر تحميل السجلات.",
+  "No {label} recorded": "لا توجد سجلات ({label})",
+  "Add record": "إضافة سجل",
+  "No date": "بدون تاريخ",
+  "New {label}": "{label} جديد",
+  "Save record": "حفظ السجل",
+  "Calculated": "محسوب",
+  "How this is calculated": "طريقة الحساب",
+  "Not calculable": "لا يمكن حسابه",
+  "Needs {input}": "يحتاج إلى {input}",
+  "This section is locked because the case was submitted.": "هذا القسم مقفل لأن الحالة أُرسلت."
 }

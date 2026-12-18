@@ -92,7 +92,8 @@ class FormReader {
     var missing = 0, toConfirm = 0, ai = 0, answered = 0, total = 0;
     void walk(FormSection section, bool shown) {
       final on = shown && sectionVisible(section);
-      for (final q in section.questions) {
+      // A repeating section's questions belong to its records (P3-F1).
+      for (final q in section.repeating ? const <FormQuestion>[] : section.questions) {
         // Unknown types (and calculated values) are never typed in here.
         if (!q.isKnownType) continue;
         final st = statusOf(q, sectionVisible: on);
