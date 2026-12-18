@@ -21,6 +21,7 @@ import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dar
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
+import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 import 'package:egy_akin/features/v4_registries/presentation/suggestions_banner.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
@@ -51,7 +52,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.medicationsApi,
     this.registriesApi,
     this.labTrendsApi,
+    this.openCalculators,
   });
+
+  /// Opens the calculators (4.12); defaults to the `calculators` tool page.
+  final ValueChanged<BuildContext>? openCalculators;
 
   /// Labs & trends (P4-F2); defaults to the registered one.
   final LabTrendsApi? labTrendsApi;
@@ -203,6 +208,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onReview: (episode) => _review(context, episode),
           onOpenToDo: (t) => _openToDo(context, t),
           onAllLabs: () => _openLabs(context),
+          onCalculators: () => _calculators(context),
           suggestions: _suggestionsBanner(context, fileState),
           offerAddData: widget.offerAddData,
           onAddData: widget.onAddData,
@@ -256,6 +262,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                             ? () => _addReading(context)
                             : null,
                         onTableView: () => _openLabs(context),
+                        onCalculators: () => _calculators(context),
                         onGoToField: episodeId == null
                             ? null
                             : (m) {
@@ -317,6 +324,19 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           api: _client,
           canEdit: state is PatientFileReady && state.overview.canEdit,
         ),
+      ),
+    );
+  }
+
+  /// The kidney calculators tool page (no patient data).
+  void _calculators(BuildContext context) {
+    final open = widget.openCalculators;
+    if (open != null) return open(context);
+    unawaited(
+      openWebTool(
+        context,
+        tool: 'calculators',
+        title: context.tr('Calculators'),
       ),
     );
   }

@@ -24,7 +24,11 @@ class DesktopSettingsView extends StatelessWidget {
     required this.onClearUpdateFlag,
     required this.onShowPermissions,
     required this.versionLabel,
+    this.onCalculators,
   });
+
+  /// The kidney calculators tool page (v4, spec 4.12); null hides it.
+  final VoidCallback? onCalculators;
 
   final MoreCubit moreCubit;
   final HomeModelResponse homeDataModel;
@@ -68,6 +72,15 @@ class DesktopSettingsView extends StatelessWidget {
           subtitle: context.tr(AppStrings.clinicalTools),
           onTap: onGfr,
         ),
+        if (onCalculators != null)
+          SettingsRow(
+            key: const ValueKey('more-calculators'),
+            color: const Color(0xFFD2566A),
+            icon: Icons.functions_rounded,
+            title: context.tr('Calculators'),
+            subtitle: context.tr(AppStrings.clinicalTools),
+            onTap: onCalculators!,
+          ),
         SettingsRow(
           color: const Color(0xFFD2566A),
           icon: Icons.analytics_outlined,
