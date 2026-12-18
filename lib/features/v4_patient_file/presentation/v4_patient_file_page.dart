@@ -10,6 +10,9 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
+import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 
 import '../../../exports.dart';
 import '../data/patient_file_repository.dart';
@@ -34,7 +37,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.offerAddData = false,
     this.onAddData,
     this.openFileUrl,
+    this.medicationsApi,
   });
+
+  /// Medicines (P4-F1); defaults to the registered one.
+  final MedicationsApi? medicationsApi;
 
   /// Opened right after "Create file": offer Add data (AI) once.
   final bool offerAddData;
@@ -58,6 +65,17 @@ class V4PatientFilePage extends StatefulWidget {
 class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
   String _dataEpisodes = '';
+  MedicationsCubit? _meds;
+
+  MedicationsApi? get _medsApi =>
+      widget.medicationsApi ??
+      (sl.isRegistered<MedicationsApi>() ? sl<MedicationsApi>() : null);
+
+  MedicationsCubit _medsCubit(MedicationsApi api) => _meds ??= MedicationsCubit(
+    api,
+    patientId,
+    track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+  )..load();
 
   String get patientId => widget.patientId;
   VoidCallback get openSections => widget.openSections;
@@ -69,6 +87,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   @override
   void dispose() {
     _data?.close();
+    _meds?.close();
     super.dispose();
   }
 
@@ -112,8 +131,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         widget.repository ?? sl<PatientFileRepository>(),
         patientId,
       )..load(),
-      child: Builder(
-        builder: (context) => PatientFileScreen(
+      child: BlocBuilder<PatientFileCubit, PatientFileState>(
+        buildWhen: (a, b) => _medsOn(a) != _medsOn(b),
+        builder: (context, fileState) => PatientFileScreen(
           episodeTabKey: 'data',
           onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
           onFillMissing: (_) =>
@@ -153,11 +173,38 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                 );
               },
             ),
+            if (_medsOn(fileState) && _medsApi != null)
+              PatientFileTab(
+                key: 'medications',
+                label: context.tr('Medications'),
+                builder: (context) {
+                  final state = context.read<PatientFileCubit>().state;
+                  if (state is! PatientFileReady) {
+                    return const SizedBox.shrink();
+                  }
+                  final api = _medsApi!;
+                  return BlocProvider.value(
+                    value: _medsCubit(api),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => MedicationsTab(
+                        api: api,
+                        patientId: patientId,
+                        canEdit: state.overview.canEdit,
+                        wide: constraints.maxWidth >= 900,
+                        egfr: state.overview.lastEgfr,
+                      ),
+                    ),
+                  );
+                },
+              ),
           ],
         ),
       ),
     );
   }
+
+  static bool _medsOn(PatientFileState s) =>
+      s is PatientFileReady && s.overview.medications;
 
   void _openFile(PatientFileItem f) {
     final open = widget.openFileUrl;

@@ -1,0 +1,535 @@
+// Shapes of the v4 medicines (P4-L3: `/patients/{id}/medications`,
+// `/medication-options`) and drug directory (P4-L2: `/drugs`,
+// `/drugs/generics/{id}`). Read leniently: a field the admin hides is
+// simply absent.
+
+num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
+
+String? _str(dynamic v) {
+  final s = v?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}
+
+DateTime? _date(dynamic v) => DateTime.tryParse('${v ?? ''}');
+
+List<T> _list<T>(dynamic raw, T? Function(dynamic) read) =>
+    raw is List ? raw.map(read).whereType<T>().toList() : <T>[];
+
+dynamic _data(dynamic body) => body is Map ? body['data'] : null;
+
+String _day(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// Where the medicine is taken. Order is the order of the cards.
+enum MedicationSetting {
+  current('current'),
+  inHospital('in_hospital'),
+  icu('icu'),
+  discharge('discharge');
+
+  const MedicationSetting(this.value);
+
+  final String value;
+
+  static MedicationSetting? parse(dynamic raw) {
+    for (final s in values) {
+      if (s.value == raw) return s;
+    }
+    return null;
+  }
+}
+
+class Medication {
+  const Medication({
+    required this.id,
+    required this.setting,
+    required this.name,
+    this.drugId,
+    this.genericId,
+    this.strength,
+    this.form,
+    this.route,
+    this.dose,
+    this.doseUnit,
+    this.frequency,
+    this.startDate,
+    this.endDate,
+    this.ongoing = false,
+    this.indicationCode,
+    this.indicationText,
+    this.adherence,
+    this.stopReason,
+    this.source,
+    this.enteredBy,
+  });
+
+  final String id;
+  final MedicationSetting setting;
+
+  /// `name_text`: the product's name, or free text.
+  final String name;
+  final String? drugId;
+  final String? genericId;
+  final String? strength;
+  final String? form;
+  final String? route;
+  final String? dose;
+  final String? doseUnit;
+  final String? frequency;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final bool ongoing;
+  final String? indicationCode;
+  final String? indicationText;
+  final String? adherence;
+  final String? stopReason;
+  final String? source;
+  final String? enteredBy;
+
+  /// Stopped when it has a stop reason or an end date in the past.
+  bool get isActive {
+    if (stopReason != null) return false;
+    final end = endDate;
+    if (end == null) return true;
+    final today = DateTime.now();
+    return !end.isBefore(DateTime(today.year, today.month, today.day));
+  }
+
+  String get title => strength == null ? name : '$name $strength';
+
+  static Medication? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final setting = MedicationSetting.parse(raw['setting']);
+    final name = _str(raw['name_text']) ?? _str(raw['name']);
+    if (id == null || setting == null || name == null) return null;
+    final by = raw['entered_by'];
+    return Medication(
+      id: id,
+      setting: setting,
+      name: name,
+      drugId: _str(raw['drug_id']),
+      genericId: _str(raw['generic_id']),
+      strength: _str(raw['strength']),
+      form: _str(raw['form']),
+      route: _str(raw['route']),
+      dose: _str(raw['dose']),
+      doseUnit: _str(raw['dose_unit']),
+      frequency: _str(raw['frequency']),
+      startDate: _date(raw['start_date']),
+      endDate: _date(raw['end_date']),
+      ongoing: raw['ongoing'] == true,
+      indicationCode: _str(raw['indication_icd10']),
+      indicationText: _str(raw['indication_text']),
+      adherence: _str(raw['adherence']),
+      stopReason: _str(raw['stop_reason']),
+      source: _str(raw['source']),
+      enteredBy: by is Map ? _str(by['name']) : _str(by),
+    );
+  }
+
+  static Medication? fromResponse(dynamic body) => fromJson(_data(body));
+
+  static List<Medication> listFromResponse(dynamic body) =>
+      _list(_data(body), fromJson);
+}
+
+/// What the editor sends (POST, or PUT for an edit).
+class MedicationDraft {
+  const MedicationDraft({
+    required this.setting,
+    required this.name,
+    this.drugId,
+    this.genericId,
+    this.strength,
+    this.form,
+    this.route,
+    this.dose,
+    this.doseUnit,
+    this.frequency,
+    this.startDate,
+    this.endDate,
+    this.ongoing = true,
+    this.indicationCode,
+    this.indicationText,
+    this.adherence,
+    this.episodeId,
+  });
+
+  final MedicationSetting setting;
+  final String name;
+  final String? drugId;
+  final String? genericId;
+  final String? strength;
+  final String? form;
+  final String? route;
+  final String? dose;
+  final String? doseUnit;
+  final String? frequency;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final bool ongoing;
+  final String? indicationCode;
+  final String? indicationText;
+  final String? adherence;
+
+  /// `patient_classification_id`; null for current/home medicines.
+  final String? episodeId;
+
+  factory MedicationDraft.of(Medication m) => MedicationDraft(
+    setting: m.setting,
+    name: m.name,
+    drugId: m.drugId,
+    genericId: m.genericId,
+    strength: m.strength,
+    form: m.form,
+    route: m.route,
+    dose: m.dose,
+    doseUnit: m.doseUnit,
+    frequency: m.frequency,
+    startDate: m.startDate,
+    endDate: m.endDate,
+    ongoing: m.ongoing,
+    indicationCode: m.indicationCode,
+    indicationText: m.indicationText,
+    adherence: m.adherence,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'setting': setting.value,
+    'name_text': name,
+    'drug_id': drugId,
+    'generic_id': genericId,
+    'strength': strength,
+    'form': form,
+    'route': route,
+    'dose': dose,
+    'dose_unit': doseUnit,
+    'frequency': frequency,
+    'start_date': startDate == null ? null : _day(startDate!),
+    'end_date': ongoing || endDate == null ? null : _day(endDate!),
+    'ongoing': ongoing,
+    'indication_icd10': indicationCode,
+    'indication_text': indicationText,
+    'adherence': adherence,
+    'patient_classification_id': episodeId,
+  };
+}
+
+class MedicationOption {
+  const MedicationOption({
+    required this.value,
+    required this.label,
+    this.labelAr,
+  });
+
+  final String value;
+  final String label;
+  final String? labelAr;
+
+  String labelFor(String lang) =>
+      lang == 'ar' && labelAr != null ? labelAr! : label;
+
+  static MedicationOption? fromJson(dynamic raw) {
+    if (raw is String) return MedicationOption(value: raw, label: raw);
+    if (raw is! Map) return null;
+    final value = _str(raw['value']);
+    if (value == null) return null;
+    return MedicationOption(
+      value: value,
+      label: _str(raw['label_en']) ?? _str(raw['label']) ?? value,
+      labelAr: _str(raw['label_ar']),
+    );
+  }
+}
+
+/// `GET v4/medication-options`, grouped by type. Accepts a map of lists
+/// or a flat list whose rows carry `type`.
+class MedicationOptions {
+  const MedicationOptions(this.byType);
+
+  final Map<String, List<MedicationOption>> byType;
+
+  static const empty = MedicationOptions({});
+
+  List<MedicationOption> of(String type) => byType[type] ?? const [];
+
+  List<MedicationOption> get routes => of('routes');
+  List<MedicationOption> get frequencies => of('frequencies');
+  List<MedicationOption> get forms => of('forms');
+  List<MedicationOption> get doseUnits => of('dose_units');
+  List<MedicationOption> get adherence => of('adherence');
+  List<MedicationOption> get stopReasons => of('stop_reasons');
+
+  /// Label of [value] in [type], else the value itself.
+  String label(String type, String? value, String lang) {
+    if (value == null) return '';
+    for (final o in of(type)) {
+      if (o.value == value) return o.labelFor(lang);
+    }
+    return value;
+  }
+
+  static const _plural = {
+    'route': 'routes',
+    'frequency': 'frequencies',
+    'form': 'forms',
+    'dose_unit': 'dose_units',
+    'stop_reason': 'stop_reasons',
+  };
+
+  factory MedicationOptions.fromResponse(dynamic body) {
+    final data = _data(body);
+    final out = <String, List<MedicationOption>>{};
+    if (data is Map) {
+      for (final e in data.entries) {
+        final key = _plural['${e.key}'] ?? '${e.key}';
+        out[key] = _list(e.value, MedicationOption.fromJson);
+      }
+    } else if (data is List) {
+      for (final row in data) {
+        if (row is! Map) continue;
+        final type = _str(row['type']);
+        final o = MedicationOption.fromJson(row);
+        if (type == null || o == null) continue;
+        (out[_plural[type] ?? type] ??= []).add(o);
+      }
+    }
+    return MedicationOptions(out);
+  }
+}
+
+// Drug directory (P4-L2)
+
+class DrugProduct {
+  const DrugProduct({
+    required this.id,
+    this.genericId,
+    this.tradeNameEn,
+    this.tradeNameAr,
+    this.strength,
+    this.form,
+    this.route,
+    this.drugClass,
+    this.pending = false,
+    this.isMine = false,
+    this.manufacturer,
+  });
+
+  final String id;
+  final String? genericId;
+  final String? tradeNameEn;
+  final String? tradeNameAr;
+  final String? strength;
+  final String? form;
+  final String? route;
+  final String? drugClass;
+
+  /// Added by a doctor, waiting for admin review.
+  final bool pending;
+  final bool isMine;
+  final String? manufacturer;
+
+  String nameFor(String lang) =>
+      (lang == 'ar'
+          ? tradeNameAr ?? tradeNameEn
+          : tradeNameEn ?? tradeNameAr) ??
+      '';
+
+  static DrugProduct? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    if (id == null) return null;
+    return DrugProduct(
+      id: id,
+      genericId: _str(raw['generic_id']),
+      tradeNameEn: _str(raw['trade_name_en']),
+      tradeNameAr: _str(raw['trade_name_ar']),
+      strength: _str(raw['strength']),
+      form: _str(raw['form']),
+      route: _str(raw['route']),
+      drugClass: _str(raw['drug_class']),
+      pending: raw['status'] == 'pending',
+      isMine: raw['is_mine'] == true,
+      manufacturer: _str(raw['manufacturer']),
+    );
+  }
+
+  static DrugProduct? fromResponse(dynamic body) => fromJson(_data(body));
+}
+
+class DrugGeneric {
+  const DrugGeneric({
+    required this.id,
+    required this.name,
+    this.nameAr,
+    this.drugClass,
+    this.ingredients = const [],
+    this.products = const [],
+    this.productsCount = 0,
+  });
+
+  final String id;
+  final String name;
+  final String? nameAr;
+  final String? drugClass;
+  final List<String> ingredients;
+  final List<DrugProduct> products;
+  final int productsCount;
+
+  String nameFor(String lang) =>
+      lang == 'ar' && nameAr != null ? nameAr! : name;
+
+  static DrugGeneric? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    final products = _list(raw['products'], DrugProduct.fromJson);
+    return DrugGeneric(
+      id: id,
+      name: name,
+      nameAr: _str(raw['name_ar']),
+      drugClass: _str(raw['drug_class']),
+      ingredients: _list(
+        raw['ingredients'],
+        (i) => i is Map ? _str(i['name']) : _str(i),
+      ),
+      products: products,
+      productsCount: _num(raw['products_count'])?.toInt() ?? products.length,
+    );
+  }
+}
+
+class DrugSearchResult {
+  const DrugSearchResult({
+    this.generics = const [],
+    this.unlinked = const [],
+    this.hasMore = false,
+    this.page = 1,
+  });
+
+  final List<DrugGeneric> generics;
+
+  /// The doctor's own drugs with no generic yet (page 1 only).
+  final List<DrugProduct> unlinked;
+  final bool hasMore;
+  final int page;
+
+  bool get isEmpty => generics.isEmpty && unlinked.isEmpty;
+
+  factory DrugSearchResult.fromResponse(dynamic body) {
+    final meta = body is Map ? body['meta'] : null;
+    final page = meta is Map ? _num(meta['current_page'])?.toInt() ?? 1 : 1;
+    final last = meta is Map ? _num(meta['last_page'])?.toInt() ?? 1 : 1;
+    return DrugSearchResult(
+      generics: _list(_data(body), DrugGeneric.fromJson),
+      unlinked: _list(
+        body is Map ? body['unlinked_products'] : null,
+        DrugProduct.fromJson,
+      ),
+      hasMore: page < last,
+      page: page,
+    );
+  }
+}
+
+/// A patient number on the drug card (eGFR CKD-EPI, CrCl Cockcroft-Gault).
+class DrugPatientValue {
+  const DrugPatientValue({
+    required this.value,
+    this.unit,
+    this.method,
+    this.creatinine,
+    this.creatinineDate,
+    this.weightKg,
+    this.weightDate,
+  });
+
+  final num value;
+  final String? unit;
+  final String? method;
+  final num? creatinine;
+  final DateTime? creatinineDate;
+  final num? weightKg;
+  final DateTime? weightDate;
+
+  static DrugPatientValue? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final value = _num(raw['value']);
+    if (value == null) return null;
+    return DrugPatientValue(
+      value: value,
+      unit: _str(raw['unit']),
+      method: _str(raw['method']),
+      creatinine: _num(raw['creatinine']),
+      creatinineDate: _date(raw['creatinine_date']),
+      weightKg: _num(raw['weight_kg']),
+      weightDate: _date(raw['weight_date']),
+    );
+  }
+}
+
+/// `GET v4/drugs/generics/{id}?patient_id=`.
+class DrugCardData {
+  const DrugCardData({
+    required this.generic,
+    this.forms = const [],
+    this.strengths = const [],
+    this.routes = const [],
+    this.referenceEn,
+    this.referenceAr,
+    this.referenceUrl,
+    this.egfr,
+    this.crcl,
+    this.visibleFields,
+  });
+
+  final DrugGeneric generic;
+  final List<String> forms;
+  final List<String> strengths;
+  final List<String> routes;
+  final String? referenceEn;
+  final String? referenceAr;
+  final String? referenceUrl;
+  final DrugPatientValue? egfr;
+  final DrugPatientValue? crcl;
+
+  /// `meta.visible_fields`; null when the server doesn't send it.
+  final Set<String>? visibleFields;
+
+  bool get hasReference => referenceEn != null || referenceAr != null;
+
+  String? referenceFor(String lang) =>
+      lang == 'ar' ? referenceAr ?? referenceEn : referenceEn ?? referenceAr;
+
+  bool shows(String field) => visibleFields?.contains(field) ?? true;
+
+  factory DrugCardData.fromResponse(dynamic body) {
+    final data = _data(body);
+    final generic = DrugGeneric.fromJson(data);
+    if (data is! Map || generic == null) {
+      throw const FormatException('drug card without data');
+    }
+    final ref = data['renal_reference'];
+    final patient = data['patient'];
+    final meta = body is Map ? body['meta'] : null;
+    final visible = meta is Map ? meta['visible_fields'] : null;
+    return DrugCardData(
+      generic: generic,
+      forms: _list(data['forms'], _str),
+      strengths: _list(data['strengths'], _str),
+      routes: _list(data['routes'], _str),
+      referenceEn: ref is Map ? _str(ref['text_en']) : null,
+      referenceAr: ref is Map ? _str(ref['text_ar']) : null,
+      referenceUrl: ref is Map ? _str(ref['url']) : null,
+      egfr: patient is Map ? DrugPatientValue.fromJson(patient['egfr']) : null,
+      crcl: patient is Map
+          ? DrugPatientValue.fromJson(patient['crcl_cg'])
+          : null,
+      visibleFields: visible is List ? visible.map((e) => '$e').toSet() : null,
+    );
+  }
+}

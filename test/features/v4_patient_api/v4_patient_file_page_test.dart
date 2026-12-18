@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
+import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -16,12 +18,20 @@ dynamic _c(String name) =>
     jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
 
 class _Repo implements PatientFileRepository {
+  _Repo({this.medications = false});
+
+  final bool medications;
   int loads = 0;
 
   @override
   Future<PatientOverview> overview(String patientId) async {
     loads++;
-    return PatientOverview.fromResponse(_c('patient-overview-owner.json'));
+    final body = _c('patient-overview-owner.json') as Map;
+    if (medications) {
+      final data = body['data'] as Map;
+      data['features'] = {...?(data['features'] as Map?), 'medications': true};
+    }
+    return PatientOverview.fromResponse(body);
   }
 
   @override
@@ -35,6 +45,25 @@ class _Repo implements PatientFileRepository {
   @override
   Future<List<PatientFileItem>> files(String patientId) async =>
       PatientFileItem.listFromResponse(_c('patient-files.json'));
+}
+
+class _Meds implements MedicationsApi {
+  @override
+  Future<List<Medication>> medications(String patientId) async => [
+    Medication.fromJson({
+      'id': 1,
+      'setting': 'current',
+      'name_text': 'Amlodipine',
+      'ongoing': true,
+    })!,
+  ];
+
+  @override
+  Future<MedicationOptions> options() async => MedicationOptions.empty;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 class _Api implements PatientApiV4 {
@@ -124,7 +153,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('overview-kidney-function')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('overview-kidney-function')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('overview-trends')), findsOneWidget);
     expect(find.byKey(const ValueKey('overview-discussion')), findsOneWidget);
     // Offer is off: not just created, and no AI entry.
@@ -158,5 +190,31 @@ void main() {
       find.descendant(of: card, matching: find.text('AKI stage')),
       findsNothing,
     );
+  }, variant: desktopWidths);
+
+  testWidgets('Medications tab only with features.medications', (tester) async {
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(medications: on),
+          api: _Api(),
+          medicationsApi: _Meds(),
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(false);
+    expect(find.text('Medications'), findsNothing);
+
+    await pump(true);
+    await tester.tap(find.text('Medications').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('meds-setting-current')), findsOneWidget);
+    expect(find.byKey(const ValueKey('med-row-1')), findsOneWidget);
   }, variant: desktopWidths);
 }

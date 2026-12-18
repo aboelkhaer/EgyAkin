@@ -186,6 +186,7 @@ class PatientOverview {
     this.suggestions = const [],
     this.canEdit = true,
     this.aiEntry = false,
+    this.medications = false,
   });
 
   final String id;
@@ -197,6 +198,10 @@ class PatientOverview {
   /// `features.ai_entry`: the Add data (AI) sheet exists (Phase 4). Absent
   /// is false, so its banner and buttons stay hidden.
   final bool aiEntry;
+
+  /// `features.medications`: the Medications tab exists (Phase 4). Absent
+  /// is false, so the tab stays hidden.
+  final bool medications;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -280,6 +285,9 @@ class PatientOverview {
       aiEntry:
           data['features'] is Map &&
           (data['features'] as Map)['ai_entry'] == true,
+      medications:
+          data['features'] is Map &&
+          (data['features'] as Map)['medications'] == true,
     );
   }
 }
