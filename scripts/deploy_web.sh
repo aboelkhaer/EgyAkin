@@ -86,11 +86,19 @@ done
 # Old hashed bundles in build/web would otherwise be uploaded too.
 rm -rf build/web
 GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com}"
+APPLE_SERVICE_ID="${APPLE_SERVICE_ID:-com.incodeco.EgyAkin.web}"
+if [[ "$ENV_NAME" == "prod" ]]; then
+  APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-https://egyakin.com/callbacks/sign_in_with_apple}"
+else
+  APPLE_REDIRECT_URI="${APPLE_REDIRECT_URI:-https://test.egyakin.com/callbacks/sign_in_with_apple}"
+fi
 
 fvm spawn "$FLUTTER_VERSION" pub get
 fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons \
   --base-href "$BASE_HREF" \
-  --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}"
+  --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}" \
+  --dart-define="APPLE_SERVICE_ID=${APPLE_SERVICE_ID}" \
+  --dart-define="APPLE_REDIRECT_URI=${APPLE_REDIRECT_URI}"
 
 restore
 trap - EXIT

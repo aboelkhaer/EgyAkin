@@ -17,7 +17,7 @@ abstract final class OAuthWebConfig {
 
   static const appleServiceId = String.fromEnvironment(
     'APPLE_SERVICE_ID',
-    defaultValue: '',
+    defaultValue: 'com.incodeco.EgyAkin.web',
   );
 
   /// Must match a Return URL registered on the Apple Services ID.
