@@ -25,6 +25,9 @@ import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dar
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
+import 'package:egy_akin/features/v4_insights/presentation/insights_cubit.dart';
+import 'package:egy_akin/features/v4_insights/presentation/insights_widgets.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
@@ -64,7 +67,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.reportApi,
     this.templatesApi,
     this.aiEntry,
+    this.insightsApi,
   });
+
+  /// Insights (4.11); used only with `features.insights`.
+  final InsightsApi? insightsApi;
 
   /// Add data (4.1–4.3) for this patient; defaults to the app's AI draft
   /// API. Used only with `features.ai_entry`.
@@ -178,6 +185,44 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       )..load();
 
   AiEntry? _ai;
+  InsightsCubit? _insights;
+
+  InsightsCubit? _insightsFor(PatientOverview o) {
+    if (!o.insights) return null;
+    final api =
+        widget.insightsApi ??
+        (sl.isRegistered<InsightsApi>() ? sl<InsightsApi>() : null);
+    if (api == null) return null;
+    return _insights ??= InsightsCubit(
+      api,
+      patientId,
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    );
+  }
+
+  /// The insights strip of one section, or null without `features.insights`.
+  Widget Function(ValueChanged<String> focus)? _insightsHeader(
+    BuildContext context,
+    String episodeId,
+    String sectionId, {
+    bool canEdit = true,
+  }) {
+    final state = context.read<PatientFileCubit>().state;
+    final cubit = state is PatientFileReady
+        ? _insightsFor(state.overview)
+        : null;
+    if (cubit == null) return null;
+    final dismiss = canEdit && state is PatientFileReady && state.overview.canEdit;
+    return (focus) => BlocProvider.value(
+      value: cubit,
+      child: InsightsStrip(
+        episodeId: episodeId,
+        sectionId: sectionId,
+        onGoToField: focus,
+        canDismiss: dismiss,
+      ),
+    );
+  }
 
   /// Bumped after each AI flow so the pending-draft banner reads again.
   int _aiTick = 0;
@@ -258,6 +303,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     _trends?.close();
     _report?.close();
     _suggestions?.close();
+    _insights?.close();
     super.dispose();
   }
 
@@ -306,6 +352,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
             _aiOn(a) != _aiOn(b) ||
+            _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
           episodeTabKey: 'data',
@@ -352,6 +399,14 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                         DataTab(
                           canEdit: state.overview.canEdit,
                           wide: constraints.maxWidth >= 900,
+                          sectionHeader: _insightsFor(state.overview) == null
+                              ? null
+                              : (episodeId, sectionId, focus) =>
+                                    _insightsHeader(
+                                      context,
+                                      episodeId,
+                                      sectionId,
+                                    )!(focus),
                         ),
                         if (state.files.isNotEmpty)
                           FilesCard(files: state.files, onOpen: _openFile),
@@ -521,6 +576,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     }
   }
 
+  static bool _insightsOn(PatientFileState s) =>
+      s is PatientFileReady && s.overview.insights;
+
   static bool _aiOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.aiEntry && s.overview.canEdit;
 
@@ -579,6 +637,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           sectionId: sectionId,
           title: section.nameFor(lang),
           canEdit: canEdit,
+          header: _insightsHeader(context, owner, sectionId, canEdit: canEdit),
         ),
       ),
     );
@@ -619,6 +678,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           title: section?.nameFor(lang) ?? '',
           focusQuestionId: questionId,
           canEdit: canEdit,
+          header: _insightsHeader(context, owner, sectionId, canEdit: canEdit),
         ),
       ),
     );
@@ -640,9 +700,21 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final cubit = context.read<PatientFileCubit>();
     final navigator = Navigator.of(context);
     final fileState = cubit.state;
+    final insights = fileState is PatientFileReady
+        ? _insightsFor(fileState.overview)
+        : null;
     await navigator.push(
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
+          insightsFooter: insights?.state.footer,
+          onInsightShown: insights == null
+              ? null
+              : (i) => insights.shown(episode.id, i),
+          onInsightGoToField: insights?.wentToField,
+          onDismissInsight: insights == null
+              ? null
+              : (i, reason, note) =>
+                    insights.dismiss(episode.id, i, reason, note: note),
           calculated: CalculatedForYouCard.from(
             fileState is PatientFileReady ? fileState.summary : null,
           ),

@@ -195,6 +195,7 @@ class PatientOverview {
     this.labTrends = false,
     this.report = false,
     this.treatmentTemplates = false,
+    this.insights = false,
   });
 
   final String id;
@@ -219,6 +220,9 @@ class PatientOverview {
 
   /// `features.treatment_templates`: discharge templates exist (task 25).
   final bool treatmentTemplates;
+
+  /// `features.insights`: rule insights on sections and Review (4.11).
+  final bool insights;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -314,6 +318,9 @@ class PatientOverview {
       treatmentTemplates:
           data['features'] is Map &&
           (data['features'] as Map)['treatment_templates'] == true,
+      insights:
+          data['features'] is Map &&
+          (data['features'] as Map)['insights'] == true,
     );
   }
 }

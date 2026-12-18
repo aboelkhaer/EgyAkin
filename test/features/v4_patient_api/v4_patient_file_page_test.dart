@@ -9,6 +9,8 @@ import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
@@ -146,6 +148,44 @@ class _Ai implements AiDraftApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+}
+
+class _Insights implements InsightsApi {
+  final dismissed = <String>[];
+
+  @override
+  Future<InsightList> insights(
+    String patientId, {
+    String? episodeId,
+    String? sectionId,
+  }) async => const InsightList();
+
+  @override
+  Future<void> dismiss(
+    String patientId,
+    String rule,
+    InsightDismissReason reason, {
+    String? note,
+    String? episodeId,
+  }) async => dismissed.add('$rule|${reason.value}|$episodeId');
+}
+
+/// Review with one open insight.
+class _InsightApi extends _Api {
+  @override
+  Future<CompletenessReport> review(
+    String patientId, {
+    String? episodeId,
+  }) async => const CompletenessReport(
+    percent: 60,
+    insights: [
+      ReviewWarning(
+        message: 'No urine ACR in the last 12 months.',
+        ruleKey: 'ckd_urine_acr',
+        severity: 'info',
+      ),
+    ],
+  );
 }
 
 class _Api implements PatientApiV4 {
@@ -441,5 +481,45 @@ void main() {
     await tester.tap(quick);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('add-data-paste-step')), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Review insights dismiss only with features.insights', (
+    tester,
+  ) async {
+    final insights = _Insights();
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(features: {'insights': on}),
+          api: _InsightApi(),
+          insightsApi: insights,
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('patient-file-review')));
+      await tester.pumpAndSettle();
+    }
+
+    final dismiss = find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr'));
+    await pump(false);
+    expect(find.text('No urine ACR in the last 12 months.'), findsOneWidget);
+    expect(dismiss, findsNothing);
+    Navigator.of(tester.element(find.byType(ReviewScreen))).pop();
+    await tester.pumpAndSettle();
+
+    await pump(true);
+    await tester.ensureVisible(dismiss);
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('insight-reason-not_relevant')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('insight-dismiss-send')));
+    await tester.pumpAndSettle();
+    expect(insights.dismissed, ['ckd_urine_acr|not_relevant|7']);
+    expect(find.text('No urine ACR in the last 12 months.'), findsNothing);
   }, variant: desktopWidths);
 }

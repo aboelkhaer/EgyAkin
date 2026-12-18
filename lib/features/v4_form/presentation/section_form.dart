@@ -29,11 +29,16 @@ class SectionFormView extends StatefulWidget {
     this.canEdit = true,
     this.focusQuestionId,
     this.footer,
+    this.header,
   });
 
   final String episodeId;
   final String sectionId;
   final bool canEdit;
+
+  /// Above the questions (insights, 4.11); gets a callback that highlights
+  /// and scrolls to a question of this section.
+  final Widget Function(ValueChanged<String> focus)? header;
 
   /// Highlighted and scrolled to (search result, "Go to field").
   final String? focusQuestionId;
@@ -48,18 +53,26 @@ class _SectionFormViewState extends State<SectionFormView> {
   /// state cleared) so fields rebuild with the new values.
   int _revision = 0;
   final _focusKey = GlobalKey();
+  late String? _focus = widget.focusQuestionId;
 
   @override
   void initState() {
     super.initState();
-    if (widget.focusQuestionId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = _focusKey.currentContext;
-        if (ctx != null && ctx.mounted) {
-          Scrollable.ensureVisible(ctx, alignment: .2);
-        }
-      });
-    }
+    if (_focus != null) _scrollToFocus();
+  }
+
+  void _scrollToFocus() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _focusKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx, alignment: .2);
+      }
+    });
+  }
+
+  void _focusOn(String questionId) {
+    setState(() => _focus = questionId);
+    _scrollToFocus();
   }
 
   static FormSection? _find(List<FormSection> list, String id) {
@@ -87,6 +100,7 @@ class _SectionFormViewState extends State<SectionFormView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ?widget.header?.call(_focusOn),
             if (section.locked)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -193,7 +207,7 @@ class _SectionFormViewState extends State<SectionFormView> {
         status: status,
         enabled: editable && cubit.isEditable(q),
         shownBecause: because,
-        highlighted: q.id == widget.focusQuestionId,
+        highlighted: q.id == _focus,
         serverMessage: state.messages[widget.episodeId]?[q.id]?.text,
         serverRefused:
             state.messages[widget.episodeId]?[q.id]?.refused ?? false,
@@ -254,7 +268,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           ],
         );
       }
-      if (q.id == widget.focusQuestionId) {
+      if (q.id == _focus) {
         field = KeyedSubtree(key: _focusKey, child: field);
       }
       out.add(
@@ -448,9 +462,11 @@ class SectionFormPage extends StatelessWidget {
     required this.title,
     this.canEdit = true,
     this.focusQuestionId,
+    this.header,
   });
 
   final DataTabCubit cubit;
+  final Widget Function(ValueChanged<String> focus)? header;
   final String episodeId;
   final String sectionId;
   final String title;
@@ -469,6 +485,7 @@ class SectionFormPage extends StatelessWidget {
           sectionId: sectionId,
           canEdit: canEdit,
           focusQuestionId: focusQuestionId,
+          header: header,
         ),
       ),
     );

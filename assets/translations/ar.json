@@ -1831,5 +1831,14 @@
   "Start recording": "ابدأ التسجيل",
   "Take a photo": "التقط صورة",
   "Up to 10 files at a time.": "حتى 10 ملفات في المرة الواحدة.",
-  "Uploading…": "جارٍ الرفع…"
+  "Uploading…": "جارٍ الرفع…",
+  "EgyAkin suggests; the doctor decides.": "EgyAkin يقترح، والطبيب يقرر.",
+  "Insights · {count}": "ملاحظات · {count}",
+  "Note (optional)": "ملاحظة (اختيارية)",
+  "Open the source": "افتح المصدر",
+  "Reference": "المرجع",
+  "Why dismiss it?": "لماذا تريد إخفاءها؟",
+  "Not relevant for this patient": "لا تنطبق على هذا المريض",
+  "Already done": "تم بالفعل",
+  "The rule looks wrong": "القاعدة تبدو خاطئة"
 }

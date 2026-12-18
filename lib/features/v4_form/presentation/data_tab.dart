@@ -15,9 +15,22 @@ typedef OpenSection =
 /// (open first, submitted ones collapsed with a lock). Lives inside the
 /// file's scroll view, so it does not scroll by itself.
 class DataTab extends StatefulWidget {
-  const DataTab({super.key, this.canEdit = true, this.wide = false});
+  const DataTab({
+    super.key,
+    this.canEdit = true,
+    this.wide = false,
+    this.sectionHeader,
+  });
 
   final bool canEdit;
+
+  /// Above an open section's questions (insights, 4.11).
+  final Widget Function(
+    String episodeId,
+    String sectionId,
+    ValueChanged<String> focus,
+  )?
+  sectionHeader;
 
   /// Desktop: section list on the start side, the open section beside it.
   final bool wide;
@@ -59,9 +72,18 @@ class _DataTabState extends State<DataTab> {
           title: section.nameFor(context.currentLocale?.languageCode ?? 'en'),
           canEdit: canEdit,
           focusQuestionId: questionId,
+          header: _header(episodeId, section.id),
         ),
       ),
     );
+  }
+
+  Widget Function(ValueChanged<String>)? _header(
+    String episodeId,
+    String sectionId,
+  ) {
+    final make = widget.sectionHeader;
+    return make == null ? null : (focus) => make(episodeId, sectionId, focus);
   }
 
   @override
@@ -92,6 +114,7 @@ class _DataTabState extends State<DataTab> {
                   episodeId: open.episodeId,
                   sectionId: open.sectionId,
                   focusQuestionId: open.questionId,
+                  header: _header(open.episodeId, open.sectionId),
                   canEdit: widget.canEdit &&
                       (episode.isEmpty || episode.first.isOpen),
                 ),

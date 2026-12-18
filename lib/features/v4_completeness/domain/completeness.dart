@@ -56,7 +56,24 @@ class ReviewWarning {
     this.sectionId,
     this.ruleKey,
     this.severity,
+    this.ruleId,
+    this.version,
+    this.kind,
+    this.referenceText,
+    this.referenceUrl,
   });
+
+  /// Insights (P4-L6): the rule's id and version, its kind and reference.
+  final String? ruleId;
+  final String? version;
+  final String? kind;
+  final String? referenceText;
+  final String? referenceUrl;
+
+  /// What dismiss sends: the rule key, else its id.
+  String? get rule => ruleKey ?? ruleId;
+
+  bool get hasReference => referenceText != null || referenceUrl != null;
 
   /// `info`, `review` or `warning` (rules); null for out-of-range values.
   final String? severity;
@@ -80,9 +97,19 @@ class ReviewWarning {
           ? ids.map((e) => e.toString()).toList()
           : [if (single != null) single],
       sectionId: raw['section_id']?.toString(),
-      ruleKey: raw['rule_key']?.toString(),
+      ruleKey: _s(raw['rule_key']) ?? _s(raw['rule']),
       severity: raw['severity']?.toString(),
+      ruleId: _s(raw['rule_id']),
+      version: _s(raw['rule_version']) ?? _s(raw['version']),
+      kind: _s(raw['kind']),
+      referenceText: _s(raw['reference_text']),
+      referenceUrl: _s(raw['reference_url']),
     );
+  }
+
+  static String? _s(dynamic v) {
+    final s = v?.toString().trim();
+    return s == null || s.isEmpty ? null : s;
   }
 }
 
