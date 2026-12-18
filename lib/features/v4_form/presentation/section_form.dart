@@ -128,6 +128,8 @@ class _SectionFormViewState extends State<SectionFormView> {
                 ),
               ),
             ..._sectionBody(context, reader, section, editable, true),
+            if (editable && cubit.canSave)
+              _SaveBar(episodeId: widget.episodeId, section: section),
             if (widget.footer != null) ...[
               const SizedBox(height: 16),
               widget.footer!,
@@ -147,6 +149,7 @@ class _SectionFormViewState extends State<SectionFormView> {
   ) {
     final c = context.nl;
     final cubit = context.read<DataTabCubit>();
+    final state = cubit.state;
     final visible = parentVisible && reader.sectionVisible(section);
     if (!visible) return const [];
     final out = <Widget>[];
@@ -163,6 +166,15 @@ class _SectionFormViewState extends State<SectionFormView> {
         enabled: editable,
         shownBecause: because,
         highlighted: q.id == widget.focusQuestionId,
+        serverMessage: state.messages[widget.episodeId]?[q.id]?.text,
+        serverRefused:
+            state.messages[widget.episodeId]?[q.id]?.refused ?? false,
+        onConfirm: answer == null || !cubit.canSave
+            ? null
+            : () {
+                cubit.confirmOne(widget.episodeId, q.id, answer);
+                setState(() => _revision++);
+              },
         onChanged: (a) {
           final wasState = answer?.isPickedState == true;
           cubit.setAnswer(widget.episodeId, q.id, a);
@@ -241,6 +253,102 @@ class _SectionFormViewState extends State<SectionFormView> {
           .replaceAll('{value}', value.map(context.tr).join(', '));
     }
     return null;
+  }
+}
+
+/// "Confirm all unchanged" and "Save" under a section (spec 2.7). Edits
+/// stay in the cubit until saved, also when the doctor leaves the page.
+class _SaveBar extends StatelessWidget {
+  const _SaveBar({required this.episodeId, required this.section});
+
+  final String episodeId;
+  final FormSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<DataTabCubit>();
+    final state = cubit.state;
+    final reader = cubit.readerFor(episodeId);
+    final key = DataTabState.sectionKey(episodeId, section.id);
+    final saving = state.saving.contains(key);
+    final pending = cubit.pendingItems(episodeId, section.id).length;
+    final toConfirm = reader == null
+        ? 0
+        : section.allQuestions
+              .where((q) => reader.statusOf(q) == QuestionStatus.toConfirm)
+              .where((q) => reader.answerOf(q)?.isCarriedUnconfirmed == true)
+              .length;
+    final error = state.saveErrors[key];
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (error != null) ...[
+            NLNotice(
+              key: const ValueKey('section-save-error'),
+              kind: error == SectionSaveError.offline
+                  ? NLNoticeKind.warning
+                  : NLNoticeKind.danger,
+              text: switch (error) {
+                SectionSaveError.offline => context.tr(
+                  'Saving needs internet. Your answers stay here.',
+                ),
+                SectionSaveError.invalid => context.tr(
+                  'Some answers were not saved. Check the marked fields.',
+                ),
+                SectionSaveError.failed => context.tr(
+                  'Could not save. Try again.',
+                ),
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (toConfirm > 0) ...[
+            NLSecondaryButton(
+              key: const ValueKey('confirm-all'),
+              label: context
+                  .tr('Confirm all unchanged ({n})')
+                  .replaceAll('{n}', '$toConfirm'),
+              leading: const Icon(Icons.done_all_rounded),
+              onPressed: saving
+                  ? null
+                  : () => cubit.confirmAll(episodeId, section.id),
+            ),
+            const SizedBox(height: 10),
+          ],
+          NLPrimaryButton(
+            key: const ValueKey('section-save'),
+            label: pending == 0
+                ? context.tr('Saved')
+                : context
+                      .tr('Save {n} changes')
+                      .replaceAll('{n}', '$pending'),
+            arrow: false,
+            loading: saving,
+            loadingLabel: context.tr('Saving'),
+            onPressed: pending == 0 || saving
+                ? null
+                : () async {
+                    final messenger = ScaffoldMessenger.maybeOf(context);
+                    final savedText = context.tr('Saved');
+                    final saved = await cubit.saveSection(
+                      episodeId,
+                      section.id,
+                    );
+                    if (saved) {
+                      messenger?.showSnackBar(
+                        SnackBar(
+                          key: const ValueKey('section-saved'),
+                          content: Text(savedText),
+                        ),
+                      );
+                    }
+                  },
+          ),
+        ],
+      ),
+    );
   }
 }
 

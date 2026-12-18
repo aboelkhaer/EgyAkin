@@ -114,6 +114,19 @@ class PatientApiV4 {
 
   // Episodes
 
+  /// Batch save. Each item: `{question_id, episode_id?, value?, other?,
+  /// state?}`; `episode_id` null for patient-level questions.
+  Future<AnswersSaveResult> saveAnswers(
+    String patientId,
+    List<Map<String, dynamic>> answers,
+  ) async => AnswersSaveResult.fromResponse(
+    await _send(
+      'PUT',
+      '/patients/$patientId/answers',
+      body: {'answers': answers},
+    ),
+  );
+
   Future<PatientEpisode?> addClassification(
     String patientId,
     Map<String, dynamic> body,

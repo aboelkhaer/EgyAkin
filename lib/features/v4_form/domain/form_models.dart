@@ -483,3 +483,52 @@ abstract final class FormValues {
     return _num(_str(v)?.replaceAll(',', '.'));
   }
 }
+
+/// A soft range warning from a save (the value was kept).
+class AnswerWarning {
+  const AnswerWarning({required this.questionId, required this.message});
+
+  final String questionId;
+  final String message;
+
+  static AnswerWarning? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['question_id']);
+    final message = _str(raw['message']);
+    if (id == null || message == null) return null;
+    return AnswerWarning(questionId: id, message: message);
+  }
+}
+
+/// `PUT v4/patients/{id}/answers` (P2-L10 contract, provisional).
+class AnswersSaveResult {
+  const AnswersSaveResult({
+    this.warnings = const [],
+    this.percent,
+    this.missingCount,
+    this.joinedAs,
+  });
+
+  final List<AnswerWarning> warnings;
+  final int? percent;
+  final int? missingCount;
+
+  /// "contributor" when this save made the doctor a contributor.
+  final String? joinedAs;
+
+  factory AnswersSaveResult.fromResponse(dynamic body) {
+    final data = body is Map ? body['data'] : null;
+    if (data is! Map) return const AnswersSaveResult();
+    final completeness = data['completeness'];
+    return AnswersSaveResult(
+      warnings: _list(data['warnings'], AnswerWarning.fromJson),
+      percent: completeness is Map
+          ? _num(completeness['percent'])?.toInt()
+          : null,
+      missingCount: completeness is Map
+          ? _num(completeness['missing_count'])?.toInt()
+          : null,
+      joinedAs: _str(data['joined_as']),
+    );
+  }
+}

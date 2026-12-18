@@ -1572,5 +1572,12 @@
   "{count} patients": "{count} patients",
   "This invite has expired. Ask the center lead for a new link.": "This invite has expired. Ask the center lead for a new link.",
   "Cases you enter belong to this doctor. You never see the patient’s identity.": "Cases you enter belong to this doctor. You never see the patient’s identity.",
-  "An admin reviews new centers. You can use it right away.": "An admin reviews new centers. You can use it right away."
+  "An admin reviews new centers. You can use it right away.": "An admin reviews new centers. You can use it right away.",
+  "From the last episode. Still right?": "From the last episode. Still right?",
+  "Saving needs internet. Your answers stay here.": "Saving needs internet. Your answers stay here.",
+  "Some answers were not saved. Check the marked fields.": "Some answers were not saved. Check the marked fields.",
+  "Could not save. Try again.": "Could not save. Try again.",
+  "Confirm all unchanged ({n})": "Confirm all unchanged ({n})",
+  "Save {n} changes": "Save {n} changes",
+  "Saving": "Saving"
 }

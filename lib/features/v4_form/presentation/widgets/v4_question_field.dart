@@ -23,7 +23,11 @@ class V4QuestionField extends StatelessWidget {
     this.highlighted = false,
     this.serverMessage,
     this.serverRefused = false,
+    this.onConfirm,
   });
+
+  /// Confirms a carried pre-fill as it is ("To confirm"). Null hides it.
+  final VoidCallback? onConfirm;
 
   final FormQuestion question;
   final FormAnswer? answer;
@@ -138,6 +142,29 @@ class V4QuestionField extends StatelessWidget {
             SizedBox(height: ownLabel ? 4 : 8),
           ],
           field,
+          if (status == QuestionStatus.toConfirm &&
+              canEdit &&
+              onConfirm != null &&
+              answer?.isCarriedUnconfirmed == true)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('From the last episode. Still right?'),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  ),
+                  NLLink(
+                    key: ValueKey('confirm-${q.id}'),
+                    label: context.tr('Confirm'),
+                    onTap: onConfirm!,
+                    fontSize: 14,
+                  ),
+                ],
+              ),
+            ),
           if (serverMessage != null && !q.isNumber)
             Padding(
               padding: const EdgeInsets.only(top: 6),

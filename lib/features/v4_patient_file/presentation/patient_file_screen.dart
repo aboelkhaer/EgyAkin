@@ -36,7 +36,13 @@ class PatientFileScreen extends StatefulWidget {
     this.onAddStudy,
     this.notice,
     this.tabs = const [],
+    this.episodeTabKey,
   });
+
+  /// The tab that shows episodes' answers (`data`). When set, opening an
+  /// episode, "Fill missing" and follow-up switch to it before calling
+  /// their callbacks.
+  final String? episodeTabKey;
 
   final ValueChanged<PatientEpisode> onReview;
   final ValueChanged<PatientEpisode> onFillMissing;
@@ -67,6 +73,28 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     unawaited(
       AppAnalytics.track('patient_file_opened', {'is_owner': o.isOwner}),
     );
+  }
+
+  void _showEpisodeTab() {
+    final key = widget.episodeTabKey;
+    if (key == null) return;
+    final i = widget.tabs.indexWhere((t) => t.key == key);
+    if (i >= 0) _selectTab(i + 1);
+  }
+
+  void _openEpisode(String id) {
+    _showEpisodeTab();
+    widget.onOpenEpisode(id);
+  }
+
+  void _fillMissing(PatientEpisode e) {
+    _showEpisodeTab();
+    widget.onFillMissing(e);
+  }
+
+  void _followUp() {
+    _showEpisodeTab();
+    widget.onFollowUp?.call();
   }
 
   void _selectTab(int i) {
@@ -175,6 +203,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                               journey: journey,
                               wide: wide,
                               screen: widget,
+                              openEpisode: _openEpisode,
+                              fillMissingOf: _fillMissing,
+                              followUp: _followUp,
                             )
                           else
                             widget.tabs[_tab - 1].builder(context),
@@ -213,19 +244,25 @@ class _Overview extends StatelessWidget {
     required this.journey,
     required this.wide,
     required this.screen,
+    required this.openEpisode,
+    required this.fillMissingOf,
+    required this.followUp,
   });
 
   final PatientOverview overview;
   final List<JourneyItem> journey;
   final bool wide;
   final PatientFileScreen screen;
+  final ValueChanged<String> openEpisode;
+  final ValueChanged<PatientEpisode> fillMissingOf;
+  final VoidCallback followUp;
 
   @override
   Widget build(BuildContext context) {
     final o = overview;
     final main = o.mainEpisode;
     void fillMissing() {
-      if (main != null) screen.onFillMissing(main);
+      if (main != null) fillMissingOf(main);
     }
 
     final left = <Widget>[
@@ -234,16 +271,16 @@ class _Overview extends StatelessWidget {
       if (ToDoCard.hasItems(o))
         ToDoCard(
           overview: o,
-          onFollowUp: screen.onFollowUp ?? fillMissing,
+          onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
           onFillMissing: fillMissing,
         ),
       RegistriesCard(
         episodes: o.episodes,
-        onOpenEpisode: (e) => screen.onOpenEpisode(e.id),
+        onOpenEpisode: (e) => openEpisode(e.id),
         onManage: screen.onManageRegistries,
       ),
       if (journey.isNotEmpty)
-        JourneyCard(items: journey, onOpenEpisode: screen.onOpenEpisode),
+        JourneyCard(items: journey, onOpenEpisode: openEpisode),
     ];
     // Kidney function, Trends and Discussion cards come with P2-F11.
     final right = <Widget>[
