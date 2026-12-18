@@ -737,10 +737,29 @@ class _RegistriesStep extends StatelessWidget {
           style: type.small.copyWith(color: c.muted),
         ),
         const SizedBox(height: 12),
-        for (final n in s.tree) ...[
+        for (final n in s.tree.where((n) => n.kind != 'control')) ...[
           card(n),
           if (s.selected.contains(n.key))
             for (final ch in n.children) card(ch, child: true),
+        ],
+        // Shown only when the admin makes the control group visible (the
+        // server then sends it).
+        if (s.tree.any((n) => n.kind == 'control')) ...[
+          const SizedBox(height: 8),
+          Text(
+            context.tr('Control group'),
+            key: const ValueKey('add-control-heading'),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final n in s.tree.where((n) => n.kind == 'control')) ...[
+            card(n),
+            if (s.selected.contains(n.key))
+              for (final ch in n.children) card(ch, child: true),
+          ],
         ],
       ],
     );

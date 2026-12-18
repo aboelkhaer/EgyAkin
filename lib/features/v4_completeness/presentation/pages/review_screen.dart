@@ -3,6 +3,8 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
+import '../../../v4_patient_file/domain/patient_summary.dart';
+import '../../../v4_patient_file/presentation/widgets/summary_cards.dart';
 import '../../domain/completeness.dart';
 import '../widgets/completeness_ring.dart';
 import '../widgets/missing_list.dart';
@@ -16,7 +18,12 @@ class ReviewScreen extends StatefulWidget {
     required this.load,
     required this.onGoToField,
     required this.onSubmit,
+    this.calculated = const [],
   });
+
+  /// "Calculated for you" (AKI stage, eGFR, Sobh, BMI; read-only). Empty
+  /// hides the card.
+  final List<CalculatedValue> calculated;
 
   /// `GET v4/patients/{id}/review`.
   final Future<CompletenessReport> Function() load;
@@ -87,6 +94,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           }
           return _ReviewBody(
             report: report,
+            calculated: widget.calculated,
             submitting: _submitting,
             onGoToField: widget.onGoToField,
             onSubmit: () => _submit(report),
@@ -100,12 +108,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
 class _ReviewBody extends StatelessWidget {
   const _ReviewBody({
     required this.report,
+    required this.calculated,
     required this.submitting,
     required this.onGoToField,
     required this.onSubmit,
   });
 
   final CompletenessReport report;
+  final List<CalculatedValue> calculated;
   final bool submitting;
   final void Function(String sectionId, String questionId) onGoToField;
   final VoidCallback onSubmit;
@@ -153,6 +163,36 @@ class _ReviewBody extends StatelessWidget {
         if (report.sections.isNotEmpty) ...[
           const SizedBox(height: 8),
           MissingList(sections: report.sections, onGoToField: onGoToField),
+        ],
+        if (calculated.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          CalculatedForYouCard(values: calculated),
+        ],
+        if (report.insights.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            context.tr('Open insights · you decide'),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final (i, w) in report.insights.indexed)
+            Padding(
+              key: ValueKey('review-insight-$i'),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: InkWell(
+                onTap: w.questionIds.isEmpty || w.sectionId == null
+                    ? null
+                    : () => onGoToField(w.sectionId!, w.questionIds.first),
+                child: NLNotice(
+                  text: w.message,
+                  kind: NLNoticeKind.info,
+                  icon: Icons.lightbulb_outline_rounded,
+                ),
+              ),
+            ),
         ],
         const SizedBox(height: 16),
         if (report.hasIssues && first != null && firstSection != null) ...[

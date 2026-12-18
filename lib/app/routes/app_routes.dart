@@ -401,6 +401,7 @@ class RouteGenerator {
                           'currentDoctorPoints': args['currentDoctorPoints'],
                           'homeDataModel': args['homeDataModel'],
                           'isAllDataOpen': false,
+                          'justCreated': true,
                         },
                       ),
                 ),
@@ -455,6 +456,7 @@ class RouteGenerator {
                 settings: settings,
                 builder: (context) => V4PatientFilePage(
                   patientId: args['patientId'] as String,
+                  offerAddData: args['justCreated'] == true,
                   openSections: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: sections),
                   ),

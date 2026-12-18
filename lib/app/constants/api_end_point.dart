@@ -193,6 +193,13 @@ class ApiEndPoint {
   static String patientJourney(String patientId) =>
       '$baseUrl/api/v4/patients/$patientId/journey';
 
+  /// Overview cards (kidney function, trends, to do, discussion) and the
+  /// Reports & files list (v4 only).
+  static String patientSummary(String patientId) =>
+      '$baseUrl/api/v4/patients/$patientId/summary';
+  static String patientFiles(String patientId) =>
+      '$baseUrl/api/v4/patients/$patientId/files';
+
   /// Ably TokenRequest — app root, not under `/api/v3`.
   static const ablyToken = '$baseUrl/broadcasting/ably-token';
 }

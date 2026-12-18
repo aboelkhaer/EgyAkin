@@ -3,9 +3,11 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../domain/patient_overview.dart';
+import '../domain/patient_summary.dart';
 import 'patient_file_cubit.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/patient_file_header.dart';
+import 'widgets/summary_cards.dart';
 
 /// Another tab of the file (Data, Labs & trends, Discussion), added by the
 /// packages that build it.
@@ -37,7 +39,32 @@ class PatientFileScreen extends StatefulWidget {
     this.notice,
     this.tabs = const [],
     this.episodeTabKey,
+    this.onOpenToDo,
+    this.onCalculators,
+    this.onAllLabs,
+    this.onOpenDiscussion,
+    this.onAddData,
+    this.offerAddData = false,
   });
+
+  /// Opens a `/summary` to-do row (its section in the Data tab).
+  final ValueChanged<SummaryToDo>? onOpenToDo;
+
+  /// Kidney function "Calculators" link (4.12); null hides it.
+  final VoidCallback? onCalculators;
+
+  /// Trends "All labs" (Labs & trends tab); null hides it.
+  final VoidCallback? onAllLabs;
+
+  /// Discussion card tap; null until the Discussion tab exists.
+  final VoidCallback? onOpenDiscussion;
+
+  /// Opens the Add data (AI) sheet. Null, or the server's
+  /// `features.ai_entry` false, hides the banner.
+  final VoidCallback? onAddData;
+
+  /// The file was just created: offer Add data once (G28).
+  final bool offerAddData;
 
   /// The tab that shows episodes' answers (`data`). When set, opening an
   /// episode, "Fill missing" and follow-up switch to it before calling
@@ -66,6 +93,7 @@ class PatientFileScreen extends StatefulWidget {
 class _PatientFileScreenState extends State<PatientFileScreen> {
   int _tab = 0;
   bool _tracked = false;
+  bool _addDataDismissed = false;
 
   void _trackOpened(PatientOverview o) {
     if (_tracked) return;
@@ -90,6 +118,11 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   void _fillMissing(PatientEpisode e) {
     _showEpisodeTab();
     widget.onFillMissing(e);
+  }
+
+  void _openToDo(SummaryToDo t) {
+    _showEpisodeTab();
+    widget.onOpenToDo?.call(t);
   }
 
   void _followUp() {
@@ -135,11 +168,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   PatientFileFailed() => _Problem(
                     onRetry: () => context.read<PatientFileCubit>().load(),
                   ),
-                  PatientFileReady(:final overview, :final journey) => _body(
-                    context,
-                    overview,
-                    journey,
-                  ),
+                  PatientFileReady(
+                    :final overview,
+                    :final journey,
+                    :final summary,
+                  ) =>
+                    _body(context, overview, journey, summary),
                 },
               ),
             ],
@@ -153,6 +187,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     BuildContext context,
     PatientOverview o,
     List<JourneyItem> journey,
+    PatientSummary? summary,
   ) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final labels = [
@@ -188,6 +223,21 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                             const SizedBox(height: 12),
                             widget.notice!,
                           ],
+                          if (widget.offerAddData &&
+                              !_addDataDismissed &&
+                              o.aiEntry &&
+                              o.canEdit &&
+                              widget.onAddData != null) ...[
+                            const SizedBox(height: 12),
+                            AddDataBanner(
+                              onAddData: () {
+                                setState(() => _addDataDismissed = true);
+                                widget.onAddData!();
+                              },
+                              onDismiss: () =>
+                                  setState(() => _addDataDismissed = true),
+                            ),
+                          ],
                           if (labels.length > 1) ...[
                             const SizedBox(height: 16),
                             NLTabs(
@@ -201,6 +251,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                             _Overview(
                               overview: o,
                               journey: journey,
+                              summary: summary,
+                              openToDo: _openToDo,
                               wide: wide,
                               screen: widget,
                               openEpisode: _openEpisode,
@@ -242,6 +294,8 @@ class _Overview extends StatelessWidget {
   const _Overview({
     required this.overview,
     required this.journey,
+    required this.summary,
+    required this.openToDo,
     required this.wide,
     required this.screen,
     required this.openEpisode,
@@ -251,6 +305,8 @@ class _Overview extends StatelessWidget {
 
   final PatientOverview overview;
   final List<JourneyItem> journey;
+  final PatientSummary? summary;
+  final ValueChanged<SummaryToDo> openToDo;
   final bool wide;
   final PatientFileScreen screen;
   final ValueChanged<String> openEpisode;
@@ -265,14 +321,18 @@ class _Overview extends StatelessWidget {
       if (main != null) fillMissingOf(main);
     }
 
+    final sum = summary;
+    final todo = sum?.todo ?? const <SummaryToDo>[];
     final left = <Widget>[
       if (main != null && main.isOpen && main.completeness != null)
         CompletenessCard(episode: main, onFillMissing: fillMissing),
-      if (ToDoCard.hasItems(o))
+      if (ToDoCard.hasItems(o, todo))
         ToDoCard(
           overview: o,
           onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
           onFillMissing: fillMissing,
+          items: todo,
+          onOpenItem: screen.onOpenToDo == null ? null : openToDo,
         ),
       RegistriesCard(
         episodes: o.episodes,
@@ -282,8 +342,16 @@ class _Overview extends StatelessWidget {
       if (journey.isNotEmpty)
         JourneyCard(items: journey, onOpenEpisode: openEpisode),
     ];
-    // Kidney function, Trends and Discussion cards come with P2-F11.
     final right = <Widget>[
+      if (sum != null && sum.hasKidneyFunction)
+        KidneyFunctionCard(summary: sum, onCalculators: screen.onCalculators),
+      if (sum != null && sum.hasTrends)
+        TrendsCard(trends: sum.trends, onAllLabs: screen.onAllLabs),
+      if (sum != null && sum.hasDiscussion)
+        DiscussionCard(
+          discussion: sum.discussion!,
+          onOpen: screen.onOpenDiscussion,
+        ),
       if (CareTeamCard.hasItems(o) || screen.onAddStudy != null)
         CareTeamCard(
           overview: o,

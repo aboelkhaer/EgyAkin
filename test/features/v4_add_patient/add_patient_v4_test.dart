@@ -51,8 +51,22 @@ class _Api implements AddPatientApi {
   }
 
   @override
-  Future<List<v4.ClassificationNode>> classifications() async =>
-      v4.ClassificationNode.listFromResponse(_c('classifications.json'));
+  Future<List<v4.ClassificationNode>> classifications() async {
+    final body = _c('classifications.json') as Map;
+    if (withControl) {
+      (body['data'] as List).add({
+        'id': 90,
+        'key': 'control_healthy',
+        'name': 'Healthy volunteer',
+        'kind': 'control',
+        'children': [],
+      });
+    }
+    return v4.ClassificationNode.listFromResponse(body);
+  }
+
+  /// The admin made the control group visible.
+  bool withControl = false;
 
   @override
   Future<List<v4.Center>> centers({String? search}) async =>
@@ -340,6 +354,30 @@ void main() {
       await tap(tester, 'add-create');
       expect(created, ['45']);
       expect(cubit.state.selected, {'hd', 'ckd'});
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('control group listed under its heading when sent', (
+      tester,
+    ) async {
+      final hidden = _Api();
+      await pump(tester, hidden);
+      expect(find.byKey(const ValueKey('add-control-heading')), findsNothing);
+
+      final api = _Api()..withControl = true;
+      final (cubit, _, _) = await pump(tester, api);
+      final wide = looks.currentValue!.$1 >= 900;
+      if (!wide) {
+        await type(tester, 'add-id-eg_national_id', _id);
+        await type(tester, 'add-name', 'Ahmed Ali');
+        await type(tester, 'add-age', '54');
+        await tester.tap(find.text('Male'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'add-next');
+      }
+      expect(find.byKey(const ValueKey('add-control-heading')), findsOneWidget);
+      await tap(tester, 'registry-option-control_healthy');
+      expect(cubit.state.selected, contains('control_healthy'));
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

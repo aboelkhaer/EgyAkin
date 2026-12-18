@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_cubit.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,14 +13,36 @@ dynamic _fixture(String name) =>
     jsonDecode(File('test/fixtures/api/v4/$name').readAsStringSync());
 
 class _Repo implements PatientFileRepository {
-  _Repo(this.overviewFixture, {this.fail = false});
+  _Repo(
+    this.overviewFixture, {
+    this.fail = false,
+    this.withSummary = false,
+    this.aiEntry = false,
+  });
   final String overviewFixture;
   bool fail;
+  final bool withSummary;
+  final bool aiEntry;
+
+  @override
+  Future<PatientSummary> summary(String patientId) async {
+    if (!withSummary) throw Exception('no summary yet');
+    return PatientSummary.fromResponse(
+      _fixture('contract/patient-summary.json'),
+    );
+  }
+
+  @override
+  Future<List<PatientFileItem>> files(String patientId) async => const [];
 
   @override
   Future<PatientOverview> overview(String patientId) async {
     if (fail) throw Exception('offline');
-    return PatientOverview.fromResponse(_fixture(overviewFixture));
+    final body = _fixture(overviewFixture) as Map;
+    if (aiEntry) {
+      (body['data'] as Map)['features'] = {'ai_entry': true};
+    }
+    return PatientOverview.fromResponse(body);
   }
 
   @override
@@ -52,6 +75,9 @@ Future<PatientFileCubit> _pump(
   ValueChanged<PatientEpisode>? onReview,
   ValueChanged<PatientEpisode>? onFillMissing,
   ValueChanged<String>? onOpenEpisode,
+  ValueChanged<SummaryToDo>? onOpenToDo,
+  VoidCallback? onAddData,
+  bool offerAddData = false,
 }) async {
   final look = _looks.currentValue!;
   final size = Size(look.width, 1400);
@@ -83,6 +109,9 @@ Future<PatientFileCubit> _pump(
                 onReview: onReview ?? (_) {},
                 onFillMissing: onFillMissing ?? (_) {},
                 onOpenEpisode: onOpenEpisode ?? (_) {},
+                onOpenToDo: onOpenToDo,
+                onAddData: onAddData,
+                offerAddData: offerAddData,
               ),
             ),
           ),
@@ -170,5 +199,68 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('patient-file-retry')));
     await tester.pumpAndSettle();
     expect(find.text('Ahmed Ali'), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('summary cards: kidney function, trends, discussion, server to do', (
+    tester,
+  ) async {
+    SummaryToDo? openedToDo;
+    await _pump(
+      tester,
+      _Repo('patient-overview.json', withSummary: true),
+      onOpenToDo: (t) => openedToDo = t,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('overview-kidney-function')), findsOneWidget);
+    expect(find.text('Not calculable'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('kidney-egfr_ckd_epi_current')),
+        matching: find.textContaining('38.2', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('overview-trends')), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward_rounded), findsOneWidget);
+    expect(find.text('Check potassium tomorrow.'), findsOneWidget);
+    // The server's to-do list replaces the worked-out rows.
+    expect(find.byKey(const ValueKey('todo-follow-up')), findsNothing);
+    expect(find.text('Add the basal creatinine'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('todo-item-0')));
+    await tester.tap(find.byKey(const ValueKey('todo-item-0')));
+    expect(openedToDo?.sectionId, '6');
+  }, variant: _looks);
+
+  testWidgets('no summary: cards hidden, file still opens', (tester) async {
+    await _pump(tester, _Repo('patient-overview.json'));
+    expect(find.byKey(const ValueKey('overview-kidney-function')), findsNothing);
+    expect(find.byKey(const ValueKey('overview-trends')), findsNothing);
+    expect(find.byKey(const ValueKey('overview-discussion')), findsNothing);
+    expect(find.byKey(const ValueKey('overview-completeness')), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('Add data banner only after create with AI entry on', (
+    tester,
+  ) async {
+    var opened = 0;
+    await _pump(
+      tester,
+      _Repo('patient-overview.json'),
+      offerAddData: true,
+      onAddData: () => opened++,
+    );
+    expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
+
+    await _pump(
+      tester,
+      _Repo('patient-overview.json', aiEntry: true),
+      offerAddData: true,
+      onAddData: () => opened++,
+    );
+    expect(find.byKey(const ValueKey('add-data-banner')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('add-data-banner-open')));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
   }, variant: _looks);
 }

@@ -185,6 +185,7 @@ class PatientOverview {
     this.followUpDue = false,
     this.suggestions = const [],
     this.canEdit = true,
+    this.aiEntry = false,
   });
 
   final String id;
@@ -192,6 +193,10 @@ class PatientOverview {
 
   /// `permissions.edit`: false makes the file read-only (no Review).
   final bool canEdit;
+
+  /// `features.ai_entry`: the Add data (AI) sheet exists (Phase 4). Absent
+  /// is false, so its banner and buttons stay hidden.
+  final bool aiEntry;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -272,6 +277,9 @@ class PatientOverview {
       canEdit: data['permissions'] is Map
           ? (data['permissions'] as Map)['edit'] != false
           : true,
+      aiEntry:
+          data['features'] is Map &&
+          (data['features'] as Map)['ai_entry'] == true,
     );
   }
 }
