@@ -60,7 +60,9 @@ class NationalIdTargets {
 
 abstract final class NationalIdFill {
   /// Egyptian national IDs are 14 digits.
-  static bool isComplete(String digits) => RegExp(r'^\d{14}$').hasMatch(digits);
+  // Latin, Arabic-Indic and Persian digits (the server accepts all).
+  static bool isComplete(String digits) =>
+      RegExp(r'^[0-9\u0660-\u0669\u06F0-\u06F9]{14}$').hasMatch(digits);
 
   /// Values to fill, only for questions that are still empty: a typed value
   /// is never overwritten.

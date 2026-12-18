@@ -47,5 +47,26 @@ void main() {
       expect(NationalIdFill.isComplete('2900101012345'), isFalse);
       expect(NationalIdFill.isComplete('2900101012345a'), isFalse);
     });
+
+    test('born outside Egypt (code 88): governorate stays empty', () {
+      final abroad = NationalIdResult.fromResponse({
+        'value': true,
+        'data': {
+          'valid': true,
+          'birth_date': '1990-01-01',
+          'age': 36,
+          'gender': 'Female',
+          'governorate_code': '88',
+          'governorate': null,
+        },
+      });
+      expect(abroad.governorate, isNull);
+      expect(NationalIdFill.fillsFor(abroad, {}), {'7': '36', '8': 'Female'});
+    });
+
+    test('Arabic digits count as a complete ID', () {
+      expect(NationalIdFill.isComplete('٢٩٠٠١٠١٠١٢٣٤٥٦'), isTrue);
+      expect(NationalIdFill.isComplete('٢٩٠٠١٠١٠١٢٣٤٥'), isFalse);
+    });
   });
 }
