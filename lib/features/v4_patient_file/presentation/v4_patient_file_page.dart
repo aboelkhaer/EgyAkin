@@ -14,6 +14,8 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import '../../../exports.dart';
 import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
+import '../domain/patient_summary.dart';
+import 'widgets/summary_cards.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 
@@ -29,7 +31,19 @@ class V4PatientFilePage extends StatefulWidget {
     this.repository,
     this.api,
     this.centersApi,
+    this.offerAddData = false,
+    this.onAddData,
+    this.openFileUrl,
   });
+
+  /// Opened right after "Create file": offer Add data (AI) once.
+  final bool offerAddData;
+
+  /// Opens the Add data (AI) sheet (Phase 4); null hides the offer.
+  final VoidCallback? onAddData;
+
+  /// Opens a Reports & files row; defaults to the system viewer.
+  final ValueChanged<PatientFileItem>? openFileUrl;
 
   final String patientId;
   final VoidCallback openSections;
@@ -106,6 +120,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               _dataOf(context)?.setFilter(DataFilter.missing),
           onFollowUp: () => _dataOf(context)?.setFilter(DataFilter.missing),
           onReview: (episode) => _review(context, episode),
+          onOpenToDo: (t) => _openToDo(context, t),
+          offerAddData: widget.offerAddData,
+          onAddData: widget.onAddData,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           notice: _centers == null ? null : AssistantBanner(api: _centers!),
           tabs: [
@@ -121,15 +138,73 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                     context.read<PatientFileCubit>(),
                   ),
                   child: LayoutBuilder(
-                    builder: (context, constraints) => DataTab(
-                      canEdit: state.overview.canEdit,
-                      wide: constraints.maxWidth >= 900,
+                    builder: (context, constraints) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DataTab(
+                          canEdit: state.overview.canEdit,
+                          wide: constraints.maxWidth >= 900,
+                        ),
+                        if (state.files.isNotEmpty)
+                          FilesCard(files: state.files, onOpen: _openFile),
+                      ],
                     ),
                   ),
                 );
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _openFile(PatientFileItem f) {
+    final open = widget.openFileUrl;
+    if (open != null) return open(f);
+    final uri = Uri.tryParse(f.url);
+    if (uri == null) return;
+    unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+  }
+
+  /// A `/summary` to-do row: its section in the Data tab, else the
+  /// missing filter.
+  Future<void> _openToDo(BuildContext context, SummaryToDo t) async {
+    final data = _dataOf(context);
+    if (data == null) return;
+    final sectionId = t.sectionId;
+    final episodeId = t.episodeId;
+    if (sectionId == null || episodeId == null) {
+      data.setFilter(DataFilter.missing);
+      return;
+    }
+    final section =
+        data.sectionOf(episodeId, sectionId) ??
+        (data.state.patientLevelEpisodeId == null
+            ? null
+            : data.sectionOf(data.state.patientLevelEpisodeId!, sectionId));
+    if (section == null) {
+      data.setFilter(DataFilter.missing);
+      return;
+    }
+    final owner = section.isPatientLevel
+        ? data.state.patientLevelEpisodeId ?? episodeId
+        : episodeId;
+    final file = context.read<PatientFileCubit>().state;
+    final episode = data.state.episodes.where((e) => e.id == owner);
+    final canEdit =
+        file is PatientFileReady &&
+        file.overview.canEdit &&
+        (episode.isEmpty || episode.first.isOpen);
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SectionFormPage(
+          cubit: data,
+          episodeId: owner,
+          sectionId: sectionId,
+          title: section.nameFor(lang),
+          canEdit: canEdit,
         ),
       ),
     );
@@ -190,9 +265,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final client = _client;
     final cubit = context.read<PatientFileCubit>();
     final navigator = Navigator.of(context);
+    final fileState = cubit.state;
     await navigator.push(
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
+          calculated: CalculatedForYouCard.from(
+            fileState is PatientFileReady ? fileState.summary : null,
+          ),
           load: () => client.review(patientId, episodeId: episode.id),
           onGoToField: (sectionId, questionId) => _goToField(
             context,

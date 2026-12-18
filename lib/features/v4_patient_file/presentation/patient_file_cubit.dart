@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
+import '../domain/patient_summary.dart';
 
 sealed class PatientFileState {
   const PatientFileState();
@@ -12,10 +13,21 @@ class PatientFileLoading extends PatientFileState {
 }
 
 class PatientFileReady extends PatientFileState {
-  const PatientFileReady(this.overview, this.journey);
+  const PatientFileReady(
+    this.overview,
+    this.journey, {
+    this.summary,
+    this.files = const [],
+  });
 
   final PatientOverview overview;
   final List<JourneyItem> journey;
+
+  /// Overview cards; null while the server has no `/summary` (cards hidden).
+  final PatientSummary? summary;
+
+  /// Reports & files; empty hides the row.
+  final List<PatientFileItem> files;
 }
 
 class PatientFileFailed extends PatientFileState {
@@ -34,13 +46,8 @@ class PatientFileCubit extends Cubit<PatientFileState> {
   Future<void> refresh() async {
     if (state is! PatientFileReady) return load();
     try {
-      final overview = _repository.overview(patientId);
-      final journey = _repository
-          .journey(patientId)
-          .catchError((Object _) => const <JourneyItem>[]);
-      final result = await overview;
-      if (isClosed) return;
-      emit(PatientFileReady(result, await journey));
+      final ready = await _fetch();
+      if (!isClosed) emit(ready);
     } catch (_) {
       // Keep what is shown.
     }
@@ -49,16 +56,43 @@ class PatientFileCubit extends Cubit<PatientFileState> {
   Future<void> load() async {
     emit(const PatientFileLoading());
     try {
-      final overview = _repository.overview(patientId);
-      // The journey is a side card: the file opens without it.
-      final journey = _repository
-          .journey(patientId)
-          .catchError((Object _) => const <JourneyItem>[]);
-      final result = await overview;
-      if (isClosed) return;
-      emit(PatientFileReady(result, await journey));
+      final ready = await _fetch();
+      if (!isClosed) emit(ready);
     } catch (_) {
       if (!isClosed) emit(const PatientFileFailed());
+    }
+  }
+
+  /// The overview decides; journey, summary and files are side cards: the
+  /// file opens without them.
+  Future<PatientFileReady> _fetch() async {
+    final overview = _repository.overview(patientId);
+    final journey = _side(
+      () => _repository.journey(patientId),
+      const <JourneyItem>[],
+    );
+    final summary = _side<PatientSummary?>(
+      () => _repository.summary(patientId),
+      null,
+    );
+    final files = _side(
+      () => _repository.files(patientId),
+      const <PatientFileItem>[],
+    );
+    final result = await overview;
+    return PatientFileReady(
+      result,
+      await journey,
+      summary: await summary,
+      files: await files,
+    );
+  }
+
+  static Future<T> _side<T>(Future<T> Function() call, T fallback) async {
+    try {
+      return await call();
+    } catch (_) {
+      return fallback;
     }
   }
 }

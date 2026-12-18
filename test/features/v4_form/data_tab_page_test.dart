@@ -6,6 +6,7 @@ import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,6 +23,13 @@ class _Repo implements PatientFileRepository {
   @override
   Future<List<JourneyItem>> journey(String patientId) async =>
       JourneyItem.listFromResponse(_c('patient-journey.json'));
+
+  @override
+  Future<PatientSummary> summary(String patientId) async =>
+      throw Exception('no summary yet');
+
+  @override
+  Future<List<PatientFileItem>> files(String patientId) async => const [];
 }
 
 class _Api implements PatientApiV4 {

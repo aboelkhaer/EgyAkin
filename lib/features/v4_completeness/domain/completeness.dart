@@ -88,6 +88,7 @@ class CompletenessReport {
     int? missingCount,
     this.sections = const [],
     this.warnings = const [],
+    this.insights = const [],
   }) : _missingCount = missingCount;
 
   final int percent;
@@ -104,6 +105,10 @@ class CompletenessReport {
 
   /// Review only: rule findings and out-of-range values.
   final List<ReviewWarning> warnings;
+
+  /// Review only: open insights (Phase 4 rules). The doctor decides; they
+  /// never count as issues.
+  final List<ReviewWarning> insights;
 
   /// The server's count when sent, else counted from [sections].
   int get missingCount =>
@@ -148,6 +153,12 @@ class CompletenessReport {
           .map(ReviewWarning.fromJson)
           .whereType<ReviewWarning>()
           .toList(),
+      insights: data['insights'] is List
+          ? (data['insights'] as List)
+                .map(ReviewWarning.fromJson)
+                .whereType<ReviewWarning>()
+                .toList()
+          : const [],
     );
   }
 }
