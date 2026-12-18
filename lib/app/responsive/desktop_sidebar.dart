@@ -34,6 +34,7 @@ class DesktopSidebar extends StatelessWidget {
   static const double width = 248;
 
   static const Map<String, DesktopDestination> _routeDestinations = {
+    AppRoutes.patients: DesktopDestination.patients,
     AppRoutes.currentPatients: DesktopDestination.patients,
     AppRoutes.allPatients: DesktopDestination.patients,
     AppRoutes.patientSections: DesktopDestination.patients,
@@ -176,7 +177,7 @@ class _SidebarContent extends StatelessWidget {
       case DesktopDestination.home:
         _goToTab(homeCubit.homeTabIndex);
       case DesktopDestination.patients:
-        _goToTab(homeCubit.patientsTabIndex);
+        HomeActions.openDesktopPatients(homeCubit);
       case DesktopDestination.community:
         HomeActions.openCommunity(homeCubit);
       case DesktopDestination.chats:

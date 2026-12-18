@@ -337,6 +337,16 @@ class AppRoutesArgs {
     };
   }
 
+  static Map<String, dynamic> patientsRouteArgs({
+    required DoctorModel currentDoctorModel,
+    required HomeModelResponse homeDataModel,
+  }) {
+    return {
+      'currentDoctorModel': currentDoctorModel,
+      'homeDataModel': homeDataModel,
+    };
+  }
+
   static Map<String, dynamic> profileRouteArgs({
     required DoctorModel currentDoctorModel,
     required HomeModelResponse homeDataModel,

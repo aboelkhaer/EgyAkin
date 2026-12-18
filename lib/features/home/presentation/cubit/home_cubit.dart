@@ -9,10 +9,12 @@ import 'package:carousel_slider/carousel_controller.dart';
 import 'package:egy_akin/app/network/api_error_handler.dart';
 import 'package:egy_akin/app/network/failure.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/shared/functions/app_routes_args.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 import 'package:egy_akin/app/shared/functions/app_update_message_utils.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
@@ -146,6 +148,11 @@ class HomeCubit extends Cubit<HomeState> {
   void jumpToPatientsTab() {
     if (hideClinicalTabs) {
       jumpToCommunityTab();
+      return;
+    }
+    // Desktop: same content-route pattern as Community / Profile.
+    if (DesktopShellController.instance.showSidebar) {
+      HomeActions.openDesktopPatients(this);
       return;
     }
     jumpToTabSafe(patientsTabIndex);
