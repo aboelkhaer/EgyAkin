@@ -1,0 +1,44 @@
+{
+    "value": true,
+    "data": {
+        "question_id": 71,
+        "code": "71",
+        "label": "Creatinine readings",
+        "unit": "mg/dL",
+        "unit_choices": [],
+        "ref_min": 0.6,
+        "ref_max": 1.2,
+        "points": [
+            {
+                "value": 0.9,
+                "date": "2026-09-01",
+                "observed_at": "2026-09-01 08:00:00",
+                "out_of_range": null
+            },
+            {
+                "value": 2.1,
+                "date": "2026-11-12",
+                "observed_at": "2026-11-12 08:00:00",
+                "out_of_range": "high"
+            },
+            {
+                "value": 1.4,
+                "date": "2026-11-20",
+                "observed_at": "2026-11-20 08:00:00",
+                "out_of_range": "high"
+            }
+        ],
+        "empty": false,
+        "chart_url": "https://api.egyakin.com/api/v4/charts/45/71.svg?expires=1767225600&signature=1e9a…",
+        "range": "all",
+        "bands": [],
+        "shaded": [
+            {
+                "from": "2026-11-10",
+                "to": null,
+                "label": "AKI stage 2"
+            }
+        ],
+        "slope": null
+    }
+}

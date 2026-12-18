@@ -1,0 +1,25 @@
+{
+    "value": true,
+    "data": [
+        {
+            "code": "71",
+            "label": "Creatinine readings",
+            "value": 1.4,
+            "unit": "mg/dL",
+            "date": "2026-11-20",
+            "out_of_range": "high",
+            "ref_min": 0.6,
+            "ref_max": 1.2
+        },
+        {
+            "code": "98",
+            "label": "Albumin",
+            "value": 3.1,
+            "unit": "g/dL",
+            "date": "2026-11-20",
+            "out_of_range": "low",
+            "ref_min": 3.5,
+            "ref_max": 5.0
+        }
+    ]
+}

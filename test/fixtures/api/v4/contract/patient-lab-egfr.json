@@ -1,0 +1,72 @@
+{
+    "value": true,
+    "data": {
+        "question_id": null,
+        "code": "egfr",
+        "label": "eGFR (CKD-EPI 2021)",
+        "unit": "mL/min/1.73 m²",
+        "unit_choices": [],
+        "ref_min": null,
+        "ref_max": null,
+        "points": [
+            {
+                "value": 52.3,
+                "date": "2026-01-10",
+                "observed_at": "2026-01-10 08:00:00",
+                "out_of_range": null
+            },
+            {
+                "value": 41.8,
+                "date": "2026-06-02",
+                "observed_at": "2026-06-02 08:00:00",
+                "out_of_range": null
+            },
+            {
+                "value": 36.9,
+                "date": "2026-11-28",
+                "observed_at": "2026-11-28 08:00:00",
+                "out_of_range": null
+            }
+        ],
+        "empty": false,
+        "chart_url": "https://api.egyakin.com/api/v4/charts/45/egfr.svg?expires=1767225600&range=1y&signature=7c0d…",
+        "range": "1y",
+        "bands": [
+            {
+                "label": "G1",
+                "min": 90.0,
+                "max": null
+            },
+            {
+                "label": "G2",
+                "min": 60.0,
+                "max": 90.0
+            },
+            {
+                "label": "G3a",
+                "min": 45.0,
+                "max": 60.0
+            },
+            {
+                "label": "G3b",
+                "min": 30.0,
+                "max": 45.0
+            },
+            {
+                "label": "G4",
+                "min": 15.0,
+                "max": 30.0
+            },
+            {
+                "label": "G5",
+                "min": 0.0,
+                "max": 15.0
+            }
+        ],
+        "shaded": [],
+        "slope": {
+            "value": -8.1,
+            "unit": "mL/min/1.73 m²/year"
+        }
+    }
+}
