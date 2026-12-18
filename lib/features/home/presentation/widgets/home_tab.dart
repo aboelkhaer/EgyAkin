@@ -20,6 +20,9 @@ import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
+import 'package:egy_akin/features/web_tools/app_link.dart';
+import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 import '../../../../exports.dart';
 
 int _parseHomeInt(String? raw) {
@@ -451,6 +454,28 @@ class _HomeTabState extends State<HomeTab> {
                               widget.cubit.openMyPatientsWithoutOutcome();
                             },
                             onAddOutcome: addPendingOutcome,
+                          ),
+                        ],
+                        // v4 only: absent on v3, so nothing changes there.
+                        if (homeData.data?.followUpDue?.isNotEmpty ==
+                            true) ...[
+                          SizedBox(height: 14.h),
+                          HomeFollowUpDueSection(
+                            isDark: isDarkMode,
+                            patients: homeData.data!.followUpDue!,
+                            onOpen: resumeDraft,
+                            onOpenWeeklyList: () => openWebTool(
+                              context,
+                              tool: 'my-cases-due',
+                              title: context.tr('My cases due'),
+                              onAppLink: (link) {
+                                if (link is PatientAppLink) {
+                                  resumeDraft(PatientHomeDataModel(
+                                    id: int.tryParse(link.patientId),
+                                  ));
+                                }
+                              },
+                            ),
                           ),
                         ],
                       ],

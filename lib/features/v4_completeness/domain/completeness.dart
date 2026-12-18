@@ -1,0 +1,142 @@
+// Shapes of `GET v4/patients/{id}/completeness` (P1-L5) and
+// `GET v4/patients/{id}/review` (P1-L6), as assumed until they land.
+
+class MissingQuestion {
+  const MissingQuestion({required this.questionId, required this.question});
+
+  final String questionId;
+  final String question;
+
+  static MissingQuestion? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = raw['question_id']?.toString();
+    if (id == null || id.isEmpty) return null;
+    return MissingQuestion(
+      questionId: id,
+      question: (raw['question'] ?? '').toString(),
+    );
+  }
+}
+
+class SectionMissing {
+  const SectionMissing({
+    required this.sectionId,
+    required this.name,
+    required this.missing,
+  });
+
+  final String sectionId;
+  final String name;
+  final List<MissingQuestion> missing;
+
+  static SectionMissing? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = raw['section_id']?.toString();
+    if (id == null || id.isEmpty) return null;
+    final missing = raw['missing'];
+    return SectionMissing(
+      sectionId: id,
+      name: (raw['name'] ?? '').toString(),
+      missing: missing is List
+          ? missing
+                .map(MissingQuestion.fromJson)
+                .whereType<MissingQuestion>()
+                .toList()
+          : const [],
+    );
+  }
+}
+
+/// A rule finding (kind inconsistent) or an out-of-range value. Never
+/// blocks submit.
+class ReviewWarning {
+  const ReviewWarning({
+    required this.message,
+    this.questionIds = const [],
+    this.sectionId,
+    this.ruleKey,
+  });
+
+  final String message;
+  final List<String> questionIds;
+  final String? sectionId;
+  final String? ruleKey;
+
+  static ReviewWarning? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final message = raw['message']?.toString();
+    if (message == null || message.isEmpty) return null;
+    final ids = raw['question_ids'];
+    final single = raw['question_id']?.toString();
+    return ReviewWarning(
+      message: message,
+      questionIds: ids is List
+          ? ids.map((e) => e.toString()).toList()
+          : [if (single != null) single],
+      sectionId: raw['section_id']?.toString(),
+      ruleKey: raw['rule_key']?.toString(),
+    );
+  }
+}
+
+class CompletenessReport {
+  const CompletenessReport({
+    required this.percent,
+    this.minimumComplete,
+    this.followUpDate,
+    this.sections = const [],
+    this.warnings = const [],
+  });
+
+  final int percent;
+  final bool? minimumComplete;
+  final DateTime? followUpDate;
+
+  /// Only sections with something missing.
+  final List<SectionMissing> sections;
+
+  /// Review only: rule findings and out-of-range values.
+  final List<ReviewWarning> warnings;
+
+  int get missingCount => sections.fold(0, (sum, s) => sum + s.missing.length);
+
+  bool get hasIssues => missingCount > 0 || warnings.isNotEmpty;
+
+  MissingQuestion? get firstMissing {
+    for (final s in sections) {
+      if (s.missing.isNotEmpty) return s.missing.first;
+    }
+    return null;
+  }
+
+  factory CompletenessReport.fromResponse(dynamic body) {
+    final data = body is Map ? body['data'] : null;
+    if (data is! Map) return const CompletenessReport(percent: 0);
+    final sections = data['sections'];
+    final warnings = [
+      ...(data['warnings'] is List ? data['warnings'] as List : const []),
+      ...(data['out_of_range'] is List
+          ? data['out_of_range'] as List
+          : const []),
+    ];
+    final percent = num.tryParse('${data['percent']}')?.round() ?? 0;
+    return CompletenessReport(
+      percent: percent.clamp(0, 100),
+      minimumComplete: data['minimum_complete'] is bool
+          ? data['minimum_complete'] as bool
+          : null,
+      followUpDate: DateTime.tryParse('${data['follow_up_date']}'),
+      sections: sections is List
+          ? sections
+                .map(SectionMissing.fromJson)
+                .whereType<SectionMissing>()
+                .where((s) => s.missing.isNotEmpty)
+                .toList()
+          : const [],
+      warnings: warnings
+          .map(ReviewWarning.fromJson)
+          .whereType<ReviewWarning>()
+          .toList(),
+    );
+  }
+}

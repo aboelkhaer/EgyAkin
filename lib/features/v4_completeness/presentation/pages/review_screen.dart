@@ -1,0 +1,327 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../../exports.dart';
+import '../../domain/completeness.dart';
+import '../widgets/completeness_ring.dart';
+import '../widgets/missing_list.dart';
+
+/// Review before final submit (spec 1.9, drawn: P1Review). Shows what is
+/// missing and the warnings, and never blocks: "Submit anyway" is always
+/// there.
+class ReviewScreen extends StatefulWidget {
+  const ReviewScreen({
+    super.key,
+    required this.load,
+    required this.onGoToField,
+    required this.onSubmit,
+  });
+
+  /// `GET v4/patients/{id}/review`.
+  final Future<CompletenessReport> Function() load;
+  final void Function(String sectionId, String questionId) onGoToField;
+
+  /// Final submit; [withMissing] is true when issues were left.
+  final Future<void> Function({required bool withMissing}) onSubmit;
+
+  @override
+  State<ReviewScreen> createState() => _ReviewScreenState();
+}
+
+class _ReviewScreenState extends State<ReviewScreen> {
+  late Future<CompletenessReport> _report = _load();
+  bool _submitting = false;
+
+  Future<CompletenessReport> _load() async {
+    final report = await widget.load();
+    unawaited(
+      AppAnalytics.track('review_screen_opened', {
+        'missing': report.missingCount,
+        'warnings': report.warnings.length,
+      }),
+    );
+    return report;
+  }
+
+  Future<void> _submit(CompletenessReport report) async {
+    setState(() => _submitting = true);
+    unawaited(
+      AppAnalytics.track('final_submitted', {'with_missing': report.hasIssues}),
+    );
+    try {
+      await widget.onSubmit(withMissing: report.hasIssues);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NLPageScaffold(
+      title: context.tr('Review before final submit'),
+      maxWidth: 640,
+      child: FutureBuilder<CompletenessReport>(
+        future: _report,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NLNotice(
+                  text: context.tr("Couldn't load. Try again."),
+                  kind: NLNoticeKind.warning,
+                  icon: Icons.warning_amber_rounded,
+                ),
+                const SizedBox(height: 12),
+                NLSecondaryButton(
+                  label: context.tr('Retry'),
+                  onPressed: () => setState(() => _report = _load()),
+                ),
+              ],
+            );
+          }
+          final report = snapshot.data;
+          if (report == null) {
+            return const _ReviewSkeleton(key: ValueKey('review-skeleton'));
+          }
+          return _ReviewBody(
+            report: report,
+            submitting: _submitting,
+            onGoToField: widget.onGoToField,
+            onSubmit: () => _submit(report),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ReviewBody extends StatelessWidget {
+  const _ReviewBody({
+    required this.report,
+    required this.submitting,
+    required this.onGoToField,
+    required this.onSubmit,
+  });
+
+  final CompletenessReport report;
+  final bool submitting;
+  final void Function(String sectionId, String questionId) onGoToField;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final first = report.firstMissing;
+    final firstSection = first == null
+        ? null
+        : report.sections.firstWhere((s) => s.missing.contains(first));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            CompletenessRing(percent: report.percent),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                report.hasIssues
+                    ? context.tr('Some things are missing or need a look.')
+                    : context.tr('Everything is filled in.'),
+                style: type.label.copyWith(color: c.text),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        for (final w in report.warnings)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: InkWell(
+              onTap: w.questionIds.isEmpty || w.sectionId == null
+                  ? null
+                  : () => onGoToField(w.sectionId!, w.questionIds.first),
+              child: NLNotice(
+                text: w.message,
+                kind: NLNoticeKind.warning,
+                icon: Icons.warning_amber_rounded,
+              ),
+            ),
+          ),
+        if (report.sections.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          MissingList(sections: report.sections, onGoToField: onGoToField),
+        ],
+        const SizedBox(height: 16),
+        if (report.hasIssues && first != null && firstSection != null) ...[
+          NLPrimaryButton(
+            key: const ValueKey('review-go-to-field'),
+            label: context.tr('Go to field'),
+            onPressed: () =>
+                onGoToField(firstSection.sectionId, first.questionId),
+          ),
+          const SizedBox(height: 12),
+          NLSecondaryButton(
+            key: const ValueKey('review-submit-anyway'),
+            label: context.tr('Submit anyway'),
+            onPressed: submitting ? null : onSubmit,
+          ),
+        ] else if (report.hasIssues)
+          NLSecondaryButton(
+            key: const ValueKey('review-submit-anyway'),
+            label: context.tr('Submit anyway'),
+            onPressed: submitting ? null : onSubmit,
+          )
+        else
+          NLPrimaryButton(
+            key: const ValueKey('review-final-submit'),
+            label: context.tr('Final submit'),
+            loading: submitting,
+            onPressed: submitting ? null : onSubmit,
+          ),
+      ],
+    );
+  }
+}
+
+class _ReviewSkeleton extends StatelessWidget {
+  const _ReviewSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    Widget block(double h) => Container(
+      height: h,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: c.segmentTrack,
+        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+      ),
+    );
+    return Column(children: [block(54), block(72), block(120), block(120)]);
+  }
+}
+
+/// After final submit (spec 1.3, drawn: P1Submitted): success banner, ring,
+/// what is still missing, the follow-up date.
+class SubmitSummaryScreen extends StatefulWidget {
+  const SubmitSummaryScreen({
+    super.key,
+    required this.report,
+    required this.onAddMissing,
+    required this.onDone,
+  });
+
+  final CompletenessReport report;
+  final void Function(String sectionId, String questionId) onAddMissing;
+  final VoidCallback onDone;
+
+  @override
+  State<SubmitSummaryScreen> createState() => _SubmitSummaryScreenState();
+}
+
+class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      AppAnalytics.track('submit_summary_viewed', {
+        'percent': widget.report.percent,
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final report = widget.report;
+    final first = report.firstMissing;
+    final followUp = report.followUpDate;
+    return NLPageScaffold(
+      title: context.tr('Case submitted'),
+      maxWidth: 640,
+      onBack: widget.onDone,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLNotice(
+            text: context.tr('Final submit done.'),
+            kind: NLNoticeKind.success,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              CompletenessRing(percent: report.percent),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  report.missingCount == 0
+                      ? context.tr('Everything is filled in.')
+                      : context
+                            .tr('{n} missing')
+                            .replaceAll('{n}', '${report.missingCount}'),
+                  style: type.label.copyWith(color: c.text),
+                ),
+              ),
+            ],
+          ),
+          if (followUp != null) ...[
+            const SizedBox(height: 16),
+            NLCard(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.event_rounded, color: c.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      context.tr('3-month follow-up'),
+                      style: type.label.copyWith(color: c.text),
+                    ),
+                  ),
+                  Text(
+                    intl.DateFormat('d MMM yyyy').format(followUp),
+                    key: const ValueKey('summary-follow-up-date'),
+                    textDirection: TextDirection.ltr,
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (report.sections.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            MissingList(
+              sections: report.sections,
+              onGoToField: widget.onAddMissing,
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (first != null) ...[
+            NLPrimaryButton(
+              label: context.tr('Add missing now'),
+              onPressed: () {
+                final section = report.sections.firstWhere(
+                  (s) => s.missing.contains(first),
+                );
+                widget.onAddMissing(section.sectionId, first.questionId);
+              },
+            ),
+            const SizedBox(height: 12),
+            NLSecondaryButton(
+              label: context.tr('Done'),
+              onPressed: widget.onDone,
+            ),
+          ] else
+            NLPrimaryButton(
+              label: context.tr('Done'),
+              onPressed: widget.onDone,
+            ),
+        ],
+      ),
+    );
+  }
+}

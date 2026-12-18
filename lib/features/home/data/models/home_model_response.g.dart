@@ -110,6 +110,9 @@ _$HomeDataModelResponseImpl _$$HomeDataModelResponseImplFromJson(
           ? null
           : ResearchInsightsModel.fromJson(
               json['research_insights'] as Map<String, dynamic>),
+      followUpDue: (json['follow_up_due'] as List<dynamic>?)
+          ?.map((e) => PatientHomeDataModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$$HomeDataModelResponseImplToJson(
@@ -129,6 +132,7 @@ Map<String, dynamic> _$$HomeDataModelResponseImplToJson(
       'activity': instance.activity,
       'week_recap': instance.weekRecap,
       'research_insights': instance.researchInsights,
+      'follow_up_due': instance.followUpDue,
     };
 
 _$ResearchInsightsModelImpl _$$ResearchInsightsModelImplFromJson(
@@ -224,6 +228,10 @@ _$PatientHomeDataModelImpl _$$PatientHomeDataModelImplFromJson(
           ? null
           : NextSectionModel.fromJson(
               json['next_section'] as Map<String, dynamic>),
+      missingCount: _flexibleIntFromJson(json['missing_count']),
+      minimumComplete: _flexibleBoolFromJson(json['minimum_complete']),
+      completenessPercent: _flexibleNumFromJson(json['percent']),
+      followUpDate: json['follow_up_date'] as String?,
     );
 
 Map<String, dynamic> _$$PatientHomeDataModelImplToJson(
@@ -244,6 +252,10 @@ Map<String, dynamic> _$$PatientHomeDataModelImplToJson(
       'sections_total': instance.sectionsTotal,
       'sections_last_updated_at': instance.sectionsLastUpdatedAt,
       'next_section': instance.nextSection,
+      'missing_count': instance.missingCount,
+      'minimum_complete': instance.minimumComplete,
+      'percent': instance.completenessPercent,
+      'follow_up_date': instance.followUpDate,
     };
 
 _$NextSectionModelImpl _$$NextSectionModelImplFromJson(

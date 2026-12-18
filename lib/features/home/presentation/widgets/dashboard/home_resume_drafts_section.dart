@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
 import 'home_dashboard_shared.dart';
 
 class HomeResumeDraftsSection extends StatelessWidget {
@@ -178,6 +179,10 @@ class _PrimaryDraftCard extends StatelessWidget {
                         color: HomeLook.of(context).subtitle,
                       ),
                     ),
+                    DraftCompletenessPills(
+                      missingCount: draft.missingCount,
+                      minimumComplete: draft.minimumComplete,
+                    ),
                   ],
                 ),
               ),
@@ -275,6 +280,10 @@ class _SecondaryDraftRow extends StatelessWidget {
                         fontSize: 10.sp,
                         color: HomeLook.of(context).subtitle,
                       ),
+                    ),
+                    DraftCompletenessPills(
+                      missingCount: draft.missingCount,
+                      minimumComplete: draft.minimumComplete,
                     ),
                   ],
                 ),

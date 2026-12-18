@@ -54,6 +54,10 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
         '$done ${context.tr(AppStrings.ofSections)} $total '
             '${context.tr(AppStrings.sectionsLabel)}',
       if (next.isNotEmpty) '${context.tr(AppStrings.nextPrefix)} $next',
+      // v4 only: null on v3, so the row reads as before.
+      if ((patient.missingCount ?? 0) > 0)
+        context.tr('{n} missing').replaceAll('{n}', '${patient.missingCount}'),
+      if (patient.minimumComplete == false) context.tr('Below minimum case'),
     ].join(' · ');
     return AppListRow(
       leading: _Icon(icon: Icons.edit_note_rounded, tone: _Tone.primary),

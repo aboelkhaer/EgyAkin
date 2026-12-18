@@ -103,6 +103,9 @@ class HomeDataModelResponse with _$HomeDataModelResponse {
     List<HomeActivityModel>? activity,
     @JsonKey(name: 'week_recap') WeekRecapModel? weekRecap,
     @JsonKey(name: 'research_insights') ResearchInsightsModel? researchInsights,
+
+    /// v4: cases whose 3-month follow-up is due (absent on v3).
+    @JsonKey(name: 'follow_up_due') List<PatientHomeDataModel>? followUpDue,
   }) = _HomeDataModelResponse;
   factory HomeDataModelResponse.fromJson(Map<String, dynamic> json) =>
       _$HomeDataModelResponseFromJson(json);
@@ -186,6 +189,15 @@ class PatientHomeDataModel with _$PatientHomeDataModel {
     @JsonKey(name: 'sections_total') int? sectionsTotal,
     @JsonKey(name: 'sections_last_updated_at') String? sectionsLastUpdatedAt,
     @JsonKey(name: 'next_section') NextSectionModel? nextSection,
+
+    /// v4 completeness (absent on v3, so nothing new shows there).
+    @JsonKey(name: 'missing_count', fromJson: _flexibleIntFromJson)
+    int? missingCount,
+    @JsonKey(name: 'minimum_complete', fromJson: _flexibleBoolFromJson)
+    bool? minimumComplete,
+    @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
+    num? completenessPercent,
+    @JsonKey(name: 'follow_up_date') String? followUpDate,
   }) = _PatientHomeDataModel;
   factory PatientHomeDataModel.fromJson(Map<String, dynamic> json) =>
       _$PatientHomeDataModelFromJson(json);

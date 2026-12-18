@@ -1437,5 +1437,22 @@
   "You can't open this page.": "لا يمكنك فتح هذه الصفحة.",
   "This page isn't available.": "هذه الصفحة غير متاحة.",
   "Sign in again to open this page.": "سجّل الدخول مرة أخرى لفتح هذه الصفحة.",
-  "Retry": "إعادة المحاولة"
+  "Retry": "إعادة المحاولة",
+  "{n} missing": "{n} ناقص",
+  "Below minimum case": "أقل من الحد الأدنى للحالة",
+  "Minimum reached": "تم الوصول للحد الأدنى",
+  "All normal / none": "الكل طبيعي / لا يوجد",
+  "{n} answers set to normal": "تم ضبط {n} إجابة على طبيعي",
+  "Review before final submit": "مراجعة قبل الإرسال النهائي",
+  "Couldn't load. Try again.": "تعذّر التحميل. حاول مرة أخرى.",
+  "Some things are missing or need a look.": "هناك بيانات ناقصة أو تحتاج مراجعة.",
+  "Everything is filled in.": "كل البيانات مكتملة.",
+  "Go to field": "اذهب للحقل",
+  "Case submitted": "تم إرسال الحالة",
+  "Final submit done.": "تم الإرسال النهائي.",
+  "3-month follow-up": "متابعة بعد 3 أشهر",
+  "Add missing now": "أكمل الناقص الآن",
+  "3-month follow-up due": "متابعة الـ 3 أشهر مستحقة",
+  "Open my weekly list": "افتح قائمتي الأسبوعية",
+  "My cases due": "حالاتي المستحقة"
 }

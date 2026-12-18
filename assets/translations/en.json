@@ -1423,5 +1423,22 @@
   "You can't open this page.": "You can't open this page.",
   "This page isn't available.": "This page isn't available.",
   "Sign in again to open this page.": "Sign in again to open this page.",
-  "Retry": "Retry"
+  "Retry": "Retry",
+  "{n} missing": "{n} missing",
+  "Below minimum case": "Below minimum case",
+  "Minimum reached": "Minimum reached",
+  "All normal / none": "All normal / none",
+  "{n} answers set to normal": "{n} answers set to normal",
+  "Review before final submit": "Review before final submit",
+  "Couldn't load. Try again.": "Couldn't load. Try again.",
+  "Some things are missing or need a look.": "Some things are missing or need a look.",
+  "Everything is filled in.": "Everything is filled in.",
+  "Go to field": "Go to field",
+  "Case submitted": "Case submitted",
+  "Final submit done.": "Final submit done.",
+  "3-month follow-up": "3-month follow-up",
+  "Add missing now": "Add missing now",
+  "3-month follow-up due": "3-month follow-up due",
+  "Open my weekly list": "Open my weekly list",
+  "My cases due": "My cases due"
 }
