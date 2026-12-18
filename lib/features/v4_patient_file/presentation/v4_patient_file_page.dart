@@ -11,6 +11,10 @@ import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart'
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart' show LabRange;
+import 'package:egy_akin/features/v4_report/data/report_api.dart';
+import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
+import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:egy_akin/features/v4_labs/presentation/add_reading_sheet.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
@@ -53,7 +57,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.registriesApi,
     this.labTrendsApi,
     this.openCalculators,
+    this.reportApi,
   });
+
+  /// The Report tab (P4-F2); defaults to the registered one.
+  final ReportApi? reportApi;
 
   /// Opens the calculators (4.12); defaults to the `calculators` tool page.
   final ValueChanged<BuildContext>? openCalculators;
@@ -91,6 +99,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   String _dataEpisodes = '';
   MedicationsCubit? _meds;
   LabTrendsCubit? _trends;
+  ReportCubit? _report;
   SuggestionsCubit? _suggestions;
 
   RegistriesApi? get _registriesApi =>
@@ -139,6 +148,18 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     track: (event, props) => unawaited(AppAnalytics.track(event, props)),
   )..load();
 
+  ReportApi? get _reportApi =>
+      widget.reportApi ??
+      (sl.isRegistered<ReportApi>() ? sl<ReportApi>() : null);
+
+  ReportCubit _reportCubit(ReportApi api, String? episodeId) =>
+      _report ??= ReportCubit(
+        api,
+        patientId,
+        episodeId: episodeId,
+        track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+      )..load();
+
   String get patientId => widget.patientId;
   VoidCallback get openSections => widget.openSections;
   PatientApiV4 get _client => widget.api ?? sl<PatientApiV4>();
@@ -151,6 +172,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     _data?.close();
     _meds?.close();
     _trends?.close();
+    _report?.close();
     _suggestions?.close();
     super.dispose();
   }
@@ -197,7 +219,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       )..load(),
       child: BlocBuilder<PatientFileCubit, PatientFileState>(
         buildWhen: (a, b) =>
-            _medsOn(a) != _medsOn(b) || _trendsOn(a) != _trendsOn(b),
+            _medsOn(a) != _medsOn(b) ||
+            _trendsOn(a) != _trendsOn(b) ||
+            _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
           episodeTabKey: 'data',
           labsTabKey: 'labs',
@@ -309,6 +333,34 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                   );
                 },
               ),
+            if (_reportOn(fileState) && _reportApi != null)
+              PatientFileTab(
+                key: 'report',
+                label: context.tr('Report'),
+                builder: (context) {
+                  final state = context.read<PatientFileCubit>().state;
+                  if (state is! PatientFileReady) {
+                    return const SizedBox.shrink();
+                  }
+                  final trends = _trendsApi;
+                  return BlocProvider.value(
+                    value: _reportCubit(
+                      _reportApi!,
+                      state.overview.mainEpisode?.id,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => ReportTab(
+                        canEdit: state.overview.canEdit,
+                        wide: constraints.maxWidth >= 900,
+                        loadTrend: trends == null
+                            ? null
+                            : (code) =>
+                                  trends.series(patientId, code, LabRange.all),
+                      ),
+                    ),
+                  );
+                },
+              ),
           ],
         ),
       ),
@@ -370,6 +422,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       await table.close();
     }
   }
+
+  static bool _reportOn(PatientFileState s) =>
+      s is PatientFileReady && s.overview.report;
 
   static bool _trendsOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.labTrends;

@@ -7,6 +7,8 @@ import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_report/data/report_api.dart';
+import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
@@ -53,6 +55,29 @@ class _Repo implements PatientFileRepository {
   @override
   Future<List<PatientFileItem>> files(String patientId) async =>
       PatientFileItem.listFromResponse(_c('patient-files.json'));
+}
+
+class _Report implements ReportApi {
+  @override
+  Future<PatientReport> report(String patientId, {String? episodeId}) async =>
+      PatientReport.fromResponse({
+        'data': {'can_share': true, 'diagnosis': 'Lupus nephritis'},
+      });
+
+  @override
+  Future<(String?, DateTime?)> saveNote(
+    String patientId,
+    String note, {
+    String? episodeId,
+  }) async => (note, null);
+
+  @override
+  Future<ReportShare> share(String patientId, {String? episodeId}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DateTime?> email(String patientId, String to, {String? episodeId}) =>
+      throw UnimplementedError();
 }
 
 class _Trends implements LabTrendsApi {
@@ -309,5 +334,32 @@ void main() {
     await tester.ensureVisible(link);
     await tester.tap(link);
     expect(opened, 1);
+  }, variant: desktopWidths);
+
+  testWidgets('Report tab only with features.report', (tester) async {
+    Future<void> pump(bool on) async {
+      await pumpDesktop(
+        tester,
+        V4PatientFilePage(
+          key: ValueKey(on),
+          patientId: '45',
+          repository: _Repo(features: {'report': on}),
+          api: _Api(),
+          reportApi: _Report(),
+          openSections: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(false);
+    expect(find.byKey(const ValueKey('report-preview')), findsNothing);
+    expect(find.text('Report'), findsNothing);
+
+    await pump(true);
+    await tester.tap(find.text('Report').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('report-preview')), findsOneWidget);
+    expect(find.text('Lupus nephritis'), findsOneWidget);
   }, variant: desktopWidths);
 }
