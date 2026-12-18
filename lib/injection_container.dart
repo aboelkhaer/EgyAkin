@@ -55,6 +55,7 @@ import 'package:get_it/get_it.dart';
 import 'exports.dart';
 import 'features/v4_completeness/data/completeness_repository.dart';
 import 'features/v4_patient_api/patient_api_v4.dart';
+import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
 
@@ -429,6 +430,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<PatientFileRepository>(
       () => DioPatientFileRepository(sl()));
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
+  sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<AiFormUploadRepo>(
       () => AiFormUploadRepoImpl(sl(), sl()));
   sl.registerLazySingleton<SplashRepository>(

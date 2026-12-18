@@ -15,7 +15,11 @@ class AddPatientV4Screen extends StatelessWidget {
     required this.onOpenExisting,
     this.onPrintConsent,
     this.pickConsentPhoto,
+    this.notice,
   });
+
+  /// Shown above the steps, e.g. the data assistant banner.
+  final Widget? notice;
 
   /// The new file's id.
   final ValueChanged<String> onCreated;
@@ -67,6 +71,7 @@ class AddPatientV4Screen extends StatelessWidget {
           body = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (notice != null) ...[notice!, const SizedBox(height: 16)],
               for (var i = 0; i < steps.length; i++) ...[
                 NLCard(
                   key: ValueKey('add-step-card-$i'),
@@ -109,6 +114,7 @@ class AddPatientV4Screen extends StatelessWidget {
           body = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (notice != null) ...[notice!, const SizedBox(height: 16)],
               NLStepIndicator(
                 step: i + 1,
                 total: steps.length,

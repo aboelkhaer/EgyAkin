@@ -62,7 +62,7 @@ class PatientApiException implements Exception {
       switch (status) {
         401 => PatientApiFailure.signedOut,
         403 => PatientApiFailure.forbidden,
-        404 => PatientApiFailure.notFound,
+        404 || 410 => PatientApiFailure.notFound,
         409 => PatientApiFailure.duplicate,
         422 => PatientApiFailure.invalid,
         429 => PatientApiFailure.throttled,

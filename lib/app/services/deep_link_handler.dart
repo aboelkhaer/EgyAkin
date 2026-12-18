@@ -1,6 +1,7 @@
 import 'package:app_links/app_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../exports.dart';
+import '../../features/v4_centers/data/center_invite_link.dart';
 import 'deep_link_navigation_service.dart';
 
 class DeepLinkHandler {
@@ -141,6 +142,14 @@ class DeepLinkHandler {
     debugPrint('Path: ${uri.path}');
     debugPrint('Path segments: ${uri.pathSegments}');
     debugPrint('App initialized: $_isAppInitialized');
+
+    final centerToken = CenterInviteLink.extractToken(uri);
+    if (centerToken != null) {
+      debugPrint('Stored center invite for later');
+      CenterInviteLink.store(centerToken);
+      _isProcessingDeepLink = false;
+      return;
+    }
 
     final inviteToken = extractInviteToken(uri);
     if (inviteToken != null && inviteToken.isNotEmpty) {

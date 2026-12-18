@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart' as picker;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../exports.dart';
+import '../../v4_centers/data/centers_api.dart';
+import '../../v4_centers/presentation/assistant_banner.dart';
 import '../../v4_form/data/remembered_answers.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import 'add_patient_v4_cubit.dart';
@@ -51,6 +53,7 @@ class AddPatientV4Page extends StatelessWidget {
     required this.doctorId,
     required this.openFile,
     this.api,
+    this.centersApi,
   });
 
   final String doctorId;
@@ -58,6 +61,7 @@ class AddPatientV4Page extends StatelessWidget {
   /// Opens a patient file (new or existing) in place of this page.
   final ValueChanged<String> openFile;
   final AddPatientApi? api;
+  final CentersApi? centersApi;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,9 @@ class AddPatientV4Page extends StatelessWidget {
           openFile(id);
         },
         onOpenExisting: openFile,
+        notice: centersApi != null || sl.isRegistered<CentersApi>()
+            ? AssistantBanner(api: centersApi ?? sl<CentersApi>())
+            : null,
         onPrintConsent: () => launchUrl(
           Uri.parse(PatientApiV4.consentFormUrl),
           mode: LaunchMode.externalApplication,

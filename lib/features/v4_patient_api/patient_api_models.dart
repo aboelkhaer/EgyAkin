@@ -53,6 +53,8 @@ class Center {
     );
   }
 
+  static Center? fromResponse(dynamic body) => fromJson(_data(body));
+
   static List<Center> listFromResponse(dynamic body) =>
       _list(_data(body), fromJson);
 }
@@ -253,22 +255,137 @@ class ClassificationNode {
 }
 
 class Study {
-  const Study({required this.id, required this.name, this.active = true});
+  const Study({
+    required this.id,
+    required this.name,
+    this.active = true,
+    this.type,
+    this.ethicsRef,
+    this.center,
+    this.patientsCount,
+  });
 
   final String id;
   final String name;
   final bool active;
+
+  /// thesis | observational | snapshot | trial | registry_substudy.
+  final String? type;
+  final String? ethicsRef;
+  final Center? center;
+  final int? patientsCount;
 
   static Study? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['id']);
     final name = _str(raw['name']);
     if (id == null || name == null) return null;
-    return Study(id: id, name: name, active: raw['active'] != false);
+    return Study(
+      id: id,
+      name: name,
+      active: raw['active'] != false,
+      type: _str(raw['type']),
+      ethicsRef: _str(raw['ethics_ref']),
+      center: Center.fromJson(raw['center']),
+      patientsCount: _num(raw['patients_count'])?.toInt(),
+    );
   }
+
+  static Study? fromResponse(dynamic body) => fromJson(_data(body));
 
   static List<Study> listFromResponse(dynamic body) =>
       _list(_data(body), fromJson);
+}
+
+/// `GET v4/me/centers` (assumed shape, P2-L6).
+class MyCenters {
+  const MyCenters({this.main, this.centers = const []});
+
+  final Center? main;
+  final List<Center> centers;
+
+  factory MyCenters.fromResponse(dynamic body) {
+    final data = _data(body);
+    if (data is! Map) return const MyCenters();
+    return MyCenters(
+      main: Center.fromJson(data['main_center']),
+      centers: _list(data['centers'], Center.fromJson),
+    );
+  }
+}
+
+/// `GET v4/center-invites/{token}` (assumed shape, public, P2-L6).
+class CenterInvite {
+  const CenterInvite({
+    required this.token,
+    this.center,
+    this.invitedBy,
+    this.expiresAt,
+    this.expired = false,
+  });
+
+  final String token;
+  final Center? center;
+  final String? invitedBy;
+  final DateTime? expiresAt;
+  final bool expired;
+
+  factory CenterInvite.fromResponse(String token, dynamic body) {
+    final data = _data(body);
+    if (data is! Map) return CenterInvite(token: token);
+    final by = data['invited_by'];
+    final expiresAt = _date(data['expires_at']);
+    return CenterInvite(
+      token: token,
+      center: Center.fromJson(data['center']),
+      invitedBy: by is Map ? _str(by['name']) : _str(by),
+      expiresAt: expiresAt,
+      expired: data['expired'] == true,
+    );
+  }
+}
+
+/// A doctor an assistant can enter data for.
+class SupervisorDoctor {
+  const SupervisorDoctor({required this.id, required this.name, this.center});
+
+  final String id;
+  final String name;
+  final Center? center;
+
+  static SupervisorDoctor? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    return SupervisorDoctor(
+      id: id,
+      name: name,
+      center: Center.fromJson(raw['center']),
+    );
+  }
+
+  static List<SupervisorDoctor> listFromResponse(dynamic body) =>
+      _list(_data(body), fromJson);
+}
+
+/// `GET v4/me/assistant` (assumed shape, P2-L12).
+class AssistantStatus {
+  const AssistantStatus({this.isAssistant = false, this.supervisor});
+
+  static const none = AssistantStatus();
+
+  final bool isAssistant;
+  final SupervisorDoctor? supervisor;
+
+  factory AssistantStatus.fromResponse(dynamic body) {
+    final data = _data(body);
+    if (data is! Map) return none;
+    return AssistantStatus(
+      isAssistant: data['is_assistant'] == true,
+      supervisor: SupervisorDoctor.fromJson(data['supervisor']),
+    );
+  }
 }
 
 class DictionaryItem {

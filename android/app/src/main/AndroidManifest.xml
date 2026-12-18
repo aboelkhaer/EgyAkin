@@ -122,6 +122,25 @@
                     android:host="egyakin.com"
                     android:pathPrefix="/post" />
             </intent-filter>
+            <!-- App Links: center invites (/tools/invite/{token}) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="egyakin.com"
+                    android:pathPrefix="/tools/invite/" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="test.egyakin.com"
+                    android:pathPrefix="/tools/invite/" />
+            </intent-filter>
 
 <!-- Custom URL scheme as fallback -->
 <intent-filter>

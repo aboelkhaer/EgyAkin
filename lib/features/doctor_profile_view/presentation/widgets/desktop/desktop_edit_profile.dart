@@ -5,6 +5,10 @@ import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 /// Desktop edit-profile page: the fields in two columns inside Basic info
 /// and Research details cards, with Cancel and Save under them.
@@ -62,6 +66,12 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
               ..._cubit.hasDynamicProfileFields
                   ? _serverSections(context)
                   : _fixedSections(context),
+              if (PatientApiSwitch.useV4) ...[
+                const SizedBox(height: AppSpace.lg),
+                NewLookTheme(
+                  child: ProfileCenterCard(api: sl<CentersApi>()),
+                ),
+              ],
               const SizedBox(height: AppSpace.lg),
               _footer(context),
               if (widget.onDeleteAccount != null) ...[

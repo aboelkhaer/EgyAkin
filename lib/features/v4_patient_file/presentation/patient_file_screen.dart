@@ -33,6 +33,8 @@ class PatientFileScreen extends StatefulWidget {
     required this.onOpenEpisode,
     this.onFollowUp,
     this.onManageRegistries,
+    this.onAddStudy,
+    this.notice,
     this.tabs = const [],
   });
 
@@ -41,6 +43,12 @@ class PatientFileScreen extends StatefulWidget {
   final ValueChanged<String> onOpenEpisode;
   final VoidCallback? onFollowUp;
   final VoidCallback? onManageRegistries;
+
+  /// Opens the study / thesis tag sheet (P2-F8). Null hides the action.
+  final ValueChanged<PatientOverview>? onAddStudy;
+
+  /// Shown under the header on every tab, e.g. the data assistant banner.
+  final Widget? notice;
   final List<PatientFileTab> tabs;
 
   static const wideWidth = 900.0;
@@ -148,6 +156,10 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           PatientFileHeader(overview: o),
+                          if (widget.notice != null) ...[
+                            const SizedBox(height: 12),
+                            widget.notice!,
+                          ],
                           if (labels.length > 1) ...[
                             const SizedBox(height: 16),
                             NLTabs(
@@ -235,7 +247,13 @@ class _Overview extends StatelessWidget {
     ];
     // Kidney function, Trends and Discussion cards come with P2-F11.
     final right = <Widget>[
-      if (CareTeamCard.hasItems(o)) CareTeamCard(overview: o),
+      if (CareTeamCard.hasItems(o) || screen.onAddStudy != null)
+        CareTeamCard(
+          overview: o,
+          onAddStudy: screen.onAddStudy == null || !o.canEdit
+              ? null
+              : () => screen.onAddStudy!(o),
+        ),
     ];
 
     Widget column(List<Widget> cards) => Column(
