@@ -11,16 +11,42 @@ dynamic _fixture(String name) =>
 
 void main() {
   group('CompletenessReport', () {
-    test('reads the completeness fixture and drops full sections', () {
+    test('reads the server completeness fixture', () {
       final r = CompletenessReport.fromResponse(_fixture('completeness.json'));
-      expect(r.percent, 72);
+      expect(r.percent, 25);
       expect(r.minimumComplete, isFalse);
-      expect(r.followUpDate, DateTime(2027, 3, 18));
-      expect(r.sections.map((s) => s.sectionId), ['4', '6']);
+      expect(r.followUpDate, isNull);
+      expect(r.followUpDue, isFalse);
+      expect(r.sections.map((s) => s.sectionId), ['1', '6']);
       expect(r.missingCount, 3);
-      expect(r.firstMissing?.questionId, '71');
+      expect(r.firstMissing?.questionId, '7');
       expect(r.warnings, isEmpty);
       expect(r.hasIssues, isTrue);
+    });
+
+    test('drops full sections; counts when the server sends no count', () {
+      final r = CompletenessReport.fromResponse({
+        'data': {
+          'percent': 72,
+          'follow_up_date': '2027-03-18',
+          'follow_up_due': true,
+          'sections': [
+            {'section_id': 2, 'name': 'A', 'missing': []},
+            {
+              'section_id': 4,
+              'name': 'B',
+              'missing': [
+                {'question_id': 71, 'question': 'K'},
+                {'question_id': 72, 'question': 'Na'},
+              ],
+            },
+          ],
+        },
+      });
+      expect(r.sections.single.sectionId, '4');
+      expect(r.missingCount, 2);
+      expect(r.followUpDate, DateTime(2027, 3, 18));
+      expect(r.followUpDue, isTrue);
     });
 
     test('review joins rule warnings and out-of-range values', () {
@@ -85,16 +111,20 @@ void main() {
         'minimum_complete': 0,
         'percent': 64,
         'follow_up_date': '2027-01-05',
+        'follow_up_due': true,
       });
       expect(p.missingCount, 3);
       expect(p.minimumComplete, isFalse);
       expect(p.completenessPercent, 64);
+      expect(p.followUpDue, isTrue);
       final home = HomeDataModelResponse.fromJson({
+        'follow_up_due_count': '5',
         'follow_up_due': [
           {'id': 9, 'follow_up_date': '2027-01-05'},
         ],
       });
       expect(home.followUpDue?.single.id, 9);
+      expect(home.followUpDueCount, 5);
     });
   });
 }

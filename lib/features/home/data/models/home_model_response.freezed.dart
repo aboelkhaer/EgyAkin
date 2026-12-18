@@ -718,6 +718,8 @@ mixin _$HomeDataModelResponse {
   @JsonKey(name: 'follow_up_due')
   List<PatientHomeDataModel>? get followUpDue =>
       throw _privateConstructorUsedError;
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  int? get followUpDueCount => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -750,7 +752,9 @@ abstract class $HomeDataModelResponseCopyWith<$Res> {
       @JsonKey(name: 'week_recap') WeekRecapModel? weekRecap,
       @JsonKey(name: 'research_insights')
       ResearchInsightsModel? researchInsights,
-      @JsonKey(name: 'follow_up_due') List<PatientHomeDataModel>? followUpDue});
+      @JsonKey(name: 'follow_up_due') List<PatientHomeDataModel>? followUpDue,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      int? followUpDueCount});
 
   $WeekRecapModelCopyWith<$Res>? get weekRecap;
   $ResearchInsightsModelCopyWith<$Res>? get researchInsights;
@@ -785,6 +789,7 @@ class _$HomeDataModelResponseCopyWithImpl<$Res,
     Object? weekRecap = freezed,
     Object? researchInsights = freezed,
     Object? followUpDue = freezed,
+    Object? followUpDueCount = freezed,
   }) {
     return _then(_value.copyWith(
       allPatients: freezed == allPatients
@@ -847,6 +852,10 @@ class _$HomeDataModelResponseCopyWithImpl<$Res,
           ? _value.followUpDue
           : followUpDue // ignore: cast_nullable_to_non_nullable
               as List<PatientHomeDataModel>?,
+      followUpDueCount: freezed == followUpDueCount
+          ? _value.followUpDueCount
+          : followUpDueCount // ignore: cast_nullable_to_non_nullable
+              as int?,
     ) as $Val);
   }
 
@@ -904,7 +913,9 @@ abstract class _$$HomeDataModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'week_recap') WeekRecapModel? weekRecap,
       @JsonKey(name: 'research_insights')
       ResearchInsightsModel? researchInsights,
-      @JsonKey(name: 'follow_up_due') List<PatientHomeDataModel>? followUpDue});
+      @JsonKey(name: 'follow_up_due') List<PatientHomeDataModel>? followUpDue,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      int? followUpDueCount});
 
   @override
   $WeekRecapModelCopyWith<$Res>? get weekRecap;
@@ -939,6 +950,7 @@ class __$$HomeDataModelResponseImplCopyWithImpl<$Res>
     Object? weekRecap = freezed,
     Object? researchInsights = freezed,
     Object? followUpDue = freezed,
+    Object? followUpDueCount = freezed,
   }) {
     return _then(_$HomeDataModelResponseImpl(
       allPatients: freezed == allPatients
@@ -1001,6 +1013,10 @@ class __$$HomeDataModelResponseImplCopyWithImpl<$Res>
           ? _value._followUpDue
           : followUpDue // ignore: cast_nullable_to_non_nullable
               as List<PatientHomeDataModel>?,
+      followUpDueCount: freezed == followUpDueCount
+          ? _value.followUpDueCount
+          : followUpDueCount // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -1030,7 +1046,9 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
       @JsonKey(name: 'week_recap') this.weekRecap,
       @JsonKey(name: 'research_insights') this.researchInsights,
       @JsonKey(name: 'follow_up_due')
-      final List<PatientHomeDataModel>? followUpDue})
+      final List<PatientHomeDataModel>? followUpDue,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      this.followUpDueCount})
       : _allPatients = allPatients,
         _currentPatients = currentPatients,
         _topDoctors = topDoctors,
@@ -1205,8 +1223,12 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
   }
 
   @override
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  final int? followUpDueCount;
+
+  @override
   String toString() {
-    return 'HomeDataModelResponse(allPatients: $allPatients, currentPatients: $currentPatients, topDoctors: $topDoctors, pendingSyndicateCard: $pendingSyndicateCard, posts: $posts, feeds: $feeds, trendsHashtags: $trendsHashtags, latestGroups: $latestGroups, pendingOutcomes: $pendingOutcomes, drafts: $drafts, pendingConsultations: $pendingConsultations, activity: $activity, weekRecap: $weekRecap, researchInsights: $researchInsights, followUpDue: $followUpDue)';
+    return 'HomeDataModelResponse(allPatients: $allPatients, currentPatients: $currentPatients, topDoctors: $topDoctors, pendingSyndicateCard: $pendingSyndicateCard, posts: $posts, feeds: $feeds, trendsHashtags: $trendsHashtags, latestGroups: $latestGroups, pendingOutcomes: $pendingOutcomes, drafts: $drafts, pendingConsultations: $pendingConsultations, activity: $activity, weekRecap: $weekRecap, researchInsights: $researchInsights, followUpDue: $followUpDue, followUpDueCount: $followUpDueCount)';
   }
 
   @override
@@ -1239,7 +1261,9 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
             (identical(other.researchInsights, researchInsights) ||
                 other.researchInsights == researchInsights) &&
             const DeepCollectionEquality()
-                .equals(other._followUpDue, _followUpDue));
+                .equals(other._followUpDue, _followUpDue) &&
+            (identical(other.followUpDueCount, followUpDueCount) ||
+                other.followUpDueCount == followUpDueCount));
   }
 
   @JsonKey(ignore: true)
@@ -1260,7 +1284,8 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
       const DeepCollectionEquality().hash(_activity),
       weekRecap,
       researchInsights,
-      const DeepCollectionEquality().hash(_followUpDue));
+      const DeepCollectionEquality().hash(_followUpDue),
+      followUpDueCount);
 
   @JsonKey(ignore: true)
   @override
@@ -1279,30 +1304,31 @@ class _$HomeDataModelResponseImpl implements _HomeDataModelResponse {
 
 abstract class _HomeDataModelResponse implements HomeDataModelResponse {
   const factory _HomeDataModelResponse(
-          {@JsonKey(name: 'all_patients')
-          final List<PatientHomeDataModel>? allPatients,
-          @JsonKey(name: 'current_patient')
-          final List<PatientHomeDataModel>? currentPatients,
-          final List<DoctorModel>? topDoctors,
-          final List<DoctorModel>? pendingSyndicateCard,
-          final List<PostModel>? posts,
-          @JsonKey(name: 'feed_posts') final List<PostCommunityModel>? feeds,
-          @JsonKey(name: 'trending_hashtags')
-          final List<TrendModel>? trendsHashtags,
-          @JsonKey(name: 'latest_groups') final List<GroupModel>? latestGroups,
-          @JsonKey(name: 'pending_outcomes')
-          final List<PatientHomeDataModel>? pendingOutcomes,
-          @JsonKey(name: 'drafts') final List<PatientHomeDataModel>? drafts,
-          @JsonKey(name: 'pending_consultations')
-          final List<GetCurrentDoctorConsultationModelResponse>?
-              pendingConsultations,
-          final List<HomeActivityModel>? activity,
-          @JsonKey(name: 'week_recap') final WeekRecapModel? weekRecap,
-          @JsonKey(name: 'research_insights')
-          final ResearchInsightsModel? researchInsights,
-          @JsonKey(name: 'follow_up_due')
-          final List<PatientHomeDataModel>? followUpDue}) =
-      _$HomeDataModelResponseImpl;
+      {@JsonKey(name: 'all_patients')
+      final List<PatientHomeDataModel>? allPatients,
+      @JsonKey(name: 'current_patient')
+      final List<PatientHomeDataModel>? currentPatients,
+      final List<DoctorModel>? topDoctors,
+      final List<DoctorModel>? pendingSyndicateCard,
+      final List<PostModel>? posts,
+      @JsonKey(name: 'feed_posts') final List<PostCommunityModel>? feeds,
+      @JsonKey(name: 'trending_hashtags')
+      final List<TrendModel>? trendsHashtags,
+      @JsonKey(name: 'latest_groups') final List<GroupModel>? latestGroups,
+      @JsonKey(name: 'pending_outcomes')
+      final List<PatientHomeDataModel>? pendingOutcomes,
+      @JsonKey(name: 'drafts') final List<PatientHomeDataModel>? drafts,
+      @JsonKey(name: 'pending_consultations')
+      final List<GetCurrentDoctorConsultationModelResponse>?
+          pendingConsultations,
+      final List<HomeActivityModel>? activity,
+      @JsonKey(name: 'week_recap') final WeekRecapModel? weekRecap,
+      @JsonKey(name: 'research_insights')
+      final ResearchInsightsModel? researchInsights,
+      @JsonKey(name: 'follow_up_due')
+      final List<PatientHomeDataModel>? followUpDue,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      final int? followUpDueCount}) = _$HomeDataModelResponseImpl;
 
   factory _HomeDataModelResponse.fromJson(Map<String, dynamic> json) =
       _$HomeDataModelResponseImpl.fromJson;
@@ -1353,6 +1379,9 @@ abstract class _HomeDataModelResponse implements HomeDataModelResponse {
   /// v4: cases whose 3-month follow-up is due (absent on v3).
   @JsonKey(name: 'follow_up_due')
   List<PatientHomeDataModel>? get followUpDue;
+  @override
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  int? get followUpDueCount;
   @override
   @JsonKey(ignore: true)
   _$$HomeDataModelResponseImplCopyWith<_$HomeDataModelResponseImpl>
@@ -2243,6 +2272,8 @@ mixin _$PatientHomeDataModel {
   num? get completenessPercent => throw _privateConstructorUsedError;
   @JsonKey(name: 'follow_up_date')
   String? get followUpDate => throw _privateConstructorUsedError;
+  @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+  bool? get followUpDue => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -2280,7 +2311,9 @@ abstract class $PatientHomeDataModelCopyWith<$Res> {
       bool? minimumComplete,
       @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
       num? completenessPercent,
-      @JsonKey(name: 'follow_up_date') String? followUpDate});
+      @JsonKey(name: 'follow_up_date') String? followUpDate,
+      @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+      bool? followUpDue});
 
   $DoctorModelCopyWith<$Res>? get doctor;
   $SectionHomeDataModelCopyWith<$Res>? get sections;
@@ -2320,6 +2353,7 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
     Object? minimumComplete = freezed,
     Object? completenessPercent = freezed,
     Object? followUpDate = freezed,
+    Object? followUpDue = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -2398,6 +2432,10 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
           ? _value.followUpDate
           : followUpDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      followUpDue: freezed == followUpDue
+          ? _value.followUpDue
+          : followUpDue // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 
@@ -2470,7 +2508,9 @@ abstract class _$$PatientHomeDataModelImplCopyWith<$Res>
       bool? minimumComplete,
       @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
       num? completenessPercent,
-      @JsonKey(name: 'follow_up_date') String? followUpDate});
+      @JsonKey(name: 'follow_up_date') String? followUpDate,
+      @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+      bool? followUpDue});
 
   @override
   $DoctorModelCopyWith<$Res>? get doctor;
@@ -2510,6 +2550,7 @@ class __$$PatientHomeDataModelImplCopyWithImpl<$Res>
     Object? minimumComplete = freezed,
     Object? completenessPercent = freezed,
     Object? followUpDate = freezed,
+    Object? followUpDue = freezed,
   }) {
     return _then(_$PatientHomeDataModelImpl(
       id: freezed == id
@@ -2588,6 +2629,10 @@ class __$$PatientHomeDataModelImplCopyWithImpl<$Res>
           ? _value.followUpDate
           : followUpDate // ignore: cast_nullable_to_non_nullable
               as String?,
+      followUpDue: freezed == followUpDue
+          ? _value.followUpDue
+          : followUpDue // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -2619,7 +2664,9 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
       this.minimumComplete,
       @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
       this.completenessPercent,
-      @JsonKey(name: 'follow_up_date') this.followUpDate});
+      @JsonKey(name: 'follow_up_date') this.followUpDate,
+      @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+      this.followUpDue});
 
   factory _$PatientHomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$PatientHomeDataModelImplFromJson(json);
@@ -2678,10 +2725,13 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
   @override
   @JsonKey(name: 'follow_up_date')
   final String? followUpDate;
+  @override
+  @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+  final bool? followUpDue;
 
   @override
   String toString() {
-    return 'PatientHomeDataModel(id: $id, name: $name, hospital: $hospital, age: $age, egfr: $egfr, egfrPrevious: $egfrPrevious, egfrDelta: $egfrDelta, bmi: $bmi, updatedAt: $updatedAt, doctor: $doctor, sections: $sections, sectionsCompleted: $sectionsCompleted, sectionsTotal: $sectionsTotal, sectionsLastUpdatedAt: $sectionsLastUpdatedAt, nextSection: $nextSection, missingCount: $missingCount, minimumComplete: $minimumComplete, completenessPercent: $completenessPercent, followUpDate: $followUpDate)';
+    return 'PatientHomeDataModel(id: $id, name: $name, hospital: $hospital, age: $age, egfr: $egfr, egfrPrevious: $egfrPrevious, egfrDelta: $egfrDelta, bmi: $bmi, updatedAt: $updatedAt, doctor: $doctor, sections: $sections, sectionsCompleted: $sectionsCompleted, sectionsTotal: $sectionsTotal, sectionsLastUpdatedAt: $sectionsLastUpdatedAt, nextSection: $nextSection, missingCount: $missingCount, minimumComplete: $minimumComplete, completenessPercent: $completenessPercent, followUpDate: $followUpDate, followUpDue: $followUpDue)';
   }
 
   @override
@@ -2720,7 +2770,9 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
             (identical(other.completenessPercent, completenessPercent) ||
                 other.completenessPercent == completenessPercent) &&
             (identical(other.followUpDate, followUpDate) ||
-                other.followUpDate == followUpDate));
+                other.followUpDate == followUpDate) &&
+            (identical(other.followUpDue, followUpDue) ||
+                other.followUpDue == followUpDue));
   }
 
   @JsonKey(ignore: true)
@@ -2745,7 +2797,8 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
         missingCount,
         minimumComplete,
         completenessPercent,
-        followUpDate
+        followUpDate,
+        followUpDue
       ]);
 
   @JsonKey(ignore: true)
@@ -2766,32 +2819,33 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
 
 abstract class _PatientHomeDataModel implements PatientHomeDataModel {
   const factory _PatientHomeDataModel(
-          {final int? id,
-          final String? name,
-          final String? hospital,
-          @JsonKey(fromJson: _flexibleNumFromJson) final num? age,
-          @JsonKey(fromJson: _flexibleNumFromJson) final num? egfr,
-          @JsonKey(name: 'egfr_previous', fromJson: _flexibleNumFromJson)
-          final num? egfrPrevious,
-          @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
-          final num? egfrDelta,
-          @JsonKey(fromJson: _flexibleNumFromJson) final num? bmi,
-          @JsonKey(name: 'updated_at') final String? updatedAt,
-          final DoctorModel? doctor,
-          final SectionHomeDataModel? sections,
-          @JsonKey(name: 'sections_completed') final int? sectionsCompleted,
-          @JsonKey(name: 'sections_total') final int? sectionsTotal,
-          @JsonKey(name: 'sections_last_updated_at')
-          final String? sectionsLastUpdatedAt,
-          @JsonKey(name: 'next_section') final NextSectionModel? nextSection,
-          @JsonKey(name: 'missing_count', fromJson: _flexibleIntFromJson)
-          final int? missingCount,
-          @JsonKey(name: 'minimum_complete', fromJson: _flexibleBoolFromJson)
-          final bool? minimumComplete,
-          @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
-          final num? completenessPercent,
-          @JsonKey(name: 'follow_up_date') final String? followUpDate}) =
-      _$PatientHomeDataModelImpl;
+      {final int? id,
+      final String? name,
+      final String? hospital,
+      @JsonKey(fromJson: _flexibleNumFromJson) final num? age,
+      @JsonKey(fromJson: _flexibleNumFromJson) final num? egfr,
+      @JsonKey(name: 'egfr_previous', fromJson: _flexibleNumFromJson)
+      final num? egfrPrevious,
+      @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
+      final num? egfrDelta,
+      @JsonKey(fromJson: _flexibleNumFromJson) final num? bmi,
+      @JsonKey(name: 'updated_at') final String? updatedAt,
+      final DoctorModel? doctor,
+      final SectionHomeDataModel? sections,
+      @JsonKey(name: 'sections_completed') final int? sectionsCompleted,
+      @JsonKey(name: 'sections_total') final int? sectionsTotal,
+      @JsonKey(name: 'sections_last_updated_at')
+      final String? sectionsLastUpdatedAt,
+      @JsonKey(name: 'next_section') final NextSectionModel? nextSection,
+      @JsonKey(name: 'missing_count', fromJson: _flexibleIntFromJson)
+      final int? missingCount,
+      @JsonKey(name: 'minimum_complete', fromJson: _flexibleBoolFromJson)
+      final bool? minimumComplete,
+      @JsonKey(name: 'percent', fromJson: _flexibleNumFromJson)
+      final num? completenessPercent,
+      @JsonKey(name: 'follow_up_date') final String? followUpDate,
+      @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+      final bool? followUpDue}) = _$PatientHomeDataModelImpl;
 
   factory _PatientHomeDataModel.fromJson(Map<String, dynamic> json) =
       _$PatientHomeDataModelImpl.fromJson;
@@ -2850,6 +2904,9 @@ abstract class _PatientHomeDataModel implements PatientHomeDataModel {
   @override
   @JsonKey(name: 'follow_up_date')
   String? get followUpDate;
+  @override
+  @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
+  bool? get followUpDue;
   @override
   @JsonKey(ignore: true)
   _$$PatientHomeDataModelImplCopyWith<_$PatientHomeDataModelImpl>

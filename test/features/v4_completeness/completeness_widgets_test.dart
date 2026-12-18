@@ -197,12 +197,13 @@ void main() {
             ),
           ],
           onOpen: (p) => opened = p,
-          onOpenWeeklyList: () {},
+          totalCount: 5,
         ),
       ),
     );
     expect(find.text('Case A'), findsOneWidget);
     expect(find.text('5 Jan'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     await tester.tap(find.text('Case A'));
     expect(opened?.id, 9);
   }, variant: _widths);

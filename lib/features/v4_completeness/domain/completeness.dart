@@ -84,13 +84,20 @@ class CompletenessReport {
     required this.percent,
     this.minimumComplete,
     this.followUpDate,
+    this.followUpDue = false,
+    int? missingCount,
     this.sections = const [],
     this.warnings = const [],
-  });
+  }) : _missingCount = missingCount;
 
   final int percent;
   final bool? minimumComplete;
   final DateTime? followUpDate;
+
+  /// From 7 days before [followUpDate] until the follow-up is entered.
+  final bool followUpDue;
+
+  final int? _missingCount;
 
   /// Only sections with something missing.
   final List<SectionMissing> sections;
@@ -98,7 +105,9 @@ class CompletenessReport {
   /// Review only: rule findings and out-of-range values.
   final List<ReviewWarning> warnings;
 
-  int get missingCount => sections.fold(0, (sum, s) => sum + s.missing.length);
+  /// The server's count when sent, else counted from [sections].
+  int get missingCount =>
+      _missingCount ?? sections.fold(0, (sum, s) => sum + s.missing.length);
 
   bool get hasIssues => missingCount > 0 || warnings.isNotEmpty;
 
@@ -126,6 +135,8 @@ class CompletenessReport {
           ? data['minimum_complete'] as bool
           : null,
       followUpDate: DateTime.tryParse('${data['follow_up_date']}'),
+      followUpDue: data['follow_up_due'] == true,
+      missingCount: int.tryParse('${data['missing_count']}'),
       sections: sections is List
           ? sections
                 .map(SectionMissing.fromJson)

@@ -113,6 +113,7 @@ _$HomeDataModelResponseImpl _$$HomeDataModelResponseImplFromJson(
       followUpDue: (json['follow_up_due'] as List<dynamic>?)
           ?.map((e) => PatientHomeDataModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      followUpDueCount: _flexibleIntFromJson(json['follow_up_due_count']),
     );
 
 Map<String, dynamic> _$$HomeDataModelResponseImplToJson(
@@ -133,6 +134,7 @@ Map<String, dynamic> _$$HomeDataModelResponseImplToJson(
       'week_recap': instance.weekRecap,
       'research_insights': instance.researchInsights,
       'follow_up_due': instance.followUpDue,
+      'follow_up_due_count': instance.followUpDueCount,
     };
 
 _$ResearchInsightsModelImpl _$$ResearchInsightsModelImplFromJson(
@@ -232,6 +234,7 @@ _$PatientHomeDataModelImpl _$$PatientHomeDataModelImplFromJson(
       minimumComplete: _flexibleBoolFromJson(json['minimum_complete']),
       completenessPercent: _flexibleNumFromJson(json['percent']),
       followUpDate: json['follow_up_date'] as String?,
+      followUpDue: _flexibleBoolFromJson(json['follow_up_due']),
     );
 
 Map<String, dynamic> _$$PatientHomeDataModelImplToJson(
@@ -256,6 +259,7 @@ Map<String, dynamic> _$$PatientHomeDataModelImplToJson(
       'minimum_complete': instance.minimumComplete,
       'percent': instance.completenessPercent,
       'follow_up_date': instance.followUpDate,
+      'follow_up_due': instance.followUpDue,
     };
 
 _$NextSectionModelImpl _$$NextSectionModelImplFromJson(

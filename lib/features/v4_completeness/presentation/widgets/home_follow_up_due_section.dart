@@ -13,12 +13,16 @@ class HomeFollowUpDueSection extends StatelessWidget {
     required this.isDark,
     required this.patients,
     required this.onOpen,
+    this.totalCount,
     this.onOpenWeeklyList,
   });
 
   final bool isDark;
   final List<PatientHomeDataModel> patients;
   final ValueChanged<PatientHomeDataModel> onOpen;
+
+  /// `follow_up_due_count`: all due cases (the list holds at most 3).
+  final int? totalCount;
 
   /// Opens the "My cases due" tool page.
   final VoidCallback? onOpenWeeklyList;
@@ -36,7 +40,9 @@ class HomeFollowUpDueSection extends StatelessWidget {
         HomeSectionHeader(
           title: context.tr('3-month follow-up due'),
           isDark: isDark,
-          badgeCount: patients.length,
+          badgeCount: (totalCount ?? 0) > patients.length
+              ? totalCount
+              : patients.length,
         ),
         SizedBox(height: 10.h),
         for (final p in patients.take(_maxRows))
