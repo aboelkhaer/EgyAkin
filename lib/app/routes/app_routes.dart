@@ -391,6 +391,8 @@ class RouteGenerator {
                 settings: settings,
                 builder: (context) => AddPatientV4Page(
                   doctorId: '${doctor.id ?? ''}',
+                  initialTypeKey: args['initialIdType'] as String?,
+                  initialId: args['initialId'] as String?,
                   openFile: (patientId) => Navigator.of(context)
                       .pushReplacementNamed(
                         AppRoutes.patientSections,

@@ -263,4 +263,24 @@ void main() {
     expect(opened, 1);
     expect(find.byKey(const ValueKey('add-data-banner')), findsNothing);
   }, variant: _looks);
+
+  testWidgets('journey timeline: done, suggested, due; tap opens episode', (
+    tester,
+  ) async {
+    String? opened;
+    await _pump(
+      tester,
+      _Repo('patient-overview.json'),
+      onOpenEpisode: (id) => opened = id,
+    );
+    final card = find.byKey(const ValueKey('overview-journey'));
+    await tester.ensureVisible(card);
+    expect(find.text('AKI started'), findsOneWidget);
+    expect(find.textContaining('Suggested'), findsOneWidget);
+    expect(find.textContaining('Due'), findsWidgets);
+    expect(find.text('Show all'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('journey-2')));
+    expect(opened, '7');
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
 }

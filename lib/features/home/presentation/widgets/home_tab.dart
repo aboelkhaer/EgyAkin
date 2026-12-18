@@ -21,6 +21,9 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
+import 'package:egy_akin/features/v4_home/home_v4_entries.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import '../../../../exports.dart';
 
 int _parseHomeInt(String? raw) {
@@ -300,6 +303,16 @@ class _HomeTabState extends State<HomeTab> {
                 );
               }
 
+              // v4 only (patient_api_version 4): entries added to the
+              // Tools section; v3 keeps the section as it is.
+              final v4Entries = PatientApiSwitch.useV4
+                  ? HomeV4Navigation(
+                      homeCubit: homeCubit,
+                      doctor: currentDoctor,
+                      homeData: homeData,
+                    ).entries(context)
+                  : const <HomeV4Entry>[];
+
               void openPatient(
                 PatientHomeDataModel patient, {
                 required bool isAllDataOpen,
@@ -513,6 +526,7 @@ class _HomeTabState extends State<HomeTab> {
                   tools: HomeDashboardFakeData.tools,
                   currentDoctorModel: currentDoctor,
                   homeDataModel: homeData,
+                  extraEntries: v4Entries,
                 ),
                 if (homeData.data?.weekRecap != null) ...[
                   SizedBox(height: 14.h),
@@ -544,6 +558,9 @@ class _HomeTabState extends State<HomeTab> {
                           _parseHomeInt(homeData.unreadCount) > 0,
                       banners: banners,
                       adminSection: DoctorsActivation(isDark: isDarkMode),
+                      toolsRow: v4Entries.isEmpty
+                          ? null
+                          : DesktopHomeToolsRow(entries: v4Entries),
                       actions: DesktopHomeActions(
                         onSearch: () => _openSearch(
                           currentDoctorModel: currentDoctor,

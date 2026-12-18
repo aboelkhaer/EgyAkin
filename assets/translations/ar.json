@@ -1630,5 +1630,17 @@
   "Record, take photos or paste notes. Name and IDs are never sent.": "سجّل صوتًا أو التقط صورًا أو الصق ملاحظات. لا يُرسل الاسم ولا أرقام الهوية أبدًا.",
   "Add data": "إضافة بيانات",
   "Open insights · you decide": "ملاحظات مفتوحة · القرار لك",
-  "Control group": "المجموعة الضابطة"
+  "Control group": "المجموعة الضابطة",
+  "My registries": "سجلاتي",
+  "Follow-up due": "متابعة مستحقة",
+  "No follow-up is due.": "لا توجد متابعة مستحقة.",
+  "Patients show here from a week before their follow-up date.": "يظهر المرضى هنا قبل موعد متابعتهم بأسبوع.",
+  "{n} patients": "{n} مريض",
+  "Show more": "عرض المزيد",
+  "No patients here.": "لا يوجد مرضى هنا.",
+  "Follow-up {date}": "متابعة {date}",
+  "Suggested": "مقترح",
+  "Due": "مستحق",
+  "Show all": "عرض الكل",
+  "Show less": "عرض أقل"
 }

@@ -30,7 +30,12 @@ class DesktopHomeDashboard extends StatelessWidget {
     required this.banners,
     required this.adminSection,
     required this.actions,
+    this.toolsRow,
   });
+
+  /// v4 Tools entries as a row above the attention list (P2-F6); null on
+  /// v3, so nothing changes there.
+  final Widget? toolsRow;
 
   final HomeModelResponse homeData;
   final DoctorModel doctor;
@@ -55,6 +60,7 @@ class DesktopHomeDashboard extends StatelessWidget {
 
     final main = <Widget>[
       adminSection,
+      if (toolsRow != null) ...[toolsRow!, const SizedBox(height: AppSpace.xl)],
       DesktopAttentionList(
         drafts: drafts,
         outcomes: data?.pendingOutcomes ?? const [],

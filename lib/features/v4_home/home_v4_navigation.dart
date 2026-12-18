@@ -1,0 +1,81 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
+
+import '../../exports.dart';
+import 'home_v4_entries.dart';
+
+/// Where the v4 home Tools entries go (P2-F6). Only built when the
+/// server's `patient_api_version` is 4.
+class HomeV4Navigation {
+  const HomeV4Navigation({
+    required this.homeCubit,
+    required this.doctor,
+    required this.homeData,
+  });
+
+  final HomeCubit homeCubit;
+  final DoctorModel doctor;
+  final HomeModelResponse homeData;
+
+  NavigatorState? get _nav => navigatorKey.currentState;
+
+  void openFile(String patientId) => _nav?.pushNamed(
+    AppRoutes.patientSections,
+    arguments: AppRoutesArgs.patientSectionsRouteArguments(
+      patientId: patientId,
+      currentDoctorModel: doctor,
+      currentDoctorPoints: HomeActions.parseHomeInt(homeData.scoreValue),
+      currentDoctorRole: homeData.role.toString(),
+      homeDataModel: homeData,
+      isAllDataOpen: false,
+    ),
+  );
+
+  void openFindPatient(BuildContext context) => _nav?.push(
+    MaterialPageRoute<void>(
+      builder: (_) => FindPatientV4Page(
+        openFile: openFile,
+        onNewPatient: (type, value) => HomeActions.openAddPatient(
+          context: context,
+          homeCubit: homeCubit,
+          currentDoctorModel: doctor,
+          homeData: homeData,
+          initialIdType: type,
+          initialId: value,
+        ),
+      ),
+    ),
+  );
+
+  void openFollowUpDue() => _nav?.push(
+    MaterialPageRoute<void>(
+      builder: (context) => BlocProvider(
+        create: (_) {
+          final api = sl<PatientApiV4>();
+          return PatientsListCubit(
+            (page, filters) => api.patients(page: page, filters: filters),
+            filters: const {'follow_up_due': 1},
+          )..load();
+        },
+        child: V4PatientsListScreen(
+          title: context.tr('Follow-up due'),
+          emptyTitle: context.tr('No follow-up is due.'),
+          emptyHint: context.tr(
+            'Patients show here from a week before their follow-up date.',
+          ),
+          onOpen: openFile,
+        ),
+      ),
+    ),
+  );
+
+  List<HomeV4Entry> entries(BuildContext context) => homeV4Entries(
+    context,
+    onFindPatient: () => openFindPatient(context),
+    onFollowUpDue: openFollowUpDue,
+    followUpDueCount: homeData.data?.followUpDueCount,
+  );
+}

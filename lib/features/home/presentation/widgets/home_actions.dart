@@ -21,6 +21,8 @@ abstract final class HomeActions {
     required HomeCubit homeCubit,
     required DoctorModel currentDoctorModel,
     required HomeModelResponse homeData,
+    String? initialIdType,
+    String? initialId,
   }) {
     if (!isVerifiedUser(homeData.isSyndicateCardRequired)) {
       return;
@@ -55,12 +57,17 @@ abstract final class HomeActions {
 
     navigatorKey.currentState?.pushNamed(
       AppRoutes.addPatient,
-      arguments: AppRoutesArgs.addPatientRouteArgs(
-        currentDoctorModel: homeCubit.currentDoctorModel,
-        currentDoctorRole: homeData.role.toString(),
-        currentDoctorPoints: parseHomeInt(homeData.scoreValue),
-        homeDataModel: homeData,
-      ),
+      arguments: {
+        ...AppRoutesArgs.addPatientRouteArgs(
+          currentDoctorModel: homeCubit.currentDoctorModel,
+          currentDoctorRole: homeData.role.toString(),
+          currentDoctorPoints: parseHomeInt(homeData.scoreValue),
+          homeDataModel: homeData,
+        ),
+        // v4 Find patient → "New patient with this ID".
+        if (initialId != null) 'initialId': initialId,
+        if (initialIdType != null) 'initialIdType': initialIdType,
+      },
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../exports.dart';
 import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
+import 'journey_timeline.dart';
 
 /// Card frame for the overview: title, optional action, body.
 class OverviewCard extends StatelessWidget {
@@ -358,8 +359,8 @@ List<PatientEpisode> _ordered(List<PatientEpisode> episodes) {
   ];
 }
 
-/// Journey list (the full timeline is P2-F6).
-class JourneyCard extends StatelessWidget {
+/// Journey timeline (spec 2.11): the first five steps, then "Show all".
+class JourneyCard extends StatefulWidget {
   const JourneyCard({
     super.key,
     required this.items,
@@ -369,34 +370,29 @@ class JourneyCard extends StatelessWidget {
   final List<JourneyItem> items;
   final ValueChanged<String> onOpenEpisode;
 
+  static const shown = 5;
+
+  @override
+  State<JourneyCard> createState() => _JourneyCardState();
+}
+
+class _JourneyCardState extends State<JourneyCard> {
+  bool _all = false;
+
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
+    final items = widget.items;
+    final more = items.length > JourneyCard.shown;
     return OverviewCard(
       key: const ValueKey('overview-journey'),
       title: context.tr('Journey'),
-      child: Column(
-        children: [
-          for (final j in items.take(5))
-            _Row(
-              leading: Icon(
-                switch (j.state) {
-                  JourneyState.done => Icons.circle,
-                  JourneyState.suggested => Icons.trip_origin_rounded,
-                  JourneyState.due => Icons.radio_button_unchecked_rounded,
-                },
-                size: 14,
-                color: j.state == JourneyState.due ? c.warning : c.accent,
-              ),
-              label: j.label,
-              detail: j.date == null
-                  ? null
-                  : intl.DateFormat('d MMM yyyy').format(j.date!),
-              onTap: j.episodeId == null
-                  ? null
-                  : () => onOpenEpisode(j.episodeId!),
-            ),
-        ],
+      actionLabel: more
+          ? (_all ? context.tr('Show less') : context.tr('Show all'))
+          : null,
+      onAction: more ? () => setState(() => _all = !_all) : null,
+      child: JourneyTimeline(
+        items: _all || !more ? items : items.take(JourneyCard.shown).toList(),
+        onOpenEpisode: widget.onOpenEpisode,
       ),
     );
   }
