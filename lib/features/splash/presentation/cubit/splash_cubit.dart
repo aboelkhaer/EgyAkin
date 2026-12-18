@@ -8,6 +8,7 @@ import 'package:egy_akin/features/authentication/data/datasources/registration_f
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
 
@@ -51,8 +52,10 @@ class SplashCubit extends Cubit<SplashState> {
       (l) {
         appFreeze = false;
         forceUpdate = false;
+        PatientApiSwitch.apply(null);
       },
       (settings) {
+        PatientApiSwitch.apply(settings.patientApiVersion);
         appFreeze = settings.appFreeze ?? false;
         forceUpdate = settings.forceUpdate ?? false;
         registrationFormVersion = settings.registrationFormVersion;
