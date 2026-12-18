@@ -13,6 +13,7 @@ class RecordCubit extends Cubit<RecordState> {
   Future<void> processSection({
     required String sectionId,
     required File audioFile,
+    String? language,
   }) async {
     emit(state.copyWith(
       analysisPhase: RecordAnalysisPhase.uploading,
@@ -28,6 +29,7 @@ class RecordCubit extends Cubit<RecordState> {
       ProcessSectionRecordParams(
         sectionId: sectionId,
         audioFile: audioFile,
+        language: language,
       ),
     );
 

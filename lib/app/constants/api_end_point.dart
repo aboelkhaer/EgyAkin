@@ -6,7 +6,7 @@ class ApiEndPoint {
   // static const baseUrl = 'https://api.egyakin.com';
 
   // versioning
-  static const versioning = 'v3';
+  static const versioning = 'v4';
 
   static const home = '$baseUrl/api/$versioning/homeNew';
   static const signIn = '$baseUrl/api/$versioning/login';
@@ -176,6 +176,10 @@ class ApiEndPoint {
   static const chatMessagesSearch =
       '$baseUrl/api/$versioning/chat/messages/search';
   static const chatBlockedUsers = '$baseUrl/api/$versioning/chat/blocked-users';
+
+  // Tool pages opened inside the app (v4 only).
+  static const webToolsCode = '$baseUrl/api/v4/web-tools/code';
+  static const siteTools = '$baseUrl/api/v4/site-tools';
 
   /// Ably TokenRequest — app root, not under `/api/v3`.
   static const ablyToken = '$baseUrl/broadcasting/ably-token';

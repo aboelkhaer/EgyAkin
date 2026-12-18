@@ -7,6 +7,8 @@ import 'package:egy_akin/features/patient_section_details/presentation/widgets/b
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/build_section_details_if_final_submit_true.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/patient_recommendation_model.dart';
 import 'package:egy_akin/features/record/presentation/cubit/record_cubit.dart';
+import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/features/record/domain/voice_language.dart';
 import 'package:egy_akin/features/record/presentation/pages/record_screen.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -379,7 +381,11 @@ class _PatientSectionDetailsScreenState
       ),
     );
     if (result is Map<String, dynamic>) {
-      cubit.applyVoiceAnswers(result);
+      final filledCount = cubit.applyVoiceAnswers(result);
+      unawaited(AppAnalytics.track('voice_entry_used', {
+        'language': VoiceLanguage.lastUsed.analyticsValue,
+        'filled_count': filledCount,
+      }));
       if (mounted) setState(() {});
     }
   }

@@ -1,0 +1,13 @@
+{
+    "data": {
+        "tool": "my-cases-due",
+        "path": "/tools/my-cases-due",
+        "title": "Cases due",
+        "title_en": "Cases due",
+        "title_ar": "الحالات المستحقة",
+        "code": "Xy7pQ2mN8sLk4vR1tB6wZ9cF3hJ5dG0aE2uY8iO4pK7nM1qW",
+        "url": "https://egyakin.com/tools/enter?code=Xy7pQ2mN8sLk4vR1tB6wZ9cF3hJ5dG0aE2uY8iO4pK7nM1qW&inapp=1&theme=light&lang=ar",
+        "expires_in": 60
+    },
+    "value": true
+}

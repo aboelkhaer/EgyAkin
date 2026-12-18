@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "key": "my-cases-due",
+            "path": "/tools/my-cases-due",
+            "title": "Cases due",
+            "title_en": "Cases due",
+            "title_ar": "الحالات المستحقة",
+            "level": "verified_doctor",
+            "visible_in_app": true,
+            "active": true,
+            "can_open": true
+        }
+    ],
+    "value": true
+}

@@ -49,6 +49,7 @@ class AppRoutes {
   static const String search = '/search';
   static const String patientSections = '/patientSection';
   static const String patientSectionDetails = '/patientSectionDetails';
+  static const String webTool = '/webTool';
   static const String contactUs = '/contactUs';
   static const String addPatient = '/addPatient';
   static const String outcome = '/outcome';

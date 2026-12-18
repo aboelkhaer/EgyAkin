@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:egy_akin/app/constants/api_end_point.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
@@ -37,7 +38,16 @@ class AppAnalytics {
 
   /// Property keys a client event may carry. Values must be a bool, a number
   /// or a short fixed word (see [_isSafeValue]).
-  static const _allowedProperties = {'equation', 'reason', 'source', 'type'};
+  static const _allowedProperties = {
+    'equation',
+    'reason',
+    'source',
+    'type',
+    // v4 feature events (no free text: fixed codes and counts only).
+    'language',
+    'filled_count',
+    'tool',
+  };
 
   static bool _enabled = false;
   static String _environment = '';
@@ -149,6 +159,7 @@ class AppAnalytics {
     await Posthog().register('environment', _environment);
     await Posthog().register('site', 'app');
     await Posthog().register('platform', platformName);
+    await Posthog().register('api_version', ApiEndPoint.versioning);
   }
 
   /// A screen view for a page opened outside a named route (desktop side

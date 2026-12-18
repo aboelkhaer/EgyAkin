@@ -212,6 +212,27 @@ class RepeatableReadingEntry {
         .toList();
   }
 
+  /// Merges readings from a voice/AI result into the readings already on the
+  /// question. Existing readings are always kept; an incoming reading with
+  /// the same time and value as one already there is skipped. Returns null
+  /// when the result adds nothing, so callers leave the answer untouched
+  /// (an empty result never clears readings).
+  static List<Map<String, dynamic>>? mergeIncomingReadings(
+    dynamic existingAnswer,
+    dynamic incomingAnswer,
+  ) {
+    final merged = [...listFromAnswer(existingAnswer)];
+    var added = false;
+    for (final entry in listFromAnswer(incomingAnswer)) {
+      if (merged.any((e) => e.hasSameDataAs(entry))) continue;
+      merged.add(entry);
+      added = true;
+    }
+    if (!added) return null;
+    merged.sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    return toApiPayload(merged);
+  }
+
   static List<Map<String, dynamic>> toApiPayload(
           List<RepeatableReadingEntry> entries) =>
       entries.map((e) => e.toJson()).toList();
