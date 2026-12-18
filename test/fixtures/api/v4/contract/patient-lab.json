@@ -32,6 +32,10 @@
             }
         ],
         "empty": false,
-        "chart_url": "https://api.egyakin.com/api/v4/charts/45/231.svg?expires=1767225600&signature=3f2a…"
+        "chart_url": "https://api.egyakin.com/api/v4/charts/45/231.svg?expires=1767225600&signature=3f2a…",
+        "range": "all",
+        "bands": [],
+        "shaded": [],
+        "slope": null
     }
 }
