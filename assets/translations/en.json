@@ -1696,5 +1696,15 @@
   "Not reviewed": "Not reviewed",
   "Registry": "Registry",
   "Search name or code": "Search name or code",
-  "Study": "Study"
+  "Study": "Study",
+  "Add a patient to a registry from the patient file": "Add a patient to a registry from the patient file",
+  "Cases": "Cases",
+  "Suggestions": "Suggestions",
+  "Events this month": "Events this month",
+  "You lead it": "You lead it",
+  "About this registry": "About this registry",
+  "Manage registry": "Manage registry",
+  "Choose…": "Choose…",
+  "Accept both": "Accept both",
+  "Choose what to accept": "Choose what to accept"
 }

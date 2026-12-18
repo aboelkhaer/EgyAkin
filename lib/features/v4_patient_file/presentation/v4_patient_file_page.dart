@@ -12,6 +12,9 @@ import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart' show SuggestionsCard;
+import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
+import 'package:egy_akin/features/v4_registries/presentation/suggestions_banner.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 
@@ -39,10 +42,14 @@ class V4PatientFilePage extends StatefulWidget {
     this.onAddData,
     this.openFileUrl,
     this.medicationsApi,
+    this.registriesApi,
   });
 
   /// Medicines (P4-F1); defaults to the registered one.
   final MedicationsApi? medicationsApi;
+
+  /// Registry suggestions (P3); the overview's plain lines without it.
+  final RegistriesApi? registriesApi;
 
   /// Opened right after "Create file": offer Add data (AI) once.
   final bool offerAddData;
@@ -67,6 +74,33 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
   String _dataEpisodes = '';
   MedicationsCubit? _meds;
+  SuggestionsCubit? _suggestions;
+
+  RegistriesApi? get _registriesApi =>
+      widget.registriesApi ??
+      (sl.isRegistered<RegistriesApi>() ? sl<RegistriesApi>() : null);
+
+  Widget? _suggestionsBanner(BuildContext context, PatientFileState state) {
+    final api = _registriesApi;
+    if (api == null || state is! PatientFileReady) return null;
+    final file = context.read<PatientFileCubit>();
+    final cubit = _suggestions ??= SuggestionsCubit(
+      api,
+      patientId,
+      onChanged: () => unawaited(file.refresh()),
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    )..load();
+    final o = state.overview;
+    return BlocProvider.value(
+      value: cubit,
+      child: SuggestionsBanner(
+        canEdit: o.canEdit,
+        fallback: o.suggestions.isEmpty
+            ? null
+            : SuggestionsCard(suggestions: o.suggestions),
+      ),
+    );
+  }
 
   MedicationsApi? get _medsApi =>
       widget.medicationsApi ??
@@ -89,6 +123,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   void dispose() {
     _data?.close();
     _meds?.close();
+    _suggestions?.close();
     super.dispose();
   }
 
@@ -143,6 +178,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onReview: (episode) => _review(context, episode),
           onOpenToDo: (t) => _openToDo(context, t),
           onAllLabs: () => _openLabs(context),
+          suggestions: _suggestionsBanner(context, fileState),
           offerAddData: widget.offerAddData,
           onAddData: widget.onAddData,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),

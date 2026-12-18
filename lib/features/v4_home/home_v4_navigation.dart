@@ -4,6 +4,10 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patient_filters.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
+import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
+import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
+import 'package:egy_akin/features/v4_registries/presentation/my_registries_page.dart';
 import 'package:egy_akin/features/web_tools/app_link.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
@@ -107,9 +111,57 @@ class HomeV4Navigation {
     );
   }
 
+  /// My registries (spec 3.5): a card opens the patients list filtered
+  /// by that registry; About / Manage open the tool pages.
+  void openMyRegistries() {
+    if (!sl.isRegistered<RegistriesApi>()) return;
+    unawaited(AppAnalytics.track('my_registries_opened', const {}));
+    _nav?.push(
+      MaterialPageRoute<void>(
+        builder: (context) => BlocProvider(
+          create: (_) => MyRegistriesCubit(sl<RegistriesApi>())..load(),
+          child: MyRegistriesScreen(
+            onOpenRegistry: (r) => _openRegistryList(context, r),
+            onOpenLink: (r, path, _) => openWebTool(
+              context,
+              path: path,
+              title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
+              onAppLink: (link) {
+                if (link is PatientAppLink) openFile(link.patientId);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openRegistryList(BuildContext context, MyRegistry r) {
+    final base = {'classification': r.key};
+    _nav?.push(
+      MaterialPageRoute<void>(
+        builder: (context) => BlocProvider(
+          create: (_) {
+            final api = sl<PatientApiV4>();
+            return PatientsListCubit(
+              (page, filters) => api.patients(page: page, filters: filters),
+              filters: base,
+            )..load();
+          },
+          child: V4PatientsListScreen(
+            header: PatientFiltersBar(base: base),
+            title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
+            onOpen: openFile,
+          ),
+        ),
+      ),
+    );
+  }
+
   List<HomeV4Entry> entries(BuildContext context) => homeV4Entries(
     context,
     onFindPatient: () => openFindPatient(context),
+    onMyRegistries: sl.isRegistered<RegistriesApi>() ? openMyRegistries : null,
     onFollowUpDue: openFollowUpDue,
     followUpDueCount: homeData.data?.followUpDueCount,
   );

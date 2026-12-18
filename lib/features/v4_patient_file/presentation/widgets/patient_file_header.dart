@@ -97,9 +97,7 @@ class PatientSummaryBar extends StatelessWidget {
       children: [
         for (final e in o.episodes)
           _Chip(
-            label: e.stageLabel == null
-                ? e.name
-                : '${e.name} · ${e.stageLabel}',
+            label: [e.name, ?e.stageLabel, ?e.badge].join(' · '),
             dashed: e.isPopulation,
             fg: c.text,
             bg: c.surface,

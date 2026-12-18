@@ -6,6 +6,7 @@ import '../../../../exports.dart';
 import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import 'journey_timeline.dart';
+import '../../../v4_registries/presentation/registry_badge.dart';
 
 /// Card frame for the overview: title, optional action, body.
 class OverviewCard extends StatelessWidget {
@@ -67,9 +68,11 @@ class _Row extends StatelessWidget {
     this.detail,
     this.leading,
     this.onTap,
+    this.badge,
   });
 
   final String label;
+  final String? badge;
   final String? detail;
   final Widget? leading;
   final VoidCallback? onTap;
@@ -92,7 +95,17 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: type.small.copyWith(color: c.text)),
+                    if (badge == null)
+                      Text(label, style: type.small.copyWith(color: c.text))
+                    else
+                      Wrap(
+                        spacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(label, style: type.small.copyWith(color: c.text)),
+                          RegistryBadge(label: badge!),
+                        ],
+                      ),
                     if (detail != null)
                       Text(
                         detail!,
@@ -324,6 +337,7 @@ class RegistriesCard extends StatelessWidget {
                       label: e.stageLabel == null
                           ? e.name
                           : '${e.name} · ${e.stageLabel}',
+                      badge: e.badge,
                       detail: [
                         switch (e.status) {
                           EpisodeStatus.open => context.tr('Open'),
