@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 
@@ -37,6 +38,17 @@ class EpisodeFormFailed extends EpisodeFormLoad {
   const EpisodeFormFailed();
 }
 
+/// A server line under one field: a soft range warning (value kept) or a
+/// refusal (value not saved).
+class FieldMessage {
+  const FieldMessage(this.text, {this.refused = false});
+
+  final String text;
+  final bool refused;
+}
+
+enum SectionSaveError { offline, failed, invalid }
+
 class DataTabState {
   const DataTabState({
     this.episodes = const [],
@@ -44,6 +56,9 @@ class DataTabState {
     this.drafts = const {},
     this.filter = DataFilter.all,
     this.query = '',
+    this.saving = const {},
+    this.messages = const {},
+    this.saveErrors = const {},
   });
 
   /// Open episodes first, then submitted ones.
@@ -55,10 +70,22 @@ class DataTabState {
   final DataFilter filter;
   final String query;
 
+  /// `episodeId:sectionId` of sections being saved.
+  final Set<String> saving;
+
+  /// Episode id → question id → line under the field.
+  final Map<String, Map<String, FieldMessage>> messages;
+
+  /// `episodeId:sectionId` → why the last save failed.
+  final Map<String, SectionSaveError> saveErrors;
+
+  static String sectionKey(String episodeId, String sectionId) =>
+      '$episodeId:$sectionId';
+
   PatientForm? formOf(String episodeId) => switch (forms[episodeId]) {
-    EpisodeFormReady(:final form) => form,
-    _ => null,
-  };
+        EpisodeFormReady(:final form) => form,
+        _ => null,
+      };
 
   /// Patient-level sections are read once, from the first loaded form.
   String? get patientLevelEpisodeId {
@@ -82,16 +109,32 @@ class DataTabState {
     Map<String, Map<String, FormAnswer?>>? drafts,
     DataFilter? filter,
     String? query,
-  }) => DataTabState(
-    episodes: episodes ?? this.episodes,
-    forms: forms ?? this.forms,
-    drafts: drafts ?? this.drafts,
-    filter: filter ?? this.filter,
-    query: query ?? this.query,
-  );
+    Set<String>? saving,
+    Map<String, Map<String, FieldMessage>>? messages,
+    Map<String, SectionSaveError>? saveErrors,
+  }) =>
+      DataTabState(
+        episodes: episodes ?? this.episodes,
+        forms: forms ?? this.forms,
+        drafts: drafts ?? this.drafts,
+        filter: filter ?? this.filter,
+        query: query ?? this.query,
+        saving: saving ?? this.saving,
+        messages: messages ?? this.messages,
+        saveErrors: saveErrors ?? this.saveErrors,
+      );
 }
 
 typedef FormLoader = Future<PatientForm> Function(String episodeId);
+
+/// `PUT v4/patients/{id}/answers` with the batch items.
+typedef AnswersSaver = Future<AnswersSaveResult> Function(
+    List<Map<String, dynamic>> answers);
+
+/// Draft marker for a carried answer the doctor confirmed as it is.
+const carriedConfirmSource = 'carried_confirmed';
+
+typedef DataTrack = void Function(String event, Map<String, Object> props);
 
 /// Loads every episode's form for the Data tab (spec 2.6) and keeps the
 /// doctor's edits until they are saved (save: P2-F4).
@@ -100,17 +143,29 @@ class DataTabCubit extends Cubit<DataTabState> {
     required FormLoader loadForm,
     required List<DataEpisode> episodes,
     this.activeClassifications = const {},
-  }) : _loadForm = loadForm,
-       super(
-         DataTabState(
-           episodes: [
-             ...episodes.where((e) => e.isOpen),
-             ...episodes.where((e) => !e.isOpen),
-           ],
-         ),
-       );
+    AnswersSaver? saveAnswers,
+    this.onSaved,
+    DataTrack? track,
+  })  : _loadForm = loadForm,
+        _saveAnswers = saveAnswers,
+        _track = track,
+        super(
+          DataTabState(
+            episodes: [
+              ...episodes.where((e) => e.isOpen),
+              ...episodes.where((e) => !e.isOpen),
+            ],
+          ),
+        );
 
   final FormLoader _loadForm;
+  final AnswersSaver? _saveAnswers;
+  final DataTrack? _track;
+
+  /// After a save, e.g. to refresh the file's completeness.
+  final void Function(AnswersSaveResult result)? onSaved;
+
+  bool get canSave => _saveAnswers != null;
 
   /// Keys of the patient's active classifications (`has_classification`).
   final Set<String> activeClassifications;
@@ -178,6 +233,197 @@ class DataTabCubit extends Cubit<DataTabState> {
       form,
       drafts: state.drafts[episodeId] ?? const {},
       activeClassifications: activeClassifications,
+    );
+  }
+
+  // Saving (P2-F4)
+
+  FormSection? sectionOf(String episodeId, String sectionId) {
+    final form = state.formOf(episodeId);
+    if (form == null) return null;
+    FormSection? find(List<FormSection> list) {
+      for (final s in list) {
+        if (s.id == sectionId) return s;
+        final hit = find(s.children);
+        if (hit != null) return hit;
+      }
+      return null;
+    }
+
+    return find(form.sections);
+  }
+
+  /// The batch items this section would save now. Hidden questions and
+  /// carried pre-fills not yet confirmed are never sent.
+  List<Map<String, dynamic>> pendingItems(String episodeId, String sectionId) {
+    final section = sectionOf(episodeId, sectionId);
+    final reader = readerFor(episodeId);
+    final drafts = state.drafts[episodeId];
+    if (section == null || reader == null || drafts == null) return const [];
+    final episode = section.isPatientLevel ? null : episodeId;
+    final items = <Map<String, dynamic>>[];
+    for (final q in section.allQuestions) {
+      if (!drafts.containsKey(q.id)) continue;
+      if (reader.statusOf(q) == QuestionStatus.notApplicable) continue;
+      final a = drafts[q.id];
+      if (a != null && a.isCarriedUnconfirmed) continue;
+      final item = <String, dynamic>{
+        'question_id': q.id,
+        'episode_id': episode
+      };
+      if (a == null) {
+        item['value'] = null;
+      } else if (a.isPickedState) {
+        item['state'] = a.state;
+      } else {
+        item['value'] = a.value;
+        if (a.other != null) item['other'] = a.other;
+      }
+      // A carried answer confirmed as it is says so; anything the doctor
+      // typed or set with "All normal" is manual.
+      if (a?.source == carriedConfirmSource) {
+        item['confirmed'] = true;
+      } else {
+        item['source'] = 'manual';
+      }
+      items.add(item);
+    }
+    return items;
+  }
+
+  /// Confirms every carried pre-fill shown in the section ("Confirm all
+  /// unchanged"). Returns how many were confirmed; saved with [saveSection].
+  int confirmAll(String episodeId, String sectionId) {
+    final section = sectionOf(episodeId, sectionId);
+    final reader = readerFor(episodeId);
+    if (section == null || reader == null) return 0;
+    final confirmed = <String, FormAnswer?>{};
+    for (final q in section.allQuestions) {
+      if (reader.statusOf(q) != QuestionStatus.toConfirm) continue;
+      final a = reader.answerOf(q);
+      if (a == null || !a.isCarriedUnconfirmed) continue;
+      confirmed[q.id] = a.copyWith(
+        confirmed: true,
+        source: carriedConfirmSource,
+      );
+    }
+    if (confirmed.isEmpty) return 0;
+    setAnswers(episodeId, confirmed);
+    _track?.call('carried_confirmed', {'count': confirmed.length, 'all': true});
+    return confirmed.length;
+  }
+
+  /// Confirms one carried pre-fill as it is.
+  void confirmOne(String episodeId, String questionId, FormAnswer answer) {
+    setAnswer(
+      episodeId,
+      questionId,
+      answer.copyWith(confirmed: true, source: carriedConfirmSource),
+    );
+    _track?.call('carried_confirmed', {'count': 1, 'all': false});
+  }
+
+  /// Saves the section's edits in one batch, then reloads the forms (a
+  /// shared question is written to every active episode). Returns true when
+  /// saved. Edits stay on any failure.
+  Future<bool> saveSection(String episodeId, String sectionId) async {
+    final save = _saveAnswers;
+    final key = DataTabState.sectionKey(episodeId, sectionId);
+    if (save == null || state.saving.contains(key)) return false;
+    final items = pendingItems(episodeId, sectionId);
+    if (items.isEmpty) return false;
+    final sent = {
+      for (final i in items)
+        '${i['question_id']}': state.drafts[episodeId]?['${i['question_id']}'],
+    };
+    final cleared = {...?state.messages[episodeId]}
+      ..removeWhere((id, _) => sent.containsKey(id));
+    emit(
+      state.copyWith(
+        saving: {...state.saving, key},
+        saveErrors: {...state.saveErrors}..remove(key),
+        messages: {...state.messages, episodeId: cleared},
+      ),
+    );
+    try {
+      final result = await save(items);
+      await _refreshForms();
+      if (isClosed) return true;
+      final drafts = {...?state.drafts[episodeId]};
+      sent.forEach((id, answer) {
+        if (identical(drafts[id], answer)) drafts.remove(id);
+      });
+      final messages = {...?state.messages[episodeId]};
+      for (final w in result.warnings) {
+        messages[w.questionId] = FieldMessage(w.message);
+      }
+      emit(
+        state.copyWith(
+          saving: {...state.saving}..remove(key),
+          drafts: {...state.drafts, episodeId: drafts},
+          messages: {...state.messages, episodeId: messages},
+        ),
+      );
+      _track?.call('section_saved', {
+        'section': sectionId,
+        'answered':
+            items.where((i) => i['value'] != null || i['state'] != null).length,
+      });
+      onSaved?.call(result);
+      return true;
+    } catch (e) {
+      if (isClosed) return false;
+      final failure = e is PatientApiException ? e.failure : null;
+      final messages = {...?state.messages[episodeId]};
+      if (e is PatientApiException) {
+        e.errors.forEach((id, list) {
+          if (list.isNotEmpty) {
+            messages[id] = FieldMessage(list.first, refused: true);
+          }
+        });
+      }
+      emit(
+        state.copyWith(
+          saving: {...state.saving}..remove(key),
+          messages: {...state.messages, episodeId: messages},
+          saveErrors: {
+            ...state.saveErrors,
+            key: switch (failure) {
+              PatientApiFailure.offline => SectionSaveError.offline,
+              PatientApiFailure.invalid => SectionSaveError.invalid,
+              _ => SectionSaveError.failed,
+            },
+          },
+        ),
+      );
+      return false;
+    }
+  }
+
+  /// Reloads every loaded form without showing the skeleton.
+  Future<void> _refreshForms() async {
+    final ids = [
+      for (final e in state.episodes)
+        if (state.formOf(e.id) != null) e.id,
+    ];
+    final fresh = await Future.wait(
+      ids.map((id) async {
+        try {
+          return MapEntry(id, await _loadForm(id));
+        } catch (_) {
+          return null;
+        }
+      }),
+    );
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        forms: {
+          ...state.forms,
+          for (final f in fresh)
+            if (f != null) f.key: EpisodeFormReady(f.value),
+        },
+      ),
     );
   }
 }

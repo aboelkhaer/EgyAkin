@@ -58,7 +58,7 @@ class _Api implements PatientApiV4 {
 }
 
 void main() {
-  testWidgets('sections open today\'s screens; review submits the episode', (
+  testWidgets('an episode opens the Data tab; review submits the episode', (
     tester,
   ) async {
     final repo = _Repo();
@@ -77,7 +77,12 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const ValueKey('registry-7')));
     await tester.tap(find.byKey(const ValueKey('registry-7')));
-    expect(sectionsOpened, 1);
+    await tester.pumpAndSettle();
+    expect(sectionsOpened, 0);
+    // This fake has no /form: the Data tab shows its retry state.
+    expect(find.byKey(const ValueKey('data-retry')), findsOneWidget);
+    await tester.tap(find.text('Overview').first);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('patient-file-review')));
     await tester.pumpAndSettle();

@@ -1,7 +1,9 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
+import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
@@ -14,9 +16,9 @@ import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 
 /// The v4 patient file as opened from the app (`patient_api_version` 4).
-/// The Data tab (P2-F3) shows the v4 form; until saving lands (P2-F4),
-/// "Fill missing" and episode rows still open today's section screens
-/// ([openSections]).
+/// The Data tab (P2-F3) shows the v4 form and saves it (P2-F4): "Fill
+/// missing", episode rows and follow-up open it. [openSections] (today's
+/// section screens) is kept for callers but no longer used here.
 class V4PatientFilePage extends StatefulWidget {
   const V4PatientFilePage({
     super.key,
@@ -55,7 +57,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }
 
   /// One Data tab cubit per set of episodes, so edits survive tab changes.
-  DataTabCubit _dataFor(PatientOverview o) {
+  DataTabCubit _dataFor(PatientOverview o, PatientFileCubit file) {
     final episodes = [
       for (final e in o.episodes)
         if (!e.isPopulation)
@@ -74,6 +76,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final client = _client;
     return _data = DataTabCubit(
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
+      saveAnswers: (items) => client.saveAnswers(patientId, items),
+      onSaved: (_) => unawaited(file.refresh()),
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       episodes: episodes,
       activeClassifications: {
         for (final e in o.episodes)
@@ -91,9 +96,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       )..load(),
       child: Builder(
         builder: (context) => PatientFileScreen(
-          onOpenEpisode: (_) => openSections(),
-          onFillMissing: (_) => openSections(),
-          onFollowUp: openSections,
+          episodeTabKey: 'data',
+          onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
+          onFillMissing: (_) =>
+              _dataOf(context)?.setFilter(DataFilter.missing),
+          onFollowUp: () => _dataOf(context)?.setFilter(DataFilter.missing),
           onReview: (episode) => _review(context, episode),
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           notice: _centers == null ? null : AssistantBanner(api: _centers!),
@@ -105,7 +112,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                 final state = context.read<PatientFileCubit>().state;
                 if (state is! PatientFileReady) return const SizedBox.shrink();
                 return BlocProvider.value(
-                  value: _dataFor(state.overview),
+                  value: _dataFor(
+                    state.overview,
+                    context.read<PatientFileCubit>(),
+                  ),
                   child: LayoutBuilder(
                     builder: (context, constraints) => DataTab(
                       canEdit: state.overview.canEdit,
@@ -116,6 +126,46 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  DataTabCubit? _dataOf(BuildContext context) {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    return state is PatientFileReady ? _dataFor(state.overview, file) : null;
+  }
+
+  /// Opens one section of the Data tab at a question (Review "Go to field",
+  /// "Add missing" after submit).
+  Future<void> _goToField(
+    BuildContext context,
+    NavigatorState navigator,
+    String episodeId,
+    String sectionId,
+    String questionId, {
+    bool canEdit = true,
+  }) async {
+    final data = _dataOf(context);
+    if (data == null) return;
+    final inEpisode = data.sectionOf(episodeId, sectionId);
+    final patientLevel = data.state.patientLevelEpisodeId;
+    final owner = (inEpisode == null || inEpisode.isPatientLevel) &&
+            patientLevel != null
+        ? patientLevel
+        : episodeId;
+    final section = data.sectionOf(owner, sectionId);
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => SectionFormPage(
+          cubit: data,
+          episodeId: owner,
+          sectionId: sectionId,
+          title: section?.nameFor(lang) ?? '',
+          focusQuestionId: questionId,
+          canEdit: canEdit,
         ),
       ),
     );
@@ -140,7 +190,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
           load: () => client.review(patientId, episodeId: episode.id),
-          onGoToField: (_, __) => openSections(),
+          onGoToField: (sectionId, questionId) => _goToField(
+            context,
+            navigator,
+            episode.id,
+            sectionId,
+            questionId,
+          ),
           onSubmit: ({required withMissing}) async {
             await client.submitEpisode(patientId, episode.id);
             final CompletenessReport report = await client
@@ -152,7 +208,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               MaterialPageRoute<void>(
                 builder: (_) => SubmitSummaryScreen(
                   report: report,
-                  onAddMissing: (_, __) => openSections(),
+                  // The episode is locked now: read-only, except
+                  // patient-level sections.
+                  onAddMissing: (sectionId, questionId) => _goToField(
+                    context,
+                    navigator,
+                    episode.id,
+                    sectionId,
+                    questionId,
+                    canEdit: false,
+                  ),
                   onDone: () => navigator.pop(),
                 ),
               ),

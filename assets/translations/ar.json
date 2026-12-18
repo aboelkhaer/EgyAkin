@@ -1586,5 +1586,12 @@
   "{count} patients": "{count} مريض",
   "This invite has expired. Ask the center lead for a new link.": "انتهت صلاحية هذه الدعوة. اطلب رابطًا جديدًا من مسؤول المركز.",
   "Cases you enter belong to this doctor. You never see the patient’s identity.": "الحالات التي تُدخلها تخص هذا الطبيب. لن ترى هوية المريض أبدًا.",
-  "An admin reviews new centers. You can use it right away.": "يراجع المسؤول المراكز الجديدة. يمكنك استخدامه فورًا."
+  "An admin reviews new centers. You can use it right away.": "يراجع المسؤول المراكز الجديدة. يمكنك استخدامه فورًا.",
+  "From the last episode. Still right?": "من الحلقة السابقة. هل ما زالت صحيحة؟",
+  "Saving needs internet. Your answers stay here.": "الحفظ يحتاج إلى اتصال بالإنترنت. إجاباتك محفوظة هنا.",
+  "Some answers were not saved. Check the marked fields.": "لم يتم حفظ بعض الإجابات. راجع الحقول المحددة.",
+  "Could not save. Try again.": "تعذر الحفظ. حاول مرة أخرى.",
+  "Confirm all unchanged ({n})": "تأكيد كل ما لم يتغير ({n})",
+  "Save {n} changes": "حفظ {n} تغييرات",
+  "Saving": "جارٍ الحفظ"
 }
