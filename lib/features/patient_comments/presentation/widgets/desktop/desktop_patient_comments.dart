@@ -215,6 +215,7 @@ class DesktopPatientComments extends StatelessWidget {
                 onPressed: () async {
                   final action = await showAppMenu<String>(
                     context: anchor,
+                    anchor: anchor,
                     items: [
                       AppMenuItem(
                         value: 'delete',
