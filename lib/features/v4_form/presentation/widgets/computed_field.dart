@@ -99,17 +99,30 @@ class ComputedField extends StatelessWidget {
               ),
             )
           else ...[
-            Text(
-              context.tr('Not calculable'),
-              key: ValueKey('computed-not-calculable-${q.id}'),
-              style: type.body.copyWith(color: c.muted),
-            ),
+            if (!(v?.pendingReview ?? false))
+              Text(
+                context.tr('Not calculable'),
+                key: ValueKey('computed-not-calculable-${q.id}'),
+                style: type.body.copyWith(color: c.muted),
+              ),
             if (v?.reason == 'invalid_inputs')
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  context.tr('An input is out of range. Check the values.'),
+                  v?.message ??
+                      context.tr('An input is out of range. Check the values.'),
                   key: ValueKey('computed-invalid-${q.id}'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              )
+            else if (_reasonLine(context, v) case final line?)
+              Padding(
+                padding: EdgeInsets.only(
+                  top: (v?.pendingReview ?? false) ? 0 : 4,
+                ),
+                child: Text(
+                  line,
+                  key: ValueKey('computed-message-${q.id}'),
                   style: type.small.copyWith(color: c.muted),
                 ),
               ),
@@ -137,6 +150,22 @@ class ComputedField extends StatelessWidget {
                 ),
               ),
           ],
+          if (calculable && v!.detailLines.isNotEmpty)
+            Padding(
+              key: ValueKey('computed-details-${q.id}'),
+              padding: const EdgeInsets.only(top: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final d in v.detailLines)
+                    Text(
+                      '${context.tr(d.label)}: '
+                      '${d.translate ? context.tr(d.value) : d.value}',
+                      style: type.small.copyWith(color: c.text),
+                    ),
+                ],
+              ),
+            ),
           if (calculable && method.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -149,6 +178,15 @@ class ComputedField extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Why it can't be calculated, for reasons other than missing or
+  /// invalid inputs: the server's message, else the app's own line.
+  static String? _reasonLine(BuildContext context, ComputedValue? v) {
+    if (v == null || v.reason == 'missing_inputs') return null;
+    if (v.message != null) return v.message;
+    if (v.pendingReview) return context.tr('Waiting for medical review.');
+    return null;
   }
 
   void _showInfo(BuildContext context, ComputedValue v) {
@@ -210,6 +248,34 @@ class ComputedField extends StatelessWidget {
                                 intl.DateFormat('d MMM').format(i.date!),
                             ].join(' · '),
                             textDirection: TextDirection.ltr,
+                            style: type.body.copyWith(color: c.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                if (v.detailLines.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    sheet.tr('Details'),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                  for (final d in v.detailLines)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              sheet.tr(d.label),
+                              style: type.body.copyWith(color: c.text),
+                            ),
+                          ),
+                          Text(
+                            d.translate ? sheet.tr(d.value) : d.value,
+                            textDirection: d.translate
+                                ? null
+                                : TextDirection.ltr,
                             style: type.body.copyWith(color: c.muted),
                           ),
                         ],

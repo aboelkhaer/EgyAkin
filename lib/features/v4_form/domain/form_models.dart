@@ -3,6 +3,7 @@
 // Ids are kept as strings; every key is read tolerantly.
 
 import '../../v4_completeness/domain/all_normal.dart';
+import 'computed_details.dart';
 import 'number_range.dart';
 
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
@@ -339,7 +340,9 @@ class ComputedInput {
 /// A calculated value (`questions[].computed`, P3-L3, assumed shape):
 /// `{status: ok|not_calculable, value, unit, formula, version, input_date,
 /// inputs:[{label,value,date}], reference, missing_inputs:[{question_id,
-/// label, section_id}]}`.
+/// label, section_id}]}`. P4-L4 adds `message` (the server's own line for
+/// the reason, in the doctor's language), the reason `pending_review` and
+/// `details` (KFRE risks, AKI baseline and peak, CrCl weight).
 class ComputedValue {
   const ComputedValue({
     this.calculable = false,
@@ -353,9 +356,22 @@ class ComputedValue {
     this.missingInputs = const [],
     this.reason,
     this.isBool = false,
+    this.message,
+    this.details = const {},
   });
 
   final bool calculable;
+
+  /// The server's line for [reason] ("Waiting for medical review.").
+  final String? message;
+
+  /// Secondary outputs; shown through [detailLines].
+  final Map<String, dynamic> details;
+
+  /// The formula is waiting for the medical reviewer (P4-L4).
+  bool get pendingReview => reason == 'pending_review';
+
+  List<ComputedDetail> get detailLines => computedDetails(details);
 
   /// Why it can't be calculated: missing_inputs, invalid_inputs,
   /// not_available (P3-L3), or null.
@@ -387,6 +403,10 @@ class ComputedValue {
       value: value,
       isBool: isBool,
       reason: _str(raw['reason']),
+      message: _str(raw['message']),
+      details: raw['details'] is Map
+          ? Map<String, dynamic>.from(raw['details'] as Map)
+          : const {},
       unit: _str(raw['unit']),
       formula: _str(raw['formula']),
       version: _str(raw['version']),

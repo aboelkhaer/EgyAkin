@@ -1707,5 +1707,18 @@
   "Choose…": "Choose…",
   "Accept both": "Accept both",
   "Choose what to accept": "Choose what to accept",
-  "An input is out of range. Check the values.": "An input is out of range. Check the values."
+  "An input is out of range. Check the values.": "An input is out of range. Check the values.",
+  "Calculated values": "Calculated values",
+  "Waiting for medical review.": "Waiting for medical review.",
+  "Details": "Details",
+  "2-year risk": "2-year risk",
+  "5-year risk": "5-year risk",
+  "Baseline creatinine": "Baseline creatinine",
+  "Baseline from": "Baseline from",
+  "Basal creatinine": "Basal creatinine",
+  "Lowest in episode": "Lowest in episode",
+  "Peak creatinine": "Peak creatinine",
+  "Ratio to baseline": "Ratio to baseline",
+  "Dialysis (KRT)": "Dialysis (KRT)",
+  "Weight used": "Weight used"
 }

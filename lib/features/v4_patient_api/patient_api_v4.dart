@@ -5,6 +5,7 @@ import '../../app/services/dio_factory.dart';
 import '../v4_completeness/domain/completeness.dart';
 import '../v4_events/domain/event_record.dart';
 import '../v4_form/domain/form_models.dart';
+import '../v4_form/domain/patient_calculations.dart';
 import '../v4_patient_file/domain/patient_overview.dart';
 import 'patient_api_exception.dart';
 import 'patient_api_models.dart';
@@ -98,6 +99,19 @@ class PatientApiV4 {
     await _send(
       'GET',
       '/patients/$patientId/review',
+      query: _q({'episode': episodeId}),
+    ),
+  );
+
+  /// Every active calculation for the patient or [episodeId] (P4-L4),
+  /// formulas waiting for medical review left out.
+  Future<List<PatientCalculation>> calculations(
+    String patientId, {
+    String? episodeId,
+  }) async => PatientCalculation.listFromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/calculations',
       query: _q({'episode': episodeId}),
     ),
   );
