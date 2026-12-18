@@ -6,7 +6,7 @@ class ApiEndPoint {
   // static const baseUrl = 'https://api.egyakin.com';
 
   // versioning
-  static const versioning = 'v3';
+  static const versioning = 'v4';
 
   static const home = '$baseUrl/api/$versioning/homeNew';
   static const signIn = '$baseUrl/api/$versioning/login';
