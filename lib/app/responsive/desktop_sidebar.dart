@@ -65,6 +65,7 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.inboxArchived: DesktopDestination.chats,
     AppRoutes.inboxGlobalSearch: DesktopDestination.chats,
     AppRoutes.notification: DesktopDestination.notifications,
+    AppRoutes.profile: DesktopDestination.profile,
     AppRoutes.more: DesktopDestination.profile,
     AppRoutes.achievements: DesktopDestination.profile,
     AppRoutes.changePassword: DesktopDestination.profile,
@@ -181,7 +182,7 @@ class _SidebarContent extends StatelessWidget {
       case DesktopDestination.chats:
         HomeActions.openInbox(homeCubit);
       case DesktopDestination.profile:
-        _goToTab(homeCubit.profileTabIndex);
+        HomeActions.openDesktopProfile(homeCubit);
       case DesktopDestination.notifications:
         HomeActions.openDesktopNotifications(homeCubit);
       case DesktopDestination.gfrCalculator:

@@ -1184,7 +1184,10 @@ class HomeCubit extends Cubit<HomeState> {
     isUnreadNotification = false;
     emit(const HomeState.initial());
 
-    navigatorKey.currentState?.pushReplacementNamed(AppRoutes.signIn);
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      AppRoutes.signIn,
+      (route) => false,
+    );
   }
 
   Future<void> _clearSignedInSession() async {

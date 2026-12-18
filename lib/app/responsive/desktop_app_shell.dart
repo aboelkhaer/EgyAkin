@@ -72,7 +72,8 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final showSidebar = context.isDesktopLayout && controller.hasHome;
+        final showSidebar =
+            context.isDesktopLayout && controller.showSidebar;
         _showSidebar = showSidebar;
         return ColoredBox(
           color: context.tokens.page,

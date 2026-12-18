@@ -82,6 +82,7 @@ abstract final class RouteLayout {
     AppRoutes.community,
     AppRoutes.inbox,
     AppRoutes.notification,
+    AppRoutes.profile,
     AppRoutes.consultation,
     AppRoutes.outcome,
     AppRoutes.gfrCalculator,

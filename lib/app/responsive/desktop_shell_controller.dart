@@ -23,10 +23,25 @@ class DesktopShellController extends ChangeNotifier {
   /// focuses its field instead of opening a second search page.
   VoidCallback? searchFocusHandler;
 
+  /// Auth / pre-login routes — sidebar must never show over these, even if
+  /// a stale `/home` is still under them after a bad sign-out replace.
+  static const Set<String> authRouteNames = {
+    AppRoutes.splash,
+    AppRoutes.onboarding,
+    AppRoutes.welcome,
+    AppRoutes.signIn,
+    AppRoutes.register,
+    AppRoutes.resetPassword,
+  };
+
   /// True once the signed-in home is on the stack. Sign-in, register,
   /// onboarding and splash never have it under them.
   bool get hasHome =>
       _stack.any((route) => RouteLayout.nameOf(route) == AppRoutes.home);
+
+  /// Whether the desktop shell should draw the sidebar.
+  bool get showSidebar =>
+      hasHome && !authRouteNames.contains(topPageName);
 
   /// Name of the topmost full page (dialogs and sheets are skipped).
   String? get topPageName {

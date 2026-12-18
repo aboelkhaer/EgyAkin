@@ -337,6 +337,24 @@ class AppRoutesArgs {
     };
   }
 
+  static Map<String, dynamic> profileRouteArgs({
+    required DoctorModel currentDoctorModel,
+    required HomeModelResponse homeDataModel,
+    required bool accountVerification,
+    required String isSyndicateCardRequired,
+    required String currentDoctorRole,
+    required int currentDoctorPoints,
+  }) {
+    return {
+      'currentDoctorModel': currentDoctorModel,
+      'homeDataModel': homeDataModel,
+      'accountVerification': accountVerification,
+      'isSyndicateCardRequired': isSyndicateCardRequired,
+      'currentDoctorRole': currentDoctorRole,
+      'currentDoctorPoints': currentDoctorPoints,
+    };
+  }
+
   static Map<String, dynamic> showSingleFeedRouteArgs({
     required HomeModelResponse homeDataModel,
     required DoctorModel currentDoctorModel,

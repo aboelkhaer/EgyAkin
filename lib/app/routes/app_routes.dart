@@ -43,6 +43,8 @@ class AppRoutes {
   static const String home = '/home';
   static const String currentPatients = '/currentPatients';
   static const String allPatients = '/allPatients';
+  /// Desktop sidebar Profile destination (content route next to the shell).
+  static const String profile = '/profile';
   static const String doctorProfile = '/doctorProfile';
   static const String search = '/search';
   static const String patientSections = '/patientSection';
@@ -859,6 +861,47 @@ class RouteGenerator {
                   currentDoctorRole: args['currentDoctorRole'] as String,
                   currentDoctorPoints: args['currentDoctorPoints'] as int,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
+                ),
+              ),
+            );
+          } else {
+            return unDefinedRoute();
+          }
+        } else {
+          return unDefinedRoute();
+        }
+
+      case AppRoutes.profile:
+        if (settings.arguments != null &&
+            settings.arguments is Map<String, dynamic>) {
+          final Map<String, dynamic> args =
+              settings.arguments as Map<String, dynamic>;
+          if (args.containsKey('currentDoctorModel') &&
+              args.containsKey('homeDataModel') &&
+              args.containsKey('accountVerification') &&
+              args.containsKey('isSyndicateCardRequired') &&
+              args.containsKey('currentDoctorRole') &&
+              args.containsKey('currentDoctorPoints')) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: di.resolveHomeCubit()),
+                  BlocProvider<ProfileCubit>(
+                    create: (context) => di.sl<ProfileCubit>(),
+                  ),
+                  BlocProvider<MoreCubit>(
+                    create: (context) => di.sl<MoreCubit>(),
+                  ),
+                ],
+                child: ProfileScreen(
+                  currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
+                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
+                  accountVerification: args['accountVerification'] as bool,
+                  isSyndicateCardRequired:
+                      args['isSyndicateCardRequired'] as String,
+                  currentDoctorRole: args['currentDoctorRole'] as String,
+                  currentDoctorPoints: args['currentDoctorPoints'] as int,
                 ),
               ),
             );

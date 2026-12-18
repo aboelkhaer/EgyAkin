@@ -148,6 +148,24 @@ abstract final class HomeActions {
     );
   }
 
+  /// Desktop sidebar: Profile as a replaced full-content route (same as
+  /// Community / Chats / Notifications — not a home-tab jump).
+  static void openDesktopProfile(HomeCubit cubit) {
+    openDesktopFullscreen(
+      routeName: AppRoutes.profile,
+      arguments: AppRoutesArgs.profileRouteArgs(
+        currentDoctorModel: cubit.currentDoctorModel,
+        homeDataModel: cubit.homeDataModel,
+        accountVerification: cubit.accountVerification ?? false,
+        isSyndicateCardRequired: cubit.isSyndicateCardRequired,
+        currentDoctorRole: cubit.currentDoctorRole,
+        currentDoctorPoints: cubit.doctorScore == null
+            ? 0
+            : int.tryParse(cubit.doctorScore!) ?? 0,
+      ),
+    );
+  }
+
   /// Received consultations list (the home "View all").
   static void openReceivedConsultations({
     required HomeModelResponse homeDataModel,
