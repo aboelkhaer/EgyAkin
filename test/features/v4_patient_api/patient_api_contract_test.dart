@@ -47,6 +47,11 @@ void main() {
       // Provisional: modelled by their screen packages once final.
       'patient-summary.json', 'patient-files.json', 'patient-form.json',
       'patient-answers-save.json', 'patient-answers-out-of-range.json',
+      // P3-L1: parsed in test/features/v4_registries (the app uses the
+      // bulk accept/dismiss; the single-row ones share the same shape).
+      'registries-mine.json', 'patient-suggestions.json',
+      'patient-suggestions-accept.json', 'patient-suggestions-dismiss.json',
+      'patient-suggestion-accepted.json', 'patient-suggestion-dismissed.json',
     };
     final files = index.map((e) => (e as Map)['file']).toSet();
     expect(files.difference(covered), isEmpty);

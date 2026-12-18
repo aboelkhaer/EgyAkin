@@ -450,6 +450,32 @@ void main() {
       expect(went?.sectionId, '6');
     }, variant: looks);
 
+    test('P3-L3 computed questions in the form fixture', () {
+      final raw =
+          jsonDecode(
+                File(
+                  'test/fixtures/api/v4/contract/patient-form.json',
+                ).readAsStringSync(),
+              )
+              as Map;
+      final questions = {
+        for (final s in raw['data']['sections'] as List)
+          for (final q in (s as Map)['questions'] as List)
+            '${(q as Map)['id']}': q,
+      };
+      final tsat = FormQuestion.fromJson(questions['512'])!.computed!;
+      expect(tsat.calculable, isTrue);
+      expect(tsat.value, '20');
+      expect(tsat.unit, '%');
+      final urr = FormQuestion.fromJson(questions['530'])!.computed!;
+      expect(urr.calculable, isFalse);
+      expect(urr.reason, 'missing_inputs');
+      final m = urr.missingInputs.single;
+      expect(m.questionId, '528');
+      expect(m.code, 'hd_post_hd_bun');
+      expect(m.sectionId, '6');
+    });
+
     testWidgets('P3-L3 reasons, inputs outside the bank, yes/no and text', (
       tester,
     ) async {

@@ -42,6 +42,7 @@
                 "id": 7,
                 "classification_key": "ckd",
                 "name": "CKD",
+                "badge": null,
                 "stage": {
                     "key": "ckd_g3b",
                     "label": "G3b"

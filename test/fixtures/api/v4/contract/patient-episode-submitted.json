@@ -4,6 +4,7 @@
         "id": 9,
         "classification_key": "aki",
         "name": "AKI",
+        "badge": null,
         "stage": null,
         "status": "submitted",
         "is_population": false,

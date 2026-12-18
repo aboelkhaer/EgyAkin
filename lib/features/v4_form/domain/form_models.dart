@@ -376,7 +376,12 @@ class ComputedValue {
     if (raw is! Map) return null;
     final rawValue = raw['value'];
     final isBool = rawValue is bool;
-    final value = isBool ? (rawValue ? 'Yes' : 'No') : _str(rawValue);
+    final value = isBool
+        ? (rawValue ? 'Yes' : 'No')
+        // 20.0 → "20"; 37.6 stays.
+        : rawValue is num && rawValue == rawValue.truncate()
+        ? '${rawValue.toInt()}'
+        : _str(rawValue);
     return ComputedValue(
       calculable: raw['status'] == 'ok' && value != null,
       value: value,
