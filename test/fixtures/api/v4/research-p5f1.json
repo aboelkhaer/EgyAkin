@@ -1,0 +1,86 @@
+{
+  "_note": "Assumed shapes for P5-L1/P5-L2 until the Laravel contract fixtures land.",
+  "studies_open": {
+    "value": true,
+    "data": [
+      {
+        "id": 21,
+        "name": "AKI in December",
+        "short_name": "AKI-Dec",
+        "type": "snapshot",
+        "visibility": "open",
+        "starts_at": "2026-12-01",
+        "ends_at": "2026-12-31",
+        "classification": {"key": "aki", "name": "AKI", "name_ar": "الفشل الكلوي الحاد"},
+        "target_n": 500,
+        "extra_questions_count": 3,
+        "joined": false
+      },
+      {
+        "id": 22,
+        "name": "Dialysis access snapshot",
+        "short_name": "Access-Q4",
+        "type": "snapshot",
+        "starts_at": "2026-11-15",
+        "ends_at": "2027-01-15",
+        "target_n": 200,
+        "joined": true
+      },
+      {
+        "id": 23,
+        "name": "Ended snapshot",
+        "type": "snapshot",
+        "starts_at": "2026-10-01",
+        "ends_at": "2026-10-31",
+        "joined": false
+      }
+    ]
+  },
+  "study_progress": {
+    "value": true,
+    "data": {"mine": 6, "center": 41, "total": 120, "target": 200, "days_left": 27}
+  },
+  "cohorts": {
+    "value": true,
+    "data": [
+      {
+        "id": 5,
+        "name": "CKD G3b below minimum",
+        "scope": "mine",
+        "definition": {"classification": "ckd", "stage": "ckd_g3b", "minimum_complete": 0},
+        "last_count": 14
+      }
+    ]
+  },
+  "cohort_created": {
+    "value": true,
+    "data": {
+      "id": 6,
+      "name": "My AKI",
+      "scope": "mine",
+      "definition": {"classification": "aki"},
+      "last_count": 0
+    }
+  },
+  "export_options": {
+    "value": true,
+    "data": {
+      "sections": [
+        {"id": 1, "name": "Patient history"},
+        {"id": 3, "name": "Laboratory", "name_ar": "التحاليل"}
+      ]
+    }
+  },
+  "export_built": {
+    "value": true,
+    "data": {
+      "cases": 214,
+      "variables": 312,
+      "file_url": "https://test.egyakin.com/storage/private/exports/me-214.zip?signature=abc"
+    }
+  },
+  "research_profile": {
+    "value": true,
+    "data": {"publication_name": "Mohamed A. Ali", "orcid": "0000-0002-1825-0097"}
+  }
+}

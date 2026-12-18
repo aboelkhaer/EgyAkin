@@ -57,6 +57,8 @@ class AppAnalytics {
     'kind',
     'question_code',
     'filled_fields',
+    'cases',
+    'variables',
   };
 
   static bool _enabled = false;

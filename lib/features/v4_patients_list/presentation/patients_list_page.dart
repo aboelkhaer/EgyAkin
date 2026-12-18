@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart';
 import '../../v4_patient_file/domain/patient_overview.dart';
+import '../../v4_research/presentation/snapshot_study.dart' show StudyBadge;
 import 'patients_list_cubit.dart';
 
 /// A v4 patients list (`GET v4/patients` with filters), e.g. Follow-up due
@@ -216,7 +217,9 @@ class PatientListRow extends StatelessWidget {
                           color: c.muted,
                         ),
                       ),
-                    if (p.episodes.isNotEmpty || p.followUpDate != null) ...[
+                    if (p.episodes.isNotEmpty ||
+                        p.followUpDate != null ||
+                        p.studyBadges.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 6,
@@ -234,6 +237,11 @@ class PatientListRow extends StatelessWidget {
                                     ).format(p.followUpDate!),
                                   ),
                               warning: p.followUpDue,
+                            ),
+                          for (final s in p.studyBadges)
+                            StudyBadge(
+                              key: ValueKey('study-badge-$s'),
+                              label: s,
                             ),
                         ],
                       ),

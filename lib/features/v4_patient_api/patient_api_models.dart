@@ -91,7 +91,12 @@ class PatientListItem {
     this.completeness,
     this.followUpDate,
     this.followUpDue = false,
+    this.studyBadges = const [],
   });
+
+  /// Short names of the studies the case is enrolled in (`studies`:
+  /// [{id, name, short_name}]); absent means none.
+  final List<String> studyBadges;
 
   final String id;
   final bool isOwner;
@@ -122,6 +127,10 @@ class PatientListItem {
       completeness: EpisodeCompleteness.fromJson(raw['completeness']),
       followUpDate: followUp is Map ? _date(followUp['date']) : null,
       followUpDue: followUp is Map && followUp['due'] == true,
+      studyBadges: _list(
+        raw['studies'],
+        (s) => s is Map ? _str(s['short_name']) ?? _str(s['name']) : null,
+      ),
     );
   }
 }

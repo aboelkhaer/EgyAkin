@@ -6,6 +6,7 @@ import 'package:egy_akin/features/v4_patients_list/presentation/patient_filters.
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
+import 'package:egy_akin/features/v4_research/data/research_api.dart';
 import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
 import 'package:egy_akin/features/v4_registries/presentation/my_registries_page.dart';
 import 'package:egy_akin/features/web_tools/app_link.dart';
@@ -30,6 +31,10 @@ class HomeV4Navigation {
   final HomeModelResponse homeData;
 
   NavigatorState? get _nav => navigatorKey.currentState;
+
+  /// Saved filters on the v4 lists (spec 5.5).
+  ResearchApi? get _savedFilters =>
+      sl.isRegistered<ResearchApi>() ? sl<ResearchApi>() : null;
 
   void openFile(String patientId) => _nav?.pushNamed(
     AppRoutes.patientSections,
@@ -87,6 +92,7 @@ class HomeV4Navigation {
               key: filtersKey,
               base: const {'follow_up_due': 1},
               hideFollowUpDue: true,
+              savedFilters: _savedFilters,
             ),
             emptyAction: Builder(
               builder: (context) =>
@@ -149,7 +155,10 @@ class HomeV4Navigation {
             )..load();
           },
           child: V4PatientsListScreen(
-            header: PatientFiltersBar(base: base),
+            header: PatientFiltersBar(
+              base: base,
+              savedFilters: _savedFilters,
+            ),
             title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
             onOpen: openFile,
           ),
