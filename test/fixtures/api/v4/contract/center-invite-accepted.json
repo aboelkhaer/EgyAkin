@@ -1,0 +1,32 @@
+{
+    "value": true,
+    "message": "You joined Mansoura University Hospital.",
+    "data": {
+        "main_center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "centers": [
+            {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true,
+                "role": "member",
+                "is_main": true
+            }
+        ]
+    }
+}

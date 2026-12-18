@@ -2,6 +2,54 @@
     "about": "Phase 2 v4 patient API contract. Paths are under /api/v4. Success: {value:true,data}; failure: {value:false,message,...}. Every key is always sent (null or [] when empty). Date-times ISO 8601 UTC; dates YYYY-MM-DD. provisional = shape may still change; the building package will tell Flutter.",
     "fixtures": [
         {
+            "file": "center-created.json",
+            "method": "POST",
+            "path": "/api/v4/centers",
+            "status": 201,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "me-centers.json",
+            "method": "GET",
+            "path": "/api/v4/me/centers",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-preview.json",
+            "method": "GET",
+            "path": "/api/v4/center-invites/{token}",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-expired.json",
+            "method": "GET",
+            "path": "/api/v4/center-invites/{token}",
+            "status": 410,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-accepted.json",
+            "method": "POST",
+            "path": "/api/v4/center-invites/{token}/accept",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-counts.json",
+            "method": "GET",
+            "path": "/api/v4/centers/{id}/counts",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
             "file": "patient-calculations.json",
             "method": "GET",
             "path": "/api/v4/patients/{id}/calculations?episode={episode}",

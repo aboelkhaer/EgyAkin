@@ -336,14 +336,17 @@ class PatientApiV4 {
         await _send('GET', '/center-invites/${Uri.encodeComponent(token)}'),
       );
 
-  /// A signed-in doctor joins the invite's center.
+  /// A signed-in doctor joins the invite's center. P2-L6 answers with the
+  /// me/centers shape (main_center, centers); `center` is still read first.
   Future<Center?> acceptCenterInvite(String token) async {
     final body = await _send(
       'POST',
       '/center-invites/${Uri.encodeComponent(token)}/accept',
     );
     final data = body is Map ? body['data'] : null;
-    return Center.fromJson(data is Map ? data['center'] : null);
+    if (data is! Map) return null;
+    return Center.fromJson(data['center']) ??
+        Center.fromJson(data['main_center']);
   }
 
   // Studies

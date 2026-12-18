@@ -1,0 +1,44 @@
+{
+    "value": true,
+    "data": {
+        "main_center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "centers": [
+            {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true,
+                "role": "lead",
+                "is_main": true
+            },
+            {
+                "id": 18,
+                "name": "Nephrology Unit, Specialized Medical Hospital",
+                "name_ar": null,
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": null,
+                "parent_id": 3,
+                "verified": false,
+                "role": "member",
+                "is_main": false
+            }
+        ]
+    }
+}

@@ -49,6 +49,10 @@ void main() {
       'patient-episode-submitted.json', 'patient-completeness.json',
       'patient-consent.json', 'patient-care-team.json',
       'classifications.json', 'centers.json', 'center-invite.json',
+      // P2-L6. center-counts.json: lead/admin only, no app screen yet.
+      'me-centers.json', 'center-created.json', 'center-invite-preview.json',
+      'center-invite-expired.json', 'center-invite-accepted.json',
+      'center-counts.json',
       'dictionary-items.json', 'studies.json',
       // Provisional: modelled by their screen packages once final.
       'patient-summary.json', 'patient-files.json', 'patient-form.json',
@@ -238,6 +242,30 @@ void main() {
     final items = DictionaryItem.listFromResponse(_c('dictionary-items.json'));
     expect(items.first.code, 'N18');
     expect(items.first.hasChildren, isTrue);
+  });
+
+  test('centers, my centers and invites (P2-L6)', () {
+    final created = Center.fromResponse(_c('center-created.json'))!;
+    expect(created.id, '19');
+    expect(created.verified, isFalse);
+    final mine = MyCenters.fromResponse(_c('me-centers.json'));
+    expect(mine.main!.id, '3');
+    expect(mine.centers.map((c) => c.id), containsAll(['3', '18']));
+    final accepted = MyCenters.fromResponse(_c('center-invite-accepted.json'));
+    expect(accepted.main!.nameFor('en'), 'Mansoura University Hospital');
+
+    final preview = CenterInvite.fromResponse(
+      'c7Jx2pQe9LmA',
+      _c('center-invite-preview.json'),
+    );
+    expect(preview.center!.id, '3');
+    expect(preview.invitedBy, 'Dr. Mona Saleh');
+    expect(preview.expired, isFalse);
+    expect(preview.expiresAt, isNotNull);
+    // An expired link is a 410: the app treats it as not usable.
+    final expired = _error('center-invite-expired.json', 410);
+    expect(expired.failure, PatientApiFailure.notFound);
+    expect(expired.message, 'This invite link has expired.');
   });
 
   group('patient_api_version switch', () {

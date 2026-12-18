@@ -1,0 +1,22 @@
+{
+    "value": false,
+    "message": "This invite link has expired.",
+    "data": {
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "invited_by": {
+            "name": "Dr. Mona Saleh"
+        },
+        "expires_at": "2026-10-31T22:00:00.000000Z",
+        "expired": true
+    }
+}
