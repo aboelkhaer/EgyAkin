@@ -81,14 +81,16 @@ void main() {
   test('server question fixture: number keys, null on text', () {
     final q = _fixture('question-number-fields.json') as Map;
     final k = NumberRange.fromJson(
-        Map<String, dynamic>.from(q['potassium'] as Map));
+      Map<String, dynamic>.from(q['potassium'] as Map),
+    );
     expect(k.unit, 'mEq/L');
     expect(k.check(4), RangeCheck.ok);
     expect(k.check(6), RangeCheck.outsideNormal);
     expect(k.check(7.2), RangeCheck.soft);
     expect(k.check(40), RangeCheck.hard);
     final text = NumberRange.fromJson(
-        Map<String, dynamic>.from(q['text_question'] as Map));
+      Map<String, dynamic>.from(q['text_question'] as Map),
+    );
     expect(text.unit, isNull);
     expect(text.normalHint, isNull);
     expect(text.check(999), RangeCheck.ok);
@@ -96,7 +98,9 @@ void main() {
 
   group('save feedback', () {
     test('200 warnings', () {
-      final f = SectionSaveFeedback.fromResponse(_fixture('section-save-ok.json'));
+      final f = SectionSaveFeedback.fromResponse(
+        _fixture('section-save-ok.json'),
+      );
       expect(f.isRefused, isFalse);
       expect(f.warnings, hasLength(2));
       expect(f.warnings.first.readingIndex, isNull);
@@ -106,8 +110,9 @@ void main() {
     });
 
     test('422 refusal names the field', () {
-      final f =
-          SectionSaveFeedback.fromResponse(_fixture('section-save-422.json'));
+      final f = SectionSaveFeedback.fromResponse(
+        _fixture('section-save-422.json'),
+      );
       expect(f.isRefused, isTrue);
       expect(f.isRefusedFor('72'), isTrue);
       expect(f.isRefusedFor('71'), isTrue);
@@ -121,7 +126,9 @@ void main() {
       final f = SectionSaveFeedback.fromResponse({
         'value': false,
         'message': 'National ID is not valid',
-        'errors': {'7': ['bad']},
+        'errors': {
+          '7': ['bad'],
+        },
       });
       expect(f.isRefused, isFalse);
       expect(f.messageFor('7'), isNull);
