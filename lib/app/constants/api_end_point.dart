@@ -177,6 +177,10 @@ class ApiEndPoint {
       '$baseUrl/api/$versioning/chat/messages/search';
   static const chatBlockedUsers = '$baseUrl/api/$versioning/chat/blocked-users';
 
+  // Tool pages opened inside the app (v4 only).
+  static const webToolsCode = '$baseUrl/api/v4/web-tools/code';
+  static const siteTools = '$baseUrl/api/v4/site-tools';
+
   /// Ably TokenRequest — app root, not under `/api/v3`.
   static const ablyToken = '$baseUrl/broadcasting/ably-token';
 }

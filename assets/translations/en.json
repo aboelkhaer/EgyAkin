@@ -1422,5 +1422,6 @@
   "No internet connection. Check your connection and try again.": "No internet connection. Check your connection and try again.",
   "You can't open this page.": "You can't open this page.",
   "This page isn't available.": "This page isn't available.",
-  "Sign in again to open this page.": "Sign in again to open this page."
+  "Sign in again to open this page.": "Sign in again to open this page.",
+  "Retry": "Retry"
 }

@@ -1,0 +1,13 @@
+{
+  "value": true,
+  "data": {
+    "tool": "my-cases-due",
+    "path": "/tools/my-cases-due",
+    "title": "My cases due",
+    "title_en": "My cases due",
+    "title_ar": "حالاتي المستحقة",
+    "code": "abc123",
+    "url": "https://test.egyakin.com/tools/enter?code=abc123&inapp=1&theme=dark&lang=ar",
+    "expires_in": 60
+  }
+}

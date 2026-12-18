@@ -53,6 +53,7 @@ import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_i
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get_it/get_it.dart';
 import 'exports.dart';
+import 'features/web_tools/data/web_tools_repository.dart';
 
 GetIt sl = GetIt.instance;
 
@@ -418,6 +419,8 @@ Future<void> diInit() async {
       () => ContactUsRepositoryImpl(sl(), sl()));
   sl.registerLazySingleton<RecordRepository>(
       () => RecordRepositoryImpl(sl(), sl()));
+  sl.registerLazySingleton<WebToolsRepository>(
+      () => DioWebToolsRepository(sl(), sl()));
   sl.registerLazySingleton<AiFormUploadRepo>(
       () => AiFormUploadRepoImpl(sl(), sl()));
   sl.registerLazySingleton<SplashRepository>(

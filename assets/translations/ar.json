@@ -1436,5 +1436,6 @@
   "No internet connection. Check your connection and try again.": "لا يوجد اتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى.",
   "You can't open this page.": "لا يمكنك فتح هذه الصفحة.",
   "This page isn't available.": "هذه الصفحة غير متاحة.",
-  "Sign in again to open this page.": "سجّل الدخول مرة أخرى لفتح هذه الصفحة."
+  "Sign in again to open this page.": "سجّل الدخول مرة أخرى لفتح هذه الصفحة.",
+  "Retry": "إعادة المحاولة"
 }
