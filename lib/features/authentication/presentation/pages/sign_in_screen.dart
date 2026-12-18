@@ -89,7 +89,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-class _SignInForm extends StatelessWidget {
+class _SignInForm extends StatefulWidget {
   const _SignInForm({
     required this.loading,
     required this.error,
@@ -105,11 +105,31 @@ class _SignInForm extends StatelessWidget {
   final ValueChanged<NLSocialProvider> onSocialStart;
 
   @override
+  State<_SignInForm> createState() => _SignInFormState();
+}
+
+class _SignInFormState extends State<_SignInForm> {
+  final _emailFocus = FocusNode(debugLabel: 'signin-email');
+  final _passwordFocus = FocusNode(debugLabel: 'signin-password');
+
+  @override
+  void dispose() {
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cubit = AuthenticationCubit.get(context);
     final c = context.nl;
     final type = context.nlType;
     final split = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+    final loading = widget.loading;
+    final error = widget.error;
+    final lastUsed = widget.lastUsed;
+    final onEdited = widget.onEdited;
+    final onSocialStart = widget.onSocialStart;
 
     void submit() {
       onEdited();
@@ -154,6 +174,7 @@ class _SignInForm extends StatelessWidget {
                   key: const ValueKey('nl-signin-email'),
                   label: context.tr(AppStrings.email),
                   initialValue: cubit.signInEmail,
+                  focusNode: _emailFocus,
                   keyboardType: TextInputType.emailAddress,
                   ltr: true,
                   autofillHints: const [AutofillHints.email],
@@ -163,19 +184,24 @@ class _SignInForm extends StatelessWidget {
                   },
                   validator: (value) => AppValidators.emailValidator(value),
                   textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 ),
                 const SizedBox(height: 16),
                 NLTextField(
                   key: const ValueKey('nl-signin-password'),
                   label: context.tr(AppStrings.password),
-                  trailing: NLLink(
-                    label: context.tr(AppStrings.nlForgotIt),
-                    minHeight: 24,
-                    onTap: () => Navigator.of(
-                      context,
-                    ).pushNamed(AppRoutes.resetPassword),
+                  // Keep "Forgot it?" out of Tab order (email → password).
+                  trailing: ExcludeFocus(
+                    child: NLLink(
+                      label: context.tr(AppStrings.nlForgotIt),
+                      minHeight: 24,
+                      onTap: () => Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.resetPassword),
+                    ),
                   ),
                   initialValue: cubit.signInPassword,
+                  focusNode: _passwordFocus,
                   keyboardType: TextInputType.visiblePassword,
                   obscureText: cubit.signInObscureText,
                   onToggleObscure: () => cubit.showPasswordFunction(),

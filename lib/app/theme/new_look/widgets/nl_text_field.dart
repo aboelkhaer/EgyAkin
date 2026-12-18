@@ -127,14 +127,17 @@ class _NLTextFieldState extends State<NLTextField> {
     Widget? suffix = widget.suffixIcon;
     if (suffix == null &&
         (widget.onToggleObscure != null || widget.showObscureToggle)) {
-      suffix = IconButton(
-        tooltip: _obscure ? 'Show' : 'Hide',
-        onPressed: widget.onToggleObscure ??
-            () => setState(() => _localObscure = !_obscure),
-        icon: Icon(
-          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          size: 20,
-          color: c.muted,
+      // Keep the eye out of Tab order so email → password stays one Tab.
+      suffix = ExcludeFocus(
+        child: IconButton(
+          tooltip: _obscure ? 'Show' : 'Hide',
+          onPressed: widget.onToggleObscure ??
+              () => setState(() => _localObscure = !_obscure),
+          icon: Icon(
+            _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            size: 20,
+            color: c.muted,
+          ),
         ),
       );
     }
