@@ -12,6 +12,8 @@ import '../../../v4_centers/data/centers_api.dart';
 import '../../../v4_centers/presentation/profile_center_card.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
 import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
 
@@ -513,6 +515,10 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                       api: sl<TemplatesApi>(),
                                       medicationsApi: sl<MedicationsApi>(),
                                     ),
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  NewLookTheme(
+                                    child: CertificateCard(api: sl<ResearchMeApi>()),
                                   ),
                                 ],
                                 SizedBox(height: 20.h),

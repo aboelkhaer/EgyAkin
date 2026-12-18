@@ -10,7 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
+import '../../../v4_research/data/research_me_api.dart';
+import '../../../v4_research/presentation/notification_settings_page.dart';
 import '../../../web_tools/presentation/web_tool_screen.dart';
 import '../widgets/desktop/desktop_settings_view.dart';
 import '../widgets/searchable_permissions_dialog.dart';
@@ -66,6 +69,18 @@ class _MoreScreenState extends State<MoreScreen> {
           context,
           tool: 'calculators',
           title: context.tr('Calculators'),
+        )
+      : null;
+
+  /// Settings → Notifications (spec 5.9): only with the v4 patient API.
+  VoidCallback? _notifications(BuildContext context) =>
+      PatientApiSwitch.useV4 && sl.isRegistered<ResearchMeApi>()
+      ? () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => NewLookTheme(
+              child: NotificationSettingsPage(api: sl<ResearchMeApi>()),
+            ),
+          ),
         )
       : null;
 
@@ -173,6 +188,7 @@ class _MoreScreenState extends State<MoreScreen> {
         showSyndicate: _showSyndicate,
         onGfr: _openGfr,
         onCalculators: _calculators(context),
+        onNotifications: _notifications(context),
         onAnalytics: () => _openAnalytics(
           context,
           Theme.of(context).brightness == Brightness.dark,
@@ -425,6 +441,22 @@ class _MoreScreenState extends State<MoreScreen> {
                           LanguageSelector(moreCubit: cubit),
                           _MoreDivider(isDark: isDark),
                           _ThemeTile(isDark: isDark),
+                          if (_notifications(context) case final open?) ...[
+                            _MoreDivider(isDark: isDark),
+                            KeyedSubtree(
+                              key: const ValueKey('more-notifications'),
+                              child: _MoreTile(
+                                isDark: isDark,
+                                iconBg: const Color(0xFFD2566A),
+                                icon: Icons.notifications_none_rounded,
+                                title: context.tr('Notifications'),
+                                subtitle: context.tr(
+                                  'Choose what EgyAkin sends you.',
+                                ),
+                                onTap: open,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                       SizedBox(height: 14.h),

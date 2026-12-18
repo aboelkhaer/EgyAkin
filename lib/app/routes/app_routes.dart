@@ -1,5 +1,7 @@
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
+import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
@@ -389,7 +391,12 @@ class RouteGenerator {
               final doctor = args['currentDoctorModel'] as DoctorModel;
               return MaterialPageRoute(
                 settings: settings,
-                builder: (context) => AddPatientV4Page(
+                builder: (context) => TrainingGate(
+                  // Spec 5.10: before the first case, once, when the
+                  // server turns it on.
+                  api: sl<ResearchMeApi>(),
+                  doctorId: '${doctor.id ?? ''}',
+                  child: AddPatientV4Page(
                   doctorId: '${doctor.id ?? ''}',
                   initialTypeKey: args['initialIdType'] as String?,
                   initialId: args['initialId'] as String?,
@@ -406,6 +413,7 @@ class RouteGenerator {
                           'justCreated': true,
                         },
                       ),
+                ),
                 ),
               );
             }

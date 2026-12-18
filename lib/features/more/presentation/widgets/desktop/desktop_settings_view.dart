@@ -25,7 +25,11 @@ class DesktopSettingsView extends StatelessWidget {
     required this.onShowPermissions,
     required this.versionLabel,
     this.onCalculators,
+    this.onNotifications,
   });
+
+  /// Settings → Notifications (v4, spec 5.9); null hides it.
+  final VoidCallback? onNotifications;
 
   /// The kidney calculators tool page (v4, spec 4.12); null hides it.
   final VoidCallback? onCalculators;
@@ -132,6 +136,15 @@ class DesktopSettingsView extends StatelessWidget {
       rows: [
         _LanguageRow(moreCubit: moreCubit),
         const _ThemeRow(),
+        if (onNotifications != null)
+          SettingsRow(
+            key: const ValueKey('settings-notifications'),
+            color: const Color(0xFFD2566A),
+            icon: Icons.notifications_none_rounded,
+            title: context.tr('Notifications'),
+            subtitle: context.tr('Choose what EgyAkin sends you.'),
+            onTap: onNotifications,
+          ),
       ],
     );
 
