@@ -1,0 +1,38 @@
+{
+    "value": true,
+    "data": [
+        {
+            "key": "eg_national_id",
+            "name": "Egyptian national ID",
+            "name_en": "Egyptian national ID",
+            "name_ar": "الرقم القومي المصري",
+            "country_code": "EG",
+            "regex": "^[23][0-9]{13}$",
+            "min_length": 14,
+            "max_length": 14,
+            "unique": true
+        },
+        {
+            "key": "passport",
+            "name": "Passport",
+            "name_en": "Passport",
+            "name_ar": "جواز السفر",
+            "country_code": null,
+            "regex": "^[A-Z0-9]{5,20}$",
+            "min_length": 5,
+            "max_length": 20,
+            "unique": true
+        },
+        {
+            "key": "phone",
+            "name": "Phone",
+            "name_en": "Phone",
+            "name_ar": "رقم الهاتف",
+            "country_code": null,
+            "regex": "^[0-9]{7,15}$",
+            "min_length": 7,
+            "max_length": 15,
+            "unique": false
+        }
+    ]
+}

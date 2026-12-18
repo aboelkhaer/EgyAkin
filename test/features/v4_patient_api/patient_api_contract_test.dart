@@ -30,6 +30,7 @@ void main() {
   test('every contract fixture is covered here', () {
     final index = (_c('index.json') as Map)['fixtures'] as List;
     final covered = {
+      'identifier-types.json',
       'patients-lookup-found.json', 'patients-lookup-none.json',
       'patients-lookup-throttled.json', 'patients-create.json',
       'patients-create-duplicate.json', 'patients-create-invalid.json',
@@ -55,6 +56,21 @@ void main() {
     };
     final files = index.map((e) => (e as Map)['file']).toSet();
     expect(files.difference(covered), isEmpty);
+  });
+
+  test('identifier types (P2-L5)', () {
+    final types = IdentifierType.listFromResponse(_c('identifier-types.json'));
+    expect(types.map((t) => t.key), ['eg_national_id', 'passport', 'phone']);
+    final id = types.first;
+    expect(id.name, 'Egyptian national ID');
+    expect(id.nameAr, 'الرقم القومي المصري');
+    expect(id.countryCode, 'EG');
+    expect(id.regex, r'^[23][0-9]{13}$');
+    expect(id.minLength, 14);
+    expect(id.maxLength, 14);
+    expect(id.unique, isTrue);
+    expect(types.last.unique, isFalse);
+    expect(types[1].countryCode, isNull);
   });
 
   test('patients list with paging', () {
