@@ -1721,5 +1721,18 @@
   "Choose…": "اختر…",
   "Accept both": "قبول الاثنين",
   "Choose what to accept": "اختر ما تريد قبوله",
-  "An input is out of range. Check the values.": "إحدى القيم خارج النطاق. راجع القيم."
+  "An input is out of range. Check the values.": "إحدى القيم خارج النطاق. راجع القيم.",
+  "Calculated values": "القيم المحسوبة",
+  "Waiting for medical review.": "في انتظار المراجعة الطبية.",
+  "Details": "التفاصيل",
+  "2-year risk": "الخطر خلال سنتين",
+  "5-year risk": "الخطر خلال 5 سنوات",
+  "Baseline creatinine": "Creatinine الأساسي",
+  "Baseline from": "مصدر القيمة الأساسية",
+  "Basal creatinine": "Creatinine الأساسي المسجل",
+  "Lowest in episode": "أقل قيمة في الحلقة",
+  "Peak creatinine": "أعلى Creatinine",
+  "Ratio to baseline": "النسبة إلى القيمة الأساسية",
+  "Dialysis (KRT)": "Dialysis (KRT)",
+  "Weight used": "الوزن المستخدم"
 }
