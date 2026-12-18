@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
+import '../../../v4_patient_api/patient_api_switch.dart';
+import '../../../web_tools/presentation/web_tool_screen.dart';
 import '../widgets/desktop/desktop_settings_view.dart';
 import '../widgets/searchable_permissions_dialog.dart';
 
@@ -56,6 +58,16 @@ class _MoreScreenState extends State<MoreScreen> {
       ),
     );
   }
+
+  /// The kidney calculators (spec 4.12): only with the v4 patient API.
+  /// The GFR calculator above stays for every build.
+  VoidCallback? _calculators(BuildContext context) => PatientApiSwitch.useV4
+      ? () => openWebTool(
+          context,
+          tool: 'calculators',
+          title: context.tr('Calculators'),
+        )
+      : null;
 
   void _openAnalytics(BuildContext context, bool isDark) {
     final url =
@@ -160,6 +172,7 @@ class _MoreScreenState extends State<MoreScreen> {
         showEmailVerification: _showEmailVerification,
         showSyndicate: _showSyndicate,
         onGfr: _openGfr,
+        onCalculators: _calculators(context),
         onAnalytics: () => _openAnalytics(
           context,
           Theme.of(context).brightness == Brightness.dark,
@@ -226,6 +239,20 @@ class _MoreScreenState extends State<MoreScreen> {
                             subtitle: context.tr(AppStrings.clinicalTools),
                             onTap: _openGfr,
                           ),
+                          if (_calculators(context) case final open?) ...[
+                            _MoreDivider(isDark: isDark),
+                            KeyedSubtree(
+                              key: const ValueKey('more-calculators'),
+                              child: _MoreTile(
+                                isDark: isDark,
+                                iconBg: const Color(0xFFD2566A),
+                                icon: Icons.functions_rounded,
+                                title: context.tr('Calculators'),
+                                subtitle: context.tr(AppStrings.clinicalTools),
+                                onTap: open,
+                              ),
+                            ),
+                          ],
                           _MoreDivider(isDark: isDark),
                           _MoreTile(
                             isDark: isDark,

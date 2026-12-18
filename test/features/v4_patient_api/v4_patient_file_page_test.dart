@@ -286,4 +286,28 @@ void main() {
     expect(find.byKey(const ValueKey('lab-chart-creatinine')), findsOneWidget);
     expect(find.byKey(const ValueKey('lab-table-view')), findsOneWidget);
   }, variant: desktopWidths);
+
+  testWidgets('Kidney function "Calculators" opens the calculators', (
+    tester,
+  ) async {
+    var opened = 0;
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(),
+        api: _Api(),
+        openSections: () {},
+        openCalculators: (_) => opened++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final link = find.descendant(
+      of: find.byKey(const ValueKey('overview-kidney-function')),
+      matching: find.text('Calculators'),
+    );
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    expect(opened, 1);
+  }, variant: desktopWidths);
 }
