@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
@@ -74,13 +77,26 @@ class _Api implements RegistriesApi {
     return RegistrySuggestion.listFromResponse(_suggestions);
   }
 
-  @override
-  Future<void> accept(String patientId, List<String> ids) async =>
-      accepted.add(ids);
+  /// What accept/dismiss answer as `pending` (null: not sent).
+  List<RegistrySuggestion>? pendingAfter;
 
   @override
-  Future<void> dismiss(String patientId, List<String> ids) async =>
-      dismissed.add(ids);
+  Future<List<RegistrySuggestion>?> accept(
+    String patientId,
+    List<String> ids,
+  ) async {
+    accepted.add(ids);
+    return pendingAfter;
+  }
+
+  @override
+  Future<List<RegistrySuggestion>?> dismiss(
+    String patientId,
+    List<String> ids,
+  ) async {
+    dismissed.add(ids);
+    return pendingAfter;
+  }
 }
 
 class _Look {
@@ -137,7 +153,56 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+dynamic _c(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
+
 void main() {
+  test('live P3-L1 fixtures', () {
+    final mine = MyRegistry.listFromResponse(_c('registries-mine.json'));
+    final ckd = mine.first;
+    expect(ckd.key, 'ckd');
+    expect(ckd.badge, 'beta');
+    expect(ckd.isLead, isTrue);
+    expect(ckd.cases, 23);
+    expect(ckd.minimumComplete, 15);
+    expect(ckd.byStage.map((s) => s.label), ['G3a', 'G3b', 'G5D']);
+    expect(ckd.manage, '/registries/ckd/lead');
+    expect(mine[1].isLead, isFalse);
+    expect(mine[1].about, '/registries/hd');
+
+    final list = RegistrySuggestion.listFromResponse(
+      _c('patient-suggestions.json'),
+    );
+    final groups = RegistrySuggestion.grouped(list);
+    expect(groups.map((g) => g.map((s) => s.id).toList()), [
+      ['71', '72'],
+      ['74'],
+    ]);
+    expect(list.last.kind, 'dialysis_end');
+    final pending = RegistrySuggestion.pendingFromResponse(
+      _c('patient-suggestions-accept.json'),
+    );
+    expect(pending!.single.id, '74');
+    expect(
+      RegistrySuggestion.pendingFromResponse(
+        _c('patient-suggestions-dismiss.json'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('the pending list from the server replaces the shown one', () async {
+    final api = _Api()
+      ..pendingAfter = RegistrySuggestion.pendingFromResponse(
+        _c('patient-suggestions-accept.json'),
+      );
+    final cubit = SuggestionsCubit(api, '45');
+    await cubit.load();
+    await cubit.accept(cubit.state.groups.first);
+    expect(cubit.state.items.map((s) => s.id), ['74']);
+    await cubit.close();
+  });
+
   test('models', () {
     final list = MyRegistry.listFromResponse(_mine);
     expect(list.first.cases, 42);

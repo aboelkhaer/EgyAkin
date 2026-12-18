@@ -10,9 +10,11 @@ abstract class RegistriesApi {
   Future<List<MyRegistry>> mine();
   Future<List<RegistrySuggestion>> suggestions(String patientId);
 
-  /// Accepts the given suggestion rows (one, or a whole group).
-  Future<void> accept(String patientId, List<String> ids);
-  Future<void> dismiss(String patientId, List<String> ids);
+  /// Accepts the given suggestion rows (one, or a whole group). Returns
+  /// the pending list after it (an accept may add new ones), or null when
+  /// the server didn't send it.
+  Future<List<RegistrySuggestion>?> accept(String patientId, List<String> ids);
+  Future<List<RegistrySuggestion>?> dismiss(String patientId, List<String> ids);
 }
 
 /// [RegistriesApi] over the v4 API. Throws [PatientApiException].
@@ -48,16 +50,26 @@ class DioRegistriesApi implements RegistriesApi {
       );
 
   @override
-  Future<void> accept(String patientId, List<String> ids) => _send(
-    'POST',
-    '/patients/$patientId/suggestions/accept',
-    body: {'ids': ids},
+  Future<List<RegistrySuggestion>?> accept(
+    String patientId,
+    List<String> ids,
+  ) async => RegistrySuggestion.pendingFromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/suggestions/accept',
+      body: {'ids': ids},
+    ),
   );
 
   @override
-  Future<void> dismiss(String patientId, List<String> ids) => _send(
-    'POST',
-    '/patients/$patientId/suggestions/dismiss',
-    body: {'ids': ids},
+  Future<List<RegistrySuggestion>?> dismiss(
+    String patientId,
+    List<String> ids,
+  ) async => RegistrySuggestion.pendingFromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/suggestions/dismiss',
+      body: {'ids': ids},
+    ),
   );
 }

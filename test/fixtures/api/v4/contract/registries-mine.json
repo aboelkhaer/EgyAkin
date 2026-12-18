@@ -1,0 +1,112 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 2,
+            "key": "ckd",
+            "name": "CKD",
+            "name_ar": "الفشل الكلوي المزمن",
+            "kind": "registry",
+            "badge": "beta",
+            "color": "#8E2C48",
+            "icon": "heroicon-o-chart-bar",
+            "is_lead": true,
+            "target_n": 400,
+            "cases": 23,
+            "active_episodes": 21,
+            "completeness_percent": 64,
+            "follow_up_due": 3,
+            "pending_suggestions": 2,
+            "by_stage": [
+                {
+                    "key": "ckd_g3a",
+                    "name": "G3a",
+                    "label": "G3a",
+                    "count": 6
+                },
+                {
+                    "key": "ckd_g3b",
+                    "name": "G3b",
+                    "label": "G3b",
+                    "count": 9
+                },
+                {
+                    "key": "ckd_g5d",
+                    "name": "G5D",
+                    "label": "G5D",
+                    "count": 4
+                }
+            ],
+            "events_this_month": 0,
+            "counts": {
+                "cases": 23,
+                "minimum_complete": 15,
+                "pending_suggestions": 2,
+                "events_this_month": 0
+            },
+            "about_path": "/registries/ckd",
+            "manage_path": "/registries/ckd/lead"
+        },
+        {
+            "id": 3,
+            "key": "hd",
+            "name": "Hemodialysis",
+            "name_ar": "الغسيل الدموي",
+            "kind": "registry",
+            "badge": "beta",
+            "color": "#1F6F8B",
+            "icon": "heroicon-o-arrow-path",
+            "is_lead": false,
+            "target_n": null,
+            "cases": 4,
+            "active_episodes": 4,
+            "completeness_percent": 41,
+            "follow_up_due": 0,
+            "pending_suggestions": 1,
+            "by_stage": [],
+            "events_this_month": 2,
+            "counts": {
+                "cases": 4,
+                "minimum_complete": 1,
+                "pending_suggestions": 1,
+                "events_this_month": 2
+            },
+            "about_path": "/registries/hd",
+            "manage_path": null
+        },
+        {
+            "id": 6,
+            "key": "gn",
+            "name": "Glomerular disease (GN)",
+            "name_ar": "أمراض الكبيبات",
+            "kind": "registry",
+            "badge": null,
+            "color": "#5D6D7E",
+            "icon": "heroicon-o-funnel",
+            "is_lead": false,
+            "target_n": null,
+            "cases": 0,
+            "active_episodes": 0,
+            "completeness_percent": null,
+            "follow_up_due": 0,
+            "pending_suggestions": 0,
+            "by_stage": [
+                {
+                    "key": "gn_autoimmune",
+                    "name": "Autoimmune kidney disease",
+                    "label": "Autoimmune kidney disease",
+                    "count": 0
+                }
+            ],
+            "events_this_month": 0,
+            "counts": {
+                "cases": 0,
+                "minimum_complete": 0,
+                "pending_suggestions": 0,
+                "events_this_month": 0
+            },
+            "about_path": "/registries/gn",
+            "manage_path": null
+        }
+    ]
+}

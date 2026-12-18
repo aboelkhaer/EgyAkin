@@ -1,0 +1,56 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 71,
+            "source": "trigger",
+            "kind": "trigger",
+            "label": "Kidney transplant",
+            "action": "add",
+            "classification_key": "tx_recipient",
+            "classification_name": "Kidney transplant",
+            "classification_name_ar": "زراعة كلى",
+            "episode_id": null,
+            "group_id": "9f3c2a8e-5d1b-4c7e-a2f0-3b6d8e1c4a57",
+            "message": "Add Kidney transplant to this patient?",
+            "egfr": null,
+            "stage": null,
+            "date": null,
+            "created_at": "2026-12-01T08:00:00.000000Z"
+        },
+        {
+            "id": 72,
+            "source": "trigger",
+            "kind": "trigger",
+            "label": "Hemodialysis ended",
+            "action": "end",
+            "classification_key": "hd",
+            "classification_name": "Hemodialysis",
+            "classification_name_ar": "الغسيل الدموي",
+            "episode_id": 14,
+            "group_id": "9f3c2a8e-5d1b-4c7e-a2f0-3b6d8e1c4a57",
+            "message": "End Hemodialysis for this patient?",
+            "egfr": null,
+            "stage": null,
+            "date": null,
+            "created_at": "2026-12-01T08:00:00.000000Z"
+        },
+        {
+            "id": 74,
+            "source": "dialysis_end",
+            "kind": "dialysis_end",
+            "label": "CKD G3bT",
+            "action": "add",
+            "classification_key": "ckd_g3b",
+            "classification_name": "G3b",
+            "classification_name_ar": "المرحلة G3b",
+            "episode_id": 7,
+            "group_id": null,
+            "message": "Dialysis ended. Latest eGFR 37.6 fits stage G3bT. Confirm the CKD stage?",
+            "egfr": 37.6,
+            "stage": "G3bT",
+            "date": "2026-11-28",
+            "created_at": "2026-12-01T08:00:05.000000Z"
+        }
+    ]
+}
