@@ -20,21 +20,29 @@ class AppEmptyState extends StatelessWidget {
     final t = context.tokens;
     return CustomPaint(
       painter: _DashedBorderPainter(color: t.inputBorder),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppText.secondary.copyWith(color: t.muted),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 88),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.xl,
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: AppText.secondary.copyWith(color: t.muted),
+                ),
+                if (actionLabel != null) ...[
+                  const SizedBox(height: AppSpace.sm),
+                  AppLink(label: actionLabel!, onTap: onAction),
+                ],
+              ],
             ),
-            if (actionLabel != null) ...[
-              const SizedBox(height: AppSpace.sm),
-              AppLink(label: actionLabel!, onTap: onAction),
-            ],
-          ],
+          ),
         ),
       ),
     );

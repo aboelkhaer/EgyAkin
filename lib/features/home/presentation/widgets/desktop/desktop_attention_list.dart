@@ -149,6 +149,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       trailing: Wrap(
         spacing: AppSpace.sm,
         runSpacing: AppSpace.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           pill(_AttentionFilter.all, context.tr(AppStrings.all), total),
           pill(
@@ -170,7 +171,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       ),
       child: visible.isEmpty
           ? Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
               child: AppEmptyState(
                 message: context.tr(AppStrings.nothingNeedsYourAttention),
               ),

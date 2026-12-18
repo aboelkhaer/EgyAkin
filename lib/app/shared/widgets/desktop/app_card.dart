@@ -68,6 +68,46 @@ class AppSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          title,
+          style: AppText.cardTitle.copyWith(color: t.ink),
+        ),
+        if (subtitle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              subtitle!,
+              style: AppText.caption.copyWith(color: t.muted),
+            ),
+          ),
+      ],
+    );
+
+    // Keep filters + "View all" as one right-side group so spaceBetween
+    // does not park the pills between the title and the action link.
+    final Widget? end;
+    if (trailing == null && actionLabel == null) {
+      end = null;
+    } else if (trailing != null && actionLabel == null) {
+      end = trailing;
+    } else if (trailing == null) {
+      end = AppLink(label: actionLabel!, onTap: onAction);
+    } else {
+      end = Wrap(
+        spacing: AppSpace.md,
+        runSpacing: AppSpace.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          trailing!,
+          AppLink(label: actionLabel!, onTap: onAction),
+        ],
+      );
+    }
+
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -76,35 +116,15 @@ class AppSectionCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 12),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpace.md,
-              runSpacing: AppSpace.sm,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.cardTitle.copyWith(color: t.ink),
-                    ),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          subtitle!,
-                          style: AppText.caption.copyWith(color: t.muted),
-                        ),
-                      ),
-                  ],
-                ),
-                if (trailing != null) trailing!,
-                if (actionLabel != null)
-                  AppLink(label: actionLabel!, onTap: onAction),
-              ],
-            ),
+            child: end == null
+                ? titleBlock
+                : Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpace.md,
+                    runSpacing: AppSpace.sm,
+                    children: [titleBlock, end],
+                  ),
           ),
           child,
         ],

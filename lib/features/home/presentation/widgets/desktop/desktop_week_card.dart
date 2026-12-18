@@ -2,7 +2,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:intl/intl.dart';
 
-/// Purple "This week" card: outcomes submitted, new patients and points
+/// Purple "This week" card: new patients, outcomes submitted and points
 /// earned, from `week_recap`.
 class DesktopWeekCard extends StatelessWidget {
   const DesktopWeekCard({super.key, required this.summary});
@@ -64,12 +64,12 @@ class DesktopWeekCard extends StatelessWidget {
           Row(
             children: [
               stat(
-                context.tr(AppStrings.outcomes),
-                summary.outcomesSubmitted ?? 0,
-              ),
-              stat(
                 context.tr(AppStrings.newPatients),
                 summary.patientsAdded ?? 0,
+              ),
+              stat(
+                context.tr(AppStrings.outcomes),
+                summary.outcomesSubmitted ?? 0,
               ),
               stat(context.tr(AppStrings.points), summary.pointsEarned ?? 0),
             ],
