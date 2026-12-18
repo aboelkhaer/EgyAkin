@@ -205,6 +205,8 @@ class ClassificationNode {
     this.nameAr,
     this.kind,
     this.endsOn,
+    this.badge,
+    this.implies = const [],
     this.children = const [],
   });
 
@@ -212,6 +214,12 @@ class ClassificationNode {
   final String key;
   final String name;
   final String? nameAr;
+
+  /// e.g. "beta" (P3: shown after the name).
+  final String? badge;
+
+  /// Keys added with this one (HD implies CKD).
+  final List<String> implies;
 
   /// registry, population, control …
   final String? kind;
@@ -234,6 +242,8 @@ class ClassificationNode {
       nameAr: _str(raw['name_ar']),
       kind: _str(raw['kind']),
       endsOn: _str(raw['ends_on']),
+      badge: _str(raw['badge']),
+      implies: _list(raw['implies'], _str),
       children: _list(raw['children'], fromJson),
     );
   }
@@ -399,3 +409,103 @@ PatientEpisode? episodeFromResponse(dynamic body) =>
 /// Reads the care team list.
 List<CareMember> careTeamFromResponse(dynamic body) =>
     _list(_data(body), CareMember.fromJson);
+
+/// An identifier type for the add-patient ID field (`identifier_types`,
+/// admin data). Validation comes from the server; the app checks length
+/// and the regex only to know when to look up.
+class IdentifierType {
+  const IdentifierType({
+    required this.key,
+    required this.name,
+    this.nameAr,
+    this.countryCode,
+    this.regex,
+    this.minLength,
+    this.maxLength,
+    this.unique = true,
+  });
+
+  final String key;
+  final String name;
+  final String? nameAr;
+  final String? countryCode;
+  final String? regex;
+  final int? minLength;
+  final int? maxLength;
+
+  /// Unique types (national IDs, passport) block a duplicate; others (phone)
+  /// only warn.
+  final bool unique;
+
+  static const nationalIdKey = 'eg_national_id';
+  static const phoneKey = 'phone';
+
+  /// Used when the list can't be loaded.
+  static const fallback = [
+    IdentifierType(
+      key: nationalIdKey,
+      name: 'Egyptian national ID',
+      nameAr: 'الرقم القومي المصري',
+      countryCode: 'EG',
+      regex: r'^[23][0-9]{13}$',
+      minLength: 14,
+      maxLength: 14,
+    ),
+    IdentifierType(
+      key: 'passport',
+      name: 'Passport',
+      nameAr: 'جواز السفر',
+      minLength: 6,
+      maxLength: 20,
+    ),
+    IdentifierType(
+      key: phoneKey,
+      name: 'Phone',
+      nameAr: 'رقم الهاتف',
+      countryCode: 'EG',
+      minLength: 11,
+      maxLength: 11,
+      unique: false,
+    ),
+  ];
+
+  String nameFor(String languageCode) =>
+      languageCode == 'ar' && nameAr != null ? nameAr! : name;
+
+  /// Whether [value] is complete enough to look up.
+  bool isComplete(String value) {
+    final v = value.trim();
+    if (v.isEmpty) return false;
+    if (minLength != null && v.length < minLength!) return false;
+    if (maxLength != null && v.length > maxLength!) return false;
+    final r = regex;
+    if (r != null) {
+      try {
+        return RegExp(r).hasMatch(v);
+      } catch (_) {
+        return true;
+      }
+    }
+    return true;
+  }
+
+  static IdentifierType? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final key = _str(raw['key']);
+    final name = _str(raw['name'] ?? raw['name_en']);
+    if (key == null || name == null) return null;
+    return IdentifierType(
+      key: key,
+      name: name,
+      nameAr: _str(raw['name_ar']),
+      countryCode: _str(raw['country_code']),
+      regex: _str(raw['regex']),
+      minLength: _num(raw['min_length'])?.toInt(),
+      maxLength: _num(raw['max_length'])?.toInt(),
+      unique: raw['unique'] != false && raw['unique'] != 0,
+    );
+  }
+
+  static List<IdentifierType> listFromResponse(dynamic body) =>
+      _list(_data(body), fromJson);
+}

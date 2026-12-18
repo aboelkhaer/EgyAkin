@@ -69,7 +69,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       episodes: episodes,
       activeClassifications: {
         for (final e in o.episodes)
-          if (e.isOpen && e.classificationKey != null) e.classificationKey!,
+          if (e.isOpen) ...[?e.classificationKey, ?e.stageKey],
       },
     )..load();
   }

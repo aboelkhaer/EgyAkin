@@ -1,0 +1,416 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_cubit.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_screen.dart';
+import 'package:egy_akin/features/v4_add_patient/presentation/find_patient_screen.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4;
+import 'package:flutter_test/flutter_test.dart';
+
+dynamic _c(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
+
+PatientApiException _http(int status, String fixture) =>
+    PatientApiException.fromDio(
+      DioException(
+        requestOptions: RequestOptions(path: '/'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/'),
+          statusCode: status,
+          data: _c(fixture),
+        ),
+      ),
+    );
+
+const _id = '29001011234567';
+
+class _Api implements AddPatientApi {
+  String lookupFixture = 'patients-lookup-none.json';
+  int lookupStatus = 200;
+  final lookups = <String>[];
+  Map<String, dynamic>? created;
+  int createStatus = 201;
+  final uploads = <String>[];
+
+  @override
+  Future<List<v4.IdentifierType>> identifierTypes() async =>
+      throw Exception('not built yet');
+
+  @override
+  Future<v4.LookupResult> lookup({
+    required String type,
+    required String value,
+    String country = 'EG',
+  }) async {
+    lookups.add('$type:$value');
+    if (lookupStatus != 200) throw _http(lookupStatus, lookupFixture);
+    return v4.LookupResult.fromResponse(_c(lookupFixture));
+  }
+
+  @override
+  Future<List<v4.ClassificationNode>> classifications() async =>
+      v4.ClassificationNode.listFromResponse(_c('classifications.json'));
+
+  @override
+  Future<List<v4.Center>> centers({String? search}) async =>
+      v4.Center.listFromResponse(_c('centers.json'));
+
+  @override
+  Future<String> create(Map<String, dynamic> body) async {
+    created = body;
+    return switch (createStatus) {
+      409 => throw _http(409, 'patients-create-duplicate.json'),
+      422 => throw _http(422, 'patients-create-invalid.json'),
+      _ => '${_c('patients-create.json')['data']['id']}',
+    };
+  }
+
+  @override
+  Future<void> uploadConsent(
+    String patientId, {
+    required Map<String, dynamic> fields,
+    required String filePath,
+  }) async => uploads.add('$patientId:$filePath');
+}
+
+AddPatientV4Cubit _cubit(_Api api, {List<String>? events}) => AddPatientV4Cubit(
+  api,
+  debounce: Duration.zero,
+  remembered: const {'hospital': 'Mansoura University Hospital'},
+  track: (e, p) => events?.add('$e $p'),
+);
+
+Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 5));
+
+void _fillIdentity(AddPatientV4Cubit c, {String age = '54'}) {
+  c
+    ..setName('Ahmed Ali')
+    ..setAge(age)
+    ..setGender('male');
+}
+
+void main() {
+  group('cubit', () {
+    test('lookup only for a complete ID; found blocks the next step', () async {
+      final api = _Api()..lookupFixture = 'patients-lookup-found.json';
+      final events = <String>[];
+      final c = _cubit(api, events: events);
+      await c.load();
+      c.setId('2900101');
+      await _settle();
+      expect(api.lookups, isEmpty);
+      c.setId(_id);
+      await _settle();
+      expect(api.lookups, ['eg_national_id:$_id']);
+      expect(c.state.lookup, LookupStatus.found);
+      expect(c.state.card!.patientId, '45');
+      expect(c.state.card!.maskedName, 'A**** M****** A**');
+      _fillIdentity(c);
+      expect(c.state.identityValid, isFalse);
+      expect(c.next(), isFalse);
+      expect(events.single, contains('patient_lookup'));
+      await c.close();
+    });
+
+    test('no match → next; throttled → warning state', () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      expect(c.state.lookup, LookupStatus.none);
+      _fillIdentity(c);
+      expect(c.next(), isTrue);
+      expect(c.state.step, AddPatientV4Step.registries);
+
+      api
+        ..lookupStatus = 429
+        ..lookupFixture = 'patients-lookup-throttled.json';
+      c.setId('29001011234568');
+      await _settle();
+      expect(c.state.lookup, LookupStatus.throttled);
+      await c.close();
+    });
+
+    test('a shared phone only warns', () async {
+      final api = _Api()..lookupFixture = 'patients-lookup-found.json';
+      final c = _cubit(api);
+      await c.load();
+      c.setPhone('01001234567');
+      await _settle();
+      expect(c.state.phoneShared, isTrue);
+      expect(c.state.lookup, LookupStatus.idle);
+      await c.close();
+    });
+
+    test('registry tree: implies, stage picks its registry, no populations', () async {
+      final c = _cubit(_Api());
+      await c.load();
+      expect(c.state.tree.map((n) => n.key), ['aki', 'ckd', 'hd']);
+      c.toggleClassification('hd');
+      expect(c.state.selected, {'hd', 'ckd'});
+      expect(c.state.implied, {'ckd'});
+      c.toggleClassification('ckd_g3a');
+      c.toggleClassification('ckd_g3b');
+      expect(c.state.selected, {'hd', 'ckd', 'ckd_g3b'});
+      c.toggleClassification('ckd');
+      expect(c.state.selected, {'hd'});
+      await c.close();
+    });
+
+    test('under 18 needs the guardian; create sends the body', () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      _fillIdentity(c, age: '12');
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.written);
+      expect(c.state.canCreate, isFalse);
+      c
+        ..setGuardianName('Hassan Ibrahim')
+        ..setGuardianRelation('father')
+        ..setConsentPhoto('/tmp/consent.jpg');
+      expect(c.state.canCreate, isTrue);
+      await c.create();
+      expect(c.state.createdId, '45');
+      expect(api.created, {
+        'identifier': {'type': 'eg_national_id', 'value': _id, 'country': 'EG'},
+        'name': 'Ahmed Ali',
+        'age': 12,
+        'gender': 'male',
+        'hospital': 'Mansoura University Hospital',
+        'center_id': '3',
+        'classifications': [
+          {'classification_key': 'aki'},
+        ],
+        'consent': {
+          'method': 'written',
+          'given_by': 'guardian',
+          'guardian_name': 'Hassan Ibrahim',
+          'guardian_relation': 'father',
+        },
+      });
+      expect(api.uploads, ['45:/tmp/consent.jpg']);
+      await c.close();
+    });
+
+    test('409 shows the existing file; 422 goes back to the field', () async {
+      final api = _Api()..createStatus = 409;
+      final c = _cubit(api);
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      _fillIdentity(c);
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..goTo(AddPatientV4Step.consent);
+      await c.create();
+      expect(c.state.duplicate!.patientId, '45');
+      expect(c.state.step, AddPatientV4Step.identity);
+      expect(c.state.createdId, isNull);
+
+      api.createStatus = 422;
+      c.clearDuplicate();
+      await c.create();
+      expect(
+        c.state.errors['identifier.value'],
+        'The national ID must be 14 digits.',
+      );
+      expect(c.state.step, AddPatientV4Step.identity);
+      await c.close();
+    });
+
+    test('no ID: name, age and sex are enough', () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      c.setNoId(true);
+      _fillIdentity(c);
+      expect(c.state.identityValid, isTrue);
+      expect(c.requestBody.containsKey('identifier'), isFalse);
+      await c.close();
+    });
+  });
+
+  group('screen', () {
+    final looks = ValueVariant<(double, bool, bool)>({
+      (390, false, false),
+      (390, true, true),
+      (1280, false, false),
+      (1280, true, false),
+    });
+
+    Future<(AddPatientV4Cubit, List<String>, List<String>)> pump(
+      WidgetTester tester,
+      _Api api,
+    ) async {
+      final (width, dark, rtl) = looks.currentValue!;
+      final size = Size(width, 1800);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = _cubit(api);
+      addTearDown(cubit.close);
+      final created = <String>[];
+      final opened = <String>[];
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+            BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          ],
+          child: ScreenUtilInit(
+            designSize: responsiveDesignSize(size),
+            builder: (_, __) => MaterialApp(
+              theme: ThemeData(
+                brightness: dark ? Brightness.dark : Brightness.light,
+              ),
+              builder: (context, child) => Directionality(
+                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                child: child!,
+              ),
+              home: BlocProvider.value(
+                value: cubit..load(),
+                child: AddPatientV4Screen(
+                  onCreated: created.add,
+                  onOpenExisting: opened.add,
+                  onPrintConsent: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (cubit, created, opened);
+    }
+
+    Future<void> type(WidgetTester tester, String key, String text) async {
+      final f = find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(TextFormField),
+      );
+      await tester.ensureVisible(f);
+      await tester.enterText(f, text);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, String key) async {
+      final f = find.byKey(ValueKey(key));
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('found ID shows the file card and opens it', (tester) async {
+      final api = _Api()..lookupFixture = 'patients-lookup-found.json';
+      final (_, _, opened) = await pump(tester, api);
+      expect(find.text('From your last case'), findsOneWidget);
+      await type(tester, 'add-id-eg_national_id', _id);
+      expect(find.byKey(const ValueKey('existing-file-45')), findsOneWidget);
+      expect(find.textContaining('Dr. Mona Saleh'), findsOneWidget);
+      await tap(tester, 'existing-open');
+      expect(opened, ['45']);
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('creates a file end to end', (tester) async {
+      final api = _Api();
+      final (cubit, created, _) = await pump(tester, api);
+      final wide = looks.currentValue!.$1 >= 900;
+      await type(tester, 'add-id-eg_national_id', _id);
+      await type(tester, 'add-name', 'Ahmed Ali');
+      await type(tester, 'add-age', '54');
+      await tester.tap(find.text('Male'));
+      await tester.pumpAndSettle();
+      if (!wide) await tap(tester, 'add-next');
+      await tap(tester, 'registry-option-hd');
+      expect(find.text('Added with Haemodialysis'), findsOneWidget);
+      if (!wide) await tap(tester, 'add-next');
+      await tap(tester, 'consent-verbal');
+      expect(find.byKey(const ValueKey('consent-minor')), findsNothing);
+      await tap(tester, 'add-create');
+      expect(created, ['45']);
+      expect(cubit.state.selected, {'hd', 'ckd'});
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('409 opens the duplicate sheet', (tester) async {
+      final api = _Api()..createStatus = 409;
+      final (cubit, _, opened) = await pump(tester, api);
+      cubit
+        ..setId(_id)
+        ..setName('Ahmed Ali')
+        ..setAge('54')
+        ..setGender('male')
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..goTo(AddPatientV4Step.consent);
+      await tester.pumpAndSettle();
+      await tap(tester, 'add-create');
+      expect(find.text('This patient already has a file'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('duplicate-open')));
+      await tester.pumpAndSettle();
+      expect(opened, ['45']);
+    }, variant: looks);
+
+    testWidgets('find patient: card, or a new patient with the ID', (
+      tester,
+    ) async {
+      final (width, dark, rtl) = looks.currentValue!;
+      tester.view.physicalSize = Size(width, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = _Api();
+      final cubit = _cubit(api);
+      addTearDown(cubit.close);
+      final opened = <String>[];
+      final fresh = <String>[];
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+            BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          ],
+          child: ScreenUtilInit(
+            designSize: responsiveDesignSize(Size(width, 1200)),
+            builder: (_, __) => MaterialApp(
+              theme: ThemeData(
+                brightness: dark ? Brightness.dark : Brightness.light,
+              ),
+              builder: (context, child) => Directionality(
+                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                child: child!,
+              ),
+              home: BlocProvider.value(
+                value: cubit..load(),
+                child: FindPatientScreen(
+                  onOpenFile: opened.add,
+                  onNewPatient: (t, v) => fresh.add('$t:$v'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await type(tester, 'find-id-eg_national_id', _id);
+      await tap(tester, 'find-new');
+      expect(fresh, ['eg_national_id:$_id']);
+
+      api.lookupFixture = 'patients-lookup-found.json';
+      await type(tester, 'find-id-eg_national_id', '29001011234568');
+      await tap(tester, 'existing-open');
+      expect(opened, ['45']);
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+  });
+}
