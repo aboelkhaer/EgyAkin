@@ -49,7 +49,11 @@ class PatientFileScreen extends StatefulWidget {
     this.onAddDataWith,
     this.offerAddData = false,
     this.labsTabKey,
+    this.studies,
   });
+
+  /// The Studies tile (P5-F3) under Care team; null hides it.
+  final Widget? Function(PatientOverview overview)? studies;
 
   /// The Labs & trends tab. When it is in [tabs], Trends "All labs"
   /// switches to it instead of calling [onAllLabs].
@@ -115,6 +119,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     // A tab went away (its feature was turned off): back to Overview.
     if (_tab > widget.tabs.length) _tab = 0;
   }
+
   bool _tracked = false;
   bool _addDataDismissed = false;
 
@@ -420,6 +425,7 @@ class _Overview extends StatelessWidget {
               ? null
               : () => screen.onAddStudy!(o),
         ),
+      ?screen.studies?.call(o),
     ];
 
     Widget column(List<Widget> cards) => Column(
@@ -453,11 +459,7 @@ class _Overview extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.review,
-    required this.onReview,
-    this.onAddData,
-  });
+  const _TopBar({required this.review, required this.onReview, this.onAddData});
 
   final PatientEpisode? review;
   final ValueChanged<PatientEpisode> onReview;

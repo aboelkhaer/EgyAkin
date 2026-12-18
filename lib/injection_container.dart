@@ -64,6 +64,7 @@ import 'features/v4_insights/data/insights_api.dart';
 import 'features/v4_research/data/research_me_api.dart';
 import 'features/v4_research/data/research_api.dart';
 import 'features/v4_research/data/my_research_api.dart';
+import 'features/v4_research/data/studies_api.dart';
 import 'features/v4_registries/data/registries_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
@@ -195,27 +196,28 @@ void resetCommunitySessionCubits() {
   }
 
   reset<CommunityCubit>(
-      () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+    () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   reset<TrendingCubit>(() => TrendingCubit(sl()));
-  reset<GroupsCubit>(
-      () => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
-  reset<MyGroupsInCommunityCubit>(
-      () => MyGroupsInCommunityCubit(sl(), sl()));
-  reset<AllGroupsInCommunityCubit>(
-      () => AllGroupsInCommunityCubit(sl(), sl()));
-  reset<GroupDetailsInCommunityCubit>(() => GroupDetailsInCommunityCubit(
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-      ));
+  reset<GroupsCubit>(() => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+  reset<MyGroupsInCommunityCubit>(() => MyGroupsInCommunityCubit(sl(), sl()));
+  reset<AllGroupsInCommunityCubit>(() => AllGroupsInCommunityCubit(sl(), sl()));
+  reset<GroupDetailsInCommunityCubit>(
+    () => GroupDetailsInCommunityCubit(
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+    ),
+  );
   reset<CommunitySearchCubit>(
-      () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()));
+    () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()),
+  );
 }
 
 Future<void> diInit() async {
@@ -253,18 +255,30 @@ Future<void> diInit() async {
   sl.registerFactory(() => PostDetailsCubit(sl(), sl(), sl()));
   sl.registerFactory(() => AddPatientCubit(sl(), sl()));
   sl.registerFactory(
-      () => PatientSectionsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+    () => PatientSectionsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerFactory(() => PatientCommentsCubit(sl(), sl(), sl()));
   sl.registerFactory(() => SearchCubit(sl()));
   sl.registerFactory(() => OutcomeCubit(sl(), sl()));
   sl.registerFactory(() => CurrentDoctorPatientsCubit(sl(), sl(), sl()));
-  sl.registerFactory(() => PatientSectionDetailsCubit(
-      sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()));
+  sl.registerFactory(
+    () => PatientSectionDetailsCubit(
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+    ),
+  );
   sl.registerFactory(() => AllDoctorsPatientsCubit(sl(), sl(), sl()));
   sl.registerFactory(() => DoctorProfileViewCubit(sl()));
   sl.registerFactory(() => MoreCubit(sl()));
   sl.registerFactory(
-      () => DoctorInfoViewCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+    () => DoctorInfoViewCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerFactory(() => ContactUsCubit(sl()));
   sl.registerFactory(() => RecordCubit(sl()));
   sl.registerFactory(() => AiFormUploadCubit(sl()));
@@ -276,170 +290,234 @@ Future<void> diInit() async {
   sl.registerLazySingleton(() => ConsultationCubit(sl(), sl()));
   sl.registerFactory(() => ConsultationDetailsCubit(sl(), sl(), sl()));
   sl.registerLazySingleton(
-      () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()));
-  sl.registerLazySingleton(() =>
-      ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()));
+    () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
+  sl.registerLazySingleton(
+    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerFactory(() => ConsultationFromAICubit(sl(), sl()));
   sl.registerFactory(() => CreatePostInCommunityCubit(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(
-      () => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
-  sl.registerLazySingleton(() => GroupDetailsInCommunityCubit(
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-        sl(),
-      ));
+    () => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
+  sl.registerLazySingleton(
+    () => GroupDetailsInCommunityCubit(
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+    ),
+  );
   sl.registerFactory(() => GroupMembersCubit(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => AllGroupsInCommunityCubit(sl(), sl()));
   sl.registerLazySingleton(() => MyGroupsInCommunityCubit(sl(), sl()));
   sl.registerFactory(() => InviteMemberToGroupInCommunityCubit());
   sl.registerFactory(
-      () => CreateGroupInCommunityCubit(sl(), sl(), sl(), sl(), sl()));
+    () => CreateGroupInCommunityCubit(sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerLazySingleton(() => TrendingCubit(sl()));
   sl.registerLazySingleton(
-      () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()));
+    () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerLazySingleton(
-      () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+    () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerLazySingleton(
-      () => AllDoctorPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
+    () => AllDoctorPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
   sl.registerFactory(() => GroupsInvitationsCubit(sl(), sl(), sl()));
-  sl.registerLazySingleton(() => MarkedPatientsCubit(
-        sl(),
-      ));
+  sl.registerLazySingleton(() => MarkedPatientsCubit(sl()));
   sl.registerLazySingleton(() => InboxCubit(sl(), sl(), sl()));
   sl.registerFactory(() => InboxMemberSearchCubit(sl()));
   sl.registerFactory(() => ChatRoomCubit(sl(), sl(), sl()));
 
   //! REMOTE DATASOURCE
   sl.registerLazySingleton<AuthenticationDataSource>(
-      () => AuthenticationDataSourceImpl(sl()));
+    () => AuthenticationDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<ResetPasswordDataSource>(
-      () => ResetPasswordDataSourceImpl(sl()));
+    () => ResetPasswordDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<HomeDataSource>(() => HomeDataSourceImpl(sl()));
   sl.registerLazySingleton<NotificationsDataSource>(
-      () => NotificationsDataSourceImpl(sl()));
+    () => NotificationsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<ProfileDataSource>(
-      () => ProfileDataSourceImpl(sl()));
+    () => ProfileDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<PostDetailsDataSource>(
-      () => PostDetailsDataSourceImpl(sl()));
+    () => PostDetailsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<EmailVerificationDataSource>(
-      () => EmailVerificationDataSourceImpl(sl()));
+    () => EmailVerificationDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<AddPatientDataSource>(
-      () => AddPatientDataSourceImpl(sl()));
+    () => AddPatientDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<PatientSectionsDataSource>(
-      () => PatientSectionsDataSourceImpl(sl()));
+    () => PatientSectionsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<PatientCommentsDataSource>(
-      () => PatientCommentsDataSourceImpl(sl()));
+    () => PatientCommentsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<SearchDataSource>(() => SearchDataSourceImpl(sl()));
   sl.registerLazySingleton<OutcomeDataSource>(
-      () => OutcomeDataSourceImpl(sl()));
+    () => OutcomeDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<CurrentDoctorPatientsDataSource>(
-      () => CurrentDoctorPatientsDataSourceImpl(sl()));
+    () => CurrentDoctorPatientsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<AllDoctorsPatientsDataSource>(
-      () => AllDoctorsPatientsDataSourceImpl(sl()));
+    () => AllDoctorsPatientsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<PatientSectionDetailsDataSource>(
-      () => PatientSectionDetailsDataSourceImpl(sl()));
+    () => PatientSectionDetailsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<DoctorProfileViewDataSource>(
-      () => DoctorProfileViewDataSourceImpl(sl()));
+    () => DoctorProfileViewDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<DoctorInfoViewDataSource>(
-      () => DoctorInfoViewDataSourceImpl(sl()));
+    () => DoctorInfoViewDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<ContactUsDataSource>(
-      () => ContactUsDataSourceImpl(sl()));
+    () => ContactUsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<RecordDataSource>(() => RecordDataSourceImpl(sl()));
   sl.registerLazySingleton<AiFormUploadDatasource>(
-      () => AiFormUploadDatasourceImpl(sl()));
+    () => AiFormUploadDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<SplashDataSource>(() => SplashDataSourceImpl(sl()));
   sl.registerLazySingleton<ChangePasswordDataSource>(
-      () => ChangePasswordDataSourceImpl(sl()));
+    () => ChangePasswordDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<ProfilePatientsDataSource>(
-      () => ProfilePatientsDataSourceImpl(sl()));
+    () => ProfilePatientsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<SendConsultationDataSource>(
-      () => SendConsultationDataSourceImpl(sl()));
+    () => SendConsultationDataSourceImpl(sl()),
+  );
 
   sl.registerLazySingleton<ConsultationDataSource>(
-      () => ConsultationDataSourceImpl(sl()));
+    () => ConsultationDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<ConsultationDetailsDataSource>(
-      () => ConsultationDetailsDataSourceImpl(sl()));
+    () => ConsultationDetailsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<CommunityDatasource>(
-      () => CommunityDatasourceImpl(sl()));
+    () => CommunityDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<ConsultationFromAIDatasource>(
-      () => ConsultationFromAIDatasourceImpl(sl()));
+    () => ConsultationFromAIDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<CreatePostInCommunityDatasource>(
-      () => CreatePostInCommunityDatasourceImpl(sl()));
+    () => CreatePostInCommunityDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<ShowSingleFeedDatasource>(
-      () => ShowSingleFeedDatasourceImpl(sl()));
+    () => ShowSingleFeedDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<GroupDetailsInCommunityDatasource>(
-      () => GroupDetailsInCommunityDatasourceImpl(sl()));
+    () => GroupDetailsInCommunityDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<GroupMembersDatasource>(
-      () => GroupMembersDatasourceImpl(sl()));
+    () => GroupMembersDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<AllGroupsInCommunityDatasource>(
-      () => AllGroupsInCommunityDatasourceImpl(sl()));
+    () => AllGroupsInCommunityDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<CreateGroupInCommunityDatasource>(
-      () => CreateGroupInCommunityDatasourceImpl(sl()));
+    () => CreateGroupInCommunityDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<CommunitySearchDatasource>(
-      () => CommunitySearchDatasourceImpl(sl()));
+    () => CommunitySearchDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<SavedPostsDataSource>(
-      () => SavedPostsDataSourceImpl(sl()));
+    () => SavedPostsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<AllDoctorPostsDatasource>(
-      () => AllDoctorPostsDatasourceImpl(sl()));
+    () => AllDoctorPostsDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<MoreDataSource>(() => MoreDataSourceImpl(sl()));
   sl.registerLazySingleton<MarkedPatientsDataSource>(
-      () => MarkedPatientsDataSourceImpl(sl()));
+    () => MarkedPatientsDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton<InboxDataSource>(() => InboxDataSourceImpl(sl()));
   sl.registerLazySingleton<ChatRoomDataSource>(
-      () => ChatRoomDataSourceImpl(sl()));
+    () => ChatRoomDataSourceImpl(sl()),
+  );
   sl.registerLazySingleton(() => ChatRealtimeService(sl()));
   sl.registerLazySingleton(() => ChatBlockService(sl(), sl()));
   //! Repository
   sl.registerLazySingleton<AuthenticationRepository>(
-      () => AuthenticationRepositoryImpl(sl(), sl()));
+    () => AuthenticationRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ResetPasswordRepository>(
-      () => ResetPasswordRepositoryImpl(sl(), sl()));
+    () => ResetPasswordRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<HomeRepository>(
-      () => HomeRepositoryImpl(sl(), sl()));
+    () => HomeRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<NotificationRepository>(
-      () => NotificationRepositoryImpl(sl(), sl()));
+    () => NotificationRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ProfileRepository>(
-      () => ProfileRepositoryImpl(sl(), sl()));
+    () => ProfileRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<PostDetailsRepository>(
-      () => PostDetailsRepositoryImpl(sl(), sl()));
+    () => PostDetailsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<EmailVerificationRepository>(
-      () => EmailVerificationRepositoryImpl(sl(), sl()));
+    () => EmailVerificationRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<AddPatientRepository>(
-      () => AddPatientRepositoryImpl(sl(), sl()));
+    () => AddPatientRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<PatientSectionsRepository>(
-      () => PatientSectionsRepositoryImpl(sl(), sl()));
+    () => PatientSectionsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<PatientCommentsRepository>(
-      () => PatientCommentsRepositoryImpl(sl(), sl()));
+    () => PatientCommentsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SearchRepository>(
-      () => SearchRepositoryImpl(sl(), sl()));
+    () => SearchRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<OutcomeRepository>(
-      () => OutcomeRepositoryImpl(sl(), sl()));
+    () => OutcomeRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<CurrentDoctorPatientsRepository>(
-      () => CurrentDoctorPatientsRepositoryImpl(sl(), sl()));
+    () => CurrentDoctorPatientsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<AllDoctorsPatientsRepository>(
-      () => AllDoctorsPatientsRepositoryImpl(sl(), sl()));
+    () => AllDoctorsPatientsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<PatientSectionDetailsRepository>(
-      () => PatientSectionDetailsRepositoryImpl(sl(), sl()));
+    () => PatientSectionDetailsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<DoctorProfileViewRepository>(
-      () => DoctorProfileViewRepositoryImpl(sl(), sl()));
+    () => DoctorProfileViewRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<DoctorInfoViewRepository>(
-      () => DoctorInfoViewRepositoryImpl(sl(), sl()));
+    () => DoctorInfoViewRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ContactUsRepository>(
-      () => ContactUsRepositoryImpl(sl(), sl()));
+    () => ContactUsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<RecordRepository>(
-      () => RecordRepositoryImpl(sl(), sl()));
+    () => RecordRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<WebToolsRepository>(
-      () => DioWebToolsRepository(sl(), sl()));
+    () => DioWebToolsRepository(sl(), sl()),
+  );
   sl.registerLazySingleton<CompletenessRepository>(
-      () => DioCompletenessRepository(sl()));
+    () => DioCompletenessRepository(sl()),
+  );
   sl.registerLazySingleton<PatientFileRepository>(
-      () => DioPatientFileRepository(sl()));
+    () => DioPatientFileRepository(sl()),
+  );
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
@@ -451,52 +529,77 @@ Future<void> diInit() async {
   sl.registerLazySingleton<ResearchMeApi>(() => DioResearchMeApi(sl()));
   sl.registerLazySingleton<ResearchApi>(() => DioResearchApi(sl()));
   sl.registerLazySingleton<MyResearchApi>(() => DioMyResearchApi(sl()));
+  sl.registerLazySingleton<StudiesApi>(() => DioStudiesApi(sl()));
   sl.registerLazySingleton<NationalIdRepository>(
-      () => DioNationalIdRepository(sl()));
+    () => DioNationalIdRepository(sl()),
+  );
   sl.registerLazySingleton<RegistriesApi>(() => DioRegistriesApi(sl()));
   sl.registerLazySingleton<AiFormUploadRepo>(
-      () => AiFormUploadRepoImpl(sl(), sl()));
+    () => AiFormUploadRepoImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SplashRepository>(
-      () => SplashRepositoryImpl(sl(), sl()));
+    () => SplashRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ChangePasswordRepository>(
-      () => ChangePasswordRepositoryImpl(sl(), sl()));
+    () => ChangePasswordRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ProfilePatientsRepository>(
-      () => ProfilePatientsRepositoryImpl(sl(), sl()));
+    () => ProfilePatientsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SendConsultationRepository>(
-      () => SendConsultationRepositoryImpl(sl(), sl()));
+    () => SendConsultationRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ConsultationRepository>(
-      () => ConsultationRepositoryImpl(sl(), sl()));
+    () => ConsultationRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ConsultationDetailsRepository>(
-      () => ConsultationDetailsRepositoryImpl(sl(), sl()));
+    () => ConsultationDetailsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<CommunityRepository>(
-      () => CommunityRepositoryImpl(sl(), sl()));
+    () => CommunityRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ConsultationFromAIRepository>(
-      () => ConsultationFromAIRepositoryImpl(sl(), sl()));
+    () => ConsultationFromAIRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<CreatePostInCommunityRepository>(
-      () => CreatePostInCommunityRepositoryImpl(sl(), sl()));
+    () => CreatePostInCommunityRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ShowSingleFeedRepository>(
-      () => ShowSingleFeedRepositoryImpl(sl(), sl()));
+    () => ShowSingleFeedRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<GroupDetailsInCommunityRepository>(
-      () => GroupDetailsInCommunityRepositoryImpl(sl(), sl()));
+    () => GroupDetailsInCommunityRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<GroupMembersRepository>(
-      () => GroupMembersRepositoryImpl(sl(), sl()));
+    () => GroupMembersRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<AllGroupsInCommunityRepository>(
-      () => AllGroupsInCommunityRepositoryImpl(sl(), sl()));
+    () => AllGroupsInCommunityRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<CreateGroupInCommunityRepository>(
-      () => CreateGroupInCommunityRepositoryImpl(sl(), sl()));
+    () => CreateGroupInCommunityRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<CommunitySearchRepository>(
-      () => CommunitySearchRepositoryImpl(sl(), sl()));
+    () => CommunitySearchRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SavedPostsRepository>(
-      () => SavedPostsRepositoryImpl(sl(), sl()));
+    () => SavedPostsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<AllDoctorPostsRepository>(
-      () => AllDoctorPostsRepositoryImpl(sl(), sl()));
+    () => AllDoctorPostsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<MoreRepository>(
-      () => MoreRepositoryImpl(sl(), sl()));
+    () => MoreRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<MarkedPatientsRepository>(
-      () => MarkedPatientsRepositoryImpl(sl(), sl()));
-  sl.registerLazySingleton<InboxRepository>(() => InboxRepositoryImpl(sl(), sl()));
+    () => MarkedPatientsRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton<InboxRepository>(
+    () => InboxRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<ChatRoomRepository>(
-      () => ChatRoomRepositoryImpl(sl(), sl()));
+    () => ChatRoomRepositoryImpl(sl(), sl()),
+  );
 
   //! USECASES
   if (!GetIt.I.isRegistered<SignInUsecase>()) {
@@ -507,15 +610,18 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<SendEmailForResetPasswordUsecase>()) {
     sl.registerFactory<SendEmailForResetPasswordUsecase>(
-        () => SendEmailForResetPasswordUsecase(sl()));
+      () => SendEmailForResetPasswordUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<VerifyOTPForResetPasswordUsecase>()) {
     sl.registerFactory<VerifyOTPForResetPasswordUsecase>(
-        () => VerifyOTPForResetPasswordUsecase(sl()));
+      () => VerifyOTPForResetPasswordUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<ChangePasswordForResetPasswordUsecase>()) {
     sl.registerFactory<ChangePasswordForResetPasswordUsecase>(
-        () => ChangePasswordForResetPasswordUsecase(sl()));
+      () => ChangePasswordForResetPasswordUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetHomeUsecase>()) {
     sl.registerFactory<GetHomeUsecase>(() => GetHomeUsecase(sl()));
@@ -525,67 +631,82 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<GetRolePermissionsUsecase>()) {
     sl.registerFactory<GetRolePermissionsUsecase>(
-        () => GetRolePermissionsUsecase(sl()));
+      () => GetRolePermissionsUsecase(sl()),
+    );
   }
 
   if (!GetIt.I.isRegistered<UpdateNotificationUsecase>()) {
     sl.registerFactory<UpdateNotificationUsecase>(
-        () => UpdateNotificationUsecase(sl()));
+      () => UpdateNotificationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAllNotificationUsecase>()) {
     sl.registerFactory<GetAllNotificationUsecase>(
-        () => GetAllNotificationUsecase(sl()));
+      () => GetAllNotificationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UploadProfileImageUsecase>()) {
     sl.registerFactory<UploadProfileImageUsecase>(
-        () => UploadProfileImageUsecase(sl()));
+      () => UploadProfileImageUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SignOutUsecase>()) {
     sl.registerFactory<SignOutUsecase>(() => SignOutUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<GetPostCommentsUsecase>()) {
     sl.registerFactory<GetPostCommentsUsecase>(
-        () => GetPostCommentsUsecase(sl()));
+      () => GetPostCommentsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DeletePostCommentUsecase>()) {
     sl.registerFactory<DeletePostCommentUsecase>(
-        () => DeletePostCommentUsecase(sl()));
+      () => DeletePostCommentUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddCommentOnPostUsecase>()) {
     sl.registerFactory<AddCommentOnPostUsecase>(
-        () => AddCommentOnPostUsecase(sl()));
+      () => AddCommentOnPostUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SendEmailForVerificationUsecase>()) {
     sl.registerFactory<SendEmailForVerificationUsecase>(
-        () => SendEmailForVerificationUsecase(sl()));
+      () => SendEmailForVerificationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SendOTPForEmailVerificationUsecase>()) {
     sl.registerFactory<SendOTPForEmailVerificationUsecase>(
-        () => SendOTPForEmailVerificationUsecase(sl()));
+      () => SendOTPForEmailVerificationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPatientHistoryForAddPatientUsecase>()) {
     sl.registerFactory<GetPatientHistoryForAddPatientUsecase>(
-        () => GetPatientHistoryForAddPatientUsecase(sl()));
+      () => GetPatientHistoryForAddPatientUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddPatientForFirstTimetUsecase>()) {
     sl.registerFactory<AddPatientForFirstTimetUsecase>(
-        () => AddPatientForFirstTimetUsecase(sl()));
+      () => AddPatientForFirstTimetUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPatientSectionsUsecase>()) {
     sl.registerFactory<GetPatientSectionsUsecase>(
-        () => GetPatientSectionsUsecase(sl()));
+      () => GetPatientSectionsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPatientCommentsUsecase>()) {
     sl.registerFactory<GetPatientCommentsUsecase>(
-        () => GetPatientCommentsUsecase(sl()));
+      () => GetPatientCommentsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddPatientCommentsUsecase>()) {
     sl.registerFactory<AddPatientCommentsUsecase>(
-        () => AddPatientCommentsUsecase(sl()));
+      () => AddPatientCommentsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DeletePatientCommentsUsecase>()) {
     sl.registerFactory<DeletePatientCommentsUsecase>(
-        () => DeletePatientCommentsUsecase(sl()));
+      () => DeletePatientCommentsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetSearchHomeUsecase>()) {
     sl.registerFactory<GetSearchHomeUsecase>(() => GetSearchHomeUsecase(sl()));
@@ -604,113 +725,138 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<GetCurrentDoctorPatientsUsecase>()) {
     sl.registerFactory<GetCurrentDoctorPatientsUsecase>(
-        () => GetCurrentDoctorPatientsUsecase(sl()));
+      () => GetCurrentDoctorPatientsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAllDoctorsPatientsUsecase>()) {
     sl.registerFactory<GetAllDoctorsPatientsUsecase>(
-        () => GetAllDoctorsPatientsUsecase(sl()));
+      () => GetAllDoctorsPatientsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPatientSectionDetailsUsecase>()) {
     sl.registerFactory<GetPatientSectionDetailsUsecase>(
-        () => GetPatientSectionDetailsUsecase(sl()));
+      () => GetPatientSectionDetailsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UpdatePatientSectionDetailsUsecase>()) {
     sl.registerFactory<UpdatePatientSectionDetailsUsecase>(
-        () => UpdatePatientSectionDetailsUsecase(sl()));
+      () => UpdatePatientSectionDetailsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UpdateDoctorProfileUsecase>()) {
     sl.registerFactory<UpdateDoctorProfileUsecase>(
-        () => UpdateDoctorProfileUsecase(sl()));
+      () => UpdateDoctorProfileUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetDoctorInfoViewUsecase>()) {
     sl.registerFactory<GetDoctorInfoViewUsecase>(
-        () => GetDoctorInfoViewUsecase(sl()));
+      () => GetDoctorInfoViewUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddContactUsUsecase>()) {
     sl.registerFactory<AddContactUsUsecase>(() => AddContactUsUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<ProcessSectionRecordUsecase>()) {
     sl.registerFactory<ProcessSectionRecordUsecase>(
-        () => ProcessSectionRecordUsecase(sl()));
+      () => ProcessSectionRecordUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<ProcessSectionImagesUsecase>()) {
     sl.registerFactory<ProcessSectionImagesUsecase>(
-        () => ProcessSectionImagesUsecase(sl()));
+      () => ProcessSectionImagesUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UploadAiFormFilesUsecase>()) {
     sl.registerFactory<UploadAiFormFilesUsecase>(
-        () => UploadAiFormFilesUsecase(sl()));
+      () => UploadAiFormFilesUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DownloadPatientReportUsecase>()) {
     sl.registerFactory<DownloadPatientReportUsecase>(
-        () => DownloadPatientReportUsecase(sl()));
+      () => DownloadPatientReportUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAppSettingsUsecase>()) {
     sl.registerFactory<GetAppSettingsUsecase>(
-        () => GetAppSettingsUsecase(sl()));
+      () => GetAppSettingsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UploadSyndicateCardUsecase>()) {
     sl.registerFactory<UploadSyndicateCardUsecase>(
-        () => UploadSyndicateCardUsecase(sl()));
+      () => UploadSyndicateCardUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<ChangePasswordUsecase>()) {
     sl.registerFactory<ChangePasswordUsecase>(
-        () => ChangePasswordUsecase(sl()));
+      () => ChangePasswordUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetProfilePatientsUsecase>()) {
     sl.registerFactory<GetProfilePatientsUsecase>(
-        () => GetProfilePatientsUsecase(sl()));
+      () => GetProfilePatientsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetScoreHistoryUsecase>()) {
     sl.registerFactory<GetScoreHistoryUsecase>(
-        () => GetScoreHistoryUsecase(sl()));
+      () => GetScoreHistoryUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetConsultationSearchUsecase>()) {
     sl.registerFactory<GetConsultationSearchUsecase>(
-        () => GetConsultationSearchUsecase(sl()));
+      () => GetConsultationSearchUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SendConsultationUsecase>()) {
     sl.registerFactory<SendConsultationUsecase>(
-        () => SendConsultationUsecase(sl()));
+      () => SendConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetInboxUsecase>()) {
     sl.registerFactory<GetInboxUsecase>(() => GetInboxUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<GetCurrentDoctorConsultationUsecase>()) {
     sl.registerFactory<GetCurrentDoctorConsultationUsecase>(
-        () => GetCurrentDoctorConsultationUsecase(sl()));
+      () => GetCurrentDoctorConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetReceivedConsultationUsecase>()) {
     sl.registerFactory<GetReceivedConsultationUsecase>(
-        () => GetReceivedConsultationUsecase(sl()));
+      () => GetReceivedConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetConsultationDetailsUsecase>()) {
     sl.registerFactory<GetConsultationDetailsUsecase>(
-        () => GetConsultationDetailsUsecase(sl()));
+      () => GetConsultationDetailsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddConsultationReplyUsecase>()) {
     sl.registerFactory<AddConsultationReplyUsecase>(
-        () => AddConsultationReplyUsecase(sl()));
+      () => AddConsultationReplyUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAchievementsUsecase>()) {
     sl.registerFactory<GetAchievementsUsecase>(
-        () => GetAchievementsUsecase(sl()));
+      () => GetAchievementsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<ChangeSyndicateCardStatusUsecase>()) {
     sl.registerFactory<ChangeSyndicateCardStatusUsecase>(
-        () => ChangeSyndicateCardStatusUsecase(sl()));
+      () => ChangeSyndicateCardStatusUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<BlockUserUsecase>()) {
     sl.registerFactory<BlockUserUsecase>(() => BlockUserUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<VerifyUserEmailUsecase>()) {
     sl.registerFactory<VerifyUserEmailUsecase>(
-        () => VerifyUserEmailUsecase(sl()));
+      () => VerifyUserEmailUsecase(sl()),
+    );
   }
 
   if (!GetIt.I.isRegistered<ApplyPatientsFiltersUsecase>()) {
     sl.registerFactory<ApplyPatientsFiltersUsecase>(
-        () => ApplyPatientsFiltersUsecase(sl()));
+      () => ApplyPatientsFiltersUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAllFeedsUsecase>()) {
     sl.registerFactory<GetAllFeedsUsecase>(() => GetAllFeedsUsecase(sl()));
@@ -720,74 +866,91 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<SaveOrUnsavePostUsecase>()) {
     sl.registerFactory<SaveOrUnsavePostUsecase>(
-        () => SaveOrUnsavePostUsecase(sl()));
+      () => SaveOrUnsavePostUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAiConsultationHistoryUsecase>()) {
     sl.registerFactory<GetAiConsultationHistoryUsecase>(
-        () => GetAiConsultationHistoryUsecase(sl()));
+      () => GetAiConsultationHistoryUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SendAiConsultationRequestUsecase>()) {
     sl.registerFactory<SendAiConsultationRequestUsecase>(
-        () => SendAiConsultationRequestUsecase(sl()));
+      () => SendAiConsultationRequestUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DeletePostInFeedsUsecase>()) {
     sl.registerFactory<DeletePostInFeedsUsecase>(
-        () => DeletePostInFeedsUsecase(sl()));
+      () => DeletePostInFeedsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreatePostWithImageInCommunityUsecase>()) {
     sl.registerFactory<CreatePostWithImageInCommunityUsecase>(
-        () => CreatePostWithImageInCommunityUsecase(sl()));
+      () => CreatePostWithImageInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreatePostWithTextInCommunityUsecase>()) {
     sl.registerFactory<CreatePostWithTextInCommunityUsecase>(
-        () => CreatePostWithTextInCommunityUsecase(sl()));
+      () => CreatePostWithTextInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetCommentsInCommunityUsecase>()) {
     sl.registerFactory<GetCommentsInCommunityUsecase>(
-        () => GetCommentsInCommunityUsecase(sl()));
+      () => GetCommentsInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddLikeOrUnlikeOnCommentInCommunityUsecase>()) {
     sl.registerFactory<AddLikeOrUnlikeOnCommentInCommunityUsecase>(
-        () => AddLikeOrUnlikeOnCommentInCommunityUsecase(sl()));
+      () => AddLikeOrUnlikeOnCommentInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreateCommentOnPostInCommunityUsecase>()) {
     sl.registerFactory<CreateCommentOnPostInCommunityUsecase>(
-        () => CreateCommentOnPostInCommunityUsecase(sl()));
+      () => CreateCommentOnPostInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DeleteCommentOnPostInCommunityUsecase>()) {
     sl.registerFactory<DeleteCommentOnPostInCommunityUsecase>(
-        () => DeleteCommentOnPostInCommunityUsecase(sl()));
+      () => DeleteCommentOnPostInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<EditPostWithImageInCommunityUsecase>()) {
     sl.registerFactory<EditPostWithImageInCommunityUsecase>(
-        () => EditPostWithImageInCommunityUsecase(sl()));
+      () => EditPostWithImageInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<EditPostWithTextInCommunityUsecase>()) {
     sl.registerFactory<EditPostWithTextInCommunityUsecase>(
-        () => EditPostWithTextInCommunityUsecase(sl()));
+      () => EditPostWithTextInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreateReplyOnCommentInCommunityUsecase>()) {
     sl.registerFactory<CreateReplyOnCommentInCommunityUsecase>(
-        () => CreateReplyOnCommentInCommunityUsecase(sl()));
+      () => CreateReplyOnCommentInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetGroupDetailsInCommunityUsecase>()) {
     sl.registerFactory<GetGroupDetailsInCommunityUsecase>(
-        () => GetGroupDetailsInCommunityUsecase(sl()));
+      () => GetGroupDetailsInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetGroupsTabUsecase>()) {
     sl.registerFactory<GetGroupsTabUsecase>(() => GetGroupsTabUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<JoinGroupInCommunityUsecase>()) {
     sl.registerFactory<JoinGroupInCommunityUsecase>(
-        () => JoinGroupInCommunityUsecase(sl()));
+      () => JoinGroupInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<LeaveGroupInCommunityUsecase>()) {
     sl.registerFactory<LeaveGroupInCommunityUsecase>(
-        () => LeaveGroupInCommunityUsecase(sl()));
+      () => LeaveGroupInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetGroupMembersUsecase>()) {
     sl.registerFactory<GetGroupMembersUsecase>(
-        () => GetGroupMembersUsecase(sl()));
+      () => GetGroupMembersUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPostLikesUsecase>()) {
     sl.registerFactory<GetPostLikesUsecase>(() => GetPostLikesUsecase(sl()));
@@ -797,162 +960,197 @@ Future<void> diInit() async {
   }
   if (!GetIt.I.isRegistered<SendGroupInvitationUsecase>()) {
     sl.registerFactory<SendGroupInvitationUsecase>(
-        () => SendGroupInvitationUsecase(sl()));
+      () => SendGroupInvitationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<RemoveMemberFromGroupUsecase>()) {
     sl.registerFactory<RemoveMemberFromGroupUsecase>(
-        () => RemoveMemberFromGroupUsecase(sl()));
+      () => RemoveMemberFromGroupUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAllGroupsUsecase>()) {
     sl.registerFactory<GetAllGroupsUsecase>(() => GetAllGroupsUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<CreateGroupInCommunityUsecase>()) {
     sl.registerFactory<CreateGroupInCommunityUsecase>(
-        () => CreateGroupInCommunityUsecase(sl()));
+      () => CreateGroupInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<DeleteGroupInCommunityUsecase>()) {
     sl.registerFactory<DeleteGroupInCommunityUsecase>(
-        () => DeleteGroupInCommunityUsecase(sl()));
+      () => DeleteGroupInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetTrendingPostsInCommunityUsecase>()) {
     sl.registerFactory<GetTrendingPostsInCommunityUsecase>(
-        () => GetTrendingPostsInCommunityUsecase(sl()));
+      () => GetTrendingPostsInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetResponseOfSearchInCommunityUsecase>()) {
     sl.registerFactory<GetResponseOfSearchInCommunityUsecase>(
-        () => GetResponseOfSearchInCommunityUsecase(sl()));
+      () => GetResponseOfSearchInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetAllDoctorPostsUsecase>()) {
     sl.registerFactory<GetAllDoctorPostsUsecase>(
-        () => GetAllDoctorPostsUsecase(sl()));
+      () => GetAllDoctorPostsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetSavedPostsUsecase>()) {
     sl.registerFactory<GetSavedPostsUsecase>(() => GetSavedPostsUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<AddVoteAndUnvoteUsecase>()) {
     sl.registerFactory<AddVoteAndUnvoteUsecase>(
-        () => AddVoteAndUnvoteUsecase(sl()));
+      () => AddVoteAndUnvoteUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddOptionOnPollUsecase>()) {
     sl.registerFactory<AddOptionOnPollUsecase>(
-        () => AddOptionOnPollUsecase(sl()));
+      () => AddOptionOnPollUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UpdateGroupTextsInCommunityUsecase>()) {
     sl.registerFactory<UpdateGroupTextsInCommunityUsecase>(
-        () => UpdateGroupTextsInCommunityUsecase(sl()));
+      () => UpdateGroupTextsInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UpdateGroupHeaderImageInCommunityUsecase>()) {
     sl.registerFactory<UpdateGroupHeaderImageInCommunityUsecase>(
-        () => UpdateGroupHeaderImageInCommunityUsecase(sl()));
+      () => UpdateGroupHeaderImageInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<UpdateGroupImageInCommunityUsecase>()) {
     sl.registerFactory<UpdateGroupImageInCommunityUsecase>(
-        () => UpdateGroupImageInCommunityUsecase(sl()));
+      () => UpdateGroupImageInCommunityUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPollVotersUsecase>()) {
     sl.registerFactory<GetPollVotersUsecase>(() => GetPollVotersUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<GetDoctorInvitationsForGroupsUsecase>()) {
     sl.registerFactory<GetDoctorInvitationsForGroupsUsecase>(
-        () => GetDoctorInvitationsForGroupsUsecase(sl()));
+      () => GetDoctorInvitationsForGroupsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AcceptOrDeclineMemberInGroupUsecase>()) {
     sl.registerFactory<AcceptOrDeclineMemberInGroupUsecase>(
-        () => AcceptOrDeclineMemberInGroupUsecase(sl()));
+      () => AcceptOrDeclineMemberInGroupUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetPostByIdUsecase>()) {
     sl.registerFactory<GetPostByIdUsecase>(() => GetPostByIdUsecase(sl()));
   }
   if (!GetIt.I.isRegistered<UpdateGroupWithHeaderAndGroupImageUsecase>()) {
     sl.registerFactory<UpdateGroupWithHeaderAndGroupImageUsecase>(
-        () => UpdateGroupWithHeaderAndGroupImageUsecase(sl()));
+      () => UpdateGroupWithHeaderAndGroupImageUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetRecommendationsUsecase>()) {
     sl.registerFactory<GetRecommendationsUsecase>(
-        () => GetRecommendationsUsecase(sl()));
+      () => GetRecommendationsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreateRecommendationsUsecase>()) {
     sl.registerFactory<CreateRecommendationsUsecase>(
-        () => CreateRecommendationsUsecase(sl()));
+      () => CreateRecommendationsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SearchForDoseInMedicationSectionUsecase>()) {
     sl.registerFactory<SearchForDoseInMedicationSectionUsecase>(
-        () => SearchForDoseInMedicationSectionUsecase(sl()));
+      () => SearchForDoseInMedicationSectionUsecase(sl()),
+    );
   }
 
   if (!GetIt.I.isRegistered<DeletePatientRecommendationUsecase>()) {
     sl.registerFactory<DeletePatientRecommendationUsecase>(
-        () => DeletePatientRecommendationUsecase(sl()));
+      () => DeletePatientRecommendationUsecase(sl()),
+    );
   }
 
   if (!GetIt.I.isRegistered<UpdatePatientRecommendationUsecase>()) {
     sl.registerFactory<UpdatePatientRecommendationUsecase>(
-        () => UpdatePatientRecommendationUsecase(sl()));
+      () => UpdatePatientRecommendationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<CreateNewMedicineUsecase>()) {
     sl.registerFactory<CreateNewMedicineUsecase>(
-        () => CreateNewMedicineUsecase(sl()));
+      () => CreateNewMedicineUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetMembersForConsultationUsecase>()) {
     sl.registerFactory<GetMembersForConsultationUsecase>(
-        () => GetMembersForConsultationUsecase(sl()));
+      () => GetMembersForConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<LockOrUnlockConsultationUsecase>()) {
     sl.registerFactory<LockOrUnlockConsultationUsecase>(
-        () => LockOrUnlockConsultationUsecase(sl()));
+      () => LockOrUnlockConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<RemoveMemberFromConsultationUsecase>()) {
     sl.registerFactory<RemoveMemberFromConsultationUsecase>(
-        () => RemoveMemberFromConsultationUsecase(sl()));
+      () => RemoveMemberFromConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<AddDoctorsForConsultationUsecase>()) {
     sl.registerFactory<AddDoctorsForConsultationUsecase>(
-        () => AddDoctorsForConsultationUsecase(sl()));
+      () => AddDoctorsForConsultationUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<InviteExternalConsultationUsecase>()) {
     sl.registerFactory<InviteExternalConsultationUsecase>(
-        () => InviteExternalConsultationUsecase(sl()));
+      () => InviteExternalConsultationUsecase(sl()),
+    );
   }
 
   // Register SendConsultationCubit after all its dependencies
   if (!GetIt.I.isRegistered<SendConsultationCubit>()) {
-    sl.registerFactory<SendConsultationCubit>(() => SendConsultationCubit(
-          sl<GetConsultationSearchUsecase>(),
-          sl<SendConsultationUsecase>(),
-          sl<SendGroupInvitationUsecase>(),
-          sl<GetMembersForConsultationUsecase>(),
-          sl<RemoveMemberFromConsultationUsecase>(),
-          sl<AddDoctorsForConsultationUsecase>(),
-          sl<InviteExternalConsultationUsecase>(),
-        ));
+    sl.registerFactory<SendConsultationCubit>(
+      () => SendConsultationCubit(
+        sl<GetConsultationSearchUsecase>(),
+        sl<SendConsultationUsecase>(),
+        sl<SendGroupInvitationUsecase>(),
+        sl<GetMembersForConsultationUsecase>(),
+        sl<RemoveMemberFromConsultationUsecase>(),
+        sl<AddDoctorsForConsultationUsecase>(),
+        sl<InviteExternalConsultationUsecase>(),
+      ),
+    );
   }
 
   if (!GetIt.I.isRegistered<ChangeLanguageUsecase>()) {
     sl.registerFactory<ChangeLanguageUsecase>(
-        () => ChangeLanguageUsecase(sl()));
+      () => ChangeLanguageUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<ExportPatientsUsecase>()) {
     sl.registerFactory<ExportPatientsUsecase>(
-        () => ExportPatientsUsecase(sl()));
+      () => ExportPatientsUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<MakeMarkPatientUsecase>()) {
     sl.registerFactory<MakeMarkPatientUsecase>(
-        () => MakeMarkPatientUsecase(sl()));
+      () => MakeMarkPatientUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<MakeUnMarkPatientUsecase>()) {
     sl.registerFactory<MakeUnMarkPatientUsecase>(
-        () => MakeUnMarkPatientUsecase(sl()));
+      () => MakeUnMarkPatientUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SignInWithGoogleUsecase>()) {
     sl.registerFactory<SignInWithGoogleUsecase>(
-        () => SignInWithGoogleUsecase(sl()));
+      () => SignInWithGoogleUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<SignInWithAppleUsecase>()) {
     sl.registerFactory<SignInWithAppleUsecase>(
-        () => SignInWithAppleUsecase(sl()));
+      () => SignInWithAppleUsecase(sl()),
+    );
   }
   if (!GetIt.I.isRegistered<GetMarkedPatientsUsecase>()) {
     sl.registerFactory<GetMarkedPatientsUsecase>(
-        () => GetMarkedPatientsUsecase(sl()));
+      () => GetMarkedPatientsUsecase(sl()),
+    );
   }
 }
