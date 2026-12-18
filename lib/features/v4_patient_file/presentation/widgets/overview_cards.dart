@@ -3,6 +3,7 @@ import 'package:egy_akin/features/v4_completeness/presentation/widgets/completen
 import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
+import '../../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
 import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import 'journey_timeline.dart';
@@ -162,10 +163,14 @@ class CompletenessCard extends StatelessWidget {
     super.key,
     required this.episode,
     required this.onFillMissing,
+    this.onQuickAdd,
   });
 
   final PatientEpisode episode;
   final VoidCallback onFillMissing;
+
+  /// Record / Photo / Paste / Files: open Add data on that option (4.1).
+  final ValueChanged<AddDataOption?>? onQuickAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -173,10 +178,8 @@ class CompletenessCard extends StatelessWidget {
     final type = context.nlType;
     final comp = episode.completeness;
     final missing = comp?.missingCount ?? 0;
-    return OverviewCard(
-      key: const ValueKey('overview-completeness'),
-      title: context.tr('Completeness'),
-      child: Row(
+    final quick = onQuickAdd;
+    final ring = Row(
         children: [
           CompletenessRing(percent: comp?.percent ?? 0),
           const SizedBox(width: 16),
@@ -213,7 +216,48 @@ class CompletenessCard extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      );
+    return OverviewCard(
+      key: const ValueKey('overview-completeness'),
+      title: context.tr('Completeness'),
+      child: quick == null
+          ? ring
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ring,
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (o, icon, label) in [
+                      (AddDataOption.record, Icons.mic_none_rounded, 'Record'),
+                      (AddDataOption.photos, Icons.photo_camera_outlined, 'Photo'),
+                      (AddDataOption.paste, Icons.content_paste_rounded, 'Paste'),
+                      (AddDataOption.files, Icons.attach_file_rounded, 'Files'),
+                    ])
+                      OutlinedButton.icon(
+                        key: ValueKey('overview-quick-${o.name}'),
+                        onPressed: () => quick(o),
+                        icon: Icon(icon, size: 16, color: c.accent),
+                        label: Text(
+                          context.tr(label),
+                          style: type.small.copyWith(color: c.text),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: c.hairline),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              NewLookMetrics.radius,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 }

@@ -1,0 +1,168 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+
+import '../../../app/constants/api_end_point.dart';
+import '../../../app/services/dio_factory.dart';
+import '../../../app/utilities/local_files.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
+import '../domain/ai_draft.dart';
+
+/// What the doctor gives the AI: text, a recording and/or files.
+class AiDraftInput {
+  const AiDraftInput({
+    this.text,
+    this.audio,
+    this.files = const [],
+    this.guided = false,
+    this.episodeId,
+    this.sectionIds = const [],
+    this.language,
+    this.saveFiles = true,
+  });
+
+  final String? text;
+  final File? audio;
+  final List<File> files;
+
+  /// Recorded with the guided discharge checklist.
+  final bool guided;
+  final String? episodeId;
+  final List<String> sectionIds;
+  final String? language;
+
+  /// Keep the photos and PDFs on the patient (Medical Reports).
+  final bool saveFiles;
+
+  String get inputType {
+    if (guided) return 'guided';
+    final kinds = [
+      if (text != null && text!.trim().isNotEmpty) 'text',
+      if (audio != null) 'audio',
+      if (files.isNotEmpty) 'images',
+    ];
+    return kinds.length == 1 ? kinds.single : 'mixed';
+  }
+}
+
+/// Whole-case AI entry and guided discharge (Phase 4 task 22). Throws
+/// [PatientApiException].
+abstract class AiDraftApi {
+  Future<AiDraft> create(
+    String patientId,
+    AiDraftInput input, {
+    void Function(int sent, int total)? onSendProgress,
+  });
+
+  Future<AiDraft> draft(String patientId, String draftId);
+
+  Future<void> apply(String patientId, String draftId, AiDraftDecision d);
+
+  Future<void> discard(String patientId, String draftId);
+
+  Future<List<GuidedPrompt>> guided(
+    String patientId, {
+    String? sectionId,
+    String? episodeId,
+  });
+}
+
+class DioAiDraftApi implements AiDraftApi {
+  DioAiDraftApi(this._dioFactory);
+
+  final DioFactory _dioFactory;
+
+  static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
+
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Object? body,
+    void Function(int, int)? onSendProgress,
+  }) async {
+    final dio = await _dioFactory.getDio();
+    try {
+      final response = await dio.request<dynamic>(
+        '$_base$path',
+        queryParameters: query,
+        data: body,
+        options: Options(method: method),
+        onSendProgress: onSendProgress,
+      );
+      return response.data;
+    } on DioException catch (e) {
+      throw PatientApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<AiDraft> create(
+    String patientId,
+    AiDraftInput input, {
+    void Function(int sent, int total)? onSendProgress,
+  }) async {
+    final text = input.text?.trim();
+    final form = FormData.fromMap({
+      'input_type': input.inputType,
+      'save_files': input.saveFiles ? 1 : 0,
+      'text': ?(text == null || text.isEmpty ? null : text),
+      'episode_id': ?input.episodeId,
+      'language': ?input.language,
+    });
+    for (final id in input.sectionIds) {
+      form.fields.add(MapEntry('section_ids[]', id));
+    }
+    final audio = input.audio;
+    if (audio != null) {
+      form.files.add(
+        MapEntry('audio', await LocalFiles.toVoiceMultipart(audio)),
+      );
+    }
+    for (final f in input.files) {
+      form.files.add(MapEntry('files[]', await LocalFiles.toMultipart(f)));
+    }
+    return AiDraft.fromResponse(
+      await _send(
+        'POST',
+        '/patients/$patientId/ai-draft',
+        body: form,
+        onSendProgress: onSendProgress,
+      ),
+    );
+  }
+
+  @override
+  Future<AiDraft> draft(String patientId, String draftId) async =>
+      AiDraft.fromResponse(
+        await _send('GET', '/patients/$patientId/ai-draft/$draftId'),
+      );
+
+  @override
+  Future<void> apply(
+    String patientId,
+    String draftId,
+    AiDraftDecision d,
+  ) async => _send(
+    'POST',
+    '/patients/$patientId/ai-draft/$draftId/apply',
+    body: d.toJson(),
+  );
+
+  @override
+  Future<void> discard(String patientId, String draftId) async =>
+      _send('DELETE', '/patients/$patientId/ai-draft/$draftId');
+
+  @override
+  Future<List<GuidedPrompt>> guided(
+    String patientId, {
+    String? sectionId,
+    String? episodeId,
+  }) async => GuidedPrompt.listFromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/ai-draft/guided',
+      query: {'section': ?sectionId, 'episode': ?episodeId},
+    ),
+  );
+}
