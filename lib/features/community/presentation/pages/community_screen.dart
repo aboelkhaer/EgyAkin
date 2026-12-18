@@ -3,6 +3,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
+import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_saved_panel.dart';
 
 class CommunityScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -39,6 +40,10 @@ class _CommunityScreenState extends State<CommunityScreen>
   double _headerBodyHeight = 0;
   final GlobalKey _headerBodyKey = GlobalKey();
   int _settledCommunityTab = 0;
+
+  /// Desktop underline tabs: 0 Feeds, 1 Trending, 2 Groups, 3 Saved.
+  /// Kept separate from [_tabController] (mobile length 3).
+  int _desktopTabIndex = 0;
 
   late CommunityCubit _communityCubit;
 
@@ -79,6 +84,7 @@ class _CommunityScreenState extends State<CommunityScreen>
     )..addListener(_handleTabChange);
 
     _settledCommunityTab = widget.initialTab;
+    _desktopTabIndex = widget.initialTab.clamp(0, 3);
     WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeaderBody());
   }
 
@@ -319,22 +325,6 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  void _openSavedPosts() {
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.savedPosts,
-      arguments: AppRoutesArgs.savedPostsRouteArgs(
-        currentDoctorModel: widget.currentDoctorModel,
-        homeDataModel: widget.homeDataModel,
-        doctorId: widget.currentDoctorModel.id.toString(),
-        doctorName: doctorName(
-          firstName: widget.currentDoctorModel.firstName.toString(),
-          lastName: widget.currentDoctorModel.lastName.toString(),
-          role: widget.homeDataModel.isSyndicateCardRequired.toString(),
-        ),
-      ),
-    );
-  }
-
   void _openTrend(String query) {
     navigatorKey.currentState?.pushNamed(
       AppRoutes.communitySearch,
@@ -369,15 +359,19 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
-  void _onDesktopTab(int index) {
-    // Saved has no tab of its own: it opens the saved posts page.
-    if (index == 3) {
-      _openSavedPosts();
+  void _selectDesktopTab(int index) {
+    if (_desktopTabIndex == index) {
+      if (index == 0) _onFeedsTabTapped(0);
       return;
     }
-    _onFeedsTabTapped(index);
-    if (_tabController.index != index) _tabController.animateTo(index);
+    setState(() => _desktopTabIndex = index);
+    if (index <= 2) {
+      _onFeedsTabTapped(index);
+      if (_tabController.index != index) _tabController.animateTo(index);
+    }
   }
+
+  void _onDesktopTab(int index) => _selectDesktopTab(index);
 
   Widget _communityTabs({required Widget feedHeader}) {
     return TabBarView(
@@ -414,7 +408,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           onOpenTrend: _openTrend,
           onOpenGroup: _openGroup,
           onBrowseGroups: _openAllGroups,
-          onOpenSaved: _openSavedPosts,
+          onOpenSaved: () => _selectDesktopTab(3),
         );
     final fallback = widget.homeDataModel.savedPosts;
     if (!sl.isRegistered<HomeCubit>()) return column(fallback);
@@ -434,49 +428,48 @@ class _CommunityScreenState extends State<CommunityScreen>
       doctor: widget.currentDoctorModel,
       onTap: _openCreatePost,
     );
-    // Fade between Feeds / Trending / Groups when switching underline tabs.
-    final tabBody = AnimatedBuilder(
-      animation: _tabController,
-      builder: (context, _) {
-        final index = _tabController.index.clamp(0, 2);
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.02),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
+    // Fade between Feeds / Trending / Groups / Saved underline tabs.
+    final index = _desktopTabIndex.clamp(0, 3);
+    final tabBody = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.02),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: KeyedSubtree(
+        key: ValueKey('community-desktop-tab-$index'),
+        child: switch (index) {
+          1 => TrendingTab(
+              homeDataModel: widget.homeDataModel,
+              currentDoctorModel: widget.currentDoctorModel,
             ),
-          ),
-          child: KeyedSubtree(
-            key: ValueKey('community-desktop-tab-$index'),
-            child: switch (index) {
-              1 => TrendingTab(
-                  homeDataModel: widget.homeDataModel,
-                  currentDoctorModel: widget.currentDoctorModel,
-                ),
-              2 => GroupsTab(
-                  key: ValueKey(
-                    'community_groups_${widget.currentDoctorModel.id}',
-                  ),
-                  homeDataModel: widget.homeDataModel,
-                  currentDoctorModel: widget.currentDoctorModel,
-                ),
-              _ => PostsTab(
-                  homeDataModel: widget.homeDataModel,
-                  currentDoctorModel: widget.currentDoctorModel,
-                  feedsScrollController: feedsScrollController,
-                  listHeader: feedHeader,
-                ),
-            },
-          ),
-        );
-      },
+          2 => GroupsTab(
+              key: ValueKey(
+                'community_groups_${widget.currentDoctorModel.id}',
+              ),
+              homeDataModel: widget.homeDataModel,
+              currentDoctorModel: widget.currentDoctorModel,
+            ),
+          3 => DesktopSavedPanel(
+              homeDataModel: widget.homeDataModel,
+              currentDoctorModel: widget.currentDoctorModel,
+            ),
+          _ => PostsTab(
+              homeDataModel: widget.homeDataModel,
+              currentDoctorModel: widget.currentDoctorModel,
+              feedsScrollController: feedsScrollController,
+              listHeader: feedHeader,
+            ),
+        },
+      ),
     );
     return Scaffold(
       backgroundColor: context.tokens.page,
@@ -485,12 +478,12 @@ class _CommunityScreenState extends State<CommunityScreen>
         scrollTopInset: 0,
         scrollEndInset: DesktopCommunityLayout.scrollbarGutter,
         child: DesktopCommunityLayout(
-          tabIndex: _tabController.index,
+          tabIndex: index,
           onTab: _onDesktopTab,
           onSearch: _openSearch,
-          onBack: widget.isEmbeddedInHomeTab
-              ? null
-              : () => navigatorKey.currentState?.pop(),
+          // Sidebar destinations: no Back. Popping would reveal Home on
+          // whatever tab was underneath (often Profile), not "leave Community".
+          onBack: null,
           body: tabBody,
           side: _desktopSide(),
         ),

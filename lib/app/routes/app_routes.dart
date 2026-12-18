@@ -972,7 +972,7 @@ class RouteGenerator {
                 child: InboxScreen(
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
-                  showBack: true,
+                  isDesktopDestination: true,
                 ),
               ),
             );

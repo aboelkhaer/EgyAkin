@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
@@ -15,6 +16,10 @@ abstract final class LocalFiles {
   static final Map<String, ({String name, String? mimeType, int? size})>
       _webFiles = {};
 
+  /// Durable copy of bytes for web blob URLs. MediaRecorder / XFile blobs can
+  /// be revoked; pending voice resends must still be able to upload.
+  static final Map<String, Uint8List> _webBytes = {};
+
   /// Wraps an image_picker / recorder result.
   static File fromXFile(XFile file, {int? size}) {
     if (kIsWeb) {
@@ -26,10 +31,14 @@ abstract final class LocalFiles {
 
   /// Web only: keeps downloaded [bytes] in memory behind a blob URL.
   static File fromBytes(Uint8List bytes, {String? name, String? mimeType}) {
-    return fromXFile(
+    final file = fromXFile(
       XFile.fromData(bytes, name: name, mimeType: mimeType),
       size: bytes.length,
     );
+    if (kIsWeb) {
+      _webBytes[file.path] = bytes;
+    }
+    return file;
   }
 
   /// Wraps a file_picker result (on web it has a blob URL but no path).
@@ -39,16 +48,28 @@ abstract final class LocalFiles {
     return path == null ? null : File(path);
   }
 
-  static Future<Uint8List> readBytes(File file) =>
-      kIsWeb ? XFile(file.path).readAsBytes() : file.readAsBytes();
+  static Future<Uint8List> readBytes(File file) async {
+    if (!kIsWeb) return file.readAsBytes();
+    final cached = _webBytes[file.path];
+    if (cached != null) return cached;
+    final bytes = await XFile(file.path).readAsBytes();
+    _webBytes[file.path] = bytes;
+    return bytes;
+  }
 
-  static Future<int> length(File file) =>
-      kIsWeb ? XFile(file.path).length() : file.length();
+  static Future<int> length(File file) async {
+    if (!kIsWeb) return file.length();
+    final cached = _webBytes[file.path];
+    if (cached != null) return cached.length;
+    final known = _webFiles[file.path]?.size;
+    if (known != null) return known;
+    return XFile(file.path).length();
+  }
 
   /// The size in bytes, when known without reading the file (on web: picked
   /// documents and downloads).
   static int? lengthSync(File file) =>
-      kIsWeb ? _webFiles[file.path]?.size : file.lengthSync();
+      kIsWeb ? (_webBytes[file.path]?.length ?? _webFiles[file.path]?.size) : file.lengthSync();
 
   /// The file's display name (the picked name on web).
   static String name(File file) =>
@@ -97,7 +118,7 @@ abstract final class LocalFiles {
     if (!kIsWeb) {
       return MultipartFile.fromFile(file.path, filename: filename ?? name(file));
     }
-    final bytes = await XFile(file.path).readAsBytes();
+    final bytes = await readBytes(file);
     final sniffed = _sniff(bytes);
     final picked = _webFiles[file.path];
     final mimeType = picked?.mimeType ?? sniffed?.mimeType;
@@ -113,8 +134,71 @@ abstract final class LocalFiles {
     );
   }
 
+  /// Voice uploads: always rebuild from bytes with an API-accepted audio type.
+  /// Browser blobs are easy to revoke; path-only re-reads then fail before
+  /// Dio even starts (no request in the log, bubble stuck on Resend).
+  static Future<MultipartFile> toVoiceMultipart(File file) async {
+    final bytes = await readBytes(file);
+    if (bytes.isEmpty) {
+      throw StateError('Voice file is empty');
+    }
+    final sniffed = _sniff(bytes);
+    final picked = _webFiles[file.path];
+    final preferred = (filename: picked?.name ?? name(file), mime: picked?.mimeType);
+    final lowerName = preferred.filename.toLowerCase();
+
+    late final String extension;
+    late final String mime;
+    // Prefer mp3/m4a — API returns HTTP 500 when processing wav.
+    if (sniffed?.extension == 'mp3' ||
+        lowerName.endsWith('.mp3') ||
+        (preferred.mime?.contains('mpeg') ?? false)) {
+      extension = 'mp3';
+      mime = 'audio/mpeg';
+    } else if (sniffed?.extension == 'm4a' ||
+        sniffed?.mimeType == 'audio/mp4' ||
+        lowerName.endsWith('.m4a') ||
+        lowerName.endsWith('.aac')) {
+      extension = 'm4a';
+      mime = 'audio/mp4';
+    } else if (sniffed?.extension == 'ogg' ||
+        (preferred.mime?.contains('ogg') ?? false)) {
+      extension = 'ogg';
+      mime = 'audio/ogg';
+    } else if (sniffed?.extension == 'wav' ||
+        (preferred.mime?.contains('wav') ?? false) ||
+        lowerName.endsWith('.wav')) {
+      extension = 'wav';
+      mime = 'audio/wav';
+    } else if (sniffed?.extension == 'webm' ||
+        (preferred.mime?.contains('webm') ?? false)) {
+      extension = 'webm';
+      mime = 'audio/webm';
+    } else {
+      extension = 'mp3';
+      mime = 'audio/mpeg';
+    }
+
+    final base = preferred.filename.contains('.')
+        ? preferred.filename.replaceAll(RegExp(r'\.[^.]+$'), '')
+        : (preferred.filename.isEmpty ? 'voice' : preferred.filename);
+    final uploadName = '$base.$extension';
+    debugPrint(
+      'LocalFiles.toVoiceMultipart: ${bytes.length} bytes → $uploadName ($mime)'
+      '${sniffed == null ? '' : ', sniffed=${sniffed.extension}/${sniffed.mimeType}'}',
+    );
+    return MultipartFile.fromBytes(
+      bytes,
+      filename: uploadName,
+      contentType: DioMediaType.parse(mime),
+    );
+  }
+
   static Future<List<MultipartFile>> toMultipartList(List<File> files) =>
       Future.wait(files.map((file) => toMultipart(file)));
+
+  static Future<List<MultipartFile>> toVoiceMultipartList(List<File> files) =>
+      Future.wait(files.map(toVoiceMultipart));
 
   static ({String extension, String mimeType})? _sniff(Uint8List bytes) {
     bool at(int offset, List<int> signature) {
@@ -139,7 +223,14 @@ abstract final class LocalFiles {
       if (at(8, 'heic'.codeUnits) || at(8, 'heix'.codeUnits) || at(8, 'mif1'.codeUnits)) {
         return (extension: 'heic', mimeType: 'image/heic');
       }
-      if (at(8, 'M4A '.codeUnits)) return (extension: 'm4a', mimeType: 'audio/mp4');
+      // Audio in an MP4 container — never label as video/mp4 for chat voices.
+      if (at(8, 'M4A '.codeUnits) ||
+          at(8, 'mp4a'.codeUnits) ||
+          at(8, 'isom'.codeUnits) ||
+          at(8, 'mp41'.codeUnits) ||
+          at(8, 'mp42'.codeUnits)) {
+        return (extension: 'm4a', mimeType: 'audio/mp4');
+      }
       return (extension: 'mp4', mimeType: 'video/mp4');
     }
     return null;

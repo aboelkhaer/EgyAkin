@@ -2331,7 +2331,11 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
         ChatAttachmentItem(
           localFile: voices[i],
           type: 'voice',
-          mimeType: 'audio/mp4',
+          mimeType: kIsWeb
+              ? (voices.first.path.toLowerCase().endsWith('.mp3')
+                  ? 'audio/mpeg'
+                  : 'audio/wav')
+              : 'audio/mp4',
           durationMs: i < voiceDurationsMs.length && voiceDurationsMs[i] > 0
               ? voiceDurationsMs[i]
               : null,
@@ -2830,6 +2834,12 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
 
       result.fold(
         (failure) {
+          debugPrint(
+            'Chat send failed tempId=$tempId code=${failure.code} '
+            'msg=${failure.message} cancelled=$wasCancelled '
+            'tokenCancelled=${cancelToken.isCancelled} '
+            'voices=${payload.voices.length}',
+          );
           if (wasCancelled ||
               _cancelledTempIds.contains(tempId) ||
               cancelToken.isCancelled) {
@@ -2840,6 +2850,30 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
           }
           if (ChatBlockService.isRecipientUnavailableFailure(failure)) {
             _recipientUnavailable = true;
+          }
+          // Timeouts / brief offline: queue for auto-retry (clock), don't
+          // flash Resend while the connection is actually fine.
+          if (_isTransientSendFailure(failure)) {
+            _messages = [
+              for (final m in _messages)
+                if (m.clientTempId == tempId)
+                  m.copyWith(
+                    status: ChatMessageStatus.pending,
+                    clearUploadProgress: true,
+                  )
+                else
+                  m,
+            ];
+            _updatePersistedStatus(tempId, ChatMessageStatus.pending);
+            _emitLoaded();
+            unawaited(
+              Future<void>.delayed(const Duration(seconds: 2), () {
+                if (!_isDisposing && !isClosed) {
+                  unawaited(_flushPendingSends());
+                }
+              }),
+            );
+            return;
           }
           _messages = [
             for (final m in _messages)
@@ -2862,6 +2896,9 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
             return;
           }
           if (response.value == false) {
+            debugPrint(
+              'Chat send rejected tempId=$tempId msg=${response.message}',
+            );
             _messages = [
               for (final m in _messages)
                 if (m.clientTempId == tempId)
@@ -4030,6 +4067,19 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
 
   static bool _isUploadComposerActivity(ChatComposerActivity activity) {
     return activity.isUpload;
+  }
+
+  /// Offline / timeout — keep queued for auto-send instead of Resend.
+  static bool _isTransientSendFailure(Failure failure) {
+    switch (failure.code) {
+      case ResponseCode.noInternetConnection:
+      case ResponseCode.connectTimeout:
+      case ResponseCode.sendTimeOut:
+      case ResponseCode.recieveTimeOut:
+        return true;
+      default:
+        return false;
+    }
   }
 
   /// API expects whole seconds per voice file (`voice_durations[]=15`).

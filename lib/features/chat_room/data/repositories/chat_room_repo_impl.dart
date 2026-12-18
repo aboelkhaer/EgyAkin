@@ -34,8 +34,8 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
       }
       final response = await call();
       return Right(response);
-    } catch (error) {
-      debugPrint(error.toString());
+    } catch (error, st) {
+      debugPrint('ChatRoomRepository error: $error\n$st');
       return Left(ErrorHandler.handle(error).failure);
     }
   }
