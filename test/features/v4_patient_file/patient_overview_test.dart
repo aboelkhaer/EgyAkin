@@ -1,0 +1,63 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+dynamic _fixture(String name) =>
+    jsonDecode(File('test/fixtures/api/v4/$name').readAsStringSync());
+
+void main() {
+  test('reads the full overview', () {
+    final o = PatientOverview.fromResponse(_fixture('patient-overview.json'));
+    expect(o.id, '45');
+    expect(o.isOwner, isTrue);
+    expect(o.age, 54);
+    expect(o.lastEgfr, 38.2);
+    expect(o.lastEgfrDate, DateTime(2026, 12, 15));
+    expect(o.flags.first.kind, FlagKind.allergy);
+    expect(o.episodes, hasLength(2));
+    expect(o.episodes.first.stageLabel, 'Stage 2');
+    expect(o.episodes.last.isPopulation, isTrue);
+    expect(o.mainEpisode?.id, '7');
+    expect(o.missingCount, 5);
+    expect(o.careTeam.first.isOwner, isTrue);
+    expect(o.consentGiven, isTrue);
+    expect(o.studies, ['AKI outcomes 2027']);
+    expect(o.followUpDue, isTrue);
+    expect(o.suggestions.single.key, 'aki_stage');
+  });
+
+  test('early server (fields still null or empty) reads safely', () {
+    final o = PatientOverview.fromResponse(
+      _fixture('patient-overview-early.json'),
+    );
+    expect(o.isOwner, isFalse);
+    expect(o.name, isNull);
+    expect(o.lastEgfr, isNull);
+    expect(o.episodes, isEmpty);
+    expect(o.mainEpisode, isNull);
+    expect(o.missingCount, 0);
+    expect(o.consentGiven, isNull);
+    expect(o.followUpDue, isFalse);
+    expect(o.careTeam.single.name, 'Dr. Mona');
+  });
+
+  test('a body without data is an error', () {
+    expect(
+      () => PatientOverview.fromResponse({'value': false}),
+      throwsFormatException,
+    );
+  });
+
+  test('journey', () {
+    final j = JourneyItem.listFromResponse(_fixture('patient-journey.json'));
+    expect(j.map((e) => e.state), [
+      JourneyState.done,
+      JourneyState.suggested,
+      JourneyState.due,
+    ]);
+    expect(j.first.episodeId, '7');
+    expect(JourneyItem.listFromResponse({'data': null}), isEmpty);
+  });
+}

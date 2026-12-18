@@ -1,0 +1,282 @@
+// Shapes of `GET v4/patients/{id}` and `/journey` (P2-L1 contract), as
+// assumed until the fixtures land.
+
+num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
+
+String? _str(dynamic v) {
+  final s = v?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}
+
+DateTime? _date(dynamic v) => DateTime.tryParse('${v ?? ''}');
+
+List<T> _list<T>(dynamic raw, T? Function(dynamic) read) =>
+    raw is List ? raw.map(read).whereType<T>().toList() : <T>[];
+
+enum EpisodeStatus { open, submitted, ended }
+
+enum FlagKind { allergy, risk }
+
+enum JourneyState { done, suggested, due }
+
+class EpisodeCompleteness {
+  const EpisodeCompleteness({
+    this.percent,
+    this.missingCount,
+    this.minimumComplete,
+  });
+
+  final int? percent;
+  final int? missingCount;
+  final bool? minimumComplete;
+
+  static EpisodeCompleteness? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    return EpisodeCompleteness(
+      percent: _num(raw['percent'])?.floor().clamp(0, 100),
+      missingCount: _num(raw['missing_count'])?.toInt(),
+      minimumComplete: raw['minimum_complete'] is bool
+          ? raw['minimum_complete']
+          : null,
+    );
+  }
+}
+
+class PatientEpisode {
+  const PatientEpisode({
+    required this.id,
+    required this.name,
+    this.classificationKey,
+    this.stageLabel,
+    this.status = EpisodeStatus.open,
+    this.isPopulation = false,
+    this.startedAt,
+    this.submittedAt,
+    this.completeness,
+  });
+
+  final String id;
+  final String name;
+  final String? classificationKey;
+  final String? stageLabel;
+  final EpisodeStatus status;
+
+  /// Population episodes (pregnancy, cardiac surgery) draw dashed.
+  final bool isPopulation;
+  final DateTime? startedAt;
+  final DateTime? submittedAt;
+  final EpisodeCompleteness? completeness;
+
+  bool get isOpen => status == EpisodeStatus.open;
+
+  static PatientEpisode? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    final stage = raw['stage'];
+    return PatientEpisode(
+      id: id,
+      name: name,
+      classificationKey: _str(raw['classification_key']),
+      stageLabel: stage is Map ? _str(stage['label']) : _str(stage),
+      status: switch (raw['status']) {
+        'submitted' => EpisodeStatus.submitted,
+        'ended' => EpisodeStatus.ended,
+        _ => EpisodeStatus.open,
+      },
+      isPopulation: raw['is_population'] == true,
+      startedAt: _date(raw['started_at']),
+      submittedAt: _date(raw['submitted_at']),
+      completeness: EpisodeCompleteness.fromJson(raw['completeness']),
+    );
+  }
+}
+
+class PatientFlag {
+  const PatientFlag({required this.label, this.kind = FlagKind.risk});
+
+  final String label;
+  final FlagKind kind;
+
+  static PatientFlag? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final label = _str(raw['label']);
+    if (label == null) return null;
+    return PatientFlag(
+      label: label,
+      kind: raw['kind'] == 'allergy' ? FlagKind.allergy : FlagKind.risk,
+    );
+  }
+}
+
+class CareMember {
+  const CareMember({
+    required this.id,
+    required this.name,
+    this.image,
+    this.isOwner = false,
+  });
+
+  final String id;
+  final String name;
+  final String? image;
+  final bool isOwner;
+
+  static CareMember? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    return CareMember(
+      id: id,
+      name: name,
+      image: _str(raw['image']),
+      isOwner: raw['role'] == 'owner',
+    );
+  }
+}
+
+class PatientSuggestion {
+  const PatientSuggestion({required this.message, this.key});
+
+  final String message;
+  final String? key;
+
+  static PatientSuggestion? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final message = _str(raw['message']);
+    if (message == null) return null;
+    return PatientSuggestion(message: message, key: _str(raw['key']));
+  }
+}
+
+class PatientOverview {
+  const PatientOverview({
+    required this.id,
+    required this.isOwner,
+    this.name,
+    this.age,
+    this.gender,
+    this.hospital,
+    this.updatedAt,
+    this.lastEgfr,
+    this.lastEgfrDate,
+    this.flags = const [],
+    this.episodes = const [],
+    this.careTeam = const [],
+    this.consentGiven,
+    this.studies = const [],
+    this.followUpDate,
+    this.followUpDue = false,
+    this.suggestions = const [],
+  });
+
+  final String id;
+  final bool isOwner;
+
+  /// Masked by the server when [isOwner] is false.
+  final String? name;
+  final int? age;
+  final String? gender;
+  final String? hospital;
+  final DateTime? updatedAt;
+
+  /// Null shows "—" (Phase 1 12b).
+  final num? lastEgfr;
+  final DateTime? lastEgfrDate;
+  final List<PatientFlag> flags;
+  final List<PatientEpisode> episodes;
+  final List<CareMember> careTeam;
+
+  /// Null: no consent row (old cases).
+  final bool? consentGiven;
+  final List<String> studies;
+  final DateTime? followUpDate;
+  final bool followUpDue;
+  final List<PatientSuggestion> suggestions;
+
+  /// The episode the footer reviews: the first open one, else the first.
+  PatientEpisode? get mainEpisode {
+    for (final e in episodes) {
+      if (e.isOpen && !e.isPopulation) return e;
+    }
+    return episodes.isEmpty ? null : episodes.first;
+  }
+
+  int get missingCount => episodes.fold(
+    0,
+    (sum, e) => sum + (e.isOpen ? e.completeness?.missingCount ?? 0 : 0),
+  );
+
+  factory PatientOverview.fromResponse(dynamic body) {
+    final data = body is Map ? body['data'] : null;
+    if (data is! Map) {
+      throw const FormatException('patient overview without data');
+    }
+    final egfr = data['last_egfr'];
+    final consent = data['consent'];
+    final followUp = data['follow_up'];
+    return PatientOverview(
+      id: _str(data['id']) ?? '',
+      isOwner: data['is_owner'] == true,
+      name: _str(data['name']),
+      age: _num(data['age'])?.toInt(),
+      gender: _str(data['gender']),
+      hospital: _str(data['hospital']),
+      updatedAt: _date(data['updated_at']),
+      lastEgfr: egfr is Map ? _num(egfr['value']) : _num(egfr),
+      lastEgfrDate: egfr is Map ? _date(egfr['date']) : null,
+      flags: _list(data['flags'], PatientFlag.fromJson),
+      episodes: _list(data['episodes'], PatientEpisode.fromJson),
+      careTeam: _list(data['care_team'], CareMember.fromJson),
+      consentGiven: consent is Map
+          ? switch (consent['status']) {
+              'given' => true,
+              'refused' => false,
+              _ => null,
+            }
+          : null,
+      studies: _list(
+        data['studies'],
+        (s) => s is Map ? _str(s['name']) : _str(s),
+      ),
+      followUpDate: followUp is Map ? _date(followUp['date']) : null,
+      followUpDue: followUp is Map && followUp['due'] == true,
+      suggestions: _list(data['suggestions'], PatientSuggestion.fromJson),
+    );
+  }
+}
+
+class JourneyItem {
+  const JourneyItem({
+    required this.label,
+    this.date,
+    this.episodeId,
+    this.state = JourneyState.done,
+  });
+
+  final String label;
+  final DateTime? date;
+  final String? episodeId;
+  final JourneyState state;
+
+  static JourneyItem? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final label = _str(raw['label']);
+    if (label == null) return null;
+    return JourneyItem(
+      label: label,
+      date: _date(raw['date']),
+      episodeId: _str(raw['episode_id']),
+      state: switch (raw['state']) {
+        'suggested' => JourneyState.suggested,
+        'due' => JourneyState.due,
+        _ => JourneyState.done,
+      },
+    );
+  }
+
+  static List<JourneyItem> listFromResponse(dynamic body) =>
+      _list(body is Map ? body['data'] : null, JourneyItem.fromJson);
+}

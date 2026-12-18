@@ -1,0 +1,380 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../../exports.dart';
+import '../domain/patient_overview.dart';
+import 'patient_file_cubit.dart';
+import 'widgets/overview_cards.dart';
+import 'widgets/patient_file_header.dart';
+
+/// Another tab of the file (Data, Labs & trends, Discussion), added by the
+/// packages that build it.
+class PatientFileTab {
+  const PatientFileTab({
+    required this.key,
+    required this.label,
+    required this.builder,
+  });
+
+  /// Analytics value, e.g. `data`.
+  final String key;
+  final String label;
+  final WidgetBuilder builder;
+}
+
+/// The v4 patient file: header, summary bar and Overview (specs 2.4, 2.5).
+/// Needs a [PatientFileCubit] above it. Reached only when the server's
+/// `patient_api_version` is 4 (P2-F1); v3 keeps today's patient screens.
+class PatientFileScreen extends StatefulWidget {
+  const PatientFileScreen({
+    super.key,
+    required this.onReview,
+    required this.onFillMissing,
+    required this.onOpenEpisode,
+    this.onFollowUp,
+    this.onManageRegistries,
+    this.tabs = const [],
+  });
+
+  final ValueChanged<PatientEpisode> onReview;
+  final ValueChanged<PatientEpisode> onFillMissing;
+  final ValueChanged<String> onOpenEpisode;
+  final VoidCallback? onFollowUp;
+  final VoidCallback? onManageRegistries;
+  final List<PatientFileTab> tabs;
+
+  static const wideWidth = 900.0;
+
+  @override
+  State<PatientFileScreen> createState() => _PatientFileScreenState();
+}
+
+class _PatientFileScreenState extends State<PatientFileScreen> {
+  int _tab = 0;
+  bool _tracked = false;
+
+  void _trackOpened(PatientOverview o) {
+    if (_tracked) return;
+    _tracked = true;
+    unawaited(
+      AppAnalytics.track('patient_file_opened', {'is_owner': o.isOwner}),
+    );
+  }
+
+  void _selectTab(int i) {
+    if (i == _tab) return;
+    setState(() => _tab = i);
+    unawaited(
+      AppAnalytics.track('patient_tab_opened', {
+        'tab': i == 0 ? 'overview' : widget.tabs[i - 1].key,
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Scaffold(
+      backgroundColor: c.background,
+      body: SafeArea(
+        bottom: false,
+        child: BlocConsumer<PatientFileCubit, PatientFileState>(
+          listener: (context, state) {
+            if (state is PatientFileReady) _trackOpened(state.overview);
+          },
+          builder: (context, state) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _TopBar(
+                review: state is PatientFileReady
+                    ? state.overview.mainEpisode
+                    : null,
+                onReview: widget.onReview,
+              ),
+              Expanded(
+                child: switch (state) {
+                  PatientFileLoading() => const _Skeleton(
+                    key: ValueKey('patient-file-skeleton'),
+                  ),
+                  PatientFileFailed() => _Problem(
+                    onRetry: () => context.read<PatientFileCubit>().load(),
+                  ),
+                  PatientFileReady(:final overview, :final journey) => _body(
+                    context,
+                    overview,
+                    journey,
+                  ),
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    PatientOverview o,
+    List<JourneyItem> journey,
+  ) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final labels = [
+      context.tr('Overview'),
+      for (final t in widget.tabs) t.label,
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= PatientFileScreen.wideWidth;
+        final main = o.mainEpisode;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => context.read<PatientFileCubit>().load(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    wide ? 32 : 16,
+                    16,
+                    wide ? 32 : 16,
+                    24,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1200),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PatientFileHeader(overview: o),
+                          if (labels.length > 1) ...[
+                            const SizedBox(height: 16),
+                            NLTabs(
+                              labels: labels,
+                              selected: _tab,
+                              onSelect: _selectTab,
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          if (_tab == 0)
+                            _Overview(
+                              overview: o,
+                              journey: journey,
+                              wide: wide,
+                              screen: widget,
+                            )
+                          else
+                            widget.tabs[_tab - 1].builder(context),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (!wide && main != null && main.isOpen && _tab == 0)
+              Container(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
+                decoration: BoxDecoration(
+                  color: context.nl.surface,
+                  border: Border(top: BorderSide(color: context.nl.hairline)),
+                ),
+                child: NLPrimaryButton(
+                  key: const ValueKey('patient-file-review'),
+                  label: context
+                      .tr('Review {episode}')
+                      .replaceAll('{episode}', main.name),
+                  onPressed: () => widget.onReview(main),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Overview extends StatelessWidget {
+  const _Overview({
+    required this.overview,
+    required this.journey,
+    required this.wide,
+    required this.screen,
+  });
+
+  final PatientOverview overview;
+  final List<JourneyItem> journey;
+  final bool wide;
+  final PatientFileScreen screen;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = overview;
+    final main = o.mainEpisode;
+    void fillMissing() {
+      if (main != null) screen.onFillMissing(main);
+    }
+
+    final left = <Widget>[
+      if (main != null && main.isOpen && main.completeness != null)
+        CompletenessCard(episode: main, onFillMissing: fillMissing),
+      if (ToDoCard.hasItems(o))
+        ToDoCard(
+          overview: o,
+          onFollowUp: screen.onFollowUp ?? fillMissing,
+          onFillMissing: fillMissing,
+        ),
+      RegistriesCard(
+        episodes: o.episodes,
+        onOpenEpisode: (e) => screen.onOpenEpisode(e.id),
+        onManage: screen.onManageRegistries,
+      ),
+      if (journey.isNotEmpty)
+        JourneyCard(items: journey, onOpenEpisode: screen.onOpenEpisode),
+    ];
+    // Kidney function, Trends and Discussion cards come with P2-F11.
+    final right = <Widget>[
+      if (CareTeamCard.hasItems(o)) CareTeamCard(overview: o),
+    ];
+
+    Widget column(List<Widget> cards) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final card in cards) ...[card, const SizedBox(height: 12)],
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (o.suggestions.isNotEmpty)
+          SuggestionsCard(suggestions: o.suggestions),
+        if (wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: column(left)),
+              const SizedBox(width: 16),
+              Expanded(flex: 2, child: column(right)),
+            ],
+          )
+        else
+          column([...left, ...right]),
+      ],
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.review, required this.onReview});
+
+  final PatientEpisode? review;
+  final ValueChanged<PatientEpisode> onReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final wide =
+        MediaQuery.sizeOf(context).width >= PatientFileScreen.wideWidth;
+    final episode = review;
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.hairline)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('patient-file-back'),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(Icons.arrow_back_rounded, color: c.text),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              context.tr('Patient file'),
+              style: context.nlType.label.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+          ),
+          if (wide && episode != null && episode.isOpen)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: IntrinsicWidth(
+                child: NLSecondaryButton(
+                  key: const ValueKey('patient-file-review'),
+                  label: context
+                      .tr('Review {episode}')
+                      .replaceAll('{episode}', episode.name),
+                  height: NewLookMetrics.denseButtonHeight,
+                  fontSize: 14,
+                  onPressed: () => onReview(episode),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    Widget block(double h) => Container(
+      height: h,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: c.segmentTrack,
+        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+      ),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [block(28), block(32), block(110), block(140), block(120)],
+      ),
+    );
+  }
+}
+
+class _Problem extends StatelessWidget {
+  const _Problem({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NLNotice(
+              text: context.tr("Couldn't load. Try again."),
+              kind: NLNoticeKind.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+            const SizedBox(height: 12),
+            NLSecondaryButton(
+              key: const ValueKey('patient-file-retry'),
+              label: context.tr('Retry'),
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

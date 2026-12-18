@@ -1,0 +1,413 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../../exports.dart';
+import '../../domain/patient_overview.dart';
+
+/// Card frame for the overview: title, optional action, body.
+class OverviewCard extends StatelessWidget {
+  const OverviewCard({
+    super.key,
+    required this.title,
+    required this.child,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final Widget child;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return NLCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: context.nlType.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
+                ),
+              ),
+              if (actionLabel != null && onAction != null)
+                TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.accent,
+                    minimumSize: const Size(44, 36),
+                  ),
+                  child: Text(actionLabel!),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    super.key,
+    required this.label,
+    this.detail,
+    this.leading,
+    this.onTap,
+  });
+
+  final String label;
+  final String? detail;
+  final Widget? leading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 10)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: type.small.copyWith(color: c.text)),
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        style: type.small.copyWith(
+                          fontSize: 12,
+                          color: c.muted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (onTap != null)
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  color: c.muted,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stage and other suggestions (spec 2.5, first card).
+class SuggestionsCard extends StatelessWidget {
+  const SuggestionsCard({super.key, required this.suggestions});
+
+  final List<PatientSuggestion> suggestions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final s in suggestions)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: NLNotice(
+              text: s.message,
+              kind: NLNoticeKind.info,
+              icon: Icons.lightbulb_outline_rounded,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Completeness of the main episode: ring, missing count, "Fill missing".
+class CompletenessCard extends StatelessWidget {
+  const CompletenessCard({
+    super.key,
+    required this.episode,
+    required this.onFillMissing,
+  });
+
+  final PatientEpisode episode;
+  final VoidCallback onFillMissing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final comp = episode.completeness;
+    final missing = comp?.missingCount ?? 0;
+    return OverviewCard(
+      key: const ValueKey('overview-completeness'),
+      title: context.tr('Completeness'),
+      child: Row(
+        children: [
+          CompletenessRing(percent: comp?.percent ?? 0),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  missing == 0
+                      ? context.tr('Everything is filled in.')
+                      : context.tr('{n} missing').replaceAll('{n}', '$missing'),
+                  style: type.label.copyWith(color: c.text),
+                ),
+                if (comp?.minimumComplete != null) ...[
+                  const SizedBox(height: 6),
+                  StatusPill(
+                    label: comp!.minimumComplete!
+                        ? context.tr('Minimum reached')
+                        : context.tr('Below minimum case'),
+                    success: comp.minimumComplete!,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (missing > 0)
+            IntrinsicWidth(
+              child: NLSecondaryButton(
+                key: const ValueKey('overview-fill-missing'),
+                label: context.tr('Fill missing'),
+                height: NewLookMetrics.denseButtonHeight,
+                fontSize: 14,
+                onPressed: onFillMissing,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "To do on this file": follow-up due and missing (spec 2.5).
+class ToDoCard extends StatelessWidget {
+  const ToDoCard({
+    super.key,
+    required this.overview,
+    required this.onFollowUp,
+    required this.onFillMissing,
+  });
+
+  final PatientOverview overview;
+  final VoidCallback onFollowUp;
+  final VoidCallback onFillMissing;
+
+  static bool hasItems(PatientOverview o) =>
+      o.followUpDue || o.missingCount > 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final o = overview;
+    return OverviewCard(
+      key: const ValueKey('overview-todo'),
+      title: context.tr('To do on this file'),
+      child: Column(
+        children: [
+          if (o.followUpDue)
+            _Row(
+              key: const ValueKey('todo-follow-up'),
+              leading: Icon(Icons.event_repeat_rounded, color: c.warning),
+              label: context.tr('3-month follow-up due'),
+              detail: o.followUpDate == null
+                  ? null
+                  : intl.DateFormat('d MMM yyyy').format(o.followUpDate!),
+              onTap: onFollowUp,
+            ),
+          if (o.missingCount > 0)
+            _Row(
+              key: const ValueKey('todo-missing'),
+              leading: Icon(Icons.checklist_rounded, color: c.warning),
+              label: context
+                  .tr('{n} missing')
+                  .replaceAll('{n}', '${o.missingCount}'),
+              onTap: onFillMissing,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Registry tiles, one per episode; populations dashed (spec 2.5, 2.10).
+class RegistriesCard extends StatelessWidget {
+  const RegistriesCard({
+    super.key,
+    required this.episodes,
+    required this.onOpenEpisode,
+    this.onManage,
+  });
+
+  final List<PatientEpisode> episodes;
+  final ValueChanged<PatientEpisode> onOpenEpisode;
+  final VoidCallback? onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return OverviewCard(
+      key: const ValueKey('overview-registries'),
+      title: context.tr('Registries'),
+      actionLabel: context.tr('Manage'),
+      onAction: onManage,
+      child: episodes.isEmpty
+          ? Text(
+              context.tr('No registry yet.'),
+              style: context.nlType.small.copyWith(color: c.muted),
+            )
+          : Column(
+              children: [
+                for (final e in episodes)
+                  _Row(
+                    key: ValueKey('registry-${e.id}'),
+                    leading: Icon(
+                      e.status == EpisodeStatus.open
+                          ? Icons.folder_open_rounded
+                          : Icons.lock_outline_rounded,
+                      color: e.isPopulation ? c.muted : c.accent,
+                    ),
+                    label: e.stageLabel == null
+                        ? e.name
+                        : '${e.name} · ${e.stageLabel}',
+                    detail: [
+                      switch (e.status) {
+                        EpisodeStatus.open => context.tr('Open'),
+                        EpisodeStatus.submitted => context.tr('Submitted'),
+                        EpisodeStatus.ended => context.tr('Ended'),
+                      },
+                      if (e.completeness?.percent != null)
+                        '${e.completeness!.percent}%',
+                    ].join(' · '),
+                    onTap: () => onOpenEpisode(e),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Journey list (the full timeline is P2-F6).
+class JourneyCard extends StatelessWidget {
+  const JourneyCard({
+    super.key,
+    required this.items,
+    required this.onOpenEpisode,
+  });
+
+  final List<JourneyItem> items;
+  final ValueChanged<String> onOpenEpisode;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return OverviewCard(
+      key: const ValueKey('overview-journey'),
+      title: context.tr('Journey'),
+      child: Column(
+        children: [
+          for (final j in items.take(5))
+            _Row(
+              leading: Icon(
+                switch (j.state) {
+                  JourneyState.done => Icons.circle,
+                  JourneyState.suggested => Icons.trip_origin_rounded,
+                  JourneyState.due => Icons.radio_button_unchecked_rounded,
+                },
+                size: 14,
+                color: j.state == JourneyState.due ? c.warning : c.accent,
+              ),
+              label: j.label,
+              detail: j.date == null
+                  ? null
+                  : intl.DateFormat('d MMM yyyy').format(j.date!),
+              onTap: j.episodeId == null
+                  ? null
+                  : () => onOpenEpisode(j.episodeId!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Care team, consent and studies.
+class CareTeamCard extends StatelessWidget {
+  const CareTeamCard({super.key, required this.overview});
+
+  final PatientOverview overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final o = overview;
+    return OverviewCard(
+      key: const ValueKey('overview-care-team'),
+      title: context.tr('Care team'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final m in o.careTeam)
+            _Row(
+              leading: CircleAvatar(
+                radius: 14,
+                backgroundColor: c.segmentTrack,
+                child: Text(
+                  m.name.isEmpty ? '?' : m.name.characters.first.toUpperCase(),
+                  style: type.small.copyWith(color: c.text),
+                ),
+              ),
+              label: m.name,
+              detail: m.isOwner
+                  ? context.tr('Owner')
+                  : context.tr('Contributor'),
+            ),
+          if (o.consentGiven != null)
+            _Row(
+              leading: Icon(
+                o.consentGiven!
+                    ? Icons.verified_outlined
+                    : Icons.do_not_disturb_alt_rounded,
+                color: o.consentGiven! ? c.success : c.warning,
+              ),
+              label: o.consentGiven!
+                  ? context.tr('Consent given')
+                  : context.tr('Consent refused'),
+            ),
+          for (final s in o.studies)
+            _Row(
+              leading: Icon(Icons.school_outlined, color: c.muted),
+              label: s,
+            ),
+        ],
+      ),
+    );
+  }
+
+  static bool hasItems(PatientOverview o) =>
+      o.careTeam.isNotEmpty || o.consentGiven != null || o.studies.isNotEmpty;
+}
