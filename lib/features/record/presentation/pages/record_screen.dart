@@ -6,6 +6,9 @@ import 'package:record/record.dart' hide RecordState;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../domain/voice_language.dart';
 import '../cubit/record_cubit.dart';
 import '../cubit/record_state.dart';
 
@@ -47,6 +50,11 @@ class _RecordScreenState extends State<RecordScreen> {
   String get _trimmedAiHint => widget.aiHintHtml?.trim() ?? '';
 
   bool get _showRecordingHint => _trimmedAiHint.isNotEmpty;
+
+  /// v4 servers take the doctor's language; v3 keeps its old request.
+  bool get _voiceLanguageSupported => ApiEndPoint.versioning != 'v3';
+
+  VoiceLanguage _language = VoiceLanguage.lastUsed;
 
   final AudioRecorder _recorder = AudioRecorder();
   final AudioPlayer _player = AudioPlayer();
@@ -413,6 +421,7 @@ class _RecordScreenState extends State<RecordScreen> {
     context.read<RecordCubit>().processSection(
           sectionId: widget.sectionId,
           audioFile: File(_recordFilePath!),
+          language: _voiceLanguageSupported ? _language.code : null,
         );
   }
 
@@ -482,6 +491,17 @@ class _RecordScreenState extends State<RecordScreen> {
                         padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                         child: Column(
                           children: [
+                            if (_voiceLanguageSupported)
+                              _VoiceLanguagePicker(
+                                selected: _language,
+                                enabled: !_isRecording &&
+                                    recordState.analysisPhase ==
+                                        RecordAnalysisPhase.idle,
+                                onSelect: (language) {
+                                  setState(() => _language = language);
+                                  VoiceLanguage.lastUsed = language;
+                                },
+                              ),
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
@@ -1359,6 +1379,48 @@ class _ActionButton extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Auto / عربي / English. Language names stay in their own script.
+class _VoiceLanguagePicker extends StatelessWidget {
+  const _VoiceLanguagePicker({
+    required this.selected,
+    required this.enabled,
+    required this.onSelect,
+  });
+
+  final VoiceLanguage selected;
+  final bool enabled;
+  final ValueChanged<VoiceLanguage> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    const values = VoiceLanguage.values;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.tr('Recording language'),
+            style: context.nlType.small.copyWith(color: context.nl.muted),
+          ),
+          const SizedBox(height: 6),
+          IgnorePointer(
+            ignoring: !enabled,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.5,
+              child: NLSegmented(
+                options: [context.tr('Auto'), 'عربي', 'English'],
+                selected: values.indexOf(selected),
+                onSelect: (i) => onSelect(values[i]),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

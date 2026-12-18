@@ -1429,5 +1429,12 @@
   "Obesity Class Ii": "سمنة درجة ثانية",
   "Obesity Class Iii": "سمنة درجة ثالثة",
   "Link": "رابط",
-  "Tap to watch on TikTok": "اضغط للمشاهدة على TikTok"
+  "Tap to watch on TikTok": "اضغط للمشاهدة على TikTok",
+  "Recording language": "لغة التسجيل",
+  "Auto": "تلقائي",
+  "Couldn't load this page. Please try again.": "تعذّر تحميل هذه الصفحة. حاول مرة أخرى.",
+  "No internet connection. Check your connection and try again.": "لا يوجد اتصال بالإنترنت. تحقّق من الاتصال وحاول مرة أخرى.",
+  "You can't open this page.": "لا يمكنك فتح هذه الصفحة.",
+  "This page isn't available.": "هذه الصفحة غير متاحة.",
+  "Sign in again to open this page.": "سجّل الدخول مرة أخرى لفتح هذه الصفحة."
 }

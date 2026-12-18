@@ -9,9 +9,13 @@ class ProcessSectionRecordParams {
   final String sectionId;
   final File audioFile;
 
+  /// v4 voice language code ('' = auto); null keeps the old request.
+  final String? language;
+
   ProcessSectionRecordParams({
     required this.sectionId,
     required this.audioFile,
+    this.language,
   });
 }
 
@@ -27,6 +31,7 @@ class ProcessSectionRecordUsecase
     return _recordRepository.processSection(
       sectionId: input.sectionId,
       audioFile: input.audioFile,
+      language: input.language,
     );
   }
 }

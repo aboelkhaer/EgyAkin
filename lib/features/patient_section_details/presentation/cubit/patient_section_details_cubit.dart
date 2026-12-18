@@ -1646,8 +1646,11 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
     return false;
   }
 
-  void applyVoiceAnswers(Map<String, dynamic> answersMap) {
-    if (questionModelList.isEmpty) return;
+  /// Applies an AI (voice or image) result; returns how many questions it
+  /// filled or changed.
+  int applyVoiceAnswers(Map<String, dynamic> answersMap) {
+    if (questionModelList.isEmpty) return 0;
+    var filledCount = 0;
     final updatedQuestionModelList =
         List<QuestionModel>.from(questionModelList);
 
@@ -1670,6 +1673,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
         normalizedValue = _normalizeVoiceAnswer(question, value);
       }
       formData[idKey] = normalizedValue;
+      filledCount++;
       updatedQuestionModelList[i] = question.copyWith(answer: normalizedValue);
       if (_hasDisplayableAiAnswer(question, normalizedValue)) {
         aiFilledQuestionIds.add(idKey);
@@ -1699,6 +1703,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
         value.dialogMessage,
       ),
     ));
+    return filledCount;
   }
 
   void clearAiFilledMark(String questionId) {

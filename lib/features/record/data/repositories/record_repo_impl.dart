@@ -16,12 +16,14 @@ class RecordRepositoryImpl extends RecordRepository {
   Future<Either<Failure, ProcessSectionModelResponse>> processSection({
     required String sectionId,
     required File audioFile,
+    String? language,
   }) async {
     if (await _networkInfo.isConnected) {
       try {
         final response = await _recordDataSource.processSection(
           sectionId: sectionId,
           audioFile: audioFile,
+          language: language,
         );
         return Right(response);
       } catch (error) {
