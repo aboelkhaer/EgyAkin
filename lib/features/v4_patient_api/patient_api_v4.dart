@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../app/constants/api_end_point.dart';
 import '../../app/services/dio_factory.dart';
 import '../v4_completeness/domain/completeness.dart';
+import '../v4_form/domain/form_models.dart';
 import '../v4_patient_file/domain/patient_overview.dart';
 import 'patient_api_exception.dart';
 import 'patient_api_models.dart';
@@ -99,6 +100,17 @@ class PatientApiV4 {
       query: _q({'episode': episodeId}),
     ),
   );
+
+  /// The built form of one episode (sections, questions, conditions,
+  /// answers). Patient-level sections come with every episode's form.
+  Future<PatientForm> form(String patientId, {String? episodeId}) async =>
+      PatientForm.fromResponse(
+        await _send(
+          'GET',
+          '/patients/$patientId/form',
+          query: _q({'episode': episodeId}),
+        ),
+      );
 
   // Episodes
 

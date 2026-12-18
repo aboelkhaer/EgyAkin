@@ -1,0 +1,604 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../../exports.dart';
+import '../domain/form_models.dart';
+import '../domain/form_status.dart';
+import 'data_tab_cubit.dart';
+import 'section_form.dart';
+
+/// Opens a section: on the phone a page, on the desktop the middle column.
+typedef OpenSection =
+    void Function(String episodeId, FormSection section, {String? questionId});
+
+/// The Data tab of the v4 patient file (spec 2.6): search in the file,
+/// filter chips, patient-level sections once, then one card per episode
+/// (open first, submitted ones collapsed with a lock). Lives inside the
+/// file's scroll view, so it does not scroll by itself.
+class DataTab extends StatefulWidget {
+  const DataTab({super.key, this.canEdit = true, this.wide = false});
+
+  final bool canEdit;
+
+  /// Desktop: section list on the start side, the open section beside it.
+  final bool wide;
+
+  @override
+  State<DataTab> createState() => _DataTabState();
+}
+
+class _DataTabState extends State<DataTab> {
+  final Set<String> _expanded = {};
+  ({String episodeId, String sectionId, String? questionId})? _open;
+
+  void _openSection(
+    BuildContext context,
+    String episodeId,
+    FormSection section, {
+    String? questionId,
+  }) {
+    final cubit = context.read<DataTabCubit>();
+    final episode = cubit.state.episodes.where((e) => e.id == episodeId);
+    final canEdit =
+        widget.canEdit && (episode.isEmpty || episode.first.isOpen);
+    if (widget.wide) {
+      setState(
+        () => _open = (
+          episodeId: episodeId,
+          sectionId: section.id,
+          questionId: questionId,
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SectionFormPage(
+          cubit: cubit,
+          episodeId: episodeId,
+          sectionId: section.id,
+          title: section.nameFor(context.currentLocale?.languageCode ?? 'en'),
+          canEdit: canEdit,
+          focusQuestionId: questionId,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<DataTabCubit, DataTabState>(
+      builder: (context, state) {
+        if (state.isLoading) return const _Skeleton();
+        if (state.allFailed) {
+          return _Problem(
+            onRetry: () => context.read<DataTabCubit>().load(),
+          );
+        }
+        final list = _list(context, state);
+        final open = _open;
+        if (!widget.wide || open == null) return list;
+        final episode = state.episodes.where((e) => e.id == open.episodeId);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 360, child: list),
+            const SizedBox(width: 16),
+            Expanded(
+              child: NLCard(
+                key: ValueKey('data-open-${open.sectionId}'),
+                padding: const EdgeInsets.all(20),
+                child: SectionFormView(
+                  key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
+                  episodeId: open.episodeId,
+                  sectionId: open.sectionId,
+                  focusQuestionId: open.questionId,
+                  canEdit: widget.canEdit &&
+                      (episode.isEmpty || episode.first.isOpen),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _list(BuildContext context, DataTabState state) {
+    final cubit = context.read<DataTabCubit>();
+    final lang = context.currentLocale?.languageCode ?? 'en';
+
+    // Counts for the chips, over every visible section once.
+    var missing = 0, toConfirm = 0, ai = 0;
+    final patientEpisode = state.patientLevelEpisodeId;
+    for (final e in state.episodes) {
+      final reader = cubit.readerFor(e.id);
+      if (reader == null) continue;
+      for (final s in reader.form.sections) {
+        if (s.isPatientLevel && e.id != patientEpisode) continue;
+        final sum = reader.summaryOf(s);
+        if (!sum.visible) continue;
+        missing += sum.missing;
+        toConfirm += sum.toConfirm;
+        ai += sum.aiFilled;
+      }
+    }
+
+    bool passes(SectionSummary sum) => switch (state.filter) {
+      DataFilter.all => true,
+      DataFilter.missing => sum.missing > 0,
+      DataFilter.toConfirm => sum.toConfirm > 0,
+      DataFilter.aiFilled => sum.aiFilled > 0,
+    };
+
+    final query = state.query.trim();
+    final children = <Widget>[
+      NLTextField(
+        key: const ValueKey('data-search'),
+        label: context.tr('Search'),
+        hint: context.tr('Search in this file (e.g. HbA1c)'),
+        initialValue: state.query,
+        onChanged: cubit.setQuery,
+        suffixIcon: const Icon(Icons.search_rounded, size: 20),
+      ),
+      const SizedBox(height: 12),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final (f, label) in [
+              (DataFilter.all, context.tr('All')),
+              (
+                DataFilter.missing,
+                context.tr('Missing ({n})').replaceAll('{n}', '$missing'),
+              ),
+              (
+                DataFilter.toConfirm,
+                context.tr('To confirm ({n})').replaceAll('{n}', '$toConfirm'),
+              ),
+              (
+                DataFilter.aiFilled,
+                context.tr('AI-filled ({n})').replaceAll('{n}', '$ai'),
+              ),
+            ]) ...[
+              _FilterChip(
+                key: ValueKey('data-filter-${f.name}'),
+                label: label,
+                selected: state.filter == f,
+                onTap: () => cubit.setFilter(f),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+    ];
+
+    if (query.length >= 2) {
+      children.add(_results(context, state, query, lang));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+
+    // Patient-level sections once, at the top.
+    final patientReader = patientEpisode == null
+        ? null
+        : cubit.readerFor(patientEpisode);
+    if (patientReader != null) {
+      final rows = [
+        for (final s in patientReader.form.sections)
+          if (s.isPatientLevel)
+            (s, patientReader.summaryOf(s)),
+      ].where((r) => passes(r.$2)).toList();
+      if (rows.isNotEmpty) {
+        children.add(
+          _GroupCard(
+            key: const ValueKey('data-patient-sections'),
+            title: context.tr('Patient'),
+            children: [
+              for (final (s, sum) in rows)
+                _SectionRow(
+                  key: ValueKey('section-row-$patientEpisode-${s.id}'),
+                  title: s.nameFor(lang),
+                  summary: sum,
+                  onTap: () => _openSection(context, patientEpisode!, s),
+                ),
+            ],
+          ),
+        );
+        children.add(const SizedBox(height: 12));
+      }
+    }
+
+    for (final e in state.episodes) {
+      final load = state.forms[e.id];
+      final reader = cubit.readerFor(e.id);
+      final collapsed = !e.isOpen && !_expanded.contains(e.id);
+      final rows = reader == null
+          ? const <(FormSection, SectionSummary)>[]
+          : [
+              for (final s in reader.form.sections)
+                if (!s.isPatientLevel) (s, reader.summaryOf(s)),
+            ].where((r) => passes(r.$2)).toList();
+      if (reader != null && rows.isEmpty && state.filter != DataFilter.all) {
+        continue;
+      }
+      children.add(
+        _GroupCard(
+          key: ValueKey('data-episode-${e.id}'),
+          title: e.name,
+          locked: !e.isOpen,
+          collapsed: collapsed,
+          onToggle: e.isOpen
+              ? null
+              : () => setState(() {
+                  if (!_expanded.remove(e.id)) _expanded.add(e.id);
+                }),
+          children: switch (load) {
+            EpisodeFormFailed() => [
+              _InlineRetry(onRetry: () => cubit.retry(e.id)),
+            ],
+            EpisodeFormLoading() || null => [const _RowSkeleton()],
+            EpisodeFormReady() => [
+              for (final (s, sum) in rows)
+                _SectionRow(
+                  key: ValueKey('section-row-${e.id}-${s.id}'),
+                  title: s.nameFor(lang),
+                  summary: sum,
+                  onTap: () => _openSection(context, e.id, s),
+                ),
+            ],
+          },
+        ),
+      );
+      children.add(const SizedBox(height: 12));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  /// Questions whose text or code holds the query; tap jumps to the field.
+  Widget _results(
+    BuildContext context,
+    DataTabState state,
+    String query,
+    String lang,
+  ) {
+    final c = context.nl;
+    final cubit = context.read<DataTabCubit>();
+    final q = query.toLowerCase();
+    final hits = <Widget>[];
+    final seen = <String>{};
+    for (final e in state.episodes) {
+      final reader = cubit.readerFor(e.id);
+      if (reader == null) continue;
+      for (final top in reader.form.sections) {
+        if (top.isPatientLevel && e.id != state.patientLevelEpisodeId) {
+          continue;
+        }
+        for (final question in top.allQuestions) {
+          final match =
+              question.question.toLowerCase().contains(q) ||
+              (question.code?.toLowerCase().contains(q) ?? false);
+          if (!match || !seen.add('${e.id}-${question.id}')) continue;
+          if (reader.statusOf(question) == QuestionStatus.notApplicable) {
+            continue;
+          }
+          hits.add(
+            ListTile(
+              key: ValueKey('search-hit-${e.id}-${question.id}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                question.question,
+                style: context.nlType.label.copyWith(color: c.text),
+              ),
+              subtitle: Text(
+                top.isPatientLevel
+                    ? top.nameFor(lang)
+                    : '${e.name} · ${top.nameFor(lang)}',
+                style: context.nlType.small.copyWith(color: c.muted),
+              ),
+              trailing: Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                color: c.muted,
+              ),
+              onTap: () =>
+                  _openSection(context, e.id, top, questionId: question.id),
+            ),
+          );
+        }
+      }
+    }
+    if (hits.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Text(
+          context.tr('No question matches your search.'),
+          key: const ValueKey('search-empty'),
+          textAlign: TextAlign.center,
+          style: context.nlType.small.copyWith(color: c.muted),
+        ),
+      );
+    }
+    return NLCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(children: hits),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? c.primary : c.surface,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: selected ? c.primary : c.border),
+          ),
+          child: Text(
+            label,
+            style: context.nlType.small.copyWith(
+              fontWeight: FontWeight.w600,
+              color: selected ? c.onPrimary : c.text,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.locked = false,
+    this.collapsed = false,
+    this.onToggle,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final bool locked;
+  final bool collapsed;
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return NLCard(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  if (locked) ...[
+                    Icon(Icons.lock_outline_rounded, size: 18, color: c.muted),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: context.nlType.label.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                  if (onToggle != null)
+                    Icon(
+                      collapsed
+                          ? Icons.expand_more_rounded
+                          : Icons.expand_less_rounded,
+                      color: c.muted,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (!collapsed) ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// Status circle + title + detail + chevron (shared "section row").
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({
+    super.key,
+    required this.title,
+    required this.summary,
+    required this.onTap,
+  });
+
+  final String title;
+  final SectionSummary summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final s = summary;
+    final (String detail, Color color, IconData icon) = switch (true) {
+      _ when !s.visible => (
+        context.tr('Not applicable'),
+        c.muted,
+        Icons.remove_circle_outline_rounded,
+      ),
+      _ when s.missing > 0 => (
+        context.tr('{n} missing').replaceAll('{n}', '${s.missing}'),
+        c.danger,
+        Icons.radio_button_unchecked_rounded,
+      ),
+      _ when s.toConfirm > 0 => (
+        context.tr('{n} to confirm').replaceAll('{n}', '${s.toConfirm}'),
+        c.warning,
+        Icons.adjust_rounded,
+      ),
+      _ => (
+        context.tr('Complete'),
+        c.success,
+        Icons.check_circle_rounded,
+      ),
+    };
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return InkWell(
+      onTap: s.visible ? onTap : null,
+      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: context.nlType.label.copyWith(color: c.text),
+                  ),
+                  Text(
+                    detail,
+                    style: context.nlType.small.copyWith(
+                      fontSize: 13,
+                      color: s.visible && s.missing == 0 && s.toConfirm == 0
+                          ? c.muted
+                          : color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (s.visible)
+              Icon(
+                rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                color: c.muted,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineRetry extends StatelessWidget {
+  const _InlineRetry({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            context.tr("Couldn't load. Try again."),
+            style: context.nlType.small.copyWith(color: context.nl.warning),
+          ),
+        ),
+        TextButton(onPressed: onRetry, child: Text(context.tr('Retry'))),
+      ],
+    ),
+  );
+}
+
+class _RowSkeleton extends StatelessWidget {
+  const _RowSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < 3; i++)
+        Container(
+          height: 36,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: context.nl.segmentTrack,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+    ],
+  );
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    Widget block(double h) => Container(
+      height: h,
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: c.segmentTrack,
+        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+      ),
+    );
+    return Column(
+      key: const ValueKey('data-skeleton'),
+      children: [block(52), block(36), block(160), block(200)],
+    );
+  }
+}
+
+class _Problem extends StatelessWidget {
+  const _Problem({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      NLNotice(
+        text: context.tr("Couldn't load. Try again."),
+        kind: NLNoticeKind.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      const SizedBox(height: 12),
+      NLSecondaryButton(
+        key: const ValueKey('data-retry'),
+        label: context.tr('Retry'),
+        onPressed: onRetry,
+      ),
+    ],
+  );
+}

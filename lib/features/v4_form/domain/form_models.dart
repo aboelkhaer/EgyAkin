@@ -1,0 +1,485 @@
+// The built form of one episode: `GET v4/patients/{id}/form?episode=`
+// (P2-L8 contract, test/fixtures/api/v4/contract/patient-form.json).
+// Ids are kept as strings; every key is read tolerantly.
+
+import '../../v4_completeness/domain/all_normal.dart';
+import 'number_range.dart';
+
+num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
+
+String? _str(dynamic v) {
+  final s = v?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}
+
+DateTime? _date(dynamic v) => DateTime.tryParse('${v ?? ''}');
+
+List<T> _list<T>(dynamic raw, T? Function(dynamic) read) =>
+    raw is List ? raw.map(read).whereType<T>().toList() : <T>[];
+
+/// Question types this app version can answer. Anything else is shown as a
+/// read-only "Update the app to answer this" row.
+abstract final class FormQuestionType {
+  static const select = 'select';
+  static const multiple = 'multiple';
+  static const string = 'string';
+  static const double_ = 'double';
+  static const date = 'date';
+  static const repeatable = 'repeatable';
+  static const lookup = 'lookup';
+  static const files = 'files';
+  static const computed = 'computed';
+
+  static const known = {
+    select,
+    multiple,
+    string,
+    double_,
+    date,
+    repeatable,
+    lookup,
+    files,
+  };
+}
+
+/// Answer states (`answers.state`). Any stored state counts as answered.
+abstract final class AnswerState {
+  static const answered = 'answered';
+  static const unknown = 'unknown';
+  static const notAssessed = 'not_assessed';
+  static const notApplicable = 'not_applicable';
+  static const declined = 'declined';
+
+  /// The four the doctor may pick ("Other answer" pill).
+  static const picks = [unknown, notAssessed, notApplicable, declined];
+
+  static String label(String state) => switch (state) {
+    unknown => 'Unknown',
+    notAssessed => 'Not assessed',
+    notApplicable => 'Not applicable',
+    declined => 'Declined to answer',
+    _ => state,
+  };
+}
+
+/// Question kinds (`questions.scope`).
+abstract final class QuestionScope {
+  static const fixed = 'fixed';
+  static const carried = 'carried';
+  static const newEach = 'new';
+  static const studyVisit = 'study_visit';
+}
+
+class FormAnswer {
+  const FormAnswer({
+    this.value,
+    this.other,
+    this.state = AnswerState.answered,
+    this.source,
+    this.confirmed = true,
+    this.carriedFromEpisodeId,
+    this.updatedAt,
+  });
+
+  /// String, list of strings (multiple), or list of `{timestamp, value}`
+  /// readings (repeatable).
+  final Object? value;
+  final String? other;
+  final String state;
+
+  /// manual | ai_draft | … ("AI" tag while `ai_draft`).
+  final String? source;
+
+  /// False for a carried pre-fill not yet confirmed (counts as missing).
+  final bool confirmed;
+  final String? carriedFromEpisodeId;
+  final DateTime? updatedAt;
+
+  bool get isPickedState => state != AnswerState.answered;
+  bool get isAiDraft => source == 'ai_draft';
+  bool get isCarriedUnconfirmed => !confirmed && carriedFromEpisodeId != null;
+
+  bool get hasValue => !FormValues.isEmpty(value);
+
+  static FormAnswer? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    return FormAnswer(
+      value: raw['value'],
+      other: _str(raw['other']),
+      state: _str(raw['state']) ?? AnswerState.answered,
+      source: _str(raw['source']),
+      confirmed: raw['confirmed'] != false,
+      carriedFromEpisodeId: _str(raw['carried_from_episode_id']),
+      updatedAt: _date(raw['updated_at']),
+    );
+  }
+
+  FormAnswer copyWith({
+    Object? value = _keep,
+    Object? other = _keep,
+    String? state,
+    Object? source = _keep,
+    bool? confirmed,
+  }) => FormAnswer(
+    value: identical(value, _keep) ? this.value : value,
+    other: identical(other, _keep) ? this.other : other as String?,
+    state: state ?? this.state,
+    source: identical(source, _keep) ? this.source : source as String?,
+    confirmed: confirmed ?? this.confirmed,
+    carriedFromEpisodeId: carriedFromEpisodeId,
+    updatedAt: updatedAt,
+  );
+}
+
+const _keep = Object();
+
+/// One "show if" row. Rows with the same [group] are AND; groups are OR.
+class FormCondition {
+  const FormCondition({
+    required this.group,
+    required this.operator,
+    this.dependsOnQuestionId,
+    this.value,
+  });
+
+  final int group;
+
+  /// equals | in | not_in | gt | lt | answered | not_answered |
+  /// has_classification
+  final String operator;
+  final String? dependsOnQuestionId;
+  final Object? value;
+
+  static FormCondition? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final op = _str(raw['operator']);
+    if (op == null) return null;
+    return FormCondition(
+      group: _num(raw['group'])?.toInt() ?? 0,
+      operator: op,
+      dependsOnQuestionId: _str(raw['depends_on_question_id']),
+      value: raw['value'],
+    );
+  }
+}
+
+class UnitOption {
+  const UnitOption({required this.unit, this.factor = 1, this.isMain = false});
+
+  final String unit;
+  final num factor;
+  final bool isMain;
+
+  static UnitOption? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final unit = _str(raw['unit']);
+    if (unit == null) return null;
+    return UnitOption(
+      unit: unit,
+      factor: _num(raw['factor']) ?? 1,
+      isMain: raw['is_main'] == true,
+    );
+  }
+}
+
+class FormQuestion {
+  const FormQuestion({
+    required this.id,
+    required this.question,
+    required this.type,
+    this.code,
+    this.keyboardType,
+    this.inputFormat,
+    this.values = const [],
+    this.dictionaryKey,
+    this.unit,
+    this.units = const [],
+    this.range = const NumberRange(),
+    this.mandatory = false,
+    this.isCore = false,
+    this.normalValue,
+    this.scope = QuestionScope.newEach,
+    this.allowedStates = const [],
+    this.conditions = const [],
+    this.answer,
+  });
+
+  final String id;
+  final String? code;
+  final String question;
+  final String type;
+  final String? keyboardType;
+  final String? inputFormat;
+  final List<String> values;
+  final String? dictionaryKey;
+  final String? unit;
+  final List<UnitOption> units;
+  final NumberRange range;
+  final bool mandatory;
+  final bool isCore;
+  final String? normalValue;
+  final String scope;
+  final List<String> allowedStates;
+  final List<FormCondition> conditions;
+  final FormAnswer? answer;
+
+  bool get isKnownType => FormQuestionType.known.contains(type);
+
+  /// A plain number question (string or double typed as a number).
+  bool get isNumber =>
+      type == FormQuestionType.double_ ||
+      (type == FormQuestionType.string && keyboardType == 'number');
+
+  NormalValueQuestion get normalValueQuestion =>
+      NormalValueQuestion(questionId: id, normalValue: normalValue);
+
+  static FormQuestion? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final text = _str(raw['question']);
+    if (id == null || text == null) return null;
+    return FormQuestion(
+      id: id,
+      code: _str(raw['code']),
+      question: text,
+      type: _str(raw['type']) ?? '',
+      keyboardType: _str(raw['keyboard_type']),
+      inputFormat: _str(raw['input_format']),
+      values: _list(raw['values'], _str),
+      dictionaryKey: _str(raw['dictionary_key']),
+      unit: _str(raw['unit']),
+      units: _list(raw['units'], UnitOption.fromJson),
+      range: NumberRange(
+        unit: _str(raw['unit']),
+        refMin: _num(raw['ref_min']),
+        refMax: _num(raw['ref_max']),
+        warnMin: _num(raw['warn_min']),
+        warnMax: _num(raw['warn_max']),
+        hardMin: _num(raw['hard_min']),
+        hardMax: _num(raw['hard_max']),
+      ),
+      mandatory: raw['mandatory'] == true,
+      isCore: raw['is_core'] == true,
+      normalValue: _str(raw['normal_value']),
+      scope: _str(raw['scope']) ?? QuestionScope.newEach,
+      allowedStates: _list(raw['allowed_states'], _str),
+      conditions: _list(raw['conditions'], FormCondition.fromJson),
+      answer: FormAnswer.fromJson(raw['answer']),
+    );
+  }
+}
+
+class SectionInstance {
+  const SectionInstance({required this.id, this.occurredAt, this.sort = 0});
+
+  final String id;
+  final DateTime? occurredAt;
+  final int sort;
+
+  static SectionInstance? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    if (id == null) return null;
+    return SectionInstance(
+      id: id,
+      occurredAt: _date(raw['occurred_at']),
+      sort: _num(raw['sort'])?.toInt() ?? 0,
+    );
+  }
+}
+
+class FormSection {
+  const FormSection({
+    required this.id,
+    required this.name,
+    this.key,
+    this.nameAr,
+    this.sort = 0,
+    this.scopeDefault,
+    this.repeating = false,
+    this.instanceLabel,
+    this.allowAllNormal = false,
+    this.locked = false,
+    this.hasUnconfirmed = false,
+    this.instances = const [],
+    this.questions = const [],
+    this.children = const [],
+    this.conditions = const [],
+  });
+
+  final String id;
+  final String? key;
+  final String name;
+  final String? nameAr;
+  final int sort;
+
+  /// patient (or fixed): asked once per patient; episode: per episode.
+  final String? scopeDefault;
+  final bool repeating;
+  final String? instanceLabel;
+  final bool allowAllNormal;
+  final bool locked;
+  final bool hasUnconfirmed;
+  final List<SectionInstance> instances;
+  final List<FormQuestion> questions;
+  final List<FormSection> children;
+
+  /// Section-level "show if" (`target_type = section`). Assumed to come as
+  /// `conditions` on the section, same shape as a question's.
+  final List<FormCondition> conditions;
+
+  bool get isPatientLevel =>
+      scopeDefault == 'patient' || scopeDefault == QuestionScope.fixed;
+
+  String nameFor(String languageCode) =>
+      languageCode == 'ar' && nameAr != null ? nameAr! : name;
+
+  /// This section's questions and every child section's, in order.
+  Iterable<FormQuestion> get allQuestions sync* {
+    yield* questions;
+    for (final c in children) {
+      yield* c.allQuestions;
+    }
+  }
+
+  static FormSection? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final id = _str(raw['id']);
+    final name = _str(raw['name']);
+    if (id == null || name == null) return null;
+    return FormSection(
+      id: id,
+      key: _str(raw['key']),
+      name: name,
+      nameAr: _str(raw['name_ar']),
+      sort: _num(raw['sort'])?.toInt() ?? 0,
+      scopeDefault: _str(raw['scope_default']),
+      repeating: raw['repeating'] == true,
+      instanceLabel: _str(raw['instance_label']),
+      allowAllNormal: raw['allow_all_normal'] == true,
+      locked: raw['locked'] == true,
+      hasUnconfirmed: raw['has_unconfirmed'] == true,
+      instances: _list(raw['instances'], SectionInstance.fromJson),
+      questions: _list(raw['questions'], FormQuestion.fromJson),
+      children: _list(raw['children'], fromJson),
+      conditions: _list(raw['conditions'], FormCondition.fromJson),
+    );
+  }
+}
+
+class FormCompleteness {
+  const FormCompleteness({
+    this.percent,
+    this.missingCount,
+    this.minimumComplete,
+  });
+
+  final int? percent;
+  final int? missingCount;
+  final bool? minimumComplete;
+
+  static FormCompleteness? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    return FormCompleteness(
+      percent: _num(raw['percent'])?.floor().clamp(0, 100),
+      missingCount: _num(raw['missing_count'])?.toInt(),
+      minimumComplete: raw['minimum_complete'] is bool
+          ? raw['minimum_complete']
+          : null,
+    );
+  }
+}
+
+class PatientForm {
+  const PatientForm({
+    required this.patientId,
+    this.episodeId,
+    this.completeness,
+    this.sections = const [],
+  });
+
+  final String patientId;
+  final String? episodeId;
+  final FormCompleteness? completeness;
+  final List<FormSection> sections;
+
+  /// Every section, children included, depth first.
+  Iterable<FormSection> get allSections sync* {
+    Iterable<FormSection> walk(List<FormSection> list) sync* {
+      for (final s in list) {
+        yield s;
+        yield* walk(s.children);
+      }
+    }
+
+    yield* walk(sections);
+  }
+
+  Iterable<FormQuestion> get allQuestions sync* {
+    for (final s in sections) {
+      yield* s.allQuestions;
+    }
+  }
+
+  static PatientForm fromResponse(dynamic body) {
+    final raw = body is Map ? body['data'] : null;
+    if (raw is! Map) {
+      throw const FormatException('form: no data');
+    }
+    final sections = _list(raw['sections'], FormSection.fromJson)
+      ..sort((a, b) => a.sort.compareTo(b.sort));
+    return PatientForm(
+      patientId: _str(raw['patient_id']) ?? '',
+      episodeId: _str(raw['episode_id']),
+      completeness: FormCompleteness.fromJson(raw['completeness']),
+      sections: sections,
+    );
+  }
+}
+
+/// Helpers for answer values of any type.
+abstract final class FormValues {
+  static bool isEmpty(Object? v) {
+    if (v == null) return true;
+    if (v is String) return v.trim().isEmpty;
+    if (v is List) return v.isEmpty;
+    if (v is Map) return v.isEmpty;
+    return false;
+  }
+
+  /// Every option/text the value holds (a multiple answer has several).
+  static List<String> texts(Object? v) {
+    if (v == null) return const [];
+    if (v is List) {
+      return [
+        for (final e in v)
+          if (e is Map)
+            ?_str(e['value'])
+          else
+            ?_str(e),
+      ];
+    }
+    final s = _str(v);
+    return s == null ? const [] : [s];
+  }
+
+  /// The number a value stands for: the latest reading of a repeatable
+  /// answer, else the value itself.
+  static num? number(Object? v) {
+    if (v is List) {
+      Map? latest;
+      for (final e in v) {
+        if (e is! Map) continue;
+        final t = _date(e['timestamp']);
+        final lt = latest == null ? null : _date(latest['timestamp']);
+        if (latest == null || (t != null && (lt == null || t.isAfter(lt)))) {
+          latest = e;
+        }
+      }
+      if (latest != null) return _num('${latest['value']}'.replaceAll(',', '.'));
+      return null;
+    }
+    if (v is num) return v;
+    return _num(_str(v)?.replaceAll(',', '.'));
+  }
+}
