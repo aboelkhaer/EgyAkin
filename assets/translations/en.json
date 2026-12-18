@@ -1423,5 +1423,10 @@
   "You can't open this page.": "You can't open this page.",
   "This page isn't available.": "This page isn't available.",
   "Sign in again to open this page.": "Sign in again to open this page.",
-  "Retry": "Retry"
+  "Retry": "Retry",
+  "Unlikely value. Check it before saving.": "Unlikely value. Check it before saving.",
+  "This value is not possible. Check it.": "This value is not possible. Check it.",
+  "This national ID is not valid.": "This national ID is not valid.",
+  "From ID": "From ID",
+  "From your last case": "From your last case"
 }

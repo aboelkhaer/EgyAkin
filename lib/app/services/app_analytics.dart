@@ -47,6 +47,9 @@ class AppAnalytics {
     'language',
     'filled_count',
     'tool',
+    'kind',
+    'question_code',
+    'filled_fields',
   };
 
   static bool _enabled = false;
