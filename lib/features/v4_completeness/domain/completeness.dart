@@ -55,7 +55,13 @@ class ReviewWarning {
     this.questionIds = const [],
     this.sectionId,
     this.ruleKey,
+    this.severity,
   });
+
+  /// `info`, `review` or `warning` (rules); null for out-of-range values.
+  final String? severity;
+
+  bool get isInfo => severity == 'info';
 
   final String message;
   final List<String> questionIds;
@@ -75,6 +81,7 @@ class ReviewWarning {
           : [if (single != null) single],
       sectionId: raw['section_id']?.toString(),
       ruleKey: raw['rule_key']?.toString(),
+      severity: raw['severity']?.toString(),
     );
   }
 }
