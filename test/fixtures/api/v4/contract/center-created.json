@@ -1,0 +1,14 @@
+{
+    "value": true,
+    "data": {
+        "id": 19,
+        "name": "Al-Noor Specialist Hospital",
+        "name_ar": null,
+        "country_code": null,
+        "governorate": "Mecca",
+        "city": "Mecca",
+        "type": null,
+        "parent_id": null,
+        "verified": false
+    }
+}

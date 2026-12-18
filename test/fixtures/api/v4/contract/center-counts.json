@@ -1,0 +1,32 @@
+{
+    "value": true,
+    "data": {
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "members": 14,
+        "leads": 2,
+        "patients": 312,
+        "patients_this_month": 9,
+        "by_classification": [
+            {
+                "key": "aki",
+                "name": "AKI",
+                "count": 240
+            },
+            {
+                "key": "ckd",
+                "name": "CKD",
+                "count": 61
+            }
+        ]
+    }
+}
