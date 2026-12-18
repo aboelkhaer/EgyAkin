@@ -60,6 +60,7 @@ class DesktopHomeDashboard extends StatelessWidget {
         outcomes: data?.pendingOutcomes ?? const [],
         consultations: consultations,
         actions: actions,
+        followUpDue: data?.followUpDue ?? const [],
       ),
       const SizedBox(height: AppSpace.xl),
       DesktopPatientsTable(

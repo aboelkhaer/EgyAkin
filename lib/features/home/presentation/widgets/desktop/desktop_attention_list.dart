@@ -1,8 +1,10 @@
+import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
-enum _AttentionFilter { all, drafts, outcomes, consults }
+enum _AttentionFilter { all, drafts, outcomes, followUp, consults }
 
 /// "Needs your attention": drafts to resume, outcomes to add and
 /// consultations to answer, with All / Drafts / Outcomes / Consults filters.
@@ -13,6 +15,7 @@ class DesktopAttentionList extends StatefulWidget {
     required this.outcomes,
     required this.consultations,
     required this.actions,
+    this.followUpDue = const [],
     this.maxRows = 6,
   });
 
@@ -20,6 +23,10 @@ class DesktopAttentionList extends StatefulWidget {
   final List<PatientHomeDataModel> outcomes;
   final List<GetCurrentDoctorConsultationModelResponse> consultations;
   final DesktopHomeActions actions;
+
+  /// v4 only: cases whose 3-month follow-up is due (empty on v3, so the
+  /// list and its filters look as before).
+  final List<PatientHomeDataModel> followUpDue;
   final int maxRows;
 
   @override
@@ -37,6 +44,9 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     }
     if (show == _AttentionFilter.all || show == _AttentionFilter.outcomes) {
       rows.addAll(widget.outcomes.map((p) => _outcomeRow(context, p)));
+    }
+    if (show == _AttentionFilter.all || show == _AttentionFilter.followUp) {
+      rows.addAll(widget.followUpDue.map((p) => _followUpRow(context, p)));
     }
     if (show == _AttentionFilter.all || show == _AttentionFilter.consults) {
       rows.addAll(widget.consultations.map((c) => _consultRow(context, c)));
@@ -95,6 +105,22 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     );
   }
 
+  Widget _followUpRow(BuildContext context, PatientHomeDataModel patient) {
+    final date = DateTime.tryParse(patient.followUpDate ?? '');
+    return AppListRow(
+      key: ValueKey('desktop-follow-up-${patient.id}'),
+      leading: const _Icon(icon: Icons.event_repeat_rounded, tone: _Tone.warning),
+      title: desktopPatientName(patient),
+      subtitle: context.tr('3-month follow-up due'),
+      meta: date == null ? null : intl.DateFormat('d MMM').format(date),
+      onTap: () {
+        unawaited(
+            AppAnalytics.track('home_task_opened', {'type': 'follow_up'}));
+        widget.actions.onResumeDraft(patient);
+      },
+    );
+  }
+
   Widget _consultRow(
     BuildContext context,
     GetCurrentDoctorConsultationModelResponse consult,
@@ -127,6 +153,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     _AttentionFilter.all => null,
     _AttentionFilter.drafts => widget.actions.onViewAllDrafts,
     _AttentionFilter.outcomes => widget.actions.onViewAllOutcomes,
+    _AttentionFilter.followUp => null,
     _AttentionFilter.consults => widget.actions.onViewAllConsultations,
   };
 
@@ -137,6 +164,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     final total =
         widget.drafts.length +
         widget.outcomes.length +
+        widget.followUpDue.length +
         widget.consultations.length;
 
     Widget pill(_AttentionFilter filter, String label, int count) =>
@@ -166,6 +194,12 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
             context.tr(AppStrings.outcomes),
             widget.outcomes.length,
           ),
+          if (widget.followUpDue.isNotEmpty)
+            pill(
+              _AttentionFilter.followUp,
+              context.tr('3-month follow-up'),
+              widget.followUpDue.length,
+            ),
           pill(
             _AttentionFilter.consults,
             context.tr(AppStrings.consults),
@@ -196,6 +230,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
   Widget _withoutDivider(Widget row) {
     if (row is! AppListRow) return row;
     return AppListRow(
+      key: row.key,
       title: row.title,
       subtitle: row.subtitle,
       leading: row.leading,
