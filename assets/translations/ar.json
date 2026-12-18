@@ -1710,5 +1710,15 @@
   "Not reviewed": "لم تتم مراجعته",
   "Registry": "السجل",
   "Search name or code": "ابحث بالاسم أو الكود",
-  "Study": "الدراسة"
+  "Study": "الدراسة",
+  "Add a patient to a registry from the patient file": "أضف مريضًا إلى سجل من ملف المريض",
+  "Cases": "الحالات",
+  "Suggestions": "الاقتراحات",
+  "Events this month": "أحداث هذا الشهر",
+  "You lead it": "أنت المسؤول عنه",
+  "About this registry": "عن هذا السجل",
+  "Manage registry": "إدارة السجل",
+  "Choose…": "اختر…",
+  "Accept both": "قبول الاثنين",
+  "Choose what to accept": "اختر ما تريد قبوله"
 }

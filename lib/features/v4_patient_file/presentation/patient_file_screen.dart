@@ -42,6 +42,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onOpenToDo,
     this.onCalculators,
     this.onAllLabs,
+    this.suggestions,
     this.onOpenDiscussion,
     this.onAddData,
     this.offerAddData = false,
@@ -55,6 +56,10 @@ class PatientFileScreen extends StatefulWidget {
 
   /// Trends "All labs" (Labs & trends tab); null hides it.
   final VoidCallback? onAllLabs;
+
+  /// Registry suggestions with Accept / Dismiss (P3); replaces the plain
+  /// suggestion lines when set.
+  final Widget? suggestions;
 
   /// Discussion card tap; null until the Discussion tab exists.
   final VoidCallback? onOpenDiscussion;
@@ -371,7 +376,9 @@ class _Overview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (o.suggestions.isNotEmpty)
+        if (screen.suggestions != null)
+          screen.suggestions!
+        else if (o.suggestions.isNotEmpty)
           SuggestionsCard(suggestions: o.suggestions),
         if (wide)
           Row(

@@ -56,10 +56,14 @@ class PatientEpisode {
     this.completeness,
     this.parentEpisodeId,
     this.registryNo,
+    this.badge,
   });
 
   final String id;
   final String name;
+
+  /// Registry badge, e.g. "beta" (`classifications.badge`, spec 3.1).
+  final String? badge;
 
   /// A population episode sits inside this one (e.g. pregnancy in AKI).
   final String? parentEpisodeId;
@@ -102,6 +106,7 @@ class PatientEpisode {
       completeness: EpisodeCompleteness.fromJson(raw['completeness']),
       parentEpisodeId: _str(raw['parent_episode_id']),
       registryNo: _str(raw['registry_no']),
+      badge: _str(raw['badge']),
     );
   }
 }
