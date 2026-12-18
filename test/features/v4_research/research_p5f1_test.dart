@@ -27,6 +27,7 @@ final _today = DateTime(2026, 12, 19);
 class _Api implements ResearchApi {
   bool failStudies = false;
   bool failJoin = false;
+  PatientApiException? joinError;
   final joined = <String>[];
   List<SavedFilter> filters = (_fx['cohorts']['data'] as List)
       .map(SavedFilter.fromJson)
@@ -54,6 +55,7 @@ class _Api implements ResearchApi {
   @override
   Future<void> joinStudy(String studyId) async {
     if (failJoin) throw _offline;
+    if (joinError != null) throw joinError!;
     joined.add(studyId);
   }
 
@@ -320,6 +322,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('join-study-sheet')), findsOneWidget);
       expect(find.text("Couldn't save. Try again."), findsOneWidget);
+    });
+
+    testWidgets('join sheet shows the description and a 422 reason', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..joinError = const PatientApiException(
+          PatientApiFailure.invalid,
+          message: 'This study is full.',
+        );
+      await _pump(
+        tester,
+        SnapshotStudiesSection(api: api, store: _Store(), now: () => _today),
+      );
+      await tester.tap(find.byKey(const ValueKey('snapshot-join')));
+      await tester.pumpAndSettle();
+      expect(find.text('Every AKI case you see in December.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('join-study-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('This study is full.'), findsOneWidget);
     });
 
     testWidgets('nothing shows when the server has no studies', (
