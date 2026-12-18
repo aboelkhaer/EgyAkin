@@ -79,6 +79,8 @@ abstract final class RouteLayout {
   /// Routes with their own desktop layout: on desktop (≥ 900px) they fill
   /// the content area instead of the centred column above.
   static const Set<String> _desktopFullWidth = {
+    AppRoutes.community,
+    AppRoutes.inbox,
     AppRoutes.notification,
     AppRoutes.consultation,
     AppRoutes.outcome,
@@ -100,6 +102,10 @@ abstract final class RouteLayout {
     AppRoutes.profilePatients,
     AppRoutes.showSingleFeed,
     AppRoutes.chatRoom,
+    AppRoutes.inboxMemberSearch,
+    AppRoutes.inboxGroupCreate,
+    AppRoutes.inboxArchived,
+    AppRoutes.inboxGlobalSearch,
     AppRoutes.blockedUsers,
     AppRoutes.consultationFromAi,
     AppRoutes.changePassword,

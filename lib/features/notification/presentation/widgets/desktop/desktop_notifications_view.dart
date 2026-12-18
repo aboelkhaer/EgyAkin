@@ -17,6 +17,7 @@ class DesktopNotificationsView extends StatefulWidget {
     required this.currentDoctorPoints,
     required this.homeDataModel,
     this.scrollController,
+    this.onBack,
   });
 
   final DoctorModel currentDoctorModel;
@@ -28,6 +29,9 @@ class DesktopNotificationsView extends StatefulWidget {
 
   /// The cubit's controller, so scrolling to the end still loads more.
   final ScrollController? scrollController;
+
+  /// Shown when this page was pushed full-screen (no sidebar).
+  final VoidCallback? onBack;
 
   @override
   State<DesktopNotificationsView> createState() =>
@@ -119,6 +123,17 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                           overline: unread > 0
                               ? '$unread ${context.tr(AppStrings.unread)}'
                               : null,
+                          breadcrumbs: [
+                            if (widget.onBack != null) ...[
+                              AppBreadcrumb(
+                                context.tr(AppStrings.back),
+                                onTap: widget.onBack,
+                              ),
+                              AppBreadcrumb(
+                                context.tr(AppStrings.notification),
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: AppSpace.lg),
                         AppCard(

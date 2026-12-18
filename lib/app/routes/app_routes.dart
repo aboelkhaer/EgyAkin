@@ -14,6 +14,7 @@ import 'package:egy_akin/features/inbox/presentation/pages/inbox_archived_screen
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_global_search_screen.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_group_create_screen.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_member_search_screen.dart';
+import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/marked_patients/presentation/pages/marked_patients_screen.dart';
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
@@ -63,6 +64,7 @@ class AppRoutes {
   static const String consultation = '/consultation';
   static const String consultationDetails = '/consultationDetails';
   static const String community = '/community';
+  static const String inbox = '/inbox';
   static const String showSingleFeed = '/showSingleFeed';
   static const String consultationFromAi = '/consultationFromAi';
   static const String createPostInCommunity = '/createPostInCommunity';
@@ -934,6 +936,7 @@ class RouteGenerator {
             return MaterialPageRoute(
               builder: (_) => MultiBlocProvider(
                 providers: [
+                  BlocProvider.value(value: di.resolveHomeCubit()),
                   BlocProvider.value(value: di.sl<CommunityCubit>()),
                   BlocProvider.value(value: di.sl<TrendingCubit>()),
                   BlocProvider.value(value: di.sl<GroupsCubit>()),
@@ -944,6 +947,32 @@ class RouteGenerator {
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                   initialTab: args['initialTab'] as int,
+                ),
+              ),
+            );
+          } else {
+            return unDefinedRoute();
+          }
+        } else {
+          return unDefinedRoute();
+        }
+      case AppRoutes.inbox:
+        if (settings.arguments != null &&
+            settings.arguments is Map<String, dynamic>) {
+          final Map<String, dynamic> args =
+              settings.arguments as Map<String, dynamic>;
+          if (args.containsKey('currentDoctorModel') &&
+              args.containsKey('homeDataModel')) {
+            return MaterialPageRoute(
+              builder: (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: di.resolveHomeCubit()),
+                  BlocProvider.value(value: di.sl<InboxCubit>()),
+                ],
+                child: InboxScreen(
+                  currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
+                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
+                  isDesktopDestination: true,
                 ),
               ),
             );

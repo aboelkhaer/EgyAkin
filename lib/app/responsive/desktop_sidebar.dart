@@ -53,6 +53,7 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.createGroupInCommunity: DesktopDestination.community,
     AppRoutes.inviteMemberToGroupInCommunity: DesktopDestination.community,
     AppRoutes.createPoll: DesktopDestination.community,
+    AppRoutes.inbox: DesktopDestination.chats,
     AppRoutes.chatRoom: DesktopDestination.chats,
     AppRoutes.chatInfo: DesktopDestination.chats,
     AppRoutes.chatMediaGallery: DesktopDestination.chats,
@@ -176,17 +177,13 @@ class _SidebarContent extends StatelessWidget {
       case DesktopDestination.patients:
         _goToTab(homeCubit.patientsTabIndex);
       case DesktopDestination.community:
-        _goToTab(homeCubit.communityTabIndex);
+        HomeActions.openCommunity(homeCubit);
       case DesktopDestination.chats:
-        _goToTab(homeCubit.inboxTabIndex);
+        HomeActions.openInbox(homeCubit);
       case DesktopDestination.profile:
         _goToTab(homeCubit.profileTabIndex);
       case DesktopDestination.notifications:
-        if (homeCubit.notificationsTabIndex >= 0) {
-          _goToTab(homeCubit.notificationsTabIndex);
-        } else {
-          HomeActions.openNotifications(homeCubit);
-        }
+        HomeActions.openDesktopNotifications(homeCubit);
       case DesktopDestination.gfrCalculator:
         HomeActions.openGfrCalculator(home);
       case DesktopDestination.consultations:

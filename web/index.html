@@ -216,6 +216,8 @@
       setTimeout(function () { loading.remove(); }, 300);
     };
   </script>
+  <!-- WAV→MP3 for chat voice notes (API returns 500 on wav uploads). -->
+  <script src="egyakin_voice_encode.js"></script>
   <!-- defer, not async: runs after the deferred ably-js above. -->
   <script src="flutter_bootstrap.js" defer></script>
 </body>

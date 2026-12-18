@@ -23,10 +23,15 @@ class InboxScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
 
+  /// Desktop sidebar Chats route (pushed over Home). No Back control — the
+  /// sidebar is how you leave; popping would land on the wrong Home tab.
+  final bool isDesktopDestination;
+
   const InboxScreen({
     super.key,
     required this.currentDoctorModel,
     required this.homeDataModel,
+    this.isDesktopDestination = false,
   });
 
   @override
@@ -188,14 +193,20 @@ class _InboxScreenState extends State<InboxScreen> {
     if (thread != null) _refreshAfterPaneClosed(thread);
   }
 
+  /// Whether the side chat pane should mount a room (marks messages read).
+  /// Desktop sidebar Chats is always "on Chats"; the home-tab embed only
+  /// while that tab is selected.
+  bool _isChatPaneActive(HomeCubit homeCubit) {
+    if (widget.isDesktopDestination) return true;
+    return homeCubit.tabsController.index == homeCubit.inboxTabIndex;
+  }
+
   /// [DesktopChatPane] callback: shows a chat chosen in a dialog over Chats
   /// in the pane, with that dialog's arguments (a message to jump to, the
   /// members of a new group).
   bool _openPaneArgs(Map<String, dynamic> args) {
     final homeCubit = context.read<HomeCubit>();
-    if (!mounted ||
-        !_isTwoPane ||
-        homeCubit.tabsController.index != homeCubit.inboxTabIndex) {
+    if (!mounted || !_isTwoPane || !_isChatPaneActive(homeCubit)) {
       return false;
     }
     // A page pushed over Chats (not only dialogs) hides the pane.
@@ -839,17 +850,15 @@ class _InboxScreenState extends State<InboxScreen> {
               start: BorderSide(color: HomeDashboardColors.border(isDark)),
             ),
           ),
-          // Only while the Chats tab is on screen: a mounted room counts as
-          // the active chat, which marks new messages read.
+          // Only while Chats is on screen: a mounted room counts as the
+          // active chat, which marks new messages read.
           child: ListenableBuilder(
             listenable: homeCubit.tabsController,
             builder: (context, _) {
               final thread = _paneThread;
               final args =
                   _paneArgs ?? (thread == null ? null : _chatRoomArgs(thread));
-              final onInboxTab =
-                  homeCubit.tabsController.index == homeCubit.inboxTabIndex;
-              if (args == null || !onInboxTab) {
+              if (args == null || !_isChatPaneActive(homeCubit)) {
                 return _ChatPanePlaceholder(isDark: isDark);
               }
               final paneKey = DesktopChatPane.paneKey(thread?.id, _paneArgs);

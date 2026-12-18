@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
+import 'package:egy_akin/app/utilities/chat_voice_web_encode.dart';
 import 'package:egy_akin/features/chat/data/services/chat_audio_session.dart';
 import 'package:egy_akin/features/chat/data/services/chat_typing_sound.dart';
 import 'package:egy_akin/features/chat/data/services/chat_voice_feedback.dart';
@@ -449,7 +450,33 @@ class _ChatInputBarState extends State<ChatInputBar>
         return;
       }
 
-      if (!kIsWeb) {
+      if (kIsWeb) {
+        // Snapshot blob bytes, then transcode WAV→MP3. The chat API lists wav
+        // as allowed but returns HTTP 500 when processing it; mp3/m4a work.
+        try {
+          final bytes = await LocalFiles.readBytes(file);
+          if (bytes.isEmpty) return;
+          final stamp = DateTime.now().millisecondsSinceEpoch;
+          final mp3 = await wavToMp3ForUpload(bytes);
+          if (mp3 != null && mp3.isNotEmpty) {
+            file = LocalFiles.fromBytes(
+              mp3,
+              name: 'chat_voice_$stamp.mp3',
+              mimeType: 'audio/mpeg',
+            );
+          } else {
+            // Last resort — may still 500 on the server.
+            file = LocalFiles.fromBytes(
+              bytes,
+              name: 'chat_voice_$stamp.wav',
+              mimeType: 'audio/wav',
+            );
+          }
+        } catch (e) {
+          debugPrint('Chat voice web snapshot failed: $e');
+          return;
+        }
+      } else {
         // Prefer a stable copy, but don't stall send on long iOS flush waits.
         try {
           if (await file.length() == 0) {

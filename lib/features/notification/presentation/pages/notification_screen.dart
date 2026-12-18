@@ -97,6 +97,8 @@ class _NotificationScreenState extends State<NotificationScreen>
         currentDoctorPoints: widget.currentDoctorPoints,
         homeDataModel: widget.homeDataModel,
         scrollController: _cubit.scrollController,
+        // Sidebar destination: no Back (pop would reveal the wrong Home tab).
+        onBack: null,
       );
     }
 

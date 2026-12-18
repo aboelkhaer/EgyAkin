@@ -191,7 +191,7 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
       replyToId,
       isForwarded ? '1' : null,
       await LocalFiles.toMultipartList(images),
-      await LocalFiles.toMultipartList(voices),
+      await LocalFiles.toVoiceMultipartList(voices),
       voiceDurationsSeconds.map((s) => s.toString()).toList(growable: false),
       await LocalFiles.toMultipartList(files),
       cancelToken,
