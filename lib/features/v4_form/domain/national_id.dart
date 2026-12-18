@@ -47,6 +47,9 @@ class NationalIdResult {
 
 /// Which questions the ID fills (Age 7, Gender 8, Governorate 11 today).
 class NationalIdTargets {
+  /// The national ID question.
+  static const idQuestion = '4';
+
   const NationalIdTargets({
     this.age = '7',
     this.gender = '8',
