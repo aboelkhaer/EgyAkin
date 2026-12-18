@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_form/data/national_id_repository.dart';
+import 'package:egy_akin/features/v4_form/domain/national_id.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
@@ -13,10 +15,25 @@ dynamic _c(String name) =>
 
 /// The contract form plus an AI-filled answer, an "Others" select, a
 /// question type this app does not know and an "All normal" section.
+/// Adds the national ID (4) and Age (7) questions to the history section.
+var _withNationalId = false;
+
 dynamic _form() {
   final raw = _c('patient-form.json');
   final sections = raw['data']['sections'] as List;
   final history = sections.first as Map;
+  if (_withNationalId) {
+    (history['questions'] as List).insertAll(0, [
+      {'id': 4, 'question': 'National ID', 'type': 'string', 'conditions': []},
+      {
+        'id': 7,
+        'question': 'Age',
+        'type': 'string',
+        'keyboard_type': 'number',
+        'conditions': [],
+      },
+    ]);
+  }
   (history['questions'] as List).addAll([
     {
       'id': 330,
@@ -214,10 +231,12 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const ValueKey('data-search')),
-        matching: find.byType(TextFormField),
-      ).first,
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('data-search')),
+            matching: find.byType(TextFormField),
+          )
+          .first,
       'zzzz',
     );
     await tester.pumpAndSettle();
@@ -323,4 +342,39 @@ void main() {
     expect(page.cubit, same(cubit));
     cubit.close();
   });
+
+  testWidgets('national ID fills Age as the doctor types', (tester) async {
+    _withNationalId = true;
+    sl.registerSingleton<NationalIdRepository>(_IdRepo());
+    addTearDown(() {
+      _withNationalId = false;
+      sl.unregister<NationalIdRepository>();
+    });
+    final cubit = await _pump(tester);
+    await _openHistory(tester);
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('national-id-field')),
+      matching: find.byType(EditableText),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, '29001010123456');
+    await tester.pumpAndSettle();
+    expect(cubit.state.drafts['7']!['4']!.value, '29001010123456');
+    expect(cubit.state.drafts['7']!['7']!.value, '36');
+  }, variant: _looks);
+}
+
+class _IdRepo implements NationalIdRepository {
+  @override
+  Future<NationalIdResult?> parse(String nationalId) async =>
+      NationalIdResult.fromResponse({
+        'value': true,
+        'data': {
+          'valid': true,
+          'age': 36,
+          'gender': 'Male',
+          'governorate_code': '88',
+          'governorate': null,
+        },
+      });
 }

@@ -5,10 +5,13 @@ import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
+import '../data/national_id_repository.dart';
 import '../domain/form_models.dart';
+import '../domain/national_id.dart';
 import '../domain/form_status.dart';
 import 'data_tab_cubit.dart';
 import 'widgets/auto_filled_pill.dart';
+import 'widgets/national_id_field.dart';
 import 'widgets/v4_question_field.dart';
 
 /// Marks answers set by "All normal" until the doctor edits them.
@@ -209,6 +212,36 @@ class _SectionFormViewState extends State<SectionFormView> {
           }
         },
       );
+      // National ID (question 4): Age, Gender and Governorate fill in as
+      // the doctor types, only where empty; the server's save fills them
+      // too. Only where the ID itself can be edited.
+      if (q.id == NationalIdTargets.idQuestion &&
+          editable &&
+          cubit.isEditable(q) &&
+          sl.isRegistered<NationalIdRepository>()) {
+        final episodeId = widget.episodeId;
+        field = NationalIdField(
+          key: ValueKey('field-${q.id}-$_revision'),
+          label: q.question,
+          repository: sl<NationalIdRepository>(),
+          initialValue: FormValues.texts(answer?.value).firstOrNull,
+          currentAnswers: () => {
+            for (final x in reader.form.allQuestions)
+              x.id: reader.answerOf(x)?.value,
+          },
+          onChanged: (text) => cubit.setAnswer(
+            episodeId,
+            q.id,
+            text.isEmpty ? null : FormAnswer(value: text),
+          ),
+          onFill: (fills) {
+            cubit.setAnswers(episodeId, {
+              for (final e in fills.entries) e.key: FormAnswer(value: e.value),
+            });
+            setState(() => _revision++);
+          },
+        );
+      }
       if (answer?.source == allNormalSource) {
         field = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
