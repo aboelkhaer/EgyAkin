@@ -247,6 +247,13 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
           if (accepted.contains(e.key)) e.key: e.value,
       },
       medications: state.medications,
+      // A conflict the doctor accepted takes the new value.
+      replace: {
+        for (final i in d.items)
+          if (i.state == AiItemState.conflict && accepted.contains(i.id)) i.id,
+      },
+      // The files were sent to be kept (save_files); keep them all.
+      files: {for (final f in d.files) ?f.id},
     );
     try {
       await _api.apply(patientId, d.id, decision);
@@ -266,7 +273,9 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       return true;
     } on PatientApiException catch (e) {
       if (isClosed) return false;
-      if (e.failure == PatientApiFailure.notFound) {
+      // 404 gone, 409 draft_closed (applied, discarded or expired).
+      if (e.failure == PatientApiFailure.notFound ||
+          e.failure == PatientApiFailure.duplicate) {
         await _store.clear(patientId);
         if (!isClosed) {
           emit(state.copyWith(applying: false, phase: AiReviewPhase.expired));

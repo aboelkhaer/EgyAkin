@@ -106,6 +106,7 @@ class DioAiDraftApi implements AiDraftApi {
     final form = FormData.fromMap({
       'input_type': input.inputType,
       'save_files': input.saveFiles ? 1 : 0,
+      if (input.guided) 'guided': 1,
       'text': ?(text == null || text.isEmpty ? null : text),
       'episode_id': ?input.episodeId,
       'language': ?input.language,
@@ -119,8 +120,12 @@ class DioAiDraftApi implements AiDraftApi {
         MapEntry('audio', await LocalFiles.toVoiceMultipart(audio)),
       );
     }
+    // The server takes photos as images[] and PDFs as files[].
     for (final f in input.files) {
-      form.files.add(MapEntry('files[]', await LocalFiles.toMultipart(f)));
+      final pdf = f.path.toLowerCase().endsWith('.pdf');
+      form.files.add(
+        MapEntry(pdf ? 'files[]' : 'images[]', await LocalFiles.toMultipart(f)),
+      );
     }
     return AiDraft.fromResponse(
       await _send(
@@ -162,7 +167,7 @@ class DioAiDraftApi implements AiDraftApi {
     await _send(
       'GET',
       '/patients/$patientId/ai-draft/guided',
-      query: {'section': ?sectionId, 'episode': ?episodeId},
+      query: {'section': ?sectionId, 'episode_id': ?episodeId},
     ),
   );
 }
