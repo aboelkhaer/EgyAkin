@@ -168,6 +168,13 @@
             "edit": true,
             "delete": true,
             "manage_care_team": true
+        },
+        "features": {
+            "medications": true,
+            "treatment_templates": true,
+            "lab_trends": true,
+            "insights": true,
+            "ai_entry": false
         }
     }
 }

@@ -39,9 +39,12 @@ class _Repo implements PatientFileRepository {
   Future<PatientOverview> overview(String patientId) async {
     loads++;
     final body = _c('patient-overview-owner.json') as Map;
-    if (medications) {
+    {
       final data = body['data'] as Map;
-      data['features'] = {...?(data['features'] as Map?), 'medications': true};
+      data['features'] = {
+        ...?(data['features'] as Map?),
+        'medications': medications,
+      };
     }
     if (features.isNotEmpty) {
       final data = body['data'] as Map;
@@ -445,7 +448,10 @@ void main() {
 
     final menu = find.byKey(const ValueKey('meds-templates-discharge'));
     await pump(false);
-    expect(find.byKey(const ValueKey('meds-setting-discharge')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('meds-setting-discharge')),
+      findsOneWidget,
+    );
     expect(menu, findsNothing);
     await pump(true);
     expect(menu, findsOneWidget);

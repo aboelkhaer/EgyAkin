@@ -69,7 +69,8 @@
                             "carried_from_episode_id": 9,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
                         },
-                        "computed": null
+                        "computed": null,
+                        "medication_list": null
                     },
                     {
                         "id": 310,
@@ -108,7 +109,8 @@
                             }
                         ],
                         "answer": null,
-                        "computed": null
+                        "computed": null,
+                        "medication_list": null
                     },
                     {
                         "id": 320,
@@ -145,7 +147,8 @@
                             "carried_from_episode_id": null,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
                         },
-                        "computed": null
+                        "computed": null,
+                        "medication_list": null
                     }
                 ],
                 "children": []
@@ -216,7 +219,8 @@
                             "carried_from_episode_id": null,
                             "updated_at": "2026-11-30T12:05:00.000000Z"
                         },
-                        "computed": null
+                        "computed": null,
+                        "medication_list": null
                     },
                     {
                         "id": 512,
@@ -246,6 +250,7 @@
                         "computed": {
                             "status": "ok",
                             "reason": null,
+                            "message": null,
                             "value": 20.0,
                             "unit": "%",
                             "formula": "tsat",
@@ -263,9 +268,11 @@
                                     "date": "2026-11-01"
                                 }
                             ],
+                            "details": null,
                             "reference": "TSAT = serum iron / TIBC × 100 (KDIGO Anemia in CKD 2012).",
                             "missing_inputs": []
-                        }
+                        },
+                        "medication_list": null
                     },
                     {
                         "id": 530,
@@ -295,12 +302,14 @@
                         "computed": {
                             "status": "not_calculable",
                             "reason": "missing_inputs",
+                            "message": "Missing: Post-HD BUN",
                             "value": null,
                             "unit": "%",
                             "formula": "urr",
                             "version": "1",
                             "input_date": null,
                             "inputs": [],
+                            "details": null,
                             "reference": "URR = (pre-HD BUN − post-HD BUN) / pre-HD BUN × 100 (KDOQI Hemodialysis Adequacy 2015).",
                             "missing_inputs": [
                                 {
@@ -310,7 +319,8 @@
                                     "section_id": 6
                                 }
                             ]
-                        }
+                        },
+                        "medication_list": null
                     }
                 ],
                 "children": []
@@ -371,7 +381,8 @@
                         ],
                         "conditions": [],
                         "answer": null,
-                        "computed": null
+                        "computed": null,
+                        "medication_list": null
                     }
                 ],
                 "children": []

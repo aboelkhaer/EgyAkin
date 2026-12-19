@@ -30,7 +30,14 @@
             "follow_up": {
                 "date": "2027-01-18",
                 "due": false
-            }
+            },
+            "studies": [
+                {
+                    "id": 4,
+                    "name": "AKI outcomes thesis 2026",
+                    "short_name": "AKI-OUT"
+                }
+            ]
         },
         {
             "id": 51,
@@ -58,7 +65,8 @@
             "follow_up": {
                 "date": null,
                 "due": false
-            }
+            },
+            "studies": []
         }
     ],
     "meta": {

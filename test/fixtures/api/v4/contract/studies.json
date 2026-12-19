@@ -5,6 +5,7 @@
             "id": 4,
             "name": "AKI outcomes thesis 2026",
             "type": "thesis",
+            "supervisor_name": "Prof. Samir Abdelaziz",
             "ethics_ref": "MS.21.03.1452",
             "center": {
                 "id": 3,
