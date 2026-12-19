@@ -1,0 +1,36 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 31,
+            "section_id": 88,
+            "occurred_at": "2026-11-02",
+            "sort": 1,
+            "answers": [
+                {
+                    "question_id": 1201,
+                    "value": "Positive",
+                    "other": null,
+                    "state": "answered",
+                    "source": "manual",
+                    "updated_at": "2026-11-02T08:15:00.000000Z"
+                },
+                {
+                    "question_id": 1202,
+                    "value": "Staphylococcus aureus",
+                    "other": null,
+                    "state": "answered",
+                    "source": "manual",
+                    "updated_at": "2026-11-02T08:15:00.000000Z"
+                }
+            ]
+        },
+        {
+            "id": 36,
+            "section_id": 88,
+            "occurred_at": "2026-12-14",
+            "sort": 2,
+            "answers": []
+        }
+    ]
+}
