@@ -16,6 +16,18 @@ final Map<String, dynamic> _fx =
         )
         as Map<String, dynamic>;
 
+class _LockedApi extends _Api {
+  @override
+  Future<Eligibility> eligibility(String studyId, String patientId) async =>
+      Eligibility.fromResponse({
+        'data': {
+          'result': 'eligible',
+          'already_enrolled': true,
+          'enrolment_status': 'completed',
+        },
+      });
+}
+
 class _Api implements StudiesApi {
   String eligibilityKey = 'eligibility_unknown';
   bool enrolled = false;
@@ -120,6 +132,21 @@ void main() {
     expect(el.rules.last.exclusion, isTrue);
     expect(el.rules.last.result, RuleResult.missing);
     expect(el.rules.last.place?.questionId, '602');
+    expect(el.alreadyEnrolled, isFalse);
+    expect(el.enrolmentStatus, isNull);
+    final again = Eligibility.fromResponse({
+      'data': {
+        'result': 'eligible',
+        'already_enrolled': true,
+        'enrolment_status': 'completed',
+      },
+    });
+    expect(again.alreadyEnrolled, isTrue);
+    expect(again.enrolmentStatus, 'completed');
+    final enrolled = StudyEnrolment.fromJson(
+      _contract('study-enrolled')['enrolment'],
+    )!;
+    expect(enrolled.consent, isFalse);
     final s = MemberStudy.fromJson(_contract('studies')['data'][0])!;
     expect(s.consentRequired, isFalse);
   });
@@ -206,6 +233,38 @@ void main() {
       );
       expect(find.byKey(const ValueKey('studies-tile')), findsOneWidget);
       expect(find.text('AKI outcomes thesis 2026'), findsOneWidget);
+    });
+
+    testWidgets('enrol sheet locks a study the patient is already in', (
+      tester,
+    ) async {
+      final api = _LockedApi();
+      await _pump(
+        tester,
+        StudiesTile(
+          api: api,
+          patientId: '5',
+          canEdit: true,
+          onOpenForm: (_, _) {},
+          onGoToAnswer: (_) {},
+          track: (_, _) {},
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('study-enrol')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('enrol-study-7')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('enrol-already')), findsOneWidget);
+      expect(find.byKey(const ValueKey('enrol-eligibility')), findsNothing);
+      expect(find.byKey(const ValueKey('enrol-consent')), findsNothing);
+      expect(
+        tester
+            .widget<NLPrimaryButton>(
+              find.byKey(const ValueKey('enrol-confirm')),
+            )
+            .onPressed,
+        isNull,
+      );
     });
 
     testWidgets('enrol: eligibility, go to missing answer, consent, group', (

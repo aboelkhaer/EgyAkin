@@ -24,6 +24,8 @@
             "withdrawn_reason": null,
             "withdrawal_keeps_data": null,
             "completed_at": null,
+            "consent": false,
+            "consent_id": null,
             "visits": [
                 {
                     "id": 51,

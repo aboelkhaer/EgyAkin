@@ -480,10 +480,21 @@ class _EnrolSheetState extends State<EnrolSheet> {
             const LinearProgressIndicator(),
           ],
           if (e != null) ...[
-            title(context.tr('Eligibility')),
-            _eligibilityCard(context, e),
+            if (e.alreadyEnrolled)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: NLNotice(
+                  key: const ValueKey('enrol-already'),
+                  text: context.tr('Already enrolled in this study.'),
+                  icon: Icons.check_circle_outline,
+                ),
+              )
+            else ...[
+              title(context.tr('Eligibility')),
+              _eligibilityCard(context, e),
+            ],
           ],
-          if (s != null && s.groups.isNotEmpty) ...[
+          if (s != null && s.groups.isNotEmpty && e?.alreadyEnrolled != true) ...[
             title(context.tr('Group')),
             NLSegmented(
               key: const ValueKey('enrol-group'),
@@ -492,7 +503,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
               onSelect: (i) => setState(() => _group = i),
             ),
           ],
-          if (s != null) ...[
+          if (s != null && e?.alreadyEnrolled != true) ...[
             const SizedBox(height: 10),
             CheckboxListTile(
               key: const ValueKey('enrol-consent'),
@@ -532,6 +543,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
             loading: _sending,
             onPressed:
                 s == null ||
+                    e?.alreadyEnrolled == true ||
                     (s.consentRequired && !_consent) ||
                     _checking ||
                     _sending

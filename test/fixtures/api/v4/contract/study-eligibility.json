@@ -4,6 +4,8 @@
         "study_id": 7,
         "patient_id": 45,
         "result": "pending",
+        "already_enrolled": false,
+        "enrolment_status": null,
         "missing_question_ids": [
             602
         ],

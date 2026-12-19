@@ -12,7 +12,14 @@ void main() {
       formatRevisionValue(
         '{"timestamp":"2026-12-18T00:00:00.000","value":"2.9977"}',
       ),
-      '2.9977 · 2026-12-18',
+      '3 · 2026-12-18',
+    );
+  });
+
+  test('long decimals are shortened for display only', () {
+    expect(
+      formatRevisionValue('{"timestamp":"2026-12-18","value":"2.4531"}'),
+      '2.45 · 2026-12-18',
     );
   });
 

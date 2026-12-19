@@ -125,9 +125,19 @@ class EligibilityRule {
 
 /// The server's pre-check: eligible | ineligible | unknown (missing data).
 class Eligibility {
-  const Eligibility({this.result = 'unknown', this.rules = const []});
+  const Eligibility({
+    this.result = 'unknown',
+    this.rules = const [],
+    this.alreadyEnrolled = false,
+    this.enrolmentStatus,
+  });
 
   final String result;
+
+  /// The patient is already in this study (`already_enrolled`), with the
+  /// enrolment's status (active, completed, withdrawn).
+  final bool alreadyEnrolled;
+  final String? enrolmentStatus;
   final List<EligibilityRule> rules;
 
   bool get eligible => result == 'eligible';
@@ -137,6 +147,8 @@ class Eligibility {
     final m = d is Map ? d : const {};
     return Eligibility(
       result: _str(m['result']) ?? 'unknown',
+      alreadyEnrolled: m['already_enrolled'] == true,
+      enrolmentStatus: _str(m['enrolment_status']),
       rules: _list(m['rules'], (r) => EligibilityRule.fromJson(r, patientId)),
     );
   }

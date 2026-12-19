@@ -23,6 +23,8 @@
         "withdrawn_reason": "patient asked",
         "withdrawal_keeps_data": false,
         "completed_at": null,
+        "consent": false,
+        "consent_id": null,
         "visits": [
             {
                 "id": 51,

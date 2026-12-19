@@ -47,6 +47,14 @@ String formatComputedNumber(num v, {int digits = 2}) {
   return s;
 }
 
+/// A stored number as text for display only: at most 2 decimals. Text that
+/// is not a plain number stays as it is. The stored value is never changed.
+String displayNumber(Object? raw) {
+  final t = '${raw ?? ''}';
+  final n = num.tryParse(t.trim());
+  return n == null || !n.isFinite ? t : formatComputedNumber(n);
+}
+
 String _date(dynamic raw) {
   final d = DateTime.tryParse('${raw ?? ''}');
   return d == null ? '' : intl.DateFormat('d MMM yyyy').format(d);

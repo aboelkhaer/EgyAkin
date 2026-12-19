@@ -174,7 +174,8 @@
             "treatment_templates": true,
             "lab_trends": true,
             "insights": true,
-            "ai_entry": false
+            "ai_entry": false,
+            "report": true
         }
     }
 }

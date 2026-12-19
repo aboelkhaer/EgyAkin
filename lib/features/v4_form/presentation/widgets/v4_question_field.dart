@@ -4,6 +4,7 @@ import 'package:egy_akin/features/v4_lookup/dictionary_lookup.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
+import '../../domain/computed_details.dart' show displayNumber;
 import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
 import 'computed_field.dart';
@@ -1096,7 +1097,7 @@ class _Readings extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '${r['value']}${question.unit == null ? '' : ' ${question.unit}'}',
+                    '${displayNumber(r['value'])}${question.unit == null ? '' : ' ${question.unit}'}',
                     style: type.label.copyWith(color: c.text),
                   ),
                 ],
