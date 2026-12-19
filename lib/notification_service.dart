@@ -7,6 +7,7 @@ import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/injection_container.dart' as di;
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -712,6 +713,15 @@ class NotificationServices {
               homeData: homeData,
             ).openCasesDue(navContext),
           );
+          return;
+        case 'monthly_report':
+          // Monthly report (P5-L7): opens My research.
+          if (!PatientApiSwitch.useV4) break;
+          HomeV4Navigation(
+            homeCubit: home,
+            doctor: doctor,
+            homeData: homeData,
+          ).openMyResearch();
           return;
         case 'group_join_declined':
         case 'group_member_removed':
