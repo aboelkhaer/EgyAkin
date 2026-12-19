@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/research_me_api.dart';
 
 typedef CertificateTrack =
@@ -73,15 +74,27 @@ class _CertificateCardState extends State<CertificateCard> {
       if (cert != null) {
         setState(
           () => _status = _status!.copyWith(
-            certificates: [cert, ..._status!.certificates],
+            // 200 for the same period returns the one already issued.
+            certificates: [
+              cert,
+              for (final c in _status!.certificates)
+                if (c.code != cert.code) c,
+            ],
             eligible: false,
           ),
         );
       } else {
         await _load();
       }
-    } catch (_) {
-      if (mounted) _snack(failed);
+    } catch (e) {
+      // 422: the rule is not met yet; the server says so and the progress
+      // is read again.
+      if (e is PatientApiException && e.failure == PatientApiFailure.invalid) {
+        if (mounted) _snack(e.message ?? failed);
+        await _load();
+      } else if (mounted) {
+        _snack(failed);
+      }
     } finally {
       if (mounted) setState(() => _requesting = false);
     }

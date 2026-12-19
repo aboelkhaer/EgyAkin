@@ -1,0 +1,30 @@
+{
+    "value": true,
+    "data": {
+        "certificates": [
+            {
+                "code": "K7MZ4QW9TB",
+                "kind": "contributor",
+                "period_from": "2025-12-20",
+                "period_to": "2026-12-19",
+                "cases": 14,
+                "complete_cases": 11,
+                "quality_pct": null,
+                "issued_at": "2026-12-19T09:00:00+00:00",
+                "revoked_at": null,
+                "pdf_url": "https://api.egyakin.com/api/v4/certificates/K7MZ4QW9TB/pdf?expires=1767096000&signature=3a91…",
+                "check_url": "https://egyakin.com/certificates/K7MZ4QW9TB"
+            }
+        ],
+        "progress": {
+            "cases": 14,
+            "complete_cases": 11,
+            "required_cases": 10,
+            "min_completeness": 80,
+            "eligible": false,
+            "period_from": "2025-12-20",
+            "period_to": "2026-12-19"
+        },
+        "public_contributor": false
+    }
+}

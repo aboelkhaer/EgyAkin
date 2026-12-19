@@ -1,0 +1,41 @@
+{
+    "value": true,
+    "data": {
+        "key": "first_case",
+        "title": "Before your first case",
+        "title_ar": "قبل حالتك الأولى",
+        "video_url": "https://youtu.be/example",
+        "active": true,
+        "required_before_first_case": true,
+        "required": true,
+        "completed": false,
+        "passed_at": null,
+        "questions": [
+            {
+                "id": 3,
+                "question": "Which identifier goes first?",
+                "question_ar": "أي معرّف يُدخل أولاً؟",
+                "options": [
+                    "Phone",
+                    "National ID",
+                    "Name"
+                ],
+                "options_ar": [
+                    "الهاتف",
+                    "الرقم القومي",
+                    "الاسم"
+                ]
+            },
+            {
+                "id": 4,
+                "question": "A lab you could not get?",
+                "question_ar": null,
+                "options": [
+                    "Leave it empty",
+                    "Mark it unknown"
+                ],
+                "options_ar": []
+            }
+        ]
+    }
+}
