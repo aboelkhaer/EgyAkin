@@ -1,0 +1,7 @@
+{
+    "value": false,
+    "message": "You have used today's 2 AI requests for this. They start again tomorrow; you can still enter the data by hand.",
+    "code": "ai_daily_cap",
+    "feature": "section_entry",
+    "limit": 2
+}

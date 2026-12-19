@@ -1,0 +1,118 @@
+{
+    "value": true,
+    "data": {
+        "balance": 11,
+        "monthly": {
+            "credits": 9,
+            "allowance": 10,
+            "renews_at": "2026-12-31T22:00:00.000000Z"
+        },
+        "earned": {
+            "credits": 0,
+            "this_month": 0,
+            "monthly_cap": 20,
+            "per_complete_case": 1
+        },
+        "granted": 2,
+        "purchased": 0,
+        "paused": "open",
+        "features": [
+            {
+                "key": "case_entry",
+                "name": "Whole-case entry",
+                "enabled": true,
+                "credit_cost": 1,
+                "free_daily": 5,
+                "free_left_today": 5,
+                "daily_cap": null,
+                "used_today": 0,
+                "monthly_cap": null,
+                "used_this_month": 0,
+                "paused": false,
+                "available": true
+            },
+            {
+                "key": "case_consultation",
+                "name": "AI consultation",
+                "enabled": true,
+                "credit_cost": 1,
+                "free_daily": null,
+                "free_left_today": null,
+                "daily_cap": null,
+                "used_today": 1,
+                "monthly_cap": null,
+                "used_this_month": 1,
+                "paused": false,
+                "available": true
+            },
+            {
+                "key": "section_entry",
+                "name": "Section voice and photos",
+                "enabled": true,
+                "credit_cost": 0,
+                "free_daily": null,
+                "free_left_today": null,
+                "daily_cap": 20,
+                "used_today": 0,
+                "monthly_cap": 300,
+                "used_this_month": 0,
+                "paused": false,
+                "available": true
+            },
+            {
+                "key": "community_tidy",
+                "name": "Tidy a community question",
+                "enabled": false,
+                "credit_cost": 0,
+                "free_daily": null,
+                "free_left_today": null,
+                "daily_cap": 10,
+                "used_today": 0,
+                "monthly_cap": null,
+                "used_this_month": 0,
+                "paused": false,
+                "available": false
+            }
+        ],
+        "ledger": [
+            {
+                "id": 3,
+                "delta": 2,
+                "kind": "granted",
+                "reason": "admin_grant",
+                "feature": null,
+                "patient_id": null,
+                "expires_at": null,
+                "created_at": "2026-12-18T21:40:47.000000Z"
+            },
+            {
+                "id": 2,
+                "delta": -1,
+                "kind": "monthly",
+                "reason": "spend",
+                "feature": "case_consultation",
+                "patient_id": 1,
+                "expires_at": null,
+                "created_at": "2026-12-18T21:40:47.000000Z"
+            },
+            {
+                "id": 1,
+                "delta": 10,
+                "kind": "monthly",
+                "reason": "monthly_allowance",
+                "feature": null,
+                "patient_id": null,
+                "expires_at": "2026-12-31T22:00:00.000000Z",
+                "created_at": "2026-12-18T21:40:47.000000Z"
+            }
+        ]
+    },
+    "meta": {
+        "ledger": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 20,
+            "total": 3
+        }
+    }
+}

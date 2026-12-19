@@ -3,6 +3,9 @@ import 'package:egy_akin/features/consultation_from_ai/data/models/get_ai_consul
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../../../../exports.dart';
+import '../../../../v4_ai/data/ai_api.dart';
+import '../../../../v4_ai/presentation/ai_credits_widgets.dart';
+import '../../../../v4_patient_api/patient_api_switch.dart';
 
 /// Desktop AI opinions page: the opinions newest first on the left, and a
 /// card with the remaining trials and Request on the right (above the list
@@ -21,6 +24,8 @@ class DesktopAiOpinions extends StatelessWidget {
     required this.onRequest,
     required this.onRetry,
     required this.scrollController,
+    this.v4Panel,
+    this.cachedId,
   });
 
   final bool isLoading;
@@ -44,6 +49,12 @@ class DesktopAiOpinions extends StatelessWidget {
   /// Loads older opinions when scrolled to the end.
   final ScrollController? scrollController;
 
+  /// v4: balance and refusal messages above the request card.
+  final Widget? v4Panel;
+
+  /// v4: the opinion just served from the saved answer.
+  final int? cachedId;
+
   static const double _sideWidth = 320;
   static const double _twoColumnMinWidth = 900;
 
@@ -63,12 +74,19 @@ class DesktopAiOpinions extends StatelessWidget {
       scrolls: false,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final request = _RequestCard(
+          final card = _RequestCard(
             trialCount: trialCount,
             isRequesting: isRequesting,
             enabled: !isLoading && errorMessage == null,
             onRequest: onRequest,
           );
+          final panel = v4Panel;
+          final Widget request = panel == null
+              ? card
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [panel, const SizedBox(height: AppSpace.md), card],
+                );
           final list = _list(context);
           if (constraints.maxWidth >= _twoColumnMinWidth) {
             return Row(
@@ -132,16 +150,25 @@ class DesktopAiOpinions extends StatelessWidget {
             child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           );
         }
-        return _OpinionCard(opinion: opinions[index]);
+        return _OpinionCard(
+          opinion: opinions[index],
+          cached: cachedId != null && opinions[index].id == cachedId,
+        );
       },
     );
   }
 }
 
 class _OpinionCard extends StatelessWidget {
-  const _OpinionCard({required this.opinion});
+  const _OpinionCard({required this.opinion, this.cached = false});
+
+  final bool cached;
 
   final ConsultationData opinion;
+
+  List<AiSection>? get _sections => PatientApiSwitch.useV4
+      ? AiSection.parseText(opinion.response ?? '')
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +214,15 @@ class _OpinionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpace.md),
+          // v4: the answer in its four sections (spec AI.2).
+          if (_sections case final sections?)
+            AiConsultationSections(
+              sections: sections,
+              cached: cached,
+              textColor: t.ink,
+              mutedColor: t.muted,
+            )
+          else
           MarkdownBody(
             data: opinion.response ?? '',
             styleSheet: MarkdownStyleSheet(

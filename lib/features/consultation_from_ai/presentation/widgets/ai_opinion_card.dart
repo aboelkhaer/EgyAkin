@@ -2,18 +2,28 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../../../exports.dart';
+import '../../../v4_ai/data/ai_api.dart';
+import '../../../v4_ai/presentation/ai_credits_widgets.dart';
+import '../../../v4_patient_api/patient_api_switch.dart';
 
 class AiOpinionCard extends StatelessWidget {
   final bool isDark;
   final String response;
   final String timeAgo;
 
+  /// v4: served from the saved answer (no credit).
+  final bool cached;
+
   const AiOpinionCard({
     super.key,
     required this.isDark,
     required this.response,
     required this.timeAgo,
+    this.cached = false,
   });
+
+  List<AiSection>? get _sections =>
+      PatientApiSwitch.useV4 ? AiSection.parseText(response) : null;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +94,15 @@ class AiOpinionCard extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 8.h),
+                      // v4: the answer in its four sections (spec AI.2).
+                      if (_sections case final sections?)
+                        AiConsultationSections(
+                          sections: sections,
+                          cached: cached,
+                          textColor: HomeDashboardColors.title(isDark),
+                          mutedColor: HomeDashboardColors.subtitle(isDark),
+                        )
+                      else
                       MarkdownBody(
                         data: response,
                         styleSheet: MarkdownStyleSheet(

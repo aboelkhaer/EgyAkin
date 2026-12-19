@@ -62,6 +62,8 @@ class AppAnalytics {
     'issue',
     'eligibility',
     'key',
+    'cached',
+    'balance',
   };
 
   static bool _enabled = false;

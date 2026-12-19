@@ -1,0 +1,7 @@
+{
+    "value": false,
+    "message": "AI help is paused for the rest of the month. You can still enter the data by hand.",
+    "code": "ai_paused",
+    "feature": "case_consultation",
+    "limit": null
+}

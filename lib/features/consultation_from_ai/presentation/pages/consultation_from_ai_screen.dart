@@ -6,7 +6,13 @@ import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_o
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/desktop/desktop_ai_opinions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
 import '../../../../exports.dart';
+import '../../../v4_ai/data/ai_api.dart';
+import '../../../v4_ai/presentation/ai_credits_widgets.dart';
+import '../../../v4_patient_api/patient_api_exception.dart';
+import '../../../v4_patient_api/patient_api_switch.dart';
 
 class ConsultationFromAiScreen extends StatefulWidget {
   final String patientId;
@@ -24,9 +30,90 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
   ConsultationFromAICubit? _cubit;
   bool showScrollToBottomFAB = false;
 
+  // v4 (spec AI.1/AI.2): balance, refusal messages and the cached pill.
+  AiApi? get _aiApi => PatientApiSwitch.useV4 && sl.isRegistered<AiApi>()
+      ? sl<AiApi>()
+      : null;
+  AiCredits? _credits;
+  AiRefusal? _refusal;
+  int? _cachedId;
+  bool _asking = false;
+
+  Future<void> _loadCredits() async {
+    final api = _aiApi;
+    if (api == null) return;
+    try {
+      final credits = await api.credits();
+      if (mounted) setState(() => _credits = credits);
+    } catch (_) {
+      // The balance card stays hidden; asking still works.
+    }
+  }
+
+  Future<void> _ask() async {
+    final cubit = context.read<ConsultationFromAICubit>();
+    final api = _aiApi;
+    if (api == null) {
+      cubit.sendAIConsultationRequest(widget.patientId);
+      return;
+    }
+    setState(() {
+      _asking = true;
+      _refusal = null;
+    });
+    try {
+      final answer = await api.consult(widget.patientId);
+      if (!mounted) return;
+      setState(() => _cachedId = answer.cached ? answer.id : null);
+      cubit.getAIConsultationHistory(widget.patientId);
+    } on AiRefusal catch (refusal) {
+      if (mounted) setState(() => _refusal = refusal);
+    } on PatientApiException catch (e) {
+      if (mounted) {
+        customSnackBar(
+          context: context,
+          message: e.message ?? context.tr(AppStrings.somethingWentWrong),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _asking = false);
+      unawaited(_loadCredits());
+    }
+  }
+
+  /// Balance card and the latest refusal (warning or info, never danger).
+  Widget? _v4Panel() {
+    if (_aiApi == null) return null;
+    final credits = _credits;
+    final cost = credits?.feature('case_consultation')?.costNow ?? 1;
+    final refusal =
+        _refusal ??
+        (credits != null && credits.balance <= 0 && cost > 0
+            ? const AiRefusal(code: AiRefusal.noCredits, message: '')
+            : null);
+    if (credits == null && refusal == null) return null;
+    return NewLookTheme(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (credits != null)
+            AiBalanceCard(
+              credits: credits,
+              onDetails: () => showAiCreditsSheet(context, credits),
+            ),
+          if (refusal != null) ...[
+            if (credits != null) const SizedBox(height: 8),
+            AiRefusalNotice(refusal: refusal),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    unawaited(_loadCredits());
     context
         .read<ConsultationFromAICubit>()
         .getAIConsultationHistory(widget.patientId);
@@ -115,10 +202,12 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
             cubit.loadMorePatients(widget.patientId);
           },
           trialCount: response?.trialCount ?? 0,
-          isRequesting: loaded?.$2 ?? false,
-          onRequest: () => cubit.sendAIConsultationRequest(widget.patientId),
+          isRequesting: (loaded?.$2 ?? false) || _asking,
+          onRequest: _ask,
           onRetry: () => cubit.getAIConsultationHistory(widget.patientId),
           scrollController: _cubit?.scrollController,
+          v4Panel: _v4Panel(),
+          cachedId: _cachedId,
         );
       },
     );
@@ -263,6 +352,9 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                                   return AiOpinionCard(
                                     isDark: isDark,
                                     response: aiHistory.response ?? '',
+                                    cached:
+                                        _cachedId != null &&
+                                        aiHistory.id == _cachedId,
                                     timeAgo: TimeAgoService.instance
                                         .formatTimeAgoFromString(
                                       aiHistory.createdAt.toString(),
@@ -332,16 +424,34 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                       __,
                       ___,
                     ) {
-                      return AiConsultationBottomCta(
+                      final panel = _v4Panel();
+                      final credits = _credits;
+                      final cta = AiConsultationBottomCta(
                         isDark: isDark,
                         trialCount: aiHistoryResponse.trialCount ?? 0,
-                        trialsLabel:
-                            '${context.tr(AppStrings.youHave)} ${aiHistoryResponse.trialCount ?? 0} ${context.tr(AppStrings.remainingTrial)}',
-                        actionLabel: context.tr(AppStrings.request),
-                        isLoading: isRequestAIOpinionLoading,
-                        onPressed: () {
-                          cubit.sendAIConsultationRequest(widget.patientId);
-                        },
+                        trialsLabel: credits != null
+                            ? context
+                                  .tr('AI credits: {n}')
+                                  .replaceAll('{n}', '${credits.balance}')
+                            : '${context.tr(AppStrings.youHave)} ${aiHistoryResponse.trialCount ?? 0} ${context.tr(AppStrings.remainingTrial)}',
+                        // Spec AI.1: the cost on the button.
+                        actionLabel: credits != null
+                            ? '${context.tr(AppStrings.request)} · ${aiCostLabel(context, credits.feature('case_consultation')?.costNow ?? 1)}'
+                            : context.tr(AppStrings.request),
+                        isLoading: isRequestAIOpinionLoading || _asking,
+                        onPressed: _ask,
+                      );
+                      if (panel == null) return cta;
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                            child: panel,
+                          ),
+                          cta,
+                        ],
                       );
                     },
                     orElse: () => const SizedBox.shrink(),
