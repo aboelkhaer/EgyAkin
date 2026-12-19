@@ -15,6 +15,7 @@ class AddPatientV4Screen extends StatelessWidget {
     required this.onOpenExisting,
     this.onPrintConsent,
     this.pickConsentPhoto,
+    this.pickCenter,
     this.notice,
   });
 
@@ -30,6 +31,9 @@ class AddPatientV4Screen extends StatelessWidget {
 
   /// Returns a photo path of the signed form, or null.
   final Future<String?> Function()? pickConsentPhoto;
+
+  /// Search or request a center (the case center is required).
+  final Future<v4.Center?> Function()? pickCenter;
 
   static const wideWidth = 900.0;
 
@@ -55,6 +59,7 @@ class AddPatientV4Screen extends StatelessWidget {
           _ConsentStep(
             onPrintConsent: onPrintConsent,
             pickConsentPhoto: pickConsentPhoto,
+            pickCenter: pickCenter,
           ),
         ];
         final titles = [
@@ -767,10 +772,15 @@ class _RegistriesStep extends StatelessWidget {
 }
 
 class _ConsentStep extends StatelessWidget {
-  const _ConsentStep({this.onPrintConsent, this.pickConsentPhoto});
+  const _ConsentStep({
+    this.onPrintConsent,
+    this.pickConsentPhoto,
+    this.pickCenter,
+  });
 
   final VoidCallback? onPrintConsent;
   final Future<String?> Function()? pickConsentPhoto;
+  final Future<v4.Center?> Function()? pickCenter;
 
   @override
   Widget build(BuildContext context) {
@@ -916,7 +926,12 @@ class _ConsentStep extends StatelessWidget {
           style: type.label.copyWith(color: c.text),
         ),
         const SizedBox(height: 8),
-        if (s.centers.isEmpty)
+        if (s.centers.isEmpty && pickCenter != null)
+          Text(
+            context.tr('Choose the hospital or center of this case.'),
+            style: type.small.copyWith(color: c.muted),
+          )
+        else if (s.centers.isEmpty)
           Text(
             context.tr('No center yet. You can add it later from the file.'),
             style: type.small.copyWith(color: c.muted),
@@ -958,6 +973,27 @@ class _ConsentStep extends StatelessWidget {
                 ),
               ),
             ),
+        if (pickCenter != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('add-pick-center'),
+              onPressed: () async {
+                final center = await pickCenter!();
+                if (center != null) cubit.pickCenter(center);
+              },
+              icon: Icon(Icons.search_rounded, size: 18, color: c.primary),
+              label: Text(
+                context.tr(
+                  s.centers.isEmpty ? 'Choose a center' : 'Another center',
+                ),
+                style: type.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.primary,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

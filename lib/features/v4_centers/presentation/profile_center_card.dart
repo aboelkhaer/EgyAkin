@@ -224,11 +224,15 @@ class CenterPicker extends StatefulWidget {
     required this.api,
     this.currentId,
     this.debounce = const Duration(milliseconds: 350),
+    this.title,
   });
 
   final CentersApi api;
   final String? currentId;
   final Duration debounce;
+
+  /// Sheet title; "Main center" when null (profile).
+  final String? title;
 
   @override
   State<CenterPicker> createState() => _CenterPickerState();
@@ -324,7 +328,7 @@ class _CenterPickerState extends State<CenterPicker> {
           Text(
             _requesting
                 ? context.tr('Request a new center')
-                : context.tr('Main center'),
+                : context.tr(widget.title ?? 'Main center'),
             style: type.heading2.copyWith(fontSize: 18, color: c.text),
           ),
           const SizedBox(height: 12),

@@ -426,6 +426,25 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     return null;
   }
 
+  /// The keys to send on create: the server opens what a registry implies
+  /// (HD → CKD + G5D) by itself and refuses them twice, so those are left
+  /// out; registries go before their stages.
+  List<String> _createKeys(AddPatientV4State s) {
+    final byServer = <String>{
+      for (final k in s.selected)
+        if (!s.implied.contains(k)) ...?_find(k)?.$1.implies,
+    };
+    final keys = [
+      for (final k in s.selected)
+        if (!(s.implied.contains(k) && byServer.contains(k))) k,
+    ];
+    bool isStage(String k) => _find(k)?.$2 != null;
+    return [
+      ...keys.where((k) => !isStage(k)),
+      ...keys.where(isStage),
+    ];
+  }
+
   void toggleClassification(String key) {
     final hit = _find(key);
     if (hit == null) return;
@@ -471,6 +490,18 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       emit(state.copyWith(consentPhoto: () => path));
   void setCenter(String? id) => emit(state.copyWith(centerId: () => id));
 
+  /// A center found or requested in the picker: listed (once) and chosen.
+  void pickCenter(Center center) => emit(
+    state.copyWith(
+      centers: [
+        center,
+        for (final c in state.centers)
+          if (c.id != center.id) c,
+      ],
+      centerId: () => center.id,
+    ),
+  );
+
   // Steps
 
   void goTo(AddPatientV4Step step) => emit(state.copyWith(step: step));
@@ -511,7 +542,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       if (s.department.trim().isNotEmpty) 'department': s.department.trim(),
       'center_id': s.centerId,
       'classifications': [
-        for (final k in s.selected) {'classification_key': k},
+        for (final k in _createKeys(s)) {'classification_key': k},
       ],
       'consent': {
         'method': s.consent?.name,
