@@ -207,8 +207,8 @@ void main() {
     final list = MyRegistry.listFromResponse(_mine);
     expect(list.first.cases, 42);
     expect(list.first.byStage.map((s) => s.label), ['G3b', 'G4']);
-    expect(list.first.about, '/registries/ckd');
-    expect(list.first.manage, '/registries/ckd/lead');
+    expect(list.first.about, '/tools/registries/ckd');
+    expect(list.first.manage, '/tools/registries/ckd/lead');
     expect(list.last.isLead, isFalse);
     final groups = RegistrySuggestion.grouped(
       RegistrySuggestion.listFromResponse(_suggestions),
@@ -269,7 +269,7 @@ void main() {
     expect(find.byKey(const ValueKey('registry-manage-aki')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('registry-manage-ckd')));
     await tester.tap(find.byKey(const ValueKey('registry-about-aki')));
-    expect(links, ['manage /registries/ckd/lead', 'about /registries/aki']);
+    expect(links, ['manage /tools/registries/ckd/lead', 'about /tools/registries/aki']);
     await tester.tap(find.byKey(const ValueKey('registry-card-aki')));
     expect(opened, ['aki']);
   }, variant: _looks);
