@@ -1605,6 +1605,7 @@
   "Could not save. Try again.": "Could not save. Try again.",
   "Confirm all unchanged ({n})": "Confirm all unchanged ({n})",
   "Save {n} changes": "Save {n} changes",
+  "Save 1 change": "Save 1 change",
   "Saving": "Saving",
   "Record deleted": "Record deleted",
   "Could not load the records.": "Could not load the records.",

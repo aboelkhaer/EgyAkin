@@ -459,6 +459,8 @@ class _SaveBar extends StatelessWidget {
             key: const ValueKey('section-save'),
             label: pending == 0
                 ? context.tr('Saved')
+                : pending == 1
+                ? context.tr('Save 1 change')
                 : context.tr('Save {n} changes').replaceAll('{n}', '$pending'),
             arrow: false,
             loading: saving,
