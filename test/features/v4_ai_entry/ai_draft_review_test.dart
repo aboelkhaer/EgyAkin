@@ -175,6 +175,24 @@ void main() {
     expect(d.expiresAt, isNotNull);
   });
 
+  test('contract draft: transcript, reading units, needs date', () {
+    final d = AiDraft.fromResponse(
+      jsonDecode(
+        File(
+          'test/fixtures/api/v4/contract/patient-ai-draft.json',
+        ).readAsStringSync(),
+      ),
+    );
+    expect(d.sourceText, startsWith('Admitted 3 days ago'));
+    final r0 = d.items.firstWhere((i) => i.id == '71.0');
+    expect(r0.isReading, isTrue);
+    expect(r0.unit, 'mg/dL');
+    expect(
+      d.items.firstWhere((i) => i.id == '71.1').state,
+      AiItemState.needsDate,
+    );
+  });
+
   test('guided prompts from the server sections', () {
     final list = GuidedPrompt.listFromResponse({
       'value': true,
@@ -244,6 +262,7 @@ void main() {
       expect(body['edited'], {'90': 'AKI on CKD'});
       expect(body['replace'], [80]);
       expect(body['reading_dates'], {'71.1': '2026-12-03'});
+      expect((body['accepted_readings'] as List).toSet(), {'71.0', '71.1'});
       expect(body['accepted_files'], isEmpty);
       expect(body['accepted_medications'], ['m1']);
       expect(cubit.state.phase, AiReviewPhase.applied);

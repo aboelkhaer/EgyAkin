@@ -1,0 +1,33 @@
+{
+    "value": true,
+    "data": {
+        "answers": [
+            20,
+            21
+        ],
+        "readings": [
+            "71.0"
+        ],
+        "medications": [
+            "m1"
+        ],
+        "files": [
+            "f1"
+        ],
+        "skipped": [
+            {
+                "key": "22",
+                "reason": "conflict"
+            },
+            {
+                "key": "71.1",
+                "reason": "needs_date"
+            }
+        ],
+        "completeness": {
+            "percent": 74,
+            "missing_count": 6,
+            "minimum_complete": true
+        }
+    }
+}

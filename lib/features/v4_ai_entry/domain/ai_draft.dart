@@ -152,6 +152,7 @@ class AiDraftItem {
                 isReading: true,
                 type: 'reading',
                 value: r['value'],
+                unit: _str(r['unit']),
                 date: _date(r['date']),
                 state: r['needs_date'] == true || _date(r['date']) == null
                     ? AiItemState.needsDate
@@ -429,6 +430,11 @@ class AiDraftDecision {
 
   Map<String, dynamic> toJson() => {
     'accepted': {for (final id in accepted) _qid(id)}.toList(),
+    // Only these readings are written; others of the same question are left.
+    'accepted_readings': [
+      for (final id in accepted)
+        if (id.contains('.')) id,
+    ],
     'edited': {
       for (final e in edited.entries)
         if (!e.key.contains('.')) '${_qid(e.key)}': e.value,
