@@ -48,15 +48,23 @@ class NLTabs extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: Text(
-                      labels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.label.copyWith(
-                        fontSize: 17,
-                        fontWeight:
-                            i == selected ? FontWeight.w700 : FontWeight.w500,
-                        color: i == selected ? c.text : c.muted,
+                    // A label that does not fit shrinks a little instead of
+                    // being cut with "…".
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          style: type.label.copyWith(
+                            fontSize: 17,
+                            fontWeight: i == selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: i == selected ? c.text : c.muted,
+                          ),
+                        ),
                       ),
                     ),
                   ),

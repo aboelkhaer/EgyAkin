@@ -196,18 +196,21 @@ class _NLTextFieldState extends State<NLTextField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label,
-                style: type.label.copyWith(color: c.text),
+        // No label and nothing at its end: no empty row above the field.
+        if (widget.label.isNotEmpty || widget.trailing != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: type.label.copyWith(color: c.text),
+                ),
               ),
-            ),
-            if (widget.trailing != null) widget.trailing!,
-          ],
-        ),
-        const SizedBox(height: 6),
+              if (widget.trailing != null) widget.trailing!,
+            ],
+          ),
+          const SizedBox(height: 6),
+        ],
         AnimatedContainer(
           duration: NewLookMetrics.reduceMotion(context)
               ? Duration.zero
