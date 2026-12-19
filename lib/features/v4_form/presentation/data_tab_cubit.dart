@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
@@ -421,6 +423,8 @@ class DataTabCubit extends Cubit<DataTabState> {
           },
         ),
       );
+      // 403 section_locked: the form is read again so the lock shows.
+      if (failure == PatientApiFailure.forbidden) unawaited(_refreshForms());
       return false;
     }
   }

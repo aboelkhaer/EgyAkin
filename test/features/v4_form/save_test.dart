@@ -218,8 +218,12 @@ void main() {
     final c = _cubit(server);
     await c.load();
     c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+    final before = server.loads;
     expect(await c.saveSection('7', '6'), false);
     expect(c.state.saveErrors['7:6'], SectionSaveError.locked);
+    // The form is read again so the lock shows (403 section_locked).
+    await pumpEventQueue();
+    expect(server.loads, before + 1);
     await c.close();
 
     final locked = _Server()..locked = true;
