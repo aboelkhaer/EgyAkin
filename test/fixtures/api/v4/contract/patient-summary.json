@@ -6,70 +6,86 @@
                 "value": 38.2,
                 "unit": "mL/min/1.73m²",
                 "date": "2026-11-28",
-                "status": "ok"
+                "status": "ok",
+                "reason": null,
+                "missing": [],
+                "detail": null
             },
             "egfr_ckd_epi_basal": {
                 "value": 52.0,
                 "unit": "mL/min/1.73m²",
                 "date": "2025-03-02",
-                "status": "ok"
+                "status": "ok",
+                "reason": null,
+                "missing": [],
+                "detail": null
             },
             "egfr_ckd_epi_discharge": {
                 "value": null,
-                "unit": null,
+                "unit": "mL/min/1.73m²",
                 "date": null,
-                "status": "not_computable"
+                "status": "not_computable",
+                "reason": "missing_inputs",
+                "missing": [],
+                "detail": null
             },
             "egfr_sobh_current": {
-                "value": null,
-                "unit": null,
-                "date": null,
-                "status": "not_computable"
-            },
-            "crcl": {
-                "value": null,
-                "unit": null,
-                "date": null,
-                "status": "not_computable"
+                "value": 41.0,
+                "unit": "mL/min/1.73m²",
+                "date": "2026-11-28",
+                "status": "ok",
+                "reason": null,
+                "missing": [],
+                "detail": null
             },
             "bmi": {
                 "value": 27.4,
                 "unit": "kg/m²",
                 "date": "2026-11-28",
-                "status": "ok"
-            },
-            "map": {
-                "value": null,
-                "unit": null,
-                "date": null,
-                "status": "not_computable"
-            },
-            "aki_stage": {
-                "value": null,
-                "unit": null,
-                "date": null,
-                "status": "not_computable"
+                "status": "ok",
+                "reason": null,
+                "missing": [],
+                "detail": null
             },
             "albuminuria": {
                 "value": null,
                 "unit": null,
                 "date": null,
-                "status": "not_computable"
+                "status": "not_computable",
+                "reason": "missing_inputs",
+                "missing": [
+                    "ACR"
+                ],
+                "detail": "Missing: ACR"
+            },
+            "kfre": {
+                "value": null,
+                "unit": "%",
+                "date": null,
+                "status": "not_computable",
+                "reason": "pending_review",
+                "missing": [],
+                "detail": "Waiting for medical review."
             }
         },
         "trends": [
             {
                 "question_id": 71,
+                "code": "creatinine",
                 "label": "Creatinine",
                 "unit": "mg/dL",
+                "low": 0.6,
+                "high": 1.2,
                 "points": [
                     {
                         "date": "2026-10-01",
-                        "value": 3.4
+                        "value": 3.4,
+                        "out_of_range": true
                     },
                     {
                         "date": "2026-11-28",
-                        "value": 2.1
+                        "value": 2.1,
+                        "out_of_range": true
                     }
                 ]
             }
@@ -77,15 +93,15 @@
         "todo": [
             {
                 "key": "missing_core",
-                "label": "Add the basal creatinine",
+                "label": "Add: Basal creatinine",
                 "section_id": 6,
                 "episode_id": 7
             },
             {
                 "key": "follow_up",
-                "label": "3-month follow-up due 18 Jan",
-                "section_id": 8,
-                "episode_id": 9
+                "label": "Follow-up due 18 Jan",
+                "section_id": null,
+                "episode_id": 7
             }
         ],
         "discussion": {

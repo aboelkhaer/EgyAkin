@@ -15,8 +15,8 @@ void main() {
     expect(s.hasKidneyFunction, isTrue);
     expect(s.kidneyFunction.first.key, 'egfr_ckd_epi_current');
     expect(s.valueOf('egfr_ckd_epi_current')!.valueText, '38.2');
-    expect(s.valueOf('crcl')!.computable, isFalse);
-    expect(s.valueOf('crcl')!.hasValue, isFalse);
+    expect(s.valueOf('egfr_ckd_epi_discharge')!.computable, isFalse);
+    expect(s.valueOf('egfr_ckd_epi_discharge')!.hasValue, isFalse);
     expect(s.trends.single.label, 'Creatinine');
     expect(s.trends.single.direction, -1);
     expect(s.trends.single.latest!.value, 2.1);
@@ -72,7 +72,7 @@ void main() {
 
   test('files fixture', () {
     final files = PatientFileItem.listFromResponse(_c('patient-files.json'));
-    expect(files.map((f) => f.id), ['upload-88', 'report-12']);
+    expect(files.map((f) => f.id), ['upload-88-0', 'report-12']);
     expect(files.first.kind, PatientFileKind.upload);
     expect(files.first.isPdf, isTrue);
     expect(files.first.createdBy, 'Dr. Mona Saleh');

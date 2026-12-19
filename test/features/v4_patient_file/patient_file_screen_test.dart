@@ -231,7 +231,7 @@ void main() {
     expect(find.text('Check potassium tomorrow.'), findsOneWidget);
     // The server's to-do list replaces the worked-out rows.
     expect(find.byKey(const ValueKey('todo-follow-up')), findsNothing);
-    expect(find.text('Add the basal creatinine'), findsOneWidget);
+    expect(find.text('Add: Basal creatinine'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('todo-item-0')));
     await tester.tap(find.byKey(const ValueKey('todo-item-0')));
     expect(openedToDo?.sectionId, '6');
