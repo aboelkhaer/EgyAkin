@@ -1,0 +1,5 @@
+{
+    "value": false,
+    "message": "This draft was already applied, discarded or has expired.",
+    "code": "draft_closed"
+}
