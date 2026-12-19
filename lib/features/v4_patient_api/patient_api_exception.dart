@@ -26,6 +26,7 @@ class PatientApiException implements Exception {
     this.errors = const {},
     this.card,
     this.retryAfter,
+    this.training,
   });
 
   final PatientApiFailure failure;
@@ -35,6 +36,9 @@ class PatientApiException implements Exception {
   final Map<String, List<String>> errors;
   final PatientCard? card;
   final Duration? retryAfter;
+
+  /// 403 on create: the training to finish first, e.g. `first_case`.
+  final String? training;
 
   factory PatientApiException.fromDio(DioException e) {
     final status = e.response?.statusCode;
@@ -72,6 +76,7 @@ class PatientApiException implements Exception {
       errors: errors,
       card: PatientCard.fromJson(map['card']),
       retryAfter: retry == null ? null : Duration(seconds: retry.toInt()),
+      training: map['training']?.toString(),
     );
   }
 

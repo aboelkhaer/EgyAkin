@@ -78,6 +78,7 @@ class _Api implements AddPatientApi {
     return switch (createStatus) {
       409 => throw _http(409, 'patients-create-duplicate.json'),
       422 => throw _http(422, 'patients-create-invalid.json'),
+      403 => throw _http(403, 'patient-create-training-required.json'),
       _ => '${_c('patients-create.json')['data']['id']}',
     };
   }
@@ -211,6 +212,29 @@ void main() {
         },
       });
       expect(api.uploads, ['45:/tmp/consent.jpg']);
+      await c.close();
+    });
+
+    test('403 training required opens the training (P5-L8)', () async {
+      final api = _Api()..createStatus = 403;
+      final asked = <String>[];
+      final c = AddPatientV4Cubit(
+        api,
+        debounce: Duration.zero,
+        onTrainingRequired: asked.add,
+      );
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      _fillIdentity(c);
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..goTo(AddPatientV4Step.consent);
+      await c.create();
+      expect(asked, ['first_case']);
+      expect(c.state.message, startsWith('Please finish the short training'));
+      expect(c.state.createdId, isNull);
       await c.close();
     });
 

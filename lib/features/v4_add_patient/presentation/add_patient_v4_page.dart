@@ -8,6 +8,8 @@ import '../../v4_centers/data/centers_api.dart';
 import '../../v4_centers/presentation/assistant_banner.dart';
 import '../../v4_form/data/remembered_answers.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
+import '../../v4_research/data/research_me_api.dart';
+import '../../v4_research/presentation/training_page.dart';
 import 'add_patient_v4_cubit.dart';
 import 'add_patient_v4_screen.dart';
 import 'find_patient_screen.dart';
@@ -86,6 +88,17 @@ class AddPatientV4Page extends StatelessWidget {
           if (text('168') != null) 'department': text('168')!,
         },
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+        // The server still asks for the training (stale local "done").
+        onTrainingRequired: sl.isRegistered<ResearchMeApi>()
+            ? (key) => unawaited(
+                openRequiredTraining(
+                  context,
+                  api: sl<ResearchMeApi>(),
+                  doctorId: doctorId,
+                  key: key,
+                ),
+              )
+            : null,
       )..load(),
       child: _Prefill(
         typeKey: initialTypeKey,

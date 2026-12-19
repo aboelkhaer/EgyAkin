@@ -217,6 +217,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     this.debounce = const Duration(milliseconds: 400),
     Map<String, String> remembered = const {},
     void Function(String event, Map<String, Object> props)? track,
+    this.onTrainingRequired,
   }) : _track = track ?? ((_, __) {}),
        super(
          AddPatientV4State(
@@ -232,6 +233,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   final AddPatientApi _api;
   final Duration debounce;
   final void Function(String event, Map<String, Object> props) _track;
+
+  /// 403 with `training` on create: open that training (P5-L8).
+  final void Function(String key)? onTrainingRequired;
   Timer? _idTimer;
   Timer? _phoneTimer;
   int _lookupSeq = 0;
@@ -583,6 +587,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
                   : (e.message ?? "Couldn't save. Try again."),
             ),
           );
+          final training = e.training;
+          if (e.failure == PatientApiFailure.forbidden && training != null) {
+            onTrainingRequired?.call(training);
+          }
       }
     } catch (_) {
       if (!isClosed) {

@@ -15,6 +15,9 @@ const kFirstCaseTraining = 'first_case';
 abstract class TrainingDoneStore {
   bool isDone(String doctorId, String key);
   Future<void> markDone(String doctorId, String key);
+
+  /// Forgets a stale "done" (the server still asks for the training).
+  Future<void> clear(String doctorId, String key);
 }
 
 class PrefsTrainingDoneStore implements TrainingDoneStore {
@@ -32,6 +35,10 @@ class PrefsTrainingDoneStore implements TrainingDoneStore {
   @override
   Future<void> markDone(String doctorId, String key) =>
       _prefs.setBool(_id(doctorId, key), true);
+
+  @override
+  Future<void> clear(String doctorId, String key) =>
+      _prefs.remove(_id(doctorId, key));
 }
 
 class MemoryTrainingDoneStore implements TrainingDoneStore {
@@ -43,6 +50,53 @@ class MemoryTrainingDoneStore implements TrainingDoneStore {
   @override
   Future<void> markDone(String doctorId, String key) async =>
       done.add('$doctorId|$key');
+
+  @override
+  Future<void> clear(String doctorId, String key) async =>
+      done.remove('$doctorId|$key');
+}
+
+/// The server refused a new case until [key] is done (403 with
+/// `training`): forgets the local "done", then opens the training over
+/// the current page so the form keeps what was typed. Returns true when
+/// it was passed.
+Future<bool> openRequiredTraining(
+  BuildContext context, {
+  required ResearchMeApi api,
+  required String doctorId,
+  String key = kFirstCaseTraining,
+  TrainingDoneStore? store,
+  TrainingTrack? track,
+  WidgetBuilder? videoBuilder,
+}) async {
+  final done = store ?? PrefsTrainingDoneStore(sl<SharedPreferences>());
+  final navigator = Navigator.of(context);
+  await done.clear(doctorId, key);
+  Training? t;
+  try {
+    t = await api.training(key);
+  } catch (_) {
+    return false;
+  }
+  if (t == null || t.questions.isEmpty) return false;
+  final training = t;
+  final passed = await navigator.push<bool>(
+    MaterialPageRoute(
+      builder: (page) => NewLookTheme(
+        child: TrainingPage(
+          training: training,
+          api: api,
+          track: track,
+          videoBuilder: videoBuilder,
+          onPassed: () async {
+            await done.markDone(doctorId, key);
+            if (page.mounted) Navigator.of(page).pop(true);
+          },
+        ),
+      ),
+    ),
+  );
+  return passed == true;
 }
 
 /// Shows the training before [child] once, when the server says it is
