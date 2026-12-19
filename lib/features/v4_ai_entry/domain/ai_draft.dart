@@ -1,8 +1,14 @@
-// Whole-case AI entry (Phase 4 task 22, P4-L7). Shapes assumed until the
-// server lands them (reported to the coordinator 18 Dec):
-// draft {id, status, input_type, episode_id, expires_at, message,
-// source {text, files}, sections [{id, name, name_ar, items [...]}],
-// medications [...]}; apply {accepted, edited, dates, accepted_medications}.
+// Whole-case AI entry (Phase 4 task 22, P4-L7). Server shapes (P4-L7):
+// draft {id, patient_id, episode_id, input_type, status
+// ready|applied|discarded|expired, anchor_date, sections [{section_id, name,
+// items [{question_id, question, type, value, other, status new|conflict,
+// current {value, other}, evidence, confidence} | {type: repeatable,
+// readings [{key, value, date, needs_date, evidence}], duplicates_skipped}]}],
+// medications [{id, name_text, …}], files [{id, name, kind, question_id,
+// date}], expires_at}; apply {accepted [qid], edited {qid: value},
+// replace [qid], accepted_medications, accepted_files, reading_dates
+// {key: Y-m-d}}. An answer's item id is its question id; a reading's is its
+// key ("71.0"). The older assumed shape (id, label, state …) still parses.
 
 String? _str(dynamic v) {
   final s = v?.toString().trim();
@@ -33,7 +39,8 @@ enum AiDraftStatus {
   static AiDraftStatus parse(dynamic raw) => switch (_str(raw)) {
     'processing' || 'pending' || 'queued' => processing,
     'applied' => applied,
-    'discarded' => discarded,
+    // An expired draft is closed like a discarded one.
+    'discarded' || 'expired' => discarded,
     'failed' => failed,
     _ => ready,
   };
@@ -123,6 +130,61 @@ class AiDraftItem {
     _ => '$v',
   };
 
+  /// One server item: an answer, or every reading of a repeatable.
+  static List<AiDraftItem> listFromJson(dynamic raw) {
+    if (raw is! Map) return const [];
+    if (raw['id'] != null && raw['label'] != null) {
+      return [?fromJson(raw)];
+    }
+    final qid = _str(raw['question_id']);
+    final label = _str(raw['question']);
+    if (qid == null || label == null) return const [];
+    final readings = raw['readings'];
+    if (raw['type'] == 'repeatable' || readings is List) {
+      return [
+        if (readings is List)
+          for (final r in readings)
+            if (r is Map && _str(r['key']) != null)
+              AiDraftItem(
+                id: _str(r['key'])!,
+                questionId: qid,
+                label: label,
+                isReading: true,
+                type: 'reading',
+                value: r['value'],
+                date: _date(r['date']),
+                state: r['needs_date'] == true || _date(r['date']) == null
+                    ? AiItemState.needsDate
+                    : AiItemState.filled,
+                evidence: _str(r['evidence']) ?? _str(raw['evidence']),
+                confidence: _num(raw['confidence']),
+              ),
+      ];
+    }
+    final current = raw['current'];
+    String? shown(dynamic value, dynamic other) =>
+        _str(other) ?? _str(value is List ? value.join(', ') : value);
+    return [
+      AiDraftItem(
+        id: qid,
+        questionId: qid,
+        label: label,
+        type: _str(raw['type']),
+        value: raw['value'],
+        display: shown(raw['value'], raw['other']),
+        state: raw['status'] == 'conflict'
+            ? AiItemState.conflict
+            : AiItemState.filled,
+        savedValue: current is Map ? current['value'] : null,
+        savedDisplay: current is Map
+            ? shown(current['value'], current['other'])
+            : null,
+        evidence: _str(raw['evidence']),
+        confidence: _num(raw['confidence']),
+      ),
+    ];
+  }
+
   static AiDraftItem? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['id']);
@@ -165,7 +227,7 @@ class AiDraftSection {
 
   static AiDraftSection? fromJson(dynamic raw) {
     if (raw is! Map) return null;
-    final id = _str(raw['id']);
+    final id = _str(raw['section_id']) ?? _str(raw['id']);
     final name = _str(raw['name']);
     if (id == null || name == null) return null;
     final items = raw['items'];
@@ -174,7 +236,7 @@ class AiDraftSection {
       name: name,
       nameAr: _str(raw['name_ar']),
       items: items is List
-          ? items.map(AiDraftItem.fromJson).whereType<AiDraftItem>().toList()
+          ? items.expand(AiDraftItem.listFromJson).toList()
           : const [],
     );
   }
@@ -231,9 +293,12 @@ class AiDraftMedication {
 }
 
 class AiDraftFile {
-  const AiDraftFile({required this.name, this.kind, this.url});
+  const AiDraftFile({required this.name, this.id, this.kind, this.url});
 
   final String name;
+
+  /// Sent back in `accepted_files` to keep it on the patient.
+  final String? id;
   final String? kind;
   final String? url;
 
@@ -243,6 +308,7 @@ class AiDraftFile {
     if (name == null) return null;
     return AiDraftFile(
       name: name,
+      id: _str(raw['id']),
       kind: _str(raw['kind']),
       url: _str(raw['url']),
     );
@@ -299,7 +365,11 @@ class AiDraft {
     final source = d['source'];
     final sections = d['sections'];
     final meds = d['medications'];
-    final files = source is Map ? source['files'] : null;
+    final files = d['files'] is List
+        ? d['files']
+        : source is Map
+        ? source['files']
+        : null;
     return AiDraft(
       id: id,
       status: AiDraftStatus.parse(d['status']),
@@ -307,7 +377,7 @@ class AiDraft {
       episodeId: _str(d['episode_id']),
       expiresAt: _date(d['expires_at']),
       message: _str(d['message']),
-      sourceText: source is Map ? _str(source['text']) : null,
+      sourceText: source is Map ? _str(source['text']) : _str(d['transcript']),
       files: files is List
           ? files.map(AiDraftFile.fromJson).whereType<AiDraftFile>().toList()
           : const [],
@@ -334,18 +404,39 @@ class AiDraftDecision {
     this.edited = const {},
     this.dates = const {},
     this.medications = const {},
+    this.replace = const {},
+    this.files = const {},
   });
 
+  /// Item ids: a question id, or a reading key ("71.0").
   final Set<String> accepted;
   final Map<String, String> edited;
+
+  /// Reading key → the date the doctor gave.
   final Map<String, DateTime> dates;
   final Set<String> medications;
 
+  /// Conflicts where the doctor took the new value (item ids).
+  final Set<String> replace;
+
+  /// Draft file ids to keep on the patient.
+  final Set<String> files;
+
+  static Object _qid(String itemId) {
+    final q = itemId.split('.').first;
+    return int.tryParse(q) ?? q;
+  }
+
   Map<String, dynamic> toJson() => {
-    'accepted': accepted.toList(),
-    'edited': edited,
-    'dates': {for (final e in dates.entries) e.key: dayText(e.value)},
+    'accepted': {for (final id in accepted) _qid(id)}.toList(),
+    'edited': {
+      for (final e in edited.entries)
+        if (!e.key.contains('.')) '${_qid(e.key)}': e.value,
+    },
+    'replace': {for (final id in replace) _qid(id)}.toList(),
+    'reading_dates': {for (final e in dates.entries) e.key: dayText(e.value)},
     'accepted_medications': medications.toList(),
+    'accepted_files': files.toList(),
   };
 }
 
@@ -368,6 +459,25 @@ class GuidedPrompt {
 
   static List<GuidedPrompt> listFromResponse(dynamic body) {
     final d = _data(body);
+    // Server: {sections [{section_id, prompts [{question_id, prompt}]}],
+    // medications_prompt}.
+    if (d is Map) {
+      final sections = d['sections'];
+      final meds = _str(d['medications_prompt']);
+      return [
+        if (sections is List)
+          for (final s in sections)
+            if (s is Map && s['prompts'] is List)
+              for (final p in s['prompts'] as List)
+                if (p is Map && _str(p['prompt']) != null)
+                  GuidedPrompt(
+                    prompt: _str(p['prompt'])!,
+                    questionId: _str(p['question_id']),
+                    sectionId: _str(s['section_id']),
+                  ),
+        if (meds != null) GuidedPrompt(prompt: meds),
+      ];
+    }
     if (d is! List) return const [];
     return [
       for (final raw in d)

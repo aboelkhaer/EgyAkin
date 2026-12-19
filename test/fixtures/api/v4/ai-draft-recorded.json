@@ -1,0 +1,614 @@
+{
+    "value": true,
+    "data": {
+        "id": 1,
+        "patient_id": 875,
+        "episode_id": 4,
+        "input_type": "text",
+        "status": "ready",
+        "anchor_date": "2026-12-19",
+        "sections": [
+            {
+                "section_id": 1,
+                "name": "Patient History",
+                "items": [
+                    {
+                        "question_id": 2,
+                        "question": "Hospital",
+                        "type": "select",
+                        "value": "Others",
+                        "other": "Sample unmatched value",
+                        "status": "conflict",
+                        "current": {
+                            "value": "Others",
+                            "other": "Mansoura University Hospital",
+                            "state": "answered"
+                        },
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 168,
+                        "question": "Department?",
+                        "type": "select",
+                        "value": "Others",
+                        "other": "Sample unmatched value",
+                        "status": "conflict",
+                        "current": {
+                            "value": "Others",
+                            "other": "Nephrology",
+                            "state": "answered"
+                        },
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 3,
+                        "question": "Collected data from",
+                        "type": "select",
+                        "value": "Patient himself",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 7,
+                        "question": "Age",
+                        "type": "string",
+                        "value": "Sample value for: Age",
+                        "other": null,
+                        "status": "conflict",
+                        "current": {
+                            "value": "40",
+                            "other": null,
+                            "state": "answered"
+                        },
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 9,
+                        "question": "Occupation",
+                        "type": "select",
+                        "value": "No job",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 10,
+                        "question": "Residency",
+                        "type": "select",
+                        "value": "Urban",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 11,
+                        "question": "Governorate",
+                        "type": "select",
+                        "value": "Others",
+                        "other": "Sample unmatched value",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 12,
+                        "question": "Marital status",
+                        "type": "select",
+                        "value": "Married",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 142,
+                        "question": "Children",
+                        "type": "string",
+                        "value": "Sample value for: Children",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 13,
+                        "question": "Educational level",
+                        "type": "select",
+                        "value": "Non",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 14,
+                        "question": "Special habits of the patient?",
+                        "type": "multiple",
+                        "value": [
+                            "NO",
+                            "Others"
+                        ],
+                        "other": "Sample other text",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 15,
+                        "question": "special_habits_of_the_patient_other_field",
+                        "type": "string",
+                        "value": "Sample value for: special_habits_of_the_patient_other_field",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 16,
+                        "question": "Does the patient have DM?",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 17,
+                        "question": "If the patient has DM, what is the duration in years?",
+                        "type": "string",
+                        "value": "Sample value for: If the patient has DM, what is the duration in years?",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 18,
+                        "question": "Does the patient have HTN?",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 19,
+                        "question": "If the patient has HTN, what is the duration in years?",
+                        "type": "string",
+                        "value": "Sample value for: If the patient has HTN, what is the duration in years?",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 149,
+                        "question": "Black race",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 86,
+                "name": "Registration",
+                "items": [
+                    {
+                        "question_id": 559,
+                        "question": "Date of birth",
+                        "type": "date",
+                        "value": "2024-06-10",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 560,
+                        "question": "Kidney diagnosis date",
+                        "type": "date",
+                        "value": "2024-06-10",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 561,
+                        "question": "Diagnostic certainty",
+                        "type": "select",
+                        "value": "Confirmed",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 87,
+                "name": "History",
+                "items": [
+                    {
+                        "question_id": 562,
+                        "question": "Family history of kidney disease",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 564,
+                        "question": "Parental consanguinity",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 565,
+                        "question": "Smoking status",
+                        "type": "select",
+                        "value": "Never",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 567,
+                        "question": "Drug allergy status",
+                        "type": "select",
+                        "value": "Yes",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 88,
+                "name": "Follow-up",
+                "items": [
+                    {
+                        "question_id": 569,
+                        "question": "Functional status",
+                        "type": "select",
+                        "value": "Independent",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 97,
+                "name": "History",
+                "items": [
+                    {
+                        "question_id": 598,
+                        "question": "Maintenance HD initiation date",
+                        "type": "date",
+                        "value": "2024-06-10",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 600,
+                        "question": "Initiation circumstances",
+                        "type": "select",
+                        "value": "Planned",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 98,
+                "name": "Prescription",
+                "items": [
+                    {
+                        "question_id": 601,
+                        "question": "Maintenance modality",
+                        "type": "select",
+                        "value": "HD",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 602,
+                        "question": "Sessions per week",
+                        "type": "string",
+                        "value": "Sample value for: Sessions per week",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 603,
+                        "question": "Session duration",
+                        "type": "string",
+                        "value": "Sample value for: Session duration",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 604,
+                        "question": "Dialyzer flux",
+                        "type": "select",
+                        "value": "Other",
+                        "other": "Sample unmatched value",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 605,
+                        "question": "Dialyzer surface area",
+                        "type": "string",
+                        "value": "Sample value for: Dialyzer surface area",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 606,
+                        "question": "Blood flow rate",
+                        "type": "string",
+                        "value": "Sample value for: Blood flow rate",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 607,
+                        "question": "Dialysate flow rate",
+                        "type": "string",
+                        "value": "Sample value for: Dialysate flow rate",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 608,
+                        "question": "Dialysate potassium",
+                        "type": "string",
+                        "value": "Sample value for: Dialysate potassium",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 609,
+                        "question": "Dialysate calcium",
+                        "type": "string",
+                        "value": "Sample value for: Dialysate calcium",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 610,
+                        "question": "Dialysate sodium",
+                        "type": "string",
+                        "value": "Sample value for: Dialysate sodium",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 611,
+                        "question": "Dialysate bicarbonate",
+                        "type": "string",
+                        "value": "Sample value for: Dialysate bicarbonate",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 612,
+                        "question": "Anticoagulation",
+                        "type": "select",
+                        "value": "Other",
+                        "other": "Sample unmatched value",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 99,
+                "name": "Access",
+                "items": [
+                    {
+                        "question_id": 614,
+                        "question": "Access creation date",
+                        "type": "date",
+                        "value": "2024-06-10",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 615,
+                        "question": "Access maturity",
+                        "type": "select",
+                        "value": "Mature",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 795,
+                        "question": "Current vascular access type",
+                        "type": "select",
+                        "value": "AV fistula",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 796,
+                        "question": "Access site",
+                        "type": "select",
+                        "value": "Other",
+                        "other": "Sample unmatched value",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 103,
+                "name": "Complications",
+                "items": [
+                    {
+                        "question_id": 630,
+                        "question": "Intradialytic complication",
+                        "type": "multiple",
+                        "value": [
+                            "Hypotension",
+                            "None",
+                            "Other"
+                        ],
+                        "other": "Sample other text",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 104,
+                "name": "Infection",
+                "items": [
+                    {
+                        "question_id": 631,
+                        "question": "HBV vaccination status",
+                        "type": "select",
+                        "value": "Complete",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    },
+                    {
+                        "question_id": 633,
+                        "question": "HCV RNA",
+                        "type": "select",
+                        "value": "Detected",
+                        "other": null,
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            },
+            {
+                "section_id": 106,
+                "name": "Outcome",
+                "items": [
+                    {
+                        "question_id": 636,
+                        "question": "Reason HD discontinued",
+                        "type": "select",
+                        "value": "Other",
+                        "other": "Sample unmatched value",
+                        "status": "new",
+                        "current": null,
+                        "evidence": null,
+                        "confidence": null
+                    }
+                ]
+            }
+        ],
+        "medications": [],
+        "files": [],
+        "applied": null,
+        "expires_at": "2026-12-26T11:33:07+02:00",
+        "created_at": "2026-12-19T11:33:07+02:00"
+    }
+}

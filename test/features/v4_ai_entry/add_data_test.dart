@@ -216,8 +216,8 @@ void main() {
     expect(input.inputType, 'text');
     expect(input.episodeId, '7');
     expect(input.saveFiles, isFalse);
-    expect(store.ids['45'], 'd1');
-    expect(result?.id, 'd1');
+    expect(store.ids['45'], '12');
+    expect(result?.id, '12');
     expect(events['ai_draft_started'], {'input_type': 'text', 'files': 0});
     expect(tester.takeException(), isNull);
   }, variant: _looks);
@@ -287,7 +287,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add-data-retry')));
     await tester.pumpAndSettle();
     expect(api.inputs, hasLength(2));
-    expect(store.ids['45'], 'd1');
+    expect(store.ids['45'], '12');
   });
 
   testWidgets('uploading then reading, with "you can leave"', (tester) async {
@@ -419,14 +419,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('ai-apply')));
     await tester.pumpAndSettle();
-    expect(api.calls, contains('apply d1'));
+    expect(api.calls, contains('apply 12'));
     expect(applied, isTrue);
     expect(store.ids, isEmpty);
   });
 
   testWidgets('pending draft banner reopens the kept draft', (tester) async {
     final api = _Api();
-    final store = MemoryPendingAiDraftStore()..ids['45'] = 'd1';
+    final store = MemoryPendingAiDraftStore()..ids['45'] = '12';
     final entry = AiEntry(
       api: api,
       patientId: '45',
@@ -451,10 +451,10 @@ void main() {
     expect(find.byKey(const ValueKey('ai-pending-banner')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ai-pending-review')));
     await tester.pumpAndSettle();
-    expect(api.calls, ['get d1']);
+    expect(api.calls, ['get 12']);
     await tester.tap(find.byKey(const ValueKey('ai-discard')));
     await tester.pumpAndSettle();
-    expect(api.calls, contains('discard d1'));
+    expect(api.calls, contains('discard 12'));
     expect(find.byKey(const ValueKey('ai-pending-banner')), findsNothing);
   });
 }
