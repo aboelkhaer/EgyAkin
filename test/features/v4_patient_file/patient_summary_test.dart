@@ -27,6 +27,15 @@ void main() {
     expect(s.hasDiscussion, isTrue);
   });
 
+  test('a text value (bp_percentile, P6-L2) is kept as text', () {
+    final v = CalculatedValue.fromJson('bp_percentile', {
+      'value': 'Stage 1 hypertension',
+      'status': 'computed',
+    })!;
+    expect(v.hasValue, isTrue);
+    expect(v.valueText, 'Stage 1 hypertension');
+  });
+
   test('every value not computable hides the kidney card', () {
     final s = PatientSummary.fromResponse({
       'value': true,
