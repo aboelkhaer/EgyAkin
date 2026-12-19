@@ -389,4 +389,34 @@ void main() {
       expect(find.text('add patient'), findsOneWidget);
     }
   }, variant: desktopWidths);
+
+  testWidgets('403 on create: stale "done" cleared, training opened', (
+    tester,
+  ) async {
+    final api = _Api();
+    final store = MemoryTrainingDoneStore();
+    await store.markDone('9', kFirstCaseTraining);
+    await _pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            key: const ValueKey('save'),
+            onPressed: () => openRequiredTraining(
+              context,
+              api: api,
+              doctorId: '9',
+              store: store,
+              videoBuilder: (_) => const SizedBox(height: 90),
+            ),
+            child: const Text('save'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('save')));
+    await tester.pumpAndSettle();
+    expect(store.isDone('9', kFirstCaseTraining), isFalse);
+    expect(find.byKey(const ValueKey('training-video')), findsOneWidget);
+  }, variant: desktopWidths);
 }
