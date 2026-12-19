@@ -173,7 +173,8 @@ class SavedFilter {
     final id = _str(raw['id']);
     final name = _str(raw['name']);
     if (id == null || name == null) return null;
-    final def = raw['definition'];
+    // `query`: the list query as saved (P5-L3); older rows: `definition`.
+    final def = raw['query'] ?? raw['definition'];
     return SavedFilter(
       id: id,
       name: name,
@@ -381,7 +382,7 @@ class DioResearchApi implements ResearchApi {
       await _send(
         'POST',
         '/cohorts',
-        body: {'name': name, 'scope': 'mine', 'definition': query},
+        body: {'name': name, 'scope': 'mine', 'query': query},
       ),
     ),
   );
