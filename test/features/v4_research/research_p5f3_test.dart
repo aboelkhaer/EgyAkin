@@ -62,6 +62,10 @@ class _Api implements StudiesApi {
   }) async => calls.add('withdraw $studyId $reason keep=$keepData');
 
   @override
+  Future<void> markVisit(String studyId, String visitId, bool done) async =>
+      calls.add('visit $studyId $visitId $done');
+
+  @override
   Future<PatientForm> studyForm(
     String patientId,
     String studyId, {
@@ -93,7 +97,33 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpAndSettle();
 }
 
+dynamic _contract(String name) => jsonDecode(
+  File('test/fixtures/api/v4/contract/$name.json').readAsStringSync(),
+);
+
 void main() {
+  test('P5-L6 contract: visits by server state, rules by holds', () {
+    final e = StudyEnrolment.listFromResponse(
+      _contract('patient-studies'),
+    ).single;
+    expect([e.studyId, e.group, e.status], ['7', 'Cases', 'enrolled']);
+    expect(
+      [for (final v in e.visits) e.stateOf(v)],
+      [VisitState.overdue, VisitState.later, VisitState.later],
+    );
+    final el = Eligibility.fromResponse(_contract('study-eligibility'), '45');
+    expect(el.result, 'pending');
+    expect(el.eligible, isFalse);
+    expect(el.rules.first.label, 'Gender = Male');
+    expect(el.rules.first.result, RuleResult.meets);
+    expect(el.rules.last.label, 'eGFR < 15');
+    expect(el.rules.last.exclusion, isTrue);
+    expect(el.rules.last.result, RuleResult.missing);
+    expect(el.rules.last.place?.questionId, '602');
+    final s = MemberStudy.fromJson(_contract('studies')['data'][0])!;
+    expect(s.consentRequired, isFalse);
+  });
+
   test('studies, enrolments and eligibility parse', () {
     final e = StudyEnrolment.listFromResponse(_fx['enrolments']).single;
     expect(

@@ -133,12 +133,13 @@ class PatientApiV4 {
   /// state?}`; `episode_id` null for patient-level questions.
   Future<AnswersSaveResult> saveAnswers(
     String patientId,
-    List<Map<String, dynamic>> answers,
-  ) async => AnswersSaveResult.fromResponse(
+    List<Map<String, dynamic>> answers, {
+    Map<String, dynamic> extra = const {},
+  }) async => AnswersSaveResult.fromResponse(
     await _send(
       'PUT',
       '/patients/$patientId/answers',
-      body: {'answers': answers},
+      body: {'answers': answers, ...extra},
     ),
   );
 

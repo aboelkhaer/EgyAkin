@@ -1,0 +1,33 @@
+{
+    "value": true,
+    "data": {
+        "study_id": 7,
+        "patient_id": 45,
+        "result": "pending",
+        "missing_question_ids": [
+            602
+        ],
+        "rules": [
+            {
+                "kind": "inclusion",
+                "group": 0,
+                "question_id": 601,
+                "question": "Gender",
+                "operator": "equals",
+                "value": [
+                    "Male"
+                ],
+                "holds": true
+            },
+            {
+                "kind": "exclusion",
+                "group": 0,
+                "question_id": 602,
+                "question": "eGFR",
+                "operator": "lt",
+                "value": "15",
+                "holds": null
+            }
+        ]
+    }
+}

@@ -1,0 +1,61 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 31,
+            "study": {
+                "id": 7,
+                "name": "Contrast AKI after PCI",
+                "short_name": "CA-PCI",
+                "type": "observational",
+                "consent_required": true
+            },
+            "status": "enrolled",
+            "eligibility": "eligible",
+            "group": {
+                "id": 21,
+                "key": "cases",
+                "name": "Cases",
+                "name_ar": "الحالات",
+                "kind": "case"
+            },
+            "enrolled_at": "2027-01-20T09:30:00.000000Z",
+            "withdrawn_at": null,
+            "withdrawn_reason": null,
+            "withdrawal_keeps_data": null,
+            "completed_at": null,
+            "visits": [
+                {
+                    "id": 51,
+                    "timepoint_key": "day_7",
+                    "name": "Day 7",
+                    "due_at": "2027-01-27",
+                    "window_from": "2027-01-26",
+                    "window_to": "2027-01-29",
+                    "done_at": null,
+                    "state": "overdue"
+                },
+                {
+                    "id": 52,
+                    "timepoint_key": "month_1",
+                    "name": "Month 1",
+                    "due_at": "2027-02-19",
+                    "window_from": "2027-02-16",
+                    "window_to": "2027-02-22",
+                    "done_at": null,
+                    "state": "upcoming"
+                },
+                {
+                    "id": 53,
+                    "timepoint_key": "discharge_30",
+                    "name": "30 days after discharge",
+                    "due_at": null,
+                    "window_from": null,
+                    "window_to": null,
+                    "done_at": null,
+                    "state": "unscheduled"
+                }
+            ]
+        }
+    ]
+}

@@ -41,11 +41,15 @@ class MemberStudy {
     required this.id,
     required this.name,
     this.groups = const [],
+    this.consentRequired = true,
   });
 
   final String id;
   final String name;
   final List<StudyGroup> groups;
+
+  /// The study needs the patient's consent to enrol (P5-L6).
+  final bool consentRequired;
 
   static MemberStudy? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -56,6 +60,7 @@ class MemberStudy {
       id: id,
       name: name,
       groups: _list(raw['groups'], StudyGroup.fromJson),
+      consentRequired: raw['consent_required'] != false,
     );
   }
 }
@@ -79,18 +84,42 @@ class EligibilityRule {
 
   static EligibilityRule? fromJson(dynamic raw, [String? patientId]) {
     if (raw is! Map) return null;
-    final label = _str(raw['label']);
+    final label = _str(raw['label']) ?? _ruleLabel(raw);
     if (label == null) return null;
+    final exclusion = raw['kind'] == 'exclusion';
+    // P5-L6: `holds` true/false/null (null: the answer is missing). An
+    // exclusion that holds keeps the patient out.
+    final holds = raw['holds'];
     return EligibilityRule(
       label: label,
-      result: switch (raw['result']) {
-        'meets' => RuleResult.meets,
-        'fails' => RuleResult.fails,
-        _ => RuleResult.missing,
-      },
+      result: holds is bool
+          ? (holds != exclusion ? RuleResult.meets : RuleResult.fails)
+          : switch (raw['result']) {
+              'meets' => RuleResult.meets,
+              'fails' => RuleResult.fails,
+              _ => RuleResult.missing,
+            },
       exclusion: raw['kind'] == 'exclusion',
       place: AnswerPlace.fromJson({'patient_id': ?patientId, ...raw}),
     );
+  }
+
+  /// "eGFR < 15" from {question, operator, value}.
+  static String? _ruleLabel(Map raw) {
+    final q = _str(raw['question']);
+    if (q == null) return null;
+    final op = switch (raw['operator']) {
+      'equals' || 'eq' || 'in' => '=',
+      'not_equals' || 'ne' || 'not_in' => '≠',
+      'lt' => '<',
+      'lte' => '≤',
+      'gt' => '>',
+      'gte' => '≥',
+      final o => _str(o),
+    };
+    final v = raw['value'];
+    final value = v is List ? v.join(', ') : _str(v);
+    return [q, ?op, ?value].join(' ');
   }
 }
 
@@ -113,7 +142,7 @@ class Eligibility {
   }
 }
 
-enum VisitState { done, next, later }
+enum VisitState { done, next, later, overdue }
 
 class StudyVisit {
   const StudyVisit({
@@ -121,12 +150,17 @@ class StudyVisit {
     required this.name,
     this.dueAt,
     this.doneAt,
+    this.state,
   });
 
   final String id;
   final String name;
   final DateTime? dueAt;
   final DateTime? doneAt;
+
+  /// The server's state (P5-L6): done | due | upcoming | overdue |
+  /// unscheduled.
+  final String? state;
 
   static StudyVisit? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -137,6 +171,7 @@ class StudyVisit {
       name: _str(raw['name']) ?? _str(raw['key']) ?? id,
       dueAt: _date(raw['due_at']),
       doneAt: _date(raw['done_at']),
+      state: _str(raw['state']),
     );
   }
 }
@@ -173,7 +208,15 @@ class StudyEnrolment {
 
   /// Done ones, then the first open one is next, the rest later.
   VisitState stateOf(StudyVisit v) {
-    if (v.doneAt != null) return VisitState.done;
+    if (v.doneAt != null || v.state == 'done') return VisitState.done;
+    switch (v.state) {
+      case 'overdue':
+        return VisitState.overdue;
+      case 'due':
+        return VisitState.next;
+      case 'upcoming' || 'unscheduled':
+        return VisitState.later;
+    }
     final next = visits.where((x) => x.doneAt == null).firstOrNull;
     return next?.id == v.id ? VisitState.next : VisitState.later;
   }
@@ -230,6 +273,9 @@ abstract class StudiesApi {
     required bool keepData,
   });
 
+  /// `PATCH studies/{id}/visits/{visit} {done}` (P5-L6).
+  Future<void> markVisit(String studyId, String visitId, bool done);
+
   /// The generic form limited to the study's variables, at one visit.
   Future<PatientForm> studyForm(
     String patientId,
@@ -281,11 +327,7 @@ class DioStudiesApi implements StudiesApi {
   @override
   Future<Eligibility> eligibility(String studyId, String patientId) async =>
       Eligibility.fromResponse(
-        await _send(
-          'GET',
-          '/studies/$studyId/eligibility',
-          query: {'patient_id': patientId},
-        ),
+        await _send('GET', '/studies/$studyId/patients/$patientId/eligibility'),
         patientId,
       );
 
@@ -303,7 +345,7 @@ class DioStudiesApi implements StudiesApi {
       'patient_id': patientId,
       'group_id': ?groupId,
       'consent': consent,
-      if (anyway) 'enrol_anyway': true,
+      if (consent) 'consent_method': 'verbal',
     },
   );
 
@@ -311,7 +353,7 @@ class DioStudiesApi implements StudiesApi {
   Future<void> complete(String studyId, String patientId) => _send(
     'PATCH',
     '/studies/$studyId/patients/$patientId',
-    body: {'status': 'completed'},
+    body: {'action': 'complete'},
   );
 
   @override
@@ -323,8 +365,12 @@ class DioStudiesApi implements StudiesApi {
   }) => _send(
     'PATCH',
     '/studies/$studyId/patients/$patientId',
-    body: {'status': 'withdrawn', 'reason': reason, 'keep_data': keepData},
+    body: {'action': 'withdraw', 'reason': reason, 'keeps_data': keepData},
   );
+
+  @override
+  Future<void> markVisit(String studyId, String visitId, bool done) =>
+      _send('PATCH', '/studies/$studyId/visits/$visitId', body: {'done': done});
 
   @override
   Future<PatientForm> studyForm(
@@ -336,11 +382,7 @@ class DioStudiesApi implements StudiesApi {
     await _send(
       'GET',
       '/patients/$patientId/form',
-      query: {
-        'study_id': studyId,
-        'study_visit_id': ?visitId,
-        'episode': ?episodeId,
-      },
+      query: {'study_id': studyId, 'visit_id': ?visitId, 'episode': ?episodeId},
     ),
   );
 }

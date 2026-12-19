@@ -1,0 +1,5 @@
+{
+    "value": false,
+    "message": "Confirm that the patient agrees to join the study.",
+    "code": "consent_required"
+}

@@ -1,0 +1,13 @@
+{
+    "value": true,
+    "data": {
+        "id": 51,
+        "timepoint_key": "day_7",
+        "name": "Day 7",
+        "due_at": "2027-01-27",
+        "window_from": "2027-01-26",
+        "window_to": "2027-01-29",
+        "done_at": "2027-02-01T08:00:00.000000Z",
+        "state": "done"
+    }
+}
