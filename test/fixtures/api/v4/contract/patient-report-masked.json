@@ -1,0 +1,26 @@
+{
+    "value": true,
+    "data": {
+        "masked": true,
+        "can_share": false,
+        "patient": {
+            "name": "Z**** T**** M******",
+            "age": 60,
+            "gender": "Male"
+        },
+        "diagnosis": "Pre-renal AKI on CKD",
+        "episode": {
+            "id": 812,
+            "name": "AKI",
+            "admitted_at": "2026-12-01",
+            "discharged_at": null
+        },
+        "trend_code": "71",
+        "medications": [],
+        "follow_up_date": null,
+        "note": null,
+        "doctor": {
+            "name": "Mona Fathy"
+        }
+    }
+}
