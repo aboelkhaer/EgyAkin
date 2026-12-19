@@ -6,6 +6,7 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_medications/presentation/medicine_editor_sheet.dart'
     show OptionPill;
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/my_research_api.dart' show AnswerPlace;
 import '../data/studies_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
@@ -128,6 +129,17 @@ class _StudiesTileState extends State<StudiesTile> {
     if (done == true && mounted) {
       _track('study_withdrawn', const {});
       await _load();
+    }
+  }
+
+  Future<void> _markVisit(StudyEnrolment e, StudyVisit v) async {
+    final failed = context.tr("Couldn't save. Try again.");
+    try {
+      await widget.api.markVisit(e.studyId, v.id, true);
+      _track('study_visit_done', const {});
+      if (mounted) await _load();
+    } catch (_) {
+      if (mounted) _snack(failed);
     }
   }
 
@@ -287,7 +299,16 @@ class _StudiesTileState extends State<StudiesTile> {
         c.muted,
         context.tr('Later'),
       ),
+      VisitState.overdue => (
+        Icons.error_outline_rounded,
+        c.danger,
+        context.tr('Overdue'),
+      ),
     };
+    final canMark =
+        e.isActive &&
+        widget.canEdit &&
+        (state == VisitState.next || state == VisitState.overdue);
     final date = v.doneAt ?? v.dueAt;
     return InkWell(
       key: ValueKey('study-visit-${v.id}'),
@@ -307,6 +328,14 @@ class _StudiesTileState extends State<StudiesTile> {
               [label, if (date != null) _day.format(date)].join(' · '),
               style: type.small.copyWith(color: color),
             ),
+            if (canMark)
+              IconButton(
+                key: ValueKey('study-visit-done-${v.id}'),
+                tooltip: context.tr('Mark visit done'),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.check_rounded, size: 18, color: c.accent),
+                onPressed: () => _markVisit(e, v),
+              ),
           ],
         ),
       ),
@@ -390,11 +419,19 @@ class _EnrolSheetState extends State<EnrolSheet> {
         anyway: anyway,
       );
       if (mounted) Navigator.of(context).pop(e?.result ?? 'unknown');
-    } catch (_) {
+    } catch (err) {
       if (mounted) {
         setState(() {
           _sending = false;
-          _error = failed;
+          // The server's words for group_required, consent_required,
+          // already_enrolled (P5-L6).
+          _error =
+              err is PatientApiException &&
+                  (err.failure == PatientApiFailure.invalid ||
+                      err.failure == PatientApiFailure.duplicate) &&
+                  err.message != null
+              ? err.message
+              : failed;
         });
       }
     }
@@ -493,7 +530,11 @@ class _EnrolSheetState extends State<EnrolSheet> {
             label: context.tr(_confirmAnyway ? 'Enrol anyway' : 'Enrol'),
             arrow: false,
             loading: _sending,
-            onPressed: s == null || !_consent || _checking || _sending
+            onPressed:
+                s == null ||
+                    (s.consentRequired && !_consent) ||
+                    _checking ||
+                    _sending
                 ? null
                 : _enrol,
           ),

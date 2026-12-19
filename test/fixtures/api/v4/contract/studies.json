@@ -21,7 +21,10 @@
             "starts_at": "2026-03-01",
             "ends_at": "2027-03-01",
             "active": true,
-            "patients_count": 38
+            "patients_count": 38,
+            "status": "active",
+            "consent_required": false,
+            "groups": []
         }
     ]
 }

@@ -363,7 +363,15 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               visit: visit,
               canEdit: o.canEdit,
               episodes: _episodesOf(o),
-              saveAnswers: (items) => _client.saveAnswers(patientId, items),
+              // P5-L6: study_id and study_visit_id go with the batch.
+              saveAnswers: (items) => _client.saveAnswers(
+                patientId,
+                items,
+                extra: {
+                  'study_id': enrolment.studyId,
+                  'study_visit_id': ?items.firstOrNull?['study_visit_id'],
+                },
+              ),
               onSaved: () => unawaited(cubit.refresh()),
             ),
           ),
