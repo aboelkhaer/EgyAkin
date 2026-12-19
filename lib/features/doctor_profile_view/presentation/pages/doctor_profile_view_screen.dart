@@ -9,6 +9,8 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 import '../../../../exports.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../v4_centers/data/centers_api.dart';
+import '../../../v4_ai/data/ai_api.dart';
+import '../../../v4_ai/presentation/ai_credits_widgets.dart';
 import '../../../v4_centers/presentation/profile_center_card.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
@@ -511,6 +513,11 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                       api: sl<CentersApi>(),
                                     ),
                                   ),
+                                  // Spec AI.1: "AI credits: 7" and its sheet.
+                                  if (sl.isRegistered<AiApi>())
+                                    NewLookTheme(
+                                      child: AiCreditsRow(api: sl<AiApi>()),
+                                    ),
                                   SizedBox(height: 10.h),
                                   NewLookTheme(
                                     child: ProfileTemplatesCard(

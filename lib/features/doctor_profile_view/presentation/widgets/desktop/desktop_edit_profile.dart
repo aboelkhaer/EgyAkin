@@ -7,6 +7,8 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_ai/data/ai_api.dart';
+import 'package:egy_akin/features/v4_ai/presentation/ai_credits_widgets.dart';
 import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
@@ -78,6 +80,9 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
                 NewLookTheme(
                   child: ProfileCenterCard(api: sl<CentersApi>()),
                 ),
+                // Spec AI.1: "AI credits: 7" and its sheet.
+                if (sl.isRegistered<AiApi>())
+                  NewLookTheme(child: AiCreditsRow(api: sl<AiApi>())),
                 const SizedBox(height: AppSpace.lg),
                 NewLookTheme(
                   child: ProfileTemplatesCard(

@@ -1,0 +1,33 @@
+{
+    "value": true,
+    "message": "Consultation request sent successfully",
+    "response": "Summary\nWoman of 64 with CKD G3b and a creatinine rising over a week.\n\nPossible causes to consider\nPre-renal from poor intake\nProgression of CKD\n\nTests to consider\nUrine ACR to grade albuminuria.\n\nPoints for the treating doctor\nReview nephrotoxic medicines.",
+    "trial_count": 4,
+    "consultation": {
+        "id": 812,
+        "cached": false,
+        "sections": [
+            {
+                "key": "summary",
+                "title": "Summary",
+                "body": "Woman of 64 with CKD G3b and a creatinine rising over a week."
+            },
+            {
+                "key": "possible_causes",
+                "title": "Possible causes to consider",
+                "body": "Pre-renal from poor intake\nProgression of CKD"
+            },
+            {
+                "key": "tests_to_consider",
+                "title": "Tests to consider",
+                "body": "Urine ACR to grade albuminuria."
+            },
+            {
+                "key": "points_for_doctor",
+                "title": "Points for the treating doctor",
+                "body": "Review nephrotoxic medicines."
+            }
+        ],
+        "created_at": "2026-12-19T03:40:00+00:00"
+    }
+}

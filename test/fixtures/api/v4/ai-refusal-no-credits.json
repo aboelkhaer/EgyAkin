@@ -1,0 +1,7 @@
+{
+    "value": false,
+    "message": "You have no AI credits left. Your free credits renew at the start of next month.",
+    "code": "ai_no_credits",
+    "feature": "case_consultation",
+    "limit": null
+}
