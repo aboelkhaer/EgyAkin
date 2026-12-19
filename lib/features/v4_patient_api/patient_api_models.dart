@@ -581,6 +581,20 @@ class IdentifierType {
   static const nationalIdKey = 'eg_national_id';
   static const phoneKey = 'phone';
 
+  /// The ID kinds offered for now: Egyptian national ID and phone. The server
+  /// also lists passport and Saudi ID, which no file here uses yet; add the
+  /// key here when one does.
+  static const offeredKeys = {nationalIdKey, phoneKey};
+
+  /// [all] cut to the offered kinds (all of them if none of those is in it).
+  static List<IdentifierType> offered(List<IdentifierType> all) {
+    final cut = [
+      for (final t in all)
+        if (offeredKeys.contains(t.key)) t,
+    ];
+    return cut.isEmpty ? all : cut;
+  }
+
   /// Used when the list can't be loaded.
   static const fallback = [
     IdentifierType(
@@ -591,13 +605,6 @@ class IdentifierType {
       regex: r'^[23][0-9]{13}$',
       minLength: 14,
       maxLength: 14,
-    ),
-    IdentifierType(
-      key: 'passport',
-      name: 'Passport',
-      nameAr: 'جواز السفر',
-      minLength: 6,
-      maxLength: 20,
     ),
     IdentifierType(
       key: phoneKey,

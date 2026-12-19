@@ -4,6 +4,27 @@ import '../../../exports.dart';
 /// Global cache to store fetched metadata and prevent reloading
 final Map<String, Metadata?> _metadataCache = {};
 
+/// The video id in a youtu.be, youtube.com/watch, /shorts, /embed or /live
+/// link, else null.
+String? youTubeVideoId(String url) {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null || uri.host.isEmpty) return null;
+  final host = uri.host.toLowerCase().replaceFirst('www.', '');
+  final id = RegExp(r'^[A-Za-z0-9_-]{11}$');
+  String? pick(String? v) => v != null && id.hasMatch(v) ? v : null;
+  if (host == 'youtu.be') {
+    return uri.pathSegments.isEmpty ? null : pick(uri.pathSegments.first);
+  }
+  if (host == 'youtube.com' || host == 'm.youtube.com') {
+    final seg = uri.pathSegments;
+    if (seg.length >= 2 && {'shorts', 'embed', 'live'}.contains(seg.first)) {
+      return pick(seg[1]);
+    }
+    return pick(uri.queryParameters['v']);
+  }
+  return null;
+}
+
 class LinkPreviewWidget extends StatefulWidget {
   final String url;
   const LinkPreviewWidget({super.key, required this.url});
@@ -232,6 +253,14 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
     _title = fallbackTitle;
     _description = 'Click to view the full article';
     _imageUrl = null;
+    // The browser cannot read other sites' pages (CORS), so on web a YouTube
+    // link still gets its thumbnail, which a plain image request allows.
+    final videoId = youTubeVideoId(widget.url);
+    if (videoId != null) {
+      _title = 'YouTube video';
+      _description = 'Watch on YouTube';
+      _imageUrl = 'https://img.youtube.com/vi/$videoId/mqdefault.jpg';
+    }
   }
 
   void _setError() {

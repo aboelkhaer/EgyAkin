@@ -246,7 +246,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   Future<void> _loadTypes() async {
     try {
-      final types = await _api.identifierTypes();
+      final types = IdentifierType.offered(await _api.identifierTypes());
       if (isClosed || types.isEmpty) return;
       final keep = types.any((t) => t.key == state.typeKey);
       emit(
