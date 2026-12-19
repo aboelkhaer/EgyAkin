@@ -46,6 +46,13 @@ class NotificationPreferences {
       for (final r in rows) {
         if (r is! Map) continue;
         final category = r['category']?.toString();
+        // P5-L7: one row per category, {category, push, email}.
+        if (category != null && r['channel'] == null) {
+          for (final c in kNotificationChannels) {
+            if (r[c] is bool) values[_id(category, c)] = r[c] as bool;
+          }
+          continue;
+        }
         final channel = r['channel']?.toString();
         if (category == null || channel == null) continue;
         values[_id(category, channel)] = r['enabled'] != false;
@@ -365,7 +372,7 @@ class DioResearchMeApi implements ResearchMeApi {
     '/notification-preferences',
     body: {
       'preferences': [
-        {'category': category, 'channel': channel, 'enabled': enabled},
+        {'category': category, channel: enabled},
       ],
     },
   );

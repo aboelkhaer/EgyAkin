@@ -38,7 +38,7 @@ final _training = Training.fromResponse({
 class _Api implements ResearchMeApi {
   NotificationPreferences prefs = NotificationPreferences.fromResponse({
     'data': [
-      {'category': 'community', 'channel': 'email', 'enabled': false},
+      {'category': 'community', 'push': true, 'email': false},
     ],
   });
   bool failSave = false;
@@ -169,6 +169,20 @@ void main() {
       })!.required,
       isFalse,
     );
+  });
+
+  test('server preferences (P5-L7): one row per category', () {
+    final p = NotificationPreferences.fromResponse({
+      'value': true,
+      'data': [
+        {'category': 'data_queries', 'push': false, 'email': true},
+        {'category': 'weekly_digest', 'push': true, 'email': false},
+      ],
+    });
+    expect(p.isOn('data_queries', 'push'), isFalse);
+    expect(p.isOn('data_queries', 'email'), isTrue);
+    expect(p.isOn('weekly_digest', 'email'), isFalse);
+    expect(p.isOn('community', 'push'), isTrue);
   });
 
   test('YouTube links use the privacy embed', () {
