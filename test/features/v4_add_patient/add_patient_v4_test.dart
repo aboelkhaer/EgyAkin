@@ -161,20 +161,23 @@ void main() {
       await c.close();
     });
 
-    test('registry tree: implies, stage picks its registry, no populations', () async {
-      final c = _cubit(_Api());
-      await c.load();
-      expect(c.state.tree.map((n) => n.key), ['aki', 'ckd', 'hd']);
-      c.toggleClassification('hd');
-      expect(c.state.selected, {'hd', 'ckd'});
-      expect(c.state.implied, {'ckd'});
-      c.toggleClassification('ckd_g3a');
-      c.toggleClassification('ckd_g3b');
-      expect(c.state.selected, {'hd', 'ckd', 'ckd_g3b'});
-      c.toggleClassification('ckd');
-      expect(c.state.selected, {'hd'});
-      await c.close();
-    });
+    test(
+      'registry tree: implies, stage picks its registry, no populations',
+      () async {
+        final c = _cubit(_Api());
+        await c.load();
+        expect(c.state.tree.map((n) => n.key), ['aki', 'ckd', 'hd']);
+        c.toggleClassification('hd');
+        expect(c.state.selected, {'hd', 'ckd'});
+        expect(c.state.implied, {'ckd'});
+        c.toggleClassification('ckd_g3a');
+        c.toggleClassification('ckd_g3b');
+        expect(c.state.selected, {'hd', 'ckd', 'ckd_g3b'});
+        c.toggleClassification('ckd');
+        expect(c.state.selected, {'hd'});
+        await c.close();
+      },
+    );
 
     test('under 18 needs the guardian; create sends the body', () async {
       final api = _Api();
@@ -212,6 +215,45 @@ void main() {
         },
       });
       expect(api.uploads, ['45:/tmp/consent.jpg']);
+      await c.close();
+    });
+
+    test('create leaves out what the server implies; registry first', () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      _fillIdentity(c);
+      c
+        ..toggleClassification('hd')
+        ..setConsent(ConsentMethod.verbal);
+      expect(c.state.selected, containsAll(['hd', 'ckd']));
+      await c.create();
+      expect(api.created!['classifications'], [
+        {'classification_key': 'hd'},
+      ]);
+
+      c
+        ..toggleClassification('hd')
+        ..toggleClassification('ckd')
+        ..toggleClassification('ckd_g3b');
+      await c.create();
+      expect(api.created!['classifications'], [
+        {'classification_key': 'ckd'},
+        {'classification_key': 'ckd_g3b'},
+      ]);
+      await c.close();
+    });
+
+    test('a center from the picker is listed once and chosen', () async {
+      final c = _cubit(_Api());
+      final center = v4.Center.listFromResponse(_c('centers.json')).first;
+      c
+        ..pickCenter(center)
+        ..pickCenter(center);
+      expect(c.state.centers.where((x) => x.id == center.id), hasLength(1));
+      expect(c.state.centerId, center.id);
       await c.close();
     });
 
