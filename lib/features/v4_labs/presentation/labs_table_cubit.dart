@@ -66,17 +66,17 @@ class LabsTableCubit extends Cubit<LabsTableState> {
     if (row.extra) ...{'typed_name': row.name, 'typed_unit': ?row.unit},
   }, row.code ?? (row.extra ? 'additional_lab' : row.questionId ?? ''));
 
-  /// A lab not in the list (G22), saved on the generic question.
+  /// A lab not in the list (G22). The server files it on its extra-lab
+  /// question, pending until an admin maps it (P2-L13); the question id is
+  /// sent only when the form has it.
   Future<String?> addExtraLab({
     required String name,
     required String unit,
     required String value,
     required DateTime date,
   }) {
-    final id = state.table.extraQuestionId;
-    if (id == null) throw StateError('no additional lab question');
     return _add({
-      'question_id': id,
+      'question_id': ?state.table.extraQuestionId,
       'value': value.trim(),
       'typed_name': name.trim(),
       if (unit.trim().isNotEmpty) 'typed_unit': unit.trim(),
