@@ -15,9 +15,8 @@ DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse('$v');
 
 dynamic _data(dynamic body) => body is Map ? body['data'] : null;
 
-List<T> _list<T>(dynamic raw, T? Function(dynamic) parse) => raw is List
-    ? raw.map(parse).whereType<T>().toList()
-    : <T>[];
+List<T> _list<T>(dynamic raw, T? Function(dynamic) parse) =>
+    raw is List ? raw.map(parse).whereType<T>().toList() : <T>[];
 
 /// An open study a doctor may join (spec 5.1), e.g. a snapshot campaign.
 class OpenStudy {
@@ -234,11 +233,21 @@ class SpssExportResult {
     required this.cases,
     required this.variables,
     this.fileUrl,
+    this.datasetId,
+    this.version,
+    this.label,
+    this.sha256,
   });
 
   final int cases;
   final int variables;
   final String? fileUrl;
+
+  /// The frozen dataset version (P5-L2), e.g. "D12 v3", and its checksum.
+  final String? datasetId;
+  final int? version;
+  final String? label;
+  final String? sha256;
 
   static SpssExportResult fromResponse(dynamic body) {
     final d = _data(body);
@@ -247,6 +256,10 @@ class SpssExportResult {
       cases: _int(m['cases'] ?? m['rows']) ?? 0,
       variables: _int(m['variables'] ?? m['columns']) ?? 0,
       fileUrl: _str(m['file_url'] ?? m['url']),
+      datasetId: _str(m['dataset_id']),
+      version: _int(m['version']),
+      label: _str(m['label']),
+      sha256: _str(m['sha256']),
     );
   }
 }

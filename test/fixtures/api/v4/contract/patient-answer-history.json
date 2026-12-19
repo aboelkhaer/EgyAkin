@@ -1,0 +1,52 @@
+{
+    "value": true,
+    "data": [
+        {
+            "value": "Yes",
+            "state": "answered",
+            "hidden": false,
+            "by": {
+                "id": 41,
+                "name": "Mona Fathy"
+            },
+            "at": "2026-12-01T09:00:00+00:00",
+            "source": "manual"
+        },
+        {
+            "value": null,
+            "state": null,
+            "hidden": true,
+            "by": {
+                "id": 57,
+                "name": "Omar Adel"
+            },
+            "at": "2026-12-02T10:15:00+00:00",
+            "source": "ai_draft"
+        },
+        {
+            "value": [
+                "Furosemide",
+                "Spironolactone"
+            ],
+            "state": "answered",
+            "hidden": false,
+            "by": {
+                "id": 41,
+                "name": "Mona Fathy"
+            },
+            "at": "2026-12-03T08:30:00+00:00",
+            "source": "query_fix"
+        },
+        {
+            "value": null,
+            "state": "unknown",
+            "hidden": false,
+            "by": {
+                "id": 41,
+                "name": "Mona Fathy"
+            },
+            "at": "2026-12-04T12:00:00+00:00",
+            "source": "carried"
+        }
+    ]
+}

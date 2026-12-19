@@ -229,6 +229,7 @@ class AnswerRevision {
   const AnswerRevision({
     this.value,
     this.hidden = false,
+    this.state,
     this.who,
     this.at,
     this.source = 'manual',
@@ -236,6 +237,9 @@ class AnswerRevision {
 
   final String? value;
   final bool hidden;
+
+  /// answered | unknown | not_assessed | … (null when hidden).
+  final String? state;
   final String? who;
   final DateTime? at;
 
@@ -249,6 +253,7 @@ class AnswerRevision {
     return AnswerRevision(
       value: v is List ? v.join(', ') : _str(v),
       hidden: raw['hidden'] == true || raw['value_hidden'] == true,
+      state: _str(raw['state']),
       who: by is Map ? _str(by['name']) : _str(by),
       at: _date(raw['at'] ?? raw['created_at']),
       source: _str(raw['source']) ?? 'manual',
