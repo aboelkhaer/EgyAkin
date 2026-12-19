@@ -208,6 +208,7 @@ class AppAnalytics {
     AppRoutes.home,
     AppRoutes.currentPatients,
     AppRoutes.allPatients,
+    AppRoutes.patients,
     AppRoutes.doctorProfile,
     AppRoutes.profile,
     AppRoutes.search,

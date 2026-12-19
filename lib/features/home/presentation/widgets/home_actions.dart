@@ -155,6 +155,19 @@ abstract final class HomeActions {
     );
   }
 
+  /// Desktop sidebar: Patients as a full-content route next to the shell
+  /// (same as Community / Chats / Profile — not a home-tab jump).
+  static void openDesktopPatients(HomeCubit cubit) {
+    if (cubit.hideClinicalTabs) return;
+    openDesktopFullscreen(
+      routeName: AppRoutes.patients,
+      arguments: AppRoutesArgs.patientsRouteArgs(
+        currentDoctorModel: cubit.currentDoctorModel,
+        homeDataModel: cubit.homeDataModel,
+      ),
+    );
+  }
+
   /// Desktop sidebar: Profile as a replaced full-content route (same as
   /// Community / Chats / Notifications — not a home-tab jump).
   static void openDesktopProfile(HomeCubit cubit) {

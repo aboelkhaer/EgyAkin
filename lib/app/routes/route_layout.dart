@@ -82,6 +82,7 @@ abstract final class RouteLayout {
     AppRoutes.community,
     AppRoutes.inbox,
     AppRoutes.notification,
+    AppRoutes.patients,
     AppRoutes.profile,
     AppRoutes.consultation,
     AppRoutes.outcome,

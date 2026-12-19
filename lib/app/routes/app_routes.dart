@@ -24,6 +24,7 @@ import 'package:egy_akin/features/inbox/presentation/pages/inbox_member_search_s
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/marked_patients/presentation/pages/marked_patients_screen.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_page.dart';
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/routes/slide_from_right_page_route.dart';
@@ -50,6 +51,8 @@ class AppRoutes {
   static const String home = '/home';
   static const String currentPatients = '/currentPatients';
   static const String allPatients = '/allPatients';
+  /// Desktop sidebar Patients destination (content route next to the shell).
+  static const String patients = '/patients';
   /// Desktop sidebar Profile destination (content route next to the shell).
   static const String profile = '/profile';
   static const String doctorProfile = '/doctorProfile';
@@ -919,6 +922,27 @@ class RouteGenerator {
                   currentDoctorPoints: args['currentDoctorPoints'] as int,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                 ),
+              ),
+            );
+          } else {
+            return unDefinedRoute();
+          }
+        } else {
+          return unDefinedRoute();
+        }
+
+      case AppRoutes.patients:
+        if (settings.arguments != null &&
+            settings.arguments is Map<String, dynamic>) {
+          final Map<String, dynamic> args =
+              settings.arguments as Map<String, dynamic>;
+          if (args.containsKey('currentDoctorModel') &&
+              args.containsKey('homeDataModel')) {
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => BlocProvider.value(
+                value: di.resolveHomeCubit(),
+                child: const DesktopPatientsPage(),
               ),
             );
           } else {
