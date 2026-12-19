@@ -28,7 +28,12 @@ class StudiesTile extends StatefulWidget {
     required this.onOpenForm,
     this.onGoToAnswer,
     this.track,
+    this.fallback = const [],
   });
+
+  /// The overview's `studies` ({id, name}); shown when the per-patient
+  /// studies endpoint is not there yet (no group or visits then).
+  final List<(String id, String name)> fallback;
 
   final StudiesApi api;
   final String patientId;
@@ -56,7 +61,15 @@ class _StudiesTileState extends State<StudiesTile> {
 
   Future<void> _load() async {
     try {
-      final items = await widget.api.enrolments(widget.patientId);
+      final items = await widget.api.enrolments(widget.patientId).catchError((
+        Object e,
+      ) {
+        if (widget.fallback.isEmpty) throw e;
+        return [
+          for (final (id, name) in widget.fallback)
+            StudyEnrolment(studyId: id, name: name),
+        ];
+      });
       final member = widget.canEdit
           ? await widget.api.memberStudies().catchError(
               (Object _) => <MemberStudy>[],

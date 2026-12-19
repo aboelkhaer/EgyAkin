@@ -161,6 +161,23 @@ void main() {
       expect(find.byKey(const ValueKey('studies-tile')), findsNothing);
     });
 
+    testWidgets('no per-patient endpoint yet: the overview names show', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        StudiesTile(
+          api: _MissingApi(),
+          patientId: '5',
+          canEdit: false,
+          onOpenForm: (_, _) {},
+          fallback: const [('4', 'AKI outcomes thesis 2026')],
+        ),
+      );
+      expect(find.byKey(const ValueKey('studies-tile')), findsOneWidget);
+      expect(find.text('AKI outcomes thesis 2026'), findsOneWidget);
+    });
+
     testWidgets('enrol: eligibility, go to missing answer, consent, group', (
       tester,
     ) async {
@@ -270,6 +287,12 @@ void main() {
       expect(events, ['study_withdrawn']);
     });
   });
+}
+
+class _MissingApi extends _Api {
+  @override
+  Future<List<StudyEnrolment>> enrolments(String patientId) =>
+      Future.error(const PatientApiException(PatientApiFailure.notFound));
 }
 
 class _EmptyApi extends _Api {
