@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
@@ -6,6 +8,30 @@ import '../../../exports.dart';
 import '../../v4_form/domain/form_models.dart' show AnswerState;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/my_research_api.dart';
+
+/// A stored value as text. Readings (`{timestamp, value}`) and lists the
+/// server sends as JSON read as "value · date", never as raw JSON.
+String formatRevisionValue(String raw) {
+  final t = raw.trim();
+  if (!t.startsWith('{') && !t.startsWith('[')) return raw;
+  Object? decoded;
+  try {
+    decoded = jsonDecode(t);
+  } catch (_) {
+    return raw;
+  }
+  String one(Object? e) {
+    if (e is Map && e.containsKey('value')) {
+      final ts = e['timestamp']?.toString();
+      final day = ts == null || ts.length < 10 ? null : ts.substring(0, 10);
+      return [e['value'], ?day].join(' · ');
+    }
+    return e.toString();
+  }
+
+  if (decoded is List) return decoded.map(one).join('\n');
+  return one(decoded);
+}
 
 typedef AnswerHistoryLoader = Future<List<AnswerRevision>> Function();
 
@@ -131,7 +157,9 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
                     Text(
                       r.hidden
                           ? context.tr('Value hidden')
-                          : r.value ??
+                          : (r.value == null
+                                    ? null
+                                    : formatRevisionValue(r.value!)) ??
                                 (r.state != null &&
                                         r.state != AnswerState.answered
                                     ? context.tr(AnswerState.label(r.state!))
