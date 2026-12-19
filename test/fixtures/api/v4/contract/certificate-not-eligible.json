@@ -1,0 +1,15 @@
+{
+    "value": false,
+    "message": "You do not meet the certificate rule yet.",
+    "data": {
+        "progress": {
+            "cases": 9,
+            "complete_cases": 6,
+            "required_cases": 10,
+            "min_completeness": 80,
+            "eligible": false,
+            "period_from": "2025-12-20",
+            "period_to": "2026-12-19"
+        }
+    }
+}
