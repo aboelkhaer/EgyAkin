@@ -1,0 +1,41 @@
+{
+    "value": true,
+    "data": {
+        "masked": false,
+        "can_share": true,
+        "patient": {
+            "name": "Zeyad Tarek Mahmoud",
+            "age": 60,
+            "gender": "Male"
+        },
+        "diagnosis": "Pre-renal AKI on CKD",
+        "episode": {
+            "id": 812,
+            "name": "AKI",
+            "admitted_at": "2026-12-01",
+            "discharged_at": "2026-12-10"
+        },
+        "trend_code": "egfr",
+        "medications": [
+            {
+                "name": "Furosemide 40 mg",
+                "strength": "40 mg",
+                "dose": "1",
+                "dose_unit": "tablet",
+                "route": "Oral",
+                "frequency": "Twice daily",
+                "setting": "discharge",
+                "start_date": "2026-12-10",
+                "end_date": null
+            }
+        ],
+        "follow_up_date": "2027-03-10",
+        "note": {
+            "text": "Repeat creatinine in 1 week.",
+            "updated_at": "2026-12-11T09:30:00+00:00"
+        },
+        "doctor": {
+            "name": "Mona Fathy"
+        }
+    }
+}

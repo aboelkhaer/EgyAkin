@@ -4,10 +4,18 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_labs/domain/lab_trends.dart';
 import '../../v4_labs/presentation/lab_trend_chart.dart';
 import '../domain/patient_report.dart';
 import 'report_cubit.dart';
+
+/// The server's own reason (owner only, too many e-mails, mail refused),
+/// or null for a generic failure.
+String? reportErrorMessage(Object e) {
+  final m = e is PatientApiException ? e.message?.trim() : null;
+  return m == null || m.isEmpty || m == 'Server Error' ? null : m;
+}
 
 /// Shares a report link through the system share sheet.
 typedef ShareReportText = Future<void> Function(String text, Rect? origin);
@@ -103,8 +111,12 @@ class _ReportTabState extends State<ReportTab> {
     try {
       final share = await context.read<ReportCubit>().link(channel);
       await use(share);
-    } catch (_) {
-      if (mounted) _problem(context.tr("Couldn't create the link. Try again."));
+    } catch (e) {
+      // 403 owner only: the server says why.
+      final message = reportErrorMessage(e);
+      if (mounted) {
+        _problem(message ?? context.tr("Couldn't create the link. Try again."));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -579,11 +591,13 @@ class _EmailSheetState extends State<_EmailSheet> {
           context,
         ).pop(expires ?? DateTime.now().add(const Duration(days: 7)));
       }
-    } catch (_) {
+    } catch (e) {
+      // 429 too many, 502 mail refused, 403 owner only: the server's reason.
+      final message = reportErrorMessage(e);
       if (mounted) {
         setState(() {
           _sending = false;
-          _error = context.tr("Couldn't send. Try again.");
+          _error = message ?? context.tr("Couldn't send. Try again.");
         });
       }
     }
