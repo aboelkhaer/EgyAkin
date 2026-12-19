@@ -3,6 +3,8 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_lookup/dictionary_lookup.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
@@ -189,6 +191,24 @@ class _MedicineEditorState extends State<MedicineEditor> {
           onChanged: (v) => onChanged(v.trim().isEmpty ? null : v.trim()),
         );
       }
+      if (list.length > LongOptionPicker.threshold) {
+        final labels = [for (final opt in list) opt.labelFor(lang)];
+        String? current;
+        for (final opt in list) {
+          if (opt.value == value) current = opt.labelFor(lang);
+        }
+        return LongOptionPicker(
+          key: ValueKey('med-$key-picker'),
+          pickerId: 'med-$key',
+          labels: labels,
+          selected: {?current},
+          onPick: (label) {
+            for (final opt in list) {
+              if (opt.labelFor(lang) == label) onChanged(opt.value);
+            }
+          },
+        );
+      }
       return Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -293,7 +313,15 @@ class _MedicineEditorState extends State<MedicineEditor> {
               ),
             ),
           title(context.tr('Strength')),
-          if (_strengths.length > 1)
+          if (_strengths.length > LongOptionPicker.threshold)
+            LongOptionPicker(
+              key: const ValueKey('med-strength-picker'),
+              pickerId: 'med-strength',
+              labels: _strengths,
+              selected: {?_strength},
+              onPick: (v) => setState(() => _strength = v),
+            )
+          else if (_strengths.length > 1)
             Wrap(
               spacing: 8,
               runSpacing: 8,

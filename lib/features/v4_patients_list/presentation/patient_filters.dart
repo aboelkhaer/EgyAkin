@@ -3,6 +3,8 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart' hide Center;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_lookup/lookup_cubit.dart';
 import '../../v4_medications/presentation/medicine_editor_sheet.dart'
@@ -47,25 +49,25 @@ class PatientFilters {
       !followUpDue;
 
   Map<String, Object?> toQuery() => {
-    if (registry != null) 'classification': registry!.key,
-    if (stage != null) 'stage': stage!.key,
-    if (icd10.isNotEmpty) 'icd10': icd10.map((i) => i.code).join(','),
-    if (center != null) 'center_id': center!.id,
-    if (study != null) 'study_id': study!.id,
-    if (belowMinimum) 'minimum_complete': 0,
-    if (followUpDue) 'follow_up_due': 1,
-  };
+        if (registry != null) 'classification': registry!.key,
+        if (stage != null) 'stage': stage!.key,
+        if (icd10.isNotEmpty) 'icd10': icd10.map((i) => i.code).join(','),
+        if (center != null) 'center_id': center!.id,
+        if (study != null) 'study_id': study!.id,
+        if (belowMinimum) 'minimum_complete': 0,
+        if (followUpDue) 'follow_up_due': 1,
+      };
 
   /// Names of the groups in use, for `patients_filter_used`.
   List<String> get used => [
-    if (registry != null) 'registry',
-    if (stage != null) 'stage',
-    if (icd10.isNotEmpty) 'icd10',
-    if (center != null) 'center',
-    if (study != null) 'study',
-    if (belowMinimum) 'below_minimum',
-    if (followUpDue) 'follow_up_due',
-  ];
+        if (registry != null) 'registry',
+        if (stage != null) 'stage',
+        if (icd10.isNotEmpty) 'icd10',
+        if (center != null) 'center',
+        if (study != null) 'study',
+        if (belowMinimum) 'below_minimum',
+        if (followUpDue) 'follow_up_due',
+      ];
 
   PatientFilters copyWith({
     ClassificationNode? Function()? registry,
@@ -75,15 +77,16 @@ class PatientFilters {
     Study? Function()? study,
     bool? belowMinimum,
     bool? followUpDue,
-  }) => PatientFilters(
-    registry: registry == null ? this.registry : registry(),
-    stage: stage == null ? this.stage : stage(),
-    icd10: icd10 ?? this.icd10,
-    center: center == null ? this.center : center(),
-    study: study == null ? this.study : study(),
-    belowMinimum: belowMinimum ?? this.belowMinimum,
-    followUpDue: followUpDue ?? this.followUpDue,
-  );
+  }) =>
+      PatientFilters(
+        registry: registry == null ? this.registry : registry(),
+        stage: stage == null ? this.stage : stage(),
+        icd10: icd10 ?? this.icd10,
+        center: center == null ? this.center : center(),
+        study: study == null ? this.study : study(),
+        belowMinimum: belowMinimum ?? this.belowMinimum,
+        followUpDue: followUpDue ?? this.followUpDue,
+      );
 }
 
 /// Where the sheet's choices come from (the API unless a test says).
@@ -96,11 +99,11 @@ class PatientFilterSources {
   });
 
   factory PatientFilterSources.api(PatientApiV4 api) => PatientFilterSources(
-    registries: api.classifications,
-    centers: () async => (await api.myCenters()).centers,
-    studies: api.studies,
-    search: (key, text) => api.dictionaryItems(key, search: text),
-  );
+        registries: api.classifications,
+        centers: () async => (await api.myCenters()).centers,
+        studies: api.studies,
+        search: (key, text) => api.dictionaryItems(key, search: text),
+      );
 
   final Future<List<ClassificationNode>> Function() registries;
   final Future<List<Center>> Function() centers;
@@ -247,10 +250,10 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
     final lang = context.currentLocale?.languageCode ?? 'en';
     final f = _filters;
     Widget chip(String key, String label, PatientFilters without) => InputChip(
-      key: ValueKey('filter-chip-$key'),
-      label: Text(label, style: type.small.copyWith(fontSize: 12)),
-      onDeleted: () => apply(without),
-    );
+          key: ValueKey('filter-chip-$key'),
+          label: Text(label, style: type.small.copyWith(fontSize: 12)),
+          onDeleted: () => apply(without),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -381,9 +384,9 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     Widget title(String t) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(t, style: type.small.copyWith(color: c.muted)),
-    );
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
+          child: Text(t, style: type.small.copyWith(color: c.muted)),
+        );
     Widget pills<T>(
       String key,
       List<T> list,
@@ -391,21 +394,36 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
       String Function(T) label,
       T? selected,
       ValueChanged<T?> onChanged,
-    ) => Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final item in list)
-          OptionPill(
-            key: ValueKey('filter-$key-${id(item)}'),
-            label: label(item),
-            selected: selected != null && id(selected) == id(item),
-            onTap: () => onChanged(
-              selected != null && id(selected) == id(item) ? null : item,
-            ),
-          ),
-      ],
-    );
+    ) =>
+        list.length > LongOptionPicker.threshold
+            ? LongOptionPicker(
+                key: ValueKey('filter-$key-picker'),
+                pickerId: 'filter-$key',
+                labels: [for (final item in list) label(item)],
+                selected: {if (selected != null) label(selected)},
+                onPick: (l) {
+                  for (final item in list) {
+                    if (label(item) == l) onChanged(item);
+                  }
+                },
+              )
+            : Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final item in list)
+                    OptionPill(
+                      key: ValueKey('filter-$key-${id(item)}'),
+                      label: label(item),
+                      selected: selected != null && id(selected) == id(item),
+                      onTap: () => onChanged(
+                        selected != null && id(selected) == id(item)
+                            ? null
+                            : item,
+                      ),
+                    ),
+                ],
+              );
     final registries = [
       for (final r in _registries)
         if (r.kind == null || r.kind == 'registry') r,

@@ -146,23 +146,28 @@ class NLSecondaryButton extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(NewLookMetrics.radius),
           onTap: onPressed,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 10)],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.label.copyWith(
-                    fontSize: fontSize,
-                    fontWeight: weight,
-                    color: c.text,
+          child: Padding(
+            // Keeps the label off the border when the button sizes itself
+            // to its text (IntrinsicWidth).
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.label.copyWith(
+                      fontSize: fontSize,
+                      fontWeight: weight,
+                      color: c.text,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -256,7 +261,8 @@ class NLLink extends StatelessWidget {
 /// `ButtonStyle.backgroundBuilder` that paints [gradient] behind an enabled
 /// button, so Material buttons get the wine gradient of [NLPrimaryButton].
 /// Disabled buttons keep their flat disabled colour.
-ButtonLayerBuilder nlGradientBackground(Gradient gradient, {double radius = 10}) {
+ButtonLayerBuilder nlGradientBackground(Gradient gradient,
+    {double radius = 10}) {
   return (context, states, child) {
     if (states.contains(WidgetState.disabled)) {
       return child ?? const SizedBox.shrink();

@@ -212,9 +212,21 @@ class NLNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final (fg, bg, defaultIcon) = switch (kind) {
-      NLNoticeKind.danger => (c.danger, c.dangerFill, Icons.warning_amber_rounded),
-      NLNoticeKind.warning => (c.warning, c.warningFill, Icons.wifi_off_rounded),
-      NLNoticeKind.success => (c.success, c.successFill, Icons.check_circle_outline_rounded),
+      NLNoticeKind.danger => (
+          c.danger,
+          c.dangerFill,
+          Icons.warning_amber_rounded
+        ),
+      NLNoticeKind.warning => (
+          c.warning,
+          c.warningFill,
+          Icons.wifi_off_rounded
+        ),
+      NLNoticeKind.success => (
+          c.success,
+          c.successFill,
+          Icons.check_circle_outline_rounded
+        ),
       NLNoticeKind.info => (c.info, c.infoFill, Icons.info_outline_rounded),
     };
     return Semantics(
@@ -266,52 +278,63 @@ class NLSegmented extends StatelessWidget {
         color: c.segmentTrack,
         borderRadius: BorderRadius.circular(NewLookMetrics.radius),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < options.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == selected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelect(i),
-                  child: AnimatedContainer(
-                    duration: NewLookMetrics.reduceMotion(context)
-                        ? Duration.zero
-                        : NewLookMetrics.tap,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i == selected ? c.segmentThumb : Colors.transparent,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: i == selected
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x1F000000),
-                                blurRadius: 2,
-                                offset: Offset(0, 1),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      options[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.label.copyWith(
-                        fontWeight:
-                            i == selected ? FontWeight.w600 : FontWeight.w500,
-                        color: i == selected ? c.text : c.muted,
+      // A long label wraps to a second line instead of being cut; every
+      // segment takes the tallest one's height.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < options.length; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelect(i),
+                    child: AnimatedContainer(
+                      duration: NewLookMetrics.reduceMotion(context)
+                          ? Duration.zero
+                          : NewLookMetrics.tap,
+                      constraints: const BoxConstraints(minHeight: 42),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color:
+                            i == selected ? c.segmentThumb : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: i == selected
+                            ? const [
+                                BoxShadow(
+                                  color: Color(0x1F000000),
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Text(
+                        options[i],
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.label.copyWith(
+                          fontWeight:
+                              i == selected ? FontWeight.w600 : FontWeight.w500,
+                          color: i == selected ? c.text : c.muted,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

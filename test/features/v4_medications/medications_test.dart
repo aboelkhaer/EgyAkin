@@ -487,6 +487,72 @@ void main() {
       expect(find.byKey(const ValueKey('medicine-editor')), findsNothing);
     }, variant: _looks);
 
+    testWidgets('editor: long lists are a picker, short ones stay pills', (
+      tester,
+    ) async {
+      final api = _Api();
+      MedicationDraft? saved;
+      final options = MedicationOptions({
+        'forms': [
+          for (var i = 1; i <= 10; i++)
+            MedicationOption(value: 'f$i', label: 'Form $i'),
+        ],
+        'routes': [
+          const MedicationOption(value: 'oral', label: 'Oral'),
+          const MedicationOption(value: 'iv', label: 'IV'),
+        ],
+      });
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            key: const ValueKey('open'),
+            onPressed: () => showMedicineEditor(
+              context,
+              api: api,
+              options: options,
+              setting: MedicationSetting.inHospital,
+              patientId: '5',
+              egfr: 38,
+              save: (d) async => saved = d,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        look: const _Look(390),
+      );
+      await tester.tap(find.byKey(const ValueKey('open')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('med-form-picker')), findsOneWidget);
+      expect(find.byKey(const ValueKey('med-form-f3')), findsNothing);
+      expect(find.byKey(const ValueKey('med-route-oral')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('med-drug')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('drug-search')),
+          matching: find.byType(EditableText),
+        ),
+        'aml',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('drug-product-70')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('med-form-picker')));
+      await tester.tap(find.byKey(const ValueKey('med-form-picker')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('picker-option-med-form-Form 7')));
+      await tester.pumpAndSettle();
+      expect(find.text('Form 7'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
+      await tester.tap(find.byKey(const ValueKey('med-save')));
+      await tester.pumpAndSettle();
+      expect(saved?.form, 'f7');
+    });
+
     testWidgets('drug picker: no match offers to add', (tester) async {
       final api = _Api();
       await _pump(

@@ -3,6 +3,8 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
 import '../data/templates_api.dart';
@@ -651,6 +653,22 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
               style: type.small.copyWith(color: c.muted),
             ),
             const SizedBox(height: 6),
+            if (widget.reasons.length > LongOptionPicker.threshold)
+              LongOptionPicker(
+                key: const ValueKey('stop-reason-picker'),
+                pickerId: 'stop-reason',
+                labels: [for (final r in widget.reasons) r.labelFor(lang)],
+                selected: {
+                  for (final r in widget.reasons)
+                    if (r.value == _reason) r.labelFor(lang),
+                },
+                onPick: (label) => setState(() {
+                  for (final r in widget.reasons) {
+                    if (r.labelFor(lang) == label) _reason = r.value;
+                  }
+                }),
+              )
+            else
             Wrap(
               spacing: 8,
               runSpacing: 8,

@@ -668,6 +668,41 @@ class _OptionPills extends StatelessWidget {
   }
 }
 
+/// Public entry to the searchable picker for any screen that would otherwise
+/// show a long run of pills. Options are shown (and matched) by label.
+class LongOptionPicker extends StatelessWidget {
+  const LongOptionPicker({
+    super.key,
+    required this.pickerId,
+    required this.labels,
+    required this.selected,
+    required this.onPick,
+    this.multiple = false,
+    this.onSetMany,
+  });
+
+  /// More options than this use the picker, fewer keep the pills.
+  static const threshold = _OptionPills.pickerThreshold;
+
+  final String pickerId;
+  final List<String> labels;
+  final Set<String> selected;
+  final ValueChanged<String> onPick;
+  final bool multiple;
+  final ValueChanged<Set<String>>? onSetMany;
+
+  @override
+  Widget build(BuildContext context) => _OptionPicker(
+    questionId: pickerId,
+    options: labels,
+    selected: selected,
+    enabled: true,
+    multiple: multiple,
+    onTap: onPick,
+    onSet: onSetMany,
+  );
+}
+
 /// Long option list as one field: shows the answer, opens a searchable sheet.
 /// Multiple choice keeps the picks as removable chips under the field.
 class _OptionPicker extends StatelessWidget {

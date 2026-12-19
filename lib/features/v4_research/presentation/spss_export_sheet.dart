@@ -4,6 +4,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 import '../../v4_medications/presentation/medicine_editor_sheet.dart'
     show OptionPill;
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -81,8 +83,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
       if (mounted) setState(() => _result = r);
     } catch (e) {
       // 429 (5 builds a minute) and 422 come with the server's reason.
-      final message =
-          e is PatientApiException &&
+      final message = e is PatientApiException &&
               (e.failure == PatientApiFailure.throttled ||
                   e.failure == PatientApiFailure.invalid)
           ? e.message
@@ -93,13 +94,11 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
     }
   }
 
-  Future<void> _open(String url) =>
-      (widget.openUrl ??
+  Future<void> _open(String url) => (widget.openUrl ??
       (u) =>
           launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication))(url);
 
-  Future<void> _share(String url) =>
-      (widget.shareUrl ??
+  Future<void> _share(String url) => (widget.shareUrl ??
       (u) => SharePlus.instance.share(ShareParams(text: u)))(url);
 
   @override
@@ -108,9 +107,9 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     Widget title(String t) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(t, style: type.small.copyWith(color: c.muted)),
-    );
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
+          child: Text(t, style: type.small.copyWith(color: c.muted)),
+        );
     final r = _result;
     return SingleChildScrollView(
       key: const ValueKey('spss-export-sheet'),
@@ -179,23 +178,44 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
             ),
             if (_pickSections) ...[
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in _sections)
-                    OptionPill(
-                      key: ValueKey('spss-section-${s.id}'),
-                      label: s.nameFor(lang),
-                      selected: _picked.contains(s.id),
-                      onTap: () => setState(
-                        () => _picked.contains(s.id)
-                            ? _picked.remove(s.id)
-                            : _picked.add(s.id),
+              if (_sections.length > LongOptionPicker.threshold)
+                LongOptionPicker(
+                  key: const ValueKey('spss-sections-picker'),
+                  pickerId: 'spss-sections',
+                  multiple: true,
+                  labels: [for (final s in _sections) s.nameFor(lang)],
+                  selected: {
+                    for (final s in _sections)
+                      if (_picked.contains(s.id)) s.nameFor(lang),
+                  },
+                  onPick: (_) {},
+                  onSetMany: (labels) => setState(() {
+                    _picked
+                      ..clear()
+                      ..addAll([
+                        for (final s in _sections)
+                          if (labels.contains(s.nameFor(lang))) s.id,
+                      ]);
+                  }),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final s in _sections)
+                      OptionPill(
+                        key: ValueKey('spss-section-${s.id}'),
+                        label: s.nameFor(lang),
+                        selected: _picked.contains(s.id),
+                        onTap: () => setState(
+                          () => _picked.contains(s.id)
+                              ? _picked.remove(s.id)
+                              : _picked.add(s.id),
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
             ],
             title(context.tr('Labs')),
             NLSegmented(
