@@ -180,7 +180,9 @@ class SavedFilter {
       name: name,
       definition: {
         if (def is Map)
-          for (final e in def.entries) '${e.key}': e.value,
+          // Booleans go back to the list as 1/0 (it refuses "false").
+          for (final e in def.entries)
+            '${e.key}': e.value is bool ? (e.value == true ? 1 : 0) : e.value,
       },
       lastCount: _int(raw['last_count'] ?? raw['count']),
     );

@@ -181,10 +181,21 @@ void main() {
       final q = SavedFilter.fromJson({
         'id': 12,
         'name': 'HD',
-        'query': {'classification': 'hd', 'minimum_complete': 0},
+        'query': {
+          'classification': 'hd',
+          'center_id': 3,
+          'minimum_complete': false,
+          'follow_up_due': true,
+        },
+        'filters': null,
         'definition': {'match': 'all', 'rules': []},
       })!;
-      expect(q.definition, {'classification': 'hd', 'minimum_complete': 0});
+      expect(q.definition, {
+        'classification': 'hd',
+        'center_id': 3,
+        'minimum_complete': 0,
+        'follow_up_due': 1,
+      });
 
       final r = SpssExportResult.fromResponse(_fx['export_built']);
       expect([r.cases, r.variables], [214, 312]);

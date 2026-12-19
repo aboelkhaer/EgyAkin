@@ -1,0 +1,20 @@
+{
+    "value": true,
+    "data": {
+        "id": 12,
+        "name": "HD to finish",
+        "scope": "mine",
+        "query": {
+            "classification": "hd",
+            "minimum_complete": false
+        },
+        "filters": null,
+        "definition": {
+            "match": "all",
+            "rules": []
+        },
+        "last_count": 23,
+        "last_counted_at": "2026-12-19T09:30:00.000000Z",
+        "created_at": "2026-12-19T09:30:00.000000Z"
+    }
+}
