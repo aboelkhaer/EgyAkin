@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
+import '../../v4_form/domain/form_models.dart' show AnswerState;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/my_research_api.dart';
 
@@ -52,7 +53,8 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
   Future<void> _load() async {
     setState(() => _failed = false);
     try {
-      final items = await widget.load();
+      // The server sends oldest first; the latest change goes on top.
+      final items = (await widget.load()).reversed.toList();
       if (mounted) setState(() => _items = items);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -127,9 +129,13 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      r.hidden || r.value == null
+                      r.hidden
                           ? context.tr('Value hidden')
-                          : r.value!,
+                          : r.value ??
+                                (r.state != null &&
+                                        r.state != AnswerState.answered
+                                    ? context.tr(AnswerState.label(r.state!))
+                                    : context.tr('No answer')),
                       style: type.body.copyWith(
                         color: r.hidden ? c.muted : c.text,
                         fontStyle: r.hidden ? FontStyle.italic : null,

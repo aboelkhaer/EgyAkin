@@ -1,0 +1,22 @@
+{
+    "value": true,
+    "data": {
+        "sections": [
+            {
+                "id": 1,
+                "name": "Patient",
+                "name_ar": "المريض"
+            },
+            {
+                "id": 2,
+                "name": "History",
+                "name_ar": "التاريخ المرضي"
+            },
+            {
+                "id": 4,
+                "name": "Laboratory",
+                "name_ar": null
+            }
+        ]
+    }
+}

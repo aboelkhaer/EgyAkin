@@ -1,0 +1,12 @@
+{
+    "value": true,
+    "data": {
+        "dataset_id": 12,
+        "version": 3,
+        "label": "D12 v3",
+        "cases": 47,
+        "variables": 186,
+        "sha256": "5f2b9c0e7d4a1b3c6e8f0a2d4c6e8a0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c",
+        "file_url": "https://api.egyakin.com/api/v4/research/datasets/31/download/41?expires=1767096000&signature=8d4e…"
+    }
+}

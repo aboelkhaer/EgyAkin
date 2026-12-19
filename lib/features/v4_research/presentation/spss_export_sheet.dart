@@ -6,6 +6,7 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_medications/presentation/medicine_editor_sheet.dart'
     show OptionPill;
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/research_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
 
@@ -78,8 +79,15 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
         props,
       );
       if (mounted) setState(() => _result = r);
-    } catch (_) {
-      if (mounted) setState(() => _error = failed);
+    } catch (e) {
+      // 429 (5 builds a minute) and 422 come with the server's reason.
+      final message =
+          e is PatientApiException &&
+              (e.failure == PatientApiFailure.throttled ||
+                  e.failure == PatientApiFailure.invalid)
+          ? e.message
+          : null;
+      if (mounted) setState(() => _error = message ?? failed);
     } finally {
       if (mounted) setState(() => _building = false);
     }
@@ -87,9 +95,8 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
 
   Future<void> _open(String url) =>
       (widget.openUrl ??
-      (u) => launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication))(
-        url,
-      );
+      (u) =>
+          launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication))(url);
 
   Future<void> _share(String url) =>
       (widget.shareUrl ??
@@ -133,7 +140,9 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
               text: context
                   .tr('Ready: {cases} cases, {variables} variables')
                   .replaceAll('{cases}', '${r.cases}')
-                  .replaceAll('{variables}', '${r.variables}'),
+                  .replaceAll('{variables}', '${r.variables}')
+                  // The dataset version to cite, e.g. "D12 v3".
+                  .followedBy(r.label),
               kind: NLNoticeKind.success,
             ),
             if (r.fileUrl != null) ...[
@@ -261,4 +270,9 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
       ),
     );
   }
+}
+
+extension on String {
+  /// "Ready: 47 cases, 186 variables · D12 v3".
+  String followedBy(String? more) => more == null ? this : '$this · $more';
 }
