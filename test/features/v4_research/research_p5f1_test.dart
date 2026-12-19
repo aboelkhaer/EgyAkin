@@ -19,7 +19,9 @@ import '../desktop_harness.dart';
 const _offline = PatientApiException(PatientApiFailure.offline);
 
 final Map<String, dynamic> _fx =
-    jsonDecode(File('test/fixtures/api/v4/research-p5f1.json').readAsStringSync())
+    jsonDecode(
+          File('test/fixtures/api/v4/research-p5f1.json').readAsStringSync(),
+        )
         as Map<String, dynamic>;
 
 final _today = DateTime(2026, 12, 19);
@@ -163,13 +165,10 @@ void main() {
       expect(studies[1].joined, isTrue);
 
       final p = StudyProgress.fromResponse(_fx['study_progress']);
-      expect([p.mine, p.center, p.total, p.target, p.daysLeft], [
-        6,
-        41,
-        120,
-        200,
-        27,
-      ]);
+      expect(
+        [p.mine, p.center, p.total, p.target, p.daysLeft],
+        [6, 41, 120, 200, 27],
+      );
 
       final f = SavedFilter.fromJson(_fx['cohorts']['data'][0])!;
       expect(f.definition, {
@@ -178,6 +177,25 @@ void main() {
         'minimum_complete': 0,
       });
       expect(f.lastCount, 14);
+      // P5-L3 rows carry the list query as `query` beside the rules.
+      final q = SavedFilter.fromJson({
+        'id': 12,
+        'name': 'HD',
+        'query': {
+          'classification': 'hd',
+          'center_id': 3,
+          'minimum_complete': false,
+          'follow_up_due': true,
+        },
+        'filters': null,
+        'definition': {'match': 'all', 'rules': []},
+      })!;
+      expect(q.definition, {
+        'classification': 'hd',
+        'center_id': 3,
+        'minimum_complete': 0,
+        'follow_up_due': 1,
+      });
 
       final r = SpssExportResult.fromResponse(_fx['export_built']);
       expect([r.cases, r.variables], [214, 312]);
@@ -344,9 +362,7 @@ void main() {
       expect(find.text('This study is full.'), findsOneWidget);
     });
 
-    testWidgets('nothing shows when the server has no studies', (
-      tester,
-    ) async {
+    testWidgets('nothing shows when the server has no studies', (tester) async {
       await _pump(
         tester,
         SnapshotStudiesSection(
@@ -571,7 +587,10 @@ void main() {
       await _pump(tester, ResearchProfileCard(api: api));
       expect(find.text('Mohamed A. Ali'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const ValueKey('publication-name')), 'محمد');
+      await tester.enterText(
+        find.byKey(const ValueKey('publication-name')),
+        'محمد',
+      );
       await tester.enterText(
         find.byKey(const ValueKey('orcid')),
         '0000-0002-1825-0098',
@@ -601,7 +620,10 @@ void main() {
       expect(api.profiles.single.orcid, '0000-0002-1694-233X');
 
       // Both optional: empty saves as null.
-      await tester.enterText(find.byKey(const ValueKey('publication-name')), '');
+      await tester.enterText(
+        find.byKey(const ValueKey('publication-name')),
+        '',
+      );
       await tester.enterText(find.byKey(const ValueKey('orcid')), '');
       await tester.tap(save);
       await tester.pumpAndSettle();

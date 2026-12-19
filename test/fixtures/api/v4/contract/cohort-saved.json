@@ -2,26 +2,16 @@
     "value": true,
     "data": {
         "id": 12,
-        "name": "Diabetic men with AKI",
+        "name": "HD cases to complete",
         "scope": "mine",
-        "filters": {
-            "8": "Male",
-            "9901": "Yes"
+        "query": {
+            "classification": "hd",
+            "minimum_complete": false
         },
+        "filters": null,
         "definition": {
             "match": "all",
-            "rules": [
-                {
-                    "type": "filter",
-                    "key": 8,
-                    "value": "Male"
-                },
-                {
-                    "type": "filter",
-                    "key": 9901,
-                    "value": "Yes"
-                }
-            ]
+            "rules": []
         },
         "last_count": 23,
         "last_counted_at": "2026-12-19T09:30:00.000000Z",
