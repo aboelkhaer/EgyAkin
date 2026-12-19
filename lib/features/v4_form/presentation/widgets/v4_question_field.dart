@@ -245,7 +245,12 @@ class V4QuestionField extends StatelessWidget {
           questionId: q.id,
           options: q.values,
           selected: selected,
+          multiple: true,
           enabled: canEdit,
+          onSet: (next) => _setValue([
+            for (final o in q.values)
+              if (next.contains(o)) o,
+          ]),
           onTap: (option) {
             final next = {...selected};
             if (!next.remove(option)) next.add(option);
@@ -565,8 +570,17 @@ class _OptionPills extends StatelessWidget {
     required this.onTap,
     required this.showOther,
     required this.onOther,
+    this.multiple = false,
+    this.onSet,
     this.other,
   });
+
+  final ValueChanged<Set<String>>? onSet;
+
+  /// More options than this turn into a searchable picker instead of pills.
+  static const pickerThreshold = 6;
+
+  final bool multiple;
 
   final String questionId;
   final List<String> options;
@@ -584,6 +598,17 @@ class _OptionPills extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (options.length > pickerThreshold)
+          _OptionPicker(
+            questionId: questionId,
+            options: options,
+            selected: selected,
+            enabled: enabled,
+            multiple: multiple,
+            onTap: onTap,
+            onSet: onSet,
+          )
+        else
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -638,6 +663,277 @@ class _OptionPills extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Long option list as one field: shows the answer, opens a searchable sheet.
+/// Multiple choice keeps the picks as removable chips under the field.
+class _OptionPicker extends StatelessWidget {
+  const _OptionPicker({
+    required this.questionId,
+    required this.options,
+    required this.selected,
+    required this.enabled,
+    required this.multiple,
+    required this.onTap,
+    this.onSet,
+  });
+
+  final String questionId;
+  final List<String> options;
+  final Set<String> selected;
+  final bool enabled;
+  final bool multiple;
+  final ValueChanged<String> onTap;
+  final ValueChanged<Set<String>>? onSet;
+
+  Future<void> _open(BuildContext context) async {
+    final c = context.nl;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: c.surface,
+      showDragHandle: true,
+      builder: (_) => _OptionPickerSheet(
+        questionId: questionId,
+        options: options,
+        initial: selected,
+        multiple: multiple,
+        onTap: onTap,
+        onSet: onSet,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final picked = [for (final o in options) if (selected.contains(o)) o];
+    final hint = context.tr(multiple ? 'Select options' : 'Select an option');
+    final text = multiple || picked.isEmpty ? hint : context.tr(picked.first);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          key: ValueKey('option-picker-$questionId'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: enabled ? () => _open(context) : null,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: c.field,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.fieldBorder),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.body.copyWith(
+                      color: !multiple && picked.isNotEmpty
+                          ? (enabled ? c.text : c.muted)
+                          : c.muted,
+                    ),
+                  ),
+                ),
+                Icon(Icons.keyboard_arrow_down, color: c.muted),
+              ],
+            ),
+          ),
+        ),
+        if (multiple && picked.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final o in picked)
+                InkWell(
+                  key: ValueKey('option-$questionId-$o'),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: enabled ? () => onTap(o) : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            context.tr(o),
+                            style: type.small.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: c.onPrimary,
+                            ),
+                          ),
+                        ),
+                        if (enabled) ...[
+                          const SizedBox(width: 6),
+                          Icon(Icons.close, size: 14, color: c.onPrimary),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _OptionPickerSheet extends StatefulWidget {
+  const _OptionPickerSheet({
+    required this.questionId,
+    required this.options,
+    required this.initial,
+    required this.multiple,
+    required this.onTap,
+    this.onSet,
+  });
+
+  final String questionId;
+  final List<String> options;
+  final Set<String> initial;
+  final bool multiple;
+  final ValueChanged<String> onTap;
+  final ValueChanged<Set<String>>? onSet;
+
+  @override
+  State<_OptionPickerSheet> createState() => _OptionPickerSheetState();
+}
+
+class _OptionPickerSheetState extends State<_OptionPickerSheet> {
+  late final Set<String> _selected = {...widget.initial};
+  String _query = '';
+  static const _rowHeight = 52.0;
+
+  /// Opens scrolled to the first picked option so the answer is in view.
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: () {
+      final i = widget.options.indexWhere(widget.initial.contains);
+      return i <= 2 ? 0.0 : (i - 2) * _rowHeight;
+    }(),
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _toggle(String o) {
+    if (!widget.multiple) {
+      widget.onTap(o);
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      if (!_selected.remove(o)) _selected.add(o);
+    });
+    final onSet = widget.onSet;
+    if (onSet != null) {
+      onSet({..._selected});
+    } else {
+      widget.onTap(o);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final q = _query.trim().toLowerCase();
+    final shown = [
+      for (final o in widget.options)
+        if (q.isEmpty ||
+            o.toLowerCase().contains(q) ||
+            context.tr(o).toLowerCase().contains(q))
+          o,
+    ];
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.75),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  key: ValueKey('picker-search-${widget.questionId}'),
+                  onChanged: (t) => setState(() => _query = t),
+                  decoration: InputDecoration(
+                    hintText: context.tr('Search'),
+                    prefixIcon: const Icon(Icons.search),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              Flexible(
+                child: shown.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          context.tr('No results'),
+                          style: type.body.copyWith(color: c.muted),
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: _scroll,
+                        shrinkWrap: true,
+                        itemExtent: _rowHeight,
+                        itemCount: shown.length,
+                        itemBuilder: (_, i) {
+                          final o = shown[i];
+                          final on = _selected.contains(o);
+                          return ListTile(
+                            key: ValueKey(
+                              'picker-option-${widget.questionId}-$o',
+                            ),
+                            title: Text(
+                              context.tr(o),
+                              style: type.body.copyWith(color: c.text),
+                            ),
+                            trailing: on
+                                ? Icon(Icons.check, color: c.primary)
+                                : null,
+                            selected: on,
+                            onTap: () => _toggle(o),
+                          );
+                        },
+                      ),
+              ),
+              if (widget.multiple)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: ValueKey('picker-done-${widget.questionId}'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(context.tr('Done')),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
