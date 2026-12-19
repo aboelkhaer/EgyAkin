@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/v4_registries/domain/registry_models.dart';
 import 'package:egy_akin/features/v4_registries/presentation/my_registries_page.dart';
@@ -73,6 +74,7 @@ class _Api implements RegistriesApi {
 
   @override
   Future<List<RegistrySuggestion>> suggestions(String patientId) async {
+    loads++;
     if (fail) throw Exception('x');
     return RegistrySuggestion.listFromResponse(_suggestions);
   }
@@ -86,8 +88,12 @@ class _Api implements RegistriesApi {
     List<String> ids,
   ) async {
     accepted.add(ids);
+    if (acceptError != null) throw acceptError!;
     return pendingAfter;
   }
+
+  Object? acceptError;
+  int loads = 0;
 
   @override
   Future<List<RegistrySuggestion>?> dismiss(
@@ -219,6 +225,29 @@ void main() {
     ]);
   });
 
+  test(
+    '422 suggestion_stale: the list is read again, error passed on',
+    () async {
+      final api = _Api()
+        ..acceptError = const PatientApiException(
+          PatientApiFailure.invalid,
+          message: 'This suggestion is out of date.',
+        );
+      var changed = 0;
+      final cubit = SuggestionsCubit(api, '45', onChanged: () => changed++);
+      await cubit.load();
+      expect(api.loads, 1);
+      await expectLater(
+        cubit.accept(cubit.state.groups.first),
+        throwsA(isA<PatientApiException>()),
+      );
+      expect(api.loads, 2);
+      expect(changed, 0);
+      expect(cubit.state.busy, isFalse);
+      await cubit.close();
+    },
+  );
+
   test('accepting a group sends every row and reloads the file', () async {
     final api = _Api();
     var reloads = 0;
@@ -269,7 +298,10 @@ void main() {
     expect(find.byKey(const ValueKey('registry-manage-aki')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('registry-manage-ckd')));
     await tester.tap(find.byKey(const ValueKey('registry-about-aki')));
-    expect(links, ['manage /tools/registries/ckd/lead', 'about /tools/registries/aki']);
+    expect(links, [
+      'manage /tools/registries/ckd/lead',
+      'about /tools/registries/aki',
+    ]);
     await tester.tap(find.byKey(const ValueKey('registry-card-aki')));
     expect(opened, ['aki']);
   }, variant: _looks);
