@@ -349,6 +349,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       api: api,
       patientId: patientId,
       canEdit: o.canEdit,
+      fallback: [
+        for (var i = 0; i < o.studies.length && i < o.studyIds.length; i++)
+          (o.studyIds[i], o.studies[i]),
+      ],
       onOpenForm: (enrolment, visit) => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => NewLookTheme(
