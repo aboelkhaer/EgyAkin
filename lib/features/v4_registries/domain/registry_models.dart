@@ -78,8 +78,8 @@ class MyRegistry {
   String nameFor(String lang) =>
       lang == 'ar' && nameAr != null ? nameAr! : name;
 
-  String get about => aboutPath ?? '/registries/$key';
-  String get manage => managePath ?? '/registries/$key/lead';
+  String get about => aboutPath ?? '/tools/registries/$key';
+  String get manage => managePath ?? '/tools/registries/$key/lead';
 
   static MyRegistry? fromJson(dynamic raw) {
     if (raw is! Map) return null;
