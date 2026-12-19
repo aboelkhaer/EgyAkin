@@ -18,6 +18,13 @@ String calculatedLabel(BuildContext context, String key) => switch (key) {
   'map' => context.tr('MAP'),
   'aki_stage' => context.tr('AKI stage'),
   'albuminuria' => context.tr('Albuminuria'),
+  // Children (P6-L2); bp_percentile is a text such as "Stage 1
+  // hypertension".
+  'egfr_pediatric' => context.tr('eGFR, child (CKiD)'),
+  'height_for_age_z' => context.tr('Height-for-age Z'),
+  'bmi_for_age_z' => context.tr('BMI-for-age Z'),
+  'bp_percentile' => context.tr('Blood pressure for age'),
+  'htkv' => context.tr('Height-adjusted kidney volume'),
   _ => key.replaceAll('_', ' '),
 };
 
