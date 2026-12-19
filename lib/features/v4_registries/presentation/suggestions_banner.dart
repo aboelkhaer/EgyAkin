@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/registries_api.dart';
 import '../domain/registry_models.dart';
 
@@ -91,9 +92,15 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
         }
       }
       if (accept) onChanged?.call();
-    } catch (_) {
+    } catch (e) {
       if (!isClosed) {
         emit(SuggestionsState(items: state.items, loading: false));
+        // 422 suggestion_stale: the case changed (e.g. dialysis open);
+        // the list is read again so the old suggestion goes away.
+        if (e is PatientApiException &&
+            e.failure == PatientApiFailure.invalid) {
+          await load();
+        }
       }
       rethrow;
     }
@@ -117,9 +124,16 @@ class SuggestionsBanner extends StatelessWidget {
       await action();
     } catch (e) {
       if (!context.mounted) return;
+      // The server's own words when it refused (e.g. suggestion_stale).
+      final message =
+          e is PatientApiException &&
+              e.failure == PatientApiFailure.invalid &&
+              e.message != null
+          ? e.message!
+          : centersErrorText(context, e);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(centersErrorText(context, e))));
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
