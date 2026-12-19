@@ -144,7 +144,9 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                   ),
                 ),
               ),
-            if (table.extraQuestionId != null) ...[
+            // The server files a typed lab without a question id (P2-L13),
+            // so this is offered even when the form has no extra-lab field.
+            ...[
               const SizedBox(height: 12),
               Align(
                 alignment: AlignmentDirectional.centerStart,

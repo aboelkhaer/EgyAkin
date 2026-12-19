@@ -229,6 +229,26 @@ void main() {
       await cubit.close();
     });
 
+    test('extra lab without the field in the form: no question id', () async {
+      final api = _Api();
+      final cubit = LabsTableCubit(api, '45', track: (_, _) {});
+      await cubit.load();
+      expect(cubit.state.table.extraQuestionId, isNull);
+      await cubit.addExtraLab(
+        name: 'Zinc',
+        unit: 'umol/L',
+        value: '3.1',
+        date: DateTime(2026, 12, 3),
+      );
+      expect(api.posted.last, {
+        'value': '3.1',
+        'typed_name': 'Zinc',
+        'typed_unit': 'umol/L',
+        'observed_at': '2026-12-03',
+      });
+      await cubit.close();
+    });
+
     testWidgets('table, pending pill, add a reading', (tester) async {
       final api = _Api(extra: true);
       await _pump(tester, LabsTablePage(patientId: '45', api: api), page: true);
