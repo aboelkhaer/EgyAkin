@@ -1619,6 +1619,7 @@
   "Could not save. Try again.": "تعذر الحفظ. حاول مرة أخرى.",
   "Confirm all unchanged ({n})": "تأكيد كل ما لم يتغير ({n})",
   "Save {n} changes": "حفظ {n} تغييرات",
+  "Save 1 change": "حفظ تغيير واحد",
   "Saving": "جارٍ الحفظ",
   "Record deleted": "تم حذف السجل",
   "Could not load the records.": "تعذر تحميل السجلات.",

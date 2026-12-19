@@ -305,7 +305,7 @@ void main() {
       expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
       await tap(tester, 'confirm-16');
       expect(find.byKey(const ValueKey('to-confirm-16')), findsNothing);
-      expect(find.text('Save 1 changes'), findsOneWidget);
+      expect(find.text('Save 1 change'), findsOneWidget);
       await tap(tester, 'section-save');
       expect(server.saved.single.single['confirmed'], true);
       expect(find.byKey(const ValueKey('section-saved')), findsOneWidget);
@@ -329,7 +329,7 @@ void main() {
       await tap(tester, 'confirm-16');
       await tap(tester, 'section-save');
       expect(find.byKey(const ValueKey('section-save-error')), findsOneWidget);
-      expect(find.text('Save 1 changes'), findsOneWidget);
+      expect(find.text('Save 1 change'), findsOneWidget);
     }, variant: looks);
 
     testWidgets('a locked episode is read-only, with no save bar', (
