@@ -60,6 +60,8 @@ class AppAnalytics {
     'cases',
     'variables',
     'issue',
+    'eligibility',
+    'key',
   };
 
   static bool _enabled = false;

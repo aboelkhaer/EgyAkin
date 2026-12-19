@@ -117,6 +117,8 @@ class RegistrySuggestion {
     this.groupId,
     this.kind,
     this.label,
+    this.classificationKey,
+    this.population = false,
   });
 
   final String id;
@@ -126,6 +128,12 @@ class RegistrySuggestion {
 
   /// Short action text for the "Choose…" sheet, e.g. "Add CKD".
   final String? label;
+
+  /// The registry or population it adds (`classification_key`).
+  final String? classificationKey;
+
+  /// A population (pregnancy, pediatric…) rather than a registry (spec 6.3).
+  final bool population;
 
   static RegistrySuggestion? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -138,6 +146,10 @@ class RegistrySuggestion {
       groupId: _str(raw['group_id']),
       kind: _str(raw['kind']),
       label: _str(raw['label']),
+      classificationKey: _str(raw['classification_key']),
+      population:
+          raw['kind'] == 'population' ||
+          raw['classification_kind'] == 'population',
     );
   }
 

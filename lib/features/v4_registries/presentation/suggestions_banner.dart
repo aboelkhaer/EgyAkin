@@ -86,6 +86,9 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
         _track(accept ? 'suggestion_accepted' : 'suggestion_dismissed', {
           'kind': r.kind ?? '',
         });
+        if (accept && r.population) {
+          _track('population_confirmed', {'key': r.classificationKey ?? ''});
+        }
       }
       if (accept) onChanged?.call();
     } catch (_) {
@@ -163,7 +166,9 @@ class SuggestionsBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.lightbulb_outline_rounded,
+                          group.every((r) => r.population)
+                              ? Icons.groups_2_outlined
+                              : Icons.lightbulb_outline_rounded,
                           size: 20,
                           color: c.info,
                         ),
@@ -172,6 +177,18 @@ class SuggestionsBanner extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // Spec 6.3: a suggested population group.
+                              if (group.every((r) => r.population))
+                                Text(
+                                  context.tr('Suggested group'),
+                                  key: ValueKey(
+                                    'suggestion-population-${group.first.id}',
+                                  ),
+                                  style: type.small.copyWith(
+                                    color: c.info,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               for (final row in group)
                                 Text(
                                   row.message,
@@ -222,6 +239,8 @@ class SuggestionsBanner extends StatelessWidget {
                               ),
                               label: group.length > 1
                                   ? context.tr('Accept both')
+                                  : group.single.population
+                                  ? context.tr('Confirm')
                                   : context.tr('Accept'),
                               height: NewLookMetrics.denseButtonHeight,
                               fontSize: 14,

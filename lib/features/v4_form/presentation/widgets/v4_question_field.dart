@@ -8,6 +8,7 @@ import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
 import 'computed_field.dart';
 import 'smart_number_field.dart';
+import 'weeks_days_field.dart';
 
 /// One v4 question (spec 2.7): the field for its type, the "Other answer"
 /// pill (unknown / not assessed / not applicable / declined), the "AI" tag
@@ -268,6 +269,15 @@ class V4QuestionField extends StatelessWidget {
         );
       case FormQuestionType.string:
       case FormQuestionType.double_:
+        if (q.inputFormat == 'weeks_days') {
+          return WeeksDaysField(
+            questionId: q.id,
+            label: _label,
+            initialValue: FormValues.texts(value).firstOrNull,
+            enabled: canEdit,
+            onChanged: (total) => _setValue(total?.toString()),
+          );
+        }
         return SmartNumberField(
           questionId: q.id,
           label: _label,
@@ -295,6 +305,21 @@ class V4QuestionField extends StatelessWidget {
         );
       case FormQuestionType.lookup:
         final key = q.dictionaryKey;
+        if (key != null && (q.inputFormat == 'multiple' || value is List)) {
+          // Several items (spec 6.1): chips, stored as a list of codes.
+          final codes = FormValues.texts(value);
+          return DictionaryLookupField(
+            key: ValueKey('lookup-${q.id}'),
+            dictionaryKey: key,
+            label: _label,
+            multiple: true,
+            values: [for (final c in codes) dictionaryItemFor(c)],
+            enabled: canEdit,
+            onChanged: (items) => _setValue(
+              items.isEmpty ? null : [for (final i in items) i.code],
+            ),
+          );
+        }
         if (key != null) {
           final code = FormValues.texts(value).firstOrNull;
           return DictionaryLookupField(
