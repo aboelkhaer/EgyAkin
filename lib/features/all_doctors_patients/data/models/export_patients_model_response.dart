@@ -9,6 +9,9 @@ class ExportPatientsModelResponse with _$ExportPatientsModelResponse {
     String? message,
     @JsonKey(name: 'file_url') String? fileUrl,
     @JsonKey(name: 'patient_count') int? patientCount,
+
+    /// v4 queued export (202): poll its status for the file.
+    @JsonKey(name: 'export_id') String? exportId,
   }) = _ExportPatientsModelResponse;
   factory ExportPatientsModelResponse.fromJson(Map<String, dynamic> json) =>
       _$ExportPatientsModelResponseFromJson(json);

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:egy_akin/features/all_doctors_patients/data/export_status_api.dart';
 import 'package:egy_akin/features/all_doctors_patients/domain/usecases/export_patients_usecase.dart';
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
@@ -374,7 +375,7 @@ Future<void> diInit() async {
     () => CurrentDoctorPatientsDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<AllDoctorsPatientsDataSource>(
-    () => AllDoctorsPatientsDataSourceImpl(sl()),
+    () => AllDoctorsPatientsDataSourceImpl(sl(), DioExportStatusApi(sl())),
   );
   sl.registerLazySingleton<PatientSectionDetailsDataSource>(
     () => PatientSectionDetailsDataSourceImpl(sl()),

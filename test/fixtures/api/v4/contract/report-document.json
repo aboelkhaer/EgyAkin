@@ -1,0 +1,791 @@
+{
+    "value": true,
+    "data": {
+        "masked": false,
+        "can_share": true,
+        "patient": {
+            "name": "Zeyad Tarek Mahmoud",
+            "age": 54,
+            "gender": "male"
+        },
+        "diagnosis": "Septic AKI, Zeyad Tarek Mahmoud admitted",
+        "episode": {
+            "id": 2,
+            "name": "CKD",
+            "admitted_at": "2026-11-20",
+            "discharged_at": null
+        },
+        "trend_code": "71",
+        "medications": [],
+        "follow_up_date": null,
+        "note": {
+            "text": "Recheck K for Zeyad Tarek Mahmoud.",
+            "updated_at": "2026-12-20T10:00:00+02:00"
+        },
+        "doctor": {
+            "name": "Mona Fathy"
+        },
+        "document": {
+            "schema": 1,
+            "generated_at": "2026-12-20T10:00:00+02:00",
+            "locale": "en",
+            "scope": "file",
+            "masked": false,
+            "patient": {
+                "id": 1,
+                "name": "Zeyad Tarek Mahmoud",
+                "age": 54,
+                "gender": "male",
+                "hospital": null,
+                "department": null,
+                "center": null,
+                "registry_numbers": [
+                    "AKI-0142"
+                ],
+                "doctor": "Mona Fathy",
+                "care_team": [
+                    "Omar Said"
+                ]
+            },
+            "focus_episode_id": 2,
+            "episodes": [
+                {
+                    "id": 1,
+                    "key": "aki",
+                    "name": "AKI",
+                    "name_ar": null,
+                    "stage": null,
+                    "status": "submitted",
+                    "registry_no": "AKI-0142",
+                    "center": null,
+                    "started_at": "2026-11-01",
+                    "ended_at": "2026-11-12",
+                    "submitted_at": "2026-11-12",
+                    "outcome_at": null,
+                    "end_reason": null,
+                    "completeness": 0,
+                    "missing_count": 1,
+                    "focus": false
+                },
+                {
+                    "id": 2,
+                    "key": "ckd",
+                    "name": "CKD",
+                    "name_ar": null,
+                    "stage": null,
+                    "status": "open",
+                    "registry_no": null,
+                    "center": null,
+                    "started_at": "2026-11-20",
+                    "ended_at": null,
+                    "submitted_at": null,
+                    "outcome_at": null,
+                    "end_reason": null,
+                    "completeness": 100,
+                    "missing_count": 0,
+                    "focus": true
+                },
+                {
+                    "id": 3,
+                    "key": "hd",
+                    "name": "Hemodialysis",
+                    "name_ar": null,
+                    "stage": null,
+                    "status": "open",
+                    "registry_no": null,
+                    "center": null,
+                    "started_at": "2026-12-01",
+                    "ended_at": null,
+                    "submitted_at": null,
+                    "outcome_at": null,
+                    "end_reason": null,
+                    "completeness": 100,
+                    "missing_count": 0,
+                    "focus": false
+                }
+            ],
+            "shared_sections": [
+                {
+                    "id": 1,
+                    "key": null,
+                    "name": "Patient data",
+                    "name_ar": null,
+                    "depth": 0,
+                    "repeating": false,
+                    "shared_with": [
+                        "AKI",
+                        "CKD",
+                        "Hemodialysis"
+                    ],
+                    "items": [
+                        {
+                            "id": 7,
+                            "code": null,
+                            "question": "Age",
+                            "type": "string",
+                            "kind": "number",
+                            "text": "54",
+                            "items": [],
+                            "readings": [],
+                            "number": 54,
+                            "unit": null,
+                            "flag": null,
+                            "missing": false,
+                            "state": "answered",
+                            "source": "manual",
+                            "ai_unreviewed": false,
+                            "carried_unconfirmed": false,
+                            "edited_count": 0,
+                            "ref_min": null,
+                            "ref_max": null
+                        },
+                        {
+                            "id": 8,
+                            "code": null,
+                            "question": "Gender",
+                            "type": "select",
+                            "kind": "text",
+                            "text": "Male",
+                            "items": [],
+                            "readings": [],
+                            "number": null,
+                            "unit": null,
+                            "flag": null,
+                            "missing": false,
+                            "state": "answered",
+                            "source": "manual",
+                            "ai_unreviewed": false,
+                            "carried_unconfirmed": false,
+                            "edited_count": 0,
+                            "ref_min": null,
+                            "ref_max": null
+                        },
+                        {
+                            "id": 166,
+                            "code": null,
+                            "question": "Provisional diagnosis",
+                            "type": "string",
+                            "kind": "text",
+                            "text": "Septic AKI, Zeyad Tarek Mahmoud admitted",
+                            "items": [],
+                            "readings": [],
+                            "number": null,
+                            "unit": null,
+                            "flag": null,
+                            "missing": false,
+                            "state": "answered",
+                            "source": "manual",
+                            "ai_unreviewed": false,
+                            "carried_unconfirmed": false,
+                            "edited_count": 0,
+                            "ref_min": null,
+                            "ref_max": null
+                        }
+                    ],
+                    "blocks": [
+                        {
+                            "type": "numbers",
+                            "question_ids": [
+                                7
+                            ]
+                        },
+                        {
+                            "type": "pairs",
+                            "question_ids": [
+                                8,
+                                166
+                            ]
+                        }
+                    ],
+                    "records": null
+                }
+            ],
+            "episode_blocks": [
+                {
+                    "episode": {
+                        "id": 1,
+                        "key": "aki",
+                        "name": "AKI",
+                        "name_ar": null,
+                        "stage": null,
+                        "status": "submitted",
+                        "registry_no": "AKI-0142",
+                        "center": null,
+                        "started_at": "2026-11-01",
+                        "ended_at": "2026-11-12",
+                        "submitted_at": "2026-11-12",
+                        "outcome_at": null,
+                        "end_reason": null,
+                        "completeness": 0,
+                        "missing_count": 1,
+                        "focus": false
+                    },
+                    "name": "AKI",
+                    "sections": [
+                        {
+                            "id": 2,
+                            "key": null,
+                            "name": "Cause of AKI",
+                            "name_ar": null,
+                            "depth": 0,
+                            "repeating": false,
+                            "shared_with": null,
+                            "items": [
+                                {
+                                    "id": 16,
+                                    "code": null,
+                                    "question": "Does the patient have DM?",
+                                    "type": "select",
+                                    "kind": "text",
+                                    "text": "No",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 18,
+                                    "code": null,
+                                    "question": "Does the patient have HTN?",
+                                    "type": "select",
+                                    "kind": "text",
+                                    "text": "Yes",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 19,
+                                    "code": null,
+                                    "question": "Smoker?",
+                                    "type": "select",
+                                    "kind": "empty",
+                                    "text": null,
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": true,
+                                    "state": null,
+                                    "source": null,
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 26,
+                                    "code": null,
+                                    "question": "Cause of AKI",
+                                    "type": "multiple",
+                                    "kind": "list",
+                                    "text": "Sepsis, Others, Other: Snake bite",
+                                    "items": [
+                                        "Sepsis",
+                                        "Others",
+                                        "Other: Snake bite"
+                                    ],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 30,
+                                    "code": null,
+                                    "question": "Potassium",
+                                    "type": "string",
+                                    "kind": "number",
+                                    "text": "5.9 mmol/L",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": 5.9,
+                                    "unit": "mmol/L",
+                                    "flag": "high",
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "ai_draft",
+                                    "ai_unreviewed": true,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": 3.5,
+                                    "ref_max": 5.1
+                                },
+                                {
+                                    "id": 31,
+                                    "code": null,
+                                    "question": "Urine output",
+                                    "type": "string",
+                                    "kind": "empty",
+                                    "text": null,
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": true,
+                                    "state": null,
+                                    "source": null,
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 32,
+                                    "code": null,
+                                    "question": "Contrast date",
+                                    "type": "date",
+                                    "kind": "text",
+                                    "text": "30 Oct 2026",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 71,
+                                    "code": null,
+                                    "question": "Creatinine",
+                                    "type": "repeatable",
+                                    "kind": "readings",
+                                    "text": "2.9 mg/dL",
+                                    "items": [],
+                                    "readings": [
+                                        {
+                                            "date": "2026-11-02",
+                                            "value": "4.8",
+                                            "number": 4.8,
+                                            "flag": "high"
+                                        },
+                                        {
+                                            "date": "2026-11-10",
+                                            "value": "2.9",
+                                            "number": 2.9,
+                                            "flag": "high"
+                                        }
+                                    ],
+                                    "number": 2.9,
+                                    "unit": "mg/dL",
+                                    "flag": "high",
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": 0.6,
+                                    "ref_max": 1.3
+                                }
+                            ],
+                            "blocks": [
+                                {
+                                    "type": "numbers",
+                                    "question_ids": [
+                                        30
+                                    ]
+                                },
+                                {
+                                    "type": "yes_no",
+                                    "present": [
+                                        18
+                                    ],
+                                    "absent": [
+                                        16
+                                    ],
+                                    "unanswered": [
+                                        19
+                                    ]
+                                },
+                                {
+                                    "type": "pairs",
+                                    "question_ids": [
+                                        26,
+                                        31,
+                                        32
+                                    ]
+                                },
+                                {
+                                    "type": "readings",
+                                    "question_ids": [
+                                        71
+                                    ],
+                                    "dates": [
+                                        "2026-11-02",
+                                        "2026-11-10"
+                                    ]
+                                }
+                            ],
+                            "records": null
+                        }
+                    ]
+                },
+                {
+                    "episode": {
+                        "id": 2,
+                        "key": "ckd",
+                        "name": "CKD",
+                        "name_ar": null,
+                        "stage": null,
+                        "status": "open",
+                        "registry_no": null,
+                        "center": null,
+                        "started_at": "2026-11-20",
+                        "ended_at": null,
+                        "submitted_at": null,
+                        "outcome_at": null,
+                        "end_reason": null,
+                        "completeness": 100,
+                        "missing_count": 0,
+                        "focus": true
+                    },
+                    "name": "CKD",
+                    "sections": [
+                        {
+                            "id": 4,
+                            "key": null,
+                            "name": "CKD assessment",
+                            "name_ar": null,
+                            "depth": 0,
+                            "repeating": false,
+                            "shared_with": null,
+                            "items": [
+                                {
+                                    "id": 50,
+                                    "code": null,
+                                    "question": "Etiology",
+                                    "type": "string",
+                                    "kind": "text",
+                                    "text": "Diabetic nephropathy",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "answered",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 2,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                },
+                                {
+                                    "id": 51,
+                                    "code": null,
+                                    "question": "Biopsy",
+                                    "type": "select",
+                                    "kind": "state",
+                                    "text": "Not done",
+                                    "items": [],
+                                    "readings": [],
+                                    "number": null,
+                                    "unit": null,
+                                    "flag": null,
+                                    "missing": false,
+                                    "state": "not_assessed",
+                                    "source": "manual",
+                                    "ai_unreviewed": false,
+                                    "carried_unconfirmed": false,
+                                    "edited_count": 0,
+                                    "ref_min": null,
+                                    "ref_max": null
+                                }
+                            ],
+                            "blocks": [
+                                {
+                                    "type": "pairs",
+                                    "question_ids": [
+                                        50,
+                                        51
+                                    ]
+                                }
+                            ],
+                            "records": null
+                        }
+                    ]
+                },
+                {
+                    "episode": {
+                        "id": 3,
+                        "key": "hd",
+                        "name": "Hemodialysis",
+                        "name_ar": null,
+                        "stage": null,
+                        "status": "open",
+                        "registry_no": null,
+                        "center": null,
+                        "started_at": "2026-12-01",
+                        "ended_at": null,
+                        "submitted_at": null,
+                        "outcome_at": null,
+                        "end_reason": null,
+                        "completeness": 100,
+                        "missing_count": 0,
+                        "focus": false
+                    },
+                    "name": "Hemodialysis",
+                    "sections": [
+                        {
+                            "id": 5,
+                            "key": null,
+                            "name": "Dialysis sessions",
+                            "name_ar": null,
+                            "depth": 0,
+                            "repeating": true,
+                            "shared_with": null,
+                            "items": [],
+                            "blocks": [],
+                            "records": {
+                                "columns": [
+                                    {
+                                        "id": 60,
+                                        "question": "UF volume",
+                                        "unit": "L"
+                                    },
+                                    {
+                                        "id": 61,
+                                        "question": "Complication",
+                                        "unit": null
+                                    }
+                                ],
+                                "rows": [
+                                    {
+                                        "id": 1,
+                                        "date": "2026-12-02",
+                                        "cells": [
+                                            "2.5 L",
+                                            "—"
+                                        ]
+                                    },
+                                    {
+                                        "id": 2,
+                                        "date": "2026-12-04",
+                                        "cells": [
+                                            "3.1 L",
+                                            "Hypotension"
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ],
+            "key_numbers": [
+                {
+                    "key": "creatinine",
+                    "label": "Creatinine",
+                    "value": "2.9",
+                    "unit": "mg/dL",
+                    "badge": null,
+                    "flag": "high",
+                    "date": "2026-11-10"
+                },
+                {
+                    "key": "30",
+                    "label": "Potassium",
+                    "value": "5.9",
+                    "unit": "mmol/L",
+                    "badge": null,
+                    "flag": "high",
+                    "date": "2026-12-20"
+                }
+            ],
+            "trend": {
+                "question_id": 71,
+                "code": "71",
+                "label": "Creatinine",
+                "unit": "mg/dL",
+                "unit_choices": [],
+                "ref_min": 0.6,
+                "ref_max": 1.3,
+                "points": [
+                    {
+                        "value": 4.8,
+                        "date": "2026-11-02",
+                        "observed_at": "2026-11-02 08:00:00",
+                        "out_of_range": "high"
+                    },
+                    {
+                        "value": 2.9,
+                        "date": "2026-11-10",
+                        "observed_at": "2026-11-10 08:00:00",
+                        "out_of_range": "high"
+                    }
+                ],
+                "empty": false,
+                "range": "all",
+                "bands": [],
+                "shaded": [
+                    {
+                        "from": "2026-11-01",
+                        "to": "2026-11-12",
+                        "label": "AKI"
+                    }
+                ],
+                "slope": null
+            },
+            "labs": {
+                "dates": [
+                    "2026-11-02",
+                    "2026-11-10",
+                    "2026-12-20"
+                ],
+                "rows": [
+                    {
+                        "question_id": 30,
+                        "code": "30",
+                        "label": "Potassium",
+                        "unit": "mmol/L",
+                        "ref_min": 3.5,
+                        "ref_max": 5.1,
+                        "values": {
+                            "2026-12-20": {
+                                "value": "5.9",
+                                "number": 5.9,
+                                "flag": "high"
+                            }
+                        },
+                        "latest": {
+                            "value": "5.9",
+                            "date": "2026-12-20",
+                            "flag": "high"
+                        }
+                    },
+                    {
+                        "question_id": 71,
+                        "code": "71",
+                        "label": "Creatinine",
+                        "unit": "mg/dL",
+                        "ref_min": 0.6,
+                        "ref_max": 1.3,
+                        "values": {
+                            "2026-11-02": {
+                                "value": "4.8",
+                                "number": 4.8,
+                                "flag": "high"
+                            },
+                            "2026-11-10": {
+                                "value": "2.9",
+                                "number": 2.9,
+                                "flag": "high"
+                            }
+                        },
+                        "latest": {
+                            "value": "2.9",
+                            "date": "2026-11-10",
+                            "flag": "high"
+                        }
+                    }
+                ]
+            },
+            "medicines": [
+                {
+                    "name": "Furosemide",
+                    "strength": "5 mg",
+                    "form": "tablet",
+                    "dose": "1 tablet",
+                    "route": "oral",
+                    "frequency": "daily",
+                    "setting": "discharge",
+                    "start_date": "2026-11-20",
+                    "end_date": null,
+                    "ongoing": false,
+                    "indication": null,
+                    "episode_id": 1
+                },
+                {
+                    "name": "Amlodipine",
+                    "strength": "5 mg",
+                    "form": "tablet",
+                    "dose": "1 tablet",
+                    "route": "oral",
+                    "frequency": "daily",
+                    "setting": "current",
+                    "start_date": "2026-11-20",
+                    "end_date": null,
+                    "ongoing": true,
+                    "indication": null,
+                    "episode_id": 1
+                }
+            ],
+            "calculations": [],
+            "files": [],
+            "follow_up_date": null,
+            "diagnosis": "Septic AKI, Zeyad Tarek Mahmoud admitted",
+            "note": {
+                "text": "Recheck K for Zeyad Tarek Mahmoud.",
+                "updated_at": "2026-12-20T10:00:00+02:00",
+                "doctor": "Mona Fathy"
+            },
+            "attention": {
+                "missing_required": 1,
+                "out_of_range": [
+                    {
+                        "label": "Potassium",
+                        "value": "5.9",
+                        "unit": "mmol/L",
+                        "flag": "high",
+                        "date": "2026-12-20"
+                    },
+                    {
+                        "label": "Creatinine",
+                        "value": "2.9",
+                        "unit": "mg/dL",
+                        "flag": "high",
+                        "date": "2026-11-10"
+                    }
+                ],
+                "ai_unreviewed": 1,
+                "carried_unconfirmed": 0
+            },
+            "glance": [
+                "Open: CKD (since 20 Nov 2026), Hemodialysis (since 1 Dec 2026).",
+                "Creatinine 2.9 mg/dL on 10 Nov 2026, down from 4.8 on 2 Nov 2026.",
+                "Provisional diagnosis: Septic AKI, Zeyad Tarek Mahmoud admitted",
+                "4 items need attention: Potassium high, Creatinine high, 1 required answer missing, 1 AI answer not reviewed."
+            ]
+        }
+    }
+}

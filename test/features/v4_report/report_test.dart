@@ -3,40 +3,44 @@ import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
+import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _report({bool masked = false, bool canShare = true}) => {
-  'value': true,
-  'data': {
-    'masked': masked,
-    'can_share': canShare,
-    'diagnosis': 'Lupus nephritis class IV',
-    'episode': {
-      'name': 'AKI',
-      'admitted_at': '2026-12-03',
-      'discharged_at': '2026-12-10',
-    },
-    'trend_code': 'creatinine',
-    'medications': [
-      {
-        'name': 'Tacrolimus',
-        'strength': '1 mg',
-        'dose': 1,
-        'dose_unit': 'capsule',
-        'route': 'Oral',
-        'frequency': 'Twice daily',
-        'start_date': '2026-12-03',
-        'end_date': '2026-12-10',
+      'value': true,
+      'data': {
+        'masked': masked,
+        'can_share': canShare,
+        'diagnosis': 'Lupus nephritis class IV',
+        'episode': {
+          'name': 'AKI',
+          'admitted_at': '2026-12-03',
+          'discharged_at': '2026-12-10',
+        },
+        'trend_code': 'creatinine',
+        'medications': [
+          {
+            'name': 'Tacrolimus',
+            'strength': '1 mg',
+            'dose': 1,
+            'dose_unit': 'capsule',
+            'route': 'Oral',
+            'frequency': 'Twice daily',
+            'start_date': '2026-12-03',
+            'end_date': '2026-12-10',
+          },
+          {'strength': 'no name'},
+        ],
+        'follow_up_date': '2026-12-24',
+        'note': {
+          'text': 'Check potassium.',
+          'updated_at': '2026-12-10T09:00:00Z'
+        },
+        'doctor': {'name': 'Dr. Sara'},
       },
-      {'strength': 'no name'},
-    ],
-    'follow_up_date': '2026-12-24',
-    'note': {'text': 'Check potassium.', 'updated_at': '2026-12-10T09:00:00Z'},
-    'doctor': {'name': 'Dr. Sara'},
-  },
-};
+    };
 
 class _Api implements ReportApi {
   final calls = <String>[];
@@ -46,8 +50,13 @@ class _Api implements ReportApi {
   bool failNote = false;
 
   @override
-  Future<PatientReport> report(String patientId, {String? episodeId}) async {
-    calls.add('report $episodeId');
+  Future<PatientReport> report(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) async {
+    calls.add('report $episodeId ${scope?.wire} ${lang?.wire}');
     return PatientReport.fromResponse(body);
   }
 
@@ -63,8 +72,13 @@ class _Api implements ReportApi {
   }
 
   @override
-  Future<ReportShare> share(String patientId, {String? episodeId}) async {
-    calls.add('share');
+  Future<ReportShare> share(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) async {
+    calls.add('share ${scope?.wire} ${lang?.wire}');
     if (failShare) throw const PatientApiException(PatientApiFailure.forbidden);
     return ReportShare.fromResponse({
       'data': {
@@ -80,8 +94,10 @@ class _Api implements ReportApi {
     String patientId,
     String to, {
     String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
   }) async {
-    calls.add('email $to');
+    calls.add('email $to ${scope?.wire} ${lang?.wire}');
     if (failEmail) throw const PatientApiException(PatientApiFailure.offline);
     return DateTime(2026, 12, 25);
   }
@@ -134,7 +150,7 @@ void main() {
       );
       addTearDown(cubit.close);
       await cubit.load();
-      expect(api.calls, ['report 7']);
+      expect(api.calls, ['report 7 episode en']);
       await cubit.saveNote(' Check potassium. ');
       expect(api.calls.length, 1);
       await cubit.saveNote('Stop NSAIDs');
@@ -282,7 +298,7 @@ void main() {
         'patient@example.com',
       );
       await tap(tester, 'report-email-send');
-      expect(api.calls.last, 'email patient@example.com');
+      expect(api.calls.last, 'email patient@example.com file en');
       expect(find.byKey(const ValueKey('report-email-sent')), findsOneWidget);
       expect(find.text('Sent. The link expires on 25 Dec.'), findsOneWidget);
     }, variant: looks);

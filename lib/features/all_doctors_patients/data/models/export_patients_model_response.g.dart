@@ -12,6 +12,7 @@ _$ExportPatientsModelResponseImpl _$$ExportPatientsModelResponseImplFromJson(
       message: json['message'] as String?,
       fileUrl: json['file_url'] as String?,
       patientCount: (json['patient_count'] as num?)?.toInt(),
+      exportId: json['export_id'] as String?,
     );
 
 Map<String, dynamic> _$$ExportPatientsModelResponseImplToJson(
@@ -20,4 +21,5 @@ Map<String, dynamic> _$$ExportPatientsModelResponseImplToJson(
       'message': instance.message,
       'file_url': instance.fileUrl,
       'patient_count': instance.patientCount,
+      'export_id': instance.exportId,
     };

@@ -8,7 +8,9 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_labs/domain/lab_trends.dart';
 import '../../v4_labs/presentation/lab_trend_chart.dart';
 import '../domain/patient_report.dart';
+import '../domain/report_document.dart';
 import 'report_cubit.dart';
+import 'report_document_view.dart';
 
 /// The server's own reason (owner only, too many e-mails, mail refused),
 /// or null for a generic failure.
@@ -176,10 +178,18 @@ class _ReportTabState extends State<ReportTab> {
           _noteFilled = true;
           _note.text = report.note ?? '';
         }
-        final preview = _Preview(
-          report: report,
-          trend: _trendFor(report.trendCode),
-        );
+        final doc = report.document;
+        final preview = doc == null
+            ? _Preview(report: report, trend: _trendFor(report.trendCode))
+            : _DocumentPreview(
+                document: doc,
+                note: report.note,
+                scope: s.scope,
+                lang: s.lang,
+                loading: s.loading,
+                onScope: (v) => context.read<ReportCubit>().choose(scope: v),
+                onLang: (v) => context.read<ReportCubit>().choose(lang: v),
+              );
         final side = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -403,6 +413,84 @@ class _Preview extends StatelessWidget {
                 style: type.small.copyWith(color: c.muted),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The report document in a card, with the choice of what it covers and
+/// in which language; the PDF, link and e-mail use the same choice.
+class _DocumentPreview extends StatelessWidget {
+  const _DocumentPreview({
+    required this.document,
+    required this.scope,
+    required this.lang,
+    required this.loading,
+    required this.onScope,
+    required this.onLang,
+    this.note,
+  });
+
+  final ReportDocument document;
+  final String? note;
+  final ReportScope scope;
+  final ReportLang lang;
+  final bool loading;
+  final ValueChanged<ReportScope> onScope;
+  final ValueChanged<ReportLang> onLang;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    Widget choice<T>(String label, T value, T current, ValueChanged<T> on) =>
+        ChoiceChip(
+          key: ValueKey('report-choice-${value.toString().split('.').last}'),
+          label: Text(label),
+          selected: value == current,
+          onSelected: loading ? null : (_) => on(value),
+          labelStyle: type.small.copyWith(
+            color: value == current ? c.onPrimary : c.text,
+          ),
+          selectedColor: c.primary,
+          backgroundColor: c.surface,
+          side: BorderSide(color: c.border),
+          showCheckmark: false,
+        );
+    return NLCard(
+      key: const ValueKey('report-preview'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr('Report preview'),
+            style: type.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              choice(context.tr('Whole file'), ReportScope.file, scope, onScope),
+              choice(
+                context.tr('This episode'),
+                ReportScope.episode,
+                scope,
+                onScope,
+              ),
+              const SizedBox(width: 8),
+              choice('English', ReportLang.en, lang, onLang),
+              choice('العربية', ReportLang.ar, lang, onLang),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (loading) const LinearProgressIndicator(minHeight: 2),
+          ReportDocumentView(document: document, note: note),
         ],
       ),
     );

@@ -4,11 +4,17 @@ import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/patient_report.dart';
+import '../domain/report_document.dart';
 
 /// The v4 report of one patient (Phase 4 task 26). Throws
 /// [PatientApiException].
 abstract class ReportApi {
-  Future<PatientReport> report(String patientId, {String? episodeId});
+  Future<PatientReport> report(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  });
 
   /// Saves the doctor's note; returns the saved text and time.
   Future<(String?, DateTime?)> saveNote(
@@ -18,10 +24,21 @@ abstract class ReportApi {
   });
 
   /// A new expiring link (owner only).
-  Future<ReportShare> share(String patientId, {String? episodeId});
+  Future<ReportShare> share(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  });
 
   /// Emails the link to [to] (owner only); returns when it expires.
-  Future<DateTime?> email(String patientId, String to, {String? episodeId});
+  Future<DateTime?> email(
+    String patientId,
+    String to, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  });
 }
 
 class DioReportApi implements ReportApi {
@@ -52,14 +69,18 @@ class DioReportApi implements ReportApi {
   }
 
   @override
-  Future<PatientReport> report(String patientId, {String? episodeId}) async =>
-      PatientReport.fromResponse(
-        await _send(
-          'GET',
-          '/patients/$patientId/report',
-          query: {'episode': ?episodeId},
-        ),
-      );
+  Future<PatientReport> report(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) async => PatientReport.fromResponse(
+    await _send(
+      'GET',
+      '/patients/$patientId/report',
+      query: {'episode': ?episodeId, 'scope': ?scope?.wire, 'lang': ?lang?.wire},
+    ),
+  );
 
   @override
   Future<(String?, DateTime?)> saveNote(
@@ -86,25 +107,36 @@ class DioReportApi implements ReportApi {
   }
 
   @override
-  Future<ReportShare> share(String patientId, {String? episodeId}) async =>
-      ReportShare.fromResponse(
-        await _send(
-          'POST',
-          '/patients/$patientId/report/share',
-          body: {'episode_id': ?episodeId},
-        ),
-      );
+  Future<ReportShare> share(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) async => ReportShare.fromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/report/share',
+      body: {'episode_id': ?episodeId, 'scope': ?scope?.wire, 'lang': ?lang?.wire},
+    ),
+  );
 
   @override
   Future<DateTime?> email(
     String patientId,
     String to, {
     String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
   }) async => reportEmailExpiry(
     await _send(
       'POST',
       '/patients/$patientId/report/email',
-      body: {'to': to.trim(), 'episode_id': ?episodeId},
+      body: {
+        'to': to.trim(),
+        'episode_id': ?episodeId,
+        'scope': ?scope?.wire,
+        'lang': ?lang?.wire,
+      },
     ),
   );
 }

@@ -11,6 +11,8 @@
 // `data: {expires_at}`. Share, email and the PDF are the owner's only
 // (403 for anyone else, G18).
 
+import 'report_document.dart';
+
 String? _str(dynamic v) {
   final s = v?.toString().trim();
   return s == null || s.isEmpty ? null : s;
@@ -88,6 +90,7 @@ class PatientReport {
     this.note,
     this.noteUpdatedAt,
     this.doctorName,
+    this.document,
   });
 
   /// Identity hidden (not the owner).
@@ -108,6 +111,9 @@ class PatientReport {
   final DateTime? noteUpdatedAt;
   final String? doctorName;
 
+  /// The full report document (RP-1); null from a server without it.
+  final ReportDocument? document;
+
   PatientReport withNote(String? text, DateTime? updatedAt) => PatientReport(
     masked: masked,
     canShare: canShare,
@@ -121,6 +127,7 @@ class PatientReport {
     note: text,
     noteUpdatedAt: updatedAt,
     doctorName: doctorName,
+    document: document,
   );
 
   factory PatientReport.fromResponse(dynamic body) {
@@ -144,6 +151,7 @@ class PatientReport {
       note: note is Map ? _str(note['text']) : _str(note),
       noteUpdatedAt: note is Map ? _date(note['updated_at']) : null,
       doctorName: doctor is Map ? _str(doctor['name']) : _str(doctor),
+      document: ReportDocument.fromJson(d['document']),
     );
   }
 }

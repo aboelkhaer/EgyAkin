@@ -15,6 +15,7 @@ import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
+import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
@@ -68,8 +69,12 @@ class _Repo implements PatientFileRepository {
 
 class _Report implements ReportApi {
   @override
-  Future<PatientReport> report(String patientId, {String? episodeId}) async =>
-      PatientReport.fromResponse({
+  Future<PatientReport> report(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) async => PatientReport.fromResponse({
         'data': {'can_share': true, 'diagnosis': 'Lupus nephritis'},
       });
 
@@ -81,12 +86,21 @@ class _Report implements ReportApi {
   }) async => (note, null);
 
   @override
-  Future<ReportShare> share(String patientId, {String? episodeId}) =>
-      throw UnimplementedError();
+  Future<ReportShare> share(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) => throw UnimplementedError();
 
   @override
-  Future<DateTime?> email(String patientId, String to, {String? episodeId}) =>
-      throw UnimplementedError();
+  Future<DateTime?> email(
+    String patientId,
+    String to, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+  }) => throw UnimplementedError();
 }
 
 class _Trends implements LabTrendsApi {

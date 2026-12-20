@@ -27,6 +27,10 @@ mixin _$ExportPatientsModelResponse {
   @JsonKey(name: 'patient_count')
   int? get patientCount => throw _privateConstructorUsedError;
 
+  /// v4 queued export (202): poll its status for the file.
+  @JsonKey(name: 'export_id')
+  String? get exportId => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $ExportPatientsModelResponseCopyWith<ExportPatientsModelResponse>
@@ -44,7 +48,8 @@ abstract class $ExportPatientsModelResponseCopyWith<$Res> {
   $Res call(
       {String? message,
       @JsonKey(name: 'file_url') String? fileUrl,
-      @JsonKey(name: 'patient_count') int? patientCount});
+      @JsonKey(name: 'patient_count') int? patientCount,
+      @JsonKey(name: 'export_id') String? exportId});
 }
 
 /// @nodoc
@@ -64,6 +69,7 @@ class _$ExportPatientsModelResponseCopyWithImpl<$Res,
     Object? message = freezed,
     Object? fileUrl = freezed,
     Object? patientCount = freezed,
+    Object? exportId = freezed,
   }) {
     return _then(_value.copyWith(
       message: freezed == message
@@ -78,6 +84,10 @@ class _$ExportPatientsModelResponseCopyWithImpl<$Res,
           ? _value.patientCount
           : patientCount // ignore: cast_nullable_to_non_nullable
               as int?,
+      exportId: freezed == exportId
+          ? _value.exportId
+          : exportId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -94,7 +104,8 @@ abstract class _$$ExportPatientsModelResponseImplCopyWith<$Res>
   $Res call(
       {String? message,
       @JsonKey(name: 'file_url') String? fileUrl,
-      @JsonKey(name: 'patient_count') int? patientCount});
+      @JsonKey(name: 'patient_count') int? patientCount,
+      @JsonKey(name: 'export_id') String? exportId});
 }
 
 /// @nodoc
@@ -113,6 +124,7 @@ class __$$ExportPatientsModelResponseImplCopyWithImpl<$Res>
     Object? message = freezed,
     Object? fileUrl = freezed,
     Object? patientCount = freezed,
+    Object? exportId = freezed,
   }) {
     return _then(_$ExportPatientsModelResponseImpl(
       message: freezed == message
@@ -127,6 +139,10 @@ class __$$ExportPatientsModelResponseImplCopyWithImpl<$Res>
           ? _value.patientCount
           : patientCount // ignore: cast_nullable_to_non_nullable
               as int?,
+      exportId: freezed == exportId
+          ? _value.exportId
+          : exportId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -138,7 +154,8 @@ class _$ExportPatientsModelResponseImpl
   const _$ExportPatientsModelResponseImpl(
       {this.message,
       @JsonKey(name: 'file_url') this.fileUrl,
-      @JsonKey(name: 'patient_count') this.patientCount});
+      @JsonKey(name: 'patient_count') this.patientCount,
+      @JsonKey(name: 'export_id') this.exportId});
 
   factory _$ExportPatientsModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -153,9 +170,14 @@ class _$ExportPatientsModelResponseImpl
   @JsonKey(name: 'patient_count')
   final int? patientCount;
 
+  /// v4 queued export (202): poll its status for the file.
+  @override
+  @JsonKey(name: 'export_id')
+  final String? exportId;
+
   @override
   String toString() {
-    return 'ExportPatientsModelResponse(message: $message, fileUrl: $fileUrl, patientCount: $patientCount)';
+    return 'ExportPatientsModelResponse(message: $message, fileUrl: $fileUrl, patientCount: $patientCount, exportId: $exportId)';
   }
 
   @override
@@ -166,12 +188,15 @@ class _$ExportPatientsModelResponseImpl
             (identical(other.message, message) || other.message == message) &&
             (identical(other.fileUrl, fileUrl) || other.fileUrl == fileUrl) &&
             (identical(other.patientCount, patientCount) ||
-                other.patientCount == patientCount));
+                other.patientCount == patientCount) &&
+            (identical(other.exportId, exportId) ||
+                other.exportId == exportId));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, message, fileUrl, patientCount);
+  int get hashCode =>
+      Object.hash(runtimeType, message, fileUrl, patientCount, exportId);
 
   @JsonKey(ignore: true)
   @override
@@ -193,7 +218,8 @@ abstract class _ExportPatientsModelResponse
   const factory _ExportPatientsModelResponse(
           {final String? message,
           @JsonKey(name: 'file_url') final String? fileUrl,
-          @JsonKey(name: 'patient_count') final int? patientCount}) =
+          @JsonKey(name: 'patient_count') final int? patientCount,
+          @JsonKey(name: 'export_id') final String? exportId}) =
       _$ExportPatientsModelResponseImpl;
 
   factory _ExportPatientsModelResponse.fromJson(Map<String, dynamic> json) =
@@ -207,6 +233,11 @@ abstract class _ExportPatientsModelResponse
   @override
   @JsonKey(name: 'patient_count')
   int? get patientCount;
+  @override
+
+  /// v4 queued export (202): poll its status for the file.
+  @JsonKey(name: 'export_id')
+  String? get exportId;
   @override
   @JsonKey(ignore: true)
   _$$ExportPatientsModelResponseImplCopyWith<_$ExportPatientsModelResponseImpl>
