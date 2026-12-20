@@ -20,12 +20,16 @@ class DesktopPatientsTable extends StatefulWidget {
     this.myCount,
     this.allCount,
     this.maxRows = 8,
+    this.showAllTab = true,
   });
 
   /// Totals from home (`doctor_patient_count`, `all_patient_count`); the
   /// lists hold only the latest few.
   final int? myCount;
   final int? allCount;
+
+  /// False for a doctor without view-all-patients: no All tab, no total.
+  final bool showAllTab;
 
   final List<PatientHomeDataModel> myPatients;
   final List<PatientHomeDataModel> allPatients;
@@ -41,7 +45,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
 
   int _tab = 0;
 
-  bool get _isAll => _tab == 1;
+  bool get _isAll => widget.showAllTab && _tab == 1;
 
   @override
   Widget build(BuildContext context) {
@@ -61,20 +65,22 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
       // "Showing 3 of 12" when home returns only the latest few.
       subtitle: total > patients.length && patients.isNotEmpty
           ? context
-                .tr(AppStrings.showingOfTotal)
-                .replaceAll('{shown}', '${patients.length}')
-                .replaceAll('{total}', '$total')
+              .tr(AppStrings.showingOfTotal)
+              .replaceAll('{shown}', '${patients.length}')
+              .replaceAll('{total}', '$total')
           : null,
       actionLabel: context.tr(AppStrings.seeAllPatients),
       onAction: widget.actions.onSeeAllPatients,
-      trailing: AppSegmentedTabs(
-        labels: [
-          withCount(context.tr(AppStrings.myPatients), myTotal),
-          withCount(context.tr(AppStrings.allPatients), allTotal),
-        ],
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
+      trailing: widget.showAllTab
+          ? AppSegmentedTabs(
+              labels: [
+                withCount(context.tr(AppStrings.myPatients), myTotal),
+                withCount(context.tr(AppStrings.allPatients), allTotal),
+              ],
+              selectedIndex: _tab,
+              onChanged: (index) => setState(() => _tab = index),
+            )
+          : null,
       child: patients.isEmpty
           ? Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
@@ -200,9 +206,9 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                 label: context.tr(AppStrings.outcome),
                 onTap: submitted || outcomeDone
                     ? () => widget.actions.onOutcomeTap(
-                        patient,
-                        isAllDataOpen: _isAll,
-                      )
+                          patient,
+                          isAllDataOpen: _isAll,
+                        )
                     : null,
               ),
             ),

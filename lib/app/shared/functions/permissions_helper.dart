@@ -3,12 +3,12 @@ import 'dart:convert';
 import '../../../exports.dart';
 
 /// Helper class for permission checking and function wrapping
-/// 
+///
 /// Supports both legacy string-based permissions and new enum-based permissions
 class PermissionHelper {
   // Legacy string-based permissions
   static final Set<String> _permissions = {};
-  
+
   // New enum-based permissions cache
   static final Map<AppPermissions, bool> _permissionCache = {};
   static bool _isInitialized = false;
@@ -72,6 +72,17 @@ class PermissionHelper {
   /// Synchronously check permission (uses cache, may return false if not initialized)
   static bool canPermission(AppPermissions permission) {
     return _permissionCache[permission] ?? false;
+  }
+
+  /// Test only: replace the sync permission cache with exactly [granted].
+  @visibleForTesting
+  static void setGrantedForTest(Set<AppPermissions> granted) {
+    _permissionCache
+      ..clear()
+      ..addEntries(
+        AppPermissions.values.map((p) => MapEntry(p, granted.contains(p))),
+      );
+    _isInitialized = true;
   }
 
   /// Clear the permission cache (useful after logout or permission update)

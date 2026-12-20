@@ -11,6 +11,9 @@ class HomeStatsSection extends StatelessWidget {
   final int allPatientsDelta;
   final int scoreDelta;
 
+  /// False for a doctor without view-all-patients: the card is left out.
+  final bool showAllPatients;
+
   const HomeStatsSection({
     super.key,
     required this.isDark,
@@ -20,6 +23,7 @@ class HomeStatsSection extends StatelessWidget {
     this.myPatientsDelta = 0,
     this.allPatientsDelta = 0,
     this.scoreDelta = 0,
+    this.showAllPatients = true,
   });
 
   @override
@@ -37,18 +41,20 @@ class HomeStatsSection extends StatelessWidget {
             label: context.tr(AppStrings.myPatients),
           ),
         ),
-        SizedBox(width: 8.w),
-        Expanded(
-          child: _StatCard(
-            isDark: isDark,
-            icon: Icons.apartment_rounded,
-            iconColor: HomeLook.of(context).primary,
-            tint: HomeLook.of(context).primary,
-            value: '$allPatientsCount',
-            delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
-            label: context.tr(AppStrings.allPatients),
+        if (showAllPatients) ...[
+          SizedBox(width: 8.w),
+          Expanded(
+            child: _StatCard(
+              isDark: isDark,
+              icon: Icons.apartment_rounded,
+              iconColor: HomeLook.of(context).primary,
+              tint: HomeLook.of(context).primary,
+              value: '$allPatientsCount',
+              delta: allPatientsDelta != 0 ? '+$allPatientsDelta' : null,
+              label: context.tr(AppStrings.allPatients),
+            ),
           ),
-        ),
+        ],
         SizedBox(width: 8.w),
         Expanded(
           child: _StatCard(
@@ -127,8 +133,7 @@ class _StatCard extends StatelessWidget {
               if (delta != null && delta!.isNotEmpty) ...[
                 SizedBox(width: 4.w),
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
                   decoration: BoxDecoration(
                     color: HomeLook.of(context).success.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20.r),

@@ -15,6 +15,7 @@ class DesktopHomeKpis extends StatelessWidget {
     required this.score,
     required this.pointsEarned,
     required this.onPendingOutcomes,
+    this.showAllPatients = true,
   });
 
   final int myPatients;
@@ -24,6 +25,9 @@ class DesktopHomeKpis extends StatelessWidget {
   final int pendingOutcomes;
   final int score;
   final int pointsEarned;
+
+  /// False for a doctor without view-all-patients: the tile is left out.
+  final bool showAllPatients;
 
   /// Opens My patients filtered to those without an outcome.
   final VoidCallback onPendingOutcomes;
@@ -44,12 +48,13 @@ class DesktopHomeKpis extends StatelessWidget {
         delta: gain(myPatientsAdded),
         note: note(myPatientsAdded),
       ),
-      AppKpiTile(
-        label: context.tr(AppStrings.allPatients),
-        value: _number.format(allPatients),
-        delta: gain(allPatientsAdded),
-        note: note(allPatientsAdded),
-      ),
+      if (showAllPatients)
+        AppKpiTile(
+          label: context.tr(AppStrings.allPatients),
+          value: _number.format(allPatients),
+          delta: gain(allPatientsAdded),
+          note: note(allPatientsAdded),
+        ),
       AppKpiTile(
         label: context.tr(AppStrings.pendingOutcomesLabel),
         value: _number.format(pendingOutcomes),

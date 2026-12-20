@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_attention_list.dart';
@@ -55,6 +56,9 @@ class DesktopHomeDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = homeData.data;
     final recap = data?.weekRecap;
+    // Other doctors' patients (list, tab and totals) are for view-all-patients only.
+    final canViewAll =
+        PermissionHelper.canPermission(AppPermissions.viewAllPatients);
     final insights = data?.researchInsights ?? homeData.researchInsights;
     final consultations = data?.pendingConsultations ?? const [];
 
@@ -74,6 +78,7 @@ class DesktopHomeDashboard extends StatelessWidget {
         allPatients: data?.allPatients ?? const [],
         myCount: _parseInt(homeData.doctorPatientCount),
         allCount: _parseInt(homeData.allPatientCount),
+        showAllTab: canViewAll,
         actions: actions,
       ),
     ];
@@ -88,11 +93,11 @@ class DesktopHomeDashboard extends StatelessWidget {
         ),
     ];
     List<Widget> spaced(List<Widget> cards) => [
-      for (var i = 0; i < cards.length; i++) ...[
-        if (i > 0) const SizedBox(height: AppSpace.xl),
-        cards[i],
-      ],
-    ];
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpace.xl),
+            cards[i],
+          ],
+        ];
     final sideColumn = spaced([if (week != null) week, ...rest]);
 
     return Padding(
@@ -120,6 +125,7 @@ class DesktopHomeDashboard extends StatelessWidget {
                     myPatientsAdded: recap?.patientsAdded ?? 0,
                     allPatients: _parseInt(homeData.allPatientCount),
                     allPatientsAdded: recap?.allPatientsAdded ?? 0,
+                    showAllPatients: canViewAll,
                     pendingOutcomes: _parseInt(homeData.pendingOutcomeCount),
                     score: _parseInt(homeData.scoreValue),
                     pointsEarned: recap?.pointsEarned ?? 0,
@@ -179,13 +185,13 @@ class DesktopHomeLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     Widget block(double height, {double? width}) => Container(
-      width: width ?? double.infinity,
-      height: height,
-      decoration: BoxDecoration(
-        color: t.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-    );
+          width: width ?? double.infinity,
+          height: height,
+          decoration: BoxDecoration(
+            color: t.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+          ),
+        );
 
     return Padding(
       padding: _pagePadding,

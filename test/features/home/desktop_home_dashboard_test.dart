@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -53,22 +54,22 @@ const _home = HomeModelResponse(
 class _Log {
   final calls = <String>[];
   DesktopHomeActions get actions => DesktopHomeActions(
-    onSearch: () => calls.add('search'),
-    onNotifications: () => calls.add('notifications'),
-    onResumeDraft: (p) => calls.add('resume ${p.id}'),
-    onAddOutcome: (p) => calls.add('addOutcome ${p.id}'),
-    onOpenConsultation: (c) => calls.add('consult ${c.id}'),
-    onViewAllDrafts: () => calls.add('allDrafts'),
-    onViewAllOutcomes: () => calls.add('allOutcomes'),
-    onViewAllConsultations: () => calls.add('allConsults'),
-    onSeeAllPatients: () => calls.add('allPatients'),
-    onPatientTap: (p, {required isAllDataOpen}) =>
-        calls.add('patient ${p.id} $isAllDataOpen'),
-    onOutcomeTap: (p, {required isAllDataOpen}) =>
-        calls.add('outcome ${p.id} $isAllDataOpen'),
-    onCommentTap: (p, {required isAllDataOpen}) =>
-        calls.add('comment ${p.id} $isAllDataOpen'),
-  );
+        onSearch: () => calls.add('search'),
+        onNotifications: () => calls.add('notifications'),
+        onResumeDraft: (p) => calls.add('resume ${p.id}'),
+        onAddOutcome: (p) => calls.add('addOutcome ${p.id}'),
+        onOpenConsultation: (c) => calls.add('consult ${c.id}'),
+        onViewAllDrafts: () => calls.add('allDrafts'),
+        onViewAllOutcomes: () => calls.add('allOutcomes'),
+        onViewAllConsultations: () => calls.add('allConsults'),
+        onSeeAllPatients: () => calls.add('allPatients'),
+        onPatientTap: (p, {required isAllDataOpen}) =>
+            calls.add('patient ${p.id} $isAllDataOpen'),
+        onOutcomeTap: (p, {required isAllDataOpen}) =>
+            calls.add('outcome ${p.id} $isAllDataOpen'),
+        onCommentTap: (p, {required isAllDataOpen}) =>
+            calls.add('comment ${p.id} $isAllDataOpen'),
+      );
 }
 
 Future<_Log> _pump(WidgetTester tester, {double width = 1440}) async {
@@ -102,6 +103,21 @@ Future<_Log> _pump(WidgetTester tester, {double width = 1440}) async {
 
 void main() {
   setUpAll(() => initializeDateFormatting());
+  setUp(
+    () => PermissionHelper.setGrantedForTest({AppPermissions.viewAllPatients}),
+  );
+  tearDown(PermissionHelper.clearCache);
+
+  testWidgets('without view-all-patients nothing shows the platform total', (
+    tester,
+  ) async {
+    PermissionHelper.setGrantedForTest({});
+    await _pump(tester);
+    expect(find.byType(AppKpiTile), findsNWidgets(3));
+    expect(find.text('340'), findsNothing);
+    expect(find.textContaining('All patients'), findsNothing);
+    expect(find.textContaining('340'), findsNothing);
+  });
 
   testWidgets('KPI tiles show the home counts and weekly gains', (
     tester,

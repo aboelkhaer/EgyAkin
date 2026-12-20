@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -176,6 +177,9 @@ String? _fontOf(WidgetTester tester, String text) {
 
 void main() {
   setUpAll(() => initializeDateFormatting());
+  setUp(
+    () => PermissionHelper.setGrantedForTest({AppPermissions.viewAllPatients}),
+  );
 
   group('HomeLook', () {
     for (final dark in [false, true]) {
@@ -241,7 +245,8 @@ void main() {
     }
   });
 
-  testWidgets('shared avatar without new-look tokens keeps its colour', (tester) async {
+  testWidgets('shared avatar without new-look tokens keeps its colour',
+      (tester) async {
     await _pump(
       tester,
       (_) => const HomeInitialsAvatar(initials: 'mo'),
@@ -300,65 +305,65 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-  testWidgets('desktop dashboard builds on the new look (dark: $dark)', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      BlocProvider<LocalizationBloc>(
-        create: (_) => LocalizationBloc(),
-        child: MaterialApp(
-          home: Scaffold(
-            body: NewLookTheme(
-              isDark: dark,
-              child: SingleChildScrollView(
-                child: DesktopHomeDashboard(
-                  homeData: _home,
-                  doctor: const DoctorModel(firstName: 'Mona'),
-                  drafts: const [_draft],
-                  hasUnreadNotifications: false,
-                  banners: const SizedBox(),
-                  adminSection: const SizedBox(),
-                  actions: DesktopHomeActions(
-                    onSearch: () {},
-                    onNotifications: () {},
-                    onResumeDraft: (_) {},
-                    onAddOutcome: (_) {},
-                    onOpenConsultation: (_) {},
-                    onViewAllDrafts: () {},
-                    onViewAllOutcomes: () {},
-                    onViewAllConsultations: () {},
-                    onSeeAllPatients: () {},
-                    onPatientTap: (_, {required isAllDataOpen}) {},
-                    onOutcomeTap: (_, {required isAllDataOpen}) {},
-                    onCommentTap: (_, {required isAllDataOpen}) {},
+    testWidgets('desktop dashboard builds on the new look (dark: $dark)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        BlocProvider<LocalizationBloc>(
+          create: (_) => LocalizationBloc(),
+          child: MaterialApp(
+            home: Scaffold(
+              body: NewLookTheme(
+                isDark: dark,
+                child: SingleChildScrollView(
+                  child: DesktopHomeDashboard(
+                    homeData: _home,
+                    doctor: const DoctorModel(firstName: 'Mona'),
+                    drafts: const [_draft],
+                    hasUnreadNotifications: false,
+                    banners: const SizedBox(),
+                    adminSection: const SizedBox(),
+                    actions: DesktopHomeActions(
+                      onSearch: () {},
+                      onNotifications: () {},
+                      onResumeDraft: (_) {},
+                      onAddOutcome: (_) {},
+                      onOpenConsultation: (_) {},
+                      onViewAllDrafts: () {},
+                      onViewAllOutcomes: () {},
+                      onViewAllConsultations: () {},
+                      onSeeAllPatients: () {},
+                      onPatientTap: (_, {required isAllDataOpen}) {},
+                      onOutcomeTap: (_, {required isAllDataOpen}) {},
+                      onCommentTap: (_, {required isAllDataOpen}) {},
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(AppKpiTile), findsNWidgets(4));
-    final cards = tester.widgetList<AppCard>(find.byType(AppCard));
-    expect(cards, isNotEmpty);
-    final material = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(AppCard).first,
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    expect(
-      material.color,
-      (dark ? NewLookColors.dark : NewLookColors.light).surface,
-    );
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AppKpiTile), findsNWidgets(4));
+      final cards = tester.widgetList<AppCard>(find.byType(AppCard));
+      expect(cards, isNotEmpty);
+      final material = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(AppCard).first,
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(
+        material.color,
+        (dark ? NewLookColors.dark : NewLookColors.light).surface,
+      );
+    });
   }
 }

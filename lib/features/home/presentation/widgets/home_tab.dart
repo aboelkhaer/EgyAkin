@@ -424,6 +424,8 @@ class _HomeTabState extends State<HomeTab> {
                   myPatientsDelta: homeData.data?.weekRecap?.patientsAdded ?? 0,
                   allPatientsDelta:
                       homeData.data?.weekRecap?.allPatientsAdded ?? 0,
+                  showAllPatients: PermissionHelper.canPermission(
+                      AppPermissions.viewAllPatients),
                   scoreDelta: homeData.data?.weekRecap?.pointsEarned ?? 0,
                 ),
                 SizedBox(height: 10.h),
