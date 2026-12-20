@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
+import '../../v4_form/presentation/widgets/v4_question_field.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import 'add_patient_v4_cubit.dart';
 
@@ -575,25 +576,107 @@ class _IdentityStep extends StatelessWidget {
           ),
         ],
         gap(),
-        NLTextField(
-          key: const ValueKey('add-hospital'),
+        _PickOrType(
+          fieldKey: 'hospital',
           label: context.tr('Hospital'),
-          initialValue: s.hospital,
-          onChanged: cubit.setHospital,
-          trailing: s.remembered.contains('hospital')
-              ? const AutoFilledPill(label: 'From your last case', muted: true)
-              : null,
+          value: s.hospital,
+          options: s.hospitalOptions,
+          other: s.hospitalOther,
+          remembered: s.remembered.contains('hospital'),
+          onPick: cubit.pickHospital,
+          onType: cubit.setHospital,
         ),
         gap(),
-        NLTextField(
-          key: const ValueKey('add-department'),
+        _PickOrType(
+          fieldKey: 'department',
           label: context.tr('Department'),
-          initialValue: s.department,
-          onChanged: cubit.setDepartment,
-          trailing: s.remembered.contains('department')
-              ? const AutoFilledPill(label: 'From your last case', muted: true)
-              : null,
+          value: s.department,
+          options: s.departmentOptions,
+          other: s.departmentOther,
+          remembered: s.remembered.contains('department'),
+          onPick: cubit.pickDepartment,
+          onType: cubit.setDepartment,
         ),
+      ],
+    );
+  }
+}
+
+/// Hospital or Department: picked from the question's options as in the
+/// old add patient, with a text field for the name when "Others" is picked.
+/// Without options (not loaded) a plain text field.
+class _PickOrType extends StatelessWidget {
+  const _PickOrType({
+    required this.fieldKey,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.other,
+    required this.remembered,
+    required this.onPick,
+    required this.onType,
+  });
+
+  final String fieldKey;
+  final String label;
+  final String value;
+  final List<String> options;
+  final bool other;
+  final bool remembered;
+  final ValueChanged<String> onPick;
+  final ValueChanged<String> onType;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final pill = remembered
+        ? const AutoFilledPill(label: 'From your last case', muted: true)
+        : null;
+    if (options.isEmpty) {
+      return NLTextField(
+        key: ValueKey('add-$fieldKey'),
+        label: label,
+        initialValue: value,
+        onChanged: onType,
+        trailing: pill,
+      );
+    }
+    final othersOption = options.firstWhere(
+      AddPatientV4Cubit.isOthers,
+      orElse: () => options.last,
+    );
+    final selected = other
+        ? {othersOption}
+        : {for (final o in options) if (o == value) o};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(label, style: type.label.copyWith(color: c.text)),
+            ),
+            ?pill,
+          ],
+        ),
+        const SizedBox(height: 6),
+        LongOptionPicker(
+          key: ValueKey('add-$fieldKey'),
+          pickerId: 'add-$fieldKey',
+          labels: options,
+          selected: selected,
+          onPick: onPick,
+        ),
+        if (other) ...[
+          const SizedBox(height: 8),
+          NLTextField(
+            key: ValueKey('add-$fieldKey-other'),
+            label: context.tr('Other'),
+            initialValue: value,
+            onChanged: onType,
+          ),
+        ],
       ],
     );
   }

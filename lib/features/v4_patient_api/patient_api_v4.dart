@@ -281,6 +281,22 @@ class PatientApiV4 {
   Future<List<IdentifierType>> identifierTypes() async =>
       IdentifierType.listFromResponse(await _send('GET', '/identifier-types'));
 
+  /// The options of each select question of one section, by question id
+  /// (`GET questions/{section}`, the same list the old add patient showed).
+  Future<Map<String, List<String>>> sectionOptions(String sectionId) async {
+    final body = await _send('GET', '/questions/$sectionId');
+    final rows = body is Map ? body['data'] : null;
+    if (rows is! List) return const {};
+    return {
+      for (final row in rows)
+        if (row is Map && row['type'] == 'select' && row['values'] is List)
+          '${row['id']}': [
+            for (final v in row['values'] as List)
+              if (v != null && '$v'.trim().isNotEmpty) '$v',
+          ],
+    };
+  }
+
   /// Uploads the signed consent photo (`method=written`).
   Future<ConsentRecord?> uploadConsent(
     String patientId, {

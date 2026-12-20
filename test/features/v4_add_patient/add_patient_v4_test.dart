@@ -72,6 +72,16 @@ class _Api implements AddPatientApi {
   Future<List<v4.Center>> centers({String? search}) async =>
       v4.Center.listFromResponse(_c('centers.json'));
 
+  /// Section 1's select options (`GET questions/1`); null fails the call.
+  Map<String, List<String>>? options = const {
+    '2': ['MUH', 'Specialized Medical Hospital', 'Others'],
+    '168': ['Nephrology Unit-SMH', 'Critical Unit', 'Others'],
+  };
+
+  @override
+  Future<Map<String, List<String>>> registrationOptions() async =>
+      options ?? (throw Exception('offline'));
+
   @override
   Future<String> create(Map<String, dynamic> body) async {
     created = body;
@@ -307,6 +317,46 @@ void main() {
       await c.close();
     });
 
+    test('hospital and department are picked from their options', () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      expect(c.state.hospitalOptions, [
+        'MUH',
+        'Specialized Medical Hospital',
+        'Others',
+      ]);
+      expect(c.state.departmentOptions.first, 'Nephrology Unit-SMH');
+      // The remembered hospital is not in the list: shown under Others.
+      expect(c.state.hospitalOther, isTrue);
+      expect(c.state.hospital, 'Mansoura University Hospital');
+
+      c
+        ..pickHospital('MUH')
+        ..pickDepartment('Critical Unit');
+      expect(c.state.hospitalOther, isFalse);
+      expect(c.requestBody['hospital'], 'MUH');
+      expect(c.requestBody['department'], 'Critical Unit');
+
+      c
+        ..pickDepartment('Others')
+        ..setDepartment('Renal ICU');
+      expect(c.state.departmentOther, isTrue);
+      expect(c.requestBody['department'], 'Renal ICU');
+      await c.close();
+    });
+
+    test('options fail to load: hospital stays a text field', () async {
+      final api = _Api()..options = null;
+      final c = _cubit(api);
+      await c.load();
+      expect(c.state.hospitalOptions, isEmpty);
+      expect(c.state.hospitalOther, isFalse);
+      c.setHospital('Any hospital');
+      expect(c.requestBody['hospital'], 'Any hospital');
+      await c.close();
+    });
+
     test('no ID: name, age and sex are enough', () async {
       final api = _Api();
       final c = _cubit(api);
@@ -420,6 +470,20 @@ void main() {
       await tap(tester, 'add-create');
       expect(created, ['45']);
       expect(cubit.state.selected, {'hd', 'ckd'});
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('hospital and department are pick lists', (tester) async {
+      final api = _Api();
+      final (cubit, _, _) = await pump(tester, api);
+      expect(find.byKey(const ValueKey('option-picker-add-hospital')), findsOneWidget);
+      expect(find.byKey(const ValueKey('option-picker-add-department')), findsOneWidget);
+      // Remembered name outside the list: Others with the name typed.
+      expect(find.byKey(const ValueKey('add-hospital-other')), findsOneWidget);
+      await tap(tester, 'option-picker-add-department');
+      await tap(tester, 'picker-option-add-department-Critical Unit');
+      expect(cubit.state.department, 'Critical Unit');
+      expect(find.byKey(const ValueKey('add-department-other')), findsNothing);
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

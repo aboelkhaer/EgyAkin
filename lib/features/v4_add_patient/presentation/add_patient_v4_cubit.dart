@@ -23,6 +23,15 @@ abstract class AddPatientApi {
   Future<List<ClassificationNode>> classifications();
   Future<List<Center>> centers({String? search});
 
+  /// The section that holds Hospital and Department (v3 section 1).
+  static const registrationSectionId = '1';
+  static const hospitalQuestionId = '2';
+  static const departmentQuestionId = '168';
+
+  /// Options of the select questions of [registrationSectionId], by
+  /// question id (Hospital and Department are picked from them).
+  Future<Map<String, List<String>>> registrationOptions();
+
   /// Returns the new patient's id.
   Future<String> create(Map<String, dynamic> body);
   Future<void> uploadConsent(
@@ -48,6 +57,10 @@ class AddPatientV4State {
     this.gender,
     this.hospital = '',
     this.department = '',
+    this.hospitalOptions = const [],
+    this.departmentOptions = const [],
+    this.hospitalOther = false,
+    this.departmentOther = false,
     this.remembered = const {},
     this.tree = const [],
     this.treeFailed = false,
@@ -88,6 +101,14 @@ class AddPatientV4State {
   final String? gender;
   final String hospital;
   final String department;
+
+  /// The Hospital and Department lists; empty (not loaded) keeps a text field.
+  final List<String> hospitalOptions;
+  final List<String> departmentOptions;
+
+  /// "Others" was picked: the doctor types the name.
+  final bool hospitalOther;
+  final bool departmentOther;
 
   /// Fields pre-filled "From your last case" (cleared when edited).
   final Set<String> remembered;
@@ -158,6 +179,10 @@ class AddPatientV4State {
     String? Function()? gender,
     String? hospital,
     String? department,
+    List<String>? hospitalOptions,
+    List<String>? departmentOptions,
+    bool? hospitalOther,
+    bool? departmentOther,
     Set<String>? remembered,
     List<ClassificationNode>? tree,
     bool? treeFailed,
@@ -189,6 +214,10 @@ class AddPatientV4State {
     gender: gender == null ? this.gender : gender(),
     hospital: hospital ?? this.hospital,
     department: department ?? this.department,
+    hospitalOptions: hospitalOptions ?? this.hospitalOptions,
+    departmentOptions: departmentOptions ?? this.departmentOptions,
+    hospitalOther: hospitalOther ?? this.hospitalOther,
+    departmentOther: departmentOther ?? this.departmentOther,
     remembered: remembered ?? this.remembered,
     tree: tree ?? this.tree,
     treeFailed: treeFailed ?? this.treeFailed,
@@ -241,8 +270,46 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   int _lookupSeq = 0;
 
   Future<void> load() async {
-    await Future.wait([_loadTypes(), loadTree(), searchCenters('')]);
+    await Future.wait([
+      _loadTypes(),
+      loadTree(),
+      searchCenters(''),
+      _loadOptions(),
+    ]);
   }
+
+  /// Hospital and Department lists; on failure the text fields stay.
+  Future<void> _loadOptions() async {
+    try {
+      final options = await _api.registrationOptions();
+      if (isClosed) return;
+      final hospitals =
+          options[AddPatientApi.hospitalQuestionId] ?? const <String>[];
+      final departments =
+          options[AddPatientApi.departmentQuestionId] ?? const <String>[];
+      emit(
+        state.copyWith(
+          hospitalOptions: hospitals,
+          departmentOptions: departments,
+          // A remembered name that is not in the list was typed under Others.
+          hospitalOther: _typedOutside(state.hospital, hospitals),
+          departmentOther: _typedOutside(state.department, departments),
+        ),
+      );
+    } catch (_) {
+      // Text fields stay.
+    }
+  }
+
+  static bool isOthers(String option) {
+    final o = option.trim().toLowerCase();
+    return o == 'others' || o == 'other';
+  }
+
+  static bool _typedOutside(String value, List<String> options) =>
+      options.isNotEmpty &&
+      value.trim().isNotEmpty &&
+      !options.any((o) => o.toLowerCase() == value.trim().toLowerCase());
 
   Future<void> _loadTypes() async {
     try {
@@ -409,6 +476,24 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   void setDepartment(String v) => emit(
     state.copyWith(
       department: v,
+      remembered: {...state.remembered}..remove('department'),
+    ),
+  );
+
+  /// A Hospital option; "Others" opens the text field for the name.
+  void pickHospital(String option) => emit(
+    state.copyWith(
+      hospital: isOthers(option) ? '' : option,
+      hospitalOther: isOthers(option),
+      remembered: {...state.remembered}..remove('hospital'),
+    ),
+  );
+
+  /// A Department option; "Others" opens the text field for the name.
+  void pickDepartment(String option) => emit(
+    state.copyWith(
+      department: isOthers(option) ? '' : option,
+      departmentOther: isOthers(option),
       remembered: {...state.remembered}..remove('department'),
     ),
   );
