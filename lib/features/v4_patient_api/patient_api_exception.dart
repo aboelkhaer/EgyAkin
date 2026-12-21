@@ -27,6 +27,7 @@ class PatientApiException implements Exception {
     this.card,
     this.retryAfter,
     this.training,
+    this.code,
   });
 
   final PatientApiFailure failure;
@@ -39,6 +40,9 @@ class PatientApiException implements Exception {
 
   /// 403 on create: the training to finish first, e.g. `first_case`.
   final String? training;
+
+  /// The server's reason key, e.g. `not_enrolled` (409 in a study).
+  final String? code;
 
   factory PatientApiException.fromDio(DioException e) {
     final status = e.response?.statusCode;
@@ -77,6 +81,7 @@ class PatientApiException implements Exception {
       card: PatientCard.fromJson(map['card']),
       retryAfter: retry == null ? null : Duration(seconds: retry.toInt()),
       training: map['training']?.toString(),
+      code: map['code']?.toString(),
     );
   }
 

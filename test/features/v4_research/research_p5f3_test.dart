@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
@@ -534,6 +535,7 @@ void main() {
       WidgetTester tester, {
       String status = 'enrolled',
       List<List<Map<String, dynamic>>>? saved,
+      PatientApiException? refuse,
     }) async {
       final api = _FormApi();
       await _pump(
@@ -556,6 +558,7 @@ void main() {
                     episodes: const [DataEpisode(id: '7', name: 'AKI')],
                     saveAnswers: (items) async {
                       saved?.add(items);
+                      if (refuse != null) throw refuse;
                       return const AnswersSaveResult();
                     },
                     track: (_, _) {},
@@ -611,6 +614,37 @@ void main() {
       api.reads.clear();
       await pick(tester, '32');
       expect(api.reads, ['32']);
+    });
+
+    testWidgets('a save refused as not enrolled makes the form read-only', (
+      tester,
+    ) async {
+      // 409 as the server sends it.
+      final refuse = PatientApiException.fromDio(
+        DioException(
+          requestOptions: RequestOptions(path: '/'),
+          response: Response(
+            requestOptions: RequestOptions(path: '/'),
+            statusCode: 409,
+            data: {
+              'value': false,
+              'message': 'The patient is not in this study.',
+              'code': 'not_enrolled',
+            },
+          ),
+        ),
+      );
+      await open(tester, refuse: refuse);
+      cubit(tester).setAnswer('7', '16', const FormAnswer(value: 'No'));
+      await cubit(tester).saveSection('7', '1');
+      await tester.pumpAndSettle();
+      expect(find.text('The patient is not in this study.'), findsOneWidget);
+      expect(tester.widget<DataTab>(find.byType(DataTab)).canEdit, isFalse);
+      await tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyFormPage), findsNothing);
     });
 
     testWidgets('leaving asks nothing when nothing changed', (tester) async {

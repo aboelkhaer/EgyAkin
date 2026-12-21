@@ -1,10 +1,13 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart'
+    show AnswersSaveResult;
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 
 import '../../../exports.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/studies_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
 
@@ -61,6 +64,27 @@ class _StudyFormPageState extends State<StudyFormPage> {
 
   DataTabCubit get _cubit => _forms[_visit?.id]!;
 
+  /// The patient left or completed the study: before the form opened, or
+  /// while it was open (the server refused a save).
+  late bool _closed = !widget.enrolment.isActive;
+  String? _closedMessage;
+
+  Future<AnswersSaveResult> _save(List<Map<String, dynamic>> items) async {
+    try {
+      return await widget.saveAnswers(items);
+    } on PatientApiException catch (e) {
+      if (e.code == 'not_enrolled' && mounted) {
+        setState(() {
+          _closed = true;
+          _closedMessage = e.message;
+        });
+        // The file's study row shows the new status.
+        widget.onSaved?.call();
+      }
+      rethrow;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -89,7 +113,7 @@ class _StudyFormPageState extends State<StudyFormPage> {
         visitId: visitId,
         episodeId: episodeId,
       ),
-      saveAnswers: (items) => widget.saveAnswers([
+      saveAnswers: (items) => _save([
         for (final item in items) {...item, 'study_visit_id': ?visitId},
       ]),
       onSaved: (_) {
@@ -117,20 +141,23 @@ class _StudyFormPageState extends State<StudyFormPage> {
   Widget build(BuildContext context) {
     final e = widget.enrolment;
     return UnsavedChangesGuard(
-      cubit: _cubit,
-      others: _forms.values,
+      // Nothing left to save: leaving does not ask.
+      cubit: _closed ? null : _cubit,
+      others: _closed ? const [] : _forms.values,
       child: NLPageScaffold(
         title: e.name,
         maxWidth: 900,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!e.isActive) ...[
+            if (_closed) ...[
               NLNotice(
                 key: const ValueKey('study-form-closed'),
-                text: context.tr(
-                  "The patient is no longer in this study. Its answers can be read but not changed.",
-                ),
+                text:
+                    _closedMessage ??
+                    context.tr(
+                      'The patient is no longer in this study. Its answers can be read but not changed.',
+                    ),
                 kind: NLNoticeKind.info,
                 icon: Icons.lock_outline_rounded,
               ),
@@ -162,7 +189,7 @@ class _StudyFormPageState extends State<StudyFormPage> {
               value: _cubit,
               child: LayoutBuilder(
                 builder: (context, c) => DataTab(
-                  canEdit: widget.canEdit && e.isActive,
+                  canEdit: widget.canEdit && !_closed,
                   wide: c.maxWidth >= 900,
                 ),
               ),
