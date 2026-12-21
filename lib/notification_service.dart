@@ -106,6 +106,10 @@ class NotificationServices {
     );
   }
 
+  /// Lets a test open a push through [ChatPushNavigation.nonChatOpener].
+  @visibleForTesting
+  void bindNonChatOpener() => _bindNonChatOpener();
+
   void _bindNonChatOpener() {
     ChatPushNavigation.nonChatOpener = _openNonChatTarget;
   }
