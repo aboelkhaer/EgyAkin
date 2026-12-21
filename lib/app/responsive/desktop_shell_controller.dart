@@ -2,6 +2,10 @@ import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:flutter/widgets.dart';
 
+/// Null when the page has nothing unsaved; else asks and answers whether
+/// the doctor leaves.
+typedef LeaveGuard = Future<bool>? Function();
+
 /// State the desktop shell needs from outside it: which pages are on the
 /// navigator stack, and how to switch home tabs.
 ///
@@ -22,6 +26,37 @@ class DesktopShellController extends ChangeNotifier {
   /// Set by the desktop search page while it is mounted, so Ctrl/Cmd+K
   /// focuses its field instead of opening a second search page.
   VoidCallback? searchFocusHandler;
+
+  final List<LeaveGuard> _leaveGuards = [];
+
+  /// Pages with unsaved work register here while they are mounted: the
+  /// sidebar removes pages without asking them (`popUntil`).
+  void addLeaveGuard(LeaveGuard guard) => _leaveGuards.add(guard);
+
+  void removeLeaveGuard(LeaveGuard guard) {
+    // The page may go (sign-out) while its question is open.
+    if (_leaveGuards.remove(guard)) _asking = false;
+  }
+
+  bool _asking = false;
+
+  /// Runs [leave] now when no page has unsaved work; else the topmost such
+  /// page asks the doctor first. The sidebar stays usable beside the
+  /// question, so more clicks meanwhile do nothing.
+  void leavePages(VoidCallback leave) {
+    if (_asking) return;
+    for (final guard in _leaveGuards.reversed.toList()) {
+      final answer = guard();
+      if (answer == null) continue;
+      _asking = true;
+      answer.then((yes) {
+        _asking = false;
+        if (yes) leave();
+      }, onError: (Object _) => _asking = false);
+      return;
+    }
+    leave();
+  }
 
   /// Auth / pre-login routes — sidebar must never show over these, even if
   /// a stale `/home` is still under them after a bad sign-out replace.

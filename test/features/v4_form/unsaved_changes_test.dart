@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
+import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -220,6 +222,56 @@ void main() {
     // The edit waits in the file.
     expect(cubit.state.drafts['7']?['16']?.value, 'No');
     expect(tester.takeException(), isNull);
+  }, variant: desktopWidths);
+
+  testWidgets('the desktop sidebar asks before it closes a page with edits', (
+    tester,
+  ) async {
+    final cubit = DataTabCubit(
+      loadForm: (_) async =>
+          PatientForm.fromResponse(_c('patient-form.json')),
+      saveAnswers: (_) async => const AnswersSaveResult(),
+      episodes: const [_aki],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await pumpDesktop(
+      tester,
+      UnsavedChangesGuard(cubit: cubit, child: const Text('file')),
+    );
+    final shell = DesktopShellController.instance;
+    final dialog = find.byKey(const ValueKey('unsaved-dialog'));
+    var left = 0;
+    Future<void> leave() async {
+      shell.leavePages(() => left++);
+      await tester.pumpAndSettle();
+    }
+
+    await leave();
+    expect(left, 1, reason: 'no edits: at once');
+
+    cubit.setAnswer('7', '16', _no);
+    await tester.pumpAndSettle();
+    await leave();
+    expect(dialog, findsOneWidget);
+    // A second click while the question is open asks nothing more.
+    await leave();
+    expect(dialog, findsOneWidget);
+    expect(left, 1);
+    await tester.tap(find.byKey(const ValueKey('unsaved-stay')));
+    await tester.pumpAndSettle();
+    expect(left, 1);
+
+    await leave();
+    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.pumpAndSettle();
+    expect(left, 2);
+    expect(dialog, findsNothing);
+
+    // The page is gone: it asks no more.
+    await tester.pumpWidget(const SizedBox());
+    await leave();
+    expect(left, 3);
   }, variant: desktopWidths);
 
   testWidgets('the file keeps its form when an episode is added, and asks '

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -5,8 +6,9 @@ import 'data_tab_cubit.dart';
 
 /// Asks before the route closes while [cubit] holds unsaved answers: all of
 /// them for the patient file, one section's for a section page. A null
-/// [cubit] (the Data tab was never opened) never asks.
-class UnsavedChangesGuard extends StatelessWidget {
+/// [cubit] (the Data tab was never opened) never asks. The desktop sidebar
+/// asks too before it closes the page.
+class UnsavedChangesGuard extends StatefulWidget {
   const UnsavedChangesGuard({
     super.key,
     required this.cubit,
@@ -24,21 +26,50 @@ class UnsavedChangesGuard extends StatelessWidget {
   /// More forms of the same page, not on screen (a study's other visits).
   final Iterable<DataTabCubit> others;
 
+  @override
+  State<UnsavedChangesGuard> createState() => _UnsavedChangesGuardState();
+}
+
+class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
+  @override
+  void initState() {
+    super.initState();
+    DesktopShellController.instance.addLeaveGuard(_sidebarGuard);
+  }
+
+  @override
+  void dispose() {
+    DesktopShellController.instance.removeLeaveGuard(_sidebarGuard);
+    super.dispose();
+  }
+
+  /// A section page leaves it to its file, which closes with it and holds
+  /// every section's edits.
+  Future<bool>? _sidebarGuard() =>
+      mounted && widget.section == null && _hasUnsaved ? _confirm() : null;
+
+  bool get _hasUnsaved {
+    final cubit = widget.cubit;
+    return cubit != null && !cubit.isClosed && _unsaved(cubit);
+  }
+
   bool _unsaved(DataTabCubit cubit) {
-    if (others.any((c) => !c.isClosed && c.hasUnsaved)) return true;
-    final s = section;
+    if (widget.others.any((c) => !c.isClosed && c.hasUnsaved)) return true;
+    final s = widget.section;
     return s == null
         ? cubit.hasUnsaved
         : cubit.pendingItems(s.episodeId, s.sectionId).isNotEmpty;
   }
 
-  Future<void> _ask(BuildContext context) async {
+  Future<void> _ask() async {
     final navigator = Navigator.of(context);
     // A save that ended off screen left nothing to lose.
-    final cubit = this.cubit;
-    if (cubit == null || cubit.isClosed || !_unsaved(cubit)) {
-      return navigator.pop();
+    if (!_hasUnsaved || await _confirm()) {
+      if (navigator.mounted) navigator.pop();
     }
+  }
+
+  Future<bool> _confirm() async {
     final leave = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: true,
@@ -51,7 +82,7 @@ class UnsavedChangesGuard extends StatelessWidget {
             key: const ValueKey('unsaved-dialog'),
             title: dialogContext.tr('Leave without saving?'),
             message: dialogContext.tr(
-              section == null
+              widget.section == null
                   ? 'Some answers in this file are not saved. If you leave now, they are lost.'
                   : 'Some answers in this section are not saved. They stay here until you close the file.',
             ),
@@ -67,24 +98,24 @@ class UnsavedChangesGuard extends StatelessWidget {
         ),
       ),
     );
-    if (leave == true && navigator.mounted) navigator.pop();
+    return leave == true;
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = this.cubit;
+    final cubit = widget.cubit;
     // The same tree with and without a cubit, so the page keeps its state
     // when the Data tab opens.
     return StreamBuilder<DataTabState>(
       stream: cubit?.stream,
       builder: (context, _) {
-        final unsaved = cubit != null && !cubit.isClosed && _unsaved(cubit);
+        final unsaved = _hasUnsaved;
         return PopScope<Object?>(
           canPop: !unsaved,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) unawaited(_ask(context));
+            if (!didPop) unawaited(_ask());
           },
-          child: child,
+          child: widget.child,
         );
       },
     );

@@ -170,7 +170,32 @@ class _SidebarContent extends StatelessWidget {
     }
   }
 
+  /// The page of a destination that takes the open pages off the stack;
+  /// null for the ones that open over them.
+  static String? _replacingPage(DesktopDestination destination) =>
+      switch (destination) {
+        DesktopDestination.home => AppRoutes.home,
+        DesktopDestination.patients => AppRoutes.patients,
+        DesktopDestination.community => AppRoutes.community,
+        DesktopDestination.chats => AppRoutes.inbox,
+        DesktopDestination.profile => AppRoutes.profile,
+        DesktopDestination.notifications => AppRoutes.notification,
+        _ => null,
+      };
+
   void _open(DesktopDestination destination, BuildContext context) {
+    final shell = DesktopShellController.instance;
+    final page = _replacingPage(destination);
+    if (page == null || page == shell.topPageName) {
+      _go(destination, context);
+      return;
+    }
+    shell.leavePages(() {
+      if (context.mounted) _go(destination, context);
+    });
+  }
+
+  void _go(DesktopDestination destination, BuildContext context) {
     final doctor = homeCubit.currentDoctorModel;
     final home = homeCubit.homeDataModel;
     switch (destination) {
