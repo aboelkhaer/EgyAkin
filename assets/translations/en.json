@@ -2057,5 +2057,9 @@
   "{n} of {total} answered": "{n} of {total} answered",
   "Upload photo": "Upload photo",
   "Save research details": "Save research details",
-  "Vital signs": "Vital signs"
+  "Vital signs": "Vital signs",
+  "Critical": "Critical",
+  "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one.",
+  "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.",
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them."
 }

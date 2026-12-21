@@ -2071,5 +2071,9 @@
   "{n} of {total} answered": "تمت الإجابة على {n} من {total}",
   "Upload photo": "رفع صورة",
   "Save research details": "حفظ تفاصيل البحث",
-  "Vital signs": "العلامات الحيوية"
+  "Vital signs": "العلامات الحيوية",
+  "Critical": "حرج",
+  "Choose a reason. This alert can't be dismissed without one.": "اختر سببًا. لا يمكن إغلاق هذا التنبيه بدون سبب.",
+  "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "يوجد دواء مكتوب يدويًا وغير مرتبط بقائمة الأدوية، فلا تستطيع قواعد الأدوية قراءته.",
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "عدد الأدوية المكتوبة يدويًا وغير المرتبطة بقائمة الأدوية: {count}، ولا تستطيع قواعد الأدوية قراءتها."
 }

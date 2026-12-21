@@ -55,6 +55,17 @@ class InsightsCubit extends Cubit<InsightsState> {
     }
   }
 
+  /// Read fresh, as medicines may have changed since the episode's insights
+  /// were loaded. Null when there is none or it could not be read.
+  Future<UnlinkedMedicinesNotice?> unlinkedMedicines(String episodeId) async {
+    try {
+      final list = await _api.insights(patientId, episodeId: episodeId);
+      return list.unlinkedMedicines;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// `insight_shown`, once per rule and episode while this file is open.
   void shown(String episodeId, ReviewWarning insight) {
     final rule = insight.rule ?? insight.message;

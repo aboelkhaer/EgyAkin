@@ -26,11 +26,15 @@ class ReviewScreen extends StatefulWidget {
     this.onInsightGoToField,
     this.insightsFooter,
     this.loadSections,
+    this.loadUnlinkedMedicines,
   });
 
   /// Desktop: the sections being submitted. When it fails the review shows
   /// without them.
   final Future<List<SubmittedSection>> Function()? loadSections;
+
+  /// Medicines the rules cannot read. Never holds up or breaks the review.
+  final Future<UnlinkedMedicinesNotice?> Function()? loadUnlinkedMedicines;
 
   /// Insights (4.11): Dismiss with a reason. Null hides Dismiss.
   final Future<bool> Function(
@@ -85,7 +89,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// Rules dismissed on this screen; hidden at once.
   final Set<String> _dismissed = {};
 
+  UnlinkedMedicinesNotice? _unlinked;
+
+  Future<void> _loadUnlinked() async {
+    try {
+      final notice = await widget.loadUnlinkedMedicines?.call();
+      if (mounted && notice != null) setState(() => _unlinked = notice);
+    } catch (_) {
+      // Only a hint: the review shows without it.
+    }
+  }
+
   Future<CompletenessReport> _load() async {
+    unawaited(_loadUnlinked());
     final report = await widget.load();
     for (final i in report.insights) {
       widget.onInsightShown?.call(i);
@@ -147,11 +163,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
             submitting: _submitting,
             onGoToField: widget.onGoToField,
             onSubmit: () => _submit(report),
-            insights: [
+            insights: ReviewWarning.criticalFirst([
               for (final i in report.insights)
                 if (i.rule == null || !_dismissed.contains(i.rule)) i,
-            ],
+            ]),
             insightsFooter: widget.insightsFooter,
+            unlinkedMedicines: _unlinked,
             onInsightGoToField: widget.onInsightGoToField,
             onDismissInsight: widget.onDismissInsight == null
                 ? null
@@ -183,12 +200,14 @@ class _ReviewBody extends StatelessWidget {
     required this.onSubmit,
     required this.insights,
     this.insightsFooter,
+    this.unlinkedMedicines,
     this.onDismissInsight,
     this.onInsightGoToField,
   });
 
   final List<ReviewWarning> insights;
   final String? insightsFooter;
+  final UnlinkedMedicinesNotice? unlinkedMedicines;
   final Future<bool> Function(
     ReviewWarning insight,
     InsightDismissReason reason,
@@ -236,7 +255,7 @@ class _ReviewBody extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        for (final w in report.warnings)
+        for (final w in ReviewWarning.criticalFirst(report.warnings))
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
@@ -245,7 +264,11 @@ class _ReviewBody extends StatelessWidget {
                   : () => onGoToField(w.sectionId!, w.questionIds.first),
               child: NLNotice(
                 text: w.message,
-                kind: w.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
+                kind: w.isCritical
+                    ? NLNoticeKind.danger
+                    : w.isInfo
+                    ? NLNoticeKind.info
+                    : NLNoticeKind.warning,
                 icon: w.isInfo
                     ? Icons.info_outline_rounded
                     : Icons.warning_amber_rounded,
@@ -292,6 +315,13 @@ class _ReviewBody extends StatelessWidget {
                 context.tr('EgyAkin suggests; the doctor decides.'),
             key: const ValueKey('review-insights-footer'),
             style: type.small.copyWith(color: c.muted),
+          ),
+        ],
+        if (unlinkedMedicines != null) ...[
+          const SizedBox(height: 16),
+          UnlinkedMedicinesLine(
+            key: const ValueKey('review-unlinked-medicines'),
+            notice: unlinkedMedicines!,
           ),
         ],
         const SizedBox(height: 16),

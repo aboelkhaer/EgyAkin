@@ -7,11 +7,13 @@ import '../data/insights_api.dart';
 import 'insights_cubit.dart';
 
 /// Dismiss sheet: reason (and a note for "Other"). Returns null on cancel.
+/// [explainReason] says in words that a reason is needed.
 Future<(InsightDismissReason, String?)?> showDismissInsightSheet(
-  BuildContext context,
-) => showCentersSheet<(InsightDismissReason, String?)>(
+  BuildContext context, {
+  bool explainReason = false,
+}) => showCentersSheet<(InsightDismissReason, String?)>(
   context,
-  builder: (_) => const _DismissSheet(),
+  builder: (_) => _DismissSheet(explainReason: explainReason),
 );
 
 /// The rule's reference text and link.
@@ -73,8 +75,9 @@ Future<void> showInsightReference(
   },
 );
 
-/// One insight: info → info banner, review/warning → warning banner (never
-/// danger), with Go to field, Reference and Dismiss.
+/// One insight: critical → danger banner, data quality → neutral banner,
+/// info → info banner, anything else → warning banner; with Go to field,
+/// Reference and Dismiss.
 class InsightTile extends StatelessWidget {
   const InsightTile({
     super.key,
@@ -93,7 +96,10 @@ class InsightTile extends StatelessWidget {
   final ValueChanged<String>? openUrl;
 
   Future<void> _dismiss(BuildContext context) async {
-    final picked = await showDismissInsightSheet(context);
+    final picked = await showDismissInsightSheet(
+      context,
+      explainReason: insight.isCritical || insight.severity == 'warning',
+    );
     if (picked == null || !context.mounted) return;
     final ok = await onDismiss!(picked.$1, picked.$2);
     if (!ok && context.mounted) {
@@ -130,16 +136,119 @@ class InsightTile extends StatelessWidget {
       key: ValueKey('insight-${insight.rule ?? insight.message}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NLNotice(
-          text: insight.message,
-          kind: insight.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
-          icon: Icons.lightbulb_outline_rounded,
-        ),
+        if (insight.isCritical) ...[
+          _LevelLabel(
+            key: ValueKey('insight-critical-${insight.rule}'),
+            text: context.tr('Critical'),
+            color: context.nl.danger,
+          ),
+          NLNotice(
+            text: insight.message,
+            kind: NLNoticeKind.danger,
+            icon: Icons.error_outline_rounded,
+          ),
+        ] else if (insight.isDataQuality) ...[
+          _LevelLabel(
+            key: ValueKey('insight-data-quality-${insight.rule}'),
+            text: context.tr('Data quality'),
+            color: context.nl.muted,
+          ),
+          _NeutralNotice(text: insight.message),
+        ] else
+          NLNotice(
+            text: insight.message,
+            kind: insight.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
+            icon: Icons.lightbulb_outline_rounded,
+          ),
         if (actions.isNotEmpty)
           Wrap(spacing: 4, children: actions)
         else
           const SizedBox(height: 4),
       ],
+    );
+  }
+}
+
+/// The level in words above the banner, so it never rests on color alone.
+class _LevelLabel extends StatelessWidget {
+  const _LevelLabel({super.key, required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      text,
+      style: context.nlType.small.copyWith(
+        color: color,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+/// "N medicines are typed by hand…": the server's sentence, else our own.
+class UnlinkedMedicinesLine extends StatelessWidget {
+  const UnlinkedMedicinesLine({super.key, required this.notice});
+
+  final UnlinkedMedicinesNotice notice;
+
+  @override
+  Widget build(BuildContext context) => _NeutralNotice(
+    icon: Icons.medication_outlined,
+    text:
+        notice.message ??
+        (notice.count == 1
+            ? context.tr(
+                'One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.',
+              )
+            : context
+                  .tr(
+                    'Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.',
+                  )
+                  .replaceAll('{count}', '${notice.count}')),
+  );
+}
+
+/// [NLNotice]'s shape without a severity color.
+class _NeutralNotice extends StatelessWidget {
+  const _NeutralNotice({
+    required this.text,
+    this.icon = Icons.fact_check_outlined,
+  });
+
+  final String text;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: c.segmentTrack,
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: c.muted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: context.nlType.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -217,11 +326,11 @@ class _InsightsStripState extends State<InsightsStrip> {
       builder: (context, s) {
         final cubit = context.read<InsightsCubit>();
         final isHere = widget.isHere;
-        final items = isHere == null
-            ? s.forSection(widget.episodeId, widget.sectionId)
-            : [
-                ...?s.byEpisode[widget.episodeId]?.where(isHere),
-              ];
+        final items = ReviewWarning.criticalFirst(
+          isHere == null
+              ? s.forSection(widget.episodeId, widget.sectionId)
+              : [...?s.byEpisode[widget.episodeId]?.where(isHere)],
+        );
         if (items.isEmpty) return const SizedBox.shrink();
         if (_open) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -246,7 +355,7 @@ class _InsightsStripState extends State<InsightsStrip> {
                       Icon(
                         Icons.lightbulb_outline_rounded,
                         size: 18,
-                        color: c.warning,
+                        color: items.first.isCritical ? c.danger : c.warning,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -306,7 +415,9 @@ class _InsightsStripState extends State<InsightsStrip> {
 }
 
 class _DismissSheet extends StatefulWidget {
-  const _DismissSheet();
+  const _DismissSheet({this.explainReason = false});
+
+  final bool explainReason;
 
   @override
   State<_DismissSheet> createState() => _DismissSheetState();
@@ -343,6 +454,16 @@ class _DismissSheetState extends State<_DismissSheet> {
               context.tr('Why dismiss it?'),
               style: type.heading2.copyWith(color: c.text),
             ),
+            if (widget.explainReason) ...[
+              const SizedBox(height: 4),
+              Text(
+                context.tr(
+                  "Choose a reason. This alert can't be dismissed without one.",
+                ),
+                key: const ValueKey('insight-reason-required'),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            ],
             const SizedBox(height: 8),
             RadioGroup<InsightDismissReason>(
               groupValue: _reason,

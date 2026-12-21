@@ -21,11 +21,46 @@ enum InsightDismissReason {
   final String label;
 }
 
+/// Medicines typed by hand and not linked to the medicines list, so the
+/// medicine rules cannot read them. A count only, never the names.
+class UnlinkedMedicinesNotice {
+  const UnlinkedMedicinesNotice({this.count, this.message});
+
+  static const code = 'medicines_not_linked';
+
+  final int? count;
+
+  /// The server's sentence, already in the user's language.
+  final String? message;
+
+  /// The notice in the response's `notices`; null when the field is absent,
+  /// has another shape or says nothing to show.
+  static UnlinkedMedicinesNotice? fromNotices(dynamic raw) {
+    if (raw is! List) return null;
+    for (final n in raw) {
+      if (n is! Map || n['code'] != code) continue;
+      final count = int.tryParse('${n['count']}');
+      final text = n['message'];
+      final message = text is String && text.trim().isNotEmpty
+          ? text.trim()
+          : null;
+      if (count == null ? message == null : count <= 0) continue;
+      return UnlinkedMedicinesNotice(count: count, message: message);
+    }
+    return null;
+  }
+}
+
 /// Open insights and the panel's footer line.
 class InsightList {
-  const InsightList({this.items = const [], this.footer});
+  const InsightList({
+    this.items = const [],
+    this.footer,
+    this.unlinkedMedicines,
+  });
 
   final List<ReviewWarning> items;
+  final UnlinkedMedicinesNotice? unlinkedMedicines;
 
   /// "EgyAkin suggests; the doctor decides." (localized by the server).
   final String? footer;
@@ -47,6 +82,7 @@ class InsightList {
           .whereType<ReviewWarning>()
           .toList(),
       footer: footer == null || footer.trim().isEmpty ? null : footer.trim(),
+      unlinkedMedicines: UnlinkedMedicinesNotice.fromNotices(map['notices']),
     );
   }
 }

@@ -1,0 +1,82 @@
+{
+  "value": true,
+  "data": [
+    {
+      "rule_key": "aki_stage_warning",
+      "severity": "warning",
+      "message": "Creatinine more than doubled. Review the trend.",
+      "question_ids": [71],
+      "section_id": 6,
+      "rule": "aki_stage_warning",
+      "version": 1,
+      "question_id": 71,
+      "rule_id": 6,
+      "rule_version": 1,
+      "kind": "trend_alert",
+      "reference_text": "KDIGO 2012 AKI guideline",
+      "reference_url": null
+    },
+    {
+      "rule_key": "creatinine_unit",
+      "severity": "review",
+      "message": "Creatinine looks like it was typed in another unit.",
+      "question_ids": [71],
+      "section_id": 6,
+      "rule": "creatinine_unit",
+      "version": 1,
+      "question_id": 71,
+      "rule_id": 7,
+      "rule_version": 1,
+      "kind": "data_quality",
+      "reference_text": null,
+      "reference_url": null
+    },
+    {
+      "rule_key": "future_rule",
+      "severity": "a_new_severity",
+      "message": "A rule of a later server version.",
+      "question_ids": [],
+      "section_id": 6,
+      "rule": "future_rule",
+      "version": 1,
+      "question_id": null,
+      "rule_id": 8,
+      "rule_version": 1,
+      "kind": "a_new_kind",
+      "reference_text": null,
+      "reference_url": null
+    },
+    {
+      "rule_key": "acr_missing",
+      "severity": "info",
+      "message": "No urine ACR in the last 12 months.",
+      "question_ids": [],
+      "section_id": 6,
+      "rule": "acr_missing",
+      "version": 1,
+      "question_id": null,
+      "rule_id": 9,
+      "rule_version": 1,
+      "kind": "missing_data",
+      "reference_text": null,
+      "reference_url": null
+    },
+    {
+      "rule_key": "potassium_critical",
+      "severity": "critical",
+      "message": "Potassium is 6.8 mmol/L. Review now.",
+      "question_ids": [90],
+      "section_id": 6,
+      "rule": "potassium_critical",
+      "version": 2,
+      "question_id": 90,
+      "rule_id": 10,
+      "rule_version": 2,
+      "kind": "out_of_range",
+      "reference_text": "KDIGO potassium conference 2020",
+      "reference_url": "https://kdigo.org/conferences/potassium/"
+    }
+  ],
+  "notices": [],
+  "footer": "EgyAkin suggests; the doctor decides."
+}
