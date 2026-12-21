@@ -752,6 +752,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           'kind': 'registry',
           'method': 'written',
           'given_by': state.isMinor ? 'guardian' : 'patient',
+          // Required by the server under 18.
+          if (state.isMinor) 'guardian_name': state.guardianName.trim(),
+          if (state.isMinor)
+            'guardian_relation': state.guardianRelation.trim(),
         },
         filePath: photo,
       );

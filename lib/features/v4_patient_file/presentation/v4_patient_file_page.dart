@@ -47,6 +47,7 @@ import '../domain/patient_summary.dart';
 import 'widgets/summary_cards.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
+import 'consent_photo_sheet.dart';
 import '../../v4_research/data/my_research_api.dart';
 import '../../v4_research/data/studies_api.dart';
 import '../../v4_research/presentation/studies_tile.dart';
@@ -68,6 +69,7 @@ class V4PatientFilePage extends StatefulWidget {
     this.openAt,
     this.offerAddData = false,
     this.onAddData,
+    this.pickConsent,
     this.openFileUrl,
     this.medicationsApi,
     this.registriesApi,
@@ -109,6 +111,9 @@ class V4PatientFilePage extends StatefulWidget {
 
   /// Opens the Add data (AI) sheet (Phase 4); null hides the offer.
   final VoidCallback? onAddData;
+
+  /// Takes the consent photo; defaults to the camera.
+  final Future<String?> Function()? pickConsent;
 
   /// Opens a Reports & files row; defaults to the system viewer.
   final ValueChanged<PatientFileItem>? openFileUrl;
@@ -538,6 +543,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               ? (option) => _addData(context, option)
               : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
+          onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
           studies: (o) => _studiesTile(context, o),
           notice: _notice(context, fileState),
           tabs: [
@@ -854,6 +860,26 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ),
       ),
     );
+  }
+
+  /// The signed consent photo, also when its upload failed at creation.
+  Future<void> _addConsentPhoto(BuildContext context, PatientOverview o) async {
+    final cubit = context.read<PatientFileCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.tr('Consent photo saved');
+    final age = o.age;
+    final saved = await showCentersSheet<bool>(
+      context,
+      builder: (_) => ConsentPhotoSheet(
+        isMinor: age != null && age < 18,
+        pick: widget.pickConsent ?? pickConsentPhoto,
+        save: (fields, path) =>
+            _client.uploadConsent(patientId, fields: fields, filePath: path),
+      ),
+    );
+    if (saved != true) return;
+    messenger.showSnackBar(SnackBar(content: Text(done)));
+    if (!cubit.isClosed) await cubit.refresh();
   }
 
   Future<void> _addStudy(BuildContext context, PatientOverview o) async {

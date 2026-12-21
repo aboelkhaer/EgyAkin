@@ -458,12 +458,20 @@ class _JourneyCardState extends State<JourneyCard> {
 
 /// Care team, consent and studies.
 class CareTeamCard extends StatelessWidget {
-  const CareTeamCard({super.key, required this.overview, this.onAddStudy});
+  const CareTeamCard({
+    super.key,
+    required this.overview,
+    this.onAddStudy,
+    this.onAddConsentPhoto,
+  });
 
   final PatientOverview overview;
 
   /// Opens the study / thesis tag sheet; null hides "Add to study".
   final VoidCallback? onAddStudy;
+
+  /// Uploads the signed consent photo; null hides it.
+  final VoidCallback? onAddConsentPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -502,6 +510,15 @@ class CareTeamCard extends StatelessWidget {
               label: o.consentGiven!
                   ? context.tr('Consent given')
                   : context.tr('Consent refused'),
+            ),
+          if (onAddConsentPhoto != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NLLink(
+                key: const ValueKey('overview-add-consent'),
+                label: context.tr('Add signed consent photo'),
+                onTap: onAddConsentPhoto!,
+              ),
             ),
           for (final s in o.studies)
             _Row(

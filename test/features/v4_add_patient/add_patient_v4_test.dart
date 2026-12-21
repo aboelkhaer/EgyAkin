@@ -125,7 +125,12 @@ class _Api implements AddPatientApi {
     String patientId, {
     required Map<String, dynamic> fields,
     required String filePath,
-  }) async => uploads.add('$patientId:$filePath');
+  }) async {
+    uploads.add('$patientId:$filePath');
+    uploadFields = fields;
+  }
+
+  Map<String, dynamic>? uploadFields;
 }
 
 AddPatientV4Cubit _cubit(_Api api, {List<String>? events}) => AddPatientV4Cubit(
@@ -261,6 +266,13 @@ void main() {
         },
       });
       expect(api.uploads, ['45:/tmp/consent.jpg']);
+      expect(api.uploadFields, {
+        'kind': 'registry',
+        'method': 'written',
+        'given_by': 'guardian',
+        'guardian_name': 'Hassan Ibrahim',
+        'guardian_relation': 'father',
+      });
       await c.close();
     });
 

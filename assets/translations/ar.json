@@ -1995,5 +1995,8 @@
   "“{value}” is not in the list and will not be saved. Choose the closest one.": "«{value}» ليست في القائمة ولن تُحفظ. اختر الأقرب إليها.",
   "Get a new certificate": "احصل على شهادة جديدة",
   "View study form": "عرض نموذج الدراسة",
-  "The patient is no longer in this study. Its answers can be read but not changed.": "المريض لم يعد في هذه الدراسة. يمكن قراءة إجاباتها دون تعديلها."
+  "The patient is no longer in this study. Its answers can be read but not changed.": "المريض لم يعد في هذه الدراسة. يمكن قراءة إجاباتها دون تعديلها.",
+  "Add signed consent photo": "إضافة صورة الموافقة الموقعة",
+  "Signed consent photo": "صورة الموافقة الموقعة",
+  "Couldn't open the camera.": "تعذر فتح الكاميرا."
 }

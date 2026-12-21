@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
@@ -17,6 +18,9 @@ import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
 import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
+    show ConsentRecord;
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -32,9 +36,16 @@ dynamic _c(String name) =>
     jsonDecode(File('test/fixtures/api/v4/contract/$name').readAsStringSync());
 
 class _Repo implements PatientFileRepository {
-  _Repo({this.medications = false, this.features = const {}});
+  _Repo({
+    this.medications = false,
+    this.features = const {},
+    this.age,
+    this.canEdit = true,
+  });
 
   final bool medications;
+  final int? age;
+  final bool canEdit;
   final Map<String, Object> features;
   int loads = 0;
 
@@ -53,6 +64,9 @@ class _Repo implements PatientFileRepository {
       final data = body['data'] as Map;
       data['features'] = {...?(data['features'] as Map?), ...features};
     }
+    final data = body['data'] as Map;
+    if (age != null) data['age'] = age;
+    if (!canEdit) data['permissions'] = {'edit': false};
     return PatientOverview.fromResponse(body);
   }
 
@@ -215,6 +229,22 @@ class _InsightApi extends _Api {
 class _Api implements PatientApiV4 {
   final submitted = <String>[];
 
+  final consents = <Map<String, dynamic>>[];
+  bool failConsent = false;
+
+  @override
+  Future<ConsentRecord?> uploadConsent(
+    String patientId, {
+    required Map<String, dynamic> fields,
+    required String filePath,
+  }) async {
+    if (failConsent) {
+      throw const PatientApiException(PatientApiFailure.offline);
+    }
+    consents.add({...fields, 'to': patientId, 'path': filePath});
+    return null;
+  }
+
   @override
   Future<CompletenessReport> review(
     String patientId, {
@@ -362,6 +392,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('meds-setting-current')), findsOneWidget);
     expect(find.byKey(const ValueKey('med-row-1')), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('adds the signed consent photo, and can try again', (
+    tester,
+  ) async {
+    final api = _Api()..failConsent = true;
+    final repo = _Repo(age: 12);
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: repo,
+        api: api,
+        openSections: () {},
+        pickConsent: () async => '/tmp/consent.jpg',
+      ),
+    );
+    await tester.pumpAndSettle();
+    Finder key(String k) => find.byKey(ValueKey(k));
+    Future<void> tap(String k) async {
+      await tester.ensureVisible(key(k));
+      await tester.tap(key(k));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('overview-add-consent');
+    await tap('consent-photo-pick');
+    bool canSave() =>
+        tester.widget<NLPrimaryButton>(key('consent-photo-save')).onPressed !=
+        null;
+    expect(canSave(), isFalse, reason: 'under 18: the guardian is needed');
+    Future<void> type(String k, String text) => tester.enterText(
+      find.descendant(of: key(k), matching: find.byType(EditableText)),
+      text,
+    );
+    await type('guardian-name', 'Hassan Ibrahim');
+    await type('guardian-relation', 'father');
+    await tester.pumpAndSettle();
+    await tap('consent-photo-save');
+    expect(key('consent-photo-error'), findsOneWidget);
+
+    api.failConsent = false;
+    final loads = repo.loads;
+    await tap('consent-photo-save');
+    expect(key('consent-photo-sheet'), findsNothing);
+    expect(api.consents.single, {
+      'kind': 'registry',
+      'method': 'written',
+      'given_by': 'guardian',
+      'guardian_name': 'Hassan Ibrahim',
+      'guardian_relation': 'father',
+      'to': '45',
+      'path': '/tmp/consent.jpg',
+    });
+    expect(repo.loads, greaterThan(loads));
+  }, variant: desktopWidths);
+
+  testWidgets('no consent photo action without edit permission', (
+    tester,
+  ) async {
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(canEdit: false),
+        api: _Api(),
+        openSections: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('overview-care-team')), findsOneWidget);
+    expect(find.byKey(const ValueKey('overview-add-consent')), findsNothing);
   }, variant: desktopWidths);
 
   testWidgets('the report is read again after the file changed', (

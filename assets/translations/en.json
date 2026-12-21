@@ -1981,5 +1981,8 @@
   "“{value}” is not in the list and will not be saved. Choose the closest one.": "“{value}” is not in the list and will not be saved. Choose the closest one.",
   "Get a new certificate": "Get a new certificate",
   "View study form": "View study form",
-  "The patient is no longer in this study. Its answers can be read but not changed.": "The patient is no longer in this study. Its answers can be read but not changed."
+  "The patient is no longer in this study. Its answers can be read but not changed.": "The patient is no longer in this study. Its answers can be read but not changed.",
+  "Add signed consent photo": "Add signed consent photo",
+  "Signed consent photo": "Signed consent photo",
+  "Couldn't open the camera.": "Couldn't open the camera."
 }

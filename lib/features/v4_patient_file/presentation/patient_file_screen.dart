@@ -37,6 +37,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onFollowUp,
     this.onManageRegistries,
     this.onAddStudy,
+    this.onAddConsentPhoto,
     this.notice,
     this.tabs = const [],
     this.episodeTabKey,
@@ -99,6 +100,9 @@ class PatientFileScreen extends StatefulWidget {
 
   /// Opens the study / thesis tag sheet (P2-F8). Null hides the action.
   final ValueChanged<PatientOverview>? onAddStudy;
+
+  /// Uploads the signed consent photo. Null hides the action.
+  final ValueChanged<PatientOverview>? onAddConsentPhoto;
 
   /// Shown under the header on every tab, e.g. the data assistant banner.
   final Widget? notice;
@@ -418,12 +422,17 @@ class _Overview extends StatelessWidget {
           discussion: sum.discussion!,
           onOpen: screen.onOpenDiscussion,
         ),
-      if (CareTeamCard.hasItems(o) || screen.onAddStudy != null)
+      if (CareTeamCard.hasItems(o) ||
+          screen.onAddStudy != null ||
+          (screen.onAddConsentPhoto != null && o.canEdit))
         CareTeamCard(
           overview: o,
           onAddStudy: screen.onAddStudy == null || !o.canEdit
               ? null
               : () => screen.onAddStudy!(o),
+          onAddConsentPhoto: screen.onAddConsentPhoto == null || !o.canEdit
+              ? null
+              : () => screen.onAddConsentPhoto!(o),
         ),
       ?screen.studies?.call(o),
     ];
