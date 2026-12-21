@@ -183,8 +183,9 @@ void main() {
     expect(groups.map((g) => g.map((s) => s.id).toList()), [
       ['71', '72'],
       ['74'],
+      ['75'],
     ]);
-    expect(list.last.kind, 'dialysis_end');
+    expect(list.last.kind, 'population');
     final pending = RegistrySuggestion.pendingFromResponse(
       _c('patient-suggestions-accept.json'),
     );
