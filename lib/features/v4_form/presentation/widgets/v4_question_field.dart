@@ -532,10 +532,10 @@ class _OtherAnswerButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final c = context.nl;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    final picked = await showNLSheet<String>(
+      context,
+      isScrollControlled: false,
+      anchored: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -744,12 +744,9 @@ class _OptionPicker extends StatelessWidget {
   final ValueChanged<Set<String>>? onSet;
 
   Future<void> _open(BuildContext context) async {
-    final c = context.nl;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    await showNLSheet<void>(
+      context,
+      anchored: true,
       builder: (_) => _OptionPickerSheet(
         questionId: questionId,
         options: options,
@@ -1060,11 +1057,8 @@ class _Readings extends StatelessWidget {
     String text = '';
     DateTime date = DateTime.now();
     final c = context.nl;
-    final added = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    final added = await showNLSheet<bool>(
+      context,
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(
           16,

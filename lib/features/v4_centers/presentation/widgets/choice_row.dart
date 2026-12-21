@@ -72,15 +72,13 @@ class ChoiceRow extends StatelessWidget {
   }
 }
 
-/// A rounded sheet body with a title, used by the P2-F8 sheets.
+/// A rounded sheet body with a title, used by the v4 sheets: a bottom
+/// sheet on phones, a window on desktop.
 Future<T?> showCentersSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-}) => showModalBottomSheet<T>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  backgroundColor: context.nl.surface,
+}) => showNLSheet<T>(
+  context,
   builder: (sheetContext) => Padding(
     padding: EdgeInsets.only(
       bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,

@@ -181,11 +181,8 @@ Future<void> showAiCreditsSheet(
   AiTrack track = _defaultTrack,
 }) {
   track('ai_credits_viewed', {'balance': credits.balance});
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: context.nl.surface,
+  return showNLSheet<void>(
+    context,
     builder: (_) => NewLookTheme(child: AiCreditsSheet(credits: credits)),
   );
 }

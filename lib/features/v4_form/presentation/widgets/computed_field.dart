@@ -195,10 +195,9 @@ class ComputedField extends StatelessWidget {
         'formula': v.formula ?? question.code ?? question.id,
       }),
     );
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: context.nl.surface,
+    showNLSheet<void>(
+      context,
+      isScrollControlled: false,
       builder: (sheet) {
         final c = sheet.nl;
         final type = sheet.nlType;

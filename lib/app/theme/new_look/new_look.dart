@@ -11,4 +11,5 @@ export 'widgets/nl_illustrations.dart';
 export 'widgets/nl_page.dart';
 export 'widgets/nl_panel.dart';
 export 'widgets/nl_parts.dart';
+export 'widgets/nl_sheet.dart';
 export 'widgets/nl_text_field.dart';
