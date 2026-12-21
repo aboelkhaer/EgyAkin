@@ -223,6 +223,79 @@ void main() {
     }, variant: looks);
   });
 
+  test('a masked report numbers the files instead of naming them', () {
+    Map<String, dynamic> doc({required bool masked}) => {
+          'masked': masked,
+          'locale': 'en',
+          'files': [
+            {'name': 'zeyad tarek echo.pdf', 'question': 'Echo'},
+            {'name': 'zeyad.jpg'},
+          ],
+          'shared_sections': [
+            {
+              'name': 'Imaging',
+              'items': [
+                {
+                  'id': 5,
+                  'question': 'Echo',
+                  'kind': 'files',
+                  'text': 'zeyad tarek echo.pdf',
+                  'items': ['zeyad tarek echo.pdf'],
+                },
+                {'id': 6, 'question': 'Side', 'kind': 'list', 'items': ['Left']},
+              ],
+            },
+          ],
+        };
+    final masked = ReportDocument.fromJson(doc(masked: true))!;
+    expect(masked.files.map((f) => f.name), ['File 1', 'File 2']);
+    expect(masked.files.first.question, 'Echo');
+    final items = masked.sharedSections.single.items;
+    expect(items.first.items, ['File 1']);
+    expect(items.first.text, isNull);
+    expect(items.last.items, ['Left']);
+    final own = ReportDocument.fromJson(doc(masked: false))!;
+    expect(own.files.first.name, 'zeyad tarek echo.pdf');
+    expect(own.sharedSections.single.items.first.items, [
+      'zeyad tarek echo.pdf',
+    ]);
+  });
+
+  testWidgets('labs say when only the last 5 dates show, and open them all', (
+    tester,
+  ) async {
+    final dates = [for (var i = 1; i <= 7; i++) '2026-12-0$i'];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ReportDocumentView(
+              document: ReportDocument(
+                scope: ReportScope.file,
+                lang: ReportLang.en,
+                labDates: dates,
+                labs: [
+                  ReportLabRow(
+                    label: 'Potassium',
+                    values: {
+                      for (final d in dates) d: (value: '4', flag: null),
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Last 5 of 7 dates'), findsOneWidget);
+    expect(find.text('1 Dec'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('report-labs-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 Dec'), findsOneWidget);
+    expect(find.text('7 Dec'), findsOneWidget);
+  });
+
   test('document view words follow the report language', () {
     final d = PatientReport.fromResponse(_fixture()).document!;
     expect(d.lang, ReportLang.en);

@@ -19,6 +19,9 @@ const _words = <String, (String, String)>{
   'labs': ('Laboratory', 'التحاليل'),
   'lab': ('Test', 'التحليل'),
   'range': ('Reference', 'الطبيعي'),
+  'lastdates': ('Last 5 of {n} dates', 'آخر 5 تواريخ من {n}'),
+  'alldates': ('Show all dates', 'عرض كل التواريخ'),
+  'fewdates': ('Show the last 5 dates', 'عرض آخر 5 تواريخ'),
   'meds': ('Medicines', 'الأدوية'),
   'calcs': ('Calculations', 'الحسابات'),
   'files': ('Files', 'الملفات'),
@@ -54,12 +57,32 @@ String _w(ReportDocument d, String key) {
 }
 
 const _monthsEn = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 const _monthsAr = [
-  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
 ];
 
 // Dates are written by hand: no locale data to load, and the report's
@@ -102,18 +125,12 @@ class ReportDocumentView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(d),
-          if (d.glance.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _Glance(d),
-          ],
+          if (d.glance.isNotEmpty) ...[const SizedBox(height: 12), _Glance(d)],
           if (d.keyNumbers.isNotEmpty) ...[
             _Heading(_w(d, 'keynumbers')),
             _KeyNumbers(d),
           ],
-          if (d.labs.isNotEmpty) ...[
-            _Heading(_w(d, 'labs')),
-            _Labs(d),
-          ],
+          if (d.labs.isNotEmpty) ...[_Heading(_w(d, 'labs')), _Labs(d)],
           if (d.sharedSections.isNotEmpty) ...[
             for (final s in d.sharedSections) _Section(d, s, shared: true),
           ],
@@ -133,10 +150,7 @@ class ReportDocumentView extends StatelessWidget {
             _Heading(_w(d, 'calcs')),
             _Calculations(d),
           ],
-          if (d.files.isNotEmpty) ...[
-            _Heading(_w(d, 'files')),
-            _Files(d),
-          ],
+          if (d.files.isNotEmpty) ...[_Heading(_w(d, 'files')), _Files(d)],
           if (d.followUpDate != null) ...[
             _Heading(_w(d, 'followup')),
             Text(
@@ -331,9 +345,7 @@ class _Glance extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.segmentTrack,
         borderRadius: BorderRadius.circular(10),
-        border: BorderDirectional(
-          start: BorderSide(color: c.accent, width: 4),
-        ),
+        border: BorderDirectional(start: BorderSide(color: c.accent, width: 4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,7 +532,10 @@ class _Panel extends StatelessWidget {
                       child: Text(
                         subtitle!,
                         textAlign: TextAlign.end,
-                        style: type.small.copyWith(fontSize: 11, color: c.muted),
+                        style: type.small.copyWith(
+                          fontSize: 11,
+                          color: c.muted,
+                        ),
                       ),
                     ),
                 ],
@@ -558,60 +573,99 @@ class _Row extends StatelessWidget {
   );
 }
 
-class _Labs extends StatelessWidget {
+class _Labs extends StatefulWidget {
   const _Labs(this.d);
 
   final ReportDocument d;
 
   @override
+  State<_Labs> createState() => _LabsState();
+}
+
+class _LabsState extends State<_Labs> {
+  bool _all = false;
+
+  @override
   Widget build(BuildContext context) {
+    final d = widget.d;
     final c = context.nl;
     final type = context.nlType;
-    // Newest five dates fit a phone; the PDF has them all.
-    final dates = d.labDates.length > 5
-        ? d.labDates.sublist(d.labDates.length - 5)
+    // The newest five dates fit a phone. The PDF has them all, so the table
+    // says when it leaves some out.
+    final total = d.labDates.length;
+    final dates = total > 5 && !_all
+        ? d.labDates.sublist(total - 5)
         : d.labDates;
     TextStyle head() => type.small.copyWith(fontSize: 11, color: c.muted);
     return _Panel(
       key: const ValueKey('report-labs'),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: 120.0 * (dates.length + 2)),
-          child: Table(
-            defaultColumnWidth: const FixedColumnWidth(88),
-            columnWidths: const {0: FixedColumnWidth(140)},
-            border: TableBorder(
-              horizontalInside: BorderSide(color: c.hairline),
-            ),
-            children: [
-              TableRow(
-                decoration: BoxDecoration(color: c.segmentTrack),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (total > 5)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
                 children: [
-                  _Cell(_w(d, 'lab'), style: head()),
-                  for (final dt in dates) _Cell(_short(d, dt), style: head()),
+                  Expanded(
+                    child: Text(
+                      _all
+                          ? ''
+                          : _w(d, 'lastdates').replaceAll('{n}', '$total'),
+                      key: const ValueKey('report-labs-count'),
+                      style: head(),
+                    ),
+                  ),
+                  TextButton(
+                    key: const ValueKey('report-labs-all'),
+                    onPressed: () => setState(() => _all = !_all),
+                    style: TextButton.styleFrom(foregroundColor: c.accent),
+                    child: Text(_w(d, _all ? 'fewdates' : 'alldates')),
+                  ),
                 ],
               ),
-              for (final r in d.labs)
-                TableRow(
-                  children: [
-                    _Cell(
-                      [
-                        r.label,
-                        if (r.unit != null) ' (${r.unit})',
-                      ].join(),
-                      style: type.small.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                      sub: _refText(d, r),
+            ),
+          _table(d, dates, head()),
+        ],
+      ),
+    );
+  }
+
+  Widget _table(ReportDocument d, List<String> dates, TextStyle head) {
+    final c = context.nl;
+    final type = context.nlType;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: 120.0 * (dates.length + 2)),
+        child: Table(
+          defaultColumnWidth: const FixedColumnWidth(88),
+          columnWidths: const {0: FixedColumnWidth(140)},
+          border: TableBorder(horizontalInside: BorderSide(color: c.hairline)),
+          children: [
+            TableRow(
+              decoration: BoxDecoration(color: c.segmentTrack),
+              children: [
+                _Cell(_w(d, 'lab'), style: head),
+                for (final dt in dates) _Cell(_short(d, dt), style: head),
+              ],
+            ),
+            for (final r in d.labs)
+              TableRow(
+                children: [
+                  _Cell(
+                    [r.label, if (r.unit != null) ' (${r.unit})'].join(),
+                    style: type.small.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: c.text,
                     ),
-                    for (final dt in dates)
-                      _ValueCell(d, r.values[dt]?.value, r.values[dt]?.flag),
-                  ],
-                ),
-            ],
-          ),
+                    sub: _refText(d, r),
+                  ),
+                  for (final dt in dates)
+                    _ValueCell(d, r.values[dt]?.value, r.values[dt]?.flag),
+                ],
+              ),
+          ],
         ),
       ),
     );
@@ -877,7 +931,9 @@ class _ReadingsTable extends StatelessWidget {
         border: TableBorder(horizontalInside: BorderSide(color: c.hairline)),
         children: [
           TableRow(
-            decoration: BoxDecoration(color: c.segmentTrack.withValues(alpha: .5)),
+            decoration: BoxDecoration(
+              color: c.segmentTrack.withValues(alpha: .5),
+            ),
             children: [
               const SizedBox.shrink(),
               for (final dt in shown)
@@ -932,7 +988,9 @@ class _Records extends StatelessWidget {
         border: TableBorder(horizontalInside: BorderSide(color: c.hairline)),
         children: [
           TableRow(
-            decoration: BoxDecoration(color: c.segmentTrack.withValues(alpha: .5)),
+            decoration: BoxDecoration(
+              color: c.segmentTrack.withValues(alpha: .5),
+            ),
             children: [
               const SizedBox.shrink(),
               for (final col in records.columns)
@@ -1109,7 +1167,10 @@ class _Files extends StatelessWidget {
               children: [
                 Text(f.name, style: type.small.copyWith(color: c.text)),
                 Text(
-                  [?f.question, if (f.date != null) _short(d, f.date!)].join(' · '),
+                  [
+                    ?f.question,
+                    if (f.date != null) _short(d, f.date!),
+                  ].join(' · '),
                   textAlign: TextAlign.end,
                   style: type.small.copyWith(fontSize: 11, color: c.muted),
                 ),
@@ -1154,9 +1215,8 @@ class _Timeline extends StatelessWidget {
     final type = context.nlType;
     final eps = [...d.episodes]
       ..sort(
-        (a, b) => (a.startedAt ?? DateTime(0)).compareTo(
-          b.startedAt ?? DateTime(0),
-        ),
+        (a, b) =>
+            (a.startedAt ?? DateTime(0)).compareTo(b.startedAt ?? DateTime(0)),
       );
     return Column(
       key: const ValueKey('report-timeline'),
