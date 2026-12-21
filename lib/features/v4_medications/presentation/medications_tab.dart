@@ -205,8 +205,8 @@ class MedicationsTab extends StatelessWidget {
                     templatesApi != null &&
                         canEdit &&
                         setting == MedicationSetting.discharge &&
-                        s.inSetting(setting).isNotEmpty
-                    ? () => _saveTemplate(context, s.inSetting(setting))
+                        s.activeDischarge.isNotEmpty
+                    ? () => _saveTemplate(context, s.activeDischarge)
                     : null,
               ),
               const SizedBox(height: 12),

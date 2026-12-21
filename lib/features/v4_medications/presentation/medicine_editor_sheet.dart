@@ -84,6 +84,9 @@ class _MedicineEditorState extends State<MedicineEditor> {
   late String? _indicationCode = widget.initial?.indicationCode;
   late String? _adherence = widget.initial?.adherence;
   List<String> _strengths = const [];
+
+  /// The picked drug, to follow a change of strength.
+  PickedDrug? _picked;
   bool _saving = false;
   String? _error;
 
@@ -95,6 +98,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
     );
     if (picked == null || !mounted) return;
     setState(() {
+      // What describes the old drug goes with it; before the first pick it
+      // is what the doctor typed.
+      if (_name != null) _strength = _form = _route = null;
+      _picked = picked;
       _name = picked.name;
       final p = picked.product;
       _drugId = p == null || p.id.isEmpty ? null : p.id;
@@ -106,6 +113,30 @@ class _MedicineEditorState extends State<MedicineEditor> {
         for (final q in picked.generic?.products ?? const <DrugProduct>[])
           ?q.strength,
       }.toList();
+    });
+  }
+
+  /// Another strength is another product: its own name and link, or the
+  /// generic when the directory has none.
+  void _pickStrength(String s) {
+    final generic = _picked?.generic;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    setState(() {
+      _strength = s;
+      if (generic == null) return;
+      final current = generic.products
+          .where((p) => p.id == _drugId)
+          .firstOrNull;
+      if (current?.strength == s) return;
+      // The generic alone was picked: no product to correct.
+      if (_drugId == null && _name == generic.nameFor(lang)) return;
+      final same = generic.products
+          .where((p) => p.strength == s && p.nameFor(lang) == _name)
+          .firstOrNull;
+      _drugId = same?.id;
+      if (same == null) _name = generic.nameFor(lang);
+      _form = same?.form ?? _form;
+      _route = same?.route ?? _route;
     });
   }
 
@@ -128,6 +159,8 @@ class _MedicineEditorState extends State<MedicineEditor> {
       _saving = true;
       _error = null;
     });
+    final o = widget.options;
+    final initial = widget.initial;
     try {
       await widget.save(
         MedicationDraft(
@@ -136,8 +169,16 @@ class _MedicineEditorState extends State<MedicineEditor> {
           drugId: _drugId,
           genericId: _genericId,
           strength: _strength,
-          form: _form,
-          route: _route,
+          form: MedicationOptions.allowed(
+            o.forms,
+            _form,
+            stored: initial?.form,
+          ),
+          route: MedicationOptions.allowed(
+            o.routes,
+            _route,
+            stored: initial?.route,
+          ),
           dose: _dose.trim().isEmpty ? null : _dose.trim(),
           doseUnit: _doseUnit,
           frequency: _frequency,
@@ -149,6 +190,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               : _indication.trim(),
           indicationCode: _indicationCode,
           adherence: _adherence,
+          episodeId: initial?.episodeId,
         ),
       );
       if (mounted) Navigator.of(context).pop(true);
@@ -182,6 +224,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
       String? value,
       ValueChanged<String?> onChanged, {
       String? freeLabel,
+      String? stored,
     }) {
       if (list.isEmpty) {
         return NLTextField(
@@ -191,36 +234,62 @@ class _MedicineEditorState extends State<MedicineEditor> {
           onChanged: (v) => onChanged(v.trim().isEmpty ? null : v.trim()),
         );
       }
+      final match = MedicationOptions.find(list, value);
+      // Known from the drug or an old row, but not one of the options.
+      Widget withOther(Widget child) => value == null || match != null
+          ? child
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  key: ValueKey('med-$key-other'),
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    MedicationOptions.allowed(list, value, stored: stored) ==
+                            null
+                        ? context
+                              .tr(
+                                '“{value}” is not in the list and will not be saved. Choose the closest one.',
+                              )
+                              .replaceAll('{value}', value)
+                        : value,
+                    style: type.small.copyWith(color: c.text),
+                  ),
+                ),
+                child,
+              ],
+            );
       if (list.length > LongOptionPicker.threshold) {
         final labels = [for (final opt in list) opt.labelFor(lang)];
-        String? current;
-        for (final opt in list) {
-          if (opt.value == value) current = opt.labelFor(lang);
-        }
-        return LongOptionPicker(
-          key: ValueKey('med-$key-picker'),
-          pickerId: 'med-$key',
-          labels: labels,
-          selected: {?current},
-          onPick: (label) {
-            for (final opt in list) {
-              if (opt.labelFor(lang) == label) onChanged(opt.value);
-            }
-          },
+        final current = match?.labelFor(lang);
+        return withOther(
+          LongOptionPicker(
+            key: ValueKey('med-$key-picker'),
+            pickerId: 'med-$key',
+            labels: labels,
+            selected: {?current},
+            onPick: (label) {
+              for (final opt in list) {
+                if (opt.labelFor(lang) == label) onChanged(opt.value);
+              }
+            },
+          ),
         );
       }
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final opt in list)
-            OptionPill(
-              key: ValueKey('med-$key-${opt.value}'),
-              label: opt.labelFor(lang),
-              selected: value == opt.value,
-              onTap: () => onChanged(value == opt.value ? null : opt.value),
-            ),
-        ],
+      return withOther(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final opt in list)
+              OptionPill(
+                key: ValueKey('med-$key-${opt.value}'),
+                label: opt.labelFor(lang),
+                selected: match == opt,
+                onTap: () => onChanged(match == opt ? null : opt.value),
+              ),
+          ],
+        ),
       );
     }
 
@@ -319,7 +388,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               pickerId: 'med-strength',
               labels: _strengths,
               selected: {?_strength},
-              onPick: (v) => setState(() => _strength = v),
+              onPick: _pickStrength,
             )
           else if (_strengths.length > 1)
             Wrap(
@@ -331,7 +400,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                     key: ValueKey('med-strength-$s'),
                     label: s,
                     selected: _strength == s,
-                    onTap: () => setState(() => _strength = s),
+                    onTap: () => _pickStrength(s),
                   ),
               ],
             )
@@ -368,20 +437,34 @@ class _MedicineEditorState extends State<MedicineEditor> {
                   _doseUnit,
                   (v) => setState(() => _doseUnit = v),
                   freeLabel: context.tr('Unit'),
+                  stored: widget.initial?.doseUnit,
                 ),
               ),
             ],
           ),
           title(context.tr('Form')),
-          options('form', o.forms, _form, (v) => setState(() => _form = v)),
+          options(
+            'form',
+            o.forms,
+            _form,
+            (v) => setState(() => _form = v),
+            stored: widget.initial?.form,
+          ),
           title(context.tr('Route')),
-          options('route', o.routes, _route, (v) => setState(() => _route = v)),
+          options(
+            'route',
+            o.routes,
+            _route,
+            (v) => setState(() => _route = v),
+            stored: widget.initial?.route,
+          ),
           title(context.tr('Frequency')),
           options(
             'frequency',
             o.frequencies,
             _frequency,
             (v) => setState(() => _frequency = v),
+            stored: widget.initial?.frequency,
           ),
           title(context.tr('Dates')),
           Row(
@@ -452,6 +535,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
             o.adherence,
             _adherence,
             (v) => setState(() => _adherence = v),
+            stored: widget.initial?.adherence,
             freeLabel: '',
           ),
           if (_error != null) ...[

@@ -26,6 +26,13 @@ class MedicationsState {
   /// A save, stop or delete is on its way.
   final bool busy;
 
+  /// The discharge medicines in use, whatever the filter shows: what a
+  /// template is made of.
+  List<Medication> get activeDischarge => [
+    for (final m in items)
+      if (m.setting == MedicationSetting.discharge && m.isActive) m,
+  ];
+
   List<Medication> inSetting(MedicationSetting s) => [
     for (final m in items)
       if (m.setting == s &&
@@ -106,8 +113,9 @@ class MedicationsCubit extends Cubit<MedicationsState> {
     }
   }
 
+  /// The editor has no episode to choose, so an edit leaves it as it is.
   Future<void> edit(String id, MedicationDraft draft) =>
-      _update(id, draft.toJson());
+      _update(id, draft.toJson()..remove('patient_classification_id'));
 
   /// Stop with a date (default today) and a reason from the options.
   Future<void> stop(String id, DateTime date, String? reason) async {

@@ -487,6 +487,144 @@ void main() {
       expect(find.byKey(const ValueKey('medicine-editor')), findsNothing);
     }, variant: _looks);
 
+    Future<MedicationDraft?> editOld(
+      WidgetTester tester, {
+      required MedicationOptions options,
+      required Map<String, dynamic> row,
+      required Future<void> Function() act,
+    }) async {
+      MedicationDraft? saved;
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: _Api(),
+          options: options,
+          setting: MedicationSetting.current,
+          initial: Medication.fromJson(row),
+          save: (d) async => saved = d,
+        ),
+        look: const _Look(390),
+      );
+      await act();
+      await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
+      await tester.tap(find.byKey(const ValueKey('med-save')));
+      await tester.pumpAndSettle();
+      return saved;
+    }
+
+    Future<void> pickDrug(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(const ValueKey('med-drug')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('drug-search')),
+          matching: find.byType(EditableText),
+        ),
+        'aml',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    final old = {
+      ..._med('1', name: 'Heparin'),
+      'drug_id': 5,
+      'generic_id': 2,
+      'strength': '5000 IU',
+      'form': 'vial',
+      'route': 'iv',
+      'patient_classification_id': 7,
+    };
+
+    testWidgets('another drug takes nothing from the old one', (tester) async {
+      final saved = await editOld(
+        tester,
+        options: MedicationOptions.empty,
+        row: old,
+        act: () => pickDrug(tester, 'drug-product-71'),
+      );
+      expect(saved!.name, 'Myvasc');
+      expect(saved.drugId, '71');
+      expect(saved.genericId, '7');
+      expect(saved.strength, '10 mg');
+      expect(saved.form, isNull);
+      expect(saved.route, isNull);
+      expect(saved.episodeId, '7');
+    });
+
+    testWidgets('another strength is not saved under the old product', (
+      tester,
+    ) async {
+      final saved = await editOld(
+        tester,
+        options: MedicationOptions.empty,
+        row: old,
+        act: () async {
+          await pickDrug(tester, 'drug-product-70');
+          await tester.tap(find.byKey(const ValueKey('med-strength-10 mg')));
+          await tester.pumpAndSettle();
+        },
+      );
+      expect(saved!.strength, '10 mg');
+      expect(saved.name, 'Amlodipine');
+      expect(saved.drugId, isNull);
+      expect(saved.genericId, '7');
+    });
+
+    const lists = MedicationOptions({
+      'forms': [
+        MedicationOption(value: 'tab', label: 'Tablet'),
+        MedicationOption(value: 'cap', label: 'Capsule'),
+      ],
+      'routes': [MedicationOption(value: 'iv', label: 'IV')],
+    });
+
+    testWidgets('form and route outside the lists are shown, not sent', (
+      tester,
+    ) async {
+      final saved = await editOld(
+        tester,
+        options: lists,
+        row: old,
+        act: () async {
+          await pickDrug(tester, 'drug-product-70');
+          expect(
+            find.byKey(const ValueKey('med-route-other')),
+            findsOneWidget,
+          );
+          expect(find.byKey(const ValueKey('med-form-other')), findsNothing);
+        },
+      );
+      expect(saved!.form, 'tab', reason: '“tablet” is the Tablet option');
+      expect(saved.route, isNull);
+    });
+
+    testWidgets('an edit keeps the text stored on an old row', (tester) async {
+      final saved = await editOld(
+        tester,
+        options: lists,
+        row: old,
+        act: () async =>
+            expect(find.byKey(const ValueKey('med-form-other')), findsOneWidget),
+      );
+      expect(saved!.form, 'vial');
+      expect(saved.route, 'iv');
+    });
+
+    test('an edit does not touch the episode', () async {
+      final api = _Api();
+      final cubit = MedicationsCubit(api, '5');
+      await cubit.load();
+      await cubit.edit('1', MedicationDraft.of(cubit.state.items.first));
+      expect(
+        api.lastUpdate!.containsKey('patient_classification_id'),
+        isFalse,
+      );
+      await cubit.close();
+    });
+
     testWidgets('editor: long lists are a picker, short ones stay pills', (
       tester,
     ) async {

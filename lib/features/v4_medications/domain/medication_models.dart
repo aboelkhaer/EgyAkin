@@ -63,6 +63,7 @@ class Medication {
     this.stopReason,
     this.source,
     this.enteredBy,
+    this.episodeId,
   });
 
   final String id;
@@ -87,6 +88,9 @@ class Medication {
   final String? stopReason;
   final String? source;
   final String? enteredBy;
+
+  /// `patient_classification_id`; null at patient level.
+  final String? episodeId;
 
   /// Stopped when it has a stop reason or an end date in the past.
   bool get isActive {
@@ -127,6 +131,7 @@ class Medication {
       stopReason: _str(raw['stop_reason']),
       source: _str(raw['source']),
       enteredBy: by is Map ? _str(by['name']) : _str(by),
+      episodeId: _str(raw['patient_classification_id']),
     );
   }
 
@@ -195,6 +200,7 @@ class MedicationDraft {
     indicationCode: m.indicationCode,
     indicationText: m.indicationText,
     adherence: m.adherence,
+    episodeId: m.episodeId,
   );
 
   Map<String, dynamic> toJson() => {
@@ -249,6 +255,33 @@ class MedicationOption {
 /// or a flat list whose rows carry `type`.
 class MedicationOptions {
   const MedicationOptions(this.byType);
+
+  /// The option [value] stands for, by value or label ("Tablet" is
+  /// `tablet`); null when the list does not have it.
+  static MedicationOption? find(List<MedicationOption> list, String? value) {
+    final v = value?.trim().toLowerCase();
+    if (v == null || v.isEmpty) return null;
+    for (final o in list) {
+      if (o.value.toLowerCase() == v) return o;
+    }
+    for (final o in list) {
+      if (o.label.toLowerCase() == v || o.labelAr?.toLowerCase() == v) {
+        return o;
+      }
+    }
+    return null;
+  }
+
+  /// What the server takes for a field with this [list]: an option's
+  /// value, or the text [stored] on the row already (v3 rows). Anything
+  /// else is left out, else the whole save is refused.
+  static String? allowed(
+    List<MedicationOption> list,
+    String? value, {
+    String? stored,
+  }) => list.isEmpty || value == null || value == stored
+      ? value
+      : find(list, value)?.value;
 
   final Map<String, List<MedicationOption>> byType;
 

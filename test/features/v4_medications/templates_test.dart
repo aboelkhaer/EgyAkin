@@ -41,9 +41,10 @@ Map<String, dynamic> _tpl(String id, {bool shared = false, int items = 2}) => {
 };
 
 class _Meds implements MedicationsApi {
-  _Meds({this.discharge = true});
+  _Meds({this.discharge = true, this.stopped = false});
 
   bool discharge;
+  bool stopped;
   int lists = 0;
 
   @override
@@ -52,6 +53,14 @@ class _Meds implements MedicationsApi {
     return [
       Medication.fromJson(_med('1', setting: 'current'))!,
       if (discharge) Medication.fromJson(_med('2'))!,
+      if (stopped)
+        Medication.fromJson({
+          ..._med('3'),
+          'name_text': 'Stopped drug',
+          'ongoing': false,
+          'end_date': '2026-02-01',
+          'stop_reason': 'side_effect',
+        })!,
     ];
   }
 
@@ -192,7 +201,12 @@ void main() {
     expect(list.first.registryName, 'CKD');
     expect(list.first.itemTitles, ['Furosemide 40 mg', 'Bisoprolol 5 mg']);
     expect(list.first.usesCount, 3);
-    final rows = TreatmentTemplate.itemsOf([Medication.fromJson(_med('2'))!]);
+    final rows = TreatmentTemplate.itemsOf([
+      Medication.fromJson({..._med('2'), 'drug_id': 70, 'generic_id': 7})!,
+    ]);
+    // Numbers: the server drops a link that comes as text.
+    expect(rows.single['drug_id'], 70);
+    expect(rows.single['generic_id'], 7);
     expect(rows.single['name_text'], 'Amlodipine');
     expect(rows.single['setting'], 'discharge');
     expect(rows.single['start_date'], isNull);
@@ -240,7 +254,8 @@ void main() {
   testWidgets('Save as template needs a name and sends the rows', (
     tester,
   ) async {
-    final meds = _Meds();
+    // A stopped medicine stays out of the template.
+    final meds = _Meds(stopped: true);
     final api = _Templates();
     final cubit = MedicationsCubit(meds, '5')..load();
     await _pump(

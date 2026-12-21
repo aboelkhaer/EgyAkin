@@ -93,11 +93,14 @@ class TreatmentTemplate {
   }
 
   /// Template rows from discharge medicines (no dates: the doctor sets
-  /// them after applying).
+  /// them after applying). The drug ids go as numbers, as the server
+  /// compares them.
   static List<Map<String, dynamic>> itemsOf(List<Medication> medicines) => [
     for (final m in medicines)
       {
         ...MedicationDraft.of(m).toJson(),
+        'drug_id': int.tryParse(m.drugId ?? '') ?? m.drugId,
+        'generic_id': int.tryParse(m.genericId ?? '') ?? m.genericId,
         'start_date': null,
         'end_date': null,
         'patient_classification_id': null,
