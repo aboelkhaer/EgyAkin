@@ -726,6 +726,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final table = LabsTableCubit(
       _client,
       patientId,
+      episodeIds: [for (final e in episodes) e.id],
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     );
     try {

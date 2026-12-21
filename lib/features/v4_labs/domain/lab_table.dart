@@ -14,6 +14,7 @@ class LabRow {
     this.units = const [],
     this.range = const NumberRange(),
     this.extra = false,
+    this.episodeIds = const {},
   });
 
   /// `q{questionId}` for a listed lab, `x{typed name}` for an extra one.
@@ -28,15 +29,21 @@ class LabRow {
   /// Typed by a doctor; not reviewed by the admin yet.
   final bool extra;
 
-  factory LabRow.of(FormQuestion q) => LabRow(
-    key: 'q${q.id}',
-    name: q.question,
-    questionId: q.id,
-    code: q.code,
-    unit: q.unit,
-    units: q.units,
-    range: q.range,
-  );
+  /// The open episodes whose form asks for this lab; empty when only one
+  /// form was read.
+  final Set<String> episodeIds;
+
+  factory LabRow.of(FormQuestion q, {Set<String> episodeIds = const {}}) =>
+      LabRow(
+        key: 'q${q.id}',
+        name: q.question,
+        questionId: q.id,
+        code: q.code,
+        unit: q.unit,
+        units: q.units,
+        range: q.range,
+        episodeIds: episodeIds,
+      );
 
   /// The main unit first, then the accepted ones (G23).
   List<String> get unitChoices {
@@ -93,11 +100,13 @@ class LabTable {
 
   /// Builds the table from the form's repeatable questions and the
   /// patient's observations. Readings of unknown questions without a
-  /// typed name are left out.
+  /// typed name are left out. [episodesOf] says, by question id, which
+  /// episodes' forms have the question.
   factory LabTable.build(
     Iterable<FormQuestion> questions,
-    List<Observation> observations,
-  ) {
+    List<Observation> observations, {
+    Map<String, Set<String>> episodesOf = const {},
+  }) {
     final rows = <LabRow>[];
     final byQuestion = <String, LabRow>{};
     String? extraId;
@@ -110,7 +119,7 @@ class LabTable {
           byQuestion.containsKey(q.id)) {
         continue;
       }
-      final row = LabRow.of(q);
+      final row = LabRow.of(q, episodeIds: episodesOf[q.id] ?? const {});
       byQuestion[q.id] = row;
       rows.add(row);
     }

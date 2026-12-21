@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_form/domain/form_models.dart' show PatientForm;
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/lab_table.dart';
@@ -21,25 +22,46 @@ class LabsTableCubit extends Cubit<LabsTableState> {
   LabsTableCubit(
     this._api,
     this.patientId, {
+    this.episodeIds = const [],
     void Function(String event, Map<String, Object> props)? track,
   }) : _track = track ?? ((_, _) {}),
        super(const LabsTableState());
 
   final PatientApiV4 _api;
   final String patientId;
+
+  /// The open episodes: the labs of every one's form are listed. With one or
+  /// none the server picks the form.
+  final List<String> episodeIds;
   final void Function(String event, Map<String, Object> props) _track;
+
+  Future<List<PatientForm>> _forms() => Future.wait([
+    if (episodeIds.length < 2)
+      _api.form(patientId)
+    else
+      for (final id in episodeIds) _api.form(patientId, episodeId: id),
+  ]);
 
   Future<void> load() async {
     emit(LabsTableState(table: state.table));
     try {
-      final (form, obs) = await (
-        _api.form(patientId),
-        _api.observations(patientId),
-      ).wait;
+      final (forms, obs) = await (_forms(), _api.observations(patientId)).wait;
       if (isClosed) return;
+      final episodesOf = <String, Set<String>>{};
+      if (episodeIds.length > 1) {
+        for (final (i, form) in forms.indexed) {
+          for (final q in form.allQuestions) {
+            (episodesOf[q.id] ??= {}).add(episodeIds[i]);
+          }
+        }
+      }
       emit(
         LabsTableState(
-          table: LabTable.build(form.allQuestions, obs),
+          table: LabTable.build(
+            forms.expand((f) => f.allQuestions),
+            obs,
+            episodesOf: episodesOf,
+          ),
           loading: false,
         ),
       );

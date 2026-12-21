@@ -45,7 +45,24 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
     if (d != null && mounted) setState(() => _date = d);
   }
 
-  bool get _asksEpisode => widget.episodes.length > 1;
+  /// The open episodes whose form asks for the picked lab: a reading saved
+  /// on another one would not show in any form.
+  List<({String id, String name})> get _episodes {
+    final ids = _lab?.episodeIds ?? const <String>{};
+    return ids.isEmpty
+        ? widget.episodes
+        : [
+            for (final e in widget.episodes)
+              if (ids.contains(e.id)) e,
+          ];
+  }
+
+  bool get _asksEpisode => _episodes.length > 1;
+
+  /// Sent only when the patient has more than one open episode.
+  String? get _targetEpisode => _asksEpisode || widget.episodes.length < 2
+      ? _episodeId
+      : _episodes.firstOrNull?.id;
 
   bool get _canSave =>
       !_saving &&
@@ -66,14 +83,14 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               unit: _extraUnit,
               value: _value,
               date: _date,
-              episodeId: _episodeId,
+              episodeId: _targetEpisode,
             )
           : await cubit.addReading(
               row: _lab!,
               value: _value,
               date: _date,
               unit: _unit,
-              episodeId: _episodeId,
+              episodeId: _targetEpisode,
             );
       if (mounted) Navigator.of(context).pop(warning ?? '');
     } catch (e) {
@@ -257,7 +274,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               context.tr('Which episode is this reading for?'),
               style: type.small.copyWith(color: c.muted),
             ),
-            for (final e in widget.episodes)
+            for (final e in _episodes)
               ChoiceRow(
                 key: ValueKey('add-episode-${e.id}'),
                 title: e.name,

@@ -33,6 +33,7 @@ class LabsTablePage extends StatelessWidget {
     create: (_) => LabsTableCubit(
       api ?? sl<PatientApiV4>(),
       patientId,
+      episodeIds: [for (final e in episodes) e.id],
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     )..load(),
     child: NLPageScaffold(

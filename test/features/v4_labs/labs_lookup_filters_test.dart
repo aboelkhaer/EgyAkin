@@ -94,6 +94,27 @@ class _Api implements PatientApiV4 {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+/// The contract form; episode 9 (CKD) also asks for its own lab.
+class _TwoFormsApi extends _Api {
+  final reads = <String?>[];
+
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async {
+    reads.add(episodeId);
+    if (episodeId != '9') return _form();
+    final body = _c('patient-form.json') as Map;
+    final sections = (body['data'] as Map)['sections'] as List;
+    ((sections.first as Map)['questions'] as List).add({
+      'id': 500,
+      'code': 'pth',
+      'question': 'PTH',
+      'type': 'repeatable',
+      'keyboard_type': 'number',
+    });
+    return PatientForm.fromResponse(body);
+  }
+}
+
 class _Look {
   const _Look(this.width, {this.dark = false, this.rtl = false});
   final double width;
@@ -302,6 +323,38 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
+      expect(api.posted.single['episode_id'], '9');
+    });
+
+    testWidgets('labs of every open episode; each goes to its own', (
+      tester,
+    ) async {
+      final api = _TwoFormsApi();
+      await _pump(
+        tester,
+        LabsTablePage(
+          patientId: '45',
+          api: api,
+          episodes: const [(id: '7', name: 'AKI'), (id: '9', name: 'CKD')],
+        ),
+        page: true,
+        look: const _Look(390),
+      );
+      expect(api.reads, ['7', '9']);
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-lab-q71')), findsOneWidget);
+      final pth = find.byKey(const ValueKey('add-lab-q500'));
+      await tester.ensureVisible(pth);
+      await tester.tap(pth);
+      await tester.pumpAndSettle();
+      // Only CKD asks for it: nothing to choose.
+      expect(find.byKey(const ValueKey('add-episode-7')), findsNothing);
+      await _type(tester, 'add-value', '60');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-save')));
+      await tester.pumpAndSettle();
+      expect(api.posted.single['question_id'], '500');
       expect(api.posted.single['episode_id'], '9');
     });
 
