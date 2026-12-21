@@ -253,12 +253,15 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
         }) {
           return DesktopPatientsList(
             title: title,
+            // Marked is a page of the sidebar: nothing to go back to.
             breadcrumbs: [
-              AppBreadcrumb(
-                context.tr(AppStrings.back),
-                onTap: () => Navigator.of(context).maybePop(),
-              ),
-              AppBreadcrumb(title),
+              if (!widget.initialShowMarked) ...[
+                AppBreadcrumb(
+                  context.tr(AppStrings.back),
+                  onTap: () => Navigator.of(context).maybePop(),
+                ),
+                AppBreadcrumb(title),
+              ],
             ],
             extraActions: [
               if (failed)

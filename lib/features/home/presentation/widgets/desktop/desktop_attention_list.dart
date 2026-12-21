@@ -1,7 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 

@@ -186,7 +186,7 @@ class _NLTextFieldState extends State<NLTextField> {
         border: border(c.fieldBorder),
         enabledBorder: border(c.fieldBorder),
         disabledBorder: border(c.border),
-        focusedBorder: border(c.accent),
+        focusedBorder: border(context.nlFocus),
         errorBorder: border(c.danger),
         focusedErrorBorder: border(c.danger),
       ),
@@ -220,7 +220,7 @@ class _NLTextFieldState extends State<NLTextField> {
             boxShadow: _focused
                 ? [
                     BoxShadow(
-                      color: c.accent.withValues(alpha: .2),
+                      color: context.nlFocus.withValues(alpha: .2),
                       spreadRadius: 3,
                     ),
                   ]

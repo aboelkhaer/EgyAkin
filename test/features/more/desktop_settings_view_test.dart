@@ -117,7 +117,7 @@ void main() {
     expect(language.locales, ['ar']);
 
     // Theme row toggles (system goes to light first, then dark).
-    expect(find.text('Light Mode'), findsOneWidget);
+    expect(find.text('Dark Mode'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('settings-theme')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings-theme')));

@@ -47,7 +47,7 @@ class ChoiceRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: Row(
               children: [
-                Icon(icon, color: selected ? c.info : c.muted),
+                Icon(icon, color: selected ? context.nlSelected.line : c.muted),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

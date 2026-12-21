@@ -2,7 +2,6 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
 

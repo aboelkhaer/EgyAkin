@@ -1,6 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
 import '../../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;

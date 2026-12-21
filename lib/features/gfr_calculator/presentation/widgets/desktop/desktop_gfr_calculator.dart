@@ -120,13 +120,6 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                     children: [
                       AppPageHeader(
                         title: context.tr(AppStrings.gfrCalculator),
-                        breadcrumbs: [
-                          AppBreadcrumb(
-                            context.tr(AppStrings.back),
-                            onTap: () => Navigator.of(context).maybePop(),
-                          ),
-                          AppBreadcrumb(context.tr(AppStrings.gfrCalculator)),
-                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(

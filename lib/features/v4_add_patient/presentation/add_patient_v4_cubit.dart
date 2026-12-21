@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../v4_form/domain/number_normalizer.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart';
+import '../domain/national_id_person.dart';
 
 enum LookupStatus { idle, checking, none, found, throttled, failed }
 
@@ -12,6 +13,18 @@ enum ConsentMethod { verbal, written }
 
 /// Steps of v4 add patient (spec 2.2): who, registries, consent and center.
 enum AddPatientV4Step { identity, registries, consent }
+
+/// What the doctor still has to give before the file can be created.
+enum AddPatientMissing {
+  id,
+  name,
+  age,
+  sex,
+  registry,
+  consent,
+  guardian,
+  center,
+}
 
 /// Everything the add-patient screen calls, so tests can fake it.
 abstract class AddPatientApi {
@@ -82,6 +95,8 @@ class AddPatientV4State {
     this.duplicate,
     this.createdId,
     this.photoNotSaved = false,
+    this.fromId = const {},
+    this.idFills = 0,
   });
 
   final AddPatientV4Step step;
@@ -142,10 +157,14 @@ class AddPatientV4State {
   /// The file was created, but the consent photo was not uploaded.
   final bool photoNotSaved;
 
-  IdentifierType get type => types.firstWhere(
-    (t) => t.key == typeKey,
-    orElse: () => types.first,
-  );
+  /// `age` and `gender` when read from the national ID and not edited since.
+  final Set<String> fromId;
+
+  /// Grows each time the ID fills the age, so its text field shows it.
+  final int idFills;
+
+  IdentifierType get type =>
+      types.firstWhere((t) => t.key == typeKey, orElse: () => types.first);
 
   /// Typed in any digits (٥٤, ۵۴ or 54).
   int? get ageYears => int.tryParse(NumberNormalizer.normalize(age));
@@ -172,6 +191,19 @@ class AddPatientV4State {
 
   /// The server refuses a file without a case center.
   bool get centerValid => centerId != null;
+
+  /// In the order of the screen; empty when nothing is missing.
+  List<AddPatientMissing> get missing => [
+    if (!noId && !type.isComplete(idValue)) AddPatientMissing.id,
+    if (name.trim().isEmpty) AddPatientMissing.name,
+    if (ageYears == null || ageYears! < 0 || ageYears! >= 130)
+      AddPatientMissing.age,
+    if (gender == null) AddPatientMissing.sex,
+    if (!registriesValid) AddPatientMissing.registry,
+    if (consent == null) AddPatientMissing.consent,
+    if (consent != null && !consentValid) AddPatientMissing.guardian,
+    if (!centerValid) AddPatientMissing.center,
+  ];
 
   bool get canCreate =>
       identityValid &&
@@ -216,6 +248,8 @@ class AddPatientV4State {
     PatientCard? Function()? duplicate,
     String? Function()? createdId,
     bool? photoNotSaved,
+    Set<String>? fromId,
+    int? idFills,
   }) => AddPatientV4State(
     step: step ?? this.step,
     types: types ?? this.types,
@@ -252,6 +286,8 @@ class AddPatientV4State {
     duplicate: duplicate == null ? this.duplicate : duplicate(),
     createdId: createdId == null ? this.createdId : createdId(),
     photoNotSaved: photoNotSaved ?? this.photoNotSaved,
+    fromId: fromId ?? this.fromId,
+    idFills: idFills ?? this.idFills,
   );
 }
 
@@ -378,9 +414,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     emit(
       state.copyWith(
         centers: byId.values.toList(),
-        centerId: state.centerId == null && main != null
-            ? () => main.id
-            : null,
+        centerId: state.centerId == null && main != null ? () => main.id : null,
       ),
     );
   }
@@ -423,8 +457,29 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         errors: _without('identifier.value'),
       ),
     );
+    _fillFromId(v);
     if (!state.type.isComplete(v)) return;
     _idTimer = Timer(debounce, () => _lookupId(state.type, v));
+  }
+
+  /// Age and sex from an Egyptian national ID. What the doctor typed stays;
+  /// what an earlier ID filled follows the new one.
+  void _fillFromId(String value) {
+    if (state.typeKey != IdentifierType.nationalIdKey) return;
+    final person = NationalIdPerson.parse(value);
+    if (person == null) return;
+    final fillAge = state.age.isEmpty || state.fromId.contains('age');
+    final fillGender = state.gender == null || state.fromId.contains('gender');
+    if (!fillAge && !fillGender) return;
+    emit(
+      state.copyWith(
+        age: fillAge ? '${person.age}' : null,
+        gender: fillGender ? () => person.gender : null,
+        fromId: {if (fillAge) 'age', if (fillGender) 'gender'},
+        idFills: fillAge ? state.idFills + 1 : null,
+        errors: fillAge ? _without('age') : null,
+      ),
+    );
   }
 
   Future<void> _lookupId(IdentifierType type, String value) async {
@@ -492,11 +547,24 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   void setName(String v) =>
       emit(state.copyWith(name: v, errors: _without('name')));
-  void setAge(String v) =>
-      emit(state.copyWith(age: v.trim(), errors: _without('age')));
-  void setGender(String v) => emit(state.copyWith(gender: () => v));
+  void setAge(String v) => emit(
+    state.copyWith(
+      age: v.trim(),
+      fromId: {...state.fromId}..remove('age'),
+      errors: _without('age'),
+    ),
+  );
+  void setGender(String v) => emit(
+    state.copyWith(
+      gender: () => v,
+      fromId: {...state.fromId}..remove('gender'),
+    ),
+  );
   void setHospital(String v) => emit(
-    state.copyWith(hospital: v, remembered: {...state.remembered}..remove('hospital')),
+    state.copyWith(
+      hospital: v,
+      remembered: {...state.remembered}..remove('hospital'),
+    ),
   );
   void setDepartment(String v) => emit(
     state.copyWith(
@@ -549,10 +617,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         if (!(s.implied.contains(k) && byServer.contains(k))) k,
     ];
     bool isStage(String k) => _find(k)?.$2 != null;
-    return [
-      ...keys.where((k) => !isStage(k)),
-      ...keys.where(isStage),
-    ];
+    return [...keys.where((k) => !isStage(k)), ...keys.where(isStage)];
   }
 
   void toggleClassification(String key) {
@@ -598,9 +663,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       emit(state.copyWith(guardianRelation: v));
   void setConsentPhoto(String? path) =>
       emit(state.copyWith(consentPhoto: () => path));
-  void setCenter(String? id) => emit(
-    state.copyWith(centerId: () => id, errors: _without('center_id')),
-  );
+  void setCenter(String? id) =>
+      emit(state.copyWith(centerId: () => id, errors: _without('center_id')));
 
   /// A center found or requested in the picker: listed (once) and chosen.
   void pickCenter(Center center) => emit(
@@ -754,8 +818,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           'given_by': state.isMinor ? 'guardian' : 'patient',
           // Required by the server under 18.
           if (state.isMinor) 'guardian_name': state.guardianName.trim(),
-          if (state.isMinor)
-            'guardian_relation': state.guardianRelation.trim(),
+          if (state.isMinor) 'guardian_relation': state.guardianRelation.trim(),
         },
         filePath: photo,
       );
@@ -773,8 +836,14 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   static AddPatientV4Step _stepFor(Iterable<String> keys) {
     for (final k in keys) {
       if (k.startsWith('identifier') ||
-          const {'name', 'age', 'gender', 'phone', 'hospital', 'department'}
-              .contains(k)) {
+          const {
+            'name',
+            'age',
+            'gender',
+            'phone',
+            'hospital',
+            'department',
+          }.contains(k)) {
         return AddPatientV4Step.identity;
       }
     }
@@ -784,8 +853,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     return AddPatientV4Step.consent;
   }
 
-  Map<String, String> _without(String key) =>
-      state.errors.containsKey(key) ? ({...state.errors}..remove(key)) : state.errors;
+  Map<String, String> _without(String key) => state.errors.containsKey(key)
+      ? ({...state.errors}..remove(key))
+      : state.errors;
 
   @override
   Future<void> close() {

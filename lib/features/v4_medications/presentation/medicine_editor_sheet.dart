@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_lookup/dictionary_lookup.dart';
@@ -616,14 +615,14 @@ class OptionPill extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 36),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? c.infoFill : c.surface,
+            color: selected ? context.nlSelected.fill : c.surface,
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: selected ? c.info : c.border),
+            border: Border.all(color: selected ? context.nlSelected.line : c.border),
           ),
           child: Text(
             label,
             style: context.nlType.small.copyWith(
-              color: selected ? c.info : c.text,
+              color: selected ? context.nlSelected.line : c.text,
               fontWeight: selected ? FontWeight.w600 : null,
             ),
           ),

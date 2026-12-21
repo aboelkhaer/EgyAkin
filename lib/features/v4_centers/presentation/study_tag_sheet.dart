@@ -176,6 +176,8 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
                         _creating = false;
                       }),
               ),
+            // Starting a study is not one of the studies above.
+            if (studies.isNotEmpty) Divider(height: 24, color: c.hairline),
             ChoiceRow(
               key: const ValueKey('study-new'),
               title: context.tr('New study'),

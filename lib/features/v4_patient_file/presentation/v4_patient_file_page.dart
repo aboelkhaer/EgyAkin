@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
 import 'package:egy_akin/features/v4_events/domain/event_record.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
@@ -1050,6 +1051,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final client = _client;
     final cubit = context.read<PatientFileCubit>();
     final navigator = Navigator.of(context);
+    final language = context.currentLocale?.languageCode ?? 'en';
     final fileState = cubit.state;
     final insights = fileState is PatientFileReady
         ? _insightsFor(fileState.overview)
@@ -1070,6 +1072,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             fileState is PatientFileReady ? fileState.summary : null,
           ),
           load: () => client.review(patientId, episodeId: episode.id),
+          loadSections: () async => SubmittedSection.of(
+            await client.form(patientId, episodeId: episode.id),
+            language: language,
+            activeClassifications: fileState is PatientFileReady
+                ? _activeKeys(fileState.overview)
+                : const {},
+          ),
           onGoToField: (sectionId, questionId) =>
               _goToField(context, navigator, episode.id, sectionId, questionId),
           onSubmit: ({required withMissing}) async {
