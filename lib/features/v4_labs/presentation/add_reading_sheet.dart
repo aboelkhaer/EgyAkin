@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -127,7 +126,11 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
       final q = _search.trim().toLowerCase();
       final labs = [
         for (final r in table.rows)
-          if (!r.extra && (q.isEmpty || r.name.toLowerCase().contains(q))) r,
+          if (!r.extra && r.isNumber && (q.isEmpty || r.name.toLowerCase().contains(q))) r,
+      ];
+      final groups = [
+        (context.tr('Vital signs'), [...labs.where((r) => r.isVital)]),
+        (context.tr('Labs'), [...labs.where((r) => !r.isVital)]),
       ];
       return SingleChildScrollView(
         key: const ValueKey('add-reading-sheet'),
@@ -144,33 +147,46 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               suffixIcon: const Icon(Icons.search_rounded, size: 20),
             ),
             const SizedBox(height: 8),
-            for (final r in labs)
-              InkWell(
-                key: ValueKey('add-lab-${r.key}'),
-                onTap: () => setState(() {
-                  _lab = r;
-                  _unit = r.unitChoices.firstOrNull;
-                }),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: NLOwnText(
-                          r.name,
-                          style: type.small.copyWith(color: c.text),
-                        ),
-                      ),
-                      if (r.unit != null)
-                        Text(
-                          r.unit!,
-                          textDirection: TextDirection.ltr,
-                          style: type.small.copyWith(color: c.muted),
-                        ),
-                    ],
+            for (final (title, rows) in groups)
+              if (rows.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 2),
+                  child: Text(
+                    title,
+                    style: type.small.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.muted,
+                    ),
                   ),
                 ),
-              ),
+              for (final r in rows)
+                InkWell(
+                  key: ValueKey('add-lab-${r.key}'),
+                  onTap: () => setState(() {
+                    _lab = r;
+                    _unit = r.unitChoices.firstOrNull;
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: NLOwnText(
+                            r.nameWithoutUnit,
+                            style: type.small.copyWith(color: c.text),
+                          ),
+                        ),
+                        if (r.unit != null)
+                          Text(
+                            r.unit!,
+                            textDirection: TextDirection.ltr,
+                            style: type.small.copyWith(color: c.muted),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             // The server files a typed lab without a question id (P2-L13),
             // so this is offered even when the form has no extra-lab field.
             ...[

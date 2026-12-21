@@ -33,7 +33,12 @@ class SectionFormView extends StatefulWidget {
     this.focusQuestionId,
     this.footer,
     this.header,
+    this.pinSaveStatus = false,
   });
+
+  /// Keeps "Saved / Saving" at the top of the view while the section
+  /// scrolls inside a longer page. [SectionFormPage] has it under its title.
+  final bool pinSaveStatus;
 
   final String episodeId;
   final String sectionId;
@@ -177,7 +182,7 @@ class _SectionFormViewState extends State<SectionFormView> {
             ],
           ],
         );
-        return savable
+        return savable && widget.pinSaveStatus
             ? _PinnedTop(
                 height: _SaveStatus.height,
                 top: _SaveStatus(episodeId: widget.episodeId, section: section),
@@ -566,7 +571,7 @@ class _SaveStatus extends StatelessWidget {
         color: c.surface,
         border: Border(bottom: BorderSide(color: c.hairline)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           if (icon == null)
@@ -775,6 +780,7 @@ class SectionFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showsStatus = canEdit && cubit.canSave;
     return BlocProvider.value(
       value: cubit,
       child: UnsavedChangesGuard(
@@ -782,6 +788,20 @@ class SectionFormPage extends StatelessWidget {
         section: (episodeId: episodeId, sectionId: sectionId),
         child: NLPageScaffold(
           title: title,
+          pinned: !showsStatus
+              ? null
+              : BlocBuilder<DataTabCubit, DataTabState>(
+                  builder: (_, __) => switch (cubit.sectionOf(
+                    episodeId,
+                    sectionId,
+                  )) {
+                    final section? when !section.locked => _SaveStatus(
+                      episodeId: episodeId,
+                      section: section,
+                    ),
+                    _ => const SizedBox.shrink(),
+                  },
+                ),
           maxWidth: context.isDesktopLayout ? 960 : 720,
           child: SectionFormView(
             episodeId: episodeId,

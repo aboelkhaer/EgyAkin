@@ -13,7 +13,11 @@ class NLPageScaffold extends StatelessWidget {
     required this.child,
     this.maxWidth = 520,
     this.onBack,
+    this.pinned,
   });
+
+  /// Stays under the title while the page scrolls.
+  final Widget? pinned;
 
   final String title;
   final Widget child;
@@ -71,6 +75,7 @@ class NLPageScaffold extends StatelessWidget {
                   ],
                 ),
               ),
+              ?pinned,
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(20, 24, 20, 32 + bottom),

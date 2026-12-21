@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';

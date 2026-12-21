@@ -277,6 +277,35 @@ void main() {
       expect(api.fixes, isEmpty);
     });
 
+    // The fix carries no unit: the server would take the number as mg/dL.
+    for (final (name, status, unit) in [
+      ('unknown', 'unknown', null),
+      ('other', 'known', '%'),
+    ]) {
+      testWidgets('readings in an $name unit are fixed from the case', (
+        tester,
+      ) async {
+        final api = _Api()
+          ..question = {
+            'answer': {
+              'value': [
+                {'timestamp': '2026-11-28T08:00:00.000', 'value': '70'},
+              ],
+              'reading_units': [
+                {'unit': unit, 'unit_status': status},
+              ],
+              'state': 'answered',
+            },
+          };
+        await openFix(tester, api);
+        expect(save, findsNothing);
+        expect(
+          find.byKey(const ValueKey('query-fix-open-case')),
+          findsOneWidget,
+        );
+      });
+    }
+
     testWidgets('a form that fails to load can be tried again', (tester) async {
       final api = _Api()..failForm = true;
       await openFix(tester, api);

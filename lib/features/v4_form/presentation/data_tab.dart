@@ -109,6 +109,7 @@ class _DataTabState extends State<DataTab> {
                 padding: const EdgeInsets.all(20),
                 child: SectionFormView(
                   key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
+                  pinSaveStatus: true,
                   episodeId: open.episodeId,
                   sectionId: open.sectionId,
                   focusQuestionId: open.questionId,

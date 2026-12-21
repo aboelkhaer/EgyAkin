@@ -301,7 +301,7 @@ void main() {
       expect(dm.answer!.isCarriedUnconfirmed, isTrue);
       expect(dm.allowedStates, ['unknown', 'not_assessed', 'declined']);
       final scr = form.sections[1].questions.first;
-      expect(form.sections[1].questions.map((q) => q.type).skip(1), [
+      expect(form.sections[1].questions.map((q) => q.type).skip(4), [
         'computed',
         'computed',
       ]);

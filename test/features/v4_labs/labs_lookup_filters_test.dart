@@ -185,11 +185,16 @@ void main() {
         _form().allQuestions,
         Observation.listFromResponse(_c('patient-observations.json')),
       );
-      expect(t.rows.map((r) => r.name), ['Creatinine', 'Tacrolimus trough']);
-      final scr = t.rows.first;
+      expect(t.rows.map((r) => r.name), [
+        'Casts (Urine)',
+        'Creatinine',
+        'Neutrophil count',
+        'Tacrolimus trough',
+      ]);
+      final scr = t.rows.firstWhere((r) => r.questionId == '71');
       expect(scr.unitChoices, ['mg/dL', 'µmol/L']);
       expect(t.rows.last.extra, isTrue);
-      expect(t.dates, hasLength(2));
+      expect(t.dates, hasLength(3));
       expect(t.dates.first!.isAfter(t.dates.last!), isTrue);
       expect(t.cell(scr, t.dates.first).single.originalUnit, 'µmol/L');
       expect(t.hasNoDate, isFalse);
@@ -201,6 +206,51 @@ void main() {
         ).extraQuestionId,
         '999',
       );
+    });
+
+    test('vital signs, plain names and rows answered in words', () {
+      LabRow row(int id, String name, String? unit, [String? reading]) =>
+          LabRow.of(
+            FormQuestion.fromJson({
+              'id': id,
+              'question': name,
+              'type': 'repeatable',
+              'unit': unit,
+              'reading_type': reading,
+              'keyboard_type': reading == null ? 'number' : 'text',
+            })!,
+          );
+      expect(row(48, 'Heart rate/minute', null).isVital, isTrue);
+      expect(row(71, 'Creatinine', 'mg/dL').isVital, isFalse);
+      expect(row(107, 'Urea mg/dl', 'mg/dL').nameWithoutUnit, 'Urea');
+      expect(row(98, 'Albumin gm/dl', 'g/dL').nameWithoutUnit, 'Albumin');
+      expect(
+        row(251, 'Serum uric acid (mg/dl)', 'mg/dL').nameWithoutUnit,
+        'Serum uric acid',
+      );
+      // Another unit in the name is not hidden.
+      expect(row(93, 'HCO3 /mmhg', 'mEq/L').nameWithoutUnit, 'HCO3 /mmhg');
+      expect(row(152, 'PTT', 'seconds').nameWithoutUnit, 'PTT');
+      expect(row(113, 'Casts', null, 'multiple').isNumber, isFalse);
+    });
+
+    testWidgets('unknown and other units are said, never compared', (
+      tester,
+    ) async {
+      final api = _Api();
+      await _pump(
+        tester,
+        LabsTablePage(patientId: '45', api: api),
+        page: true,
+        look: const _Look(1280),
+      );
+      expect(find.text('60 %'), findsOneWidget);
+      expect(find.text('70 · unit unknown'), findsOneWidget);
+      // Casts are not a number to type here.
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-lab-q105')), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-lab-q113')), findsNothing);
     });
 
     test('a reading without a date goes to the No date column', () {
@@ -220,7 +270,9 @@ void main() {
         track: (e, p) => events.add('$e $p'),
       );
       await cubit.load();
-      final scr = cubit.state.table.rows.first;
+      final scr = cubit.state.table.rows.firstWhere(
+        (r) => r.questionId == '71',
+      );
       final warning = await cubit.addReading(
         row: scr,
         value: ' 176.8 ',
@@ -478,6 +530,71 @@ void main() {
         'minimum_complete': 0,
       });
       expect(PatientFilters.none.toQuery(), isEmpty);
+    });
+
+    test('country, nationality and region go as comma lists', () {
+      const eg = DictionaryItem(code: 'EG', label: 'Egypt');
+      const sd = DictionaryItem(code: 'SD', label: 'Sudan');
+      const f = PatientFilters(
+        countries: [eg, sd],
+        nationalities: [sd],
+        regions: ['arab', 'africa'],
+      );
+      expect(f.toQuery(), {
+        'country': 'EG,SD',
+        'nationality': 'SD',
+        'region': 'arab,africa',
+      });
+      expect(f.isEmpty, isFalse);
+      expect(f.used, ['country', 'nationality', 'region']);
+    });
+
+    testWidgets('country filters show only when the server has countries', (
+      tester,
+    ) async {
+      Future<PatientFilters?> open(List<DictionaryItem> countries) async {
+        PatientFilters? applied;
+        await _pump(
+          tester,
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => applied =
+                  await showModalBottomSheet<PatientFilters>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => PatientFiltersSheet(
+                      initial: PatientFilters.none,
+                      sources: PatientFilterSources(
+                        registries: () async => const [],
+                        centers: () async => const [],
+                        studies: () async => const [],
+                        search: (key, _) async =>
+                            key == 'countries' ? countries : const [],
+                      ),
+                    ),
+                  ),
+              child: const Text('open'),
+            ),
+          ),
+          look: const _Look(390),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        final arab = find.byKey(const ValueKey('filter-region-arab'));
+        if (countries.isEmpty) {
+          expect(arab, findsNothing);
+          return null;
+        }
+        await tester.tap(arab);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('filter-apply')));
+        await tester.pumpAndSettle();
+        return applied;
+      }
+
+      final f = await open(const [DictionaryItem(code: 'EG', label: 'Egypt')]);
+      expect(f!.toQuery(), {'region': 'arab'});
+      await open(const []);
     });
 
     testWidgets('sheet applies filters on top of the list base', (

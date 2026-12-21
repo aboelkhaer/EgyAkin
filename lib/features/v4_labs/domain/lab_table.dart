@@ -15,7 +15,36 @@ class LabRow {
     this.range = const NumberRange(),
     this.extra = false,
     this.episodeIds = const {},
+    this.isNumber = true,
   });
+
+  /// False for findings answered in words (casts, a CT summary).
+  final bool isNumber;
+
+  /// The vital signs of the question bank; every other lab row is a lab.
+  static const _vitalQuestionIds = {
+    '48', // Heart rate
+    '49', // Respiratory rate
+    '50', // SBP
+    '51', // DBP
+    '52', // GCS
+    '53', // Oxygen saturation
+    '54', // Temperature
+    '159', // Total UOP per day
+  };
+
+  bool get isVital => _vitalQuestionIds.contains(questionId);
+
+  /// The name without the unit written at its end ("Urea mg/dl"), for a row
+  /// that shows the unit by itself.
+  String get nameWithoutUnit {
+    String plain(String s) =>
+        s.toLowerCase().replaceAll('gm', 'g').replaceAll(RegExp(r'\s'), '');
+    final own = unit;
+    if (own == null) return name;
+    final match = RegExp(r'^(.*\S)\s+[(/]?([^\s(]+?)\)?$').firstMatch(name);
+    return match != null && plain(match[2]!) == plain(own) ? match[1]! : name;
+  }
 
   /// `q{questionId}` for a listed lab, `x{typed name}` for an extra one.
   final String key;
@@ -43,6 +72,7 @@ class LabRow {
         units: q.units,
         range: q.range,
         episodeIds: episodeIds,
+        isNumber: q.readingType == null && q.keyboardType != 'text',
       );
 
   /// The main unit first, then the accepted ones (G23).

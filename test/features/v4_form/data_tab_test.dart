@@ -226,7 +226,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('nl-page-back')));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('AKI'));
+    // "AKI" is also an option of Provisional diagnosis in the open section.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('data-episode-7')),
+        matching: find.text('AKI'),
+      ),
+    );
     await tester.pumpAndSettle();
     final lab = find.byKey(const ValueKey('section-row-7-6'));
     await tester.ensureVisible(lab);
@@ -293,7 +299,10 @@ void main() {
     expect(cubit.state.drafts['7']!['16']!.value, 'No');
 
     // Editing an AI answer drops the tag.
-    await tester.tap(find.byKey(const ValueKey('option-330-Never')));
+    final never = find.byKey(const ValueKey('option-330-Never'));
+    await tester.ensureVisible(never);
+    await tester.pumpAndSettle();
+    await tester.tap(never);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('ai-tag-330')), findsNothing);
 
