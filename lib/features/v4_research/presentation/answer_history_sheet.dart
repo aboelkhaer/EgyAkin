@@ -6,7 +6,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_form/domain/computed_details.dart' show displayNumber;
-import '../../v4_form/domain/form_models.dart' show AnswerState;
+import '../../v4_form/domain/form_models.dart' show AnswerState, OptionLabel;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/my_research_api.dart';
 
@@ -42,6 +42,7 @@ Future<void> showAnswerHistory(
   required String question,
   required AnswerHistoryLoader load,
   Map<String, String> episodes = const {},
+  Map<String, OptionLabel> optionLabels = const {},
 }) {
   unawaited(AppAnalytics.track('answer_history_opened', const {}));
   return showCentersSheet<void>(
@@ -51,6 +52,7 @@ Future<void> showAnswerHistory(
         question: question,
         load: load,
         episodes: episodes,
+        optionLabels: optionLabels,
       ),
     ),
   );
@@ -64,7 +66,11 @@ class AnswerHistorySheet extends StatefulWidget {
     required this.question,
     required this.load,
     this.episodes = const {},
+    this.optionLabels = const {},
   });
+
+  /// The shown words of the question's options.
+  final Map<String, OptionLabel> optionLabels;
 
   final String question;
   final AnswerHistoryLoader load;
@@ -95,6 +101,22 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
+  }
+
+  /// Every option in the value with its own words.
+  String _shown(String raw) {
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    return formatRevisionValue(raw)
+        .split('\n')
+        .map(
+          (line) =>
+              widget.optionLabels[line]?.of(lang) ??
+              line
+                  .split(', ')
+                  .map((v) => widget.optionLabels[v]?.of(lang) ?? v)
+                  .join(', '),
+        )
+        .join('\n');
   }
 
   static const _sources = {
@@ -169,7 +191,7 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
                           ? context.tr('Value hidden')
                           : (r.value == null
                                     ? null
-                                    : formatRevisionValue(r.value!)) ??
+                                    : _shown(r.value!)) ??
                                 (r.state != null &&
                                         r.state != AnswerState.answered
                                     ? context.tr(AnswerState.label(r.state!))

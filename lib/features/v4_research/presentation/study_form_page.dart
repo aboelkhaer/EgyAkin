@@ -29,7 +29,12 @@ class StudyFormPage extends StatefulWidget {
     this.activeClassifications = const {},
     this.onSaved,
     this.track,
+    this.saveReading,
   });
+
+  /// Saves one dated number with its unit; null keeps readings in the
+  /// section's save.
+  final ReadingSaver? saveReading;
 
   final StudiesApi api;
   final String patientId;
@@ -116,6 +121,7 @@ class _StudyFormPageState extends State<StudyFormPage> {
       saveAnswers: (items) => _save([
         for (final item in items) {...item, 'study_visit_id': ?visitId},
       ]),
+      saveReading: widget.saveReading,
       onSaved: (_) {
         _track('study_visit_saved', const {});
         _stale.addAll(_forms.keys.where((id) => id != visitId));

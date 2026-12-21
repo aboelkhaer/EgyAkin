@@ -18,6 +18,53 @@ final Map<String, DictionaryItem> _picked = {};
 DictionaryItem dictionaryItemFor(String code) =>
     _picked[code] ?? DictionaryItem(code: code, label: code);
 
+/// Keeps the title of a code the server named, for the next time it shows.
+void rememberDictionaryItem(DictionaryItem item) {
+  if (item.label != item.code) _picked[item.code] = item;
+}
+
+/// Codes looked up once already, found or not, by dictionary.
+final Set<String> _looked = {};
+
+/// Finds the title of a saved [code] by searching the dictionary for it.
+/// True when there is a new title to show.
+Future<bool> loadDictionaryItem(
+  String dictionaryKey,
+  String code, {
+  DictionarySearch? search,
+}) async {
+  if (_picked.containsKey(code) || code.length < 2) return false;
+  if (search == null && !sl.isRegistered<PatientApiV4>()) return false;
+  if (!_looked.add('$dictionaryKey|$code')) return false;
+  try {
+    final found = await (search ?? defaultDictionarySearch())(
+      dictionaryKey,
+      code,
+    );
+    for (final item in found) {
+      if (item.code != code) continue;
+      rememberDictionaryItem(item);
+      return true;
+    }
+  } catch (_) {
+    // The code itself stays on screen; the next opening tries again.
+    _looked.remove('$dictionaryKey|$code');
+  }
+  return false;
+}
+
+/// "France", or "N18.4 · Chronic kidney disease, stage 4": a country's
+/// letters say nothing to a doctor, an ICD-10 code does.
+String dictionaryItemText(
+  String dictionaryKey,
+  DictionaryItem item,
+  String lang,
+) {
+  if (item.label == item.code) return item.code;
+  final label = dictionaryLabel(item, lang);
+  return dictionaryKey == 'countries' ? label : '${item.code} · $label';
+}
+
 String dictionaryLabel(DictionaryItem item, String lang) =>
     lang == 'ar' && item.labelAr != null ? item.labelAr! : item.label;
 
@@ -140,7 +187,7 @@ class DictionaryLookupSheet extends StatelessWidget {
 
 /// A field that opens the dictionary search (spec 2.9, ICD-10 first).
 /// Single: the chosen item is the field value. Multiple: chips with ×.
-class DictionaryLookupField extends StatelessWidget {
+class DictionaryLookupField extends StatefulWidget {
   const DictionaryLookupField({
     super.key,
     required this.dictionaryKey,
@@ -150,9 +197,17 @@ class DictionaryLookupField extends StatelessWidget {
     this.multiple = false,
     this.enabled = true,
     this.search,
+    this.hint,
+    this.automatic = const {},
   });
 
   final String dictionaryKey;
+
+  /// In place of "Search name or code".
+  final String? hint;
+
+  /// Codes that came from another answer → where from.
+  final Map<String, String> automatic;
   final String label;
 
   /// Chosen items. An item known only by its code has its code as label.
@@ -162,16 +217,51 @@ class DictionaryLookupField extends StatelessWidget {
   final bool enabled;
   final DictionarySearch? search;
 
+  @override
+  State<DictionaryLookupField> createState() => _DictionaryLookupFieldState();
+}
+
+class _DictionaryLookupFieldState extends State<DictionaryLookupField> {
+  @override
+  void initState() {
+    super.initState();
+    _loadTitles();
+  }
+
+  @override
+  void didUpdateWidget(DictionaryLookupField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _loadTitles();
+  }
+
+  /// A saved code comes without its title.
+  void _loadTitles() {
+    for (final v in widget.values) {
+      if (v.label != v.code) continue;
+      unawaited(
+        loadDictionaryItem(
+          widget.dictionaryKey,
+          v.code,
+          search: widget.search,
+        ).then((found) {
+          if (found && mounted) setState(() {});
+        }),
+      );
+    }
+  }
+
   Future<void> _pick(BuildContext context) async {
     final item = await showDictionaryLookup(
       context,
-      dictionaryKey: dictionaryKey,
-      search: search,
-      exclude: multiple ? {for (final v in values) v.code} : const {},
+      dictionaryKey: widget.dictionaryKey,
+      search: widget.search,
+      exclude: widget.multiple
+          ? {for (final v in widget.values) v.code}
+          : const {},
     );
     if (item == null) return;
     _picked[item.code] = item;
-    onChanged(multiple ? [...values, item] : [item]);
+    widget.onChanged(widget.multiple ? [...widget.values, item] : [item]);
   }
 
   @override
@@ -179,9 +269,21 @@ class DictionaryLookupField extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
+    final DictionaryLookupField(
+      :dictionaryKey,
+      :label,
+      :multiple,
+      :enabled,
+      :onChanged,
+      :automatic,
+    ) = widget;
+    // A title found since then wins over the bare code.
+    final values = [
+      for (final v in widget.values)
+        v.label == v.code ? dictionaryItemFor(v.code) : v,
+    ];
     final single = !multiple && values.isNotEmpty ? values.first : null;
-    String text(DictionaryItem i) =>
-        i.label == i.code ? i.code : '${i.code} · ${dictionaryLabel(i, lang)}';
+    String text(DictionaryItem i) => dictionaryItemText(dictionaryKey, i, lang);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -205,7 +307,7 @@ class DictionaryLookupField extends StatelessWidget {
                   child: Text(
                     single != null
                         ? text(single)
-                        : context.tr('Search name or code'),
+                        : widget.hint ?? context.tr('Search name or code'),
                     style: type.small.copyWith(
                       color: single != null ? c.text : c.muted,
                     ),
@@ -232,6 +334,14 @@ class DictionaryLookupField extends StatelessWidget {
               for (final v in values)
                 InputChip(
                   key: ValueKey('lookup-chip-${v.code}'),
+                  avatar: automatic.containsKey(v.code)
+                      ? Icon(
+                          Icons.auto_awesome_rounded,
+                          key: ValueKey('lookup-auto-${v.code}'),
+                          size: 14,
+                          color: c.info,
+                        )
+                      : null,
                   label: Text(
                     text(v),
                     style: type.small.copyWith(fontSize: 12),
@@ -245,6 +355,16 @@ class DictionaryLookupField extends StatelessWidget {
                 ),
             ],
           ),
+          for (final v in values)
+            if (automatic[v.code] case final from?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: NLOwnText(
+                  '${v.code}: $from',
+                  key: ValueKey('lookup-auto-from-${v.code}'),
+                  style: type.small.copyWith(fontSize: 12, color: c.muted),
+                ),
+              ),
         ],
       ],
     );

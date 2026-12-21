@@ -46,15 +46,7 @@ class LabRow {
       );
 
   /// The main unit first, then the accepted ones (G23).
-  List<String> get unitChoices {
-    final out = <String>[?unit];
-    for (final u in units) {
-      if (!out.contains(u.unit)) {
-        u.isMain ? out.insert(0, u.unit) : out.add(u.unit);
-      }
-    }
-    return out;
-  }
+  List<String> get unitChoices => UnitOption.choices(unit, units);
 }
 
 /// The table: rows (labs), date columns (newest first) and the cells.

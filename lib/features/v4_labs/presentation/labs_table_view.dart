@@ -6,7 +6,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
-import '../../v4_form/domain/number_range.dart';
+import '../../v4_form/domain/number_range.dart' show RangeCheck;
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/lab_table.dart';
@@ -230,7 +230,7 @@ class LabsTableView extends StatelessWidget {
         );
         Widget cell(LabRow r, DateTime? day, double width) {
           final list = t.cell(r, day);
-          final check = _worst(r.range, list);
+          final check = _worst(r, list);
           final fill = switch (check) {
             RangeCheck.hard || RangeCheck.soft => c.dangerFill,
             RangeCheck.outsideNormal => c.warningFill,
@@ -247,7 +247,7 @@ class LabsTableView extends StatelessWidget {
                 '${_num(o.originalValue!)} ${o.originalUnit}',
           ];
           Widget body = Text(
-            list.map(_value).join('\n'),
+            list.map((o) => _value(context, r, o)).join('\n'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textDirection: TextDirection.ltr,
@@ -339,15 +339,24 @@ class LabsTableView extends StatelessWidget {
   static String _num(num n) =>
       n == n.roundToDouble() ? n.toInt().toString() : n.toString();
 
-  static String _value(Observation o) =>
-      o.value != null ? _num(o.value!) : (o.valueText ?? '—');
+  /// Kept in a unit of its own ("60 %"), not the row's main one.
+  static bool _inOtherUnit(LabRow r, Observation o) =>
+      !r.extra && r.unit != null && o.unit != null && o.unit != r.unit;
 
-  static RangeCheck _worst(NumberRange range, List<Observation> list) {
+  /// The number; with its unit when that is not the row's.
+  static String _value(BuildContext context, LabRow r, Observation o) {
+    final value = o.value != null ? _num(o.value!) : (o.valueText ?? '—');
+    if (o.isUnitUnknown) return '$value · ${context.tr('unit unknown')}';
+    return _inOtherUnit(r, o) ? '$value ${o.unit}' : value;
+  }
+
+  static RangeCheck _worst(LabRow r, List<Observation> list) {
     var worst = RangeCheck.ok;
     for (final o in list) {
       final v = o.value;
-      if (v == null) continue;
-      final c = range.check(v.toDouble());
+      // The normal range is in the main unit: nothing to compare with.
+      if (v == null || o.isUnitUnknown || _inOtherUnit(r, o)) continue;
+      final c = r.range.check(v.toDouble());
       if (c.index > worst.index) worst = c;
     }
     return worst;

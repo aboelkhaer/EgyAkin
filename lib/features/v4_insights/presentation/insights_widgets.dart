@@ -185,8 +185,12 @@ class InsightsStrip extends StatefulWidget {
     required this.sectionId,
     this.onGoToField,
     this.canDismiss = true,
+    this.isHere,
   });
 
+  /// Whether an insight belongs to this section, by where its questions
+  /// are; null goes by the section the server named.
+  final bool Function(ReviewWarning insight)? isHere;
   final String episodeId;
   final String sectionId;
   final ValueChanged<String>? onGoToField;
@@ -212,7 +216,12 @@ class _InsightsStripState extends State<InsightsStrip> {
     return BlocBuilder<InsightsCubit, InsightsState>(
       builder: (context, s) {
         final cubit = context.read<InsightsCubit>();
-        final items = s.forSection(widget.episodeId, widget.sectionId);
+        final isHere = widget.isHere;
+        final items = isHere == null
+            ? s.forSection(widget.episodeId, widget.sectionId)
+            : [
+                ...?s.byEpisode[widget.episodeId]?.where(isHere),
+              ];
         if (items.isEmpty) return const SizedBox.shrink();
         if (_open) {
           WidgetsBinding.instance.addPostFrameCallback((_) {

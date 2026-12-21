@@ -17,7 +17,8 @@ import 'patients_list_cubit.dart';
 
 /// The filters of the v4 patients list (spec 2.14). Query names are the
 /// planned P2-L11 ones: classification, stage, icd10 (comma list),
-/// center_id, study_id, minimum_complete=0, follow_up_due=1.
+/// center_id, study_id, minimum_complete=0, follow_up_due=1; country and
+/// nationality are comma lists of two-letter codes, region of [regions].
 class PatientFilters {
   const PatientFilters({
     this.registry,
@@ -27,7 +28,27 @@ class PatientFilters {
     this.study,
     this.belowMinimum = false,
     this.followUpDue = false,
+    this.countries = const [],
+    this.nationalities = const [],
+    this.regions = const [],
   });
+
+  /// The patient's Country and Nationality (`countries` dictionary).
+  final List<DictionaryItem> countries;
+  final List<DictionaryItem> nationalities;
+
+  /// Keys of [regionNames]: where the patient's Country is.
+  final List<String> regions;
+
+  static const regionNames = {
+    'arab': 'Arab countries',
+    'africa': 'Africa',
+    'asia': 'Asia',
+    'europe': 'Europe',
+    'north_america': 'North America',
+    'south_america': 'South America',
+    'oceania': 'Oceania',
+  };
 
   final ClassificationNode? registry;
   final ClassificationNode? stage;
@@ -46,7 +67,10 @@ class PatientFilters {
       center == null &&
       study == null &&
       !belowMinimum &&
-      !followUpDue;
+      !followUpDue &&
+      countries.isEmpty &&
+      nationalities.isEmpty &&
+      regions.isEmpty;
 
   Map<String, Object?> toQuery() => {
         if (registry != null) 'classification': registry!.key,
@@ -56,6 +80,11 @@ class PatientFilters {
         if (study != null) 'study_id': study!.id,
         if (belowMinimum) 'minimum_complete': 0,
         if (followUpDue) 'follow_up_due': 1,
+        if (countries.isNotEmpty)
+          'country': countries.map((i) => i.code).join(','),
+        if (nationalities.isNotEmpty)
+          'nationality': nationalities.map((i) => i.code).join(','),
+        if (regions.isNotEmpty) 'region': regions.join(','),
       };
 
   /// Names of the groups in use, for `patients_filter_used`.
@@ -67,6 +96,9 @@ class PatientFilters {
         if (study != null) 'study',
         if (belowMinimum) 'below_minimum',
         if (followUpDue) 'follow_up_due',
+        if (countries.isNotEmpty) 'country',
+        if (nationalities.isNotEmpty) 'nationality',
+        if (regions.isNotEmpty) 'region',
       ];
 
   PatientFilters copyWith({
@@ -77,6 +109,9 @@ class PatientFilters {
     Study? Function()? study,
     bool? belowMinimum,
     bool? followUpDue,
+    List<DictionaryItem>? countries,
+    List<DictionaryItem>? nationalities,
+    List<String>? regions,
   }) =>
       PatientFilters(
         registry: registry == null ? this.registry : registry(),
@@ -86,6 +121,9 @@ class PatientFilters {
         study: study == null ? this.study : study(),
         belowMinimum: belowMinimum ?? this.belowMinimum,
         followUpDue: followUpDue ?? this.followUpDue,
+        countries: countries ?? this.countries,
+        nationalities: nationalities ?? this.nationalities,
+        regions: regions ?? this.regions,
       );
 }
 
@@ -337,12 +375,42 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
                   context.tr('Follow-up due'),
                   f.copyWith(followUpDue: false),
                 ),
+              for (final i in f.countries)
+                chip(
+                  'country-${i.code}',
+                  dictionaryItemText('countries', i, lang),
+                  f.copyWith(countries: _without(f.countries, i)),
+                ),
+              for (final i in f.nationalities)
+                chip(
+                  'nationality-${i.code}',
+                  '${context.tr('Nationality')}: '
+                      '${dictionaryItemText('countries', i, lang)}',
+                  f.copyWith(nationalities: _without(f.nationalities, i)),
+                ),
+              for (final r in f.regions)
+                chip(
+                  'region-$r',
+                  context.tr(PatientFilters.regionNames[r] ?? r),
+                  f.copyWith(
+                    regions: [
+                      for (final o in f.regions)
+                        if (o != r) o,
+                    ],
+                  ),
+                ),
             ],
           ),
       ],
     );
   }
 }
+
+List<DictionaryItem> _without(List<DictionaryItem> list, DictionaryItem item) =>
+    [
+      for (final o in list)
+        if (o.code != item.code) o,
+    ];
 
 /// Bottom sheet with the filter groups, Apply and Clear.
 class PatientFiltersSheet extends StatefulWidget {
@@ -371,6 +439,10 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
   List<Center> _centers = const [];
   List<Study> _studies = const [];
 
+  /// The server knows the list of countries. An older one does not, and it
+  /// would leave these filters out without saying so.
+  bool _hasCountries = false;
+
   @override
   void initState() {
     super.initState();
@@ -383,6 +455,9 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
     }, onError: (Object _) {});
     widget.sources.studies().then((v) {
       if (mounted) setState(() => _studies = v);
+    }, onError: (Object _) {});
+    widget.sources.search?.call('countries', 'egypt').then((v) {
+      if (mounted && v.isNotEmpty) setState(() => _hasCountries = true);
     }, onError: (Object _) {});
   }
 
@@ -505,6 +580,55 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
               (x) => x.name,
               _f.study,
               (x) => setState(() => _f = _f.copyWith(study: () => x)),
+            ),
+          ],
+          if (_hasCountries) ...[
+            title(context.tr('Country')),
+            DictionaryLookupField(
+              key: const ValueKey('filter-country'),
+              dictionaryKey: 'countries',
+              label: '',
+              hint: context.tr('Search countries'),
+              multiple: true,
+              values: _f.countries,
+              search: widget.sources.search,
+              onChanged: (v) =>
+                  setState(() => _f = _f.copyWith(countries: v)),
+            ),
+            title(context.tr('Nationality')),
+            DictionaryLookupField(
+              key: const ValueKey('filter-nationality'),
+              dictionaryKey: 'countries',
+              label: '',
+              hint: context.tr('Search countries'),
+              multiple: true,
+              values: _f.nationalities,
+              search: widget.sources.search,
+              onChanged: (v) =>
+                  setState(() => _f = _f.copyWith(nationalities: v)),
+            ),
+            title(context.tr('Region')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final r in PatientFilters.regionNames.entries)
+                  OptionPill(
+                    key: ValueKey('filter-region-${r.key}'),
+                    label: context.tr(r.value),
+                    selected: _f.regions.contains(r.key),
+                    onTap: () => setState(
+                      () => _f = _f.copyWith(
+                        regions: _f.regions.contains(r.key)
+                            ? [
+                                for (final o in _f.regions)
+                                  if (o != r.key) o,
+                              ]
+                            : [..._f.regions, r.key],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
           title(context.tr('Completeness')),

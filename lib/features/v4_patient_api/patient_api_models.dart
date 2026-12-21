@@ -472,7 +472,14 @@ class Observation {
     this.typedName,
     this.typedUnit,
     this.state,
+    this.unitStatus,
   });
+
+  /// known | unknown (an old value saved without a unit); null when the lab
+  /// has no unit or the server does not say.
+  final String? unitStatus;
+
+  bool get isUnitUnknown => unitStatus == 'unknown';
 
   final String id;
   final String questionId;
@@ -526,6 +533,7 @@ class Observation {
       typedName: _str(raw['typed_name']),
       typedUnit: _str(raw['typed_unit']),
       state: _str(raw['state']),
+      unitStatus: _str(raw['unit_status']),
     );
   }
 

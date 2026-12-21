@@ -172,6 +172,7 @@ class _RecordRow extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final date = record.occurredAt;
+    final lang = context.currentLocale?.languageCode ?? 'en';
     String? kind;
     String? detail;
     for (final q in section.allQuestions) {
@@ -179,7 +180,10 @@ class _RecordRow extends StatelessWidget {
       if (a == null) continue;
       final text = a.isPickedState
           ? context.tr(AnswerState.label(a.state))
-          : FormValues.texts(a.value).map(context.tr).join(', ');
+          : [
+              for (final v in FormValues.texts(a.value))
+                q.optionLabel(v, lang) ?? context.tr(v),
+            ].join(', ');
       if (text.isEmpty) continue;
       if (kind == null && q.type == FormQuestionType.select) {
         kind = text;

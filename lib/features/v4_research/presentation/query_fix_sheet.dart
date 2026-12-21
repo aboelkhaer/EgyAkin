@@ -109,10 +109,24 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
           !q.isComputed &&
           q.type != FormQuestionType.files &&
           // A fix sends the value only, so an "Other" text would stay behind.
-          q.answer?.other == null;
+          q.answer?.other == null &&
+          _inMainUnit(q);
       return canFix ? q : null;
     }
     return null;
+  }
+
+  /// The fix has no unit: the server takes its number as the main one. A
+  /// number in another unit, or in none, is fixed from the case.
+  static bool _inMainUnit(FormQuestion q) {
+    final a = q.answer;
+    if (a == null) return true;
+    if (q.type != FormQuestionType.repeatable) {
+      return !a.isUnitUnknown && (a.unit == null || a.unit == q.unit);
+    }
+    return (a.readingUnits ?? const <ReadingUnit>[]).every(
+      (u) => !u.isUnknown && (u.unit == null || u.unit == q.unit),
+    );
   }
 
   bool get _isReadings => _question?.type == FormQuestionType.repeatable;
@@ -186,7 +200,6 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
   List<Widget> _readingFields(BuildContext context, FormQuestion q) {
     final c = context.nl;
     final type = context.nlType;
-    final unit = q.unit == null ? '' : ' ${q.unit}';
     String day(Object? timestamp) {
       final d = DateTime.tryParse('${timestamp ?? ''}');
       return d == null
@@ -206,7 +219,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
       for (final (i, r) in _readings.indexed)
         ChoiceRow(
           key: ValueKey('fix-reading-$i'),
-          title: '${r['value'] ?? ''}$unit',
+          title: readingText(context, q, '${r['value'] ?? ''}', null),
           detail: day(r['timestamp']),
           selected: _picked == i,
           onTap: () => pick(i),
@@ -219,13 +232,20 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
       ),
       if (_picked != null) ...[
         const SizedBox(height: 8),
-        SmartNumberField(
-          key: ValueKey('fix-value-$_picked'),
-          questionId: 'fix-${q.id}',
-          label: context.tr('New value'),
-          range: q.range,
-          onChanged: (t) => setState(() => _reading = t),
-        ),
+        if (q.readingType == null && q.keyboardType != 'text')
+          SmartNumberField(
+            key: ValueKey('fix-value-$_picked'),
+            questionId: 'fix-${q.id}',
+            label: context.tr('New value'),
+            range: q.range,
+            onChanged: (t) => setState(() => _reading = t),
+          )
+        else
+          NLTextField(
+            key: ValueKey('fix-value-$_picked'),
+            label: context.tr('New value'),
+            onChanged: (t) => setState(() => _reading = t),
+          ),
       ],
       if (_picked == _newReading)
         InkWell(
@@ -308,7 +328,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
               ..._readingFields(context, q),
             ] else
               V4QuestionField(
-                question: q.withoutStates(),
+                question: q.withoutStates().withoutUnits(),
                 answer: _answer,
                 status: QuestionStatus.answered,
                 onChanged: (a) => setState(() => _answer = a),

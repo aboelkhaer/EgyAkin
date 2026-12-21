@@ -322,6 +322,19 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  /// The server names the section a question had first; the form can show
+  /// it in another (general sections), and that is where the insight goes.
+  bool _insightIsHere(ReviewWarning i, String episodeId, String sectionId) {
+    final data = _data;
+    final inForm = [
+      for (final id in i.questionIds)
+        if (data?.sectionWithQuestion(episodeId, id) != null) id,
+    ];
+    if (inForm.isEmpty) return i.sectionId == sectionId;
+    final here = data?.sectionOf(episodeId, sectionId);
+    return here?.allQuestions.any((q) => inForm.contains(q.id)) ?? false;
+  }
+
   /// The insights strip of one section, or null without `features.insights`.
   Widget Function(ValueChanged<String> focus)? _insightsHeader(
     BuildContext context,
@@ -341,6 +354,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       child: InsightsStrip(
         episodeId: episodeId,
         sectionId: sectionId,
+        isHere: (i) => _insightIsHere(i, episodeId, sectionId),
         onGoToField: focus,
         canDismiss: dismiss,
       ),
@@ -481,6 +495,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                   'study_visit_id': ?items.firstOrNull?['study_visit_id'],
                 },
               ),
+              saveReading: (reading) =>
+                  _client.addObservation(patientId, reading),
               onSaved: () => unawaited(cubit.refresh()),
             ),
           ),
@@ -514,6 +530,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     return _data = DataTabCubit(
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
+      saveReading: (reading) => client.addObservation(patientId, reading),
       onSaved: (_) => unawaited(file.refresh()),
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
@@ -931,17 +948,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   ) async {
     final data = _dataOf(context);
     if (data == null) return;
-    bool loading(DataTabState s) =>
-        s.forms.values.any((f) => f is EpisodeFormLoading);
-    if (loading(data.state)) {
-      await data.stream.firstWhere(
-        (s) => !loading(s),
-        orElse: () => data.state,
-      );
-    }
+    await _formsLoaded(data);
     if (!mounted || !context.mounted) return;
     for (final e in data.state.episodes) {
-      if (!e.isOpen || data.sectionOf(e.id, at.sectionId!) == null) continue;
+      if (!e.isOpen ||
+          data.placeOf(e.id, at.questionId, sectionId: at.sectionId) == null) {
+        continue;
+      }
       return _goToField(
         context,
         navigator,
@@ -950,6 +963,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         at.questionId!,
       );
     }
+  }
+
+  static Future<void> _formsLoaded(DataTabCubit data) async {
+    bool loading(DataTabState s) =>
+        s.forms.values.any((f) => f is EpisodeFormLoading);
+    if (!loading(data.state)) return;
+    await data.stream.firstWhere((s) => !loading(s), orElse: () => data.state);
   }
 
   Future<void> _goToField(
@@ -963,26 +983,33 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }) async {
     final data = _dataOf(context);
     if (data == null) return;
-    final inEpisode = data.sectionOf(episodeId, sectionId);
-    final patientLevel = data.state.patientLevelEpisodeId;
-    final owner =
-        (inEpisode == null || inEpisode.isPatientLevel) && patientLevel != null
-        ? patientLevel
-        : episodeId;
-    final section = data.sectionOf(owner, sectionId);
-    final editable =
-        canEdit && (!episodeLocked || (section?.isPatientLevel ?? false));
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final notHere = context.tr('This question is not in this form.');
+    await _formsLoaded(data);
+    if (!mounted || !context.mounted) return;
+    final place = data.placeOf(episodeId, questionId, sectionId: sectionId);
+    if (place == null) {
+      messenger?.showSnackBar(SnackBar(content: Text(notHere)));
+      return;
+    }
+    final (episodeId: owner, :section) = place;
+    final editable = canEdit && (!episodeLocked || section.isPatientLevel);
     final lang = context.currentLocale?.languageCode ?? 'en';
     await navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => SectionFormPage(
           cubit: data,
           episodeId: owner,
-          sectionId: sectionId,
-          title: section?.nameFor(lang) ?? '',
+          sectionId: section.id,
+          title: section.nameFor(lang),
           focusQuestionId: questionId,
           canEdit: editable,
-          header: _insightsHeader(context, owner, sectionId, canEdit: editable),
+          header: _insightsHeader(
+            context,
+            owner,
+            section.id,
+            canEdit: editable,
+          ),
         ),
       ),
     );

@@ -29,6 +29,15 @@
             "missing_count": 8,
             "minimum_complete": true
         },
-        "joined_as": "contributor"
+        "joined_as": "contributor",
+        "added_diagnoses": [
+            {
+                "code": "N17.9",
+                "label": "Acute kidney failure, unspecified",
+                "label_ar": null,
+                "question_id": 166,
+                "option": "AKI"
+            }
+        ]
     }
 }

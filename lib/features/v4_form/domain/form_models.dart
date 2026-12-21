@@ -77,6 +77,48 @@ abstract final class QuestionScope {
   static const studyVisit = 'study_visit';
 }
 
+/// `unit_status`: whether the unit a stored number was typed in is known.
+abstract final class UnitStatus {
+  static const known = 'known';
+
+  /// An old value saved with no unit: never shown in the main unit.
+  static const unknown = 'unknown';
+}
+
+/// The unit of one reading of a repeatable answer (`reading_units`).
+class ReadingUnit {
+  const ReadingUnit({this.unit, this.status});
+
+  final String? unit;
+  final String? status;
+
+  bool get isUnknown => status == UnitStatus.unknown;
+
+  static ReadingUnit fromJson(dynamic raw) => raw is Map
+      ? ReadingUnit(unit: _str(raw['unit']), status: _str(raw['unit_status']))
+      : const ReadingUnit();
+}
+
+/// A code the server added to the kidney diagnoses from another answer.
+class AutoCode {
+  const AutoCode({required this.code, this.questionId, this.option});
+
+  final String code;
+  final String? questionId;
+  final String? option;
+
+  static AutoCode? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final code = _str(raw['code']);
+    if (code == null) return null;
+    return AutoCode(
+      code: code,
+      questionId: _str(raw['question_id']),
+      option: _str(raw['option']),
+    );
+  }
+}
+
 class FormAnswer {
   const FormAnswer({
     this.value,
@@ -86,6 +128,11 @@ class FormAnswer {
     this.confirmed = true,
     this.carriedFromEpisodeId,
     this.updatedAt,
+    this.unit,
+    this.unitStatus,
+    this.otherCodes,
+    this.autoCodes = const [],
+    this.readingUnits,
   });
 
   /// String, list of strings (multiple), or list of `{timestamp, value}`
@@ -101,6 +148,24 @@ class FormAnswer {
   final bool confirmed;
   final String? carriedFromEpisodeId;
   final DateTime? updatedAt;
+
+  /// The unit [value] is in: the main one, or one kept as typed ("%").
+  final String? unit;
+
+  /// See [UnitStatus]; null when the question has no unit (or an older
+  /// server does not say).
+  final String? unitStatus;
+
+  /// Dictionary codes behind [other], when it is picked from a list.
+  final List<String>? otherCodes;
+
+  /// The codes of [value] that came from another answer.
+  final List<AutoCode> autoCodes;
+
+  /// One entry per reading of [value], in its order; null when not told.
+  final List<ReadingUnit>? readingUnits;
+
+  bool get isUnitUnknown => unitStatus == UnitStatus.unknown;
 
   bool get isPickedState => state != AnswerState.answered;
   bool get isAiDraft => source == 'ai_draft';
@@ -118,26 +183,53 @@ class FormAnswer {
       confirmed: raw['confirmed'] != false,
       carriedFromEpisodeId: _str(raw['carried_from_episode_id']),
       updatedAt: _date(raw['updated_at']),
+      unit: _str(raw['unit']),
+      unitStatus: _str(raw['unit_status']),
+      otherCodes: raw['other_codes'] is List
+          ? _list(raw['other_codes'], _str)
+          : null,
+      autoCodes: _list(raw['auto_codes'], AutoCode.fromJson),
+      readingUnits: raw['reading_units'] is List
+          ? [
+              for (final u in raw['reading_units'] as List)
+                ReadingUnit.fromJson(u),
+            ]
+          : null,
     );
   }
 
   /// What a save sends for [answer] (null clears it). A choice question
   /// always says what its "Other" text is now, null included: the server
   /// keeps the stored text when the key is left out.
+  ///
+  /// A single number goes with the unit it is in. An unknown unit is left
+  /// out, so the server keeps it unknown instead of taking the main one.
   static Map<String, dynamic> saveBody(
     FormQuestion? question,
     FormAnswer? answer,
   ) {
     if (answer == null) return {'value': null};
     final isChoice =
-        question?.type == FormQuestionType.select ||
-        question?.type == FormQuestionType.multiple;
+        question != null &&
+        !question.isLookup &&
+        (question.type == FormQuestionType.select ||
+            question.type == FormQuestionType.multiple);
     if (answer.isPickedState) {
       return {'state': answer.state, if (isChoice) 'other': null};
     }
+    final codes = question?.otherDictionaryKey == null
+        ? const <String>[]
+        : answer.otherCodes ?? const <String>[];
+    final unit = question == null || !question.picksUnit || answer.isUnitUnknown
+        ? null
+        : answer.unit ?? question.unit;
     return {
       'value': answer.value,
-      if (isChoice || answer.other != null) 'other': answer.other,
+      if (codes.isNotEmpty)
+        'other_codes': codes
+      else if (isChoice || answer.other != null)
+        'other': answer.other,
+      if (unit != null && answer.hasValue) 'unit': unit,
     };
   }
 
@@ -147,6 +239,7 @@ class FormAnswer {
     String? state,
     Object? source = _keep,
     bool? confirmed,
+    List<AutoCode>? autoCodes,
   }) => FormAnswer(
     value: identical(value, _keep) ? this.value : value,
     other: identical(other, _keep) ? this.other : other as String?,
@@ -155,6 +248,11 @@ class FormAnswer {
     confirmed: confirmed ?? this.confirmed,
     carriedFromEpisodeId: carriedFromEpisodeId,
     updatedAt: updatedAt,
+    unit: unit,
+    unitStatus: unitStatus,
+    otherCodes: otherCodes,
+    autoCodes: autoCodes ?? this.autoCodes,
+    readingUnits: readingUnits,
   );
 }
 
@@ -194,8 +292,21 @@ class UnitOption {
   const UnitOption({required this.unit, this.factor = 1, this.isMain = false});
 
   final String unit;
-  final num factor;
+
+  /// To the main unit; null = a value in this unit is kept as typed.
+  final num? factor;
   final bool isMain;
+
+  /// The main unit first, then the accepted ones.
+  static List<String> choices(String? main, List<UnitOption> units) {
+    final out = <String>[?main];
+    for (final u in units) {
+      if (!out.contains(u.unit)) {
+        u.isMain ? out.insert(0, u.unit) : out.add(u.unit);
+      }
+    }
+    return out;
+  }
 
   static UnitOption? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -203,9 +314,44 @@ class UnitOption {
     if (unit == null) return null;
     return UnitOption(
       unit: unit,
-      factor: _num(raw['factor']) ?? 1,
+      factor: raw.containsKey('factor') ? _num(raw['factor']) : 1,
       isMain: raw['is_main'] == true,
     );
+  }
+}
+
+/// The words an option is shown with; its value is what is saved.
+class OptionLabel {
+  const OptionLabel({this.en, this.ar});
+
+  final String? en;
+  final String? ar;
+
+  String? of(String languageCode) => languageCode == 'ar' ? ar ?? en : en;
+
+  static Map<String, OptionLabel> mapFrom(dynamic raw) => {
+    if (raw is Map)
+      for (final e in raw.entries)
+        if (e.value is Map)
+          '${e.key}': OptionLabel(
+            en: _str((e.value as Map)['en']),
+            ar: _str((e.value as Map)['ar']),
+          ),
+  };
+}
+
+/// A text typed before under "Others".
+class TypedSuggestion {
+  const TypedSuggestion({required this.label, this.uses = 0});
+
+  final String label;
+  final int uses;
+
+  static TypedSuggestion? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final label = _str(raw['label']);
+    if (label == null) return null;
+    return TypedSuggestion(label: label, uses: _num(raw['uses'])?.toInt() ?? 0);
   }
 }
 
@@ -230,6 +376,14 @@ class FormQuestion {
     this.conditions = const [],
     this.answer,
     this.computed,
+    this.optionLabels = const {},
+    this.readingType,
+    this.dependsOnQuestionId,
+    this.valuesByParent = const {},
+    this.suggestedValue,
+    this.otherDictionaryKey,
+    this.suggestions = const [],
+    this.acceptsUnit = false,
   });
 
   final String id;
@@ -254,6 +408,56 @@ class FormQuestion {
   /// Set for `type: computed` (never editable).
   final ComputedValue? computed;
 
+  /// Option value → its shown words.
+  final Map<String, OptionLabel> optionLabels;
+
+  /// How a dated reading is typed: select | multiple over [values];
+  /// null = a number or plain text.
+  final String? readingType;
+
+  /// The options follow this question's answer (Governorate by Country).
+  final String? dependsOnQuestionId;
+
+  /// Parent answer → options. A parent answer without a list takes a text.
+  final Map<String, List<String>> valuesByParent;
+
+  /// Offered while there is no answer; not an answer until it is saved.
+  final String? suggestedValue;
+
+  /// The dictionary the "Others" text is picked from.
+  final String? otherDictionaryKey;
+  final List<TypedSuggestion> suggestions;
+
+  /// Whether the server takes the `unit` of a single number (an older one
+  /// ignores it, which would store the number in the wrong unit).
+  final bool acceptsUnit;
+
+  /// A question answered from a dictionary, also when the bank calls it a
+  /// select or multiple (nationality, kidney diagnoses).
+  bool get isLookup =>
+      type == FormQuestionType.lookup ||
+      (dictionaryKey != null &&
+          values.isEmpty &&
+          (type == FormQuestionType.select ||
+              type == FormQuestionType.multiple));
+
+  bool get isMultipleLookup =>
+      isLookup &&
+      (type == FormQuestionType.multiple ||
+          inputFormat == 'multiple' ||
+          answer?.value is List);
+
+  /// A single number that is saved with its unit.
+  bool get picksUnit =>
+      acceptsUnit && isNumber && inputFormat != 'weeks_days' && unit != null;
+
+  /// The main unit first, then the accepted ones.
+  List<String> get unitChoices => UnitOption.choices(unit, units);
+
+  /// The words for [value] in this language, or null (show it translated).
+  String? optionLabel(String value, String languageCode) =>
+      optionLabels[value]?.of(languageCode);
+
   bool get isComputed => type == FormQuestionType.computed;
 
   bool get isKnownType => FormQuestionType.known.contains(type);
@@ -263,7 +467,22 @@ class FormQuestion {
       type == FormQuestionType.double_ ||
       (type == FormQuestionType.string && keyboardType == 'number');
 
-  FormQuestion withAnswer(FormAnswer? answer) => FormQuestion(
+  FormQuestion withAnswer(FormAnswer? answer) =>
+      _with(answer: answer, allowedStates: allowedStates);
+
+  /// The same question for its value only (no "unknown", "declined" …).
+  FormQuestion withoutStates() =>
+      _with(answer: answer, allowedStates: const []);
+
+  /// The same question typed in its main unit only.
+  FormQuestion withoutUnits() =>
+      _with(answer: answer, allowedStates: allowedStates, takesUnit: false);
+
+  FormQuestion _with({
+    required FormAnswer? answer,
+    required List<String> allowedStates,
+    bool? takesUnit,
+  }) => FormQuestion(
     id: id,
     question: question,
     type: type,
@@ -283,28 +502,14 @@ class FormQuestion {
     conditions: conditions,
     answer: answer,
     computed: computed,
-  );
-
-  /// The same question for its value only (no "unknown", "declined" …).
-  FormQuestion withoutStates() => FormQuestion(
-    id: id,
-    question: question,
-    type: type,
-    code: code,
-    keyboardType: keyboardType,
-    inputFormat: inputFormat,
-    values: values,
-    dictionaryKey: dictionaryKey,
-    unit: unit,
-    units: units,
-    range: range,
-    mandatory: mandatory,
-    isCore: isCore,
-    normalValue: normalValue,
-    scope: scope,
-    conditions: conditions,
-    answer: answer,
-    computed: computed,
+    optionLabels: optionLabels,
+    readingType: readingType,
+    dependsOnQuestionId: dependsOnQuestionId,
+    valuesByParent: valuesByParent,
+    suggestedValue: suggestedValue,
+    otherDictionaryKey: otherDictionaryKey,
+    suggestions: suggestions,
+    acceptsUnit: takesUnit ?? acceptsUnit,
   );
 
   NormalValueQuestion get normalValueQuestion =>
@@ -343,6 +548,19 @@ class FormQuestion {
       conditions: _list(raw['conditions'], FormCondition.fromJson),
       answer: FormAnswer.fromJson(raw['answer']),
       computed: ComputedValue.fromJson(raw['computed']),
+      optionLabels: OptionLabel.mapFrom(raw['option_labels']),
+      readingType: _str(raw['reading_type']),
+      dependsOnQuestionId: _str(raw['depends_on_question_id']),
+      valuesByParent: {
+        if (raw['values_by_parent'] is Map)
+          for (final e in (raw['values_by_parent'] as Map).entries)
+            '${e.key}': _list(e.value, _str),
+      },
+      suggestedValue: _str(raw['suggested_value']),
+      otherDictionaryKey: _str(raw['other_dictionary_key']),
+      suggestions: _list(raw['suggestions'], TypedSuggestion.fromJson),
+      // The key came to the form together with `unit` in the save.
+      acceptsUnit: raw.containsKey('option_labels'),
     );
   }
 }
@@ -753,6 +971,41 @@ typedef SavedAnswer = ({String questionId, String? instanceId});
 const answerNotSavedMessage =
     'Not saved: this question does not apply to this case now.';
 
+/// A diagnosis code the server added because of a saved answer. The app
+/// must add it to the codes it holds: the next save of that list would
+/// otherwise take it off again.
+class AddedDiagnosis {
+  const AddedDiagnosis({
+    required this.code,
+    required this.label,
+    this.labelAr,
+    this.questionId,
+    this.option,
+  });
+
+  final String code;
+  final String label;
+  final String? labelAr;
+  final String? questionId;
+  final String? option;
+
+  AutoCode get autoCode =>
+      AutoCode(code: code, questionId: questionId, option: option);
+
+  static AddedDiagnosis? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final code = _str(raw['code']);
+    if (code == null) return null;
+    return AddedDiagnosis(
+      code: code,
+      label: _str(raw['label']) ?? code,
+      labelAr: _str(raw['label_ar']),
+      questionId: _str(raw['question_id']),
+      option: _str(raw['option']),
+    );
+  }
+}
+
 /// `PUT v4/patients/{id}/answers` (P2-L10).
 class AnswersSaveResult {
   const AnswersSaveResult({
@@ -761,7 +1014,10 @@ class AnswersSaveResult {
     this.percent,
     this.missingCount,
     this.joinedAs,
+    this.addedDiagnoses = const [],
   });
+
+  final List<AddedDiagnosis> addedDiagnoses;
 
   /// What was written; null when the response does not say.
   final Set<SavedAnswer>? saved;
@@ -806,6 +1062,7 @@ class AnswersSaveResult {
           ? _num(completeness['missing_count'])?.toInt()
           : null,
       joinedAs: _str(data['joined_as']),
+      addedDiagnoses: _list(data['added_diagnoses'], AddedDiagnosis.fromJson),
     );
   }
 }

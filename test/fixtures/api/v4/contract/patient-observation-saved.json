@@ -7,6 +7,7 @@
         "value": 14.2,
         "value_text": null,
         "unit": "mg/dL",
+        "unit_status": "known",
         "observed_at": "2026-12-01T06:00:00.000000Z",
         "state": "answered",
         "source": "manual",

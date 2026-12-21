@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
@@ -99,7 +100,8 @@ class _SectionFormViewState extends State<SectionFormView> {
           return const SizedBox.shrink();
         }
         final editable = widget.canEdit && !section.locked;
-        return Column(
+        final savable = editable && cubit.canSave;
+        final form = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ?widget.header?.call(_focusOn),
@@ -152,8 +154,22 @@ class _SectionFormViewState extends State<SectionFormView> {
                   ),
                 ),
               ),
-            ..._sectionBody(context, reader, section, editable, true),
-            if (editable && cubit.canSave)
+            LayoutBuilder(
+              builder: (context, box) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _sectionBody(
+                  context,
+                  reader,
+                  section,
+                  editable,
+                  true,
+                  twoColumns:
+                      context.isDesktopLayout &&
+                      box.maxWidth >= _twoColumnsWidth,
+                ),
+              ),
+            ),
+            if (savable)
               _SaveBar(episodeId: widget.episodeId, section: section),
             if (widget.footer != null) ...[
               const SizedBox(height: 16),
@@ -161,17 +177,35 @@ class _SectionFormViewState extends State<SectionFormView> {
             ],
           ],
         );
+        return savable
+            ? _PinnedTop(
+                height: _SaveStatus.height,
+                top: _SaveStatus(episodeId: widget.episodeId, section: section),
+                child: form,
+              )
+            : form;
       },
     );
   }
+
+  /// Two fields side by side need this much room.
+  static const _twoColumnsWidth = 620.0;
+
+  /// Fields that keep the whole row: chips, options and lists that wrap.
+  static bool _isWide(FormQuestion q) =>
+      !q.isKnownType && !q.isComputed ||
+      q.isMultipleLookup ||
+      q.type == FormQuestionType.multiple ||
+      q.type == FormQuestionType.files;
 
   List<Widget> _sectionBody(
     BuildContext context,
     FormReader reader,
     FormSection section,
     bool editable,
-    bool parentVisible,
-  ) {
+    bool parentVisible, {
+    bool twoColumns = false,
+  }) {
     final c = context.nl;
     final cubit = context.read<DataTabCubit>();
     final state = cubit.state;
@@ -195,6 +229,25 @@ class _SectionFormViewState extends State<SectionFormView> {
       );
       return out;
     }
+    // The questions of one row, in two columns: up to two narrow fields.
+    final row = <Widget>[];
+    void endRow() {
+      if (row.isEmpty) return;
+      out.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: row.first),
+            const SizedBox(width: 24),
+            Expanded(child: row.length > 1 ? row[1] : const SizedBox.shrink()),
+          ],
+        ),
+      );
+      out.add(Divider(height: 1, color: c.hairline));
+      row.clear();
+    }
+
+    final desktop = context.isDesktopLayout;
     for (final q in section.questions) {
       final status = reader.statusOf(q);
       if (status == QuestionStatus.notApplicable) continue;
@@ -202,6 +255,20 @@ class _SectionFormViewState extends State<SectionFormView> {
       final because = q.conditions.isEmpty
           ? null
           : _shownBecause(context, reader, q);
+      // Answer history (spec 5.3): long-press; desktop shows an icon.
+      final loadHistory = cubit.answerHistory;
+      final openHistory =
+          loadHistory == null || answer == null || !answer.hasValue
+          ? null
+          : () => showAnswerHistory(
+              context,
+              question: q.question,
+              load: () => loadHistory(q.id),
+              episodes: {for (final e in cubit.state.episodes) e.id: e.name},
+              optionLabels: q.optionLabels,
+            );
+      final parentId = q.dependsOnQuestionId;
+      final parent = parentId == null ? null : _question(reader, parentId);
       Widget field = V4QuestionField(
         key: ValueKey('field-${q.id}-$_revision'),
         question: q,
@@ -210,6 +277,31 @@ class _SectionFormViewState extends State<SectionFormView> {
         enabled: editable && cubit.isEditable(q),
         shownBecause: because,
         highlighted: q.id == _focus,
+        questionOf: (id) => _question(reader, id),
+        parentAnswer: parent == null
+            ? null
+            : FormValues.texts(reader.answerOf(parent)?.value).firstOrNull,
+        // A study visit's readings are saved with the visit.
+        onAddReading:
+            cubit.saveReading == null || q.scope == QuestionScope.studyVisit
+            ? null
+            : ({required value, required at, unit}) => cubit.addReading(
+                widget.episodeId,
+                q.id,
+                value: value,
+                at: at,
+                unit: unit,
+              ),
+        compactOther: desktop,
+        actions: [
+          if (desktop && openHistory != null)
+            QuestionIconButton(
+              key: ValueKey('answer-history-open-${q.id}'),
+              icon: Icons.history_rounded,
+              tooltip: context.tr('History'),
+              onTap: openHistory,
+            ),
+        ],
         serverMessage: switch (state.messages[widget.episodeId]?[q.id]?.text) {
           null => null,
           final text => context.tr(text),
@@ -225,8 +317,13 @@ class _SectionFormViewState extends State<SectionFormView> {
         onGoToField: (m) => _goTo(context, m),
         onChanged: (a) {
           final wasState = answer?.isPickedState == true;
+          final parentChanged =
+              reader.form.allQuestions.any(
+                (x) => x.dependsOnQuestionId == q.id,
+              ) &&
+              '${answer?.value}' != '${a?.value}';
           cubit.setAnswer(widget.episodeId, q.id, a);
-          if (wasState || (a?.isPickedState ?? false)) {
+          if (wasState || parentChanged || (a?.isPickedState ?? false)) {
             setState(() => _revision++);
           }
         },
@@ -273,35 +370,24 @@ class _SectionFormViewState extends State<SectionFormView> {
           ],
         );
       }
-      // Answer history (spec 5.3): long-press; desktop shows "History".
-      final history = cubit.answerHistory;
-      if (history != null && answer != null && answer.hasValue) {
-        void open() => showAnswerHistory(
-          context,
-          question: q.question,
-          load: () => history(q.id),
-          episodes: {for (final e in cubit.state.episodes) e.id: e.name},
-        );
+      if (openHistory != null) {
         field = GestureDetector(
           key: ValueKey('answer-history-${q.id}'),
           behavior: HitTestBehavior.translucent,
-          onLongPress: open,
-          child: context.isDesktopLayout
+          onLongPress: openHistory,
+          // The National ID field has no icon row of its own.
+          child: desktop && field is NationalIdField
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     field,
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
+                      child: QuestionIconButton(
                         key: ValueKey('answer-history-open-${q.id}'),
-                        onPressed: open,
-                        style: TextButton.styleFrom(
-                          foregroundColor: c.muted,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        icon: const Icon(Icons.history_rounded, size: 16),
-                        label: Text(context.tr('History')),
+                        icon: Icons.history_rounded,
+                        tooltip: context.tr('History'),
+                        onTap: openHistory,
                       ),
                     ),
                   ],
@@ -312,24 +398,37 @@ class _SectionFormViewState extends State<SectionFormView> {
       if (q.id == _focus) {
         field = KeyedSubtree(key: _focusKey, child: field);
       }
-      out.add(
-        q.conditions.isEmpty
-            ? field
-            : Container(
-                margin: const EdgeInsetsDirectional.only(start: 8),
-                padding: const EdgeInsetsDirectional.only(start: 12),
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    start: BorderSide(color: c.hairline, width: 2),
-                  ),
+      final cell = q.conditions.isEmpty
+          ? field
+          : Container(
+              margin: const EdgeInsetsDirectional.only(start: 8),
+              padding: const EdgeInsetsDirectional.only(start: 12),
+              decoration: BoxDecoration(
+                border: BorderDirectional(
+                  start: BorderSide(color: c.hairline, width: 2),
                 ),
-                child: field,
               ),
-      );
+              child: field,
+            );
+      if (twoColumns && !_isWide(q)) {
+        row.add(cell);
+        if (row.length == 2) endRow();
+        continue;
+      }
+      endRow();
+      out.add(cell);
       out.add(Divider(height: 1, color: c.hairline));
     }
+    endRow();
     for (final child in section.children) {
-      final childBody = _sectionBody(context, reader, child, editable, visible);
+      final childBody = _sectionBody(
+        context,
+        reader,
+        child,
+        editable,
+        visible,
+        twoColumns: twoColumns,
+      );
       if (childBody.isEmpty) continue;
       out.add(
         Padding(
@@ -352,17 +451,27 @@ class _SectionFormViewState extends State<SectionFormView> {
   void _goTo(BuildContext context, MissingInput m) {
     if (!m.canGoTo) return;
     final cubit = context.read<DataTabCubit>();
-    final sectionId = m.sectionId ?? widget.sectionId;
-    final section = cubit.sectionOf(widget.episodeId, sectionId);
+    final place = cubit.placeOf(
+      widget.episodeId,
+      m.questionId,
+      sectionId: m.sectionId,
+    );
+    if (place == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(context.tr('This question is not in this form.')),
+        ),
+      );
+      return;
+    }
+    final lang = context.currentLocale?.languageCode ?? 'en';
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SectionFormPage(
           cubit: cubit,
-          episodeId: widget.episodeId,
-          sectionId: sectionId,
-          title:
-              section?.nameFor(context.currentLocale?.languageCode ?? 'en') ??
-              '',
+          episodeId: place.episodeId,
+          sectionId: place.section.id,
+          title: place.section.nameFor(lang),
           canEdit: widget.canEdit,
           focusQuestionId: m.questionId,
         ),
@@ -370,12 +479,16 @@ class _SectionFormViewState extends State<SectionFormView> {
     );
   }
 
+  static FormQuestion? _question(FormReader reader, String id) =>
+      reader.form.allQuestions.where((q) => q.id == id).firstOrNull;
+
   /// "Shown because <question> is <value>" from the first group that holds.
   String? _shownBecause(
     BuildContext context,
     FormReader reader,
     FormQuestion q,
   ) {
+    final lang = context.currentLocale?.languageCode ?? 'en';
     final questions = {for (final x in reader.form.allQuestions) x.id: x};
     for (final cond in q.conditions) {
       if (cond.operator == 'has_classification') {
@@ -390,9 +503,168 @@ class _SectionFormViewState extends State<SectionFormView> {
       return context
           .tr('Shown because "{question}" is {value}')
           .replaceAll('{question}', dep.question)
-          .replaceAll('{value}', value.map(context.tr).join(', '));
+          .replaceAll('{value}', [
+              for (final v in value) dep.optionLabel(v, lang) ?? context.tr(v),
+            ].join(', '));
     }
     return null;
+  }
+}
+
+Future<void> _saveSection(
+  BuildContext context,
+  String episodeId,
+  String sectionId,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final savedText = context.tr('Saved');
+  final saved = await context.read<DataTabCubit>().saveSection(
+    episodeId,
+    sectionId,
+  );
+  if (!saved) return;
+  messenger?.showSnackBar(
+    SnackBar(key: const ValueKey('section-saved'), content: Text(savedText)),
+  );
+}
+
+/// Whether the section's answers are saved, always in view at the top of
+/// the section; desktop gets a Save beside it.
+class _SaveStatus extends StatelessWidget {
+  const _SaveStatus({required this.episodeId, required this.section});
+
+  static const height = 40.0;
+
+  final String episodeId;
+  final FormSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final cubit = context.read<DataTabCubit>();
+    final key = DataTabState.sectionKey(episodeId, section.id);
+    final saving = cubit.state.saving.contains(key);
+    final failed = cubit.state.saveErrors.containsKey(key);
+    final pending = cubit.pendingItems(episodeId, section.id).length;
+    final (String text, Color color, IconData? icon) = switch (true) {
+      _ when saving => (context.tr('Saving'), c.muted, null),
+      _ when pending > 0 && failed => (
+        context.tr('Not saved'),
+        c.danger,
+        Icons.error_outline_rounded,
+      ),
+      _ when pending > 0 => (
+        context.tr('Unsaved changes: {n}').replaceAll('{n}', '$pending'),
+        c.warning,
+        Icons.edit_outlined,
+      ),
+      _ => (context.tr('Saved'), c.muted, Icons.check_circle_outline_rounded),
+    };
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(bottom: BorderSide(color: c.hairline)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          if (icon == null)
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
+            )
+          else
+            Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                text,
+                key: const ValueKey('section-save-status'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.nlType.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+          if (context.isDesktopLayout && pending > 0 && !saving)
+            FilledButton(
+              key: const ValueKey('section-save-top'),
+              onPressed: () => _saveSection(context, episodeId, section.id),
+              style: FilledButton.styleFrom(
+                backgroundColor: c.primary,
+                foregroundColor: c.onPrimary,
+                visualDensity: VisualDensity.compact,
+              ),
+              child: Text(context.tr('Save')),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keeps [top] in view at the top of the page's scroll while [child] is.
+class _PinnedTop extends StatefulWidget {
+  const _PinnedTop({
+    required this.top,
+    required this.height,
+    required this.child,
+  });
+
+  final Widget top;
+  final double height;
+  final Widget child;
+
+  @override
+  State<_PinnedTop> createState() => _PinnedTopState();
+}
+
+class _PinnedTopState extends State<_PinnedTop> {
+  /// How far the section has scrolled past the top of the view.
+  double _shift(ScrollPosition position) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !position.hasPixels) return 0;
+    final start = RenderAbstractViewport.maybeOf(
+      box,
+    )?.getOffsetToReveal(box, 0).offset;
+    if (start == null) return 0;
+    final max = box.size.height - widget.height;
+    return max <= 0 ? 0 : (position.pixels - start).clamp(0, max).toDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final position = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    return Stack(
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: widget.height + 12),
+          child: widget.child,
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: position == null
+              ? widget.top
+              : ListenableBuilder(
+                  listenable: position,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _shift(position)),
+                    child: child,
+                  ),
+                  child: widget.top,
+                ),
+        ),
+      ],
+    );
   }
 }
 
@@ -463,7 +735,7 @@ class _SaveBar extends StatelessWidget {
           NLPrimaryButton(
             key: const ValueKey('section-save'),
             label: pending == 0
-                ? context.tr('Saved')
+                ? context.tr('Save')
                 : pending == 1
                 ? context.tr('Save 1 change')
                 : context.tr('Save {n} changes').replaceAll('{n}', '$pending'),
@@ -472,22 +744,7 @@ class _SaveBar extends StatelessWidget {
             loadingLabel: context.tr('Saving'),
             onPressed: pending == 0 || saving
                 ? null
-                : () async {
-                    final messenger = ScaffoldMessenger.maybeOf(context);
-                    final savedText = context.tr('Saved');
-                    final saved = await cubit.saveSection(
-                      episodeId,
-                      section.id,
-                    );
-                    if (saved) {
-                      messenger?.showSnackBar(
-                        SnackBar(
-                          key: const ValueKey('section-saved'),
-                          content: Text(savedText),
-                        ),
-                      );
-                    }
-                  },
+                : () => _saveSection(context, episodeId, section.id),
           ),
         ],
       ),
@@ -525,7 +782,7 @@ class SectionFormPage extends StatelessWidget {
         section: (episodeId: episodeId, sectionId: sectionId),
         child: NLPageScaffold(
           title: title,
-          maxWidth: 720,
+          maxWidth: context.isDesktopLayout ? 960 : 720,
           child: SectionFormView(
             episodeId: episodeId,
             sectionId: sectionId,

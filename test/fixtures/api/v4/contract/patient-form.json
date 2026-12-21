@@ -12,8 +12,8 @@
             {
                 "id": 1,
                 "key": "history",
-                "name": "Patient history",
-                "name_ar": "التاريخ المرضي",
+                "name": "Patient details & background",
+                "name_ar": "بيانات المريض وخلفيته",
                 "sort": 1,
                 "scope_default": "patient",
                 "repeating": false,
@@ -31,17 +31,24 @@
                         "type": "select",
                         "keyboard_type": null,
                         "input_format": null,
+                        "reading_type": null,
                         "values": [
                             "Yes",
                             "No",
                             "Recently discovered"
                         ],
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": {
                             "Yes": 1,
                             "No": 2,
                             "Recently discovered": 3
                         },
                         "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": null,
                         "units": [],
                         "ref_min": null,
@@ -63,6 +70,11 @@
                         "answer": {
                             "value": "Yes",
                             "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
                             "state": "answered",
                             "source": "manual",
                             "confirmed": false,
@@ -79,9 +91,16 @@
                         "type": "string",
                         "keyboard_type": "number",
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": "years",
                         "units": [],
                         "ref_min": null,
@@ -119,9 +138,16 @@
                         "type": "lookup",
                         "keyboard_type": null,
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": "icd10",
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": null,
                         "units": [],
                         "ref_min": null,
@@ -141,6 +167,448 @@
                         "answer": {
                             "value": "N18.4",
                             "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 24,
+                        "code": "main_complaint",
+                        "question": "The main complaint (you can choose more than one answer)",
+                        "type": "multiple",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": [
+                            "Dysuria micturation",
+                            "Nausea",
+                            "Vomiting",
+                            "Others",
+                            "NauseaVomiting"
+                        ],
+                        "option_labels": {
+                            "Dysuria micturation": {
+                                "en": "Dysuria",
+                                "ar": "Dysuria"
+                            },
+                            "Others": {
+                                "en": "Other (specify)",
+                                "ar": "Other (specify)"
+                            },
+                            "NauseaVomiting": {
+                                "en": "Nausea or vomiting (old entry)",
+                                "ar": "Nausea or vomiting (old entry)"
+                            }
+                        },
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [
+                            {
+                                "label": "Itching",
+                                "uses": 7
+                            }
+                        ],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": [
+                                "NauseaVomiting",
+                                "Others"
+                            ],
+                            "other": "Itching",
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 324,
+                        "code": "country",
+                        "question": "Country",
+                        "type": "select",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": [
+                            "Egypt",
+                            "France"
+                        ],
+                        "option_labels": {
+                            "Egypt": {
+                                "en": "Egypt",
+                                "ar": "مصر"
+                            },
+                            "France": {
+                                "en": "France",
+                                "ar": "فرنسا"
+                            }
+                        },
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": true,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "fixed",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": "France",
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 11,
+                        "code": "governorate",
+                        "question": "Governorate",
+                        "type": "select",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": [
+                            "Cairo",
+                            "Others"
+                        ],
+                        "option_labels": {
+                            "Cairo": {
+                                "en": "Cairo",
+                                "ar": "القاهرة"
+                            },
+                            "Others": {
+                                "en": "Others",
+                                "ar": "أخرى"
+                            }
+                        },
+                        "depends_on_question_id": 324,
+                        "values_by_parent": {
+                            "Egypt": [
+                                "Cairo",
+                                "Others"
+                            ]
+                        },
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": true,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "fixed",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": "Others",
+                            "other": "Lyon",
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 700,
+                        "code": "shared_nationality",
+                        "question": "Nationality",
+                        "type": "select",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": "FR",
+                        "option_codes": null,
+                        "dictionary_key": "countries",
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "fixed",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": null,
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 166,
+                        "code": "provisional_diagnosis",
+                        "question": "What is the provisional diagnosis?",
+                        "type": "multiple",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": [
+                            "AKI",
+                            "GN",
+                            "Others"
+                        ],
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": "icd10",
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": true,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": [
+                                "AKI",
+                                "Others"
+                            ],
+                            "other": "E85 – Amyloidosis",
+                            "other_codes": [
+                                "E85"
+                            ],
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 566,
+                        "code": "shared_kidney_diagnoses",
+                        "question": "Kidney diagnoses (ICD-10)",
+                        "type": "multiple",
+                        "keyboard_type": null,
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": "icd10",
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "carried",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": [
+                                "N18.4",
+                                "N17.9",
+                                "E85"
+                            ],
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": [
+                                {
+                                    "code": "N17.9",
+                                    "question_id": 166,
+                                    "option": "AKI"
+                                },
+                                {
+                                    "code": "E85",
+                                    "question_id": 166,
+                                    "option": "Others"
+                                }
+                            ],
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 113,
+                        "code": "urine_casts",
+                        "question": "Casts (Urine)",
+                        "type": "repeatable",
+                        "keyboard_type": "text",
+                        "input_format": null,
+                        "reading_type": "multiple",
+                        "values": [
+                            "None",
+                            "Hyaline",
+                            "Granular",
+                            "Others"
+                        ],
+                        "option_labels": {
+                            "Others": {
+                                "en": "Other (specify)",
+                                "ar": "Other (specify)"
+                            }
+                        },
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": null,
+                        "units": [],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": [
+                                {
+                                    "timestamp": "2026-11-28T08:00:00.000",
+                                    "value": "Hyaline, Granular"
+                                }
+                            ],
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": [
+                                {
+                                    "unit": null,
+                                    "unit_status": null
+                                }
+                            ],
                             "state": "answered",
                             "source": "manual",
                             "confirmed": true,
@@ -175,9 +643,16 @@
                         "type": "repeatable",
                         "keyboard_type": "number",
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": "mg/dL",
                         "units": [
                             {
@@ -213,6 +688,232 @@
                                 }
                             ],
                             "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": [
+                                {
+                                    "unit": "mg/dL",
+                                    "unit_status": "known"
+                                }
+                            ],
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 105,
+                        "code": null,
+                        "question": "Neutrophil count",
+                        "type": "repeatable",
+                        "keyboard_type": "number",
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": "×10³/µL",
+                        "units": [
+                            {
+                                "unit": "×10³/µL",
+                                "factor": 1,
+                                "is_main": true
+                            },
+                            {
+                                "unit": "cells/µL",
+                                "factor": 0.001,
+                                "is_main": false
+                            },
+                            {
+                                "unit": "%",
+                                "factor": null,
+                                "is_main": false
+                            }
+                        ],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": [
+                                {
+                                    "timestamp": "2025-03-02T08:00:00.000",
+                                    "value": "70"
+                                },
+                                {
+                                    "timestamp": "2026-11-28T08:00:00.000",
+                                    "value": "5.1"
+                                }
+                            ],
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": null,
+                            "reading_units": [
+                                {
+                                    "unit": null,
+                                    "unit_status": "unknown"
+                                },
+                                {
+                                    "unit": "×10³/µL",
+                                    "unit_status": "known"
+                                }
+                            ],
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 129,
+                        "code": null,
+                        "question": "Neutrophil count",
+                        "type": "string",
+                        "keyboard_type": "number",
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": "×10³/µL",
+                        "units": [
+                            {
+                                "unit": "×10³/µL",
+                                "factor": 1,
+                                "is_main": true
+                            },
+                            {
+                                "unit": "cells/µL",
+                                "factor": 0.001,
+                                "is_main": false
+                            },
+                            {
+                                "unit": "%",
+                                "factor": null,
+                                "is_main": false
+                            }
+                        ],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": "60",
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": "%",
+                            "unit_status": "known",
+                            "reading_units": null,
+                            "state": "answered",
+                            "source": "manual",
+                            "confirmed": true,
+                            "carried_from_episode_id": null,
+                            "updated_at": "2026-11-30T12:05:00.000000Z"
+                        },
+                        "computed": null,
+                        "medication_list": null
+                    },
+                    {
+                        "id": 130,
+                        "code": null,
+                        "question": "Lymphocytes count",
+                        "type": "string",
+                        "keyboard_type": "number",
+                        "input_format": null,
+                        "reading_type": null,
+                        "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
+                        "option_codes": null,
+                        "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
+                        "unit": "×10³/µL",
+                        "units": [
+                            {
+                                "unit": "×10³/µL",
+                                "factor": 1,
+                                "is_main": true
+                            },
+                            {
+                                "unit": "cells/µL",
+                                "factor": 0.001,
+                                "is_main": false
+                            },
+                            {
+                                "unit": "%",
+                                "factor": null,
+                                "is_main": false
+                            }
+                        ],
+                        "ref_min": null,
+                        "ref_max": null,
+                        "warn_min": null,
+                        "warn_max": null,
+                        "hard_min": null,
+                        "hard_max": null,
+                        "mandatory": false,
+                        "is_core": false,
+                        "normal_value": null,
+                        "scope": "new",
+                        "allowed_states": [
+                            "unknown"
+                        ],
+                        "conditions": [],
+                        "answer": {
+                            "value": "2100",
+                            "other": null,
+                            "other_codes": null,
+                            "auto_codes": null,
+                            "unit": null,
+                            "unit_status": "unknown",
+                            "reading_units": null,
                             "state": "answered",
                             "source": "manual",
                             "confirmed": true,
@@ -229,9 +930,16 @@
                         "type": "computed",
                         "keyboard_type": null,
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": null,
                         "units": [],
                         "ref_min": null,
@@ -281,9 +989,16 @@
                         "type": "computed",
                         "keyboard_type": null,
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": null,
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": null,
                         "units": [],
                         "ref_min": null,
@@ -360,9 +1075,16 @@
                         "type": "lookup",
                         "keyboard_type": null,
                         "input_format": null,
+                        "reading_type": null,
                         "values": null,
+                        "option_labels": null,
+                        "depends_on_question_id": null,
+                        "values_by_parent": null,
+                        "suggested_value": null,
                         "option_codes": null,
                         "dictionary_key": "organisms",
+                        "other_dictionary_key": null,
+                        "suggestions": [],
                         "unit": null,
                         "units": [],
                         "ref_min": null,

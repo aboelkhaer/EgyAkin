@@ -7,9 +7,19 @@ import '../../../../exports.dart';
 import '../../domain/computed_details.dart' show displayNumber;
 import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
+import '../../../v4_patient_api/patient_api_exception.dart';
+import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem;
 import 'computed_field.dart';
 import 'smart_number_field.dart';
 import 'weeks_days_field.dart';
+
+/// Saves one reading now. Throws [PatientApiException] when it was not saved.
+typedef ReadingAdder =
+    Future<void> Function({
+      required String value,
+      required DateTime at,
+      String? unit,
+    });
 
 /// One v4 question (spec 2.7): the field for its type, the "Other answer"
 /// pill (unknown / not assessed / not applicable / declined), the "AI" tag
@@ -29,7 +39,28 @@ class V4QuestionField extends StatelessWidget {
     this.serverRefused = false,
     this.onConfirm,
     this.onGoToField,
+    this.questionOf,
+    this.parentAnswer,
+    this.onAddReading,
+    this.actions = const [],
+    this.compactOther = false,
   });
+
+  /// Finds a question of the same form (where an automatic code came from).
+  final FormQuestion? Function(String questionId)? questionOf;
+
+  /// The answer now of the question this one's options depend on.
+  final String? parentAnswer;
+
+  /// Saves one dated number right away with its unit; null adds it to the
+  /// list, saved with the section.
+  final ReadingAdder? onAddReading;
+
+  /// Small icons beside the question (desktop: History).
+  final List<Widget> actions;
+
+  /// "Other answer" as an icon beside the question instead of a pill below.
+  final bool compactOther;
 
   /// For a calculated value that is missing an input.
   final ValueChanged<MissingInput>? onGoToField;
@@ -51,41 +82,92 @@ class V4QuestionField extends StatelessWidget {
   final String? serverMessage;
   final bool serverRefused;
 
-  FormAnswer _withValue(Object? value, String? other) => FormAnswer(
-    value: value,
-    other: other,
-    source: 'manual',
-    // Editing a carried pre-fill counts as confirming it.
-    confirmed: true,
-  );
+  FormAnswer _withValue(
+    Object? value,
+    String? other, {
+    List<String>? otherCodes,
+  }) {
+    final kept = FormValues.texts(value);
+    return FormAnswer(
+      value: value,
+      other: other,
+      source: 'manual',
+      // Editing a carried pre-fill counts as confirming it.
+      confirmed: true,
+      otherCodes: otherCodes,
+      autoCodes: [
+        for (final a in answer?.autoCodes ?? const <AutoCode>[])
+          if (kept.contains(a.code)) a,
+      ],
+    );
+  }
 
   void _setValue(Object? value) => onChanged(
     FormValues.isEmpty(value) ? null : _withValue(value, answer?.other),
   );
 
-  /// A select or multiple answer. Its "Other" text goes with the Other
-  /// option: once that is taken off, the text goes too.
-  void _setChoice(Object? value, String? other) => onChanged(
-    FormValues.isEmpty(value)
+  /// A number with the unit it was typed in; null = still unknown.
+  void _setNumber(String text, String? unit) => onChanged(
+    text.isEmpty
         ? null
-        : _withValue(
-            value,
-            FormValues.texts(value).any(isOther) ? other : null,
+        : FormAnswer(
+            value: text,
+            other: answer?.other,
+            source: 'manual',
+            unit: unit,
+            unitStatus: question.unit == null
+                ? null
+                : unit == null
+                ? UnitStatus.unknown
+                : UnitStatus.known,
           ),
   );
+
+  /// A select or multiple answer. Its "Other" text (and the codes behind
+  /// it) goes with the Other option: once that is taken off, they go too.
+  void _setChoice(Object? value, String? other, {List<String>? otherCodes}) {
+    final hasOther = FormValues.texts(value).any(isOther);
+    onChanged(
+      FormValues.isEmpty(value)
+          ? null
+          : _withValue(
+              value,
+              hasOther ? other : null,
+              otherCodes: hasOther ? otherCodes : null,
+            ),
+    );
+  }
+
+  /// The options for this answer: the question's own, or the parent
+  /// answer's (Governorate of the chosen Country).
+  List<String> get _values => question.dependsOnQuestionId == null ||
+          parentAnswer == null
+      ? question.values
+      : question.valuesByParent[parentAnswer] ?? question.values;
+
+  /// The parent answer has no list here: the answer is typed.
+  bool get _isTypedByParent =>
+      question.dependsOnQuestionId != null &&
+      question.valuesByParent.isNotEmpty &&
+      parentAnswer != null &&
+      !question.valuesByParent.containsKey(parentAnswer);
 
   /// The options of a select or multiple question. A stored value that is
   /// not in the question's list stays one until the doctor taps it off.
   List<String> _optionsWith(Iterable<String> stored) => [
-    ...question.values,
+    ..._values,
     for (final v in stored)
-      if (!question.values.contains(v)) v,
+      if (!_values.contains(v)) v,
   ];
 
-  void _setOptions(List<String> options, Set<String> picked) => _setChoice([
-    for (final o in options)
-      if (picked.contains(o)) o,
-  ], answer?.other);
+  void _setOptions(List<String> options, Set<String> picked) => _setChoice(
+    [
+      for (final o in options)
+        if (picked.contains(o)) o,
+    ],
+    answer?.other,
+    otherCodes: answer?.otherCodes,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +181,18 @@ class V4QuestionField extends StatelessWidget {
         ? answer!.state
         : null;
     final canEdit = enabled && q.isKnownType;
+    final showOther =
+        canEdit && pickedState == null && q.allowedStates.isNotEmpty;
+    final otherButton = _OtherAnswerButton(
+      questionId: q.id,
+      states: q.allowedStates,
+      compact: compactOther,
+      onPick: (state) {
+        unawaited(AppAnalytics.track('answer_state_used', {'state': state}));
+        onChanged(FormAnswer(state: state, source: 'manual'));
+      },
+    );
+    final icons = [...actions, if (showOther && compactOther) otherButton];
 
     final pills = <Widget>[
       if (answer?.isAiDraft == true) _AiTag(questionId: q.id),
@@ -111,7 +205,12 @@ class V4QuestionField extends StatelessWidget {
         ),
     ];
     // Text-like fields carry the question as their own label.
-    final ownLabel = q.isKnownType && pickedState == null && _labelsItself;
+    // With icons beside it, the question is always the row above the field.
+    final ownLabel =
+        q.isKnownType &&
+        pickedState == null &&
+        _labelsItself &&
+        icons.isEmpty;
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -131,6 +230,7 @@ class V4QuestionField extends StatelessWidget {
           ),
         ),
         for (final p in pills) ...[const SizedBox(width: 6), p],
+        for (final i in icons) ...[const SizedBox(width: 2), i],
       ],
     );
 
@@ -144,11 +244,8 @@ class V4QuestionField extends StatelessWidget {
         onClear: canEdit ? () => onChanged(null) : null,
       );
     } else {
-      field = _fieldFor(context, canEdit);
+      field = _fieldFor(context, canEdit, ownLabel ? _label : '');
     }
-
-    final showOther =
-        canEdit && pickedState == null && q.allowedStates.isNotEmpty;
 
     return Container(
       key: ValueKey('v4-question-${q.id}'),
@@ -209,23 +306,12 @@ class V4QuestionField extends StatelessWidget {
                 ),
               ),
             ),
-          if (showOther)
+          if (showOther && !compactOther)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: _OtherAnswerButton(
-                  questionId: q.id,
-                  states: q.allowedStates,
-                  onPick: (state) {
-                    unawaited(
-                      AppAnalytics.track('answer_state_used', {'state': state}),
-                    );
-                    onChanged(
-                      FormAnswer(state: state, source: 'manual'),
-                    );
-                  },
-                ),
+                child: otherButton,
               ),
             ),
         ],
@@ -239,29 +325,33 @@ class V4QuestionField extends StatelessWidget {
     FormQuestionType.double_ ||
     FormQuestionType.date ||
     FormQuestionType.lookup => true,
-    _ => false,
+    _ => question.isLookup,
   };
 
   String get _label => question.mandatory
       ? '${question.question} *'
       : question.question;
 
-  Widget _fieldFor(BuildContext context, bool canEdit) {
+  Widget _fieldFor(BuildContext context, bool canEdit, String label) {
     final q = question;
     final value = answer?.value;
+    if (q.isLookup) return _lookup(context, canEdit, label);
+    if (_isTypedByParent) return _typedByParent(context, canEdit);
     switch (q.type) {
       case FormQuestionType.select:
         final selected = FormValues.texts(value).firstOrNull;
         return _OptionPills(
           questionId: q.id,
           options: _optionsWith([?selected]),
+          labels: q.optionLabels,
           selected: {?selected},
           enabled: canEdit,
-          onTap: (option) =>
-              _setChoice(option == selected ? null : option, answer?.other),
-          other: isOther(selected) ? answer?.other : null,
-          showOther: isOther(selected),
-          onOther: (text) => _setChoice(selected, text),
+          onTap: (option) => _setChoice(
+            option == selected ? null : option,
+            answer?.other,
+            otherCodes: answer?.otherCodes,
+          ),
+          other: isOther(selected) ? _otherField(canEdit, selected) : null,
         );
       case FormQuestionType.multiple:
         final selected = FormValues.texts(value).toSet();
@@ -269,6 +359,7 @@ class V4QuestionField extends StatelessWidget {
         return _OptionPills(
           questionId: q.id,
           options: options,
+          labels: q.optionLabels,
           selected: selected,
           multiple: true,
           enabled: canEdit,
@@ -278,14 +369,14 @@ class V4QuestionField extends StatelessWidget {
             if (!next.remove(option)) next.add(option);
             _setOptions(options, next);
           },
-          showOther: selected.any(isOther),
-          other: answer?.other,
-          onOther: (text) => _setChoice(selected.toList(), text),
+          other: selected.any(isOther)
+              ? _otherField(canEdit, selected.toList())
+              : null,
         );
       case FormQuestionType.string when !q.isNumber:
         return NLTextField(
           key: ValueKey('text-${q.id}'),
-          label: _label,
+          label: label,
           initialValue: FormValues.texts(value).firstOrNull,
           enabled: canEdit,
           ltr: q.inputFormat != null,
@@ -296,7 +387,7 @@ class V4QuestionField extends StatelessWidget {
         if (q.inputFormat == 'weeks_days') {
           return WeeksDaysField(
             questionId: q.id,
-            label: _label,
+            label: label,
             initialValue: FormValues.texts(value).firstOrNull,
             enabled: canEdit,
             onChanged: (total) => _setValue(total?.toString()),
@@ -304,17 +395,23 @@ class V4QuestionField extends StatelessWidget {
         }
         return SmartNumberField(
           questionId: q.id,
-          label: _label,
+          label: label,
           range: q.range,
           initialValue: FormValues.texts(value).firstOrNull,
           enabled: canEdit,
           serverMessage: serverMessage,
           serverRefused: serverRefused,
-          onChanged: (text) => _setValue(text.isEmpty ? null : text),
+          units: q.units,
+          unit: answer?.unit,
+          unitUnknown: answer?.isUnitUnknown ?? false,
+          onChanged: q.picksUnit
+              ? null
+              : (text) => _setValue(text.isEmpty ? null : text),
+          onEntry: q.picksUnit ? _setNumber : null,
         );
       case FormQuestionType.date:
         return _DateField(
-          label: _label,
+          label: label,
           questionId: q.id,
           value: FormValues.texts(value).firstOrNull,
           enabled: canEdit,
@@ -324,46 +421,17 @@ class V4QuestionField extends StatelessWidget {
         return _Readings(
           question: q,
           readings: value is List ? value : const [],
+          units: answer?.readingUnits,
           enabled: canEdit,
-          onChanged: (list) => _setValue(list),
-        );
-      case FormQuestionType.lookup:
-        final key = q.dictionaryKey;
-        if (key != null && (q.inputFormat == 'multiple' || value is List)) {
-          // Several items (spec 6.1): chips, stored as a list of codes.
-          final codes = FormValues.texts(value);
-          return DictionaryLookupField(
-            key: ValueKey('lookup-${q.id}'),
-            dictionaryKey: key,
-            label: _label,
-            multiple: true,
-            values: [for (final c in codes) dictionaryItemFor(c)],
-            enabled: canEdit,
-            onChanged: (items) => _setValue(
-              items.isEmpty ? null : [for (final i in items) i.code],
+          onAddReading: onAddReading,
+          onChanged: (list, units) => onChanged(
+            FormAnswer(
+              value: list,
+              other: answer?.other,
+              source: 'manual',
+              readingUnits: units,
             ),
-          );
-        }
-        if (key != null) {
-          final code = FormValues.texts(value).firstOrNull;
-          return DictionaryLookupField(
-            key: ValueKey('lookup-${q.id}'),
-            dictionaryKey: key,
-            label: _label,
-            values: [if (code != null) dictionaryItemFor(code)],
-            enabled: canEdit,
-            onChanged: (items) => _setValue(items.firstOrNull?.code),
-          );
-        }
-        // No dictionary named: the code is typed.
-        return NLTextField(
-          key: ValueKey('lookup-${q.id}'),
-          label: _label,
-          hint: context.tr('Code'),
-          initialValue: FormValues.texts(value).firstOrNull,
-          enabled: canEdit,
-          ltr: true,
-          onChanged: (text) => _setValue(text.trim().isEmpty ? null : text),
+          ),
         );
       case FormQuestionType.files:
         final count = value is List ? value.length : 0;
@@ -377,6 +445,100 @@ class V4QuestionField extends StatelessWidget {
         return _UpdateAppRow(questionId: q.id);
     }
   }
+
+  Widget _lookup(BuildContext context, bool canEdit, String label) {
+    final q = question;
+    final dictionary = q.dictionaryKey;
+    final codes = FormValues.texts(answer?.value);
+    if (dictionary == null) {
+      // No dictionary named: the code is typed.
+      return NLTextField(
+        key: ValueKey('lookup-${q.id}'),
+        label: label,
+        hint: context.tr('Code'),
+        initialValue: codes.firstOrNull,
+        enabled: canEdit,
+        ltr: true,
+        onChanged: (text) => _setValue(text.trim().isEmpty ? null : text),
+      );
+    }
+    // Several items (spec 6.1): chips, stored as a list of codes.
+    final multiple = q.isMultipleLookup || answer?.value is List;
+    final field = DictionaryLookupField(
+      key: ValueKey('lookup-${q.id}'),
+      dictionaryKey: dictionary,
+      label: label,
+      multiple: multiple,
+      values: [
+        for (final c in multiple ? codes : codes.take(1)) dictionaryItemFor(c),
+      ],
+      enabled: canEdit,
+      automatic: {
+        for (final a in answer?.autoCodes ?? const <AutoCode>[])
+          a.code: _automaticNote(context, a),
+      },
+      onChanged: (items) => _setValue(
+        items.isEmpty
+            ? null
+            : multiple
+            ? [for (final i in items) i.code]
+            : items.first.code,
+      ),
+    );
+    final suggested = q.suggestedValue;
+    if (suggested == null || codes.isNotEmpty || !canEdit) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        field,
+        const SizedBox(height: 8),
+        _SuggestedCode(
+          questionId: q.id,
+          dictionaryKey: dictionary,
+          code: suggested,
+          onUse: () => _setValue(multiple ? [suggested] : suggested),
+        ),
+      ],
+    );
+  }
+
+  /// "Added automatically from "Provisional diagnosis" (AKI)".
+  String _automaticNote(BuildContext context, AutoCode a) {
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    final from = a.questionId == null ? null : questionOf?.call(a.questionId!);
+    final option = a.option;
+    if (from == null) return context.tr('Added automatically');
+    return [
+      context
+          .tr('Added automatically from "{question}"')
+          .replaceAll('{question}', from.question),
+      if (option != null)
+        '(${from.optionLabel(option, lang) ?? context.tr(option)})',
+    ].join(' ');
+  }
+
+  /// Governorate of a country without a list: saved as "Others" and a text.
+  Widget _typedByParent(BuildContext context, bool canEdit) {
+    final stored = FormValues.texts(answer?.value).firstOrNull;
+    return NLTextField(
+      key: ValueKey('text-${question.id}'),
+      label: '',
+      hint: context.tr('Type the name'),
+      initialValue: isOther(stored) ? answer?.other : stored,
+      enabled: canEdit,
+      onChanged: (t) => onChanged(
+        t.trim().isEmpty ? null : _withValue('Others', t.trim()),
+      ),
+    );
+  }
+
+  Widget _otherField(bool canEdit, Object? value) => _OtherText(
+    question: question,
+    text: answer?.other,
+    codes: answer?.otherCodes ?? const [],
+    enabled: canEdit,
+    onChanged: (text, codes) => _setChoice(value, text, otherCodes: codes),
+  );
 
   /// Whether an option is "Others" / "Other", which takes a text.
   static bool isOther(String? v) {
@@ -524,8 +686,11 @@ class _OtherAnswerButton extends StatelessWidget {
     required this.questionId,
     required this.states,
     required this.onPick,
+    this.compact = false,
   });
 
+  /// An icon with a tooltip instead of the pill.
+  final bool compact;
   final String questionId;
   final List<String> states;
   final ValueChanged<String> onPick;
@@ -560,6 +725,14 @@ class _OtherAnswerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    if (compact) {
+      return QuestionIconButton(
+        key: ValueKey('other-answer-$questionId'),
+        icon: Icons.more_horiz_rounded,
+        tooltip: context.tr('Other answer'),
+        onTap: () => _open(context),
+      );
+    }
     return InkWell(
       key: ValueKey('other-answer-$questionId'),
       borderRadius: BorderRadius.circular(999),
@@ -579,6 +752,274 @@ class _OtherAnswerButton extends StatelessWidget {
   }
 }
 
+/// A small icon beside a question's title (desktop).
+class QuestionIconButton extends StatelessWidget {
+  const QuestionIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 16,
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Icon(
+          icon,
+          size: 18,
+          color: context.nl.muted,
+          semanticLabel: tooltip,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The words an option is shown with: the question's label for it, else the
+/// translated value.
+String _optionText(
+  BuildContext context,
+  Map<String, OptionLabel> labels,
+  String option,
+) =>
+    labels[option]?.of(context.currentLocale?.languageCode ?? 'en') ??
+    context.tr(option);
+
+/// Nationality offered from the Country: one tap to take it.
+class _SuggestedCode extends StatefulWidget {
+  const _SuggestedCode({
+    required this.questionId,
+    required this.dictionaryKey,
+    required this.code,
+    required this.onUse,
+  });
+
+  final String questionId;
+  final String dictionaryKey;
+  final String code;
+  final VoidCallback onUse;
+
+  @override
+  State<_SuggestedCode> createState() => _SuggestedCodeState();
+}
+
+class _SuggestedCodeState extends State<_SuggestedCode> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      loadDictionaryItem(widget.dictionaryKey, widget.code).then((found) {
+        if (found && mounted) setState(() {});
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => _SuggestionChips(
+    keyPrefix: 'suggested-${widget.questionId}',
+    labels: [
+      dictionaryItemText(
+        widget.dictionaryKey,
+        dictionaryItemFor(widget.code),
+        context.currentLocale?.languageCode ?? 'en',
+      ),
+    ],
+    onTap: (_) => widget.onUse(),
+  );
+}
+
+/// "Suggested:" and the texts to pick with one tap.
+class _SuggestionChips extends StatelessWidget {
+  const _SuggestionChips({
+    required this.keyPrefix,
+    required this.labels,
+    required this.onTap,
+  });
+
+  final String keyPrefix;
+  final List<String> labels;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final style = context.nlType.small.copyWith(fontSize: 13);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(context.tr('Suggested:'), style: style.copyWith(color: c.muted)),
+        for (final l in labels)
+          InkWell(
+            key: ValueKey('$keyPrefix-$l'),
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => onTap(l),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: c.infoFill,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: NLOwnText(
+                l,
+                style: style.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.info,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// What "Others" stands for: typed, with the texts used before offered under
+/// it, or picked from the question's dictionary (ICD-10).
+class _OtherText extends StatefulWidget {
+  const _OtherText({
+    required this.question,
+    required this.text,
+    required this.codes,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final FormQuestion question;
+  final String? text;
+  final List<String> codes;
+  final bool enabled;
+  final void Function(String? text, List<String>? codes) onChanged;
+
+  @override
+  State<_OtherText> createState() => _OtherTextState();
+}
+
+class _OtherTextState extends State<_OtherText> {
+  static const _maxSuggestions = 6;
+
+  late final _controller = TextEditingController(
+    text: widget.codes.isEmpty ? widget.text ?? '' : '',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _rememberTitles();
+  }
+
+  @override
+  void didUpdateWidget(_OtherText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _rememberTitles();
+    // Codes took the place of the typed text.
+    if (widget.codes.isNotEmpty) _controller.clear();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// The stored text names its codes: "E85 – Amyloidosis; N18.4 – …".
+  void _rememberTitles() {
+    final text = widget.text;
+    if (text == null) return;
+    for (final code in widget.codes) {
+      final start = text.indexOf('$code – ');
+      if (start < 0) continue;
+      final from = start + code.length + 3;
+      var end = text.length;
+      for (final other in widget.codes) {
+        final next = text.indexOf('; $other – ', from);
+        if (next >= 0 && next < end) end = next;
+      }
+      rememberDictionaryItem(
+        DictionaryItem(code: code, label: text.substring(from, end)),
+      );
+    }
+  }
+
+  void _setText(String text) {
+    setState(() {});
+    widget.onChanged(text.trim().isEmpty ? null : text, null);
+  }
+
+  void _setCodes(List<DictionaryItem> items) => widget.onChanged(
+    items.isEmpty
+        ? null
+        : items.map((i) => '${i.code} – ${i.label}').join('; '),
+    [for (final i in items) i.code],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final q = widget.question;
+    final dictionary = q.otherDictionaryKey;
+    final typed = _controller.text.trim().toLowerCase();
+    final suggestions = [
+      for (final s in q.suggestions)
+        if (s.label.toLowerCase() != typed &&
+            s.label.toLowerCase().contains(typed))
+          s.label,
+    ].take(_maxSuggestions).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (dictionary != null) ...[
+          DictionaryLookupField(
+            key: ValueKey('other-codes-${q.id}'),
+            dictionaryKey: dictionary,
+            label: context.tr('Other'),
+            hint: dictionary == 'icd10'
+                ? context.tr('Search ICD-10 by name or code')
+                : null,
+            multiple: true,
+            values: [for (final c in widget.codes) dictionaryItemFor(c)],
+            enabled: widget.enabled,
+            onChanged: _setCodes,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (widget.codes.isEmpty)
+          NLTextField(
+            key: ValueKey('other-text-${q.id}'),
+            label: context.tr(
+              dictionary == null ? 'Other' : 'Not in the list? Type it',
+            ),
+            controller: _controller,
+            enabled: widget.enabled,
+            onChanged: _setText,
+          ),
+        if (widget.enabled &&
+            widget.codes.isEmpty &&
+            suggestions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _SuggestionChips(
+            keyPrefix: 'suggestion-${q.id}',
+            labels: suggestions,
+            onTap: (label) {
+              _controller.text = label;
+              _setText(label);
+            },
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Options as selectable pills (one for select, several for multiple),
 /// plus the free text when "Others" is picked.
 class _OptionPills extends StatelessWidget {
@@ -588,12 +1029,14 @@ class _OptionPills extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onTap,
-    required this.showOther,
-    required this.onOther,
     this.multiple = false,
     this.onSet,
     this.other,
+    this.labels = const {},
   });
+
+  /// Shown words by option value.
+  final Map<String, OptionLabel> labels;
 
   final ValueChanged<Set<String>>? onSet;
 
@@ -607,9 +1050,9 @@ class _OptionPills extends StatelessWidget {
   final Set<String> selected;
   final bool enabled;
   final ValueChanged<String> onTap;
-  final bool showOther;
-  final String? other;
-  final ValueChanged<String?> onOther;
+
+  /// Under the options while "Others" is picked.
+  final Widget? other;
 
   @override
   Widget build(BuildContext context) {
@@ -622,6 +1065,7 @@ class _OptionPills extends StatelessWidget {
           _OptionPicker(
             questionId: questionId,
             options: options,
+            labels: labels,
             selected: selected,
             enabled: enabled,
             multiple: multiple,
@@ -659,7 +1103,7 @@ class _OptionPills extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      context.tr(o),
+                      _optionText(context, labels, o),
                       style: type.small.copyWith(
                         fontWeight: FontWeight.w600,
                         color: selected.contains(o)
@@ -672,16 +1116,7 @@ class _OptionPills extends StatelessWidget {
               ),
           ],
         ),
-        if (showOther) ...[
-          const SizedBox(height: 8),
-          NLTextField(
-            key: ValueKey('other-text-$questionId'),
-            label: context.tr('Other'),
-            initialValue: other,
-            enabled: enabled,
-            onChanged: (t) => onOther(t.trim().isEmpty ? null : t),
-          ),
-        ],
+        if (other != null) ...[const SizedBox(height: 8), other!],
       ],
     );
   }
@@ -733,8 +1168,10 @@ class _OptionPicker extends StatelessWidget {
     required this.multiple,
     required this.onTap,
     this.onSet,
+    this.labels = const {},
   });
 
+  final Map<String, OptionLabel> labels;
   final String questionId;
   final List<String> options;
   final Set<String> selected;
@@ -750,6 +1187,7 @@ class _OptionPicker extends StatelessWidget {
       builder: (_) => _OptionPickerSheet(
         questionId: questionId,
         options: options,
+        labels: labels,
         initial: selected,
         multiple: multiple,
         onTap: onTap,
@@ -764,7 +1202,7 @@ class _OptionPicker extends StatelessWidget {
     final type = context.nlType;
     final picked = [for (final o in options) if (selected.contains(o)) o];
     final hint = context.tr(multiple ? 'Select options' : 'Select an option');
-    final text = multiple || picked.isEmpty ? hint : context.tr(picked.first);
+    final text = multiple || picked.isEmpty ? hint : _optionText(context, labels, picked.first);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -823,7 +1261,7 @@ class _OptionPicker extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            context.tr(o),
+                            _optionText(context, labels, o),
                             style: type.small.copyWith(
                               fontWeight: FontWeight.w600,
                               color: c.onPrimary,
@@ -854,8 +1292,10 @@ class _OptionPickerSheet extends StatefulWidget {
     required this.multiple,
     required this.onTap,
     this.onSet,
+    this.labels = const {},
   });
 
+  final Map<String, OptionLabel> labels;
   final String questionId;
   final List<String> options;
   final Set<String> initial;
@@ -912,6 +1352,9 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
       for (final o in widget.options)
         if (q.isEmpty ||
             o.toLowerCase().contains(q) ||
+            // In both languages: "Egypt" and "مصر" find the same option.
+            (widget.labels[o]?.en?.toLowerCase().contains(q) ?? false) ||
+            (widget.labels[o]?.ar?.toLowerCase().contains(q) ?? false) ||
             context.tr(o).toLowerCase().contains(q))
           o,
     ];
@@ -958,7 +1401,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                               'picker-option-${widget.questionId}-$o',
                             ),
                             title: Text(
-                              context.tr(o),
+                              _optionText(context, widget.labels, o),
                               style: type.body.copyWith(color: c.text),
                             ),
                             trailing: on
@@ -1032,6 +1475,29 @@ class _DateField extends StatelessWidget {
   }
 }
 
+/// "2.1 mg/dL", "60 %", "70 · unit unknown", or the options' own words.
+String readingText(
+  BuildContext context,
+  FormQuestion question,
+  String value,
+  ReadingUnit? unit,
+) {
+  if (question.readingType != null) {
+    return [
+      for (final part in value.split(', '))
+        question.values.contains(part)
+            ? _optionText(context, question.optionLabels, part)
+            : part,
+    ].join(', ');
+  }
+  final number = displayNumber(value);
+  if (unit?.isUnknown ?? false) {
+    return '$number · ${context.tr('unit unknown')}';
+  }
+  final shown = unit?.unit ?? question.unit;
+  return shown == null ? number : '$number $shown';
+}
+
 /// Dated readings of a repeatable question (e.g. creatinine), latest
 /// first, with "Add reading".
 class _Readings extends StatelessWidget {
@@ -1040,85 +1506,75 @@ class _Readings extends StatelessWidget {
     required this.readings,
     required this.enabled,
     required this.onChanged,
+    this.units,
+    this.onAddReading,
   });
 
   final FormQuestion question;
   final List<dynamic> readings;
-  final bool enabled;
-  final ValueChanged<List<Map<String, String>>> onChanged;
 
-  List<Map<String, String>> get _rows => [
-    for (final r in readings)
+  /// The unit of each entry of [readings]; null = the server does not say.
+  final List<ReadingUnit>? units;
+  final bool enabled;
+  final ReadingAdder? onAddReading;
+
+  /// The whole list with the new reading, and the units beside it.
+  final void Function(List<Map<String, String>>, List<ReadingUnit>?) onChanged;
+
+  /// How a reading is answered: from the options, as text or as a number.
+  bool get _isChoice =>
+      question.readingType == FormQuestionType.select ||
+      question.readingType == FormQuestionType.multiple;
+  bool get _isText => !_isChoice && question.keyboardType == 'text';
+
+  ReadingUnit? _unitAt(int i) =>
+      units != null && i < units!.length ? units![i] : null;
+
+  List<({Map<String, String> row, ReadingUnit? unit})> get _rows => [
+    for (final (i, r) in readings.indexed)
       if (r is Map)
-        {'timestamp': '${r['timestamp'] ?? ''}', 'value': '${r['value'] ?? ''}'},
+        (
+          row: {
+            'timestamp': '${r['timestamp'] ?? ''}',
+            'value': '${r['value'] ?? ''}',
+          },
+          unit: _unitAt(i),
+        ),
   ];
 
   Future<void> _add(BuildContext context) async {
-    String text = '';
-    DateTime date = DateTime.now();
-    final c = context.nl;
-    final added = await showNLSheet<bool>(
+    final entry = await showNLSheet<_NewReading>(
       context,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          16 + MediaQuery.viewInsetsOf(sheetContext).bottom,
-        ),
-        child: StatefulBuilder(
-          builder: (context, setSheet) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              NLOwnText(
-                question.question,
-                style: context.nlType.label.copyWith(color: c.text),
-              ),
-              const SizedBox(height: 12),
-              SmartNumberField(
-                questionId: '${question.id}-new',
-                label: context.tr('Value'),
-                range: question.range,
-                onChanged: (t) => text = t,
-              ),
-              const SizedBox(height: 12),
-              NLTextField(
-                key: ValueKey('reading-date-${date.toIso8601String()}'),
-                label: context.tr('Date'),
-                initialValue: intl.DateFormat('yyyy-MM-dd').format(date),
-                readOnly: true,
-                ltr: true,
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: date,
-                    firstDate: DateTime(1900),
-                    lastDate: DateTime.now().add(const Duration(days: 1)),
-                  );
-                  if (picked != null) setSheet(() => date = picked);
-                },
-              ),
-              const SizedBox(height: 16),
-              NLPrimaryButton(
-                key: const ValueKey('reading-add'),
-                label: context.tr('Add reading'),
-                onPressed: () => Navigator.of(sheetContext).pop(true),
-              ),
-            ],
-          ),
-        ),
+      builder: (_) => _ReadingSheet(
+        question: question,
+        isChoice: _isChoice,
+        isText: _isText,
+        // Only a number is saved at once: that is what keeps its unit.
+        save: _isChoice || _isText ? null : onAddReading,
       ),
     );
-    if (added == true && text.trim().isNotEmpty) {
-      onChanged([
-        ..._rows,
+    if (entry == null || entry.saved) return;
+    final rows = _rows;
+    onChanged(
+      [
+        for (final r in rows) r.row,
         {
-          'timestamp': intl.DateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS").format(date),
-          'value': text.trim(),
+          'timestamp': intl.DateFormat(
+            "yyyy-MM-dd'T'HH:mm:ss.SSS",
+          ).format(entry.at),
+          'value': entry.value,
         },
-      ]);
-    }
+      ],
+      units == null
+          ? null
+          : [
+              for (final r in rows) r.unit ?? const ReadingUnit(),
+              ReadingUnit(
+                unit: question.unit,
+                status: question.unit == null ? null : UnitStatus.known,
+              ),
+            ],
+    );
   }
 
   @override
@@ -1126,7 +1582,7 @@ class _Readings extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final rows = _rows
-      ..sort((a, b) => b['timestamp']!.compareTo(a['timestamp']!));
+      ..sort((a, b) => b.row['timestamp']!.compareTo(a.row['timestamp']!));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1136,17 +1592,22 @@ class _Readings extends StatelessWidget {
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    r['timestamp']!.length >= 10
-                        ? r['timestamp']!.substring(0, 10)
-                        : r['timestamp']!,
+                    r.row['timestamp']!.length >= 10
+                        ? r.row['timestamp']!.substring(0, 10)
+                        : r.row['timestamp']!,
                     style: type.small.copyWith(color: c.muted),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    '${displayNumber(r['value'])}${question.unit == null ? '' : ' ${question.unit}'}',
-                    style: type.label.copyWith(color: c.text),
+                  Expanded(
+                    child: Text(
+                      readingText(context, question, r.row['value']!, r.unit),
+                      style: type.label.copyWith(
+                        color: r.unit?.isUnknown ?? false ? c.warning : c.text,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1174,6 +1635,187 @@ class _Readings extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// What the reading sheet returns; [saved] once the server has it.
+typedef _NewReading = ({String value, DateTime at, bool saved});
+
+/// One new reading: its value (number with unit, text or options) and date.
+class _ReadingSheet extends StatefulWidget {
+  const _ReadingSheet({
+    required this.question,
+    required this.isChoice,
+    required this.isText,
+    this.save,
+  });
+
+  final FormQuestion question;
+  final bool isChoice;
+  final bool isText;
+  final ReadingAdder? save;
+
+  @override
+  State<_ReadingSheet> createState() => _ReadingSheetState();
+}
+
+class _ReadingSheetState extends State<_ReadingSheet> {
+  String _text = '';
+  String _other = '';
+  Set<String> _picked = {};
+  late String? _unit = widget.question.unit;
+  DateTime _at = DateTime.now();
+  bool _saving = false;
+  String? _error;
+
+  FormQuestion get _q => widget.question;
+
+  /// The reading as it is stored: options joined, "Others" as its text.
+  String get _value => widget.isChoice
+      ? [
+          for (final o in _q.values)
+            if (_picked.contains(o))
+              if (V4QuestionField.isOther(o) && _other.trim().isNotEmpty)
+                _other.trim()
+              else
+                o,
+        ].join(', ')
+      : _text.trim();
+
+  void _toggle(String option) => setState(() {
+    if (_q.readingType == FormQuestionType.select) {
+      _picked = _picked.contains(option) ? {} : {option};
+    } else {
+      _picked = _picked.contains(option)
+          ? ({..._picked}..remove(option))
+          : {..._picked, option};
+    }
+  });
+
+  Future<void> _submit() async {
+    final value = _value;
+    if (value.isEmpty || _saving) return;
+    final navigator = Navigator.of(context);
+    final save = widget.save;
+    if (save == null) {
+      navigator.pop((value: value, at: _at, saved: false));
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await save(value: value, at: _at, unit: _unit);
+      if (mounted) navigator.pop((value: value, at: _at, saved: true));
+    } catch (e) {
+      if (!mounted) return;
+      final offline =
+          e is PatientApiException && e.failure == PatientApiFailure.offline;
+      setState(() {
+        _saving = false;
+        _error = offline
+            ? context.tr('Saving needs internet. Try again when connected.')
+            : (e is PatientApiException ? e.message : null) ??
+                  context.tr("Couldn't save. Try again.");
+      });
+    }
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _at,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now().add(const Duration(days: 1)),
+    );
+    if (picked != null && mounted) setState(() => _at = picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLOwnText(
+            _q.question,
+            style: context.nlType.label.copyWith(color: c.text),
+          ),
+          const SizedBox(height: 12),
+          if (widget.isChoice) ...[
+            _OptionPills(
+              questionId: '${_q.id}-new',
+              options: _q.values,
+              labels: _q.optionLabels,
+              selected: _picked,
+              enabled: !_saving,
+              multiple: _q.readingType == FormQuestionType.multiple,
+              onTap: _toggle,
+              onSet: (next) => setState(() => _picked = next),
+            ),
+            if (_picked.any(V4QuestionField.isOther)) ...[
+              const SizedBox(height: 8),
+              NLTextField(
+                key: ValueKey('other-text-${_q.id}-new'),
+                label: context.tr('Other'),
+                initialValue: _other,
+                onChanged: (t) => setState(() => _other = t),
+              ),
+            ],
+          ] else if (widget.isText)
+            NLTextField(
+              key: ValueKey('text-${_q.id}-new'),
+              label: context.tr('Value'),
+              onChanged: (t) => setState(() => _text = t),
+            )
+          else
+            SmartNumberField(
+              questionId: '${_q.id}-new',
+              label: context.tr('Value'),
+              range: _q.range,
+              units: _q.units,
+              onChanged: (t) => setState(() => _text = t),
+              onEntry: widget.save == null
+                  ? null
+                  : (_, unit) => _unit = unit,
+            ),
+          const SizedBox(height: 12),
+          NLTextField(
+            key: ValueKey('reading-date-${_at.toIso8601String()}'),
+            label: context.tr('Date'),
+            initialValue: intl.DateFormat('yyyy-MM-dd').format(_at),
+            readOnly: true,
+            ltr: true,
+            onTap: _pickDate,
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            NLNotice(
+              key: const ValueKey('reading-error'),
+              text: _error!,
+              kind: NLNoticeKind.danger,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
+          const SizedBox(height: 16),
+          NLPrimaryButton(
+            key: const ValueKey('reading-add'),
+            label: context.tr('Add reading'),
+            loading: _saving,
+            onPressed: _saving || _value.isEmpty ? null : _submit,
+          ),
+        ],
+      ),
     );
   }
 }

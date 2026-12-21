@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
+import '../../v4_lookup/dictionary_lookup.dart' show rememberDictionaryItem;
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/patient_api_models.dart'
+    show DictionaryItem, Observation;
 import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
@@ -145,6 +148,13 @@ typedef FormLoader = Future<PatientForm> Function(String episodeId);
 typedef AnswersSaver =
     Future<AnswersSaveResult> Function(List<Map<String, dynamic>> answers);
 
+/// `POST v4/patients/{id}/observations`: one reading, saved at once.
+typedef ReadingSaver =
+    Future<Observation?> Function(Map<String, dynamic> reading);
+
+/// The kidney diagnoses list, which the server adds codes to.
+const kidneyDiagnosesCode = 'shared_kidney_diagnoses';
+
 /// Draft marker for a carried answer the doctor confirmed as it is.
 const carriedConfirmSource = 'carried_confirmed';
 
@@ -163,6 +173,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.canSeeIdentity = true,
     this.recordsApi,
     this.answerHistory,
+    this.saveReading,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -182,6 +193,10 @@ class DataTabCubit extends Cubit<DataTabState> {
   final void Function(AnswersSaveResult result)? onSaved;
 
   bool get canSave => _saveAnswers != null;
+
+  /// Saves one dated number with its unit; null keeps readings in the
+  /// section's own save.
+  final ReadingSaver? saveReading;
 
   /// An answer's changes (spec 5.3); null hides History.
   final Future<List<AnswerRevision>> Function(String questionId)? answerHistory;
@@ -298,9 +313,15 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   void setQuery(String query) => emit(state.copyWith(query: query));
 
-  /// Edits one answer (null clears it). An edit drops the AI tag.
+  /// Edits one answer (null clears it). An edit drops the AI tag. A new
+  /// Country clears the Governorate that was picked for the old one.
   void setAnswer(String episodeId, String questionId, FormAnswer? answer) {
-    final episodeDrafts = {...?state.drafts[episodeId], questionId: answer};
+    final episodeDrafts = {
+      ...?state.drafts[episodeId],
+      questionId: answer,
+      for (final id in _staleDependents(episodeId, questionId, answer))
+        id: null,
+    };
     emit(state.copyWith(drafts: {...state.drafts, episodeId: episodeDrafts}));
   }
 
@@ -318,6 +339,63 @@ class DataTabCubit extends Cubit<DataTabState> {
     }
     emit(state.copyWith(drafts: {...state.drafts, episodeId: episodeDrafts}));
   }
+
+  Iterable<String> _staleDependents(
+    String episodeId,
+    String questionId,
+    FormAnswer? answer,
+  ) sync* {
+    final reader = readerFor(episodeId);
+    if (reader == null) return;
+    final questions = reader.form.allQuestions;
+    final dependents = [
+      for (final q in questions)
+        if (q.dependsOnQuestionId == questionId) q,
+    ];
+    if (dependents.isEmpty) return;
+    final parent = questions.where((q) => q.id == questionId).firstOrNull;
+    final before = parent == null ? null : reader.answerOf(parent)?.value;
+    if ('$before' == '${answer?.value}') return;
+    for (final q in dependents) {
+      if (reader.answerOf(q) != null) yield q.id;
+    }
+  }
+
+  /// Where a question is answered: the section row of the loaded form that
+  /// shows it (patient-level ones in the form that owns them). Alerts and
+  /// missing lists can name another section for it, so [sectionId] only
+  /// counts when no loaded form has the question.
+  ({String episodeId, FormSection section})? placeOf(
+    String episodeId,
+    String? questionId, {
+    String? sectionId,
+  }) {
+    final patient = state.patientLevelEpisodeId;
+    ({String episodeId, FormSection section})? find(
+      FormSection? Function(String episodeId) sectionIn,
+    ) {
+      final own = sectionIn(episodeId);
+      if (own != null && !own.isPatientLevel) {
+        return (episodeId: episodeId, section: own);
+      }
+      final shared = patient == null ? null : sectionIn(patient);
+      if (shared != null) return (episodeId: patient!, section: shared);
+      return own == null ? null : (episodeId: episodeId, section: own);
+    }
+
+    return (questionId == null
+            ? null
+            : find((id) => sectionWithQuestion(id, questionId))) ??
+        (sectionId == null ? null : find((id) => sectionOf(id, sectionId)));
+  }
+
+  /// The top section of this episode's form with the question in it or in
+  /// one of its sub-sections.
+  FormSection? sectionWithQuestion(String episodeId, String questionId) => state
+      .formOf(episodeId)
+      ?.sections
+      .where((s) => s.allQuestions.any((q) => q.id == questionId))
+      .firstOrNull;
 
   FormReader? readerFor(String episodeId) {
     final form = state.formOf(episodeId);
@@ -484,6 +562,12 @@ class DataTabCubit extends Cubit<DataTabState> {
           drafts.remove(id);
         }
       });
+      final added = result.addedDiagnoses;
+      for (final a in added) {
+        rememberDictionaryItem(
+          DictionaryItem(code: a.code, label: a.label, labelAr: a.labelAr),
+        );
+      }
       final messages = {...?state.messages[episodeId]};
       for (final w in result.warnings) {
         messages[w.questionId] = FieldMessage(w.message);
@@ -491,29 +575,35 @@ class DataTabCubit extends Cubit<DataTabState> {
       for (final id in skipped) {
         messages[id] = const FieldMessage(answerNotSavedMessage, refused: true);
       }
-      final form = state.formOf(episodeId);
       emit(
         state.copyWith(
           saving: {...state.saving}..remove(key),
-          drafts: {...state.drafts, episodeId: drafts},
+          drafts: _draftsWithAdded({...state.drafts, episodeId: drafts}, added),
           messages: {...state.messages, episodeId: messages},
           saveErrors: skipped.isEmpty
               ? null
               : {...state.saveErrors, key: SectionSaveError.invalid},
           // Saved, but the form could not be read again: the old form gets
           // the saved values, or they would look lost.
-          forms: formFresh || form == null
-              ? null
-              : {
-                  ...state.forms,
-                  episodeId: EpisodeFormReady(
-                    form.withAnswers({
-                      for (final e in sent.entries)
-                        if (!skipped.contains(e.key))
-                          e.key: e.value?.copyWith(source: 'manual'),
-                    }),
+          forms: {
+            for (final f in state.forms.entries)
+              f.key: switch (f.value) {
+                EpisodeFormReady(:final form) when !reloaded.contains(f.key) =>
+                  EpisodeFormReady(
+                    _formWithAdded(
+                      f.key != episodeId
+                          ? form
+                          : form.withAnswers({
+                              for (final e in sent.entries)
+                                if (!skipped.contains(e.key))
+                                  e.key: e.value?.copyWith(source: 'manual'),
+                            }),
+                      added,
+                    ),
                   ),
-                },
+                final other => other,
+              },
+          },
         ),
       );
       _track?.call('section_saved', {
@@ -531,9 +621,13 @@ class DataTabCubit extends Cubit<DataTabState> {
       final messages = {...?state.messages[episodeId]};
       if (e is PatientApiException) {
         e.errors.forEach((id, list) {
-          if (list.isNotEmpty) {
-            messages[id] = FieldMessage(list.first, refused: true);
-          }
+          if (list.isEmpty) return;
+          final reason = list.first;
+          messages[id] = FieldMessage(
+            // A reason key: the sentence is in the message.
+            reason == 'unit_not_accepted' ? e.message ?? reason : reason,
+            refused: true,
+          );
         });
       }
       emit(
@@ -555,6 +649,82 @@ class DataTabCubit extends Cubit<DataTabState> {
       if (failure == PatientApiFailure.forbidden) unawaited(_refreshForms());
       return false;
     }
+  }
+
+  /// Edits in progress of the kidney diagnoses get the codes the server
+  /// just added, or saving them would take those codes off again.
+  Map<String, Map<String, FormAnswer?>> _draftsWithAdded(
+    Map<String, Map<String, FormAnswer?>> drafts,
+    List<AddedDiagnosis> added,
+  ) {
+    if (added.isEmpty) return drafts;
+    return drafts.map((episodeId, answers) {
+      final q = state
+          .formOf(episodeId)
+          ?.allQuestions
+          .where((q) => q.code == kidneyDiagnosesCode)
+          .firstOrNull;
+      if (q == null || !answers.containsKey(q.id)) {
+        return MapEntry(episodeId, answers);
+      }
+      return MapEntry(episodeId, {
+        ...answers,
+        q.id: _withAdded(answers[q.id], added),
+      });
+    });
+  }
+
+  static PatientForm _formWithAdded(
+    PatientForm form,
+    List<AddedDiagnosis> added,
+  ) {
+    if (added.isEmpty) return form;
+    return form.withAnswers({
+      for (final q in form.allQuestions)
+        if (q.code == kidneyDiagnosesCode) q.id: _withAdded(q.answer, added),
+    });
+  }
+
+  static FormAnswer? _withAdded(FormAnswer? a, List<AddedDiagnosis> added) {
+    if (a != null && a.isPickedState) return a;
+    final codes = FormValues.texts(a?.value);
+    final fresh = [
+      for (final d in added)
+        if (!codes.contains(d.code)) d,
+    ];
+    if (fresh.isEmpty) return a;
+    return (a ?? const FormAnswer(source: 'manual')).copyWith(
+      value: [...codes, for (final d in fresh) d.code],
+      autoCodes: [...?a?.autoCodes, for (final d in fresh) d.autoCode],
+    );
+  }
+
+  /// Saves one reading now, with the unit it was typed in, then reads the
+  /// forms again. Throws [PatientApiException] when it was not saved.
+  Future<void> addReading(
+    String episodeId,
+    String questionId, {
+    required String value,
+    required DateTime at,
+    String? unit,
+  }) async {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final saved = await saveReading!({
+      'question_id': questionId,
+      'episode_id': episodeId,
+      'value': value,
+      'unit': ?unit,
+      'observed_at':
+          '${at.year.toString().padLeft(4, '0')}-${two(at.month)}-'
+          '${two(at.day)}T${two(at.hour)}:${two(at.minute)}:${two(at.second)}',
+    });
+    await _refreshForms();
+    if (isClosed) return;
+    final messages = {...?state.messages[episodeId]}..remove(questionId);
+    final warning = saved?.warning;
+    if (warning != null) messages[questionId] = FieldMessage(warning);
+    emit(state.copyWith(messages: {...state.messages, episodeId: messages}));
+    onSaved?.call(const AnswersSaveResult());
   }
 
   /// An item the server left out with nothing lost: a cleared answer that

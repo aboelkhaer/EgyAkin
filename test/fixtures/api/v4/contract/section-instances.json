@@ -11,6 +11,9 @@
                     "question_id": 1201,
                     "value": "Positive",
                     "other": null,
+                    "unit": null,
+                    "unit_status": null,
+                    "reading_units": null,
                     "state": "answered",
                     "source": "manual",
                     "updated_at": "2026-11-02T08:15:00.000000Z"
@@ -19,6 +22,9 @@
                     "question_id": 1202,
                     "value": "Staphylococcus aureus",
                     "other": null,
+                    "unit": null,
+                    "unit_status": null,
+                    "reading_units": null,
                     "state": "answered",
                     "source": "manual",
                     "updated_at": "2026-11-02T08:15:00.000000Z"
