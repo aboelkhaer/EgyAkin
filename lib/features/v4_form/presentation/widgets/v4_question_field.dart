@@ -64,6 +64,19 @@ class V4QuestionField extends StatelessWidget {
           ? null
           : _withValue(value, other: other));
 
+  /// The options of a select or multiple question. A stored value that is
+  /// not in the question's list stays one until the doctor taps it off.
+  List<String> _optionsWith(Iterable<String> stored) => [
+    ...question.values,
+    for (final v in stored)
+      if (!question.values.contains(v)) v,
+  ];
+
+  void _setOptions(List<String> options, Set<String> picked) => _setValue([
+    for (final o in options)
+      if (picked.contains(o)) o,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     if (question.isComputed) {
@@ -231,7 +244,7 @@ class V4QuestionField extends StatelessWidget {
         final selected = FormValues.texts(value).firstOrNull;
         return _OptionPills(
           questionId: q.id,
-          options: q.values,
+          options: _optionsWith([?selected]),
           selected: {?selected},
           enabled: canEdit,
           onTap: (option) =>
@@ -242,23 +255,18 @@ class V4QuestionField extends StatelessWidget {
         );
       case FormQuestionType.multiple:
         final selected = FormValues.texts(value).toSet();
+        final options = _optionsWith(selected);
         return _OptionPills(
           questionId: q.id,
-          options: q.values,
+          options: options,
           selected: selected,
           multiple: true,
           enabled: canEdit,
-          onSet: (next) => _setValue([
-            for (final o in q.values)
-              if (next.contains(o)) o,
-          ]),
+          onSet: (next) => _setOptions(options, next),
           onTap: (option) {
             final next = {...selected};
             if (!next.remove(option)) next.add(option);
-            _setValue([
-              for (final o in q.values)
-                if (next.contains(o)) o,
-            ]);
+            _setOptions(options, next);
           },
           showOther: selected.any(_isOther),
           other: answer?.other,
