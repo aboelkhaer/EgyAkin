@@ -248,12 +248,29 @@ class PatientOverview {
   final bool followUpDue;
   final List<PatientSuggestion> suggestions;
 
-  /// The episode the footer reviews: the first open one, else the first.
+  /// The episode the footer reviews: the first open one, else the newest
+  /// that has not ended, else the newest (as the server's report picks it).
   PatientEpisode? get mainEpisode {
     for (final e in episodes) {
       if (e.isOpen && !e.isPopulation) return e;
     }
-    return episodes.isEmpty ? null : episodes.first;
+    PatientEpisode? best;
+    for (final e in episodes) {
+      if (e.isPopulation) continue;
+      if (best == null || _isNewer(e, best)) best = e;
+    }
+    return best ?? episodes.firstOrNull;
+  }
+
+  /// Not ended first, then the later start; the list is oldest first, so an
+  /// equal start goes to the later one.
+  static bool _isNewer(PatientEpisode a, PatientEpisode b) {
+    final aEnded = a.status == EpisodeStatus.ended;
+    if (aEnded != (b.status == EpisodeStatus.ended)) return !aEnded;
+    final aStart = a.startedAt;
+    final bStart = b.startedAt;
+    if (aStart == null || bStart == null) return bStart == null;
+    return !aStart.isBefore(bStart);
   }
 
   /// The open episodes a new lab reading can belong to (a stage or a
@@ -300,10 +317,7 @@ class PatientOverview {
               _ => null,
             }
           : null,
-      studyIds: _list(
-        data['studies'],
-        (s) => s is Map ? _str(s['id']) : null,
-      ),
+      studyIds: _list(data['studies'], (s) => s is Map ? _str(s['id']) : null),
       studies: _list(
         data['studies'],
         (s) => s is Map ? _str(s['name']) : _str(s),

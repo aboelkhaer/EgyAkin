@@ -46,6 +46,36 @@ void main() {
     expect(o.suggestions.single.key, 'aki_stage');
   });
 
+  test('with no open episode the main one is the newest', () {
+    PatientEpisode e(String id, String status, String start, {bool pop = false}) =>
+        PatientEpisode.fromJson({
+          'id': id,
+          'name': 'E$id',
+          'status': status,
+          'started_at': start,
+          'is_population': pop,
+        })!;
+    String? main(List<PatientEpisode> list) =>
+        PatientOverview(id: '1', isOwner: true, episodes: list).mainEpisode?.id;
+    expect(
+      main([
+        e('1', 'ended', '2025-01-01'),
+        e('2', 'ended', '2026-01-01'),
+        e('3', 'ended', '2026-02-01', pop: true),
+      ]),
+      '2',
+    );
+    // Not ended goes before a later one that ended.
+    expect(
+      main([e('1', 'submitted', '2025-01-01'), e('2', 'ended', '2026-01-01')]),
+      '1',
+    );
+    expect(
+      main([e('1', 'ended', '2025-01-01'), e('2', 'open', '2024-01-01')]),
+      '2',
+    );
+  });
+
   test('early server (fields still null or empty) reads safely', () {
     final o = PatientOverview.fromResponse(
       _fixture('patient-overview-early.json'),
