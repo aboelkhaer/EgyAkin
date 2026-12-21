@@ -18,9 +18,11 @@
 # - The API host is spread over two files (ApiEndPoint.baseUrl and the
 #   hand-maintained retrofit client api_services.g.dart). They are rewritten
 #   to the target host only for the build and restored right after.
-# - main.dart.js is renamed with a content hash: Hostinger's CDN caches .js
-#   for 7 days whatever the origin says, so an unhashed name would keep old
-#   code in browsers.
+# - The web build is Wasm (skwasm) plus the JavaScript (CanvasKit) fallback.
+#   main.dart.js, main.dart.mjs and main.dart.wasm are renamed with content
+#   hashes: Hostinger's CDN caches .js for 7 days whatever the origin says,
+#   so an unhashed name would keep old code in browsers. The .mjs loader is
+#   JavaScript and is cached the same way.
 set -euo pipefail
 
 ENV_NAME="${1:-}"
@@ -94,7 +96,10 @@ else
 fi
 
 fvm spawn "$FLUTTER_VERSION" pub get
-fvm spawn "$FLUTTER_VERSION" build web --release --no-tree-shake-icons \
+# --wasm emits skwasm (main.dart.wasm + main.dart.mjs) and the CanvasKit
+# JavaScript fallback (main.dart.js). Chromium picks skwasm. Safari and
+# Firefox stay on the JavaScript build (Flutter's default wasm allow-list).
+fvm spawn "$FLUTTER_VERSION" build web --release --wasm --no-tree-shake-icons \
   --base-href "$BASE_HREF" \
   --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}" \
   --dart-define="APPLE_SERVICE_ID=${APPLE_SERVICE_ID}" \
@@ -105,17 +110,48 @@ trap - EXIT
 
 cd build/web
 
-# Cache-bust main.dart.js.
-HASH="$(shasum -a 256 main.dart.js | cut -c1-12)"
-mv main.dart.js "main.dart.${HASH}.js"
-[ -f main.dart.js.map ] && mv main.dart.js.map "main.dart.${HASH}.js.map"
-sed -i.bak "s#\"main.dart.js\"#\"main.dart.${HASH}.js\"#g" flutter_bootstrap.js && rm -f flutter_bootstrap.js.bak
-grep -q "main.dart.${HASH}.js" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.js; check the loader." >&2; exit 1; }
+# Cache-bust the three app entrypoints. flutter_bootstrap.js is the only file
+# that names them; the .mjs loader receives the wasm bytes from that config.
+for required in main.dart.js main.dart.wasm main.dart.mjs; do
+  [ -f "$required" ] || { echo "Missing ${required}. The Wasm build did not emit both the skwasm module and the JavaScript fallback." >&2; exit 1; }
+done
+hash12() { shasum -a 256 "$1" | cut -c1-12; }
+JS_HASH="$(hash12 main.dart.js)"
+WASM_HASH="$(hash12 main.dart.wasm)"
+MJS_HASH="$(hash12 main.dart.mjs)"
+mv main.dart.js "main.dart.${JS_HASH}.js"
+[ -f main.dart.js.map ] && mv main.dart.js.map "main.dart.${JS_HASH}.js.map"
+mv main.dart.wasm "main.dart.${WASM_HASH}.wasm"
+[ -f main.dart.wasm.map ] && mv main.dart.wasm.map "main.dart.${WASM_HASH}.wasm.map"
+mv main.dart.mjs "main.dart.${MJS_HASH}.mjs"
+sed -i.bak \
+  -e "s#\"main.dart.js\"#\"main.dart.${JS_HASH}.js\"#g" \
+  -e "s#\"main.dart.wasm\"#\"main.dart.${WASM_HASH}.wasm\"#g" \
+  -e "s#\"main.dart.mjs\"#\"main.dart.${MJS_HASH}.mjs\"#g" \
+  flutter_bootstrap.js && rm -f flutter_bootstrap.js.bak
+grep -q "main.dart.${JS_HASH}.js" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.js; check the loader." >&2; exit 1; }
+grep -q "main.dart.${WASM_HASH}.wasm" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.wasm; check the loader." >&2; exit 1; }
+grep -q "main.dart.${MJS_HASH}.mjs" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.mjs; check the loader." >&2; exit 1; }
 grep -q "<base href=\"${BASE_HREF}\">" index.html || { echo "index.html has no <base href=\"${BASE_HREF}\">; check web/index.html." >&2; exit 1; }
 
 cat > .htaccess <<HTACCESS
 Options -Indexes
 DirectoryIndex index.html
+
+# Wasm module and its JS loader. A wrong Content-Type makes the browser
+# refuse main.dart.wasm.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .mjs
+</IfModule>
+
+# Multi-threaded skwasm needs cross-origin isolation:
+#   Header always set Cross-Origin-Opener-Policy "same-origin"
+#   Header always set Cross-Origin-Embedder-Policy "credentialless"
+# Those headers are not set. Google Sign-In and Sign in with Apple use
+# popups, and COOP same-origin cuts the popup off from this page. Ably,
+# Apple, and PostHog are also loaded from other origins. Without the
+# headers, Chromium still runs skwasm, in single-threaded mode.
 
 <IfModule mod_headers.c>
 # The app is behind a sign-in: keep it out of search results.
@@ -147,5 +183,7 @@ rsync -az --delete --exclude ".well-known/" --exclude ".DS_Store" -e "ssh" ./ "$
 
 echo "Deployed ${ENV_NAME} (API ${API_HOST}) -> ${SITE}"
 curl -s -o /dev/null -w "index: %{http_code}\n" "${SITE}/"
-curl -s -o /dev/null -w "main.dart.${HASH}.js: %{http_code}\n" "${SITE}/main.dart.${HASH}.js"
+curl -s -o /dev/null -w "main.dart.${JS_HASH}.js: %{http_code}\n" "${SITE}/main.dart.${JS_HASH}.js"
+curl -s -o /dev/null -w "main.dart.${WASM_HASH}.wasm: %{http_code}\n" "${SITE}/main.dart.${WASM_HASH}.wasm"
+curl -s -o /dev/null -w "main.dart.${MJS_HASH}.mjs: %{http_code}\n" "${SITE}/main.dart.${MJS_HASH}.mjs"
 curl -s -o /dev/null -w "https://${OLD_HOST}/: %{http_code} -> %{redirect_url}\n" "https://${OLD_HOST}/"

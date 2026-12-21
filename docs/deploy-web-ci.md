@@ -7,6 +7,26 @@
 | `dev` | `development` | https://test.egyakin.com/app/ | test.egyakin.com |
 | `production` | `main` | https://egyakin.com/app/ | api.egyakin.com |
 
+The app is built with `flutter build web --wasm --base-href /app/`. That output contains two builds, and `flutter_bootstrap.js` picks one in the browser:
+
+| Browser | Build | Renderer |
+|---|---|---|
+| Chrome and Edge | `main.dart.wasm` + `main.dart.mjs` | skwasm |
+| Safari and Firefox | `main.dart.js` | CanvasKit |
+
+Flutter's default allow-list turns Wasm off for Safari and Firefox, so those browsers keep the JavaScript build. No extra flag is required for that fallback.
+
+Skwasm uses one thread unless the response is cross-origin isolated. Multi-threading needs these headers on the document:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: credentialless
+```
+
+`scripts/deploy_web.sh` does not send them. Google Sign-In and Sign in with Apple open popups, and `Cross-Origin-Opener-Policy: same-origin` severs `window.opener`, which those popups use to return the credential. The page also loads Ably, Apple's JS, and PostHog from other origins. `credentialless` is the more permissive embedder policy, and it still requires the opener policy above for `SharedArrayBuffer`. Until sign-in is checked against those headers (or moved to a redirect), Chromium runs skwasm single-threaded. The engine prints a console warning in that mode; the app still starts.
+
+Apache must serve the module as `application/wasm` and the loader as JavaScript. The generated `.htaccess` sets both.
+
 The app is built with `--base-href /app/`. The files still go to `future-web-app/dev` and `future-web-app/prod`; a symlink named `app` in each site's document root points at that folder. The old addresses (app-dev.egyakin.com and app.egyakin.com) serve the same folder, and the uploaded `.htaccess` redirects them to `/app/` with a 301. The script refuses to deploy until `<site>/app/manifest.json` answers, so the symlink must be in place first (`SKIP_APP_PATH_CHECK=1` skips that check).
 
 To run it: **Actions → Deploy web → Run workflow**, choose the branch in "Use workflow from", choose the environment, then **Run workflow**. A production run waits until a required reviewer approves it.
