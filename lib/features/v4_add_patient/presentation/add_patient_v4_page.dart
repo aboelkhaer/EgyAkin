@@ -40,6 +40,9 @@ class PatientApiAddPatient implements AddPatientApi {
       _api.centers(search: search);
 
   @override
+  Future<v4.MyCenters> myCenters() => _api.myCenters();
+
+  @override
   Future<Map<String, List<String>>> registrationOptions() =>
       _api.sectionOptions(AddPatientApi.registrationSectionId);
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_cubit.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_screen.dart';
@@ -72,6 +73,22 @@ class _Api implements AddPatientApi {
   Future<List<v4.Center>> centers({String? search}) async =>
       v4.Center.listFromResponse(_c('centers.json'));
 
+  /// `GET me/centers`; [mainCenter] picks which one is the main (null: none).
+  String? mainCenter = '18';
+  bool myCentersFail = false;
+
+  @override
+  Future<v4.MyCenters> myCenters() async {
+    if (myCentersFail) throw Exception('offline');
+    final all = v4.MyCenters.fromResponse(_c('me-centers.json')).centers;
+    if (mainCenter == null) return const v4.MyCenters();
+    final main = all.firstWhere((c) => c.id == mainCenter);
+    return v4.MyCenters(main: main, centers: [main]);
+  }
+
+  /// Fixture body of a 422; null keeps `patients-create-invalid.json`.
+  Map<String, dynamic>? invalidBody;
+
   /// Section 1's select options (`GET questions/1`); null fails the call.
   Map<String, List<String>>? options = const {
     '2': ['MUH', 'Specialized Medical Hospital', 'Others'],
@@ -87,6 +104,16 @@ class _Api implements AddPatientApi {
     created = body;
     return switch (createStatus) {
       409 => throw _http(409, 'patients-create-duplicate.json'),
+      422 when invalidBody != null => throw PatientApiException.fromDio(
+        DioException(
+          requestOptions: RequestOptions(path: '/'),
+          response: Response(
+            requestOptions: RequestOptions(path: '/'),
+            statusCode: 422,
+            data: invalidBody,
+          ),
+        ),
+      ),
       422 => throw _http(422, 'patients-create-invalid.json'),
       403 => throw _http(403, 'patient-create-training-required.json'),
       _ => '${_c('patients-create.json')['data']['id']}',
@@ -213,7 +240,7 @@ void main() {
         'age': 12,
         'gender': 'male',
         'hospital': 'Mansoura University Hospital',
-        'center_id': '3',
+        'center_id': '18',
         'classifications': [
           {'classification_key': 'aki'},
         ],
@@ -253,6 +280,51 @@ void main() {
         {'classification_key': 'ckd'},
         {'classification_key': 'ckd_g3b'},
       ]);
+      await c.close();
+    });
+
+    test("the doctor's main center is chosen and listed first", () async {
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      // Center 3 comes first by name; the doctor works at 18.
+      expect(c.state.centerId, '18');
+      expect(c.state.centers.map((x) => x.id), ['18', '3']);
+      await c.close();
+    });
+
+    test('no main center: none chosen, create waits for a choice', () async {
+      for (final api in [
+        _Api()..mainCenter = null,
+        _Api()..myCentersFail = true,
+      ]) {
+        final c = _cubit(api);
+        await c.load();
+        c.setId(_id);
+        await _settle();
+        _fillIdentity(c);
+        c
+          ..toggleClassification('aki')
+          ..setConsent(ConsentMethod.verbal);
+        expect(c.state.centerId, isNull);
+        expect(c.state.centers, hasLength(2));
+        expect(c.state.canCreate, isFalse);
+        await c.create();
+        expect(api.created, isNull);
+        c.setCenter('3');
+        expect(c.state.canCreate, isTrue);
+        await c.close();
+      }
+    });
+
+    test('a center chosen while the lists load is kept', () async {
+      final c = _cubit(_Api());
+      const mine = v4.Center(id: '99', name: 'New center');
+      final loading = c.load();
+      c.pickCenter(mine);
+      await loading;
+      expect(c.state.centerId, '99');
+      expect(c.state.centers.map((x) => x.id), contains('99'));
       await c.close();
     });
 
@@ -471,6 +543,44 @@ void main() {
       expect(created, ['45']);
       expect(cubit.state.selected, {'hd', 'ckd'});
       expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('a refused center shows its error under the center block', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..mainCenter = null
+        ..createStatus = 422
+        ..invalidBody = {
+          'message': 'Choose the case center.',
+          'errors': {
+            'center_id': ['Choose the case center.'],
+          },
+        };
+      final (cubit, created, _) = await pump(tester, api);
+      cubit
+        ..setId(_id)
+        ..setName('Ahmed Ali')
+        ..setAge('54')
+        ..setGender('male')
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..goTo(AddPatientV4Step.consent);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-center-required')), findsOneWidget);
+      expect(
+        tester
+            .widget<NLPrimaryButton>(find.byKey(const ValueKey('add-create')))
+            .onPressed,
+        isNull,
+      );
+      await tap(tester, 'center-3');
+      expect(find.byKey(const ValueKey('add-center-required')), findsNothing);
+      await tap(tester, 'add-create');
+      expect(created, isEmpty);
+      expect(find.byKey(const ValueKey('add-center-error')), findsOneWidget);
+      await tap(tester, 'center-18');
+      expect(find.byKey(const ValueKey('add-center-error')), findsNothing);
     }, variant: looks);
 
     testWidgets('hospital and department are pick lists', (tester) async {

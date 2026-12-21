@@ -1009,18 +1009,13 @@ class _ConsentStep extends StatelessWidget {
           style: type.label.copyWith(color: c.text),
         ),
         const SizedBox(height: 8),
-        if (s.centers.isEmpty && pickCenter != null)
+        if (s.centerId == null)
           Text(
             context.tr('Choose the hospital or center of this case.'),
+            key: const ValueKey('add-center-required'),
             style: type.small.copyWith(color: c.muted),
-          )
-        else if (s.centers.isEmpty)
-          Text(
-            context.tr('No center yet. You can add it later from the file.'),
-            style: type.small.copyWith(color: c.muted),
-          )
-        else
-          for (final center in s.centers)
+          ),
+        for (final center in s.centers)
             InkWell(
               key: ValueKey('center-${center.id}'),
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
@@ -1056,6 +1051,11 @@ class _ConsentStep extends StatelessWidget {
                 ),
               ),
             ),
+        if (s.errors['center_id'] != null)
+          NLFieldMessage(
+            key: const ValueKey('add-center-error'),
+            text: s.errors['center_id']!,
+          ),
         if (pickCenter != null)
           Align(
             alignment: AlignmentDirectional.centerStart,

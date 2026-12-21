@@ -23,6 +23,9 @@ abstract class AddPatientApi {
   Future<List<ClassificationNode>> classifications();
   Future<List<Center>> centers({String? search});
 
+  /// The doctor's own centers and main center.
+  Future<MyCenters> myCenters();
+
   /// The section that holds Hospital and Department (v3 section 1).
   static const registrationSectionId = '1';
   static const hospitalQuestionId = '2';
@@ -161,8 +164,15 @@ class AddPatientV4State {
           (guardianName.trim().isNotEmpty &&
               guardianRelation.trim().isNotEmpty));
 
+  /// The server refuses a file without a case center.
+  bool get centerValid => centerId != null;
+
   bool get canCreate =>
-      identityValid && registriesValid && consentValid && !creating;
+      identityValid &&
+      registriesValid &&
+      consentValid &&
+      centerValid &&
+      !creating;
 
   AddPatientV4State copyWith({
     AddPatientV4Step? step,
@@ -273,7 +283,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     await Future.wait([
       _loadTypes(),
       loadTree(),
-      searchCenters(''),
+      loadCenters(),
       _loadOptions(),
     ]);
   }
@@ -343,21 +353,28 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     }
   }
 
-  Future<void> searchCenters(String text) async {
-    try {
-      final centers = await _api.centers(search: text.trim().isEmpty ? null : text);
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          centers: centers,
-          centerId: state.centerId == null && centers.isNotEmpty
-              ? () => centers.first.id
-              : null,
-        ),
-      );
-    } catch (_) {
-      // The center stays optional.
+  /// The doctor's own centers first, then the other centers. Only the
+  /// doctor's main center is chosen for them; without one they must choose.
+  Future<void> loadCenters() async {
+    final (mine, all) = await (
+      _api.myCenters().then<MyCenters?>((m) => m).catchError((_) => null),
+      _api.centers().catchError((_) => const <Center>[]),
+    ).wait;
+    if (isClosed) return;
+    final main = mine?.main;
+    final byId = <String, Center>{};
+    // A center picked while the lists were loading stays listed.
+    for (final c in [?main, ...?mine?.centers, ...state.centers, ...all]) {
+      byId.putIfAbsent(c.id, () => c);
     }
+    emit(
+      state.copyWith(
+        centers: byId.values.toList(),
+        centerId: state.centerId == null && main != null
+            ? () => main.id
+            : null,
+      ),
+    );
   }
 
   // Step 1
@@ -573,7 +590,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       emit(state.copyWith(guardianRelation: v));
   void setConsentPhoto(String? path) =>
       emit(state.copyWith(consentPhoto: () => path));
-  void setCenter(String? id) => emit(state.copyWith(centerId: () => id));
+  void setCenter(String? id) => emit(
+    state.copyWith(centerId: () => id, errors: _without('center_id')),
+  );
 
   /// A center found or requested in the picker: listed (once) and chosen.
   void pickCenter(Center center) => emit(
@@ -584,6 +603,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           if (c.id != center.id) c,
       ],
       centerId: () => center.id,
+      errors: _without('center_id'),
     ),
   );
 
