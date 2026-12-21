@@ -62,7 +62,10 @@ class _Api implements MyResearchApi {
     if (failFix) {
       throw const PatientApiException(
         PatientApiFailure.invalid,
-        message: 'The value is out of range.',
+        message: 'The given data was invalid.',
+        errors: {
+          'value': ['The value is out of range.'],
+        },
       );
     }
     fixes.add((id, value));

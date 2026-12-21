@@ -159,7 +159,10 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _error = (e is PatientApiException ? e.message : null) ?? failed;
+        // 422: why the value was refused.
+        _error = e is PatientApiException
+            ? e.errors['value']?.firstOrNull ?? e.message ?? failed
+            : failed;
       });
     }
   }
