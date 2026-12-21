@@ -169,6 +169,9 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         !state.dates.containsKey(itemId)) {
       return;
     }
+    // A value in another unit is never saved as it stands: only the
+    // doctor's own number over it is.
+    if (on && item.wrongUnit && !state.edited.containsKey(itemId)) return;
     final next = {...state.accepted};
     on ? next.add(itemId) : next.remove(itemId);
     emit(state.copyWith(accepted: next));
@@ -225,7 +228,11 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     } else {
       edited[itemId] = v;
     }
-    emit(state.copyWith(edited: edited, accepted: {...state.accepted, itemId}));
+    // Typing the same number back does not make a wrong-unit value right.
+    final accepted = item.wrongUnit && !edited.containsKey(itemId)
+        ? ({...state.accepted}..remove(itemId))
+        : {...state.accepted, itemId};
+    emit(state.copyWith(edited: edited, accepted: accepted));
   }
 
   void toggleMedication(String id, bool on) {

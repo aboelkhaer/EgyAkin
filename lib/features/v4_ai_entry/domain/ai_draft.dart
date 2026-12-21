@@ -56,6 +56,10 @@ abstract final class AiFlag {
   /// Flags that only tell what the server did: the value is not in doubt.
   static const notes = {unitConverted, fromPercent, undated};
 
+  /// The value is still in another unit than the question's: the server
+  /// never writes it as it stands (apply answers `unit_not_accepted`).
+  static const notSaved = {unitCheck, percentValue};
+
   /// The line shown for [code] (an English key for `context.tr`); null for
   /// a code this app does not know or shows another way.
   static String? message(String code) => switch (code) {
@@ -65,9 +69,11 @@ abstract final class AiFlag {
     dateCheck => 'The date looks wrong. Check the year.',
     lowConfidence => 'The AI was not sure of this value.',
     unitConverted => "Converted to this field's unit.",
-    unitCheck => 'Written in another unit. Check the value.',
+    unitCheck =>
+      'Written in another unit, so it is not saved. Enter it yourself in the right unit.',
     fromPercent => 'Calculated from the percentage and the WBC count.',
-    percentValue => 'This is a percentage, not a count.',
+    percentValue =>
+      'A percentage, not a count, so it is not saved. Enter the count yourself.',
     digitsCheck => 'The number of digits looks wrong.',
     _ => null,
   };
@@ -154,6 +160,9 @@ class AiDraftItem {
   /// A value the doctor must look at: it is never accepted with its whole
   /// section, only one by one.
   bool get doubtful => flags.any((f) => !AiFlag.notes.contains(f));
+
+  /// In another unit than the question's: it cannot be accepted as it is.
+  bool get wrongUnit => flags.any(AiFlag.notSaved.contains);
 
   /// A dated lab reading (`kind: reading`) rather than an answer.
   final bool isReading;

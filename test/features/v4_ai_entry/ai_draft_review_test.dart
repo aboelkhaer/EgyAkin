@@ -234,7 +234,12 @@ void main() {
     final ar =
         jsonDecode(File('assets/translations/ar.json').readAsStringSync())
             as Map<String, dynamic>;
-    for (final code in const ['out_of_range', 'big_change', 'unit_check']) {
+    for (final code in const [
+      'out_of_range',
+      'big_change',
+      'unit_check',
+      'percent_value',
+    ]) {
       expect(ar.containsKey(AiFlag.message(code)), isTrue, reason: code);
     }
   });
@@ -523,6 +528,50 @@ void main() {
       await cubit.close();
     },
   );
+
+  test('a value in another unit cannot be accepted as it stands', () async {
+    final body = _fixture();
+    final sections = (body['data'] as Map)['sections'] as List;
+    final labs = ((sections.first as Map)['items'] as List).first as Map;
+    ((labs['readings'] as List)[0] as Map)
+      ..['flags'] = ['unit_check']
+      ..['unit'] = 'mmol/L';
+    ((sections[1] as Map)['items'] as List).add({
+      'question_id': 91,
+      'question': 'Lactate',
+      'type': 'number',
+      'value': '18',
+      'other': null,
+      'status': 'new',
+      'current': null,
+      'evidence': 'lactate 18 mg/dl',
+      'confidence': 0.9,
+      'flags': ['unit_check'],
+    });
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(api.body));
+    final reading = cubit.state.draft!.items.firstWhere((i) => i.id == '71.0');
+    expect(reading.wrongUnit, isTrue);
+    expect(reading.valueText, '3.2 mmol/L');
+
+    // Not by a tick, not with its section, and a reading has no edit.
+    cubit.toggle('71.0', true);
+    cubit.toggle('91', true);
+    cubit.acceptSection('31');
+    cubit.acceptSection('40');
+    expect(cubit.state.accepted, {'90'});
+
+    // The same number typed back is still in the other unit.
+    cubit.edit('91', '18');
+    expect(cubit.state.accepted, {'90'});
+
+    // The doctor's own number, in the question's unit, is theirs to save.
+    cubit.edit('91', '2');
+    expect(cubit.state.accepted, {'90', '91'});
+    expect(cubit.state.edited, {'91': '2'});
+    await cubit.close();
+  });
 
   test(
     'a suggested date is written only once the doctor confirms it',
