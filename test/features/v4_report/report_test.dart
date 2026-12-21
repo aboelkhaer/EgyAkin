@@ -160,6 +160,11 @@ void main() {
       await cubit.email('p@example.com');
       expect(events, ['report_shared copy', 'report_shared email']);
 
+      // Blur and Save together send it once.
+      api.calls.clear();
+      await Future.wait([cubit.saveNote('Twice'), cubit.saveNote('Twice')]);
+      expect(api.calls, ['note Twice']);
+
       api.failNote = true;
       await cubit.saveNote('Again');
       expect(cubit.state.note, NoteSave.failed);
@@ -314,6 +319,33 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.calls.last, 'note Stop NSAIDs');
       expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
+    }, variant: looks);
+
+    testWidgets('Save sends the note once, without leaving the field', (
+      tester,
+    ) async {
+      final api = _Api();
+      await pump(tester, api);
+      final field = find.byKey(const ValueKey('report-note'));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Stop NSAIDs');
+      await tap(tester, 'report-note-save');
+      expect(api.calls.where((c) => c.startsWith('note')), [
+        'note Stop NSAIDs',
+      ]);
+      expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
+    }, variant: looks);
+
+    testWidgets('a masked report: its note is not edited or saved', (
+      tester,
+    ) async {
+      final api = _Api()..body = _report(masked: true);
+      final cubit = await pump(tester, api);
+      expect(find.byKey(const ValueKey('report-note')), findsNothing);
+      expect(find.byKey(const ValueKey('report-note-save')), findsNothing);
+      expect(find.byKey(const ValueKey('report-note-masked')), findsOneWidget);
+      await cubit.saveNote('From masked text');
+      expect(api.calls.where((c) => c.startsWith('note')), isEmpty);
     }, variant: looks);
 
     testWidgets('not the owner: masked preview, no share, no email', (

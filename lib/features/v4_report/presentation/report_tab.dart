@@ -194,11 +194,23 @@ class _ReportTabState extends State<ReportTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.canEdit) ...[
-              _NoteCard(
-                controller: _note,
-                focusNode: _noteFocus,
-                status: s.note,
-              ),
+              if (report.masked)
+                NLNotice(
+                  key: const ValueKey('report-note-masked'),
+                  text: context.tr(
+                    "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.",
+                  ),
+                  kind: NLNoticeKind.info,
+                  icon: Icons.lock_outline_rounded,
+                )
+              else
+                _NoteCard(
+                  controller: _note,
+                  focusNode: _noteFocus,
+                  status: s.note,
+                  onSave: () =>
+                      context.read<ReportCubit>().saveNote(_note.text),
+                ),
               const SizedBox(height: 12),
             ],
             if (_sentExpiry != null) ...[
@@ -502,11 +514,13 @@ class _NoteCard extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.status,
+    required this.onSave,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final NoteSave status;
+  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -570,6 +584,12 @@ class _NoteCard extends StatelessWidget {
                 ),
               ),
             ),
+          const SizedBox(height: 10),
+          NLSecondaryButton(
+            key: const ValueKey('report-note-save'),
+            label: context.tr('Save'),
+            onPressed: status == NoteSave.saving ? null : onSave,
+          ),
         ],
       ),
     );

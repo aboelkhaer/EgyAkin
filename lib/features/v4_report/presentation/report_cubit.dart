@@ -44,7 +44,8 @@ class ReportState {
       );
 }
 
-/// The Report tab (spec 4.9): preview, the doctor's note (saved on blur),
+/// The Report tab (spec 4.9): preview, the doctor's note (saved on Save
+/// and on blur),
 /// and the owner's share link, email and PDF.
 class ReportCubit extends Cubit<ReportState> {
   ReportCubit(
@@ -63,6 +64,9 @@ class ReportCubit extends Cubit<ReportState> {
   final String patientId;
   final String? episodeId;
   final void Function(String event, Map<String, Object> props) _track;
+
+  /// The note on its way: Save right after a blur sends it once.
+  String? _sendingNote;
 
   Future<void> load() async {
     emit(state.copyWith(loading: true, failed: false));
@@ -89,12 +93,14 @@ class ReportCubit extends Cubit<ReportState> {
     await load();
   }
 
-  /// Saves [text] unless it is what is already saved.
+  /// Saves [text] unless it is what is already saved. Never from a masked
+  /// report: its note has the name taken out, and saving would keep that.
   Future<void> saveNote(String text) async {
     final report = state.report;
-    if (report == null) return;
+    if (report == null || report.masked) return;
     final trimmed = text.trim();
-    if (trimmed == (report.note ?? '')) return;
+    if (trimmed == (_sendingNote ?? report.note ?? '')) return;
+    _sendingNote = trimmed;
     emit(state.copyWith(note: NoteSave.saving));
     try {
       final (saved, at) = await _api.saveNote(
@@ -111,6 +117,8 @@ class ReportCubit extends Cubit<ReportState> {
       );
     } catch (_) {
       if (!isClosed) emit(state.copyWith(note: NoteSave.failed));
+    } finally {
+      if (_sendingNote == trimmed) _sendingNote = null;
     }
   }
 
