@@ -112,7 +112,9 @@ class AddPatientV4Page extends StatelessWidget {
       child: _Prefill(
         typeKey: initialTypeKey,
         id: initialId,
-        child: AddPatientV4Screen(
+        // Under the provider: this page's own context is above the cubit.
+        child: Builder(
+          builder: (context) => AddPatientV4Screen(
         onCreated: (id) {
           final s = context.read<AddPatientV4Cubit>().state;
           unawaited(
@@ -150,6 +152,7 @@ class AddPatientV4Page extends StatelessWidget {
               )
             : null,
       ),
+        ),
       ),
     );
   }
