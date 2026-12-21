@@ -427,9 +427,7 @@ class _AddButton extends StatelessWidget {
 
     // Verified syndicate → Add patient (with email / block guards)
     if (syndicateVerified) {
-      if (!PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
-        return;
-      }
+      if (!HomeActions.canAddPatientOrExplain(context)) return;
 
       if (homeData.isUserBlocked == true) {
         showBlockedDialog(

@@ -581,6 +581,24 @@ class RouteGenerator {
               args.containsKey('currentDoctorRole') &&
               args.containsKey('currentDoctorPoints') &&
               args.containsKey('homeDataModel')) {
+            // v4 keeps the outcome as a section of the patient file.
+            if (PatientApiSwitch.useV4) {
+              final patientId = args['patientId'] as String;
+              return getRoute(
+                RouteSettings(
+                  name: AppRoutes.patientSections,
+                  arguments: <String, dynamic>{
+                    'patientId': patientId,
+                    'currentDoctorModel': args['currentDoctorModel'],
+                    'currentDoctorRole': args['currentDoctorRole'],
+                    'currentDoctorPoints': args['currentDoctorPoints'],
+                    'homeDataModel': args['homeDataModel'],
+                    'isAllDataOpen': false,
+                    'openAt': AnswerPlace.outcome(patientId),
+                  },
+                ),
+              );
+            }
             return MaterialPageRoute(
               builder: (_) => BlocProvider<OutcomeCubit>(
                 create: (context) => di.sl<OutcomeCubit>(),

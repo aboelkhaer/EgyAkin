@@ -60,7 +60,10 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     final next = patient.nextSection?.name?.trim() ?? '';
     final subtitle = [
       context.tr(AppStrings.draftLabel),
-      if (done != null && total != null && total > 0)
+      // v4 says it in one number; sections count something else there.
+      if (patient.completenessPercent case final percent?)
+        context.tr('{n}% complete').replaceAll('{n}', '${percent.round()}')
+      else if (done != null && total != null && total > 0)
         '$done ${context.tr(AppStrings.ofSections)} $total '
             '${context.tr(AppStrings.sectionsLabel)}',
       if (next.isNotEmpty) '${context.tr(AppStrings.nextPrefix)} $next',

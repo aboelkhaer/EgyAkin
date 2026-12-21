@@ -5,6 +5,7 @@
             "code": "71",
             "question_id": 71,
             "label": "Creatinine readings",
+            "group": "lab",
             "unit": "mg/dL",
             "count": 6,
             "latest": {
@@ -17,6 +18,7 @@
             "code": "ckd_cystatin_c",
             "question_id": 1204,
             "label": "Cystatin C",
+            "group": "lab",
             "unit": "mg/L",
             "count": 2,
             "latest": {

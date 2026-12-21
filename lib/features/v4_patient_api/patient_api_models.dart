@@ -92,7 +92,23 @@ class PatientListItem {
     this.followUpDate,
     this.followUpDue = false,
     this.studyBadges = const [],
+    this.isMarked = false,
+    this.submitted = false,
+    this.hasOutcome = false,
+    this.ownerId,
+    this.ownerName,
+    this.lastEgfr,
   });
+
+  /// On the viewer's Marked list.
+  final bool isMarked;
+  final bool submitted;
+  final bool hasOutcome;
+  final String? ownerId;
+  final String? ownerName;
+
+  /// Only sent with `with_egfr=1`.
+  final num? lastEgfr;
 
   /// Short names of the studies the case is enrolled in (`studies`:
   /// [{id, name, short_name}]); absent means none.
@@ -115,7 +131,15 @@ class PatientListItem {
     final id = _str(raw['id']);
     if (id == null) return null;
     final followUp = raw['follow_up'];
+    final owner = raw['owner'];
+    final egfr = raw['last_egfr'];
     return PatientListItem(
+      isMarked: raw['is_marked'] == true,
+      submitted: raw['submitted'] == true,
+      hasOutcome: raw['has_outcome'] == true,
+      ownerId: owner is Map ? _str(owner['id']) : null,
+      ownerName: owner is Map ? _str(owner['name']) : null,
+      lastEgfr: egfr is Map ? _num(egfr['value']) : null,
       id: id,
       isOwner: raw['is_owner'] == true,
       name: _str(raw['name']),

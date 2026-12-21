@@ -2,6 +2,8 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/v4_patient_details.dart';
 
 /// Which list the desktop patients page shows.
 enum DesktopPatientScope { my, all, marked }
@@ -65,7 +67,12 @@ class DesktopPatientsList extends StatelessWidget {
     this.title,
     this.breadcrumbs = const [],
     this.extraActions = const [],
+    this.loadV4,
   });
+
+  /// Reads `GET v4/patients`; null takes the app's own when the v4 patient
+  /// file is on, else the table stays the v3 one.
+  final LoadPatientsPage? loadV4;
 
   /// Page title; null shows "Patients".
   final String? title;
@@ -132,6 +139,21 @@ class DesktopPatientsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final load = loadV4 ?? defaultV4PatientsLoader();
+    if (load == null) return _page(context, null);
+    return V4PatientDetails(
+      load: load,
+      patients: patients,
+      searchFilters: switch (scope) {
+        DesktopPatientScope.my => const {'scope': 'mine'},
+        DesktopPatientScope.all => const {'scope': 'all'},
+        DesktopPatientScope.marked => const {'marked': 1},
+      },
+      builder: _page,
+    );
+  }
+
+  Widget _page(BuildContext context, V4PatientDetailsView? v4) {
     final t = context.tokens;
     return ColoredBox(
       color: t.page,
@@ -176,10 +198,11 @@ class DesktopPatientsList extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (_hasToolbar) _toolbar(context),
-                      if (filterChips.isNotEmpty) _chips(context),
-                      _body(context),
-                      _footer(context),
+                      if (_hasToolbar) _toolbar(context, v4),
+                      if (filterChips.isNotEmpty && v4?.searching != true)
+                        _chips(context),
+                      _body(context, v4),
+                      _footer(context, v4),
                     ],
                   ),
                 ),
@@ -194,7 +217,7 @@ class DesktopPatientsList extends StatelessWidget {
   bool get _hasToolbar =>
       scopes.length > 1 || onSearch != null || onFilter != null || onSort != null;
 
-  Widget _toolbar(BuildContext context) {
+  Widget _toolbar(BuildContext context, V4PatientDetailsView? v4) {
     final t = context.tokens;
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
@@ -218,10 +241,12 @@ class DesktopPatientsList extends StatelessWidget {
           if (onSearch != null)
             SizedBox(
               width: 360,
-              child: _SearchBox(
-                label: context.tr(AppStrings.searchPatients),
-                onTap: onSearch!,
-              ),
+              child: v4 != null
+                  ? V4PatientsSearchField(view: v4)
+                  : _SearchBox(
+                      label: context.tr(AppStrings.searchPatients),
+                      onTap: onSearch!,
+                    ),
             ),
           if (onFilter != null)
             _ToolbarButton(
@@ -272,8 +297,11 @@ class DesktopPatientsList extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body(BuildContext context, V4PatientDetailsView? v4) {
     final t = context.tokens;
+    final searching = v4?.searching == true;
+    final patients = v4?.rows ?? this.patients;
+    final isLoading = searching ? v4!.loading : this.isLoading;
     if (patients.isEmpty) {
       return Container(
         decoration: BoxDecoration(
@@ -283,8 +311,9 @@ class DesktopPatientsList extends StatelessWidget {
         child: isLoading
             ? const _LoadingRows()
             : AppEmptyState(
-                message:
-                    emptyMessage ?? context.tr(AppStrings.noPatientsToShow),
+                message: searching
+                    ? context.tr('No patients match this search')
+                    : emptyMessage ?? context.tr(AppStrings.noPatientsToShow),
               ),
       );
     }
@@ -309,7 +338,12 @@ class DesktopPatientsList extends StatelessWidget {
               minWidth: 130,
             ),
             AppTableColumn(context.tr(AppStrings.egfrLabel), width: 88),
-            AppTableColumn(context.tr(AppStrings.sections), width: 112),
+            AppTableColumn(
+              v4 == null
+                  ? context.tr(AppStrings.sections)
+                  : context.tr('Completeness'),
+              width: 112,
+            ),
             AppTableColumn(context.tr(AppStrings.statusLabel), width: 96),
             AppTableColumn(context.tr(AppStrings.updatedLabel), width: 84),
             AppTableColumn(
@@ -319,7 +353,7 @@ class DesktopPatientsList extends StatelessWidget {
             ),
           ],
           onRowTap: (i) => rowActions.onOpen(patients[i]),
-          rows: [for (final p in patients) _row(context, p)],
+          rows: [for (final p in patients) _row(context, p, v4)],
         ),
         // Sorting or re-filtering keeps the old rows under a thin bar.
         if (isLoading)
@@ -333,7 +367,11 @@ class DesktopPatientsList extends StatelessWidget {
     );
   }
 
-  List<Widget> _row(BuildContext context, PatientHomeDataModel patient) {
+  List<Widget> _row(
+    BuildContext context,
+    PatientHomeDataModel patient,
+    V4PatientDetailsView? v4,
+  ) {
     final t = context.tokens;
     final name = desktopPatientName(patient);
     final submitted = patient.sections?.submitStatus == true;
@@ -346,6 +384,7 @@ class DesktopPatientsList extends StatelessWidget {
     final meta = [
       if (patient.age != null) '${patient.age!.round()}y',
       if (patient.id != null) '#${patient.id}',
+      ?v4?.registries[patient.id],
     ].join(' · ');
     final updated = desktopTimeAgo(
       context,
@@ -355,7 +394,8 @@ class DesktopPatientsList extends StatelessWidget {
     );
     // Same rule as the phone card: Outcome once sections are submitted (or
     // to view one already added); drafts resume on the patient page.
-    final showOutcome = submitted || outcomeDone;
+    // On v4 the outcome is a section of the patient file itself.
+    final showOutcome = v4 == null && (submitted || outcomeDone);
     return [
       Row(
         children: [
@@ -366,14 +406,29 @@ class DesktopPatientsList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.table.copyWith(
-                    color: t.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.table.copyWith(
+                          color: t.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (v4?.marked.contains(patient.id) == true) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.bookmark_rounded,
+                        size: 14,
+                        color: t.primaryText,
+                        semanticLabel: context.tr(AppStrings.marked),
+                      ),
+                    ],
+                  ],
                 ),
                 if (meta.isNotEmpty)
                   Text(
@@ -400,10 +455,16 @@ class DesktopPatientsList extends StatelessWidget {
               style: AppText.secondary,
             ),
       DesktopEgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
-      _SectionsCell(
-        done: patient.sectionsCompleted,
-        total: patient.sectionsTotal,
-      ),
+      if (v4 == null)
+        _SectionsCell(
+          done: patient.sectionsCompleted,
+          total: patient.sectionsTotal,
+        )
+      else
+        _CompletenessCell(
+          percent: patient.completenessPercent,
+          minimumComplete: patient.minimumComplete,
+        ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: submitted
@@ -427,7 +488,9 @@ class DesktopPatientsList extends StatelessWidget {
             AppLink(
               label: showOutcome
                   ? context.tr(AppStrings.outcome)
-                  : context.tr(AppStrings.resumeLabel),
+                  : context.tr(
+                      v4 != null && submitted ? 'Open' : AppStrings.resumeLabel,
+                    ),
               onTap: () => showOutcome
                   ? rowActions.onOutcome(patient)
                   : rowActions.onOpen(patient),
@@ -446,10 +509,12 @@ class DesktopPatientsList extends StatelessWidget {
     ];
   }
 
-  Widget _footer(BuildContext context) {
+  Widget _footer(BuildContext context, V4PatientDetailsView? v4) {
     final t = context.tokens;
-    final shown = patients.length;
-    final total = totalCount;
+    final searching = v4?.searching == true;
+    final shown = v4?.rows.length ?? patients.length;
+    final total = searching ? v4!.total : totalCount;
+    final hasMore = searching ? v4!.hasMore : this.hasMore;
     final showing = total == null || total < shown
         ? '$shown'
         : context
@@ -474,8 +539,8 @@ class DesktopPatientsList extends StatelessWidget {
             AppButton.tinted(
               label: context.tr(AppStrings.loadMore),
               size: AppButtonSize.small,
-              isLoading: isLoadingMore,
-              onPressed: onLoadMore,
+              isLoading: searching ? v4!.loading : isLoadingMore,
+              onPressed: searching ? v4!.onLoadMore : onLoadMore,
             ),
         ],
       ),
@@ -680,6 +745,46 @@ class _SectionsCell extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// v4: how much of the case is filled in; amber below the minimum case.
+class _CompletenessCell extends StatelessWidget {
+  const _CompletenessCell({required this.percent, this.minimumComplete});
+
+  final num? percent;
+  final bool? minimumComplete;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final value = percent;
+    if (value == null) return const Text('—');
+    return Tooltip(
+      message: minimumComplete == false
+          ? context.tr('Below minimum case')
+          : context.tr('Completeness'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${value.round()}%',
+            style: AppText.caption.copyWith(color: t.muted),
+          ),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: LinearProgressIndicator(
+              value: (value / 100).clamp(0, 1).toDouble(),
+              minHeight: 6,
+              backgroundColor: t.primarySoft,
+              color: minimumComplete == false ? t.warning : t.success,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

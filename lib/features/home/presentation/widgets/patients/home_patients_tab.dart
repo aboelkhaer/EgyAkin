@@ -842,10 +842,16 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
 
                   // Toggle badges prefer home totals; list header can use
                   // filter/API totals when a filter is active.
-                  final myCount = homeMyCount > 0
+                  final v4 = PatientApiSwitch.useV4;
+                  final myCount = v4 && myApiTotal != null
+                      ? myApiTotal
+                      : homeMyCount > 0
                       ? homeMyCount
                       : (myApiTotal ?? myApiPatients.length);
-                  final allCount = homeAllCount > 0
+                  final allCount =
+                      v4 && allApiTotal != null && !_usingFilteredResults
+                      ? allApiTotal
+                      : homeAllCount > 0
                       ? homeAllCount
                       : (allApiTotal ?? allApiPatients.length);
 

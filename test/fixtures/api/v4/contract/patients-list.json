@@ -4,7 +4,14 @@
         {
             "id": 45,
             "is_owner": true,
+            "is_marked": true,
             "role": "owner",
+            "owner": {
+                "id": 101,
+                "name": "Dr. Mona Saleh"
+            },
+            "submitted": true,
+            "has_outcome": false,
             "name": "Ahmed Mostafa Ali",
             "age": 54,
             "gender": "male",
@@ -37,12 +44,23 @@
                     "name": "AKI outcomes thesis 2026",
                     "short_name": "AKI-OUT"
                 }
-            ]
+            ],
+            "last_egfr": {
+                "value": 38.2,
+                "date": "2026-11-28"
+            }
         },
         {
             "id": 51,
             "is_owner": false,
+            "is_marked": false,
             "role": "contributor",
+            "owner": {
+                "id": 102,
+                "name": "Dr. Karim Fouad"
+            },
+            "submitted": false,
+            "has_outcome": false,
             "name": "S*** H***** I*******",
             "age": 34,
             "gender": "female",
@@ -66,7 +84,8 @@
                 "date": null,
                 "due": false
             },
-            "studies": []
+            "studies": [],
+            "last_egfr": null
         }
     ],
     "meta": {

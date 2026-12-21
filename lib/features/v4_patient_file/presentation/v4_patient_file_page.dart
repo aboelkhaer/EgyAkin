@@ -549,18 +549,23 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (_openedAt) return;
           final at = widget.openAt;
           _openedAt = true;
-          if (at == null || !at.isExact) return;
+          if (at == null || at.sectionId == null || at.questionId == null) {
+            return;
+          }
           final navigator = Navigator.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
+            final episode = at.episodeId;
             unawaited(
-              _goToField(
-                context,
-                navigator,
-                at.episodeId!,
-                at.sectionId!,
-                at.questionId!,
-              ),
+              episode == null
+                  ? _goToSection(context, navigator, at)
+                  : _goToField(
+                      context,
+                      navigator,
+                      episode,
+                      at.sectionId!,
+                      at.questionId!,
+                    ),
             );
           });
         },
@@ -897,6 +902,36 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   /// Opens one section of the Data tab at a question (Review "Go to field",
   /// "Add missing" after submit). [episodeLocked]: only a patient-level
   /// section can still be edited.
+  /// A place without its episode (Add outcome): the first open episode that
+  /// has the section. The file just stays open when none does.
+  Future<void> _goToSection(
+    BuildContext context,
+    NavigatorState navigator,
+    AnswerPlace at,
+  ) async {
+    final data = _dataOf(context);
+    if (data == null) return;
+    bool loading(DataTabState s) =>
+        s.forms.values.any((f) => f is EpisodeFormLoading);
+    if (loading(data.state)) {
+      await data.stream.firstWhere(
+        (s) => !loading(s),
+        orElse: () => data.state,
+      );
+    }
+    if (!mounted || !context.mounted) return;
+    for (final e in data.state.episodes) {
+      if (!e.isOpen || data.sectionOf(e.id, at.sectionId!) == null) continue;
+      return _goToField(
+        context,
+        navigator,
+        e.id,
+        at.sectionId!,
+        at.questionId!,
+      );
+    }
+  }
+
   Future<void> _goToField(
     BuildContext context,
     NavigatorState navigator,

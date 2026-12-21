@@ -1984,5 +1984,10 @@
   "Add signed consent photo": "Add signed consent photo",
   "Signed consent photo": "Signed consent photo",
   "Couldn't open the camera.": "Couldn't open the camera.",
-  "No comments yet. Start the discussion.": "No comments yet. Start the discussion."
+  "No comments yet. Start the discussion.": "No comments yet. Start the discussion.",
+  "Name, hospital or case number": "Name, hospital or case number",
+  "No patients match this search": "No patients match this search",
+  "You can add patients after your syndicate card is approved.": "You can add patients after your syndicate card is approved.",
+  "Your account can't add patients. Ask the EGYAKIN team for access.": "Your account can't add patients. Ask the EGYAKIN team for access.",
+  "{n}% complete": "{n}% complete"
 }

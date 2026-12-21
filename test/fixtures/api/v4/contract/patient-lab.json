@@ -16,19 +16,22 @@
                 "value": 131.0,
                 "date": "2026-11-01",
                 "observed_at": "2026-11-01 08:00:00",
-                "out_of_range": "low"
+                "out_of_range": "low",
+                "moment": null
             },
             {
                 "value": 135.0,
                 "date": "2026-11-15",
                 "observed_at": "2026-11-15 08:00:00",
-                "out_of_range": null
+                "out_of_range": null,
+                "moment": null
             },
             {
                 "value": 139.0,
                 "date": "2026-11-28",
                 "observed_at": "2026-11-28 08:00:00",
-                "out_of_range": null
+                "out_of_range": null,
+                "moment": null
             }
         ],
         "empty": false,

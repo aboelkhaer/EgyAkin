@@ -1998,5 +1998,10 @@
   "Add signed consent photo": "إضافة صورة الموافقة الموقعة",
   "Signed consent photo": "صورة الموافقة الموقعة",
   "Couldn't open the camera.": "تعذر فتح الكاميرا.",
-  "No comments yet. Start the discussion.": "لا توجد تعليقات بعد. ابدأ النقاش."
+  "No comments yet. Start the discussion.": "لا توجد تعليقات بعد. ابدأ النقاش.",
+  "Name, hospital or case number": "الاسم أو المستشفى أو رقم الحالة",
+  "No patients match this search": "لا يوجد مرضى بهذا البحث",
+  "You can add patients after your syndicate card is approved.": "يمكنك إضافة المرضى بعد الموافقة على كارنيه النقابة.",
+  "Your account can't add patients. Ask the EGYAKIN team for access.": "حسابك لا يملك صلاحية إضافة المرضى. تواصل مع فريق EGYAKIN.",
+  "{n}% complete": "مكتمل {n}%"
 }

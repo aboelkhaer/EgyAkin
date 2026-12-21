@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
+import 'package:egy_akin/features/v4_patients_list/presentation/v4_patient_details.dart';
 
 /// eGFR colour: under 30 red, 30–59 amber, 60 and over green.
 Color egfrColor(AppPalette t, num egfr) {
@@ -21,7 +23,11 @@ class DesktopPatientsTable extends StatefulWidget {
     this.allCount,
     this.maxRows = 8,
     this.showAllTab = true,
+    this.loadV4,
   });
+
+  /// As on [DesktopPatientsList.loadV4].
+  final LoadPatientsPage? loadV4;
 
   /// Totals from home (`doctor_patient_count`, `all_patient_count`); the
   /// lists hold only the latest few.
@@ -47,12 +53,40 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
 
   bool get _isAll => widget.showAllTab && _tab == 1;
 
+  late List<PatientHomeDataModel> _shown = _pick();
+
+  List<PatientHomeDataModel> _pick() =>
+      (_isAll ? widget.allPatients : widget.myPatients)
+          .take(widget.maxRows)
+          .toList();
+
+  @override
+  void didUpdateWidget(DesktopPatientsTable old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.myPatients, widget.myPatients) ||
+        !identical(old.allPatients, widget.allPatients) ||
+        old.showAllTab != widget.showAllTab) {
+      _shown = _pick();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final load = widget.loadV4 ?? defaultV4PatientsLoader();
+    if (load == null) return _card(context, _shown, v4: false);
+    return V4PatientDetails(
+      load: load,
+      patients: _shown,
+      builder: (context, view) => _card(context, view.rows, v4: true),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    List<PatientHomeDataModel> patients, {
+    required bool v4,
+  }) {
     final t = context.tokens;
-    final patients = (_isAll ? widget.allPatients : widget.myPatients)
-        .take(widget.maxRows)
-        .toList();
 
     final myTotal = widget.myCount ?? widget.myPatients.length;
     final allTotal = widget.allCount ?? widget.allPatients.length;
@@ -78,7 +112,10 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                 withCount(context.tr(AppStrings.allPatients), allTotal),
               ],
               selectedIndex: _tab,
-              onChanged: (index) => setState(() => _tab = index),
+              onChanged: (index) => setState(() {
+                _tab = index;
+                _shown = _pick();
+              }),
             )
           : null,
       child: patients.isEmpty
@@ -125,7 +162,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                   ),
                   rows: [
                     for (final patient in patients)
-                      _row(context, t, patient, compact: compact),
+                      _row(context, t, patient, compact: compact, v4: v4),
                   ],
                 );
               },
@@ -138,6 +175,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
     AppPalette t,
     PatientHomeDataModel patient, {
     required bool compact,
+    required bool v4,
   }) {
     final hospital = patient.hospital?.trim() ?? '';
     final submitted = patient.sections?.submitStatus == true;
@@ -200,11 +238,17 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
           children: [
             // Same rule as the phone card: Outcome opens once sections are
             // submitted, or to view an outcome already added.
+            // On v4 it is a section of the patient file.
             Opacity(
-              opacity: submitted || outcomeDone ? 1 : 0.4,
+              opacity: submitted || outcomeDone || v4 ? 1 : 0.4,
               child: AppLink(
-                label: context.tr(AppStrings.outcome),
-                onTap: submitted || outcomeDone
+                label: context.tr(v4 ? 'Open' : AppStrings.outcome),
+                onTap: v4
+                    ? () => widget.actions.onPatientTap(
+                          patient,
+                          isAllDataOpen: _isAll,
+                        )
+                    : submitted || outcomeDone
                     ? () => widget.actions.onOutcomeTap(
                           patient,
                           isAllDataOpen: _isAll,
