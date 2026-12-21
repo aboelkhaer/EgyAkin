@@ -273,15 +273,17 @@ class MedicationOptions {
   }
 
   /// What the server takes for a field with this [list]: an option's
-  /// value, or the text [stored] on the row already (v3 rows). Anything
-  /// else is left out, else the whole save is refused.
+  /// value, the text [stored] on the row already (v3 rows), or the chosen
+  /// directory drug's [own] value. Anything else is left out, else the whole
+  /// save is refused.
   static String? allowed(
     List<MedicationOption> list,
     String? value, {
     String? stored,
+    String? own,
   }) => list.isEmpty || value == null || value == stored
       ? value
-      : find(list, value)?.value;
+      : find(list, value)?.value ?? (value == own ? value : null);
 
   final Map<String, List<MedicationOption>> byType;
 

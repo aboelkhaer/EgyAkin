@@ -1,4 +1,5 @@
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_medications/presentation/drug_card_sheet.dart';
@@ -581,7 +582,7 @@ void main() {
       'routes': [MedicationOption(value: 'iv', label: 'IV')],
     });
 
-    testWidgets('form and route outside the lists are shown, not sent', (
+    testWidgets('the chosen drug’s own form and route are sent', (
       tester,
     ) async {
       final saved = await editOld(
@@ -598,7 +599,43 @@ void main() {
         },
       );
       expect(saved!.form, 'tab', reason: '“tablet” is the Tablet option');
-      expect(saved.route, isNull);
+      expect(saved.route, 'oral', reason: 'the drug’s own value');
+    });
+
+    test('a value of neither the list, the row nor the drug is left out', () {
+      String? allowed(String v, {String? own}) =>
+          MedicationOptions.allowed(lists.routes, v, stored: 'im', own: own);
+      expect(allowed('oral'), isNull);
+      expect(allowed('oral', own: 'oral'), 'oral');
+      expect(allowed('im'), 'im');
+      expect(allowed('IV'), 'iv');
+    });
+
+    testWidgets('a refused form or route shows under its field', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: _Api(),
+          options: lists,
+          setting: MedicationSetting.current,
+          initial: Medication.fromJson(old),
+          save: (_) async => throw const PatientApiException(
+            PatientApiFailure.invalid,
+            message: 'The given data was invalid.',
+            errors: {
+              'form': ['Choose a form from the list.'],
+            },
+          ),
+        ),
+        look: const _Look(390),
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
+      await tester.tap(find.byKey(const ValueKey('med-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('med-form-error')), findsOneWidget);
+      expect(find.byKey(const ValueKey('med-route-error')), findsNothing);
     });
 
     testWidgets('an edit keeps the text stored on an old row', (tester) async {

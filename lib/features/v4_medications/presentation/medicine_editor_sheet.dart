@@ -87,8 +87,15 @@ class _MedicineEditorState extends State<MedicineEditor> {
 
   /// The picked drug, to follow a change of strength.
   PickedDrug? _picked;
+
+  /// The chosen directory drug's own form and route: accepted as they are.
+  String? _drugForm;
+  String? _drugRoute;
   bool _saving = false;
   String? _error;
+
+  /// 422 lines under the fields, by the server's key (`form`, `route`).
+  Map<String, String> _fieldErrors = const {};
 
   Future<void> _pickDrug() async {
     final picked = await showDrugPicker(
@@ -109,6 +116,8 @@ class _MedicineEditorState extends State<MedicineEditor> {
       _strength = p?.strength ?? _strength;
       _form = p?.form ?? _form;
       _route = p?.route ?? _route;
+      _drugForm = _drugId == null ? null : p?.form;
+      _drugRoute = _drugId == null ? null : p?.route;
       _strengths = {
         for (final q in picked.generic?.products ?? const <DrugProduct>[])
           ?q.strength,
@@ -137,6 +146,8 @@ class _MedicineEditorState extends State<MedicineEditor> {
       if (same == null) _name = generic.nameFor(lang);
       _form = same?.form ?? _form;
       _route = same?.route ?? _route;
+      _drugForm = same?.form;
+      _drugRoute = same?.route;
     });
   }
 
@@ -158,6 +169,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
     setState(() {
       _saving = true;
       _error = null;
+      _fieldErrors = const {};
     });
     final o = widget.options;
     final initial = widget.initial;
@@ -173,11 +185,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
             o.forms,
             _form,
             stored: initial?.form,
+            own: _drugForm,
           ),
           route: MedicationOptions.allowed(
             o.routes,
             _route,
             stored: initial?.route,
+            own: _drugRoute,
           ),
           dose: _dose.trim().isEmpty ? null : _dose.trim(),
           doseUnit: _doseUnit,
@@ -198,6 +212,11 @@ class _MedicineEditorState extends State<MedicineEditor> {
       if (!mounted) return;
       setState(() {
         _saving = false;
+        _fieldErrors = {
+          if (e is PatientApiException)
+            for (final key in const ['form', 'route'])
+              key: ?e.errors[key]?.firstOrNull,
+        };
         _error = e is PatientApiException && e.message != null
             ? e.message
             : centersErrorText(context, e);
@@ -225,6 +244,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
       ValueChanged<String?> onChanged, {
       String? freeLabel,
       String? stored,
+      String? own,
     }) {
       if (list.isEmpty) {
         return NLTextField(
@@ -245,7 +265,12 @@ class _MedicineEditorState extends State<MedicineEditor> {
                   key: ValueKey('med-$key-other'),
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    MedicationOptions.allowed(list, value, stored: stored) ==
+                    MedicationOptions.allowed(
+                              list,
+                              value,
+                              stored: stored,
+                              own: own,
+                            ) ==
                             null
                         ? context
                               .tr(
@@ -449,7 +474,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
             _form,
             (v) => setState(() => _form = v),
             stored: widget.initial?.form,
+            own: _drugForm,
           ),
+          if (_fieldErrors['form'] case final text?)
+            NLFieldMessage(key: const ValueKey('med-form-error'), text: text),
           title(context.tr('Route')),
           options(
             'route',
@@ -457,7 +485,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
             _route,
             (v) => setState(() => _route = v),
             stored: widget.initial?.route,
+            own: _drugRoute,
           ),
+          if (_fieldErrors['route'] case final text?)
+            NLFieldMessage(key: const ValueKey('med-route-error'), text: text),
           title(context.tr('Frequency')),
           options(
             'frequency',
