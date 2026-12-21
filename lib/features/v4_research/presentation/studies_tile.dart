@@ -14,7 +14,6 @@ import 'snapshot_study.dart' show ResearchTrack;
 void _defaultTrack(String event, Map<String, Object> props) =>
     unawaited(AppAnalytics.track(event, props));
 
-final _day = intl.DateFormat('d MMM yyyy');
 
 /// The patient file's "Studies" tile (spec 5.2): per study the group,
 /// date, consent, "X of Y", visits (done / next / later), Open study
@@ -200,7 +199,7 @@ class _StudiesTileState extends State<StudiesTile> {
     final type = context.nlType;
     final details = [
       ?e.group,
-      if (e.enrolledAt != null) _day.format(e.enrolledAt!.toLocal()),
+      if (e.enrolledAt != null) context.nlDates().format(e.enrolledAt!.toLocal()),
       context.tr(e.consent ? 'Consent given' : 'No consent yet'),
       if (e.enrolled != null)
         e.target == null
@@ -223,7 +222,7 @@ class _StudiesTileState extends State<StudiesTile> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NLOwnText(
                   e.name,
                   style: type.body.copyWith(
                     color: c.text,
@@ -338,7 +337,7 @@ class _StudiesTileState extends State<StudiesTile> {
             Text(
               [
                 label,
-                if (date != null) _day.format(date.toLocal()),
+                if (date != null) context.nlDates().format(date.toLocal()),
               ].join(' · '),
               style: type.small.copyWith(color: color),
             ),

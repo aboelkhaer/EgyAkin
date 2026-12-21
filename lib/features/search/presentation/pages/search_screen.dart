@@ -131,7 +131,7 @@ class _SearchScreenState extends State<SearchScreen>
           AppPermissions.viewPatientOptionInHomeSearch) &&
       isVerifiedUser(widget.isSyndicateCardRequired);
 
-  Future<void> _runSearch(SearchCubit cubit) async {
+  Future<void> _runSearch(SearchCubit cubit, {bool typing = false}) async {
     if (!widget.patientsOnly &&
         cubit.dose &&
         cubit.searchController.text.trim().isNotEmpty) {
@@ -140,6 +140,11 @@ class _SearchScreenState extends State<SearchScreen>
       );
       if (!mounted) return;
       if (!hasPermission) {
+        // Asked for with Enter or the button only.
+        if (typing) {
+          cubit.showHint();
+          return;
+        }
         showCustomDialog(
           context: context,
           title: context.tr(AppStrings.attention),
@@ -219,6 +224,7 @@ class _SearchScreenState extends State<SearchScreen>
           showFilters: _canSearchPatients && !widget.patientsOnly,
           hint: _hint(context),
           onSearch: () => _runSearch(cubit),
+          onSearchTyping: () => _runSearch(cubit, typing: true),
           onOpenPatient: _openPatient,
           onOutcome: _openOutcome,
           onAddComment: _openComments,

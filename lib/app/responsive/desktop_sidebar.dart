@@ -414,8 +414,8 @@ class _SidebarContent extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _DoctorCard(
-              name: _doctorName(doctor),
-              detail: _doctorDetail(doctor, home),
+              name: _doctorName(context, doctor),
+              detail: _doctorDetail(context, doctor, home),
               selected: selected == DesktopDestination.profile,
               onTap: () => _open(DesktopDestination.profile, context),
             ),
@@ -431,19 +431,25 @@ class _SidebarContent extends StatelessWidget {
     orElse: () => 0,
   );
 
-  static String _doctorName(DoctorModel doctor) {
+  static String _doctorName(BuildContext context, DoctorModel doctor) {
     final name = [
       doctor.firstName,
       doctor.lastName,
     ].whereType<String>().where((part) => part.trim().isNotEmpty).join(' ');
-    return name.isEmpty ? '' : 'Dr. $name';
+    return name.isEmpty ? '' : '${context.tr('Dr.')} $name';
   }
 
-  static String _doctorDetail(DoctorModel doctor, HomeModelResponse home) {
+  static String _doctorDetail(
+    BuildContext context,
+    DoctorModel doctor,
+    HomeModelResponse home,
+  ) {
     final parts = <String>[
       if ((doctor.specialty ?? '').trim().isNotEmpty) doctor.specialty!.trim(),
       if ((home.doctorPatientCount ?? '').trim().isNotEmpty)
-        '${home.doctorPatientCount} pts',
+        context
+            .tr('{n} pts')
+            .replaceAll('{n}', home.doctorPatientCount!.trim()),
     ];
     return parts.join(' · ');
   }

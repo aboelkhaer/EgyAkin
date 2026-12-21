@@ -28,6 +28,7 @@ import 'package:egy_akin/features/marked_patients/presentation/pages/marked_pati
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_page.dart';
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/routes/slide_from_right_page_route.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop_components_gallery.dart';
 import 'package:flutter/cupertino.dart';
@@ -189,7 +190,7 @@ class RouteGenerator {
 
   /// A browser can open (or refresh) the app on any route, but routes need
   /// arguments only an in-app push provides. Start at splash unless the URL is
-  /// a deep link.
+  /// a deep link; home then opens the page again ([WebStartPage]).
   static Route<dynamic> getInitialRoute(String initialRoute) {
     // On web the initial route is the browser path, query included: links
     // shared on Facebook or WhatsApp come back with ?fbclid=… or ?utm_…,
@@ -198,13 +199,18 @@ class RouteGenerator {
     if (!kReleaseMode && routeName == AppRoutes.devComponents) {
       return getRoute(const RouteSettings(name: AppRoutes.devComponents));
     }
+    if (!_deepLinkRoute.hasMatch(routeName)) {
+      WebStartPage.remember(initialRoute);
+    }
     return getRoute(RouteSettings(
       name: _deepLinkRoute.hasMatch(routeName) ? routeName : AppRoutes.splash,
     ));
   }
 
-  static Route<dynamic> getRoute(RouteSettings settings) =>
-      RouteLayout.tag(_buildRoute(settings), settings.name);
+  static Route<dynamic> getRoute(RouteSettings settings) => WebAddress.tag(
+        RouteLayout.tag(_buildRoute(settings), settings.name),
+        WebAddress.forSettings(settings),
+      );
 
   static Route<dynamic> _buildRoute(RouteSettings settings) {
     // Check if this is a deep link pattern (just a number or /post/number)
@@ -482,6 +488,8 @@ class RouteGenerator {
                   openAt: args['openAt'] is AnswerPlace
                       ? args['openAt'] as AnswerPlace
                       : null,
+                  initialTab: args['openTab'] as String?,
+                  openLabsTable: args['openLabsTable'] == true,
                   openSections: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: sections),
                   ),

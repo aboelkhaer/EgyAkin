@@ -81,6 +81,8 @@ Future<PatientFileCubit> _pump(
   List<PatientFileTab> tabs = const [],
   String? labsTabKey,
   VoidCallback? onAllLabs,
+  String? initialTab,
+  ValueChanged<String?>? onTab,
 }) async {
   final look = _looks.currentValue!;
   final size = Size(look.width, 1400);
@@ -118,6 +120,8 @@ Future<PatientFileCubit> _pump(
                 tabs: tabs,
                 labsTabKey: labsTabKey,
                 onAllLabs: onAllLabs,
+                initialTab: initialTab,
+                onTab: onTab,
               ),
             ),
           ),
@@ -130,6 +134,30 @@ Future<PatientFileCubit> _pump(
 }
 
 void main() {
+  testWidgets('starts on the tab in the address and tells of a change', (
+    tester,
+  ) async {
+    final told = <String?>[];
+    await _pump(
+      tester,
+      _Repo('patient-overview.json'),
+      initialTab: 'data',
+      onTab: told.add,
+      tabs: [
+        PatientFileTab(
+          key: 'data',
+          label: 'Data',
+          builder: (_) => const Text('data tab body'),
+        ),
+      ],
+    );
+    expect(find.text('data tab body'), findsOneWidget);
+    await tester.tap(find.text('Overview'));
+    await tester.pumpAndSettle();
+    expect(find.text('data tab body'), findsNothing);
+    expect(told, [null]);
+  }, variant: _looks);
+
   testWidgets('full file: header, summary bar, cards, review', (tester) async {
     PatientEpisode? reviewed;
     PatientEpisode? filled;

@@ -190,7 +190,7 @@ class _RecordRow extends StatelessWidget {
     final title = [
       date == null
           ? context.tr('No date')
-          : intl.DateFormat('d MMM yyyy').format(date),
+          : context.nlDates().format(date),
       ?kind,
     ].join(' · ');
     return InkWell(
@@ -224,7 +224,7 @@ class _RecordRow extends StatelessWidget {
                 children: [
                   Text(title, style: type.label.copyWith(color: c.text)),
                   if (detail != null)
-                    Text(
+                    NLOwnText(
                       detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -334,7 +334,7 @@ class _RecordSheetState extends State<RecordSheet> {
                   ltr: true,
                   initialValue: _date == null
                       ? ''
-                      : intl.DateFormat('d MMM yyyy').format(_date!),
+                      : context.nlDates().format(_date!),
                   suffixIcon: const Icon(Icons.calendar_today_rounded),
                   onTap: editable ? _pickDate : null,
                 ),

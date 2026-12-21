@@ -200,7 +200,7 @@ class _OutOfRangeStrip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text(
+                          child: NLOwnText(
                             i.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -224,7 +224,7 @@ class _OutOfRangeStrip extends StatelessWidget {
                         if (i.date != null) ...[
                           const SizedBox(width: 4),
                           Text(
-                            intl.DateFormat('d MMM').format(i.date!),
+                            context.nlDates('d MMM').format(i.date!),
                             style: type.small.copyWith(
                               fontSize: 12,
                               color: c.muted,
@@ -324,7 +324,7 @@ class _Chips extends StatelessWidget {
             ListTile(
               key: ValueKey('lab-more-${l.code}'),
               contentPadding: EdgeInsets.zero,
-              title: Text(
+              title: NLOwnText(
                 l.label,
                 style: sheet.nlType.body.copyWith(color: sheet.nl.text),
               ),
@@ -528,7 +528,7 @@ class _ValuesCard extends StatelessWidget {
     final type = context.nlType;
     final s = state.series;
     if (s == null || s.isEmpty) return const SizedBox.shrink();
-    final fmt = intl.DateFormat('d MMM yyyy');
+    final fmt = context.nlDates();
     final normal = rangeText(s.refMin, s.refMax);
     return NLCard(
       key: const ValueKey('lab-values'),

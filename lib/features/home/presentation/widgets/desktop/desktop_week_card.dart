@@ -13,7 +13,7 @@ class DesktopWeekCard extends StatelessWidget {
     final from = DateTime.tryParse(summary.from ?? '');
     final to = DateTime.tryParse(summary.to ?? '');
     if (from == null || to == null) return null;
-    final format = DateFormat('MMM d', locale);
+    final format = DateFormat('MMM d', locale)..useNativeDigits = false;
     return '${format.format(from)} – ${format.format(to)}';
   }
 

@@ -58,7 +58,10 @@ class _HomeHeaderState extends State<HomeHeader> {
 
   String _dateLabel(BuildContext context) {
     final localeCode = context.currentLocale?.languageCode ?? 'en';
-    return DateFormat('EEE, MMM d', localeCode).format(DateTime.now());
+    // The app writes numbers in Latin digits, in Arabic too.
+    final format = DateFormat('EEE, MMM d', localeCode)
+      ..useNativeDigits = false;
+    return format.format(DateTime.now());
   }
 
   String _initials() {

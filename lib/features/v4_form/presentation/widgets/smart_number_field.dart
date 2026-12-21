@@ -179,7 +179,7 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: NLOwnText(
                     message,
                     key: ValueKey('smart-number-message-${widget.questionId}'),
                     style: type.small.copyWith(

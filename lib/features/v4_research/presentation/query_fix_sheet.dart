@@ -191,7 +191,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
       final d = DateTime.tryParse('${timestamp ?? ''}');
       return d == null
           ? context.tr('No date')
-          : intl.DateFormat('d MMM yyyy').format(d);
+          : context.nlDates().format(d);
     }
 
     void pick(int i) => setState(() {
@@ -238,7 +238,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
                 Icon(Icons.event_outlined, size: 18, color: c.muted),
                 const SizedBox(width: 8),
                 Text(
-                  intl.DateFormat('d MMM yyyy').format(_date),
+                  context.nlDates().format(_date),
                   style: type.small.copyWith(color: c.text),
                 ),
               ],
@@ -300,7 +300,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
             openCase,
           ] else ...[
             if (_isReadings) ...[
-              Text(
+              NLOwnText(
                 q.question,
                 style: type.label.copyWith(color: c.text),
               ),

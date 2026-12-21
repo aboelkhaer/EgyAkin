@@ -63,7 +63,7 @@ class _Step extends StatelessWidget {
       JourneyState.due => context.tr('Due'),
     };
     final detail = [
-      if (j.date != null) intl.DateFormat('d MMM yyyy').format(j.date!),
+      if (j.date != null) context.nlDates().format(j.date!),
       ?status,
     ].join(' · ');
     final row = IntrinsicHeight(
@@ -97,7 +97,7 @@ class _Step extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  NLOwnText(
                     j.label,
                     style: type.small.copyWith(
                       color: j.state == JourneyState.suggested
@@ -109,7 +109,7 @@ class _Step extends StatelessWidget {
                     ),
                   ),
                   if (detail.isNotEmpty)
-                    Text(
+                    NLOwnText(
                       detail,
                       style: type.small.copyWith(
                         fontSize: 12,

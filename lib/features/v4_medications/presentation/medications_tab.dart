@@ -349,7 +349,7 @@ class _SettingCard extends StatelessWidget {
 }
 
 String _dates(BuildContext context, Medication m) {
-  final f = intl.DateFormat('d MMM yyyy');
+  final f = context.nlDates();
   final start = m.startDate == null ? '' : f.format(m.startDate!);
   final end = m.ongoing && m.endDate == null
       ? context.tr('Ongoing')
@@ -406,7 +406,7 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  NLOwnText(
                     m.title,
                     style: type.label.copyWith(
                       color: m.isActive ? c.text : c.muted,
@@ -416,7 +416,7 @@ class _Row extends StatelessWidget {
                     ),
                   ),
                   if (detail.isNotEmpty)
-                    Text(
+                    NLOwnText(
                       detail,
                       style: type.small.copyWith(fontSize: 13, color: c.muted),
                     ),
@@ -469,7 +469,7 @@ class _Table extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
-    final f = intl.DateFormat('d MMM yyyy');
+    final f = context.nlDates();
     TextStyle head = type.small.copyWith(fontSize: 12, color: c.muted);
     TextStyle cell = type.small.copyWith(color: c.text);
     Widget pad(Widget w) => Padding(
@@ -507,7 +507,7 @@ class _Table extends StatelessWidget {
                 child: pad(
                   InkWell(
                     onTap: canEdit ? () => onEdit(m) : null,
-                    child: Text(
+                    child: NLOwnText(
                       m.title,
                       style: cell.copyWith(
                         fontWeight: FontWeight.w600,
@@ -634,7 +634,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
           const SizedBox(height: 14),
           NLSecondaryButton(
             key: const ValueKey('stop-date'),
-            label: intl.DateFormat('d MMM yyyy').format(_date),
+            label: context.nlDates().format(_date),
             onPressed: () async {
               final now = DateTime.now();
               final d = await showDatePicker(

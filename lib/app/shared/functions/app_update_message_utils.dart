@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import '../../../exports.dart';
 
 /// Controls the in-app "What's New" dialog shown on Home.
@@ -7,7 +8,9 @@ import '../../../exports.dart';
 class AppUpdateMessageUtils {
   AppUpdateMessageUtils._();
 
-  static const int currentVersion = 12;
+  /// The v4 screens are announced once they are on, also to doctors who
+  /// already closed the message before.
+  static int get currentVersion => PatientApiSwitch.useV4 ? 13 : 12;
 
   static Future<bool> shouldShow(AppPreferences prefs) async {
     final dismissedVersion =

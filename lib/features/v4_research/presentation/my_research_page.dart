@@ -374,7 +374,7 @@ class _MyResearchPageState extends State<MyResearchPage> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: NLOwnText(
                       s.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

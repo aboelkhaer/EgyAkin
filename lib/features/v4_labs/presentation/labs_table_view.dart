@@ -148,7 +148,7 @@ class LabsTableView extends StatelessWidget {
           );
         }
         final rows = t.rowsWithReadings;
-        final dates = intl.DateFormat('d MMM yy');
+        final dates = context.nlDates('d MMM yy');
         Widget head(String text, {Key? key, Color? fill, double? width}) =>
             Container(
               key: key,
@@ -181,7 +181,7 @@ class LabsTableView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NLOwnText(
                       r.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

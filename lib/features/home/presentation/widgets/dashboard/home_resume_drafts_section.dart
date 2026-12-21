@@ -130,7 +130,7 @@ class _PrimaryDraftCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NLOwnText(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -261,7 +261,7 @@ class _SecondaryDraftRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NLOwnText(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

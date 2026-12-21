@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
@@ -40,16 +41,27 @@ class HomeV4Navigation {
   ResearchApi? get _savedFilters =>
       sl.isRegistered<ResearchApi>() ? sl<ResearchApi>() : null;
 
-  void openFile(String patientId) => _nav?.pushNamed(
-    AppRoutes.patientSections,
-    arguments: AppRoutesArgs.patientSectionsRouteArguments(
-      patientId: patientId,
-      currentDoctorModel: doctor,
-      currentDoctorPoints: HomeActions.parseHomeInt(homeData.scoreValue),
-      currentDoctorRole: homeData.role.toString(),
-      homeDataModel: homeData,
-      isAllDataOpen: false,
-    ),
+  /// [tab] and [labsTable] bring back what a refreshed browser page showed.
+  void openFile(String patientId, {String? tab, bool labsTable = false}) =>
+      _nav?.pushNamed(
+        AppRoutes.patientSections,
+        arguments: {
+          ...AppRoutesArgs.patientSectionsRouteArguments(
+            patientId: patientId,
+            currentDoctorModel: doctor,
+            currentDoctorPoints: HomeActions.parseHomeInt(homeData.scoreValue),
+            currentDoctorRole: homeData.role.toString(),
+            homeDataModel: homeData,
+            isAllDataOpen: false,
+          ),
+          'openTab': ?tab,
+          if (labsTable) 'openLabsTable': true,
+        },
+      );
+
+  /// The page keeps its place in the browser's address bar.
+  void _push(String address, WidgetBuilder builder) => _nav?.push(
+    WebAddress.tag(MaterialPageRoute<void>(builder: builder), address),
   );
 
   /// The weekly "My cases due" tool page (P1-W1, site_tools key
@@ -63,59 +75,57 @@ class HomeV4Navigation {
     },
   );
 
-  void openFindPatient(BuildContext context) => _nav?.push(
-    MaterialPageRoute<void>(
-      builder: (_) => FindPatientV4Page(
-        openFile: openFile,
-        onNewPatient: (type, value) => HomeActions.openAddPatient(
-          context: context,
-          homeCubit: homeCubit,
-          currentDoctorModel: doctor,
-          homeData: homeData,
-          initialIdType: type,
-          initialId: value,
-        ),
+  void openFindPatient(BuildContext context) => _push(
+    WebAddress.findPatient,
+    (_) => FindPatientV4Page(
+      openFile: openFile,
+      onNewPatient: (type, value) => HomeActions.openAddPatient(
+        context: context,
+        homeCubit: homeCubit,
+        currentDoctorModel: doctor,
+        homeData: homeData,
+        initialIdType: type,
+        initialId: value,
       ),
     ),
   );
 
   void openFollowUpDue() {
     final filtersKey = GlobalKey<PatientFiltersBarState>();
-    _nav?.push(
-      MaterialPageRoute<void>(
-        builder: (context) => BlocProvider(
-          create: (_) {
-            final api = sl<PatientApiV4>();
-            return PatientsListCubit(
-              (page, filters) => api.patients(page: page, filters: filters),
-              filters: const {'follow_up_due': 1},
-            )..load();
-          },
-          child: V4PatientsListScreen(
-            header: PatientFiltersBar(
-              key: filtersKey,
-              base: const {'follow_up_due': 1},
-              hideFollowUpDue: true,
-              savedFilters: _savedFilters,
-            ),
-            emptyAction: Builder(
-              builder: (context) =>
-                  context.watch<PatientsListCubit>().state.filters.length > 1
-                  ? NLLink(
-                      key: const ValueKey('patients-clear-filters'),
-                      label: context.tr('Clear filters'),
-                      onTap: () =>
-                          filtersKey.currentState?.apply(PatientFilters.none),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            title: context.tr('Follow-up due'),
-            emptyTitle: context.tr('No follow-up is due.'),
-            emptyHint: context.tr(
-              'Patients show here from a week before their follow-up date.',
-            ),
-            onOpen: openFile,
+    _push(
+      WebAddress.followUpDue,
+      (context) => BlocProvider(
+        create: (_) {
+          final api = sl<PatientApiV4>();
+          return PatientsListCubit(
+            (page, filters) => api.patients(page: page, filters: filters),
+            filters: const {'follow_up_due': 1},
+          )..load();
+        },
+        child: V4PatientsListScreen(
+          header: PatientFiltersBar(
+            key: filtersKey,
+            base: const {'follow_up_due': 1},
+            hideFollowUpDue: true,
+            savedFilters: _savedFilters,
           ),
+          emptyAction: Builder(
+            builder: (context) =>
+                context.watch<PatientsListCubit>().state.filters.length > 1
+                ? NLLink(
+                    key: const ValueKey('patients-clear-filters'),
+                    label: context.tr('Clear filters'),
+                    onTap: () =>
+                        filtersKey.currentState?.apply(PatientFilters.none),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          title: context.tr('Follow-up due'),
+          emptyTitle: context.tr('No follow-up is due.'),
+          emptyHint: context.tr(
+            'Patients show here from a week before their follow-up date.',
+          ),
+          onOpen: openFile,
         ),
       ),
     );
@@ -126,20 +136,19 @@ class HomeV4Navigation {
   void openMyRegistries() {
     if (!sl.isRegistered<RegistriesApi>()) return;
     unawaited(AppAnalytics.track('my_registries_opened', const {}));
-    _nav?.push(
-      MaterialPageRoute<void>(
-        builder: (context) => BlocProvider(
-          create: (_) => MyRegistriesCubit(sl<RegistriesApi>())..load(),
-          child: MyRegistriesScreen(
-            onOpenRegistry: (r) => _openRegistryList(context, r),
-            onOpenLink: (r, path, _) => openWebTool(
-              context,
-              path: path,
-              title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
-              onAppLink: (link) {
-                if (link is PatientAppLink) openFile(link.patientId);
-              },
-            ),
+    _push(
+      WebAddress.myRegistries,
+      (context) => BlocProvider(
+        create: (_) => MyRegistriesCubit(sl<RegistriesApi>())..load(),
+        child: MyRegistriesScreen(
+          onOpenRegistry: (r) => _openRegistryList(context, r),
+          onOpenLink: (r, path, _) => openWebTool(
+            context,
+            path: path,
+            title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
+            onAppLink: (link) {
+              if (link is PatientAppLink) openFile(link.patientId);
+            },
           ),
         ),
       ),
@@ -148,21 +157,21 @@ class HomeV4Navigation {
 
   void _openRegistryList(BuildContext context, MyRegistry r) {
     final base = {'classification': r.key};
-    _nav?.push(
-      MaterialPageRoute<void>(
-        builder: (context) => BlocProvider(
-          create: (_) {
-            final api = sl<PatientApiV4>();
-            return PatientsListCubit(
-              (page, filters) => api.patients(page: page, filters: filters),
-              filters: base,
-            )..load();
-          },
-          child: V4PatientsListScreen(
-            header: PatientFiltersBar(base: base, savedFilters: _savedFilters),
-            title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
-            onOpen: openFile,
-          ),
+    // A refresh goes back to the registries, where this list opens from.
+    _push(
+      WebAddress.myRegistries,
+      (context) => BlocProvider(
+        create: (_) {
+          final api = sl<PatientApiV4>();
+          return PatientsListCubit(
+            (page, filters) => api.patients(page: page, filters: filters),
+            filters: base,
+          )..load();
+        },
+        child: V4PatientsListScreen(
+          header: PatientFiltersBar(base: base, savedFilters: _savedFilters),
+          title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
+          onOpen: openFile,
         ),
       ),
     );
@@ -185,19 +194,18 @@ class HomeV4Navigation {
   );
 
   /// My research (spec 5.6).
-  void openMyResearch() => _nav?.push(
-    MaterialPageRoute<void>(
-      builder: (_) => NewLookTheme(
-        child: MyResearchPage(
-          api: sl<MyResearchApi>(),
-          onOpenPlace: openPlace,
-          openUrl: (url) => unawaited(
-            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-          ),
-          certificate: sl.isRegistered<ResearchMeApi>()
-              ? CertificateCard(api: sl<ResearchMeApi>(), showOptIn: false)
-              : null,
+  void openMyResearch() => _push(
+    WebAddress.myResearch,
+    (_) => NewLookTheme(
+      child: MyResearchPage(
+        api: sl<MyResearchApi>(),
+        onOpenPlace: openPlace,
+        openUrl: (url) => unawaited(
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
         ),
+        certificate: sl.isRegistered<ResearchMeApi>()
+            ? CertificateCard(api: sl<ResearchMeApi>(), showOptIn: false)
+            : null,
       ),
     ),
   );

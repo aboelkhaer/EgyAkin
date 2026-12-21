@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/app_update_message_utils.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/app/shared/custom_dialog.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/force_update_dialog.dart';
@@ -147,6 +149,21 @@ void main() {
   });
 
   group("what's new", () {
+    testWidgets('v4: tells the v4 screens, once more', (tester) async {
+      final before = AppUpdateMessageUtils.currentVersion;
+      PatientApiSwitch.apply(4);
+      addTearDown(() => PatientApiSwitch.apply(3));
+      await _pump(
+        tester,
+        (context) => showUpdateDialog(context: context, onDismissed: () {}),
+      );
+      expect(find.text('A new patient file'), findsOneWidget);
+      expect(find.text('update_feature_chat_title'), findsNothing);
+      expect(AppUpdateMessageUtils.currentVersion, greaterThan(before));
+      await tester.tap(find.byKey(const ValueKey('whats-new-done')));
+      await tester.pumpAndSettle();
+    });
+
     for (final dark in [false, true]) {
       testWidgets('list and Got it, ${dark ? 'dark' : 'light'}', (
         tester,

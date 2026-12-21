@@ -18,8 +18,17 @@ class SearchCubit extends Cubit<SearchState> {
     dose = false;
   }
 
+  int _request = 0;
+
+  /// The field is empty again: back to the hint. The filters stay.
+  void showHint() {
+    _request++;
+    emit(const SearchState.initial());
+  }
+
   getSearchHome(bool isVerifiedUser) async {
     if (searchController.text.trim().isNotEmpty) {
+      final request = ++_request;
       emit(const SearchState.loading());
       // _currentPage = 1;
       String patientValue = '';
@@ -35,6 +44,8 @@ class SearchCubit extends Cubit<SearchState> {
         GetSearchHomeUsecaseInput(
             patient: isVerifiedUser ? patientValue : '', dose: doseValue),
       );
+      // The doctor typed on: only the last search shows.
+      if (isClosed || request != _request) return;
       result.fold(
         (l) => emit(SearchState.error(l.message)),
         (r) {
@@ -48,6 +59,7 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   void clearSearchResults() {
+    _request++;
     searchController.clear();
     if (patientsOnlyMode) {
       patientOrDoctorOrHospital = true;

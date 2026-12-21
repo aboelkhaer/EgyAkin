@@ -2005,5 +2005,20 @@
   "Your account can't add patients. Ask the EGYAKIN team for access.": "حسابك لا يملك صلاحية إضافة المرضى. تواصل مع فريق EGYAKIN.",
   "{n}% complete": "مكتمل {n}%",
   "Latest value of each lab. ↑ above normal, ↓ below normal.": "آخر قيمة لكل تحليل. ↑ أعلى من الطبيعي، ↓ أقل من الطبيعي.",
-  "On discharge": "عند الخروج"
+  "On discharge": "عند الخروج",
+  "{greeting}, Dr. {name}": "{greeting}، د. {name}",
+  "{n} pts": "{n} مريض",
+  "Select an option": "اختر إجابة",
+  "Select options": "اختر الإجابات",
+  "This page opens in a new tab.": "تفتح هذه الصفحة في تبويب جديد.",
+  "Open in a new tab": "افتح في تبويب جديد",
+  "A new patient file": "ملف مريض جديد",
+  "One place for the case: the data, labs over time, medicines and the report.": "مكان واحد للحالة: البيانات، والتحاليل بمرور الوقت، والأدوية، والتقرير.",
+  "The overview shows what matters now and what is still missing.": "تعرض النظرة العامة المهم الآن وما ينقص الملف.",
+  "Every reading with its date, on a chart and in one table.": "كل قراءة بتاريخها، على رسم بياني وفي جدول واحد.",
+  "Medicines with their dose and dates, and ready templates.": "الأدوية بجرعاتها وتواريخها، مع قوالب جاهزة.",
+  "CKD, dialysis, transplant and more, each with its own questions.": "الفشل الكلوي المزمن والغسيل والزراعة وغيرها، ولكل منها أسئلته.",
+  "Your studies, their patients and what they still need.": "دراساتك ومرضاها وما ينقصها.",
+  "Patient report": "تقرير المريض",
+  "See the report before you share it.": "راجع التقرير قبل مشاركته."
 }

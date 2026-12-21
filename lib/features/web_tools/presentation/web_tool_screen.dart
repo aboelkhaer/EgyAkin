@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -26,32 +27,47 @@ Future<void> openWebTool(
 }) {
   final locale = context.currentLocale?.languageCode;
   final isDark = context.nl.isDark;
-  unawaited(AppAnalytics.track('web_tool_opened', {
-    'tool': tool ?? path?.split('/').where((s) => s.isNotEmpty).last ?? '',
-  }));
+  unawaited(
+    AppAnalytics.track('web_tool_opened', {
+      'tool': tool ?? path?.split('/').where((s) => s.isNotEmpty).last ?? '',
+    }),
+  );
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      settings: const RouteSettings(name: AppRoutes.webTool),
-      builder: (_) => BlocProvider(
-        create: (_) => WebToolCubit(
-          sl<WebToolsRepository>(),
-          tool: tool,
-          path: path,
-          theme: isDark ? 'dark' : 'light',
-          locale: locale,
-        )..load(),
-        child: WebToolScreen(title: title, onAppLink: onAppLink),
+    WebAddress.tag(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: AppRoutes.webTool),
+        builder: (_) => BlocProvider(
+          create: (_) => WebToolCubit(
+            sl<WebToolsRepository>(),
+            tool: tool,
+            path: path,
+            theme: isDark ? 'dark' : 'light',
+            locale: locale,
+          )..load(),
+          child: WebToolScreen(title: title, onAppLink: onAppLink),
+        ),
       ),
+      tool == null ? null : WebAddress.tool(tool),
     ),
   );
 }
 
 class WebToolScreen extends StatefulWidget {
-  const WebToolScreen({super.key, required this.title, this.onAppLink});
+  const WebToolScreen({
+    super.key,
+    required this.title,
+    this.onAppLink,
+    this.canShowInside,
+    this.openTab,
+  });
 
   /// Shown until the server's title (from the site_tools row) arrives.
   final String title;
   final ValueChanged<AppLink>? onAppLink;
+
+  /// Tests replace these.
+  final bool Function(String url)? canShowInside;
+  final void Function(String url)? openTab;
 
   @override
   State<WebToolScreen> createState() => _WebToolScreenState();
@@ -79,8 +95,9 @@ class _WebToolScreenState extends State<WebToolScreen> {
             : widget.title;
         final cubit = context.read<WebToolCubit>();
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value:
-              c.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          value: c.isDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: c.background,
             body: SafeArea(
@@ -93,29 +110,40 @@ class _WebToolScreenState extends State<WebToolScreen> {
                     child: switch (state) {
                       WebToolLoading() => const WebToolSkeleton(),
                       WebToolFailed(:final failure) => WebToolProblem(
-                          failure: failure,
-                          onRetry: cubit.retry,
-                        ),
+                        failure: failure,
+                        onRetry: cubit.retry,
+                      ),
+                      WebToolReady(:final code)
+                        when !(widget.canShowInside ?? canShowInsideApp)(
+                          code.url,
+                        ) =>
+                      WebToolOtherTab(
+                        onOpen: () {
+                          (widget.openTab ?? openInNewTab)(code.url);
+                          // The code in the address works once.
+                          cubit.retry();
+                        },
+                      ),
                       WebToolReady(:final code) => Stack(
-                          children: [
-                            Positioned.fill(
-                              child: WebToolFrame(
-                                url: code.url,
-                                isDark: c.isDark,
-                                onLoaded: () {
-                                  if (mounted && !_pageLoaded) {
-                                    setState(() => _pageLoaded = true);
-                                  }
-                                },
-                                onCodeExpired: cubit.codeExpired,
-                                onFailed: cubit.pageFailed,
-                                onAppLink: _handleLink,
-                              ),
+                        children: [
+                          Positioned.fill(
+                            child: WebToolFrame(
+                              url: code.url,
+                              isDark: c.isDark,
+                              onLoaded: () {
+                                if (mounted && !_pageLoaded) {
+                                  setState(() => _pageLoaded = true);
+                                }
+                              },
+                              onCodeExpired: cubit.codeExpired,
+                              onFailed: cubit.pageFailed,
+                              onAppLink: _handleLink,
                             ),
-                            if (!_pageLoaded)
-                              const Positioned.fill(child: WebToolSkeleton()),
-                          ],
-                        ),
+                          ),
+                          if (!_pageLoaded)
+                            const Positioned.fill(child: WebToolSkeleton()),
+                        ],
+                      ),
                     },
                   ),
                 ],
@@ -186,19 +214,19 @@ class WebToolSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     Widget block(double height, {double widthFactor = 1}) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: FractionallySizedBox(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: widthFactor,
-            child: Container(
-              height: height,
-              decoration: BoxDecoration(
-                color: c.segmentTrack,
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              ),
-            ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: widthFactor,
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: c.segmentTrack,
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
           ),
-        );
+        ),
+      ),
+    );
     return ColoredBox(
       color: c.background,
       child: Semantics(
@@ -219,6 +247,44 @@ class WebToolSkeleton extends StatelessWidget {
   }
 }
 
+/// The web app shows a tool inside itself only when both come from one
+/// address: the server refuses to be framed by any other, and the browser
+/// then draws an empty page. Phones and desktop builds always can.
+bool canShowInsideApp(String url) =>
+    !kIsWeb || Uri.tryParse(url)?.origin == Uri.base.origin;
+
+/// The tool can't be drawn inside the app here: it opens beside it.
+class WebToolOtherTab extends StatelessWidget {
+  const WebToolOtherTab({super.key, required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.nl.background,
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      children: [
+        NLNotice(
+          text: context.tr('This page opens in a new tab.'),
+          kind: NLNoticeKind.info,
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: IntrinsicWidth(
+            child: NLPrimaryButton(
+              key: const ValueKey('web-tool-open-tab'),
+              label: context.tr('Open in a new tab'),
+              onPressed: onOpen,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Could not open: native wording only.
 class WebToolProblem extends StatelessWidget {
   const WebToolProblem({
@@ -234,30 +300,30 @@ class WebToolProblem extends StatelessWidget {
   Widget build(BuildContext context) {
     final (message, kind, canRetry) = switch (failure) {
       WebToolFailure.offline => (
-          'No internet connection. Check your connection and try again.',
-          NLNoticeKind.warning,
-          true,
-        ),
+        'No internet connection. Check your connection and try again.',
+        NLNoticeKind.warning,
+        true,
+      ),
       WebToolFailure.signedOut => (
-          'Sign in again to open this page.',
-          NLNoticeKind.danger,
-          false,
-        ),
+        'Sign in again to open this page.',
+        NLNoticeKind.danger,
+        false,
+      ),
       WebToolFailure.forbidden => (
-          "You can't open this page.",
-          NLNoticeKind.danger,
-          false,
-        ),
+        "You can't open this page.",
+        NLNoticeKind.danger,
+        false,
+      ),
       WebToolFailure.notFound => (
-          "This page isn't available.",
-          NLNoticeKind.danger,
-          false,
-        ),
+        "This page isn't available.",
+        NLNoticeKind.danger,
+        false,
+      ),
       WebToolFailure.failed => (
-          "Couldn't load this page. Please try again.",
-          NLNoticeKind.danger,
-          true,
-        ),
+        "Couldn't load this page. Please try again.",
+        NLNoticeKind.danger,
+        true,
+      ),
     };
     return ColoredBox(
       color: context.nl.background,
@@ -269,9 +335,9 @@ class WebToolProblem extends StatelessWidget {
             const SizedBox(height: 16),
             NLSecondaryButton(
               key: const ValueKey('web-tool-retry'),
-              label: context.tr(failure == WebToolFailure.offline
-                  ? 'Retry'
-                  : 'try_again'),
+              label: context.tr(
+                failure == WebToolFailure.offline ? 'Retry' : 'try_again',
+              ),
               onPressed: onRetry,
             ),
           ],

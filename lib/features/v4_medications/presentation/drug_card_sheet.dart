@@ -141,7 +141,7 @@ class _Body extends StatelessWidget {
       ),
     );
     String day(DateTime? d) =>
-        d == null ? '' : intl.DateFormat('d MMM yyyy').format(d);
+        d == null ? '' : context.nlDates().format(d);
     final reference = card.referenceFor(lang);
     return SingleChildScrollView(
       key: const ValueKey('drug-card'),
@@ -213,7 +213,7 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (reference != null) ...[
-            Text(
+            NLOwnText(
               reference,
               key: const ValueKey('drug-card-reference'),
               style: type.small.copyWith(color: c.text),
@@ -283,7 +283,7 @@ class _PatientValue extends StatelessWidget {
               children: [
                 Text(label, style: type.small.copyWith(color: c.text)),
                 if (detail.isNotEmpty)
-                  Text(
+                  NLOwnText(
                     detail,
                     style: type.small.copyWith(fontSize: 12, color: c.muted),
                   ),

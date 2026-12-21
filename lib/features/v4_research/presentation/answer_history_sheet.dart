@@ -111,7 +111,7 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
     final c = context.nl;
     final type = context.nlType;
     final items = _items;
-    final date = intl.DateFormat('d MMM yyyy, HH:mm');
+    final date = context.nlDates('d MMM yyyy, HH:mm');
     return SingleChildScrollView(
       key: const ValueKey('answer-history-sheet'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

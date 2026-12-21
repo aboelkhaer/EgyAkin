@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../own_order.dart';
 
 Map<String, dynamic> _report({bool masked = false, bool canShare = true}) => {
       'value': true,
@@ -315,7 +316,7 @@ void main() {
       await tap(tester, 'report-email-send');
       expect(api.calls.last, 'email patient@example.com file en');
       expect(find.byKey(const ValueKey('report-email-sent')), findsOneWidget);
-      expect(find.text('Sent. The link expires on 25 Dec.'), findsOneWidget);
+      expect(findDated('Sent. The link expires on 25 Dec.'), findsOneWidget);
     }, variant: looks);
 
     testWidgets('note saves when the field loses focus', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
@@ -68,6 +69,8 @@ class V4PatientFilePage extends StatefulWidget {
     this.centersApi,
     this.studiesApi,
     this.openAt,
+    this.initialTab,
+    this.openLabsTable = false,
     this.offerAddData = false,
     this.onAddData,
     this.pickConsent,
@@ -140,6 +143,10 @@ class V4PatientFilePage extends StatefulWidget {
   /// Opens this section at this question once the file loads (a "Fix"
   /// from My research, spec 5.6).
   final AnswerPlace? openAt;
+
+  /// The tab, or the labs table, a refreshed browser page showed.
+  final String? initialTab;
+  final bool openLabsTable;
 
   @override
   State<V4PatientFilePage> createState() => _V4PatientFilePageState();
@@ -260,9 +267,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       marked: marked,
       onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
       onDelete: viewer.canDelete(o)
-          ? () => unawaited(
-              deletePatientFile(context, api: _client, overview: o),
-            )
+          ? () =>
+                unawaited(deletePatientFile(context, api: _client, overview: o))
           : null,
     );
   }
@@ -549,6 +555,12 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (_openedAt) return;
           final at = widget.openAt;
           _openedAt = true;
+          if (widget.openLabsTable) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _openLabs(context);
+            });
+            return;
+          }
           if (at == null || at.sectionId == null || at.questionId == null) {
             return;
           }
@@ -591,6 +603,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
+          initialTab: widget.initialTab,
+          onTab: (key) => WebAddress.update(
+            context,
+            WebAddress.patient(patientId, tab: key),
+          ),
           episodeTabKey: 'data',
           labsTabKey: 'labs',
           onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
@@ -764,15 +781,18 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   void _openLabs(BuildContext context) {
     final state = context.read<PatientFileCubit>().state;
     Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => LabsTablePage(
-          patientId: patientId,
-          api: _client,
-          canEdit: state is PatientFileReady && state.overview.canEdit,
-          episodes: state is PatientFileReady
-              ? state.overview.readingEpisodes
-              : const [],
+      WebAddress.tag(
+        MaterialPageRoute<void>(
+          builder: (_) => LabsTablePage(
+            patientId: patientId,
+            api: _client,
+            canEdit: state is PatientFileReady && state.overview.canEdit,
+            episodes: state is PatientFileReady
+                ? state.overview.readingEpisodes
+                : const [],
+          ),
         ),
+        WebAddress.patientLabs(patientId),
       ),
     );
   }

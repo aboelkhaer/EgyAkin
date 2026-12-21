@@ -18,6 +18,7 @@ class DesktopSearchView extends StatefulWidget {
     required this.showFilters,
     required this.hint,
     required this.onSearch,
+    this.onSearchTyping,
     required this.onOpenPatient,
     required this.onOutcome,
     required this.onAddComment,
@@ -32,6 +33,10 @@ class DesktopSearchView extends StatefulWidget {
 
   /// Runs the search, with the same dose permission check as the phone.
   final VoidCallback onSearch;
+
+  /// Runs the search while the doctor types: like [onSearch], but never
+  /// opens a dialog over the field. Defaults to [onSearch].
+  final VoidCallback? onSearchTyping;
   final ValueChanged<PatientHomeDataModel> onOpenPatient;
   final ValueChanged<PatientHomeDataModel> onOutcome;
   final ValueChanged<PatientHomeDataModel> onAddComment;
@@ -59,12 +64,35 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
     if (!widget.cubit.isClosed) {
       widget.cubit.searchController.removeListener(_onTextChanged);
     }
+    _typing?.cancel();
     _focus.dispose();
     super.dispose();
   }
 
+  Timer? _typing;
+  late String _text = widget.cubit.searchController.text;
+
+  /// Searches a moment after the last key.
   void _onTextChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final text = widget.cubit.searchController.text;
+    // The cursor moving also calls this.
+    if (text == _text) return;
+    _text = text;
+    _typing?.cancel();
+    if (text.trim().isEmpty) {
+      widget.cubit.showHint();
+    } else {
+      _typing = Timer(const Duration(milliseconds: 400), () {
+        if (mounted) (widget.onSearchTyping ?? widget.onSearch)();
+      });
+    }
+    setState(() {});
+  }
+
+  void _submit() {
+    _typing?.cancel();
+    widget.onSearch();
   }
 
   void _focusField() {
@@ -142,7 +170,7 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
                       controller: widget.cubit.searchController,
                       focusNode: _focus,
                       hint: widget.hint,
-                      onSubmit: widget.onSearch,
+                      onSubmit: _submit,
                       onClear: _clear,
                     ),
                     if (widget.showFilters) ...[
@@ -201,7 +229,9 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
                           onAddComment: widget.onAddComment,
                         );
                       },
-                      orElse: () => AppEmptyState(
+                      orElse: () => _text.trim().isNotEmpty
+                          ? const _Loading()
+                          : AppEmptyState(
                         message: context
                             .tr(AppStrings.typeAtLeastOneCharacterToSearch),
                       ),

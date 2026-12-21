@@ -208,7 +208,7 @@ class PatientListRow extends StatelessWidget {
                       ],
                     ),
                     if (details.isNotEmpty)
-                      Text(
+                      NLOwnText(
                         details,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -232,7 +232,7 @@ class PatientListRow extends StatelessWidget {
                                   .tr('Follow-up {date}')
                                   .replaceAll(
                                     '{date}',
-                                    intl.DateFormat(
+                                    context.nlDates(
                                       'd MMM',
                                     ).format(p.followUpDate!),
                                   ),

@@ -39,6 +39,8 @@ class PatientFileScreen extends StatefulWidget {
     this.onManageRegistries,
     this.onAddStudy,
     this.onAddConsentPhoto,
+    this.initialTab,
+    this.onTab,
     this.notice,
     this.tabs = const [],
     this.episodeTabKey,
@@ -114,6 +116,12 @@ class PatientFileScreen extends StatefulWidget {
   final Widget? notice;
   final List<PatientFileTab> tabs;
 
+  /// The tab to start on, by its key; null is the overview.
+  final String? initialTab;
+
+  /// The doctor chose a tab; null is the overview.
+  final ValueChanged<String?>? onTab;
+
   static const wideWidth = 900.0;
 
   @override
@@ -123,9 +131,28 @@ class PatientFileScreen extends StatefulWidget {
 class _PatientFileScreenState extends State<PatientFileScreen> {
   int _tab = 0;
 
+  /// Waits for its tab: the labs and report tabs come with the file.
+  late String? _wantedTab = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _openWantedTab();
+  }
+
+  void _openWantedTab() {
+    final key = _wantedTab;
+    if (key == null) return;
+    final i = widget.tabs.indexWhere((t) => t.key == key);
+    if (i < 0) return;
+    _tab = i + 1;
+    _wantedTab = null;
+  }
+
   @override
   void didUpdateWidget(PatientFileScreen old) {
     super.didUpdateWidget(old);
+    _openWantedTab();
     // A tab went away (its feature was turned off): back to Overview.
     if (_tab > widget.tabs.length) _tab = 0;
   }
@@ -189,7 +216,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
 
   void _selectTab(int i) {
     if (i == _tab) return;
+    _wantedTab = null;
     setState(() => _tab = i);
+    widget.onTab?.call(i == 0 ? null : widget.tabs[i - 1].key);
     unawaited(
       AppAnalytics.track('patient_tab_opened', {
         'tab': i == 0 ? 'overview' : widget.tabs[i - 1].key,

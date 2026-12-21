@@ -39,7 +39,7 @@ class PrefsSnapshotBannerStore implements SnapshotBannerStore {
 }
 
 String _dates(BuildContext context, OpenStudy s) {
-  final f = intl.DateFormat('d MMM');
+  final f = context.nlDates('d MMM');
   if (s.startsAt == null && s.endsAt == null) return '';
   if (s.startsAt == null) return f.format(s.endsAt!);
   if (s.endsAt == null) return f.format(s.startsAt!);
@@ -302,7 +302,7 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          NLOwnText(
             s.name,
             style: type.label.copyWith(
               fontSize: 17,
@@ -312,7 +312,7 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
           ),
           if (description != null) ...[
             const SizedBox(height: 6),
-            Text(
+            NLOwnText(
               description,
               key: const ValueKey('join-study-description'),
               style: type.body.copyWith(color: c.muted),

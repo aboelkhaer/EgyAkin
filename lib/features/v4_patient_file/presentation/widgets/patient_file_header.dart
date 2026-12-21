@@ -93,7 +93,7 @@ class PatientSummaryBar extends StatelessWidget {
               : o.lastEgfr!.toStringAsFixed(1));
     final egfrDate = o.lastEgfrDate == null
         ? ''
-        : ' · ${intl.DateFormat('d MMM').format(o.lastEgfrDate!)}';
+        : ' · ${context.nlDates('d MMM').format(o.lastEgfrDate!)}';
     return Wrap(
       spacing: 8,
       runSpacing: 8,

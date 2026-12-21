@@ -28,7 +28,9 @@ class DesktopHomeHeader extends StatelessWidget {
           : AppStrings.goodEvening,
     );
     final name = doctor.firstName?.trim() ?? '';
-    return name.isEmpty ? greeting : '$greeting, Dr. $name';
+    return name.isEmpty ? greeting : context.tr('{greeting}, Dr. {name}')
+            .replaceAll('{greeting}', greeting)
+            .replaceAll('{name}', name);
   }
 
   @override
@@ -46,7 +48,9 @@ class DesktopHomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                DateFormat('EEEE, d MMMM y', locale).format(DateTime.now()),
+                // The app writes numbers in Latin digits, in Arabic too.
+                (DateFormat('EEEE, d MMMM y', locale)..useNativeDigits = false)
+                    .format(DateTime.now()),
                 style: AppText.secondary.copyWith(color: t.muted),
               ),
               const SizedBox(height: 2),

@@ -165,7 +165,7 @@ class V4QuestionField extends StatelessWidget {
           if (shownBecause != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
+              child: NLOwnText(
                 shownBecause!,
                 key: ValueKey('shown-because-${q.id}'),
                 style: type.small.copyWith(fontSize: 12, color: c.muted),
@@ -202,7 +202,7 @@ class V4QuestionField extends StatelessWidget {
           if (serverMessage != null && !q.isNumber)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: NLOwnText(
                 serverMessage!,
                 style: type.small.copyWith(
                   color: serverRefused ? c.danger : c.warning,
@@ -399,7 +399,7 @@ class _Pill extends StatelessWidget {
       color: bg,
       borderRadius: BorderRadius.circular(999),
     ),
-    child: Text(
+    child: NLOwnText(
       label,
       style: context.nlType.small.copyWith(
         fontSize: 12,
@@ -1071,7 +1071,7 @@ class _Readings extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              NLOwnText(
                 question.question,
                 style: context.nlType.label.copyWith(color: c.text),
               ),

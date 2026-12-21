@@ -230,7 +230,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     final o = widget.options;
-    final dates = intl.DateFormat('d MMM yyyy');
+    final dates = context.nlDates();
 
     Widget title(String t) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),

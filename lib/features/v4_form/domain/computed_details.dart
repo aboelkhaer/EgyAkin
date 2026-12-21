@@ -57,7 +57,7 @@ String displayNumber(Object? raw) {
 
 String _date(dynamic raw) {
   final d = DateTime.tryParse('${raw ?? ''}');
-  return d == null ? '' : intl.DateFormat('d MMM yyyy').format(d);
+  return d == null ? '' : intl.DateFormat('d MMM yyyy', 'en_US').format(d);
 }
 
 /// Translation key for an AKI baseline method, or the server's own text.
