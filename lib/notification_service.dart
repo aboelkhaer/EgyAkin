@@ -715,7 +715,10 @@ class NotificationServices {
           );
           return;
         case 'monthly_report':
-          // Monthly report (P5-L7): opens My research.
+        case 'data_query':
+        case 'data_access_request':
+          // Monthly report (P5-L7), a question about the doctor's data and
+          // a data access request: all open My research.
           if (!PatientApiSwitch.useV4) break;
           HomeV4Navigation(
             homeCubit: home,
