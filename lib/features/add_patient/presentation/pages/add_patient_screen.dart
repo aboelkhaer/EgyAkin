@@ -17,6 +17,7 @@ import 'package:egy_akin/features/record/presentation/cubit/record_cubit.dart';
 import 'package:egy_akin/features/record/presentation/pages/record_screen.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/features/record/presentation/widgets/ai_section_checks_dialog.dart';
 
 class AddPatientScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -216,6 +217,14 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     if (result is Map<String, dynamic>) {
       cubit.applyVoiceAnswers(result);
       if (mounted) setState(() {});
+      // A spoken phone or national ID that lost a digit is shown here.
+      if (mounted) {
+        await showAiSectionChecks(
+          context,
+          result,
+          cubit.questionModelList ?? const [],
+        );
+      }
     }
   }
 

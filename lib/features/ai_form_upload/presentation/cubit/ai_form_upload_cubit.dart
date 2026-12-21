@@ -10,7 +10,7 @@ import 'ai_form_upload_state.dart';
 
 class AiFormUploadCubit extends Cubit<AiFormUploadState> {
   AiFormUploadCubit(this._uploadAiFormFilesUsecase)
-      : super(const AiFormUploadState());
+    : super(const AiFormUploadState());
 
   final UploadAiFormFilesUsecase _uploadAiFormFilesUsecase;
 
@@ -22,13 +22,15 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
       return;
     }
     final resizedImages = await Future.wait(
-      images.map((e) => _resizeImageTo1024(LocalFiles.fromXFile(e))),
+      images.map((e) => _shrinkForReading(LocalFiles.fromXFile(e))),
     );
-    emit(state.copyWith(
-      selectedImages: resizedImages,
-      isPickingImages: false,
-      errorMessage: '',
-    ));
+    emit(
+      state.copyWith(
+        selectedImages: resizedImages,
+        isPickingImages: false,
+        errorMessage: '',
+      ),
+    );
   }
 
   Future<void> pickFiles() async {
@@ -38,13 +40,17 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
       emit(state.copyWith(isPickingFiles: false));
       return;
     }
-    final files =
-        picked.map(LocalFiles.fromPlatformFile).whereType<File>().toList();
-    emit(state.copyWith(
-      selectedFiles: files,
-      isPickingFiles: false,
-      errorMessage: '',
-    ));
+    final files = picked
+        .map(LocalFiles.fromPlatformFile)
+        .whereType<File>()
+        .toList();
+    emit(
+      state.copyWith(
+        selectedFiles: files,
+        isPickingFiles: false,
+        errorMessage: '',
+      ),
+    );
   }
 
   void clearImageAt(int index) {
@@ -57,18 +63,22 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
     emit(state.copyWith(selectedFiles: updated));
   }
 
-  Future<void> submit(String sectionId) async {
+  Future<void> submit(String sectionId, {String? patientId}) async {
     if (!state.hasSelection) {
-      emit(state.copyWith(errorMessage: 'Please add at least one image or file.'));
+      emit(
+        state.copyWith(errorMessage: 'Please add at least one image or file.'),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      isSubmitting: true,
-      loadingStep: 'Uploading files...',
-      errorMessage: '',
-      clearAnswers: true,
-    ));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        loadingStep: 'Uploading files...',
+        errorMessage: '',
+        clearAnswers: true,
+      ),
+    );
 
     await Future<void>.delayed(const Duration(milliseconds: 450));
     emit(state.copyWith(loadingStep: 'Analyzing data with AI...'));
@@ -78,43 +88,50 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
         sectionId: sectionId,
         imageFiles: state.selectedImages,
         attachmentFiles: state.selectedFiles,
+        patientId: patientId,
       ),
     );
 
     result.fold(
       (failure) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          loadingStep: '',
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            loadingStep: '',
+            errorMessage: failure.message,
+          ),
+        );
       },
       (response) {
         emit(state.copyWith(loadingStep: 'Filling form with results...'));
         final answers = response.toAnswersMap();
         if (answers == null) {
-          emit(state.copyWith(
-            isSubmitting: false,
-            loadingStep: '',
-            errorMessage: 'Invalid response format',
-          ));
+          emit(
+            state.copyWith(
+              isSubmitting: false,
+              loadingStep: '',
+              errorMessage: 'Invalid response format',
+            ),
+          );
           return;
         }
-        emit(state.copyWith(
-          isSubmitting: false,
-          loadingStep: '',
-          answersMap: answers,
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            loadingStep: '',
+            answersMap: answers,
+          ),
+        );
       },
     );
   }
 
-  Future<File> _resizeImageTo1024(File originalFile) async {
+  Future<File> _shrinkForReading(File originalFile) async {
     // No isolates or temp directory in the browser.
     if (kIsWeb) return originalFile;
     try {
       final resizedPath = await compute<String, String?>(
-        _resizeImageFilePathTo1024,
+        shrinkImageForAiReading,
         originalFile.path,
       );
       if (resizedPath == null || resizedPath.isEmpty) return originalFile;
@@ -123,23 +140,42 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
       return originalFile;
     }
   }
-
 }
 
-String? _resizeImageFilePathTo1024(String sourcePath) {
+/// The longest side a report photo is sent with. The reader works on up to
+/// about 2000 px; a smaller photo makes handwritten digits unreadable.
+const aiReadingMaxSide = 2048;
+
+/// A copy of the photo at [sourcePath] for the AI to read: the WHOLE photo
+/// (never cropped: a lab sheet's dates are in its top row and its last tests
+/// in its bottom rows), upright, its longest side at most
+/// [aiReadingMaxSide]. Returns the new file's path, or null to send the
+/// original.
+String? shrinkImageForAiReading(String sourcePath) {
   try {
-    final originalFile = File(sourcePath);
-    final bytes = originalFile.readAsBytesSync();
+    final bytes = File(sourcePath).readAsBytesSync();
     final decoded = img.decodeImage(bytes);
     if (decoded == null) return null;
 
-    final resized = img.copyResizeCropSquare(decoded, size: 1024);
+    // The camera stores a turned photo with an orientation tag; the copy
+    // has no tag, so the pixels are turned upright first.
+    final upright = img.bakeOrientation(decoded);
+    final longest = upright.width > upright.height
+        ? upright.width
+        : upright.height;
+    final resized = longest <= aiReadingMaxSide
+        ? upright
+        : img.copyResize(
+            upright,
+            width: upright.width >= upright.height ? aiReadingMaxSide : null,
+            height: upright.height > upright.width ? aiReadingMaxSide : null,
+            interpolation: img.Interpolation.cubic,
+          );
     final jpgBytes = img.encodeJpg(resized, quality: 90);
     final fileName = sourcePath.split(Platform.pathSeparator).last;
     final targetPath =
-        '${Directory.systemTemp.path}/ai_1024_${DateTime.now().microsecondsSinceEpoch}_$fileName.jpg';
-    final resizedFile = File(targetPath);
-    resizedFile.writeAsBytesSync(jpgBytes, flush: true);
+        '${Directory.systemTemp.path}/ai_read_${DateTime.now().microsecondsSinceEpoch}_$fileName.jpg';
+    File(targetPath).writeAsBytesSync(jpgBytes, flush: true);
     return targetPath;
   } catch (_) {
     return null;

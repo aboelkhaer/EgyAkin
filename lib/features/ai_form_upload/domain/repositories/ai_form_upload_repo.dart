@@ -9,5 +9,6 @@ abstract class AiFormUploadRepo {
     required String sectionId,
     required List<File> imageFiles,
     required List<File> attachmentFiles,
+    String? patientId,
   });
 }

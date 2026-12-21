@@ -1983,5 +1983,22 @@
   "The patient is no longer in this study. Its answers can be read but not changed.": "The patient is no longer in this study. Its answers can be read but not changed.",
   "Add signed consent photo": "Add signed consent photo",
   "Signed consent photo": "Signed consent photo",
-  "Couldn't open the camera.": "Couldn't open the camera."
+  "Couldn't open the camera.": "Couldn't open the camera.",
+  "To check": "To check",
+  "The report was not read to its end. Check the last rows, or send it again as separate photos.": "The report was not read to its end. Check the last rows, or send it again as separate photos.",
+  "Some values need a look before you accept them. They are marked below.": "Some values need a look before you accept them. They are marked below.",
+  "Use {date}": "Use {date}",
+  "Outside the possible range. Check the number.": "Outside the possible range. Check the number.",
+  "Unusual value. Check the number.": "Unusual value. Check the number.",
+  "Very different from the nearby readings. Check the number.": "Very different from the nearby readings. Check the number.",
+  "The date looks wrong. Check the year.": "The date looks wrong. Check the year.",
+  "The AI was not sure of this value.": "The AI was not sure of this value.",
+  "Converted to this field's unit.": "Converted to this field's unit.",
+  "Written in another unit. Check the value.": "Written in another unit. Check the value.",
+  "Calculated from the percentage and the WBC count.": "Calculated from the percentage and the WBC count.",
+  "This is a percentage, not a count.": "This is a percentage, not a count.",
+  "The number of digits looks wrong.": "The number of digits looks wrong.",
+  "No date was written for this reading. Today's date was used: set the right one.": "No date was written for this reading. Today's date was used: set the right one.",
+  "Check before you save": "Check before you save",
+  "The AI filled the form. Please look at these values first:": "The AI filled the form. Please look at these values first:"
 }

@@ -9,6 +9,7 @@ abstract class RecordRepository {
     required String sectionId,
     required File audioFile,
     String? language,
+    String? patientId,
   });
 
   Future<Either<Failure, ProcessSectionModelResponse>> processSectionImages({

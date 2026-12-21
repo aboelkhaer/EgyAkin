@@ -187,10 +187,56 @@ void main() {
     final r0 = d.items.firstWhere((i) => i.id == '71.0');
     expect(r0.isReading, isTrue);
     expect(r0.unit, 'mg/dL');
-    expect(
-      d.items.firstWhere((i) => i.id == '71.1').state,
-      AiItemState.needsDate,
-    );
+    final r1 = d.items.firstWhere((i) => i.id == '71.1');
+    expect(r1.state, AiItemState.needsDate);
+    // The server's doubts and its date offer (AI review, 21 Dec 2026).
+    expect(r0.flags, [AiFlag.unitConverted]);
+    expect(r0.doubtful, isFalse);
+    expect(r1.flags, [AiFlag.undated]);
+    expect(r1.date, isNull);
+    expect(r1.suggestedDate, DateTime(2026, 12, 10));
+    // A plain answer comes with `readings: []` and must still be listed.
+    expect(d.items.map((i) => i.id), ['20', '22', '71.0', '71.1']);
+    final unsure = d.items.firstWhere((i) => i.id == '22');
+    expect(unsure.state, AiItemState.conflict);
+    expect(unsure.display, 'Snake bite');
+    expect(unsure.flags, [AiFlag.lowConfidence]);
+    expect(unsure.doubtful, isTrue);
+    expect(d.warnings, [AiDraft.readingIncomplete]);
+    expect(d.incomplete, isTrue);
+  });
+
+  test('an older draft with no flags or warnings still parses', () {
+    final d = AiDraft.fromResponse(_fixture());
+    expect(d.items.every((i) => i.flags.isEmpty && !i.doubtful), isTrue);
+    expect(d.items.every((i) => i.suggestedDate == null), isTrue);
+    expect(d.incomplete, isFalse);
+  });
+
+  test('every flag the server sends has a line, or is shown another way', () {
+    for (final code in const [
+      'out_of_range',
+      'unusual',
+      'big_change',
+      'date_check',
+      'low_confidence',
+      'unit_converted',
+      'unit_check',
+      'computed_from_percent',
+      'percent_value',
+      'digits_check',
+    ]) {
+      expect(AiFlag.message(code), isNotNull, reason: code);
+    }
+    // An undated reading shows "Needs date" instead of a line.
+    expect(AiFlag.message(AiFlag.undated), isNull);
+    expect(AiFlag.message('a_code_from_a_newer_server'), isNull);
+    final ar =
+        jsonDecode(File('assets/translations/ar.json').readAsStringSync())
+            as Map<String, dynamic>;
+    for (final code in const ['out_of_range', 'big_change', 'unit_check']) {
+      expect(ar.containsKey(AiFlag.message(code)), isTrue, reason: code);
+    }
   });
 
   test('guided prompts from the server sections', () {
@@ -441,6 +487,100 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls, ['apply 12']);
     expect(popped, isTrue);
+    expect(tester.takeException(), isNull);
+    await cubit.close();
+  }, variant: _looks);
+
+  /// The fixture with doubts on the first reading and a date offer on the
+  /// undated one.
+  Map<String, dynamic> flagged() {
+    final body = _fixture();
+    final item =
+        (((body['data'] as Map)['sections'] as List).first as Map)['items']
+            as List;
+    final readings = (item.first as Map)['readings'] as List;
+    (readings[0] as Map)['flags'] = ['big_change'];
+    (readings[1] as Map)
+      ..['flags'] = ['undated']
+      ..['suggested_date'] = '2026-12-02';
+    (body['data'] as Map)['warnings'] = ['reading_incomplete'];
+    return body;
+  }
+
+  test(
+    'Accept section leaves a doubtful value for the doctor to tick',
+    () async {
+      final api = _Api(body: flagged());
+      final cubit = AiDraftReviewCubit(api, '45');
+      await cubit.open(draft: AiDraft.fromResponse(api.body));
+
+      cubit.acceptSection('31');
+      expect(cubit.state.accepted, isEmpty);
+
+      // Ticked one by one, it is accepted like any other value.
+      cubit.toggle('71.0', true);
+      expect(cubit.state.accepted, {'71.0'});
+      await cubit.close();
+    },
+  );
+
+  test(
+    'a suggested date is written only once the doctor confirms it',
+    () async {
+      final api = _Api(body: flagged());
+      final cubit = AiDraftReviewCubit(api, '45');
+      await cubit.open(draft: AiDraft.fromResponse(api.body));
+      final undated = cubit.state.draft!.items.firstWhere(
+        (i) => i.id == '71.1',
+      );
+      expect(undated.suggestedDate, DateTime(2026, 12, 2));
+
+      // Not accepted, and no date sent, until the doctor takes the offer.
+      cubit.toggle('71.1', true);
+      expect(cubit.state.accepted, isEmpty);
+      expect(cubit.state.dates, isEmpty);
+
+      cubit.setDate('71.1', undated.suggestedDate!);
+      await cubit.apply();
+      expect(api.applied!.toJson()['reading_dates'], {'71.1': '2026-12-02'});
+      expect(api.applied!.toJson()['accepted_readings'], ['71.1']);
+      await cubit.close();
+    },
+  );
+
+  testWidgets('review screen marks doubts, the cut read and the date offer', (
+    tester,
+  ) async {
+    final api = _Api(body: flagged());
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(api.body));
+    await _pump(
+      tester,
+      BlocProvider.value(value: cubit, child: const AiDraftReviewPage()),
+    );
+
+    expect(find.byKey(const ValueKey('ai-review-incomplete')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-review-doubts')), findsOneWidget);
+    expect(find.text('To check 1'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('ai-flag-71.0-big_change')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Very different from the nearby readings. Check the number.'),
+      findsOneWidget,
+    );
+    // "undated" is the Needs date control, not a line.
+    expect(find.byKey(const ValueKey('ai-flag-71.1-undated')), findsNothing);
+
+    final offer = find.byKey(const ValueKey('ai-suggest-71.1'));
+    expect(find.text('Use 2 Dec 2026'), findsOneWidget);
+    await tester.ensureVisible(offer);
+    await tester.tap(offer);
+    await tester.pump();
+    expect(cubit.state.dates['71.1'], DateTime(2026, 12, 2));
+    expect(cubit.state.accepted, {'71.1'});
+    expect(offer, findsNothing);
     expect(tester.takeException(), isNull);
     await cubit.close();
   }, variant: _looks);

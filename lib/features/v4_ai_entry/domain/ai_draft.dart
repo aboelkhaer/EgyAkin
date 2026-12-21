@@ -9,6 +9,14 @@
 // replace [qid], accepted_medications, accepted_files, reading_dates
 // {key: Y-m-d}}. An answer's item id is its question id; a reading's is its
 // key ("71.0"). The older assumed shape (id, label, state …) still parses.
+//
+// The server's doubts (AI review, 21 Dec 2026): `flags` on an item and on
+// each reading (out_of_range, unusual, big_change, date_check, undated,
+// low_confidence, unit_converted, unit_check, computed_from_percent,
+// percent_value), `suggested_date` on a reading the text gave no date (an
+// offer the doctor confirms; the server writes nothing on it by itself) and
+// the draft's `warnings` (reading_incomplete: a photo or PDF was not read to
+// its end).
 
 String? _str(dynamic v) {
   final s = v?.toString().trim();
@@ -23,6 +31,47 @@ DateTime? _date(dynamic v) {
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
 dynamic _data(dynamic body) => body is Map ? body['data'] : null;
+
+List<String> _codes(dynamic v) => v is List
+    ? [
+        for (final e in v)
+          if (_str(e) != null) _str(e)!,
+      ]
+    : const [];
+
+/// A doubt the server has about a value the AI read.
+abstract final class AiFlag {
+  static const outOfRange = 'out_of_range';
+  static const unusual = 'unusual';
+  static const bigChange = 'big_change';
+  static const dateCheck = 'date_check';
+  static const undated = 'undated';
+  static const lowConfidence = 'low_confidence';
+  static const unitConverted = 'unit_converted';
+  static const unitCheck = 'unit_check';
+  static const fromPercent = 'computed_from_percent';
+  static const percentValue = 'percent_value';
+  static const digitsCheck = 'digits_check';
+
+  /// Flags that only tell what the server did: the value is not in doubt.
+  static const notes = {unitConverted, fromPercent, undated};
+
+  /// The line shown for [code] (an English key for `context.tr`); null for
+  /// a code this app does not know or shows another way.
+  static String? message(String code) => switch (code) {
+    outOfRange => 'Outside the possible range. Check the number.',
+    unusual => 'Unusual value. Check the number.',
+    bigChange => 'Very different from the nearby readings. Check the number.',
+    dateCheck => 'The date looks wrong. Check the year.',
+    lowConfidence => 'The AI was not sure of this value.',
+    unitConverted => "Converted to this field's unit.",
+    unitCheck => 'Written in another unit. Check the value.',
+    fromPercent => 'Calculated from the percentage and the WBC count.',
+    percentValue => 'This is a percentage, not a count.',
+    digitsCheck => 'The number of digits looks wrong.',
+    _ => null,
+  };
+}
 
 String dayText(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
@@ -87,11 +136,24 @@ class AiDraftItem {
     this.savedDisplay,
     this.evidence,
     this.confidence,
+    this.flags = const [],
+    this.suggestedDate,
   });
 
   final String id;
   final String? questionId;
   final String label;
+
+  /// The server's doubts about this value ([AiFlag]).
+  final List<String> flags;
+
+  /// A date the server offers for an undated reading; never used unless the
+  /// doctor confirms it.
+  final DateTime? suggestedDate;
+
+  /// A value the doctor must look at: it is never accepted with its whole
+  /// section, only one by one.
+  bool get doubtful => flags.any((f) => !AiFlag.notes.contains(f));
 
   /// A dated lab reading (`kind: reading`) rather than an answer.
   final bool isReading;
@@ -140,7 +202,10 @@ class AiDraftItem {
     final label = _str(raw['question']);
     if (qid == null || label == null) return const [];
     final readings = raw['readings'];
-    if (raw['type'] == 'repeatable' || readings is List) {
+    // The server sends `readings: []` on a plain answer too, so an empty
+    // list does not make the item a lab.
+    if (raw['type'] == 'repeatable' ||
+        (readings is List && readings.isNotEmpty)) {
       return [
         if (readings is List)
           for (final r in readings)
@@ -159,6 +224,13 @@ class AiDraftItem {
                     : AiItemState.filled,
                 evidence: _str(r['evidence']) ?? _str(raw['evidence']),
                 confidence: _num(raw['confidence']),
+                // A doubt about the whole lab (low confidence) is on each
+                // of its readings.
+                flags: {
+                  ..._codes(r['flags']),
+                  ..._codes(raw['flags']),
+                }.toList(),
+                suggestedDate: _date(r['suggested_date']),
               ),
       ];
     }
@@ -182,6 +254,7 @@ class AiDraftItem {
             : null,
         evidence: _str(raw['evidence']),
         confidence: _num(raw['confidence']),
+        flags: _codes(raw['flags']),
       ),
     ];
   }
@@ -206,6 +279,8 @@ class AiDraftItem {
       savedDisplay: _str(raw['saved_display']),
       evidence: _str(raw['evidence']),
       confidence: _num(raw['confidence']),
+      flags: _codes(raw['flags']),
+      suggestedDate: _date(raw['suggested_date']),
     );
   }
 }
@@ -328,10 +403,19 @@ class AiDraft {
     this.files = const [],
     this.sections = const [],
     this.medications = const [],
+    this.warnings = const [],
   });
+
+  /// A photo or PDF was not read to its end: rows at its end are missing.
+  static const readingIncomplete = 'reading_incomplete';
 
   final String id;
   final AiDraftStatus status;
+
+  /// What the doctor should know about the whole draft.
+  final List<String> warnings;
+
+  bool get incomplete => warnings.contains(readingIncomplete);
   final String? inputType;
   final String? episodeId;
   final DateTime? expiresAt;
@@ -394,6 +478,7 @@ class AiDraft {
                 .whereType<AiDraftMedication>()
                 .toList()
           : const [],
+      warnings: _codes(d['warnings']),
     );
   }
 }

@@ -1997,5 +1997,22 @@
   "The patient is no longer in this study. Its answers can be read but not changed.": "المريض لم يعد في هذه الدراسة. يمكن قراءة إجاباتها دون تعديلها.",
   "Add signed consent photo": "إضافة صورة الموافقة الموقعة",
   "Signed consent photo": "صورة الموافقة الموقعة",
-  "Couldn't open the camera.": "تعذر فتح الكاميرا."
+  "Couldn't open the camera.": "تعذر فتح الكاميرا.",
+  "To check": "للمراجعة",
+  "The report was not read to its end. Check the last rows, or send it again as separate photos.": "التقرير ما اتقراش لآخره. راجع آخر الصفوف، أو ابعته تاني في صور منفصلة.",
+  "Some values need a look before you accept them. They are marked below.": "في قيم محتاجة مراجعة قبل ما تقبلها، ومتعلّم عليها تحت.",
+  "Use {date}": "استخدم {date}",
+  "Outside the possible range. Check the number.": "برّه المدى الممكن. راجع الرقم.",
+  "Unusual value. Check the number.": "قيمة غير معتادة. راجع الرقم.",
+  "Very different from the nearby readings. Check the number.": "مختلفة جدًا عن القراءات القريبة منها. راجع الرقم.",
+  "The date looks wrong. Check the year.": "التاريخ شكله غلط. راجع السنة.",
+  "The AI was not sure of this value.": "الـAI مش متأكد من القيمة دي.",
+  "Converted to this field's unit.": "اتحوّلت لوحدة الخانة دي.",
+  "Written in another unit. Check the value.": "مكتوبة بوحدة تانية. راجع القيمة.",
+  "Calculated from the percentage and the WBC count.": "اتحسبت من النسبة المئوية وعدد الـWBC.",
+  "This is a percentage, not a count.": "دي نسبة مئوية مش عدد.",
+  "The number of digits looks wrong.": "عدد الأرقام شكله غلط.",
+  "No date was written for this reading. Today's date was used: set the right one.": "القراءة دي مكتوبة من غير تاريخ، واتحط تاريخ النهارده: اكتب التاريخ الصح.",
+  "Check before you save": "راجع قبل ما تحفظ",
+  "The AI filled the form. Please look at these values first:": "الـAI ملا الفورم. راجع القيم دي الأول:"
 }

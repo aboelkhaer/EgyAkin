@@ -95,7 +95,8 @@ class PluginAiFilePicker implements AiFilePicker {
   Future<List<File>> files() async {
     final picked = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'heic'],
+      // What the server reads: a HEIC photo is refused there (422).
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
     );
     return [for (final f in picked) ?LocalFiles.fromPlatformFile(f)];
   }

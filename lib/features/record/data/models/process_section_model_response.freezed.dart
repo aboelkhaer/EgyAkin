@@ -25,6 +25,14 @@ mixin _$ProcessSectionModelResponse {
   String? get extractedText => throw _privateConstructorUsedError;
   List<QuestionModel>? get data => throw _privateConstructorUsedError;
 
+  /// v4: what the doctor should look at before saving
+  /// ([{question_id, index, code}]; see AiSectionReport).
+  List<Map<String, dynamic>>? get checks => throw _privateConstructorUsedError;
+
+  /// v4: a photo or PDF was not read to its end.
+  @JsonKey(name: 'reading_incomplete')
+  bool? get readingIncomplete => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $ProcessSectionModelResponseCopyWith<ProcessSectionModelResponse>
@@ -41,7 +49,9 @@ abstract class $ProcessSectionModelResponseCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'extracted_text') String? extractedText,
-      List<QuestionModel>? data});
+      List<QuestionModel>? data,
+      List<Map<String, dynamic>>? checks,
+      @JsonKey(name: 'reading_incomplete') bool? readingIncomplete});
 }
 
 /// @nodoc
@@ -60,6 +70,8 @@ class _$ProcessSectionModelResponseCopyWithImpl<$Res,
   $Res call({
     Object? extractedText = freezed,
     Object? data = freezed,
+    Object? checks = freezed,
+    Object? readingIncomplete = freezed,
   }) {
     return _then(_value.copyWith(
       extractedText: freezed == extractedText
@@ -70,6 +82,14 @@ class _$ProcessSectionModelResponseCopyWithImpl<$Res,
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
+      checks: freezed == checks
+          ? _value.checks
+          : checks // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      readingIncomplete: freezed == readingIncomplete
+          ? _value.readingIncomplete
+          : readingIncomplete // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -85,7 +105,9 @@ abstract class _$$ProcessSectionModelResponseImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'extracted_text') String? extractedText,
-      List<QuestionModel>? data});
+      List<QuestionModel>? data,
+      List<Map<String, dynamic>>? checks,
+      @JsonKey(name: 'reading_incomplete') bool? readingIncomplete});
 }
 
 /// @nodoc
@@ -103,6 +125,8 @@ class __$$ProcessSectionModelResponseImplCopyWithImpl<$Res>
   $Res call({
     Object? extractedText = freezed,
     Object? data = freezed,
+    Object? checks = freezed,
+    Object? readingIncomplete = freezed,
   }) {
     return _then(_$ProcessSectionModelResponseImpl(
       extractedText: freezed == extractedText
@@ -113,6 +137,14 @@ class __$$ProcessSectionModelResponseImplCopyWithImpl<$Res>
           ? _value._data
           : data // ignore: cast_nullable_to_non_nullable
               as List<QuestionModel>?,
+      checks: freezed == checks
+          ? _value._checks
+          : checks // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      readingIncomplete: freezed == readingIncomplete
+          ? _value.readingIncomplete
+          : readingIncomplete // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -123,8 +155,11 @@ class _$ProcessSectionModelResponseImpl
     implements _ProcessSectionModelResponse {
   const _$ProcessSectionModelResponseImpl(
       {@JsonKey(name: 'extracted_text') this.extractedText,
-      final List<QuestionModel>? data})
-      : _data = data;
+      final List<QuestionModel>? data,
+      final List<Map<String, dynamic>>? checks,
+      @JsonKey(name: 'reading_incomplete') this.readingIncomplete})
+      : _data = data,
+        _checks = checks;
 
   factory _$ProcessSectionModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -143,9 +178,29 @@ class _$ProcessSectionModelResponseImpl
     return EqualUnmodifiableListView(value);
   }
 
+  /// v4: what the doctor should look at before saving
+  /// ([{question_id, index, code}]; see AiSectionReport).
+  final List<Map<String, dynamic>>? _checks;
+
+  /// v4: what the doctor should look at before saving
+  /// ([{question_id, index, code}]; see AiSectionReport).
+  @override
+  List<Map<String, dynamic>>? get checks {
+    final value = _checks;
+    if (value == null) return null;
+    if (_checks is EqualUnmodifiableListView) return _checks;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  /// v4: a photo or PDF was not read to its end.
+  @override
+  @JsonKey(name: 'reading_incomplete')
+  final bool? readingIncomplete;
+
   @override
   String toString() {
-    return 'ProcessSectionModelResponse(extractedText: $extractedText, data: $data)';
+    return 'ProcessSectionModelResponse(extractedText: $extractedText, data: $data, checks: $checks, readingIncomplete: $readingIncomplete)';
   }
 
   @override
@@ -155,13 +210,20 @@ class _$ProcessSectionModelResponseImpl
             other is _$ProcessSectionModelResponseImpl &&
             (identical(other.extractedText, extractedText) ||
                 other.extractedText == extractedText) &&
-            const DeepCollectionEquality().equals(other._data, _data));
+            const DeepCollectionEquality().equals(other._data, _data) &&
+            const DeepCollectionEquality().equals(other._checks, _checks) &&
+            (identical(other.readingIncomplete, readingIncomplete) ||
+                other.readingIncomplete == readingIncomplete));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(
-      runtimeType, extractedText, const DeepCollectionEquality().hash(_data));
+      runtimeType,
+      extractedText,
+      const DeepCollectionEquality().hash(_data),
+      const DeepCollectionEquality().hash(_checks),
+      readingIncomplete);
 
   @JsonKey(ignore: true)
   @override
@@ -181,8 +243,11 @@ class _$ProcessSectionModelResponseImpl
 abstract class _ProcessSectionModelResponse
     implements ProcessSectionModelResponse {
   const factory _ProcessSectionModelResponse(
-      {@JsonKey(name: 'extracted_text') final String? extractedText,
-      final List<QuestionModel>? data}) = _$ProcessSectionModelResponseImpl;
+          {@JsonKey(name: 'extracted_text') final String? extractedText,
+          final List<QuestionModel>? data,
+          final List<Map<String, dynamic>>? checks,
+          @JsonKey(name: 'reading_incomplete') final bool? readingIncomplete}) =
+      _$ProcessSectionModelResponseImpl;
 
   factory _ProcessSectionModelResponse.fromJson(Map<String, dynamic> json) =
       _$ProcessSectionModelResponseImpl.fromJson;
@@ -192,6 +257,16 @@ abstract class _ProcessSectionModelResponse
   String? get extractedText;
   @override
   List<QuestionModel>? get data;
+  @override
+
+  /// v4: what the doctor should look at before saving
+  /// ([{question_id, index, code}]; see AiSectionReport).
+  List<Map<String, dynamic>>? get checks;
+  @override
+
+  /// v4: a photo or PDF was not read to its end.
+  @JsonKey(name: 'reading_incomplete')
+  bool? get readingIncomplete;
   @override
   @JsonKey(ignore: true)
   _$$ProcessSectionModelResponseImplCopyWith<_$ProcessSectionModelResponseImpl>

@@ -24,7 +24,8 @@
                         "readings": [],
                         "duplicates_skipped": 0,
                         "evidence": "came with fever and low urine",
-                        "confidence": 0.9
+                        "confidence": 0.9,
+                        "flags": []
                     },
                     {
                         "question_id": 22,
@@ -41,7 +42,10 @@
                         "readings": [],
                         "duplicates_skipped": 0,
                         "evidence": "bitten by a snake",
-                        "confidence": 0.7
+                        "confidence": 0.55,
+                        "flags": [
+                            "low_confidence"
+                        ]
                     }
                 ]
             },
@@ -63,21 +67,30 @@
                                 "value": "2.5",
                                 "date": "2026-12-14",
                                 "needs_date": false,
+                                "suggested_date": null,
                                 "unit": "mg/dL",
-                                "evidence": "creatinine 2.5 yesterday"
+                                "evidence": "creatinine 2.5 yesterday",
+                                "flags": [
+                                    "unit_converted"
+                                ]
                             },
                             {
                                 "key": "71.1",
                                 "value": "3.1",
                                 "date": null,
                                 "needs_date": true,
+                                "suggested_date": "2026-12-10",
                                 "unit": "mg/dL",
-                                "evidence": "later 3.1"
+                                "evidence": "later 3.1",
+                                "flags": [
+                                    "undated"
+                                ]
                             }
                         ],
                         "duplicates_skipped": 1,
                         "evidence": "creatinine 2.5 yesterday",
-                        "confidence": 0.95
+                        "confidence": 0.95,
+                        "flags": []
                     }
                 ]
             }
@@ -103,6 +116,9 @@
                 "question_id": 145,
                 "date": "2026-12-12"
             }
+        ],
+        "warnings": [
+            "reading_incomplete"
         ],
         "applied": null,
         "expires_at": "2026-12-26T09:00:00.000000Z",

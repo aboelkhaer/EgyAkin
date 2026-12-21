@@ -14,6 +14,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../exports.dart';
+import 'package:egy_akin/features/record/presentation/widgets/ai_section_checks_dialog.dart';
 
 /// iOS edge-swipe pops with a null result; this route fills in the
 /// section-completed flag so the patients list still updates.
@@ -377,6 +378,7 @@ class _PatientSectionDetailsScreenState
           aiMode: 'voice',
           aiHintHtml: cubit.sectionAiHint,
           aiVoiceTime: cubit.sectionAiVoiceTime,
+          patientId: widget.patientId,
         ),
       ),
     );
@@ -387,6 +389,9 @@ class _PatientSectionDetailsScreenState
         'filled_count': filledCount,
       }));
       if (mounted) setState(() {});
+      if (mounted) {
+        await showAiSectionChecks(context, result, cubit.questionModelList);
+      }
     }
   }
 
@@ -398,11 +403,15 @@ class _PatientSectionDetailsScreenState
       barrierDismissible: false,
       builder: (_) => AiFormUploadScreen(
         sectionId: widget.sectionModel.sectionId.toString(),
+        patientId: widget.patientId,
       ),
     );
     if (result is Map) {
       cubit.applyVoiceAnswers(Map<String, dynamic>.from(result));
       if (mounted) setState(() {});
+      if (mounted) {
+        await showAiSectionChecks(context, result, cubit.questionModelList);
+      }
     }
   }
 

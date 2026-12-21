@@ -175,7 +175,9 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   }
 
   /// "Accept section": every filled field and dated reading. Conflicts stay
-  /// on the saved value unless picked one by one.
+  /// on the saved value unless picked one by one, and so does a value the
+  /// server doubts (out of range, far from the nearby readings, a date or a
+  /// unit to check): the doctor ticks each of those after looking at it.
   void acceptSection(String sectionId) {
     final section = state.draft?.sections
         .where((s) => s.id == sectionId)
@@ -183,11 +185,13 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     if (section == null) return;
     final next = {...state.accepted};
     for (final i in section.items) {
-      final ok = switch (i.state) {
-        AiItemState.filled => true,
-        AiItemState.needsDate => state.dates.containsKey(i.id),
-        _ => false,
-      };
+      final ok =
+          !i.doubtful &&
+          switch (i.state) {
+            AiItemState.filled => true,
+            AiItemState.needsDate => state.dates.containsKey(i.id),
+            _ => false,
+          };
       if (ok) next.add(i.id);
     }
     emit(state.copyWith(accepted: next));

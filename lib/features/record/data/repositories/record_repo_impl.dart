@@ -17,6 +17,7 @@ class RecordRepositoryImpl extends RecordRepository {
     required String sectionId,
     required File audioFile,
     String? language,
+    String? patientId,
   }) async {
     if (await _networkInfo.isConnected) {
       try {
@@ -24,6 +25,7 @@ class RecordRepositoryImpl extends RecordRepository {
           sectionId: sectionId,
           audioFile: audioFile,
           language: language,
+          patientId: patientId,
         );
         return Right(response);
       } catch (error) {

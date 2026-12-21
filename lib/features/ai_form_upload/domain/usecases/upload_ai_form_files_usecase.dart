@@ -10,10 +10,14 @@ class UploadAiFormFilesUsecaseInput {
   final List<File> imageFiles;
   final List<File> attachmentFiles;
 
+  /// The saved patient the files are about (v4); null when not saved yet.
+  final String? patientId;
+
   UploadAiFormFilesUsecaseInput({
     required this.sectionId,
     required this.imageFiles,
     required this.attachmentFiles,
+    this.patientId,
   });
 }
 
@@ -32,6 +36,7 @@ class UploadAiFormFilesUsecase
       sectionId: input.sectionId,
       imageFiles: input.imageFiles,
       attachmentFiles: input.attachmentFiles,
+      patientId: input.patientId,
     );
   }
 }

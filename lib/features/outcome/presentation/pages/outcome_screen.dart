@@ -11,6 +11,7 @@ import 'package:egy_akin/features/outcome/presentation/widgets/desktop/desktop_o
 import 'dart:ui' as ui;
 
 import '../../../../exports.dart';
+import 'package:egy_akin/features/record/presentation/widgets/ai_section_checks_dialog.dart';
 
 class OutcomeScreen extends StatefulWidget {
   final bool accountVerification;
@@ -73,12 +74,20 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
           aiMode: 'voice',
           aiHintHtml: outcomeCubit.outcomeAiHint,
           aiVoiceTime: outcomeCubit.outcomeAiVoiceTime,
+          patientId: widget.patientId.toString(),
         ),
       ),
     );
 
     if (result is Map<String, dynamic>) {
       outcomeCubit.applyVoiceAnswers(result);
+      if (mounted) {
+        await showAiSectionChecks(
+          context,
+          result,
+          outcomeCubit.questionModelList,
+        );
+      }
     }
   }
 

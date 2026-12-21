@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../../../exports.dart';
+import '../../domain/ai_section_report.dart';
 import '../../domain/usecases/process_section_record_usecase.dart';
 import 'record_state.dart';
 
@@ -14,6 +15,7 @@ class RecordCubit extends Cubit<RecordState> {
     required String sectionId,
     required File audioFile,
     String? language,
+    String? patientId,
   }) async {
     emit(state.copyWith(
       analysisPhase: RecordAnalysisPhase.uploading,
@@ -30,6 +32,7 @@ class RecordCubit extends Cubit<RecordState> {
         sectionId: sectionId,
         audioFile: audioFile,
         language: language,
+        patientId: patientId,
       ),
     );
 
@@ -112,7 +115,13 @@ class RecordCubit extends Cubit<RecordState> {
           map[qText] = q.answer;
         }
       }
-      if (map.isNotEmpty) return map;
+      if (map.isNotEmpty) {
+        return AiSectionReport.attach(
+          map,
+          checks: response.checks,
+          incomplete: response.readingIncomplete,
+        );
+      }
     }
 
     final text = response.resolvedExtractedText;

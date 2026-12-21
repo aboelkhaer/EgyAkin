@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:egy_akin/features/add_patient/data/models/get_patient_history_for_add_patient.dart';
+import 'package:egy_akin/features/record/domain/ai_section_report.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'ai_form_upload_analysis_model_response.freezed.dart';
@@ -13,6 +14,13 @@ class AiFormUploadAnalysisModelResponse with _$AiFormUploadAnalysisModelResponse
   const factory AiFormUploadAnalysisModelResponse({
     @JsonKey(name: 'extracted_text') String? extractedText,
     List<QuestionModel>? data,
+
+    /// v4: what the doctor should look at before saving
+    /// ([{question_id, index, code}]; see AiSectionReport).
+    List<Map<String, dynamic>>? checks,
+
+    /// v4: a photo or PDF was not read to its end.
+    @JsonKey(name: 'reading_incomplete') bool? readingIncomplete,
   }) = _AiFormUploadAnalysisModelResponse;
 
   factory AiFormUploadAnalysisModelResponse.fromJson(
@@ -45,7 +53,13 @@ extension AiFormUploadAnalysisModelResponseX on AiFormUploadAnalysisModelRespons
           map[qText] = q.answer;
         }
       }
-      if (map.isNotEmpty) return map;
+      if (map.isNotEmpty) {
+        return AiSectionReport.attach(
+          map,
+          checks: checks,
+          incomplete: readingIncomplete,
+        );
+      }
     }
 
     final text = resolvedExtractedText;

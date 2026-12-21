@@ -204,6 +204,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
       (context.tr('Filled'), d.count(AiItemState.filled)),
       (context.tr('Conflicts'), d.count(AiItemState.conflict)),
       (context.tr('Needs date'), d.count(AiItemState.needsDate)),
+      (context.tr('To check'), d.items.where((i) => i.doubtful).length),
       (context.tr('Medicines'), d.medications.length),
     ].where((p) => p.$2 > 0);
 
@@ -216,6 +217,26 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           children: [for (final p in pills) NLBadge(label: '${p.$1} ${p.$2}')],
         ),
       const SizedBox(height: 12),
+      if (d.incomplete) ...[
+        NLNotice(
+          key: const ValueKey('ai-review-incomplete'),
+          kind: NLNoticeKind.warning,
+          text: context.tr(
+            'The report was not read to its end. Check the last rows, or send it again as separate photos.',
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+      if (d.items.any((i) => i.doubtful)) ...[
+        NLNotice(
+          key: const ValueKey('ai-review-doubts'),
+          kind: NLNoticeKind.warning,
+          text: context.tr(
+            'Some values need a look before you accept them. They are marked below.',
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
       if (d.isEmpty)
         NLNotice(
           key: const ValueKey('ai-review-empty'),
@@ -427,9 +448,14 @@ class _ItemRow extends StatelessWidget {
   Future<void> _pickDate(BuildContext context) async {
     final cubit = context.read<AiDraftReviewCubit>();
     final now = DateTime.now();
+    final suggested = item.suggestedDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: state.dates[item.id] ?? now,
+      // The server's offer is only where the picker opens: the doctor
+      // still confirms it.
+      initialDate:
+          state.dates[item.id] ??
+          (suggested != null && !suggested.isAfter(now) ? suggested : now),
       firstDate: DateTime(now.year - 30),
       lastDate: now,
     );
@@ -510,6 +536,22 @@ class _ItemRow extends StatelessWidget {
                 style: type.small.copyWith(color: c.accent),
               ),
             ),
+            if (item.suggestedDate != null && state.dates[item.id] == null)
+              TextButton(
+                key: ValueKey('ai-suggest-${item.id}'),
+                onPressed: () => cubit.setDate(item.id, item.suggestedDate!),
+                child: Text(
+                  context
+                      .tr('Use {date}')
+                      .replaceAll(
+                        '{date}',
+                        intl.DateFormat(
+                          'd MMM yyyy',
+                        ).format(item.suggestedDate!),
+                      ),
+                  style: type.small.copyWith(color: c.accent),
+                ),
+              ),
             TextButton(
               key: ValueKey('ai-skip-${item.id}'),
               onPressed: () => cubit.skipDate(item.id),
@@ -526,6 +568,36 @@ class _ItemRow extends StatelessWidget {
           context.tr('Already saved'),
           style: type.small.copyWith(color: c.muted),
         ),
+      for (final flag in item.flags)
+        if (AiFlag.message(flag) != null)
+          Padding(
+            key: ValueKey('ai-flag-${item.id}-$flag'),
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  AiFlag.notes.contains(flag)
+                      ? Icons.info_outline_rounded
+                      : Icons.warning_amber_rounded,
+                  size: 16,
+                  color: AiFlag.notes.contains(flag) ? c.muted : c.warning,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    context.tr(AiFlag.message(flag)!),
+                    style: type.small.copyWith(
+                      color: AiFlag.notes.contains(flag) ? c.muted : c.warning,
+                      fontWeight: AiFlag.notes.contains(flag)
+                          ? FontWeight.w400
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
       if (evidence != null)
         InkWell(
           key: ValueKey('ai-evidence-${item.id}'),
@@ -555,7 +627,14 @@ class _ItemRow extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 2, top: 4, bottom: 4),
       decoration: BoxDecoration(
         border: BorderDirectional(
-          start: BorderSide(color: on ? c.accent : c.hairline, width: 3),
+          start: BorderSide(
+            color: on
+                ? c.accent
+                : item.doubtful
+                ? c.warning
+                : c.hairline,
+            width: 3,
+          ),
         ),
       ),
       child: switch (item.state) {

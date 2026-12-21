@@ -12,10 +12,15 @@ class ProcessSectionRecordParams {
   /// v4 voice language code ('' = auto); null keeps the old request.
   final String? language;
 
+  /// The saved patient the recording is about (v4): the server reads the
+  /// values in that patient's context. Null for a patient not saved yet.
+  final String? patientId;
+
   ProcessSectionRecordParams({
     required this.sectionId,
     required this.audioFile,
     this.language,
+    this.patientId,
   });
 }
 
@@ -32,6 +37,7 @@ class ProcessSectionRecordUsecase
       sectionId: input.sectionId,
       audioFile: input.audioFile,
       language: input.language,
+      patientId: input.patientId,
     );
   }
 }

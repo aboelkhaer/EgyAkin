@@ -7,9 +7,13 @@ import '../cubit/ai_form_upload_state.dart';
 class AiFormUploadScreen extends StatefulWidget {
   final String sectionId;
 
+  /// The saved patient the files are about; null when not saved yet.
+  final String? patientId;
+
   const AiFormUploadScreen({
     super.key,
     required this.sectionId,
+    this.patientId,
   });
 
   @override
@@ -256,7 +260,10 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                       isDarkMode: isDarkMode,
                       isSubmitting: state.isSubmitting,
                       isEnabled: state.hasSelection,
-                      onTap: () => cubit.submit(widget.sectionId),
+                      onTap: () => cubit.submit(
+                        widget.sectionId,
+                        patientId: widget.patientId,
+                      ),
                     ),
                   ),
                 ],

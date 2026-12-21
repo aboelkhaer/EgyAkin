@@ -8,6 +8,7 @@ abstract class RecordDataSource {
     required String sectionId,
     required File audioFile,
     String? language,
+    String? patientId,
   });
 
   Future<ProcessSectionModelResponse> processSectionImages({
@@ -26,6 +27,7 @@ class RecordDataSourceImpl implements RecordDataSource {
     required String sectionId,
     required File audioFile,
     String? language,
+    String? patientId,
   }) async {
     if (language == null) {
       return await _apiServices.processSection(
@@ -38,6 +40,11 @@ class RecordDataSourceImpl implements RecordDataSource {
       ..fields.add(MapEntry('section_id', sectionId))
       ..fields.add(MapEntry('language', language))
       ..files.add(MapEntry('audio', await LocalFiles.toMultipart(audioFile)));
+    // v4: the saved patient, so the values are read in their context
+    // (admission date, saved readings) and checked against them.
+    if (patientId != null && patientId.isNotEmpty) {
+      formData.fields.add(MapEntry('patient_id', patientId));
+    }
 
     final response = await dio.post<dynamic>(
       ApiEndPoint.processSection,

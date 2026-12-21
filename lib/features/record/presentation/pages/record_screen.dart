@@ -32,7 +32,11 @@ class RecordScreen extends StatefulWidget {
     required this.aiMode,
     this.aiHintHtml,
     this.aiVoiceTime,
+    this.patientId,
   });
+
+  /// The saved patient the recording is about; null while adding a patient.
+  final String? patientId;
 
   @override
   State<RecordScreen> createState() => _RecordScreenState();
@@ -422,6 +426,7 @@ class _RecordScreenState extends State<RecordScreen> {
           sectionId: widget.sectionId,
           audioFile: File(_recordFilePath!),
           language: _voiceLanguageSupported ? _language.code : null,
+          patientId: widget.patientId,
         );
   }
 

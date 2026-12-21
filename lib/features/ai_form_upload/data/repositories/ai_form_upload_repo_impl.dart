@@ -17,6 +17,7 @@ class AiFormUploadRepoImpl implements AiFormUploadRepo {
     required String sectionId,
     required List<File> imageFiles,
     required List<File> attachmentFiles,
+    String? patientId,
   }) async {
     if (await _networkInfo.isConnected) {
       try {
@@ -24,6 +25,7 @@ class AiFormUploadRepoImpl implements AiFormUploadRepo {
           sectionId: sectionId,
           imageFiles: imageFiles,
           attachmentFiles: attachmentFiles,
+          patientId: patientId,
         );
         return Right(response);
       } catch (error) {
