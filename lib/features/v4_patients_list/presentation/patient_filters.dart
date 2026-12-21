@@ -168,6 +168,14 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
       apply(PatientFilters.none);
       return;
     }
+    if (!f.canOpen) {
+      _snack(
+        context.tr(
+          "This filter can't be opened in the app. Open it on the website.",
+        ),
+      );
+      return;
+    }
     setState(() {
       _filters = PatientFilters.none;
       _active = f;

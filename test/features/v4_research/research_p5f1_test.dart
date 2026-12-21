@@ -487,6 +487,69 @@ void main() {
       await cubit.close();
     });
 
+    test('a filter made of rules has no list query', () {
+      SavedFilter read(Object? raw) => SavedFilter.fromJson(raw)!;
+      final list = jsonDecode(
+        File('test/fixtures/api/v4/contract/cohorts.json').readAsStringSync(),
+      );
+      final own = read(list['data'][0]);
+      expect(own.canOpen, isTrue);
+      expect(own.definition, {'classification': 'hd', 'minimum_complete': 0});
+      final rules = read({
+        'id': 6,
+        'name': 'eGFR rules',
+        'query': null,
+        'filters': {'71': 'x'},
+        'definition': {
+          'match': 'all',
+          'rules': [
+            {'type': 'filter', 'key': 71, 'value': 'x'},
+          ],
+        },
+      });
+      expect(rules.canOpen, isFalse);
+      expect(rules.definition, isEmpty);
+      expect(read({'id': 7, 'name': 'Empty', 'query': []}).canOpen, isFalse);
+    });
+
+    testWidgets('a filter the list cannot show says so and lists nothing', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..filters = [const SavedFilter(id: '6', name: 'eGFR rules')];
+      final asked = <Map<String, Object?>>[];
+      final cubit = PatientsListCubit((page, filters) async {
+        asked.add(filters);
+        return PatientListPage.fromResponse({'data': const []});
+      });
+      await cubit.load();
+      asked.clear();
+      await _pump(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: PatientFiltersBar(
+            savedFilters: api,
+            sources: PatientFilterSources(
+              registries: () async => const [],
+              centers: () async => const [],
+              studies: () async => const [],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('saved-filter-6')));
+      await tester.pumpAndSettle();
+      expect(asked, isEmpty);
+      expect(
+        find.text(
+          "This filter can't be opened in the app. Open it on the website.",
+        ),
+        findsOneWidget,
+      );
+      await cubit.close();
+    });
+
     testWidgets('no saved row and no save button without the API', (
       tester,
     ) async {

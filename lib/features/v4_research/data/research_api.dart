@@ -161,6 +161,10 @@ class SavedFilter {
   final Map<String, Object?> definition;
   final int? lastCount;
 
+  /// The patients list can show it. A filter made of research rules (from
+  /// the website) has no list query: opening it would list every patient.
+  bool get canOpen => definition.values.any((v) => v != null && '$v' != '');
+
   SavedFilter copyWith({String? name, int? lastCount}) => SavedFilter(
     id: id,
     name: name ?? this.name,
@@ -174,7 +178,10 @@ class SavedFilter {
     final name = _str(raw['name']);
     if (id == null || name == null) return null;
     // `query`: the list query as saved (P5-L3); older rows: `definition`.
-    final def = raw['query'] ?? raw['definition'];
+    final old = raw['definition'];
+    final isRules =
+        old is Map && (old.containsKey('rules') || old.containsKey('match'));
+    final def = raw['query'] ?? (isRules ? null : old);
     return SavedFilter(
       id: id,
       name: name,

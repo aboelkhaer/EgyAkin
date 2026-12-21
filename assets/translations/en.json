@@ -1976,5 +1976,6 @@
   "Which reading do you want to fix?": "Which reading do you want to fix?",
   "This answer is fixed from the case. Open the case to change it.": "This answer is fixed from the case. Open the case to change it.",
   "To choose Others and write the text, open the case.": "To choose Others and write the text, open the case.",
-  "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.": "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it."
+  "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.": "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.",
+  "This filter can't be opened in the app. Open it on the website.": "This filter can't be opened in the app. Open it on the website."
 }

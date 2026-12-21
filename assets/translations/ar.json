@@ -1990,5 +1990,6 @@
   "Which reading do you want to fix?": "أي قراءة تريد تصحيحها؟",
   "This answer is fixed from the case. Open the case to change it.": "تُصحَّح هذه الإجابة من ملف الحالة. افتح الحالة لتعديلها.",
   "To choose Others and write the text, open the case.": "لاختيار «أخرى» وكتابة النص، افتح الحالة.",
-  "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.": "اسم المريض مخفي في هذا التقرير، لذلك لا يمكن تعديل الملاحظة هنا. يستطيع طبيب المريض تعديلها."
+  "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.": "اسم المريض مخفي في هذا التقرير، لذلك لا يمكن تعديل الملاحظة هنا. يستطيع طبيب المريض تعديلها.",
+  "This filter can't be opened in the app. Open it on the website.": "لا يمكن فتح هذا الفلتر في التطبيق. افتحه من الموقع."
 }
