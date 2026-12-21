@@ -1,5 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../web_tool_navigation.dart';
 
 Widget buildWebToolFrame({
   required String url,
@@ -55,11 +61,22 @@ class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
         NavigationDelegate(
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
-            if (uri != null && uri.scheme == 'egyakin') {
-              widget.onAppLink(uri);
-              return NavigationDecision.prevent;
+            switch (webToolNavigation(
+              uri,
+              tool: Uri.parse(widget.url),
+              isMainFrame: request.isMainFrame,
+              isIOS: defaultTargetPlatform == TargetPlatform.iOS,
+            )) {
+              case WebToolNavigation.stay:
+                return NavigationDecision.navigate;
+              case WebToolNavigation.appLink:
+                widget.onAppLink(uri!);
+              case WebToolNavigation.external:
+                unawaited(_openOutside(uri!));
+              case WebToolNavigation.block:
+                break;
             }
-            return NavigationDecision.navigate;
+            return NavigationDecision.prevent;
           },
           onHttpError: (error) {
             if (!_isMainPage(error.request?.uri)) return;
@@ -83,6 +100,14 @@ class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+  }
+
+  Future<void> _openOutside(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No app for this link: the tool page stays as it is.
+    }
   }
 
   bool _isMainPage(Uri? uri) {
