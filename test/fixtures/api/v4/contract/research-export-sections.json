@@ -9,12 +9,12 @@
             },
             {
                 "id": 2,
-                "name": "History",
-                "name_ar": "التاريخ المرضي"
+                "name": "Family history, smoking & allergy",
+                "name_ar": "التاريخ العائلي والتدخين والحساسية"
             },
             {
                 "id": 4,
-                "name": "Laboratory",
+                "name": "CKD laboratory",
                 "name_ar": null
             }
         ]

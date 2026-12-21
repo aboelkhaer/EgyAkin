@@ -118,6 +118,7 @@ void main() {
           asked++;
           return const [
             SubmittedSection(id: '4', name: 'Labs', answered: 3, total: 5),
+            SubmittedSection(id: '5', name: 'History', answered: 1, total: 2),
           ];
         },
         onGoToField: (_, __) {},
@@ -131,7 +132,12 @@ void main() {
       find.byKey(const ValueKey('submitted-section-4')),
       desktop ? findsOneWidget : findsNothing,
     );
-    if (desktop) expect(find.text('3 of 5 answered'), findsOneWidget);
+    expect(find.text('All required answers are filled in.'), findsOneWidget);
+    if (desktop) {
+      expect(find.text('3 of 5 answered'), findsOneWidget);
+      // Only optional questions are empty: no section looks unfinished.
+      expect(find.byIcon(Icons.circle_outlined), findsNothing);
+    }
     expect(find.byKey(const ValueKey('review-final-submit')), findsOneWidget);
   }, variant: _widths);
 

@@ -32,7 +32,8 @@ class SubmittedSection {
     );
     return [
       for (final s in form.sections)
-        if (reader.summaryOf(s) case final sum when sum.visible && sum.total > 0)
+        if (reader.summaryOf(s) case final sum
+            when sum.visible && sum.total > 0)
           SubmittedSection(
             id: s.id,
             name: s.nameFor(language),
@@ -46,9 +47,17 @@ class SubmittedSection {
 /// "What you are submitting": the sections with their answered counts, in
 /// two columns, so the doctor sees the case before the final submit.
 class SubmittedSectionsCard extends StatelessWidget {
-  const SubmittedSectionsCard({super.key, required this.sections});
+  const SubmittedSectionsCard({
+    super.key,
+    required this.sections,
+    this.missingIn = const {},
+  });
 
   final List<SubmittedSection> sections;
+
+  /// Sections with a required answer missing. The others are ticked, even
+  /// with optional questions left empty, so the ticks agree with the ring.
+  final Set<String> missingIn;
 
   @override
   Widget build(BuildContext context) {
@@ -61,18 +70,15 @@ class SubmittedSectionsCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            s.answered == s.total
+            !missingIn.contains(s.id)
                 ? Icons.check_circle_rounded
                 : Icons.circle_outlined,
             size: 18,
-            color: s.answered == s.total ? c.success : c.muted,
+            color: !missingIn.contains(s.id) ? c.success : c.muted,
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: NLOwnText(
-              s.name,
-              style: type.small.copyWith(color: c.text),
-            ),
+            child: NLOwnText(s.name, style: type.small.copyWith(color: c.text)),
           ),
           const SizedBox(width: 8),
           Text(

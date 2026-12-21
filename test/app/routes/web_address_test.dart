@@ -90,8 +90,8 @@ void main() {
         initialRoute: '/home',
       ),
     );
-    reported.remove('/');
-    expect(reported, isNot(contains('/home')), reason: 'still starting');
+    await tester.pumpAndSettle();
+    expect(reported.last, '/patient/12', reason: 'still starting');
     WebStartPage.take();
 
     nav.currentState!.push(page('/patient/12', isFile: true));
@@ -105,6 +105,63 @@ void main() {
     nav.currentState!.pop();
     await tester.pumpAndSettle();
     expect(reported.last, '/patient/12?tab=labs');
+    nav.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(reported.last, '/home');
+  });
+
+  testWidgets('a route with its own name still shows its address', (
+    tester,
+  ) async {
+    final reported = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.navigation,
+      (call) async {
+        if (call.method == 'routeInformationUpdated') {
+          reported.add('${(call.arguments as Map)['uri']}');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.navigation,
+        null,
+      ),
+    );
+    final nav = GlobalKey<NavigatorState>();
+    // As the real patient route: the navigator reports its name itself.
+    Route<void> named(String name, String? address) => WebAddress.tag(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: name),
+        builder: (_) => const SizedBox(),
+      ),
+      address,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        navigatorObservers: [WebUrlRouteObserver(enabled: true)],
+        onGenerateRoute: (_) => named('/home', null),
+        initialRoute: '/home',
+      ),
+    );
+    await tester.pumpAndSettle();
+    nav.currentState!.push(named(AppRoutes.patientSections, '/patient/19'));
+    await tester.pumpAndSettle();
+    expect(reported, contains(AppRoutes.patientSections));
+    expect(reported.last, '/patient/19');
+
+    // A page without a name (Review) keeps the file's address, and so does
+    // coming back.
+    nav.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+    );
+    await tester.pumpAndSettle();
+    expect(reported.last, '/patient/19');
+    nav.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(reported.last, '/patient/19');
     nav.currentState!.pop();
     await tester.pumpAndSettle();
     expect(reported.last, '/home');

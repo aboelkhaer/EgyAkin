@@ -1446,7 +1446,7 @@
   "Review before final submit": "مراجعة قبل الإرسال النهائي",
   "Couldn't load. Try again.": "تعذّر التحميل. حاول مرة أخرى.",
   "Some things are missing or need a look.": "هناك بيانات ناقصة أو تحتاج مراجعة.",
-  "Everything is filled in.": "كل البيانات مكتملة.",
+  "All required answers are filled in.": "كل الإجابات المطلوبة مكتملة.",
   "Go to field": "اذهب للحقل",
   "Case submitted": "تم إرسال الحالة",
   "Final submit done.": "تم الإرسال النهائي.",

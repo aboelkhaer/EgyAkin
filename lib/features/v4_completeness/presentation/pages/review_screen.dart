@@ -222,7 +222,7 @@ class _ReviewBody extends StatelessWidget {
               child: Text(
                 report.hasIssues
                     ? context.tr('Some things are missing or need a look.')
-                    : context.tr('Everything is filled in.'),
+                    : context.tr('All required answers are filled in.'),
                 style: type.label.copyWith(color: c.text),
               ),
             ),
@@ -230,7 +230,10 @@ class _ReviewBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         if (sections.isNotEmpty && context.isDesktopLayout) ...[
-          SubmittedSectionsCard(sections: sections),
+          SubmittedSectionsCard(
+            sections: sections,
+            missingIn: {for (final s in report.sections) s.sectionId},
+          ),
           const SizedBox(height: 16),
         ],
         for (final w in report.warnings)
@@ -396,7 +399,7 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
               Expanded(
                 child: Text(
                   report.missingCount == 0
-                      ? context.tr('Everything is filled in.')
+                      ? context.tr('All required answers are filled in.')
                       : context
                             .tr('{n} missing')
                             .replaceAll('{n}', '${report.missingCount}'),

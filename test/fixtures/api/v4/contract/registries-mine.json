@@ -44,8 +44,8 @@
                 "pending_suggestions": 2,
                 "events_this_month": 0
             },
-            "about_path": "/registries/ckd",
-            "manage_path": "/registries/ckd/lead"
+            "about_path": "/tools/registries/ckd",
+            "manage_path": "/tools/registries/ckd/lead"
         },
         {
             "id": 3,

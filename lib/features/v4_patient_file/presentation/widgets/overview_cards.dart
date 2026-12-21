@@ -188,7 +188,7 @@ class CompletenessCard extends StatelessWidget {
               children: [
                 Text(
                   missing == 0
-                      ? context.tr('Everything is filled in.')
+                      ? context.tr('All required answers are filled in.')
                       : context.tr('{n} missing').replaceAll('{n}', '$missing'),
                   style: type.label.copyWith(color: c.text),
                 ),

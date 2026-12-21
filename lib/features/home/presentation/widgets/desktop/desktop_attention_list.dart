@@ -66,7 +66,9 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       else if (done != null && total != null && total > 0)
         '$done ${context.tr(AppStrings.ofSections)} $total '
             '${context.tr(AppStrings.sectionsLabel)}',
-      if (next.isNotEmpty) '${context.tr(AppStrings.nextPrefix)} $next',
+      // Nothing required is missing on v4: no next step to point at.
+      if (next.isNotEmpty && patient.missingCount != 0)
+        '${context.tr(AppStrings.nextPrefix)} $next',
       // v4 only: null on v3, so the row reads as before.
       if ((patient.missingCount ?? 0) > 0)
         context.tr('{n} missing').replaceAll('{n}', '${patient.missingCount}'),

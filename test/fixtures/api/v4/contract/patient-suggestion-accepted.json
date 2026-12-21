@@ -13,6 +13,7 @@
                 "label": "CKD G3bT",
                 "action": "add",
                 "classification_key": "ckd_g3b",
+                "classification_kind": "registry",
                 "classification_name": "G3b",
                 "classification_name_ar": "المرحلة G3b",
                 "episode_id": 7,
@@ -21,6 +22,8 @@
                 "egfr": 37.6,
                 "stage": "G3bT",
                 "date": "2026-11-28",
+                "age": null,
+                "guardian_needed": null,
                 "created_at": "2026-12-01T08:00:05.000000Z"
             }
         ]

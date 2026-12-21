@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
+import 'package:egy_akin/features/chat/data/mappers/server_time.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_conversations_list_models.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -1128,6 +1129,9 @@ class ChatMappers {
             ? InboxFilter.patients
             : inboxFilterForItem(item));
 
+    final activityAt =
+        serverTimeWithOffset(item.lastActivityAt) ?? last?.createdAt;
+
     return InboxThread(
       id: '${item.source ?? 'chat'}_${item.id ?? 0}',
       title: displayTitle.isEmpty ? 'Chat' : displayTitle,
@@ -1135,8 +1139,8 @@ class ChatMappers {
       preview: preview,
       previewKind: previewKind,
       previewCount: previewCount,
-      timeLabel: formatInboxTime(item.lastActivityAt ?? last?.createdAt),
-      lastActivityAt: item.lastActivityAt ?? last?.createdAt,
+      timeLabel: formatInboxTime(activityAt),
+      lastActivityAt: activityAt,
       initials: inboxAvatarInitials(
         chatType: chatType,
         displayTitle: displayTitle,
@@ -1216,6 +1220,11 @@ class ChatMappers {
       filter = InboxFilter.doctors;
     }
 
+    final activityAt =
+        serverTimeWithOffset(item.lastActivityAt) ??
+        last?.createdAt ??
+        serverTimeWithOffset(item.updatedAt);
+
     return InboxThread(
       id: 'chat_${item.id ?? 0}',
       title: displayTitle.isEmpty ? 'Chat' : displayTitle,
@@ -1223,11 +1232,8 @@ class ChatMappers {
       preview: preview,
       previewKind: previewKind,
       previewCount: previewCount,
-      timeLabel: formatInboxTime(
-        item.lastActivityAt ?? last?.createdAt ?? item.updatedAt,
-      ),
-      lastActivityAt:
-          item.lastActivityAt ?? last?.createdAt ?? item.updatedAt,
+      timeLabel: formatInboxTime(activityAt),
+      lastActivityAt: activityAt,
       initials: inboxAvatarInitials(
         chatType: chatType,
         displayTitle: displayTitle,

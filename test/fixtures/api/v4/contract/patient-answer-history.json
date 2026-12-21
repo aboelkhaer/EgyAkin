@@ -10,7 +10,9 @@
                 "name": "Mona Fathy"
             },
             "at": "2026-12-01T09:00:00+00:00",
-            "source": "manual"
+            "source": "manual",
+            "episode_id": 12,
+            "instance_id": null
         },
         {
             "value": null,
@@ -21,7 +23,9 @@
                 "name": "Omar Adel"
             },
             "at": "2026-12-02T10:15:00+00:00",
-            "source": "ai_draft"
+            "source": "ai_draft",
+            "episode_id": 12,
+            "instance_id": null
         },
         {
             "value": [
@@ -35,7 +39,9 @@
                 "name": "Mona Fathy"
             },
             "at": "2026-12-03T08:30:00+00:00",
-            "source": "query_fix"
+            "source": "query_fix",
+            "episode_id": 12,
+            "instance_id": null
         },
         {
             "value": null,
@@ -46,7 +52,9 @@
                 "name": "Mona Fathy"
             },
             "at": "2026-12-04T12:00:00+00:00",
-            "source": "carried"
+            "source": "carried",
+            "episode_id": 15,
+            "instance_id": null
         }
     ]
 }

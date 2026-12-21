@@ -93,6 +93,8 @@ abstract final class WebStartPage {
 
   static bool get isSet => _address != null;
 
+  static String? get address => _address;
+
   static void remember(String address, {bool web = kIsWeb}) {
     final path = Uri.tryParse(address)?.path;
     if (!web || path == null || _startsAnyway.contains(path)) return;

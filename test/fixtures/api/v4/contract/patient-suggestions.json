@@ -8,6 +8,7 @@
             "label": "Kidney transplant",
             "action": "add",
             "classification_key": "tx_recipient",
+            "classification_kind": "registry",
             "classification_name": "Kidney transplant",
             "classification_name_ar": "زراعة كلى",
             "episode_id": null,
@@ -16,6 +17,8 @@
             "egfr": null,
             "stage": null,
             "date": null,
+            "age": null,
+            "guardian_needed": null,
             "created_at": "2026-12-01T08:00:00.000000Z"
         },
         {
@@ -25,6 +28,7 @@
             "label": "Hemodialysis ended",
             "action": "end",
             "classification_key": "hd",
+            "classification_kind": "registry",
             "classification_name": "Hemodialysis",
             "classification_name_ar": "الغسيل الدموي",
             "episode_id": 14,
@@ -33,6 +37,8 @@
             "egfr": null,
             "stage": null,
             "date": null,
+            "age": null,
+            "guardian_needed": null,
             "created_at": "2026-12-01T08:00:00.000000Z"
         },
         {
@@ -42,6 +48,7 @@
             "label": "CKD G3bT",
             "action": "add",
             "classification_key": "ckd_g3b",
+            "classification_kind": "registry",
             "classification_name": "G3b",
             "classification_name_ar": "المرحلة G3b",
             "episode_id": 7,
@@ -50,7 +57,29 @@
             "egfr": 37.6,
             "stage": "G3bT",
             "date": "2026-11-28",
+            "age": null,
+            "guardian_needed": null,
             "created_at": "2026-12-01T08:00:05.000000Z"
+        },
+        {
+            "id": 75,
+            "source": "population",
+            "kind": "population",
+            "label": "Children (under 18)",
+            "action": "add",
+            "classification_key": "pediatric",
+            "classification_kind": "population",
+            "classification_name": "Children (under 18)",
+            "classification_name_ar": "الأطفال (أقل من 18 سنة)",
+            "episode_id": 7,
+            "group_id": null,
+            "message": "The patient is 12 years old. Add Children (under 18) to this case?",
+            "egfr": null,
+            "stage": null,
+            "date": null,
+            "age": 12,
+            "guardian_needed": true,
+            "created_at": "2026-12-01T08:00:06.000000Z"
         }
     ]
 }

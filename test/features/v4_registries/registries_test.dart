@@ -172,7 +172,7 @@ void main() {
     expect(ckd.cases, 23);
     expect(ckd.minimumComplete, 15);
     expect(ckd.byStage.map((s) => s.label), ['G3a', 'G3b', 'G5D']);
-    expect(ckd.manage, '/registries/ckd/lead');
+    expect(ckd.manage, '/tools/registries/ckd/lead');
     expect(mine[1].isLead, isFalse);
     expect(mine[1].about, '/registries/hd');
 
