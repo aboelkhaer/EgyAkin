@@ -232,7 +232,7 @@ class DiscussionCard extends StatelessWidget {
 
   final DiscussionPreview discussion;
 
-  /// Opens the Discussion tab; null until that tab exists.
+  /// Opens the discussion; null shows the card without its link.
   final VoidCallback? onOpen;
 
   @override
@@ -243,7 +243,7 @@ class DiscussionCard extends StatelessWidget {
     return OverviewCard(
       key: const ValueKey('overview-discussion'),
       title: context.tr('Discussion ({n})').replaceAll('{n}', '${d.count}'),
-      actionLabel: context.tr('Open'),
+      actionLabel: context.tr(d.count == 0 ? 'Add comment' : 'Open'),
       onAction: onOpen,
       child: InkWell(
         onTap: onOpen,
@@ -251,6 +251,11 @@ class DiscussionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (d.count == 0)
+              Text(
+                context.tr('No comments yet. Start the discussion.'),
+                style: type.small.copyWith(color: c.muted),
+              ),
             if (d.text != null)
               Text(
                 d.text!,

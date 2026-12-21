@@ -76,6 +76,10 @@ class PatientApiV4 {
         await _send('POST', '/patients', body: body),
       );
 
+  /// Soft delete; the owner or an admin (403 otherwise).
+  Future<void> deletePatient(String patientId) =>
+      _send('DELETE', '/patients/$patientId');
+
   Future<PatientOverview> overview(String patientId) async =>
       PatientOverview.fromResponse(await _send('GET', '/patients/$patientId'));
 

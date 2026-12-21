@@ -45,6 +45,7 @@ import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
 import 'widgets/summary_cards.dart';
+import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 import 'consent_photo_sheet.dart';
@@ -79,7 +80,16 @@ class V4PatientFilePage extends StatefulWidget {
     this.templatesApi,
     this.aiEntry,
     this.insightsApi,
+    this.viewer,
+    this.marker,
   });
+
+  /// The signed-in doctor: enables ask a doctor, ask AI, case chat, mark,
+  /// delete and the discussion. Null hides them.
+  final PatientFileViewer? viewer;
+
+  /// Marks and unmarks the patient; tests pass a fake.
+  final PatientMarker? marker;
 
   /// Insights (4.11); used only with `features.insights`.
   final InsightsApi? insightsApi;
@@ -232,6 +242,62 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       });
     }
     return current;
+  }
+
+  /// The mark as last tapped, until the file is read again.
+  bool? _marked;
+  bool _marking = false;
+
+  PatientFileActions _actions(BuildContext context, PatientOverview o) {
+    final viewer = widget.viewer;
+    if (viewer == null) return const PatientFileActions();
+    final consult = viewer.canConsult(o);
+    final marked = _marked ?? o.isMarked;
+    return PatientFileActions(
+      onAskDoctor: consult ? () => viewer.askDoctor(patientId) : null,
+      onAskAi: consult ? () => viewer.askAi(patientId) : null,
+      onCaseChat: () => viewer.caseChat(context, o),
+      marked: marked,
+      onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
+      onDelete: viewer.canDelete(o)
+          ? () => unawaited(
+              deletePatientFile(context, api: _client, overview: o),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _toggleMark(
+    BuildContext context,
+    PatientOverview o, {
+    required bool marked,
+  }) async {
+    if (_marking) return;
+    _marking = true;
+    setState(() => _marked = marked);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final failure = await (widget.marker ?? PatientMarker()).setMarked(
+        context,
+        o,
+        marked: marked,
+      );
+      if (failure == null) return;
+      if (mounted) setState(() => _marked = !marked);
+      if (failure.isNotEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(failure)));
+      }
+    } finally {
+      _marking = false;
+    }
+  }
+
+  Future<void> _openDiscussion(BuildContext context) async {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    await widget.viewer?.openDiscussion(state.overview);
+    if (!file.isClosed) await file.refresh();
   }
 
   AiEntry? _ai;
@@ -545,6 +611,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
           studies: (o) => _studiesTile(context, o),
+          actions: (o) => _actions(context, o),
+          onOpenDiscussion: widget.viewer == null
+              ? null
+              : () => unawaited(_openDiscussion(context)),
           notice: _notice(context, fileState),
           tabs: [
             PatientFileTab(

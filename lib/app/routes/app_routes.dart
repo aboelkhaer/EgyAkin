@@ -5,6 +5,7 @@ import 'package:egy_akin/features/v4_research/data/my_research_api.dart'
     show AnswerPlace;
 import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_actions.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.dart';
@@ -472,6 +473,12 @@ class RouteGenerator {
                 builder: (context) => V4PatientFilePage(
                   patientId: args['patientId'] as String,
                   offerAddData: args['justCreated'] == true,
+                  viewer: PatientFileViewer(
+                    doctor: args['currentDoctorModel'] as DoctorModel,
+                    home: args['homeDataModel'] as HomeModelResponse,
+                    role: args['currentDoctorRole'] as String,
+                    points: args['currentDoctorPoints'] as int,
+                  ),
                   openAt: args['openAt'] is AnswerPlace
                       ? args['openAt'] as AnswerPlace
                       : null,

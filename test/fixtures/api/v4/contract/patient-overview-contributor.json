@@ -3,6 +3,7 @@
     "data": {
         "id": 45,
         "is_owner": false,
+        "is_marked": false,
         "role": "contributor",
         "name": "A**** M****** A**",
         "age": 54,

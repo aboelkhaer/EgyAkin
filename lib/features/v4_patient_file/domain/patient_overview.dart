@@ -190,6 +190,8 @@ class PatientOverview {
     this.followUpDue = false,
     this.suggestions = const [],
     this.canEdit = true,
+    this.canDelete = false,
+    this.isMarked = false,
     this.aiEntry = false,
     this.medications = false,
     this.labTrends = false,
@@ -203,6 +205,12 @@ class PatientOverview {
 
   /// `permissions.edit`: false makes the file read-only (no Review).
   final bool canEdit;
+
+  /// `permissions.delete`: the owner or an admin.
+  final bool canDelete;
+
+  /// On the viewer's Marked list.
+  final bool isMarked;
 
   /// `features.ai_entry`: the Add data (AI) sheet exists (Phase 4). Absent
   /// is false, so its banner and buttons stay hidden.
@@ -328,6 +336,10 @@ class PatientOverview {
       canEdit: data['permissions'] is Map
           ? (data['permissions'] as Map)['edit'] != false
           : true,
+      canDelete:
+          data['permissions'] is Map &&
+          (data['permissions'] as Map)['delete'] == true,
+      isMarked: data['is_marked'] == true,
       aiEntry:
           data['features'] is Map &&
           (data['features'] as Map)['ai_entry'] == true,

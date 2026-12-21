@@ -5,6 +5,7 @@ import '../../../exports.dart';
 import '../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
+import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/patient_file_header.dart';
@@ -51,7 +52,11 @@ class PatientFileScreen extends StatefulWidget {
     this.offerAddData = false,
     this.labsTabKey,
     this.studies,
+    this.actions,
   });
+
+  /// Ask a doctor, Ask AI, case chat, mark and delete; null hides them.
+  final PatientFileActions Function(PatientOverview overview)? actions;
 
   /// The Studies tile (P5-F3) under Care team; null hides it.
   final Widget? Function(PatientOverview overview)? studies;
@@ -73,7 +78,8 @@ class PatientFileScreen extends StatefulWidget {
   /// suggestion lines when set.
   final Widget? suggestions;
 
-  /// Discussion card tap; null until the Discussion tab exists.
+  /// Opens the clinical discussion. When set, its card also shows with no
+  /// comment yet, so the first one can be written.
   final VoidCallback? onOpenDiscussion;
 
   /// Opens the Add data (AI) sheet. Null, or the server's
@@ -125,6 +131,17 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   }
 
   bool _tracked = false;
+
+  /// Desktop: the header's name is scrolled away, so the top bar shows it.
+  bool _scrolled = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final scrolled = n.metrics.pixels > 48;
+    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    return false;
+  }
+
   bool _addDataDismissed = false;
 
   void _trackOpened(PatientOverview o) {
@@ -202,6 +219,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                 onAddData: state is PatientFileReady
                     ? _addDataFor(state.overview)
                     : null,
+                actions: state is PatientFileReady
+                    ? widget.actions?.call(state.overview)
+                    : null,
+                title: _scrolled && state is PatientFileReady
+                    ? PatientFileHeader.nameOf(context, state.overview)
+                    : null,
               ),
               Expanded(
                 child: switch (state) {
@@ -244,75 +267,116 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= PatientFileScreen.wideWidth;
         final main = o.mainEpisode;
+        final actions = widget.actions?.call(o);
+        final top = <Widget>[
+          PatientFileHeader(overview: o),
+          if (actions != null && actions.hasButtons) ...[
+            const SizedBox(height: 12),
+            PatientFileActionsRow(actions: actions),
+          ],
+          if (widget.notice != null) ...[
+            const SizedBox(height: 12),
+            widget.notice!,
+          ],
+          if (widget.offerAddData &&
+              !_addDataDismissed &&
+              o.aiEntry &&
+              o.canEdit &&
+              widget.onAddData != null) ...[
+            const SizedBox(height: 12),
+            AddDataBanner(
+              onAddData: () {
+                setState(() => _addDataDismissed = true);
+                widget.onAddData!();
+              },
+              onDismiss: () => setState(() => _addDataDismissed = true),
+            ),
+          ],
+        ];
+        final tabs = labels.length > 1
+            ? NLTabs(labels: labels, selected: _tab, onSelect: _selectTab)
+            : null;
+        final content = _tab == 0
+            ? _Overview(
+                overview: o,
+                journey: journey,
+                summary: summary,
+                openToDo: _openToDo,
+                wide: wide,
+                screen: widget,
+                openEpisode: _openEpisode,
+                fillMissingOf: _fillMissing,
+                followUp: _followUp,
+                allLabs: _allLabs,
+              )
+            : widget.tabs[_tab - 1].builder(context);
+
+        Widget page(List<Widget> children) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => context.read<PatientFileCubit>().load(),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    wide ? 32 : 16,
-                    16,
-                    wide ? 32 : 16,
-                    24,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PatientFileHeader(overview: o),
-                          if (widget.notice != null) ...[
-                            const SizedBox(height: 12),
-                            widget.notice!,
-                          ],
-                          if (widget.offerAddData &&
-                              !_addDataDismissed &&
-                              o.aiEntry &&
-                              o.canEdit &&
-                              widget.onAddData != null) ...[
-                            const SizedBox(height: 12),
-                            AddDataBanner(
-                              onAddData: () {
-                                setState(() => _addDataDismissed = true);
-                                widget.onAddData!();
-                              },
-                              onDismiss: () =>
-                                  setState(() => _addDataDismissed = true),
+                child: wide
+                    // Desktop: the tabs stay on screen while the file scrolls
+                    // (the name is in the top bar).
+                    ? NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(32, 16, 32, 8),
+                              sliver: SliverToBoxAdapter(child: page(top)),
+                            ),
+                            if (tabs != null)
+                              PinnedHeaderSliver(
+                                child: ColoredBox(
+                                  color: context.nl.background,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 32,
+                                    ),
+                                    child: page([tabs]),
+                                  ),
+                                ),
+                              ),
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                32,
+                                16,
+                                32,
+                                24,
+                              ),
+                              sliver: SliverToBoxAdapter(
+                                child: page([content]),
+                              ),
                             ),
                           ],
-                          if (labels.length > 1) ...[
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        child: page([
+                          ...top,
+                          if (tabs != null) ...[
                             const SizedBox(height: 16),
-                            NLTabs(
-                              labels: labels,
-                              selected: _tab,
-                              onSelect: _selectTab,
-                            ),
+                            tabs,
                           ],
                           const SizedBox(height: 16),
-                          if (_tab == 0)
-                            _Overview(
-                              overview: o,
-                              journey: journey,
-                              summary: summary,
-                              openToDo: _openToDo,
-                              wide: wide,
-                              screen: widget,
-                              openEpisode: _openEpisode,
-                              fillMissingOf: _fillMissing,
-                              followUp: _followUp,
-                              allLabs: _allLabs,
-                            )
-                          else
-                            widget.tabs[_tab - 1].builder(context),
-                        ],
+                          content,
+                        ]),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ),
             if (!wide && o.canEdit && main != null && main.isOpen && _tab == 0)
@@ -417,9 +481,9 @@ class _Overview extends StatelessWidget {
         KidneyFunctionCard(summary: sum, onCalculators: screen.onCalculators),
       if (sum != null && sum.hasTrends)
         TrendsCard(trends: sum.trends, onAllLabs: allLabs),
-      if (sum != null && sum.hasDiscussion)
+      if ((sum?.hasDiscussion ?? false) || screen.onOpenDiscussion != null)
         DiscussionCard(
-          discussion: sum.discussion!,
+          discussion: sum?.discussion ?? const DiscussionPreview(count: 0),
           onOpen: screen.onOpenDiscussion,
         ),
       if (CareTeamCard.hasItems(o) ||
@@ -468,7 +532,18 @@ class _Overview extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.review, required this.onReview, this.onAddData});
+  const _TopBar({
+    required this.review,
+    required this.onReview,
+    this.onAddData,
+    this.actions,
+    this.title,
+  });
+
+  final PatientFileActions? actions;
+
+  /// The patient's name, kept in view on desktop while the file scrolls.
+  final String? title;
 
   final PatientEpisode? review;
   final ValueChanged<PatientEpisode> onReview;
@@ -497,7 +572,9 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              context.tr('Patient file'),
+              wide && title != null ? title! : context.tr('Patient file'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: context.nlType.label.copyWith(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -532,6 +609,50 @@ class _TopBar extends StatelessWidget {
                   onPressed: () => onReview(episode),
                 ),
               ),
+            ),
+          if (actions?.onToggleMark case final toggle?)
+            IconButton(
+              key: const ValueKey('patient-action-mark'),
+              tooltip: context.tr(
+                actions!.marked
+                    ? AppStrings.unmarkPatient
+                    : AppStrings.markPatient,
+              ),
+              onPressed: toggle,
+              icon: Icon(
+                actions!.marked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: actions!.marked ? c.accent : c.text,
+              ),
+            ),
+          if (actions?.onDelete case final delete?)
+            PopupMenuButton<String>(
+              key: const ValueKey('patient-action-more'),
+              tooltip: context.tr(AppStrings.moreActions),
+              color: c.surface,
+              icon: Icon(Icons.more_vert_rounded, color: c.text),
+              onSelected: (_) => delete(),
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  key: const ValueKey('patient-action-delete'),
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: c.danger,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        context.tr(AppStrings.delete),
+                        style: context.nlType.body.copyWith(color: c.danger),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
         ],
       ),
