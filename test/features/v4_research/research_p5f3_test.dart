@@ -113,6 +113,17 @@ dynamic _contract(String name) => jsonDecode(
   File('test/fixtures/api/v4/contract/$name.json').readAsStringSync(),
 );
 
+class _OneApi extends _Api {
+  _OneApi(this.enrolment);
+
+  final StudyEnrolment enrolment;
+
+  @override
+  Future<List<StudyEnrolment>> enrolments(String patientId) async => [
+    enrolment,
+  ];
+}
+
 void main() {
   test('P5-L6 contract: visits by server state, rules by holds', () {
     final e = StudyEnrolment.listFromResponse(
@@ -389,6 +400,76 @@ void main() {
       await tester.pumpAndSettle();
       expect(went.single.questionId, '88');
       expect(find.byKey(const ValueKey('enrol-sheet')), findsNothing);
+    });
+
+    testWidgets('every visit done: the form opens at the last visit', (
+      tester,
+    ) async {
+      final opened = <String?>[];
+      await _pump(
+        tester,
+        StudiesTile(
+          api: _OneApi(
+            StudyEnrolment(
+              studyId: '9',
+              name: 'S',
+              visits: [
+                StudyVisit(id: '31', name: 'A', doneAt: DateTime(2026)),
+                StudyVisit(id: '32', name: 'B', doneAt: DateTime(2026, 2)),
+              ],
+            ),
+          ),
+          patientId: '5',
+          canEdit: true,
+          onOpenForm: (_, v) => opened.add(v?.id),
+          track: (_, _) {},
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('study-form-9')));
+      expect(opened, ['32']);
+    });
+
+    testWidgets('completed: form to read, consent can still be withdrawn', (
+      tester,
+    ) async {
+      Future<void> pump(StudyEnrolment e) async {
+        await _pump(tester, const SizedBox());
+        await _pump(
+          tester,
+          StudiesTile(
+            api: _OneApi(e),
+            patientId: '5',
+            canEdit: true,
+            onOpenForm: (_, _) {},
+            track: (_, _) {},
+          ),
+        );
+      }
+
+      final form = find.byKey(const ValueKey('study-form-9'));
+      final withdraw = find.byKey(const ValueKey('study-withdraw-9'));
+      await pump(
+        const StudyEnrolment(studyId: '9', name: 'S', status: 'completed'),
+      );
+      expect(find.text('View study form'), findsOneWidget);
+      expect(withdraw, findsOneWidget);
+      expect(find.byKey(const ValueKey('study-complete-9')), findsNothing);
+
+      await pump(
+        const StudyEnrolment(studyId: '9', name: 'S', status: 'withdrawn'),
+      );
+      expect(form, findsOneWidget);
+      expect(withdraw, findsNothing);
+
+      await pump(
+        const StudyEnrolment(
+          studyId: '9',
+          name: 'S',
+          status: 'withdrawn',
+          keepsData: false,
+        ),
+      );
+      expect(form, findsNothing);
     });
 
     testWidgets('withdraw needs a reason and sends keep-data', (tester) async {

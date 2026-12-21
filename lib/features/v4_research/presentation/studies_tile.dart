@@ -200,7 +200,7 @@ class _StudiesTileState extends State<StudiesTile> {
     final type = context.nlType;
     final details = [
       ?e.group,
-      if (e.enrolledAt != null) _day.format(e.enrolledAt!),
+      if (e.enrolledAt != null) _day.format(e.enrolledAt!.toLocal()),
       context.tr(e.consent ? 'Consent given' : 'No consent yet'),
       if (e.enrolled != null)
         e.target == null
@@ -245,20 +245,29 @@ class _StudiesTileState extends State<StudiesTile> {
             const SizedBox(height: 6),
             for (final v in e.visits) _visit(context, e, v),
           ],
-          if (e.isActive && widget.canEdit)
+          if (widget.canEdit && e.canOpenForm)
             Wrap(
               spacing: 4,
               children: [
-                TextButton(
-                  key: ValueKey('study-form-${e.studyId}'),
-                  onPressed: () => widget.onOpenForm(
-                    e,
-                    e.visits.where((v) => v.doneAt == null).firstOrNull,
+                if (e.canOpenForm)
+                  TextButton(
+                    key: ValueKey('study-form-${e.studyId}'),
+                    // With every visit done, the last one: without a visit
+                    // the server does not keep the visit's answers.
+                    onPressed: () => widget.onOpenForm(
+                      e,
+                      e.visits.where((v) => v.doneAt == null).firstOrNull ??
+                          e.visits.lastOrNull,
+                    ),
+                    style: TextButton.styleFrom(foregroundColor: c.accent),
+                    child: Text(
+                      context.tr(
+                        e.isActive ? 'Open study form' : 'View study form',
+                      ),
+                    ),
                   ),
-                  style: TextButton.styleFrom(foregroundColor: c.accent),
-                  child: Text(context.tr('Open study form')),
-                ),
-                if (e.visits.isNotEmpty &&
+                if (e.isActive &&
+                    e.visits.isNotEmpty &&
                     e.visits.every((v) => v.doneAt != null))
                   TextButton(
                     key: ValueKey('study-complete-${e.studyId}'),
@@ -266,12 +275,14 @@ class _StudiesTileState extends State<StudiesTile> {
                     style: TextButton.styleFrom(foregroundColor: c.accent),
                     child: Text(context.tr('Mark complete')),
                   ),
-                TextButton(
-                  key: ValueKey('study-withdraw-${e.studyId}'),
-                  onPressed: () => _withdraw(e),
-                  style: TextButton.styleFrom(foregroundColor: c.muted),
-                  child: Text(context.tr('Withdraw')),
-                ),
+                // A completed patient may still withdraw consent.
+                if (!e.isWithdrawn)
+                  TextButton(
+                    key: ValueKey('study-withdraw-${e.studyId}'),
+                    onPressed: () => _withdraw(e),
+                    style: TextButton.styleFrom(foregroundColor: c.muted),
+                    child: Text(context.tr('Withdraw')),
+                  ),
               ],
             ),
         ],
@@ -312,7 +323,7 @@ class _StudiesTileState extends State<StudiesTile> {
     final date = v.doneAt ?? v.dueAt;
     return InkWell(
       key: ValueKey('study-visit-${v.id}'),
-      onTap: e.isActive && widget.canEdit
+      onTap: e.canOpenForm && widget.canEdit
           ? () => widget.onOpenForm(e, v)
           : null,
       child: Padding(
@@ -325,7 +336,10 @@ class _StudiesTileState extends State<StudiesTile> {
               child: Text(v.name, style: type.body.copyWith(color: c.text)),
             ),
             Text(
-              [label, if (date != null) _day.format(date)].join(' · '),
+              [
+                label,
+                if (date != null) _day.format(date.toLocal()),
+              ].join(' · '),
               style: type.small.copyWith(color: color),
             ),
             if (canMark)
@@ -499,7 +513,9 @@ class _EnrolSheetState extends State<EnrolSheet> {
               _eligibilityCard(context, e),
             ],
           ],
-          if (s != null && s.groups.isNotEmpty && e?.alreadyEnrolled != true) ...[
+          if (s != null &&
+              s.groups.isNotEmpty &&
+              e?.alreadyEnrolled != true) ...[
             title(context.tr('Group')),
             NLSegmented(
               key: const ValueKey('enrol-group'),

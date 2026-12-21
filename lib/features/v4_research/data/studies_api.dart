@@ -201,6 +201,7 @@ class StudyEnrolment {
     this.enrolled,
     this.target,
     this.visits = const [],
+    this.keepsData = true,
   });
 
   final String studyId;
@@ -216,7 +217,15 @@ class StudyEnrolment {
   final int? target;
   final List<StudyVisit> visits;
 
+  /// After a withdrawal: the data collected so far may still be seen.
+  final bool keepsData;
+
   bool get isActive => status == 'enrolled' || status == 'screening';
+
+  bool get isWithdrawn => status == 'withdrawn';
+
+  /// The server still answers the study's form (read-only once it ended).
+  bool get canOpenForm => !isWithdrawn || keepsData;
 
   /// Done ones, then the first open one is next, the rest later.
   VisitState stateOf(StudyVisit v) {
@@ -252,6 +261,7 @@ class StudyEnrolment {
       enrolled: counter is Map ? _int(counter['enrolled']) : null,
       target: counter is Map ? _int(counter['target']) : null,
       visits: _list(raw['visits'], StudyVisit.fromJson),
+      keepsData: raw['withdrawal_keeps_data'] == true,
     );
   }
 
