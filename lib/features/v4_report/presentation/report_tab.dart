@@ -71,9 +71,21 @@ class _ReportTabState extends State<ReportTab> {
     super.initState();
     _noteFocus.addListener(() {
       if (!_noteFocus.hasFocus) {
-        context.read<ReportCubit>().saveNote(_note.text);
+        unawaited(_saveNote());
       }
     });
+  }
+
+  Future<void> _saveNote() async {
+    final sent = _note.text;
+    final saved = await context.read<ReportCubit>().saveNote(sent);
+    // A name typed by someone who may not see it comes back hidden.
+    if (saved != null &&
+        mounted &&
+        saved != sent.trim() &&
+        _note.text == sent) {
+      _note.text = saved;
+    }
   }
 
   @override
@@ -194,23 +206,13 @@ class _ReportTabState extends State<ReportTab> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.canEdit) ...[
-              if (report.masked)
-                NLNotice(
-                  key: const ValueKey('report-note-masked'),
-                  text: context.tr(
-                    "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.",
-                  ),
-                  kind: NLNoticeKind.info,
-                  icon: Icons.lock_outline_rounded,
-                )
-              else
-                _NoteCard(
-                  controller: _note,
-                  focusNode: _noteFocus,
-                  status: s.note,
-                  onSave: () =>
-                      context.read<ReportCubit>().saveNote(_note.text),
-                ),
+              _NoteCard(
+                controller: _note,
+                focusNode: _noteFocus,
+                status: s.note,
+                error: s.noteError,
+                onSave: () => unawaited(_saveNote()),
+              ),
               const SizedBox(height: 12),
             ],
             if (_sentExpiry != null) ...[
@@ -515,12 +517,16 @@ class _NoteCard extends StatelessWidget {
     required this.focusNode,
     required this.status,
     required this.onSave,
+    this.error,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final NoteSave status;
   final VoidCallback onSave;
+
+  /// The server's words for a refused note.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -530,7 +536,7 @@ class _NoteCard extends StatelessWidget {
       NoteSave.idle => null,
       NoteSave.saving => context.tr('Saving…'),
       NoteSave.saved => context.tr('Saved'),
-      NoteSave.failed => context.tr("Couldn't save. Try again."),
+      NoteSave.failed => error ?? context.tr("Couldn't save. Try again."),
     };
     return NLCard(
       padding: const EdgeInsets.all(16),

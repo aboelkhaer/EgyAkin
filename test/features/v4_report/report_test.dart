@@ -48,6 +48,7 @@ class _Api implements ReportApi {
   bool failShare = false;
   bool failEmail = false;
   bool failNote = false;
+  bool refuseNote = false;
 
   @override
   Future<PatientReport> report(
@@ -68,7 +69,16 @@ class _Api implements ReportApi {
   }) async {
     calls.add('note $note');
     if (failNote) throw const PatientApiException(PatientApiFailure.offline);
-    return (note, DateTime(2026, 12, 19));
+    if (refuseNote) {
+      throw const PatientApiException(
+        PatientApiFailure.invalid,
+        message: 'Invalid.',
+        errors: {
+          'note': ['Write the hidden name again.'],
+        },
+      );
+    }
+    return (note.replaceAll('Ahmed', 'A****'), DateTime(2026, 12, 19));
   }
 
   @override
@@ -336,16 +346,29 @@ void main() {
       expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
     }, variant: looks);
 
-    testWidgets('a masked report: its note is not edited or saved', (
+    testWidgets('a masked report: its note saves, a refusal says why', (
       tester,
     ) async {
-      final api = _Api()..body = _report(masked: true);
-      final cubit = await pump(tester, api);
-      expect(find.byKey(const ValueKey('report-note')), findsNothing);
-      expect(find.byKey(const ValueKey('report-note-save')), findsNothing);
-      expect(find.byKey(const ValueKey('report-note-masked')), findsOneWidget);
-      await cubit.saveNote('From masked text');
-      expect(api.calls.where((c) => c.startsWith('note')), isEmpty);
+      final api = _Api()
+        ..body = _report(masked: true)
+        ..refuseNote = true;
+      await pump(tester, api);
+      final field = find.byKey(const ValueKey('report-note'));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'Ahmed is stable');
+      await tap(tester, 'report-note-save');
+      expect(find.text('Write the hidden name again.'), findsOneWidget);
+      expect(find.text('Ahmed is stable'), findsOneWidget);
+
+      api.refuseNote = false;
+      await tap(tester, 'report-note-save');
+      expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
+      final text = tester.widget<TextField>(field).controller!.text;
+      expect(text, 'A**** is stable');
+      // Not sent again: it is what is saved.
+      final sent = api.calls.length;
+      await tap(tester, 'report-note-save');
+      expect(api.calls.length, sent);
     }, variant: looks);
 
     testWidgets('not the owner: masked preview, no share, no email', (

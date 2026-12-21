@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/report_api.dart';
 import '../domain/patient_report.dart';
 import '../domain/report_document.dart';
@@ -12,6 +13,7 @@ class ReportState {
     this.loading = true,
     this.failed = false,
     this.note = NoteSave.idle,
+    this.noteError,
     this.scope = ReportScope.file,
     this.lang = ReportLang.en,
   });
@@ -20,6 +22,9 @@ class ReportState {
   final bool loading;
   final bool failed;
   final NoteSave note;
+
+  /// Why the server refused the note, while [note] is failed.
+  final String? noteError;
 
   /// What the preview, PDF, link and e-mail cover: the whole file or the
   /// open episode; in English or Arabic.
@@ -31,6 +36,7 @@ class ReportState {
     bool? loading,
     bool? failed,
     NoteSave? note,
+    String? noteError,
     ReportScope? scope,
     ReportLang? lang,
   }) =>
@@ -39,6 +45,7 @@ class ReportState {
         loading: loading ?? this.loading,
         failed: failed ?? this.failed,
         note: note ?? this.note,
+        noteError: note == null ? this.noteError : noteError,
         scope: scope ?? this.scope,
         lang: lang ?? this.lang,
       );
@@ -93,13 +100,15 @@ class ReportCubit extends Cubit<ReportState> {
     await load();
   }
 
-  /// Saves [text] unless it is what is already saved. Never from a masked
-  /// report: its note has the name taken out, and saving would keep that.
-  Future<void> saveNote(String text) async {
+  /// Saves [text] unless it is what is already saved. A masked report's
+  /// note goes back with its stars; the server puts the name back, or
+  /// refuses when it cannot tell. Returns the note as this doctor may see
+  /// it, null when nothing was saved.
+  Future<String?> saveNote(String text) async {
     final report = state.report;
-    if (report == null || report.masked) return;
+    if (report == null) return null;
     final trimmed = text.trim();
-    if (trimmed == (_sendingNote ?? report.note ?? '')) return;
+    if (trimmed == (_sendingNote ?? report.note ?? '')) return null;
     _sendingNote = trimmed;
     emit(state.copyWith(note: NoteSave.saving));
     try {
@@ -108,15 +117,26 @@ class ReportCubit extends Cubit<ReportState> {
         trimmed,
         episodeId: episodeId,
       );
-      if (isClosed) return;
+      if (isClosed) return null;
       emit(
         state.copyWith(
           report: state.report?.withNote(saved, at),
           note: NoteSave.saved,
         ),
       );
-    } catch (_) {
-      if (!isClosed) emit(state.copyWith(note: NoteSave.failed));
+      return saved ?? '';
+    } catch (e) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            note: NoteSave.failed,
+            noteError: e is PatientApiException
+                ? e.errors['note']?.firstOrNull ?? e.message
+                : null,
+          ),
+        );
+      }
+      return null;
     } finally {
       if (_sendingNote == trimmed) _sendingNote = null;
     }
