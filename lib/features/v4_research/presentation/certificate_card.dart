@@ -171,8 +171,11 @@ class _CertificateCardState extends State<CertificateCard> {
           const SizedBox(height: 10),
           if (cert == null)
             ..._progress(context, s)
-          else
+          else ...[
             ..._earned(context, cert),
+            // A later period earned one more.
+            if (s.eligible) ..._requestButton(context, 'Get a new certificate'),
+          ],
           if (widget.showOptIn) ...[
             const SizedBox(height: 8),
             Divider(color: c.hairline, height: 16),
@@ -221,18 +224,20 @@ class _CertificateCardState extends State<CertificateCard> {
           backgroundColor: c.segmentTrack,
         ),
       ),
-      if (s.eligible) ...[
-        const SizedBox(height: 12),
-        NLPrimaryButton(
-          key: const ValueKey('certificate-request'),
-          label: context.tr('Get my certificate'),
-          arrow: false,
-          loading: _requesting,
-          onPressed: _requesting ? null : _request,
-        ),
-      ],
+      if (s.eligible) ..._requestButton(context, 'Get my certificate'),
     ];
   }
+
+  List<Widget> _requestButton(BuildContext context, String label) => [
+    const SizedBox(height: 12),
+    NLPrimaryButton(
+      key: const ValueKey('certificate-request'),
+      label: context.tr(label),
+      arrow: false,
+      loading: _requesting,
+      onPressed: _requesting ? null : _request,
+    ),
+  ];
 
   List<Widget> _earned(BuildContext context, Certificate cert) {
     final c = context.nl;

@@ -1992,5 +1992,6 @@
   "To choose Others and write the text, open the case.": "لاختيار «أخرى» وكتابة النص، افتح الحالة.",
   "The patient's name is hidden in this report, so its note can't be edited here. The patient's doctor can edit it.": "اسم المريض مخفي في هذا التقرير، لذلك لا يمكن تعديل الملاحظة هنا. يستطيع طبيب المريض تعديلها.",
   "This filter can't be opened in the app. Open it on the website.": "لا يمكن فتح هذا الفلتر في التطبيق. افتحه من الموقع.",
-  "“{value}” is not in the list and will not be saved. Choose the closest one.": "«{value}» ليست في القائمة ولن تُحفظ. اختر الأقرب إليها."
+  "“{value}” is not in the list and will not be saved. Choose the closest one.": "«{value}» ليست في القائمة ولن تُحفظ. اختر الأقرب إليها.",
+  "Get a new certificate": "احصل على شهادة جديدة"
 }

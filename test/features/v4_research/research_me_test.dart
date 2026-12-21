@@ -295,6 +295,37 @@ void main() {
     expect(tester.widget<Switch>(optIn).value, isTrue);
   }, variant: desktopWidths);
 
+  testWidgets('certificate: a new one can be asked for in a later period', (
+    tester,
+  ) async {
+    final api = _Api()
+      ..status = CertificateStatus(
+        completeCases: 14,
+        eligible: true,
+        certificates: [
+          Certificate.fromJson({
+            'code': 'OLD2025',
+            'period_from': '2025-01-01',
+            'period_to': '2025-12-31',
+          })!,
+        ],
+      );
+    await pumpDesktop(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(child: CertificateCard(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('certificate-period')), findsOneWidget);
+    final request = find.byKey(const ValueKey('certificate-request'));
+    await tester.tap(request);
+    await tester.pumpAndSettle();
+    expect(api.requests, 1);
+    expect(request, findsNothing);
+    expect(find.textContaining('2026'), findsWidgets);
+  }, variant: desktopWidths);
+
   testWidgets('certificate: revoked is muted; hidden when it cannot load', (
     tester,
   ) async {
