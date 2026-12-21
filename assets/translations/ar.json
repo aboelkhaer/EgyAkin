@@ -1986,5 +1986,8 @@
   "Leave": "مغادرة",
   "The file was created, but the consent photo was not saved.": "تم إنشاء الملف، لكن صورة الموافقة لم تُحفظ.",
   "Consent photo saved": "تم حفظ صورة الموافقة",
-  "Which episode is this reading for?": "لأي حلقة تُسجَّل هذه القراءة؟"
+  "Which episode is this reading for?": "لأي حلقة تُسجَّل هذه القراءة؟",
+  "Which reading do you want to fix?": "أي قراءة تريد تصحيحها؟",
+  "This answer is fixed from the case. Open the case to change it.": "تُصحَّح هذه الإجابة من ملف الحالة. افتح الحالة لتعديلها.",
+  "To choose Others and write the text, open the case.": "لاختيار «أخرى» وكتابة النص، افتح الحالة."
 }

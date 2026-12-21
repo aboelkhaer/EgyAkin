@@ -285,6 +285,28 @@ class FormQuestion {
     computed: computed,
   );
 
+  /// The same question for its value only (no "unknown", "declined" …).
+  FormQuestion withoutStates() => FormQuestion(
+    id: id,
+    question: question,
+    type: type,
+    code: code,
+    keyboardType: keyboardType,
+    inputFormat: inputFormat,
+    values: values,
+    dictionaryKey: dictionaryKey,
+    unit: unit,
+    units: units,
+    range: range,
+    mandatory: mandatory,
+    isCore: isCore,
+    normalValue: normalValue,
+    scope: scope,
+    conditions: conditions,
+    answer: answer,
+    computed: computed,
+  );
+
   NormalValueQuestion get normalValueQuestion =>
       NormalValueQuestion(questionId: id, normalValue: normalValue);
 

@@ -70,7 +70,7 @@ class V4QuestionField extends StatelessWidget {
         ? null
         : _withValue(
             value,
-            FormValues.texts(value).any(_isOther) ? other : null,
+            FormValues.texts(value).any(isOther) ? other : null,
           ),
   );
 
@@ -259,8 +259,8 @@ class V4QuestionField extends StatelessWidget {
           enabled: canEdit,
           onTap: (option) =>
               _setChoice(option == selected ? null : option, answer?.other),
-          other: _isOther(selected) ? answer?.other : null,
-          showOther: _isOther(selected),
+          other: isOther(selected) ? answer?.other : null,
+          showOther: isOther(selected),
           onOther: (text) => _setChoice(selected, text),
         );
       case FormQuestionType.multiple:
@@ -278,7 +278,7 @@ class V4QuestionField extends StatelessWidget {
             if (!next.remove(option)) next.add(option);
             _setOptions(options, next);
           },
-          showOther: selected.any(_isOther),
+          showOther: selected.any(isOther),
           other: answer?.other,
           onOther: (text) => _setChoice(selected.toList(), text),
         );
@@ -378,7 +378,8 @@ class V4QuestionField extends StatelessWidget {
     }
   }
 
-  static bool _isOther(String? v) {
+  /// Whether an option is "Others" / "Other", which takes a text.
+  static bool isOther(String? v) {
     final s = v?.trim().toLowerCase();
     return s == 'others' || s == 'other';
   }

@@ -1972,5 +1972,8 @@
   "Leave": "Leave",
   "The file was created, but the consent photo was not saved.": "The file was created, but the consent photo was not saved.",
   "Consent photo saved": "Consent photo saved",
-  "Which episode is this reading for?": "Which episode is this reading for?"
+  "Which episode is this reading for?": "Which episode is this reading for?",
+  "Which reading do you want to fix?": "Which reading do you want to fix?",
+  "This answer is fixed from the case. Open the case to change it.": "This answer is fixed from the case. Open the case to change it.",
+  "To choose Others and write the text, open the case.": "To choose Others and write the text, open the case."
 }

@@ -27,7 +27,12 @@ class _Api implements MyResearchApi {
   String meKey = 'research_me';
   bool failMe = false;
   bool failFix = false;
-  final fixes = <String>[];
+  bool failForm = false;
+
+  /// Laid over question 71 of the contract form.
+  Map<String, dynamic> question = {};
+  Object? answer;
+  final fixes = <(String, Object)>[];
   final replies = <String>[];
   final history = <String>[];
 
@@ -53,14 +58,28 @@ class _Api implements MyResearchApi {
       replies.add('$id=$reply');
 
   @override
-  Future<void> fixQuery(String id, String value) async {
+  Future<void> fixQuery(String id, Object value) async {
     if (failFix) {
       throw const PatientApiException(
         PatientApiFailure.invalid,
         message: 'The value is out of range.',
       );
     }
-    fixes.add('$id=$value');
+    fixes.add((id, value));
+  }
+
+  @override
+  Future<PatientForm> form(String patientId, String? episodeId) async {
+    if (failForm) throw _offline;
+    final raw = _c('patient-form.json');
+    for (final s in raw['data']['sections'] as List) {
+      for (final q in s['questions'] as List) {
+        if (q['id'] != 71) continue;
+        (q as Map).addAll(question);
+        if (answer != null) (q['answer'] as Map)['value'] = answer;
+      }
+    }
+    return PatientForm.fromResponse(raw);
   }
 
   @override
@@ -157,45 +176,124 @@ void main() {
       expect(events['quality_fix_opened'], {'issue': 'out_of_range'});
     });
 
-    testWidgets('fix a query through the query path', (tester) async {
-      final api = _Api();
-      final events = <String, Map<String, Object>>{};
-      await _pump(
-        tester,
-        MyResearchPage(
-          api: api,
-          onOpenPlace: (_) {},
-          track: (e, p) => events[e] = p,
-        ),
-      );
-      expect(find.byKey(const ValueKey('query-31')), findsOneWidget);
+    Future<void> openFix(WidgetTester tester, _Api api) async {
+      await _pump(tester, MyResearchPage(api: api, onOpenPlace: (_) {}));
       await tester.tap(find.byKey(const ValueKey('query-fix-31')));
       await tester.pumpAndSettle();
-      expect(find.text('Creatinine: “21”'), findsOneWidget);
+    }
+
+    Future<void> type(WidgetTester tester, String key, String text) async {
       await tester.enterText(
-        find.byKey(const ValueKey('query-answer-text')),
-        '2.1',
+        find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(TextFormField),
+        ),
+        text,
       );
-      await tester.tap(find.byKey(const ValueKey('query-answer-send')));
       await tester.pumpAndSettle();
-      expect(api.fixes, ['31=2.1']);
-      expect(events['query_answered'], {'kind': 'fix'});
+    }
+
+    final save = find.byKey(const ValueKey('query-fix-save'));
+
+    testWidgets('fix one lab reading: the others are sent as they are', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..answer = [
+          {'timestamp': '2026-11-27T08:00:00.000', 'value': '1.8'},
+          {'timestamp': '2026-11-28T08:00:00.000', 'value': '21'},
+          {'timestamp': '2026-11-29T08:00:00.000', 'value': '2.4'},
+        ];
+      await openFix(tester, api);
+      // Nothing to send until the doctor says which reading.
+      expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('fix-reading-1')));
+      await tester.pumpAndSettle();
+      await type(tester, 'smart-number-fix-71', '2.1');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(api.fixes.single.$1, '31');
+      expect(api.fixes.single.$2, [
+        {'timestamp': '2026-11-27T08:00:00.000', 'value': '1.8'},
+        {'timestamp': '2026-11-28T08:00:00.000', 'value': '2.1'},
+        {'timestamp': '2026-11-29T08:00:00.000', 'value': '2.4'},
+      ]);
       expect(find.byKey(const ValueKey('query-31')), findsNothing);
+    });
+
+    testWidgets('a new reading is added to the list', (tester) async {
+      final api = _Api();
+      await openFix(tester, api);
+      await tester.tap(find.byKey(const ValueKey('fix-reading-new')));
+      await tester.pumpAndSettle();
+      await type(tester, 'smart-number-fix-71', '3');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final sent = api.fixes.single.$2 as List;
+      expect(sent, hasLength(2));
+      expect(sent.first, {
+        'timestamp': '2026-11-28T08:00:00.000',
+        'value': '2.1',
+      });
+      expect((sent.last as Map)['value'], '3');
+    });
+
+    testWidgets('a choice is picked from its options', (tester) async {
+      final api = _Api()
+        ..question = {
+          'type': 'select',
+          'values': ['Yes', 'No', 'Others'],
+        }
+        ..answer = 'Yes';
+      await openFix(tester, api);
+      expect(find.byType(TextField), findsNothing);
+      // The Other text cannot travel with a fix.
+      await tester.tap(find.byKey(const ValueKey('option-71-Others')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('query-fix-other')), findsOneWidget);
+      expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('option-71-No')));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(api.fixes, [('31', 'No')]);
+    });
+
+    testWidgets('an answer the sheet cannot fix opens the case', (
+      tester,
+    ) async {
+      final opened = <AnswerPlace>[];
+      final api = _Api()..question = {'type': 'computed'};
+      await _pump(tester, MyResearchPage(api: api, onOpenPlace: opened.add));
+      await tester.tap(find.byKey(const ValueKey('query-fix-31')));
+      await tester.pumpAndSettle();
+      expect(save, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('query-fix-open-case')));
+      await tester.pumpAndSettle();
+      expect(opened.single.questionId, '71');
+      expect(api.fixes, isEmpty);
+    });
+
+    testWidgets('a form that fails to load can be tried again', (tester) async {
+      final api = _Api()..failForm = true;
+      await openFix(tester, api);
+      expect(save, findsNothing);
+      api.failForm = false;
+      await tester.tap(find.byKey(const ValueKey('query-fix-retry')));
+      await tester.pumpAndSettle();
+      expect(save, findsOneWidget);
     });
 
     testWidgets('a refused fix shows the server message', (tester) async {
       final api = _Api()..failFix = true;
-      await _pump(tester, MyResearchPage(api: api, onOpenPlace: (_) {}));
-      await tester.tap(find.byKey(const ValueKey('query-fix-31')));
+      await openFix(tester, api);
+      await tester.tap(find.byKey(const ValueKey('fix-reading-0')));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('query-answer-text')),
-        '210',
-      );
-      await tester.tap(find.byKey(const ValueKey('query-answer-send')));
+      await type(tester, 'smart-number-fix-71', '210');
+      await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.text('The value is out of range.'), findsOneWidget);
-      expect(find.byKey(const ValueKey('query-answer-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('query-fix-sheet')), findsOneWidget);
     });
 
     testWidgets('reply to a query', (tester) async {

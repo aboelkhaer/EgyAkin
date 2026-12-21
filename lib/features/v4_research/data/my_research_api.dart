@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
+import '../../v4_form/domain/form_models.dart' show FormValues, PatientForm;
 import '../../v4_patient_api/patient_api_exception.dart';
 
 int? _int(dynamic v) => v is num ? v.round() : int.tryParse('${v ?? ''}');
@@ -188,6 +189,7 @@ class DataQuery {
     required this.id,
     required this.text,
     required this.place,
+    this.instanceId,
     this.askedBy,
     this.question,
     this.value,
@@ -197,6 +199,9 @@ class DataQuery {
   final String id;
   final String text;
   final AnswerPlace place;
+
+  /// The record of a repeating section it asks about, if any.
+  final String? instanceId;
   final String? askedBy;
 
   /// The question's text and the value asked about, as the server shows.
@@ -215,9 +220,10 @@ class DataQuery {
       id: id,
       text: text,
       place: place,
+      instanceId: _str(raw['instance_id']),
       askedBy: by is Map ? _str(by['name']) : _str(by),
       question: _str(raw['question']),
-      value: _str(raw['value']),
+      value: _str(FormValues.texts(raw['value']).join(', ')),
       createdAt: _date(raw['created_at']),
     );
   }
@@ -276,8 +282,12 @@ abstract class MyResearchApi {
   Future<void> replyQuery(String id, String reply);
 
   /// The new value goes through the normal save on the server
-  /// (source query_fix).
-  Future<void> fixQuery(String id, String value);
+  /// (source query_fix). It replaces the stored answer, so a lab list is
+  /// sent whole.
+  Future<void> fixQuery(String id, Object value);
+
+  /// The form the answer sits in: its question and the value stored now.
+  Future<PatientForm> form(String patientId, String? episodeId);
 
   Future<List<AnswerRevision>> answerHistory(
     String patientId,
@@ -331,8 +341,18 @@ class DioMyResearchApi implements MyResearchApi {
       _send('PATCH', '/queries/$id', body: {'action': 'reply', 'reply': reply});
 
   @override
-  Future<void> fixQuery(String id, String value) =>
+  Future<void> fixQuery(String id, Object value) =>
       _send('PATCH', '/queries/$id', body: {'action': 'fix', 'value': value});
+
+  @override
+  Future<PatientForm> form(String patientId, String? episodeId) async =>
+      PatientForm.fromResponse(
+        await _send(
+          'GET',
+          '/patients/$patientId/form',
+          query: {'episode': ?episodeId},
+        ),
+      );
 
   @override
   Future<List<AnswerRevision>> answerHistory(

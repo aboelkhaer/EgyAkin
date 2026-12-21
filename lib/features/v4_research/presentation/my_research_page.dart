@@ -5,6 +5,7 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/my_research_api.dart';
+import 'query_fix_sheet.dart';
 import 'snapshot_study.dart' show ResearchTrack;
 
 void _defaultTrack(String event, Map<String, Object> props) =>
@@ -89,7 +90,13 @@ class _MyResearchPageState extends State<MyResearchPage> {
     final done = await showCentersSheet<bool>(
       context,
       builder: (_) => NewLookTheme(
-        child: QueryAnswerSheet(query: q, fix: fix, api: widget.api),
+        child: fix
+            ? QueryFixSheet(
+                query: q,
+                api: widget.api,
+                onOpenCase: () => widget.onOpenPlace(q.place),
+              )
+            : QueryReplySheet(query: q, api: widget.api),
       ),
     );
     if (done == true && mounted) {
@@ -444,24 +451,22 @@ class _MyResearchPageState extends State<MyResearchPage> {
   }
 }
 
-/// Reply to a query, or fix the value it asks about.
-class QueryAnswerSheet extends StatefulWidget {
-  const QueryAnswerSheet({
+/// Reply to a query.
+class QueryReplySheet extends StatefulWidget {
+  const QueryReplySheet({
     super.key,
     required this.query,
-    required this.fix,
     required this.api,
   });
 
   final DataQuery query;
-  final bool fix;
   final MyResearchApi api;
 
   @override
-  State<QueryAnswerSheet> createState() => _QueryAnswerSheetState();
+  State<QueryReplySheet> createState() => _QueryReplySheetState();
 }
 
-class _QueryAnswerSheetState extends State<QueryAnswerSheet> {
+class _QueryReplySheetState extends State<QueryReplySheet> {
   final _text = TextEditingController();
   bool _sending = false;
   String? _error;
@@ -481,11 +486,7 @@ class _QueryAnswerSheetState extends State<QueryAnswerSheet> {
     });
     final failed = context.tr("Couldn't save. Try again.");
     try {
-      if (widget.fix) {
-        await widget.api.fixQuery(widget.query.id, text);
-      } else {
-        await widget.api.replyQuery(widget.query.id, text);
-      }
+      await widget.api.replyQuery(widget.query.id, text);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -509,7 +510,7 @@ class _QueryAnswerSheetState extends State<QueryAnswerSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr(widget.fix ? 'Fix the value' : 'Reply'),
+            context.tr('Reply'),
             style: type.label.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -530,10 +531,10 @@ class _QueryAnswerSheetState extends State<QueryAnswerSheet> {
             key: const ValueKey('query-answer-text'),
             controller: _text,
             autofocus: true,
-            minLines: widget.fix ? 1 : 2,
-            maxLines: widget.fix ? 1 : 4,
+            minLines: 2,
+            maxLines: 4,
             decoration: InputDecoration(
-              hintText: context.tr(widget.fix ? 'New value' : 'Your reply'),
+              hintText: context.tr('Your reply'),
             ),
           ),
           if (_error != null) ...[
@@ -547,7 +548,7 @@ class _QueryAnswerSheetState extends State<QueryAnswerSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('query-answer-send'),
-            label: context.tr(widget.fix ? 'Save' : 'Send'),
+            label: context.tr('Send'),
             arrow: false,
             loading: _sending,
             onPressed: _sending ? null : _send,
