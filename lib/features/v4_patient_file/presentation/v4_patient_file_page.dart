@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
+import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
@@ -131,7 +132,9 @@ class V4PatientFilePage extends StatefulWidget {
 
 class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
-  String _dataEpisodes = '';
+
+  /// [_data] for the leave warning (set after the frame that made it).
+  final ValueNotifier<DataTabCubit?> _unsaved = ValueNotifier(null);
   MedicationsCubit? _meds;
   LabTrendsCubit? _trends;
   ReportCubit? _report;
@@ -314,6 +317,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   @override
   void dispose() {
+    _unsaved.dispose();
     _data?.close();
     _meds?.close();
     _trends?.close();
@@ -323,7 +327,6 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     super.dispose();
   }
 
-  /// One Data tab cubit per set of episodes, so edits survive tab changes.
   List<DataEpisode> _episodesOf(PatientOverview o) => [
     for (final e in o.episodes)
       if (!e.isPopulation)
@@ -392,14 +395,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  /// One Data tab cubit for the page: edits survive tab changes, and an open
+  /// section page never holds a closed one. New episodes reach it through
+  /// [DataTabCubit.updateEpisodes].
   DataTabCubit _dataFor(PatientOverview o, PatientFileCubit file) {
-    final episodes = _episodesOf(o);
-    final signature = episodes.map((e) => '${e.id}:${e.isOpen}').join(',');
     final current = _data;
-    if (current != null && signature == _dataEpisodes) return current;
-    current?.close();
-    _dataEpisodes = signature;
+    if (current != null) return current;
     final client = _client;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _unsaved.value = _data;
+    });
     return _data = DataTabCubit(
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
@@ -411,13 +416,15 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           ? (questionId) =>
                 sl<MyResearchApi>().answerHistory(patientId, questionId)
           : null,
-      episodes: episodes,
-      activeClassifications: {
-        for (final e in o.episodes)
-          if (e.isOpen) ...[?e.classificationKey, ?e.stageKey],
-      },
+      episodes: _episodesOf(o),
+      activeClassifications: _activeKeys(o),
     )..load();
   }
+
+  static Set<String> _activeKeys(PatientOverview o) => {
+    for (final e in o.episodes)
+      if (e.isOpen) ...[?e.classificationKey, ?e.stageKey],
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -427,8 +434,17 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         patientId,
       )..load(),
       child: BlocListener<PatientFileCubit, PatientFileState>(
-        listenWhen: (_, s) => s is PatientFileReady && !_openedAt,
-        listener: (context, _) {
+        listenWhen: (_, s) => s is PatientFileReady,
+        listener: (context, state) {
+          if (state is PatientFileReady) {
+            unawaited(
+              _data?.updateEpisodes(
+                _episodesOf(state.overview),
+                activeClassifications: _activeKeys(state.overview),
+              ),
+            );
+          }
+          if (_openedAt) return;
           final at = widget.openAt;
           _openedAt = true;
           if (at == null || !at.isExact) return;
@@ -446,7 +462,12 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             );
           });
         },
-        child: _buildFile(context),
+        child: ValueListenableBuilder<DataTabCubit?>(
+          valueListenable: _unsaved,
+          builder: (_, data, child) =>
+              UnsavedChangesGuard(cubit: data, child: child!),
+          child: _buildFile(context),
+        ),
       ),
     );
   }

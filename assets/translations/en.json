@@ -1965,5 +1965,9 @@
   "No answer": "No answer",
   "weeks": "weeks",
   "days": "days",
-  "Not saved: this question does not apply to this case now.": "Not saved: this question does not apply to this case now."
+  "Not saved: this question does not apply to this case now.": "Not saved: this question does not apply to this case now.",
+  "Leave without saving?": "Leave without saving?",
+  "Some answers in this file are not saved. If you leave now, they are lost.": "Some answers in this file are not saved. If you leave now, they are lost.",
+  "Some answers in this section are not saved. They stay here until you close the file.": "Some answers in this section are not saved. They stay here until you close the file.",
+  "Leave": "Leave"
 }

@@ -11,6 +11,7 @@ import '../domain/form_models.dart';
 import '../domain/national_id.dart';
 import '../domain/form_status.dart';
 import 'data_tab_cubit.dart';
+import 'unsaved_changes_guard.dart';
 import 'widgets/auto_filled_pill.dart';
 import 'widgets/national_id_field.dart';
 import 'widgets/v4_question_field.dart';
@@ -518,15 +519,19 @@ class SectionFormPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: NLPageScaffold(
-        title: title,
-        maxWidth: 720,
-        child: SectionFormView(
-          episodeId: episodeId,
-          sectionId: sectionId,
-          canEdit: canEdit,
-          focusQuestionId: focusQuestionId,
-          header: header,
+      child: UnsavedChangesGuard(
+        cubit: cubit.canSave && canEdit ? cubit : null,
+        section: (episodeId: episodeId, sectionId: sectionId),
+        child: NLPageScaffold(
+          title: title,
+          maxWidth: 720,
+          child: SectionFormView(
+            episodeId: episodeId,
+            sectionId: sectionId,
+            canEdit: canEdit,
+            focusQuestionId: focusQuestionId,
+            header: header,
+          ),
         ),
       ),
     );

@@ -63,6 +63,7 @@ class DataTabState {
     this.saving = const {},
     this.messages = const {},
     this.saveErrors = const {},
+    this.patientEpisodeId,
   });
 
   /// Open episodes first, then submitted ones.
@@ -91,8 +92,14 @@ class DataTabState {
     _ => null,
   };
 
+  /// Whose form keeps showing the patient-level sections after the episodes
+  /// changed, so edits in them stay in place.
+  final String? patientEpisodeId;
+
   /// Patient-level sections are read once, from the first loaded form.
   String? get patientLevelEpisodeId {
+    final kept = patientEpisodeId;
+    if (kept != null && formOf(kept) != null) return kept;
     for (final e in episodes) {
       if (formOf(e.id) != null) return e.id;
     }
@@ -116,6 +123,7 @@ class DataTabState {
     Set<String>? saving,
     Map<String, Map<String, FieldMessage>>? messages,
     Map<String, SectionSaveError>? saveErrors,
+    String? Function()? patientEpisodeId,
   }) => DataTabState(
     episodes: episodes ?? this.episodes,
     forms: forms ?? this.forms,
@@ -125,6 +133,9 @@ class DataTabState {
     saving: saving ?? this.saving,
     messages: messages ?? this.messages,
     saveErrors: saveErrors ?? this.saveErrors,
+    patientEpisodeId: patientEpisodeId == null
+        ? this.patientEpisodeId
+        : patientEpisodeId(),
   );
 }
 
@@ -145,7 +156,7 @@ class DataTabCubit extends Cubit<DataTabState> {
   DataTabCubit({
     required FormLoader loadForm,
     required List<DataEpisode> episodes,
-    this.activeClassifications = const {},
+    Set<String> activeClassifications = const {},
     AnswersSaver? saveAnswers,
     this.onSaved,
     DataTrack? track,
@@ -155,14 +166,13 @@ class DataTabCubit extends Cubit<DataTabState> {
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
-       super(
-         DataTabState(
-           episodes: [
-             ...episodes.where((e) => e.isOpen),
-             ...episodes.where((e) => !e.isOpen),
-           ],
-         ),
-       );
+       _activeClassifications = activeClassifications,
+       super(DataTabState(episodes: _openFirst(episodes)));
+
+  static List<DataEpisode> _openFirst(List<DataEpisode> episodes) => [
+    ...episodes.where((e) => e.isOpen),
+    ...episodes.where((e) => !e.isOpen),
+  ];
 
   final FormLoader _loadForm;
   final AnswersSaver? _saveAnswers;
@@ -188,7 +198,69 @@ class DataTabCubit extends Cubit<DataTabState> {
       canSeeIdentity || !IdentityQuestions.ids.contains(q.id);
 
   /// Keys of the patient's active classifications (`has_classification`).
-  final Set<String> activeClassifications;
+  Set<String> get activeClassifications => _activeClassifications;
+  Set<String> _activeClassifications;
+
+  /// The file's episodes changed (one added, submitted, removed, a new
+  /// stage): loads the new ones, reads the others again, drops the removed
+  /// ones. Edits stay. Nothing happens when nothing changed.
+  Future<void> updateEpisodes(
+    List<DataEpisode> episodes, {
+    required Set<String> activeClassifications,
+  }) async {
+    final next = _openFirst(episodes);
+    String signature(List<DataEpisode> list) => [
+      for (final e in list)
+        '${e.id}|${e.name}|${e.isOpen}|${e.classificationKey}',
+    ].join('\n');
+    final sameKeys =
+        activeClassifications.length == _activeClassifications.length &&
+        activeClassifications.containsAll(_activeClassifications);
+    if (sameKeys && signature(next) == signature(state.episodes)) return;
+    _activeClassifications = activeClassifications;
+
+    final ids = {for (final e in next) e.id};
+    final added = ids.where((id) => !state.forms.containsKey(id)).toList();
+    final drafts = {
+      for (final d in state.drafts.entries)
+        if (ids.contains(d.key)) d.key: d.value,
+    };
+    // Patient-level edits belong to the patient, not to the episode whose
+    // form showed them.
+    var owner = state.patientLevelEpisodeId;
+    if (owner != null && !ids.contains(owner)) {
+      final patientLevel = {
+        for (final s in state.formOf(owner)!.sections)
+          if (s.isPatientLevel)
+            for (final q in s.allQuestions) q.id,
+      };
+      final moved = {...?state.drafts[owner]}
+        ..removeWhere((id, _) => !patientLevel.contains(id));
+      owner =
+          next.where((e) => state.formOf(e.id) != null).firstOrNull?.id ??
+          next.firstOrNull?.id;
+      if (owner != null && moved.isNotEmpty) {
+        drafts[owner] = {...moved, ...?drafts[owner]};
+      }
+    }
+    emit(
+      state.copyWith(
+        episodes: next,
+        forms: {
+          for (final f in state.forms.entries)
+            if (ids.contains(f.key)) f.key: f.value,
+          for (final id in added) id: const EpisodeFormLoading(),
+        },
+        drafts: drafts,
+        messages: {
+          for (final m in state.messages.entries)
+            if (ids.contains(m.key)) m.key: m.value,
+        },
+        patientEpisodeId: () => owner,
+      ),
+    );
+    await Future.wait([_refreshForms(), ...added.map(_loadOne)]);
+  }
 
   Future<void> load() async {
     emit(
@@ -217,7 +289,8 @@ class DataTabCubit extends Cubit<DataTabState> {
     } catch (_) {
       result = const EpisodeFormFailed();
     }
-    if (isClosed) return;
+    // Closed, or the episode was removed meanwhile.
+    if (isClosed || !state.episodes.any((e) => e.id == episodeId)) return;
     emit(state.copyWith(forms: {...state.forms, episodeId: result}));
   }
 
@@ -314,6 +387,20 @@ class DataTabCubit extends Cubit<DataTabState> {
       items.add(item);
     }
     return items;
+  }
+
+  /// Whether any section holds edits a save would send.
+  bool get hasUnsaved {
+    if (!canSave) return false;
+    for (final e in state.drafts.entries) {
+      if (e.value.isEmpty) continue;
+      for (final s
+          in state.formOf(e.key)?.sections ?? const <FormSection>[]) {
+        if (!s.allQuestions.any((q) => e.value.containsKey(q.id))) continue;
+        if (pendingItems(e.key, s.id).isNotEmpty) return true;
+      }
+    }
+    return false;
   }
 
   /// Confirms every carried pre-fill shown in the section ("Confirm all
@@ -501,12 +588,14 @@ class DataTabCubit extends Cubit<DataTabState> {
     );
     final read = {for (final f in fresh) ?f?.key};
     if (isClosed) return read;
+    final listed = {for (final e in state.episodes) e.id};
     emit(
       state.copyWith(
         forms: {
           ...state.forms,
           for (final f in fresh)
-            if (f != null) f.key: EpisodeFormReady(f.value),
+            if (f != null && listed.contains(f.key))
+              f.key: EpisodeFormReady(f.value),
         },
       ),
     );

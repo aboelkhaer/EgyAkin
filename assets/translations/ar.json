@@ -1979,5 +1979,9 @@
   "No answer": "لا توجد إجابة",
   "weeks": "أسبوع",
   "days": "يوم",
-  "Not saved: this question does not apply to this case now.": "لم تُحفظ الإجابة: هذا السؤال لا ينطبق على هذه الحالة الآن."
+  "Not saved: this question does not apply to this case now.": "لم تُحفظ الإجابة: هذا السؤال لا ينطبق على هذه الحالة الآن.",
+  "Leave without saving?": "هل تريد المغادرة دون حفظ؟",
+  "Some answers in this file are not saved. If you leave now, they are lost.": "بعض الإجابات في هذا الملف لم تُحفظ. إذا غادرت الآن فستفقدها.",
+  "Some answers in this section are not saved. They stay here until you close the file.": "بعض الإجابات في هذا القسم لم تُحفظ. ستبقى هنا حتى تغلق الملف.",
+  "Leave": "مغادرة"
 }
