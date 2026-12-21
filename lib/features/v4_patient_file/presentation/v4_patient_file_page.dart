@@ -138,6 +138,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   MedicationsCubit? _meds;
   LabTrendsCubit? _trends;
   ReportCubit? _report;
+
+  /// The patient's data changed since the report was read: it is read again
+  /// when its tab is on screen.
+  bool _reportStale = false;
   SuggestionsCubit? _suggestions;
 
   RegistriesApi? get _registriesApi =>
@@ -170,11 +174,21 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       widget.medicationsApi ??
       (sl.isRegistered<MedicationsApi>() ? sl<MedicationsApi>() : null);
 
-  MedicationsCubit _medsCubit(MedicationsApi api) => _meds ??= MedicationsCubit(
-    api,
-    patientId,
-    track: (event, props) => unawaited(AppAnalytics.track(event, props)),
-  )..load();
+  MedicationsCubit _medsCubit(MedicationsApi api) {
+    final current = _meds;
+    if (current != null) return current;
+    final cubit = _meds = MedicationsCubit(
+      api,
+      patientId,
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    );
+    // Ends with the cubit.
+    cubit.stream.distinct((a, b) => identical(a.items, b.items)).listen((_) {
+      _reportStale = true;
+    });
+    unawaited(cubit.load());
+    return cubit;
+  }
 
   LabTrendsApi? get _trendsApi =>
       widget.labTrendsApi ??
@@ -194,13 +208,26 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       widget.reportApi ??
       (sl.isRegistered<ReportApi>() ? sl<ReportApi>() : null);
 
-  ReportCubit _reportCubit(ReportApi api, String? episodeId) =>
-      _report ??= ReportCubit(
+  ReportCubit _reportCubit(ReportApi api, String? episodeId) {
+    final current = _report;
+    if (current == null) {
+      _reportStale = false;
+      return _report = ReportCubit(
         api,
         patientId,
         episodeId: episodeId,
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       )..load();
+    }
+    if (_reportStale) {
+      _reportStale = false;
+      // Called while the tab builds: load after it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(current.load());
+      });
+    }
+    return current;
+  }
 
   AiEntry? _ai;
   InsightsCubit? _insights;
@@ -269,7 +296,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     unawaited(_data?.load());
     unawaited(_meds?.load());
     unawaited(_trends?.load());
-    unawaited(_report?.load());
+    _reportStale = true;
   }
 
   Future<void> _addData(BuildContext context, AddDataOption? option) async {
@@ -437,6 +464,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         listenWhen: (_, s) => s is PatientFileReady,
         listener: (context, state) {
           if (state is PatientFileReady) {
+            // Every save reads the file again.
+            _reportStale = true;
             unawaited(
               _data?.updateEpisodes(
                 _episodesOf(state.overview),

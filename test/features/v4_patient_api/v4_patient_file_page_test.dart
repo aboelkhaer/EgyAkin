@@ -21,6 +21,8 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_cubit.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_screen.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,15 +70,20 @@ class _Repo implements PatientFileRepository {
 }
 
 class _Report implements ReportApi {
+  int reads = 0;
+
   @override
   Future<PatientReport> report(
     String patientId, {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
-  }) async => PatientReport.fromResponse({
-        'data': {'can_share': true, 'diagnosis': 'Lupus nephritis'},
-      });
+  }) async {
+    reads++;
+    return PatientReport.fromResponse({
+      'data': {'can_share': true, 'diagnosis': 'Lupus nephritis'},
+    });
+  }
 
   @override
   Future<(String?, DateTime?)> saveNote(
@@ -355,6 +362,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('meds-setting-current')), findsOneWidget);
     expect(find.byKey(const ValueKey('med-row-1')), findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('the report is read again after the file changed', (
+    tester,
+  ) async {
+    final report = _Report();
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(features: {'medical_report': true, 'report': true}),
+        api: _Api(),
+        reportApi: report,
+        openSections: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tab(String name) async {
+      await tester.tap(find.text(name).first);
+      await tester.pumpAndSettle();
+    }
+
+    await tab('Report');
+    expect(report.reads, 1);
+    await tab('Overview');
+    await tab('Report');
+    expect(report.reads, 1, reason: 'nothing changed');
+
+    await tab('Overview');
+    final file = BlocProvider.of<PatientFileCubit>(
+      tester.element(find.byType(PatientFileScreen)),
+    );
+    await file.refresh();
+    await tester.pumpAndSettle();
+    expect(report.reads, 1, reason: 'not on screen');
+    await tab('Report');
+    expect(report.reads, 2);
+    // On screen: at once.
+    await file.refresh();
+    await tester.pumpAndSettle();
+    expect(report.reads, 3);
   }, variant: desktopWidths);
 
   testWidgets('Labs & trends tab only with features.lab_trends', (
