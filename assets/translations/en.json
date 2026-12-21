@@ -1983,5 +1983,7 @@
   "The patient is no longer in this study. Its answers can be read but not changed.": "The patient is no longer in this study. Its answers can be read but not changed.",
   "Add signed consent photo": "Add signed consent photo",
   "Signed consent photo": "Signed consent photo",
-  "Couldn't open the camera.": "Couldn't open the camera."
+  "Couldn't open the camera.": "Couldn't open the camera.",
+  "Critical": "Critical",
+  "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one."
 }

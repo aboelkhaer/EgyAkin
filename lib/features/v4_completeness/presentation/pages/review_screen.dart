@@ -121,10 +121,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
             submitting: _submitting,
             onGoToField: widget.onGoToField,
             onSubmit: () => _submit(report),
-            insights: [
+            insights: ReviewWarning.criticalFirst([
               for (final i in report.insights)
                 if (i.rule == null || !_dismissed.contains(i.rule)) i,
-            ],
+            ]),
             insightsFooter: widget.insightsFooter,
             onInsightGoToField: widget.onInsightGoToField,
             onDismissInsight: widget.onDismissInsight == null
@@ -201,7 +201,7 @@ class _ReviewBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        for (final w in report.warnings)
+        for (final w in ReviewWarning.criticalFirst(report.warnings))
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
@@ -210,7 +210,11 @@ class _ReviewBody extends StatelessWidget {
                   : () => onGoToField(w.sectionId!, w.questionIds.first),
               child: NLNotice(
                 text: w.message,
-                kind: w.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
+                kind: w.isCritical
+                    ? NLNoticeKind.danger
+                    : w.isInfo
+                    ? NLNoticeKind.info
+                    : NLNoticeKind.warning,
                 icon: w.isInfo
                     ? Icons.info_outline_rounded
                     : Icons.warning_amber_rounded,

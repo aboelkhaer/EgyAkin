@@ -75,10 +75,23 @@ class ReviewWarning {
 
   bool get hasReference => referenceText != null || referenceUrl != null;
 
-  /// `info`, `review` or `warning` (rules); null for out-of-range values.
+  /// `info`, `review`, `warning` or `critical` (rules); null for
+  /// out-of-range values.
   final String? severity;
 
   bool get isInfo => severity == 'info';
+
+  bool get isCritical => severity == 'critical';
+
+  /// A finding about the entered data (a unit, a typing slip), not about the
+  /// patient.
+  bool get isDataQuality => kind == 'data_quality';
+
+  /// Critical items first; the rest keep the server's order.
+  static List<ReviewWarning> criticalFirst(Iterable<ReviewWarning> items) => [
+    ...items.where((i) => i.isCritical),
+    ...items.where((i) => !i.isCritical),
+  ];
 
   final String message;
   final List<String> questionIds;
