@@ -50,9 +50,8 @@ class _DataTabState extends State<DataTab> {
     String? questionId,
   }) {
     final cubit = context.read<DataTabCubit>();
-    final episode = cubit.state.episodes.where((e) => e.id == episodeId);
     final canEdit =
-        widget.canEdit && (episode.isEmpty || episode.first.isOpen);
+        widget.canEdit && cubit.canEditSection(episodeId, section.id);
     if (widget.wide) {
       setState(
         () => _open = (
@@ -99,7 +98,6 @@ class _DataTabState extends State<DataTab> {
         final list = _list(context, state);
         final open = _open;
         if (!widget.wide || open == null) return list;
-        final episode = state.episodes.where((e) => e.id == open.episodeId);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -116,7 +114,10 @@ class _DataTabState extends State<DataTab> {
                   focusQuestionId: open.questionId,
                   header: _header(open.episodeId, open.sectionId),
                   canEdit: widget.canEdit &&
-                      (episode.isEmpty || episode.first.isOpen),
+                      context.read<DataTabCubit>().canEditSection(
+                        open.episodeId,
+                        open.sectionId,
+                      ),
                 ),
               ),
             ),

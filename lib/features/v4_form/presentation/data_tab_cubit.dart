@@ -346,6 +346,16 @@ class DataTabCubit extends Cubit<DataTabState> {
     return find(form.sections);
   }
 
+  /// Whether the doctor may still edit this section: a submitted episode
+  /// locks its own sections, never the patient-level ones it shows.
+  /// `section.locked` stays the server's last word.
+  bool canEditSection(String episodeId, String sectionId) {
+    final episode = state.episodes.where((e) => e.id == episodeId).firstOrNull;
+    return episode == null ||
+        episode.isOpen ||
+        (sectionOf(episodeId, sectionId)?.isPatientLevel ?? false);
+  }
+
   /// The batch items this section would save now. Hidden questions and
   /// carried pre-fills not yet confirmed are never sent.
   List<Map<String, dynamic>> pendingItems(String episodeId, String sectionId) {

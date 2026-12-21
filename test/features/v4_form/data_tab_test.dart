@@ -207,6 +207,34 @@ void main() {
     expect(cubit.state.filter, DataFilter.toConfirm);
   }, variant: _looks);
 
+  testWidgets('a submitted episode leaves patient-level sections editable', (
+    tester,
+  ) async {
+    final cubit = await _pump(
+      tester,
+      episodes: const [DataEpisode(id: '7', name: 'AKI', isOpen: false)],
+    );
+    expect(cubit.canEditSection('7', '1'), isTrue);
+    expect(cubit.canEditSection('7', '6'), isFalse);
+
+    bool canEdit() => tester
+        .widget<SectionFormView>(find.byType(SectionFormView))
+        .canEdit;
+    await _openHistory(tester);
+    expect(canEdit(), isTrue);
+    if (_looks.currentValue!.width < 900) {
+      await tester.tap(find.byKey(const ValueKey('nl-page-back')));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('AKI'));
+    await tester.pumpAndSettle();
+    final lab = find.byKey(const ValueKey('section-row-7-6'));
+    await tester.ensureVisible(lab);
+    await tester.tap(lab);
+    await tester.pumpAndSettle();
+    expect(canEdit(), isFalse);
+  }, variant: _looks);
+
   testWidgets('search jumps to the question', (tester) async {
     await _pump(tester);
     await tester.enterText(

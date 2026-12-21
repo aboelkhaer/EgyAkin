@@ -752,11 +752,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ? data.state.patientLevelEpisodeId ?? episodeId
         : episodeId;
     final file = context.read<PatientFileCubit>().state;
-    final episode = data.state.episodes.where((e) => e.id == owner);
     final canEdit =
         file is PatientFileReady &&
         file.overview.canEdit &&
-        (episode.isEmpty || episode.first.isOpen);
+        data.canEditSection(owner, sectionId);
     final lang = context.currentLocale?.languageCode ?? 'en';
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -779,7 +778,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }
 
   /// Opens one section of the Data tab at a question (Review "Go to field",
-  /// "Add missing" after submit).
+  /// "Add missing" after submit). [episodeLocked]: only a patient-level
+  /// section can still be edited.
   Future<void> _goToField(
     BuildContext context,
     NavigatorState navigator,
@@ -787,6 +787,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     String sectionId,
     String questionId, {
     bool canEdit = true,
+    bool episodeLocked = false,
   }) async {
     final data = _dataOf(context);
     if (data == null) return;
@@ -797,6 +798,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ? patientLevel
         : episodeId;
     final section = data.sectionOf(owner, sectionId);
+    final editable =
+        canEdit && (!episodeLocked || (section?.isPatientLevel ?? false));
     final lang = context.currentLocale?.languageCode ?? 'en';
     await navigator.push(
       MaterialPageRoute<void>(
@@ -806,8 +809,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           sectionId: sectionId,
           title: section?.nameFor(lang) ?? '',
           focusQuestionId: questionId,
-          canEdit: canEdit,
-          header: _insightsHeader(context, owner, sectionId, canEdit: canEdit),
+          canEdit: editable,
+          header: _insightsHeader(context, owner, sectionId, canEdit: editable),
         ),
       ),
     );
@@ -869,7 +872,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                     episode.id,
                     sectionId,
                     questionId,
-                    canEdit: false,
+                    episodeLocked: true,
                   ),
                   onDone: () => navigator.pop(),
                 ),
