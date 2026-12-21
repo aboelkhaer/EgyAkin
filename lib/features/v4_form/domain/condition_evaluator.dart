@@ -4,28 +4,48 @@ import 'form_models.dart';
 /// ConditionEvaluator) so questions show and hide while the doctor types.
 ///
 /// - Rows in the same `group` are AND; groups are OR; no rows = shown.
-/// - A question hidden by its own conditions is not applicable (never
-///   missing) and counts as not answered for anything that depends on it.
+/// - A question hidden by its own conditions, by its section's or by a parent
+///   section's is not applicable (never missing) and counts as not answered
+///   for anything that depends on it.
+/// - A loop between rules is cut as on the server (FormVisibility): the
+///   question met again counts as not answered.
 /// - A carried pre-fill that is not confirmed yet still drives conditions
 ///   (question-kinds scenario 9), so the form does not flicker.
 /// - A doctor-picked state (unknown, declined …) has no value: `equals`,
 ///   `in`, `gt`, `lt` are false, `not_in` is true, `answered` is true.
 /// - `has_classification`: value is a classification key (or a list of
-///   keys); true when the patient has one of them active.
+///   keys), in any letter case; true when the patient has one of them active.
 class ConditionEvaluator {
   ConditionEvaluator({
     required Map<String, FormQuestion> questions,
     required Map<String, FormAnswer?> answers,
     Set<String> activeClassifications = const {},
+    Iterable<FormSection> sections = const [],
   }) : _questions = questions,
        _answers = answers,
-       _active = activeClassifications;
+       _active = {for (final k in activeClassifications) k.toLowerCase()} {
+    void walk(FormSection section, FormSection? parent) {
+      if (parent != null) _parentOf[section.id] = parent;
+      for (final q in section.questions) {
+        _sectionOf[q.id] = section;
+      }
+      for (final child in section.children) {
+        walk(child, section);
+      }
+    }
 
-  /// Built from every question of a form and its current (draft) answers.
+    for (final s in sections) {
+      walk(s, null);
+    }
+  }
+
+  /// Built from every question of a form and its current (draft) answers;
+  /// [sections] (top level) make a hidden section hide its questions.
   factory ConditionEvaluator.forForm(
     Iterable<FormQuestion> questions, {
     Map<String, FormAnswer?> drafts = const {},
     Set<String> activeClassifications = const {},
+    Iterable<FormSection> sections = const [],
   }) {
     final byId = {for (final q in questions) q.id: q};
     return ConditionEvaluator(
@@ -35,29 +55,45 @@ class ConditionEvaluator {
           q.id: drafts.containsKey(q.id) ? drafts[q.id] : q.answer,
       },
       activeClassifications: activeClassifications,
+      sections: sections,
     );
   }
 
   final Map<String, FormQuestion> _questions;
   final Map<String, FormAnswer?> _answers;
   final Set<String> _active;
+  final Map<String, FormSection> _sectionOf = {};
+  final Map<String, FormSection> _parentOf = {};
   final Map<String, bool> _cache = {};
+  final Map<String, bool> _sectionCache = {};
+  final Set<String> _visiting = {};
 
-  /// Whether a question is shown (its own conditions only; a hidden
-  /// section hides its questions separately, see [isSectionVisible]).
+  /// Whether a question is shown: its section is, and its own conditions
+  /// hold.
   bool isQuestionVisible(String questionId) {
     final cached = _cache[questionId];
     if (cached != null) return cached;
     final q = _questions[questionId];
     if (q == null) return true;
-    // Guards a cycle in admin data: a question in its own chain is shown.
-    _cache[questionId] = true;
-    final visible = matches(q.conditions);
-    _cache[questionId] = visible;
-    return visible;
+    // A cycle in admin data: the question met again is not answered.
+    if (!_visiting.add(questionId)) return false;
+    final section = _sectionOf[questionId];
+    final visible =
+        (section == null || isSectionVisible(section)) && matches(q.conditions);
+    _visiting.remove(questionId);
+    return _cache[questionId] = visible;
   }
 
-  bool isSectionVisible(FormSection section) => matches(section.conditions);
+  /// A section is shown when its parent section is and its conditions hold.
+  bool isSectionVisible(FormSection section) {
+    final cached = _sectionCache[section.id];
+    if (cached != null) return cached;
+    _sectionCache[section.id] = true;
+    final parent = _parentOf[section.id];
+    return _sectionCache[section.id] =
+        (parent == null || isSectionVisible(parent)) &&
+        matches(section.conditions);
+  }
 
   /// The rows' groups: any group whose rows all hold.
   bool matches(List<FormCondition> conditions) {
@@ -81,7 +117,7 @@ class ConditionEvaluator {
   bool _holds(FormCondition c) {
     if (c.operator == 'has_classification') {
       final keys = FormValues.texts(c.value);
-      return keys.any(_active.contains);
+      return keys.any((k) => _active.contains(k.toLowerCase()));
     }
     final answer = _effective(c.dependsOnQuestionId);
     final hasState = answer != null && answer.isPickedState;

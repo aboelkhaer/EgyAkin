@@ -55,6 +55,9 @@ class _Api implements EventRecordsApi {
   Object? failDelete;
   Object? failSave;
 
+  /// Question ids the server leaves out of `saved`.
+  Set<String> hides = {};
+
   @override
   Future<List<EventRecord>> records(String episodeId, String sectionId) async {
     calls.add('list:$episodeId:$sectionId');
@@ -87,7 +90,17 @@ class _Api implements EventRecordsApi {
   ) async {
     saved.add(items);
     if (failSave != null) throw failSave!;
-    return const AnswersSaveResult();
+    if (hides.isEmpty) return const AnswersSaveResult();
+    return AnswersSaveResult(
+      saved: {
+        for (final i in items)
+          if (!hides.contains(i['question_id']))
+            (
+              questionId: '${i['question_id']}',
+              instanceId: '${i['instance_id']}',
+            ),
+      },
+    );
   }
 }
 
@@ -217,6 +230,54 @@ void main() {
       expect(ok, false);
       expect(c.state.error, 'invalid');
       expect(c.state.refused['400'], contains('organism'));
+      await c.close();
+    });
+
+    test('answers the server left out are refused, not listed', () async {
+      final api = _Api()..hides = {'400'};
+      final c = _cubit(api);
+      await c.load();
+      final ok = await c.save(
+        occurredAt: DateTime(2026, 12, 1),
+        answers: {
+          '401': const FormAnswer(value: 'Bacterial'),
+          '400': const FormAnswer(value: 'x'),
+        },
+      );
+      expect(ok, false);
+      expect(c.state.error, 'invalid');
+      expect(c.state.refused, {'400': answerNotSavedMessage});
+      final record = c.state.records.firstWhere((r) => r.id == '9');
+      expect(record.answers.keys, ['401']);
+      expect(c.created?.id, '9');
+
+      // Clearing it (never stored) and saving again: same record, saved.
+      final again = await c.save(
+        record: c.created,
+        occurredAt: DateTime(2026, 12, 1),
+        answers: {'400': null},
+      );
+      expect(again, true);
+      expect(api.calls.where((x) => x.startsWith('add')), hasLength(1));
+      await c.close();
+    });
+
+    test('a new record whose answers fail is kept, not added twice', () async {
+      final api = _Api()
+        ..failSave = const PatientApiException(PatientApiFailure.offline);
+      final c = _cubit(api);
+      await c.load();
+      final answers = {'401': const FormAnswer(value: 'Fungal')};
+      final day = DateTime(2026, 12, 1);
+      expect(await c.save(occurredAt: day, answers: answers), false);
+      expect(c.state.records.map((r) => r.id), contains('9'));
+      api.failSave = null;
+      expect(
+        await c.save(record: c.created, occurredAt: day, answers: answers),
+        true,
+      );
+      expect(api.calls.where((x) => x.startsWith('add')), hasLength(1));
+      expect(c.state.records.where((r) => r.id == '9'), hasLength(1));
       await c.close();
     });
 

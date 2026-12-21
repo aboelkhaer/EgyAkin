@@ -259,11 +259,14 @@ class RecordSheet extends StatefulWidget {
 
 class _RecordSheetState extends State<RecordSheet> {
   late DateTime? _date = widget.record?.occurredAt ?? DateTime.now();
+
+  /// The record being edited; a new one once the server has added it.
+  late EventRecord? _record = widget.record;
   final Map<String, FormAnswer?> _edits = {};
   int _revision = 0;
 
   FormAnswer? _answerOf(String id) =>
-      _edits.containsKey(id) ? _edits[id] : widget.record?.answers[id];
+      _edits.containsKey(id) ? _edits[id] : _record?.answers[id];
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -280,15 +283,18 @@ class _RecordSheetState extends State<RecordSheet> {
     final cubit = context.read<EventRecordsCubit>();
     final navigator = Navigator.of(context);
     final ok = await cubit.save(
-      record: widget.record,
+      record: _record,
       occurredAt: _date!,
       answers: Map.of(_edits),
     );
-    if (ok && mounted) navigator.pop();
+    if (!mounted) return;
+    if (ok) return navigator.pop();
+    final created = cubit.created;
+    if (created != null) setState(() => _record = created);
   }
 
   void _delete() {
-    final record = widget.record;
+    final record = _record;
     if (record == null) return;
     context.read<EventRecordsCubit>().delete(record);
     Navigator.of(context).pop();
@@ -301,7 +307,7 @@ class _RecordSheetState extends State<RecordSheet> {
     final cubit = context.read<EventRecordsCubit>();
     final section = cubit.section;
     final editable = widget.canEdit && !section.locked;
-    final isNew = widget.record == null;
+    final isNew = _record == null;
     final label = section.instanceLabel ?? section.name;
     return BlocBuilder<EventRecordsCubit, EventRecordsState>(
       builder: (context, state) => Column(
@@ -341,7 +347,10 @@ class _RecordSheetState extends State<RecordSheet> {
                         ? QuestionStatus.empty
                         : QuestionStatus.answered,
                     enabled: editable,
-                    serverMessage: state.refused[q.id],
+                    serverMessage: switch (state.refused[q.id]) {
+                      null => null,
+                      final text => context.tr(text),
+                    },
                     serverRefused: state.refused.containsKey(q.id),
                     onChanged: (a) {
                       final wasState = _answerOf(q.id)?.isPickedState == true;

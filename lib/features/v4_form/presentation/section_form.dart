@@ -209,7 +209,10 @@ class _SectionFormViewState extends State<SectionFormView> {
         enabled: editable && cubit.isEditable(q),
         shownBecause: because,
         highlighted: q.id == _focus,
-        serverMessage: state.messages[widget.episodeId]?[q.id]?.text,
+        serverMessage: switch (state.messages[widget.episodeId]?[q.id]?.text) {
+          null => null,
+          final text => context.tr(text),
+        },
         serverRefused:
             state.messages[widget.episodeId]?[q.id]?.refused ?? false,
         onConfirm: answer == null || !cubit.canSave

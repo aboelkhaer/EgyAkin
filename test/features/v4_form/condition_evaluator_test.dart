@@ -177,6 +177,77 @@ void main() {
       expect(() => ev.isQuestionVisible('a'), returnsNormally);
     });
 
+    test('has_classification ignores letter case, as the server does', () {
+      expect(
+        _shown(
+          [_cond('has_classification', value: 'CKD')],
+          null,
+          active: {'ckd'},
+        ),
+        isTrue,
+      );
+      expect(
+        _shown(
+          [_cond('has_classification', value: ['aki', 'hd'])],
+          null,
+          active: {'HD'},
+        ),
+        isTrue,
+      );
+    });
+
+    test('a hidden section (or parent section) hides its questions', () {
+      final form = PatientForm.fromResponse({
+        'data': {
+          'patient_id': 1,
+          'sections': [
+            {
+              'id': 1,
+              'name': 'Dialysis',
+              'conditions': [_cond('has_classification', value: 'hd')],
+              'questions': [
+                {'id': 10, 'question': 'Access', 'type': 'string'},
+              ],
+              'children': [
+                {
+                  'id': 2,
+                  'name': 'Session',
+                  'questions': [
+                    {
+                      'id': 20,
+                      'question': 'Hours',
+                      'type': 'string',
+                      'answer': {'value': '4'},
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              'id': 3,
+              'name': 'Other',
+              'questions': [
+                {
+                  'id': 30,
+                  'question': 'Why',
+                  'type': 'string',
+                  'conditions': [_cond('answered', on: '20')],
+                },
+              ],
+            },
+          ],
+        },
+      });
+      final byId = {for (final q in form.allQuestions) q.id: q};
+      final off = FormReader(form);
+      for (final id in ['10', '20', '30']) {
+        expect(off.statusOf(byId[id]!), QuestionStatus.notApplicable);
+      }
+      final on = FormReader(form, activeClassifications: {'hd'});
+      expect(on.statusOf(byId['20']!), QuestionStatus.answered);
+      expect(on.evaluator.isQuestionVisible('30'), isTrue);
+    });
+
     test('section conditions hide the whole section', () {
       final form = PatientForm.fromResponse({
         'value': true,

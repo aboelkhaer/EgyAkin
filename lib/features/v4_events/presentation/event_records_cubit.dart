@@ -75,6 +75,11 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
 
   Timer? _deleteTimer;
 
+  /// The record the last [save] added; set also when its answers were then
+  /// not (all) saved, so trying again edits it instead of adding another.
+  EventRecord? get created => _created;
+  EventRecord? _created;
+
   static List<EventRecord> _sorted(Iterable<EventRecord> list) {
     final out = [...list];
     out.sort((a, b) {
@@ -98,18 +103,23 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
 
   /// Saves a new record ([record] null) or an edited one. [answers] holds
   /// only the questions the doctor changed (null clears one). Returns true
-  /// when saved.
+  /// when everything was saved; answers the server left out are [refused].
   Future<bool> save({
     EventRecord? record,
     required DateTime occurredAt,
     required Map<String, FormAnswer?> answers,
   }) async {
     emit(state.copyWith(saving: true, error: null, refused: const {}));
+    _created = null;
     try {
       var saved = record;
       if (saved == null) {
         saved = await api.addRecord(episodeId, section.id, occurredAt);
         if (saved == null) throw StateError('no record');
+        _created = saved;
+        track?.call('event_record_added', {
+          'section': section.key ?? section.id,
+        });
       } else if (saved.occurredAt == null ||
           !_sameDay(saved.occurredAt!, occurredAt)) {
         await api.updateRecord(saved.id, occurredAt);
@@ -131,7 +141,17 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
             'source': 'manual',
           },
       ];
-      if (items.isNotEmpty) await api.saveAnswers(items);
+      final result = items.isEmpty
+          ? const AnswersSaveResult()
+          : await api.saveAnswers(items);
+      final skipped = {
+        for (final i in items)
+          if (!result.wrote(i) &&
+              // Clearing an answer that was never stored loses nothing.
+              (answers[i['question_id']] != null ||
+                  saved.answers.containsKey(i['question_id'])))
+            '${i['question_id']}',
+      };
       final merged = EventRecord(
         id: saved.id,
         occurredAt: occurredAt,
@@ -139,13 +159,21 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
         answers: {
           ...saved.answers,
           for (final e in answers.entries)
-            if (e.value != null) e.key: e.value!,
-        }..removeWhere((k, _) => answers.containsKey(k) && answers[k] == null),
+            if (e.value != null && !skipped.contains(e.key)) e.key: e.value!,
+        }..removeWhere(
+            (k, _) =>
+                answers.containsKey(k) &&
+                answers[k] == null &&
+                !skipped.contains(k),
+          ),
       );
+      if (_created != null) _created = merged;
       if (isClosed) return true;
       emit(
         state.copyWith(
           saving: false,
+          error: skipped.isEmpty ? null : 'invalid',
+          refused: {for (final id in skipped) id: answerNotSavedMessage},
           records: _sorted([
             for (final r in state.records)
               if (r.id != merged.id) r,
@@ -153,19 +181,23 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
           ]),
         ),
       );
-      if (record == null) {
-        track?.call('event_record_added', {
-          'section': section.key ?? section.id,
-        });
-      }
       onChanged?.call();
-      return true;
+      return skipped.isEmpty;
     } catch (e) {
       if (isClosed) return false;
       final failure = e is PatientApiException ? e.failure : null;
+      final added = _created;
       emit(
         state.copyWith(
           saving: false,
+          // The record is on the server even when its answers failed.
+          records: added == null
+              ? null
+              : _sorted([
+                  for (final r in state.records)
+                    if (r.id != added.id) r,
+                  added,
+                ]),
           error: switch (failure) {
             PatientApiFailure.offline => 'offline',
             PatientApiFailure.invalid => 'invalid',

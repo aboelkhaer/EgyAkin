@@ -66,6 +66,7 @@ class FormReader {
          form.allQuestions,
          drafts: drafts,
          activeClassifications: activeClassifications,
+         sections: form.sections,
        );
 
   final PatientForm form;

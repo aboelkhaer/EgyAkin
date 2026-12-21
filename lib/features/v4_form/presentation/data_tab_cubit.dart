@@ -350,7 +350,8 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   /// Saves the section's edits in one batch, then reloads the forms (a
   /// shared question is written to every active episode). Returns true when
-  /// saved. Edits stay on any failure.
+  /// every edit was saved. Edits stay on any failure, and so does an edit the
+  /// server left out of the save (marked under its field).
   Future<bool> saveSection(String episodeId, String sectionId) async {
     final save = _saveAnswers;
     final key = DataTabState.sectionKey(episodeId, sectionId);
@@ -372,31 +373,67 @@ class DataTabCubit extends Cubit<DataTabState> {
     );
     try {
       final result = await save(items);
-      await _refreshForms();
+      final reloaded = await _refreshForms();
       if (isClosed) return true;
+      final formFresh = reloaded.contains(episodeId);
+      final stored = {
+        for (final q
+            in state.formOf(episodeId)?.allQuestions ?? const <FormQuestion>[])
+          q.id: q.answer,
+      };
+      final skipped = {
+        for (final i in items)
+          if (!result.wrote(i) &&
+              !_nothingToSave(i, stored['${i['question_id']}'], formFresh))
+            '${i['question_id']}',
+      };
       final drafts = {...?state.drafts[episodeId]};
       sent.forEach((id, answer) {
-        if (identical(drafts[id], answer)) drafts.remove(id);
+        if (!skipped.contains(id) && identical(drafts[id], answer)) {
+          drafts.remove(id);
+        }
       });
       final messages = {...?state.messages[episodeId]};
       for (final w in result.warnings) {
         messages[w.questionId] = FieldMessage(w.message);
       }
+      for (final id in skipped) {
+        messages[id] = const FieldMessage(answerNotSavedMessage, refused: true);
+      }
+      final form = state.formOf(episodeId);
       emit(
         state.copyWith(
           saving: {...state.saving}..remove(key),
           drafts: {...state.drafts, episodeId: drafts},
           messages: {...state.messages, episodeId: messages},
+          saveErrors: skipped.isEmpty
+              ? null
+              : {...state.saveErrors, key: SectionSaveError.invalid},
+          // Saved, but the form could not be read again: the old form gets
+          // the saved values, or they would look lost.
+          forms: formFresh || form == null
+              ? null
+              : {
+                  ...state.forms,
+                  episodeId: EpisodeFormReady(
+                    form.withAnswers({
+                      for (final e in sent.entries)
+                        if (!skipped.contains(e.key))
+                          e.key: e.value?.copyWith(source: 'manual'),
+                    }),
+                  ),
+                },
         ),
       );
       _track?.call('section_saved', {
         'section': sectionId,
         'answered': items
             .where((i) => i['value'] != null || i['state'] != null)
+            .where((i) => !skipped.contains('${i['question_id']}'))
             .length,
       });
       onSaved?.call(result);
-      return true;
+      return skipped.isEmpty;
     } catch (e) {
       if (isClosed) return false;
       final failure = e is PatientApiException ? e.failure : null;
@@ -429,10 +466,26 @@ class DataTabCubit extends Cubit<DataTabState> {
     }
   }
 
+  /// An item the server left out with nothing lost: a cleared answer that
+  /// was not stored, or a pre-fill that no longer waits for confirmation.
+  static bool _nothingToSave(
+    Map<String, dynamic> item,
+    FormAnswer? stored,
+    bool storedIsFresh,
+  ) {
+    if (item['confirmed'] == true) {
+      return storedIsFresh && stored != null && !stored.isCarriedUnconfirmed;
+    }
+    return item['state'] == null &&
+        FormValues.isEmpty(item['value']) &&
+        (stored == null || (!stored.hasValue && !stored.isPickedState));
+  }
+
   /// Reloads every loaded form without showing the skeleton.
   Future<void> refreshForms() => _refreshForms();
 
-  Future<void> _refreshForms() async {
+  /// Returns the episodes whose form was read again.
+  Future<Set<String>> _refreshForms() async {
     final ids = [
       for (final e in state.episodes)
         if (state.formOf(e.id) != null) e.id,
@@ -446,7 +499,8 @@ class DataTabCubit extends Cubit<DataTabState> {
         }
       }),
     );
-    if (isClosed) return;
+    final read = {for (final f in fresh) ?f?.key};
+    if (isClosed) return read;
     emit(
       state.copyWith(
         forms: {
@@ -456,5 +510,6 @@ class DataTabCubit extends Cubit<DataTabState> {
         },
       ),
     );
+    return read;
   }
 }

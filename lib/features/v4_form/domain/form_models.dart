@@ -243,6 +243,28 @@ class FormQuestion {
       type == FormQuestionType.double_ ||
       (type == FormQuestionType.string && keyboardType == 'number');
 
+  FormQuestion withAnswer(FormAnswer? answer) => FormQuestion(
+    id: id,
+    question: question,
+    type: type,
+    code: code,
+    keyboardType: keyboardType,
+    inputFormat: inputFormat,
+    values: values,
+    dictionaryKey: dictionaryKey,
+    unit: unit,
+    units: units,
+    range: range,
+    mandatory: mandatory,
+    isCore: isCore,
+    normalValue: normalValue,
+    scope: scope,
+    allowedStates: allowedStates,
+    conditions: conditions,
+    answer: answer,
+    computed: computed,
+  );
+
   NormalValueQuestion get normalValueQuestion =>
       NormalValueQuestion(questionId: id, normalValue: normalValue);
 
@@ -491,6 +513,28 @@ class FormSection {
     }
   }
 
+  /// The same section with these answers in place of the loaded ones.
+  FormSection withAnswers(Map<String, FormAnswer?> answers) => FormSection(
+    id: id,
+    name: name,
+    key: key,
+    nameAr: nameAr,
+    sort: sort,
+    scopeDefault: scopeDefault,
+    repeating: repeating,
+    instanceLabel: instanceLabel,
+    allowAllNormal: allowAllNormal,
+    locked: locked,
+    hasUnconfirmed: hasUnconfirmed,
+    instances: instances,
+    questions: [
+      for (final q in questions)
+        answers.containsKey(q.id) ? q.withAnswer(answers[q.id]) : q,
+    ],
+    children: [for (final c in children) c.withAnswers(answers)],
+    conditions: conditions,
+  );
+
   static FormSection? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['id']);
@@ -569,6 +613,15 @@ class PatientForm {
       yield* s.allQuestions;
     }
   }
+
+  /// The form with these answers in place of the loaded ones (saved, but the
+  /// form could not be read again).
+  PatientForm withAnswers(Map<String, FormAnswer?> answers) => PatientForm(
+    patientId: patientId,
+    episodeId: episodeId,
+    completeness: completeness,
+    sections: [for (final s in sections) s.withAnswers(answers)],
+  );
 
   static PatientForm fromResponse(dynamic body) {
     final raw = body is Map ? body['data'] : null;
@@ -649,14 +702,36 @@ class AnswerWarning {
   }
 }
 
-/// `PUT v4/patients/{id}/answers` (P2-L10 contract, provisional).
+/// One answer the server wrote (or cleared). `episode_id` is left out: it is
+/// the episode that owns the answer, not always the one that was sent.
+typedef SavedAnswer = ({String questionId, String? instanceId});
+
+/// Under a question whose answer the server left out of a save (it does not
+/// show the question for this patient). Translated where it is shown.
+const answerNotSavedMessage =
+    'Not saved: this question does not apply to this case now.';
+
+/// `PUT v4/patients/{id}/answers` (P2-L10).
 class AnswersSaveResult {
   const AnswersSaveResult({
+    this.saved,
     this.warnings = const [],
     this.percent,
     this.missingCount,
     this.joinedAs,
   });
+
+  /// What was written; null when the response does not say.
+  final Set<SavedAnswer>? saved;
+
+  /// Whether the server wrote this batch item (it silently leaves out what
+  /// its form does not show).
+  bool wrote(Map<String, dynamic> item) =>
+      saved?.contains((
+        questionId: '${item['question_id']}',
+        instanceId: _str(item['instance_id']),
+      )) ??
+      true;
 
   final List<AnswerWarning> warnings;
   final int? percent;
@@ -669,7 +744,18 @@ class AnswersSaveResult {
     final data = body is Map ? body['data'] : null;
     if (data is! Map) return const AnswersSaveResult();
     final completeness = data['completeness'];
+    final saved = data['saved'];
     return AnswersSaveResult(
+      saved: saved is List
+          ? {
+              for (final s in saved)
+                if (s is Map)
+                  (
+                    questionId: '${s['question_id']}',
+                    instanceId: _str(s['instance_id']),
+                  ),
+            }
+          : null,
       warnings: _list(data['warnings'], AnswerWarning.fromJson),
       percent: completeness is Map
           ? _num(completeness['percent'])?.toInt()

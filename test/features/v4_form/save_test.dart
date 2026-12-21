@@ -43,15 +43,38 @@ class _Server {
   Object? fail;
   bool locked = false;
 
+  /// Question ids the server leaves out of `saved` (it hides them).
+  Set<String> hides = {};
+
+  /// Loads after the first fail (the reload after a save).
+  bool reloadFails = false;
+
   Future<PatientForm> load(String _) async {
     loads++;
+    if (reloadFails && loads > 1) {
+      throw const PatientApiException(PatientApiFailure.offline);
+    }
     return _form(locked: locked);
   }
 
   Future<AnswersSaveResult> save(List<Map<String, dynamic>> items) async {
     saved.add(items);
     if (fail != null) throw fail!;
-    return AnswersSaveResult.fromResponse(_c('patient-answers-save.json'));
+    // The contract body, with `saved` naming what was sent.
+    final body = _c('patient-answers-save.json');
+    body['data']['saved'] = [
+      for (final i in items)
+        if (!hides.contains(i['question_id']))
+          {
+            'question_id': int.parse('${i['question_id']}'),
+            // The owner of the answer, not the form's episode.
+            'episode_id': null,
+            'state': i['value'] == null && i['state'] == null
+                ? 'cleared'
+                : 'answered',
+          },
+    ];
+    return AnswersSaveResult.fromResponse(body);
   }
 }
 
@@ -171,6 +194,64 @@ void main() {
       await c.saveSection('7', '6');
       expect(c.state.messages['7']?['71']?.text, contains('unusual'));
       expect(c.state.messages['7']?['71']?.refused, false);
+      await c.close();
+    });
+
+    test('an answer the server left out stays, marked not saved', () async {
+      final server = _Server()..hides = {'71'};
+      final results = <AnswersSaveResult>[];
+      final c = _cubit(server, results: results);
+      await c.load();
+      c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+      expect(await c.saveSection('7', '6'), false);
+      expect(c.state.saveErrors['7:6'], SectionSaveError.invalid);
+      expect(c.state.messages['7']?['71']?.text, answerNotSavedMessage);
+      expect(c.state.messages['7']?['71']?.refused, true);
+      expect(c.state.drafts['7']?['71']?.value, '2');
+      expect(c.state.saving, isEmpty);
+      // What was saved with it still refreshes the file.
+      expect(results, hasLength(1));
+
+      server.hides = {};
+      expect(await c.saveSection('7', '6'), true);
+      expect(c.state.messages['7']?['71']?.refused, isNot(true));
+      expect(c.state.saveErrors, isEmpty);
+      await c.close();
+    });
+
+    test('a cleared answer counts as saved', () async {
+      final server = _Server();
+      final c = _cubit(server);
+      await c.load();
+      c.setAnswer('7', '71', null);
+      expect(await c.saveSection('7', '6'), true);
+      expect(c.state.drafts['7'], isEmpty);
+      await c.close();
+    });
+
+    test('a response without `saved` is not read as skipped', () async {
+      final c = DataTabCubit(
+        loadForm: _Server().load,
+        episodes: const [DataEpisode(id: '7', name: 'AKI')],
+        saveAnswers: (_) async => const AnswersSaveResult(),
+      );
+      await c.load();
+      c.setAnswer('7', '71', const FormAnswer(value: '2', source: 'manual'));
+      expect(await c.saveSection('7', '6'), true);
+      await c.close();
+    });
+
+    test('saved, but the form fails to reload: the saved values show', () async {
+      final server = _Server()..reloadFails = true;
+      final c = _cubit(server);
+      await c.load();
+      c.setAnswer('7', '16', const FormAnswer(value: 'No', source: 'manual'));
+      expect(await c.saveSection('7', '1'), true);
+      final q = c.state.formOf('7')!.allQuestions.firstWhere(
+        (q) => q.id == '16',
+      );
+      expect(c.readerFor('7')!.answerOf(q)?.value, 'No');
+      expect(c.pendingItems('7', '1'), isEmpty);
       await c.close();
     });
 
@@ -324,6 +405,24 @@ void main() {
       expect(find.byKey(const ValueKey('confirm-all')), findsNothing);
       await tap(tester, 'section-save');
       expect(server.saved, hasLength(1));
+    }, variant: looks);
+
+    testWidgets('a skipped answer shows the notice, not Saved', (
+      tester,
+    ) async {
+      final server = _Server()..hides = {'16'};
+      final cubit = await pump(tester, server);
+      cubit.setAnswer(
+        '7',
+        '16',
+        const FormAnswer(value: 'No', source: 'manual'),
+      );
+      await tester.pumpAndSettle();
+      await tap(tester, 'section-save');
+      expect(find.byKey(const ValueKey('section-saved')), findsNothing);
+      expect(find.byKey(const ValueKey('section-save-error')), findsOneWidget);
+      expect(find.text(answerNotSavedMessage), findsOneWidget);
+      expect(find.text('Save 1 change'), findsOneWidget);
     }, variant: looks);
 
     testWidgets('offline save keeps the answers and says so', (tester) async {
