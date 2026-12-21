@@ -41,12 +41,17 @@ Future<void> showAnswerHistory(
   BuildContext context, {
   required String question,
   required AnswerHistoryLoader load,
+  Map<String, String> episodes = const {},
 }) {
   unawaited(AppAnalytics.track('answer_history_opened', const {}));
   return showCentersSheet<void>(
     context,
     builder: (_) => NewLookTheme(
-      child: AnswerHistorySheet(question: question, load: load),
+      child: AnswerHistorySheet(
+        question: question,
+        load: load,
+        episodes: episodes,
+      ),
     ),
   );
 }
@@ -58,10 +63,14 @@ class AnswerHistorySheet extends StatefulWidget {
     super.key,
     required this.question,
     required this.load,
+    this.episodes = const {},
   });
 
   final String question;
   final AnswerHistoryLoader load;
+
+  /// Names by episode id: the same question is answered once in each.
+  final Map<String, String> episodes;
 
   @override
   State<AnswerHistorySheet> createState() => _AnswerHistorySheetState();
@@ -174,6 +183,7 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
                     const SizedBox(height: 2),
                     Text(
                       [
+                        ?widget.episodes[r.episodeId],
                         ?r.who,
                         if (r.at != null) date.format(r.at!.toLocal()),
                         context.tr(_sources[r.source] ?? r.source),

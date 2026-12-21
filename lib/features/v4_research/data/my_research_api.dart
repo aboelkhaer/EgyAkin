@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../../app/constants/api_end_point.dart';
@@ -239,8 +241,11 @@ class AnswerRevision {
     this.who,
     this.at,
     this.source = 'manual',
+    this.episodeId,
   });
 
+  /// The answer as text; readings stay JSON (`[{timestamp, value}, …]`) for
+  /// the screen to write as value and date.
   final String? value;
   final bool hidden;
 
@@ -252,17 +257,38 @@ class AnswerRevision {
   /// manual | ai_draft | query_fix | migration | ….
   final String source;
 
+  /// The episode the answer belongs to; null at patient level.
+  final String? episodeId;
+
+  /// The server sends each reading of a list as its own JSON text.
+  static String? _value(dynamic v) {
+    if (v is! List) return _str(v);
+    final items = [
+      for (final e in v) e is String && e.startsWith('{') ? _decoded(e) : e,
+    ];
+    return items.any((e) => e is Map) ? jsonEncode(items) : items.join(', ');
+  }
+
+  static Object? _decoded(String text) {
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return text;
+    }
+  }
+
   static AnswerRevision? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final v = raw['value'];
     final by = raw['by'] ?? raw['who'];
     return AnswerRevision(
-      value: v is List ? v.join(', ') : _str(v),
+      value: _value(v),
       hidden: raw['hidden'] == true || raw['value_hidden'] == true,
       state: _str(raw['state']),
       who: by is Map ? _str(by['name']) : _str(by),
       at: _date(raw['at'] ?? raw['created_at']),
       source: _str(raw['source']) ?? 'manual',
+      episodeId: _str(raw['episode_id']),
     );
   }
 

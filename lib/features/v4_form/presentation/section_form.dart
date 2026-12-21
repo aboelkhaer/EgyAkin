@@ -280,6 +280,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           context,
           question: q.question,
           load: () => history(q.id),
+          episodes: {for (final e in cubit.state.episodes) e.id: e.name},
         );
         field = GestureDetector(
           key: ValueKey('answer-history-${q.id}'),

@@ -366,6 +366,38 @@ void main() {
       expect(find.textContaining('AI draft'), findsOneWidget);
     });
 
+    testWidgets('readings show value and date, under their episode', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        AnswerHistorySheet(
+          question: 'Creatinine',
+          episodes: const {'7': 'AKI', '9': 'CKD'},
+          // As the server sends it: each reading is its own JSON text.
+          load: () async => AnswerRevision.listFromResponse({
+            'data': [
+              {
+                'value': [
+                  '{"timestamp":"2026-11-28T08:00:00.000","value":"2.1"}',
+                  '{"timestamp":"2026-11-29T08:00:00.000","value":"1.9"}',
+                ],
+                'episode_id': 7,
+              },
+              {
+                'value': ['Fever', 'Cough'],
+                'episode_id': 9,
+              },
+            ],
+          }),
+        ),
+      );
+      expect(find.text('2.1 · 2026-11-28\n1.9 · 2026-11-29'), findsOneWidget);
+      expect(find.text('Fever, Cough'), findsOneWidget);
+      expect(find.textContaining('AKI · '), findsOneWidget);
+      expect(find.textContaining('CKD · '), findsOneWidget);
+    });
+
     testWidgets('long-press an answer in the form opens its history', (
       tester,
     ) async {
