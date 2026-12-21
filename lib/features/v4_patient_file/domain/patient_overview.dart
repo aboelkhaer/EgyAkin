@@ -256,6 +256,17 @@ class PatientOverview {
     return episodes.isEmpty ? null : episodes.first;
   }
 
+  /// The open episodes a new lab reading can belong to (a stage or a
+  /// population sits inside one of them).
+  List<({String id, String name})> get readingEpisodes => [
+    for (final e in episodes)
+      if (e.isOpen && !e.isPopulation && e.parentEpisodeId == null)
+        (
+          id: e.id,
+          name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+        ),
+  ];
+
   int get missingCount => episodes.fold(
     0,
     (sum, e) => sum + (e.isOpen ? e.completeness?.missingCount ?? 0 : 0),

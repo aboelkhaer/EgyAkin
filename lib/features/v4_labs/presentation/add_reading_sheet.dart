@@ -11,7 +11,11 @@ import 'labs_table_cubit.dart';
 /// "Not in the list? Add it" for a lab the admin hasn't listed (G22).
 /// Pops with the save warning (or '').
 class AddReadingSheet extends StatefulWidget {
-  const AddReadingSheet({super.key});
+  const AddReadingSheet({super.key, this.episodes = const []});
+
+  /// The patient's open episodes. With more than one the doctor says which
+  /// one the reading belongs to.
+  final List<({String id, String name})> episodes;
 
   @override
   State<AddReadingSheet> createState() => _AddReadingSheetState();
@@ -24,6 +28,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
   String _name = '';
   String _extraUnit = '';
   String? _unit;
+  String? _episodeId;
   String _value = '';
   DateTime _date = DateTime.now();
   bool _saving = false;
@@ -40,8 +45,11 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
     if (d != null && mounted) setState(() => _date = d);
   }
 
+  bool get _asksEpisode => widget.episodes.length > 1;
+
   bool get _canSave =>
       !_saving &&
+      (!_asksEpisode || _episodeId != null) &&
       _value.trim().isNotEmpty &&
       (_lab != null || (_extra && _name.trim().length >= 2));
 
@@ -58,12 +66,14 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               unit: _extraUnit,
               value: _value,
               date: _date,
+              episodeId: _episodeId,
             )
           : await cubit.addReading(
               row: _lab!,
               value: _value,
               date: _date,
               unit: _unit,
+              episodeId: _episodeId,
             );
       if (mounted) Navigator.of(context).pop(warning ?? '');
     } catch (e) {
@@ -241,6 +251,20 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               ),
             ),
           ),
+          if (_asksEpisode) ...[
+            const SizedBox(height: 10),
+            Text(
+              context.tr('Which episode is this reading for?'),
+              style: type.small.copyWith(color: c.muted),
+            ),
+            for (final e in widget.episodes)
+              ChoiceRow(
+                key: ValueKey('add-episode-${e.id}'),
+                title: e.name,
+                selected: _episodeId == e.id,
+                onTap: () => setState(() => _episodeId = e.id),
+              ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 8),
             NLNotice(

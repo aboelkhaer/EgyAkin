@@ -18,11 +18,15 @@ class LabsTablePage extends StatelessWidget {
     required this.patientId,
     this.api,
     this.canEdit = true,
+    this.episodes = const [],
   });
 
   final String patientId;
   final PatientApiV4? api;
   final bool canEdit;
+
+  /// Open episodes a new reading can belong to.
+  final List<({String id, String name})> episodes;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -34,15 +38,20 @@ class LabsTablePage extends StatelessWidget {
     child: NLPageScaffold(
       title: context.tr('Labs'),
       maxWidth: 1100,
-      child: LabsTableView(canEdit: canEdit),
+      child: LabsTableView(canEdit: canEdit, episodes: episodes),
     ),
   );
 }
 
 class LabsTableView extends StatelessWidget {
-  const LabsTableView({super.key, this.canEdit = true});
+  const LabsTableView({
+    super.key,
+    this.canEdit = true,
+    this.episodes = const [],
+  });
 
   final bool canEdit;
+  final List<({String id, String name})> episodes;
 
   static const _labWidth = 150.0;
   static const _dateWidth = 92.0;
@@ -53,8 +62,10 @@ class LabsTableView extends StatelessWidget {
     final cubit = context.read<LabsTableCubit>();
     final warning = await showCentersSheet<String>(
       context,
-      builder: (_) =>
-          BlocProvider.value(value: cubit, child: const AddReadingSheet()),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: AddReadingSheet(episodes: episodes),
+      ),
     );
     if (warning != null && warning.isNotEmpty && context.mounted) {
       ScaffoldMessenger.of(

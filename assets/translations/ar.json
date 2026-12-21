@@ -1985,5 +1985,6 @@
   "Some answers in this section are not saved. They stay here until you close the file.": "بعض الإجابات في هذا القسم لم تُحفظ. ستبقى هنا حتى تغلق الملف.",
   "Leave": "مغادرة",
   "The file was created, but the consent photo was not saved.": "تم إنشاء الملف، لكن صورة الموافقة لم تُحفظ.",
-  "Consent photo saved": "تم حفظ صورة الموافقة"
+  "Consent photo saved": "تم حفظ صورة الموافقة",
+  "Which episode is this reading for?": "لأي حلقة تُسجَّل هذه القراءة؟"
 }

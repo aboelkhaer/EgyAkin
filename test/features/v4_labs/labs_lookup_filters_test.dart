@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart' hide Center;
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_table.dart';
@@ -274,6 +275,61 @@ void main() {
       // The save warning shows.
       expect(find.textContaining('unusual'), findsOneWidget);
     }, variant: _looks);
+
+    testWidgets('several open episodes: the doctor says which one', (
+      tester,
+    ) async {
+      final api = _Api();
+      await _pump(
+        tester,
+        LabsTablePage(
+          patientId: '45',
+          api: api,
+          episodes: const [(id: '7', name: 'AKI'), (id: '9', name: 'CKD')],
+        ),
+        page: true,
+        look: const _Look(390),
+      );
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
+      await tester.pumpAndSettle();
+      await _type(tester, 'add-value', '2');
+      await tester.pumpAndSettle();
+      final save = find.byKey(const ValueKey('add-save'));
+      expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey('add-episode-9')));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(api.posted.single['episode_id'], '9');
+    });
+
+    testWidgets('one open episode: nothing to choose, nothing sent', (
+      tester,
+    ) async {
+      final api = _Api();
+      await _pump(
+        tester,
+        LabsTablePage(
+          patientId: '45',
+          api: api,
+          episodes: const [(id: '7', name: 'AKI')],
+        ),
+        page: true,
+        look: const _Look(390),
+      );
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-episode-7')), findsNothing);
+      await _type(tester, 'add-value', '2');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-save')));
+      await tester.pumpAndSettle();
+      expect(api.posted.single.containsKey('episode_id'), isFalse);
+    });
 
     testWidgets('empty table asks for the first reading', (tester) async {
       await _pump(

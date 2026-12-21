@@ -52,13 +52,16 @@ class LabsTableCubit extends Cubit<LabsTableState> {
 
   /// Saves a reading in the unit the doctor chose; the server converts it
   /// to the main unit (G23). Returns the save warning, if any. Throws the
-  /// API error for the sheet.
+  /// API error for the sheet. [episodeId] is sent only when the doctor had
+  /// more than one open episode to choose from; else the server decides.
   Future<String?> addReading({
     required LabRow row,
     required String value,
     required DateTime date,
     String? unit,
+    String? episodeId,
   }) => _add({
+    'episode_id': ?episodeId,
     'question_id': row.questionId,
     'value': value.trim(),
     'unit': ?unit,
@@ -74,8 +77,10 @@ class LabsTableCubit extends Cubit<LabsTableState> {
     required String unit,
     required String value,
     required DateTime date,
+    String? episodeId,
   }) {
     return _add({
+      'episode_id': ?episodeId,
       'question_id': ?state.table.extraQuestionId,
       'value': value.trim(),
       'typed_name': name.trim(),

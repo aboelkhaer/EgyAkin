@@ -8,6 +8,24 @@ dynamic _fixture(String name) =>
     jsonDecode(File('test/fixtures/api/v4/$name').readAsStringSync());
 
 void main() {
+  test('a new reading can go to the open top-level episodes only', () {
+    const o = PatientOverview(
+      id: '45',
+      isOwner: true,
+      episodes: [
+        PatientEpisode(id: '1', name: 'AKI', stageLabel: 'Stage 2'),
+        PatientEpisode(id: '2', name: 'CKD'),
+        PatientEpisode(id: '3', name: 'Pregnancy', isPopulation: true),
+        PatientEpisode(id: '4', name: 'Stage', parentEpisodeId: '1'),
+        PatientEpisode(id: '5', name: 'HD', status: EpisodeStatus.submitted),
+      ],
+    );
+    expect(o.readingEpisodes, [
+      (id: '1', name: 'AKI · Stage 2'),
+      (id: '2', name: 'CKD'),
+    ]);
+  });
+
   test('reads the full overview', () {
     final o = PatientOverview.fromResponse(_fixture('patient-overview.json'));
     expect(o.id, '45');

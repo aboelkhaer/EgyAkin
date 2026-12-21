@@ -657,6 +657,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           patientId: patientId,
           api: _client,
           canEdit: state is PatientFileReady && state.overview.canEdit,
+          episodes: state is PatientFileReady
+              ? state.overview.readingEpisodes
+              : const [],
         ),
       ),
     );
@@ -679,6 +682,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   /// the trends and the file reload.
   Future<void> _addReading(BuildContext context) async {
     final file = context.read<PatientFileCubit>();
+    final fileState = file.state;
+    final episodes = fileState is PatientFileReady
+        ? fileState.overview.readingEpisodes
+        : const <({String id, String name})>[];
     final table = LabsTableCubit(
       _client,
       patientId,
@@ -689,8 +696,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       if (!context.mounted || table.state.failed) return;
       final warning = await showCentersSheet<String>(
         context,
-        builder: (_) =>
-            BlocProvider.value(value: table, child: const AddReadingSheet()),
+        builder: (_) => BlocProvider.value(
+          value: table,
+          child: AddReadingSheet(episodes: episodes),
+        ),
       );
       if (warning == null) return;
       if (warning.isNotEmpty && context.mounted) {
