@@ -2006,5 +2006,11 @@
   "CKD, dialysis, transplant and more, each with its own questions.": "CKD, dialysis, transplant and more, each with its own questions.",
   "Your studies, their patients and what they still need.": "Your studies, their patients and what they still need.",
   "Patient report": "Patient report",
-  "See the report before you share it.": "See the report before you share it."
+  "See the report before you share it.": "See the report before you share it.",
+  "Still needed: {items}": "Still needed: {items}",
+  "Consent": "Consent",
+  "Guardian": "Guardian",
+  "Read from the national ID. Change it if it is wrong.": "Read from the national ID. Change it if it is wrong.",
+  "What you are submitting": "What you are submitting",
+  "{n} of {total} answered": "{n} of {total} answered"
 }

@@ -390,7 +390,7 @@ void main() {
     testWidgets('records list with date · type and detail', (tester) async {
       await pumpCard(tester, _Api());
       expect(findDated('2 Nov 2026 · Fungal'), findsOneWidget);
-      expect(find.text('14 Aug 2026 · Bacterial'), findsOneWidget);
+      expect(findDated('14 Aug 2026 · Bacterial'), findsOneWidget);
       expect(find.text('Staph aureus'), findsOneWidget);
       expect(find.byKey(const ValueKey('record-add-40')), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -2020,5 +2020,11 @@
   "CKD, dialysis, transplant and more, each with its own questions.": "الفشل الكلوي المزمن والغسيل والزراعة وغيرها، ولكل منها أسئلته.",
   "Your studies, their patients and what they still need.": "دراساتك ومرضاها وما ينقصها.",
   "Patient report": "تقرير المريض",
-  "See the report before you share it.": "راجع التقرير قبل مشاركته."
+  "See the report before you share it.": "راجع التقرير قبل مشاركته.",
+  "Still needed: {items}": "ما زال مطلوبًا: {items}",
+  "Consent": "الموافقة",
+  "Guardian": "ولي الأمر",
+  "Read from the national ID. Change it if it is wrong.": "مقروء من الرقم القومي. غيّره إن كان غير صحيح.",
+  "What you are submitting": "ما ستقدّمه",
+  "{n} of {total} answered": "تمت الإجابة على {n} من {total}"
 }

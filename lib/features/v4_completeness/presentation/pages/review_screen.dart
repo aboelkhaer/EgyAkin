@@ -10,6 +10,7 @@ import '../../../v4_insights/presentation/insights_widgets.dart';
 import '../../domain/completeness.dart';
 import '../widgets/completeness_ring.dart';
 import '../widgets/missing_list.dart';
+import '../widgets/submitted_sections_card.dart';
 
 /// Review before final submit (spec 1.9, drawn: P1Review). Shows what is
 /// missing and the warnings, and never blocks: "Submit anyway" is always
@@ -25,7 +26,12 @@ class ReviewScreen extends StatefulWidget {
     this.onInsightShown,
     this.onInsightGoToField,
     this.insightsFooter,
+    this.loadSections,
   });
+
+  /// Desktop: the sections being submitted. When it fails the review shows
+  /// without them.
+  final Future<List<SubmittedSection>> Function()? loadSections;
 
   /// Insights (4.11): Dismiss with a reason. Null hides Dismiss.
   final Future<bool> Function(
@@ -56,6 +62,26 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   late Future<CompletenessReport> _report = _load();
   bool _submitting = false;
+  List<SubmittedSection> _sections = const [];
+  bool _sectionsAsked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_sectionsAsked && context.isDesktopLayout) {
+      _sectionsAsked = true;
+      unawaited(_loadSections());
+    }
+  }
+
+  Future<void> _loadSections() async {
+    try {
+      final sections = await widget.loadSections?.call() ?? const [];
+      if (mounted) setState(() => _sections = sections);
+    } catch (_) {
+      // The review itself does not need them.
+    }
+  }
 
   /// Rules dismissed on this screen; hidden at once.
   final Set<String> _dismissed = {};
@@ -117,6 +143,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           }
           return _ReviewBody(
             report: report,
+            sections: _sections,
             calculated: widget.calculated,
             submitting: _submitting,
             onGoToField: widget.onGoToField,
@@ -150,6 +177,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 class _ReviewBody extends StatelessWidget {
   const _ReviewBody({
     required this.report,
+    required this.sections,
     required this.calculated,
     required this.submitting,
     required this.onGoToField,
@@ -170,6 +198,7 @@ class _ReviewBody extends StatelessWidget {
   onDismissInsight;
   final ValueChanged<ReviewWarning>? onInsightGoToField;
   final CompletenessReport report;
+  final List<SubmittedSection> sections;
   final List<CalculatedValue> calculated;
   final bool submitting;
   final void Function(String sectionId, String questionId) onGoToField;
@@ -201,6 +230,10 @@ class _ReviewBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
+        if (sections.isNotEmpty && context.isDesktopLayout) ...[
+          SubmittedSectionsCard(sections: sections),
+          const SizedBox(height: 16),
+        ],
         for (final w in report.warnings)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),

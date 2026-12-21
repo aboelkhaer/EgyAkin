@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_add_patient/domain/national_id_person.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_cubit.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_screen.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/find_patient_screen.dart';
@@ -159,7 +160,68 @@ void main() {
     expect(const AddPatientV4State(age: '').ageYears, isNull);
   });
 
+  test('age and sex come from a valid Egyptian national ID', () {
+    final today = DateTime(2026, 12, 22);
+    NationalIdPerson? parse(String v) =>
+        NationalIdPerson.parse(v, today: today);
+    final woman = parse('29001011234567')!;
+    expect((woman.age, woman.gender), (36, 'female'));
+    // Birthday tomorrow, 2000s, Arabic digits.
+    final boy = parse('٣١٠١٢٢٣١٢٣٤٥٧٧')!;
+    expect((boy.age, boy.gender), (15, 'male'));
+    expect(parse('29002311234567'), isNull, reason: '31 February');
+    expect(parse('39901011234567'), isNull, reason: 'born in the future');
+    expect(parse('19001011234567'), isNull);
+    expect(parse('2900101'), isNull);
+  });
+
   group('cubit', () {
+    test('the ID fills empty age and sex, never what was typed', () async {
+      final c = _cubit(_Api());
+      await c.load();
+      c.setId(_id);
+      expect(c.state.gender, 'female');
+      expect(c.state.ageYears, NationalIdPerson.parse(_id)!.age);
+      expect(c.state.fromId, {'age', 'gender'});
+      // Another ID: what the first one filled follows it.
+      c.setId('29001011234577');
+      expect(c.state.gender, 'male');
+      c
+        ..setAge('40')
+        ..setId(_id);
+      expect(c.state.age, '40');
+      expect(c.state.gender, 'female');
+      expect(c.state.fromId, {'gender'});
+      await c.close();
+    });
+
+    test('says what is still needed, in the order of the screen', () async {
+      final c = _cubit(_Api()..mainCenter = null);
+      await c.load();
+      expect(c.state.missing, [
+        AddPatientMissing.id,
+        AddPatientMissing.name,
+        AddPatientMissing.age,
+        AddPatientMissing.sex,
+        AddPatientMissing.registry,
+        AddPatientMissing.consent,
+        AddPatientMissing.center,
+      ]);
+      c.setNoId(true);
+      _fillIdentity(c, age: '12');
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..setCenter('3');
+      expect(c.state.missing, [AddPatientMissing.guardian]);
+      c
+        ..setGuardianName('Hassan')
+        ..setGuardianRelation('father');
+      expect(c.state.missing, isEmpty);
+      expect(c.state.canCreate, isTrue);
+      await c.close();
+    });
+
     test('lookup only for a complete ID; found blocks the next step', () async {
       final api = _Api()..lookupFixture = 'patients-lookup-found.json';
       final events = <String>[];
@@ -542,6 +604,31 @@ void main() {
       expect(find.textContaining('Dr. Mona Saleh'), findsOneWidget);
       await tap(tester, 'existing-open');
       expect(opened, ['45']);
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('the ID fills the age field; the button says what is missing', (
+      tester,
+    ) async {
+      await pump(tester, _Api());
+      final wide = looks.currentValue!.$1 >= 900;
+      final missing = find.byKey(const ValueKey('add-missing'));
+      expect(missing, wide ? findsOneWidget : findsNothing);
+      await type(tester, 'add-id-eg_national_id', _id);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-age')),
+          matching: find.text('${NationalIdPerson.parse(_id)!.age}'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('add-from-id')), findsOneWidget);
+      if (wide) {
+        expect(
+          tester.widget<Text>(missing).data,
+          'Still needed: Full name, Registry, Consent',
+        );
+      }
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

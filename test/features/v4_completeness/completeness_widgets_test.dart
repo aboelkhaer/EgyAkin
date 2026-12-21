@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_completeness/domain/all_normal.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
@@ -5,6 +8,8 @@ import 'package:egy_akin/features/v4_completeness/presentation/pages/review_scre
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/all_normal_button.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
+import 'package:egy_akin/features/v4_completeness/presentation/widgets/submitted_sections_card.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Phone width plus the desktop widths.
@@ -100,6 +105,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(submittedWithMissing, isTrue);
   }, variant: _widths);
+
+  testWidgets('review lists the sections being submitted on the desktop only', (
+    tester,
+  ) async {
+    var asked = 0;
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        load: () async => const CompletenessReport(percent: 100),
+        loadSections: () async {
+          asked++;
+          return const [
+            SubmittedSection(id: '4', name: 'Labs', answered: 3, total: 5),
+          ];
+        },
+        onGoToField: (_, __) {},
+        onSubmit: ({required withMissing}) async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    final desktop = _widths.currentValue! >= 900;
+    expect(asked, desktop ? 1 : 0);
+    expect(
+      find.byKey(const ValueKey('submitted-section-4')),
+      desktop ? findsOneWidget : findsNothing,
+    );
+    if (desktop) expect(find.text('3 of 5 answered'), findsOneWidget);
+    expect(find.byKey(const ValueKey('review-final-submit')), findsOneWidget);
+  }, variant: _widths);
+
+  testWidgets('review still works when the sections cannot load', (
+    tester,
+  ) async {
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        load: () async => const CompletenessReport(percent: 100),
+        loadSections: () async => throw Exception('offline'),
+        onGoToField: (_, __) {},
+        onSubmit: ({required withMissing}) async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('submitted-sections')), findsNothing);
+    expect(find.byKey(const ValueKey('review-final-submit')), findsOneWidget);
+  }, variant: _widths);
+
+  test('submitted sections come from the form, without empty ones', () {
+    final form = PatientForm.fromResponse(
+      jsonDecode(
+        File(
+          'test/fixtures/api/v4/contract/patient-form.json',
+        ).readAsStringSync(),
+      ),
+    );
+    final sections = SubmittedSection.of(form);
+    expect(sections, isNotEmpty);
+    for (final s in sections) {
+      expect(s.total, greaterThan(0), reason: s.name);
+      expect(s.answered, lessThanOrEqualTo(s.total), reason: s.name);
+    }
+  });
 
   testWidgets('review with nothing missing offers final submit', (
     tester,

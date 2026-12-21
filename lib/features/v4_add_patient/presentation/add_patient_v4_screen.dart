@@ -103,14 +103,18 @@ class AddPatientV4Screen extends StatelessWidget {
           );
           footer = Row(
             children: [
-              const Spacer(),
+              Expanded(child: _MissingLine(state: state)),
+              const SizedBox(width: 16),
               SizedBox(
                 width: 280,
-                child: NLPrimaryButton(
-                  key: const ValueKey('add-create'),
-                  label: context.tr('Create file'),
-                  loading: state.creating,
-                  onPressed: state.canCreate ? cubit.create : null,
+                child: Opacity(
+                  opacity: state.canCreate || state.creating ? 1 : .45,
+                  child: NLPrimaryButton(
+                    key: const ValueKey('add-create'),
+                    label: context.tr('Create file'),
+                    loading: state.creating,
+                    onPressed: state.canCreate ? cubit.create : null,
+                  ),
                 ),
               ),
             ],
@@ -272,6 +276,50 @@ class AddPatientV4Screen extends StatelessWidget {
   }
 }
 
+/// Desktop: beside "Create file", what the doctor still has to give.
+class _MissingLine extends StatelessWidget {
+  const _MissingLine({required this.state});
+
+  final AddPatientV4State state;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.creating) return const SizedBox.shrink();
+    final c = context.nl;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    final missing = state.missing;
+    final String text;
+    if (state.lookup == LookupStatus.found) {
+      text = context.tr('This patient already has a file');
+    } else if (missing.isEmpty) {
+      return const SizedBox.shrink();
+    } else {
+      final names = [
+        for (final m in missing)
+          switch (m) {
+            AddPatientMissing.id => state.type.nameFor(lang),
+            AddPatientMissing.name => context.tr('Full name'),
+            AddPatientMissing.age => context.tr('Age'),
+            AddPatientMissing.sex => context.tr('Sex'),
+            AddPatientMissing.registry => context.tr('Registry'),
+            AddPatientMissing.consent => context.tr('Consent'),
+            AddPatientMissing.guardian => context.tr('Guardian'),
+            AddPatientMissing.center => context.tr('Case center'),
+          },
+      ];
+      text = context
+          .tr('Still needed: {items}')
+          .replaceAll('{items}', names.join(lang == 'ar' ? '، ' : ', '));
+    }
+    return Text(
+      text,
+      key: const ValueKey('add-missing'),
+      textAlign: TextAlign.end,
+      style: context.nlType.small.copyWith(color: c.muted),
+    );
+  }
+}
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.onBack});
 
@@ -328,7 +376,8 @@ class ExistingFileCard extends StatelessWidget {
     final lang = context.currentLocale?.languageCode ?? 'en';
     final details = [
       if (card.age != null) '${card.age}',
-      if (card.gender != null) context.tr(card.gender == 'female' ? 'Female' : 'Male'),
+      if (card.gender != null)
+        context.tr(card.gender == 'female' ? 'Female' : 'Male'),
       ...card.classifications,
     ].join(' · ');
     return Container(
@@ -347,9 +396,7 @@ class ExistingFileCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  context
-                      .tr('Case #{id}')
-                      .replaceAll('{id}', card.patientId),
+                  context.tr('Case #{id}').replaceAll('{id}', card.patientId),
                   style: type.label.copyWith(color: c.text),
                 ),
               ),
@@ -406,10 +453,7 @@ class _IdentityStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.tr('ID type'),
-          style: type.label.copyWith(color: c.text),
-        ),
+        Text(context.tr('ID type'), style: type.label.copyWith(color: c.text)),
         gap(6),
         DropdownButtonFormField<String>(
           key: const ValueKey('add-id-type'),
@@ -520,13 +564,18 @@ class _IdentityStep extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: NLTextField(
-                key: const ValueKey('add-age'),
-                label: context.tr('Age (years)'),
-                initialValue: s.age,
-                ltr: true,
-                keyboardType: TextInputType.number,
-                onChanged: cubit.setAge,
+              // A new field each time the ID fills the age: a field keeps its
+              // first value.
+              child: KeyedSubtree(
+                key: ValueKey('add-age-${s.idFills}'),
+                child: NLTextField(
+                  key: const ValueKey('add-age'),
+                  label: context.tr('Age (years)'),
+                  initialValue: s.age,
+                  ltr: true,
+                  keyboardType: TextInputType.number,
+                  onChanged: cubit.setAge,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -547,13 +596,22 @@ class _IdentityStep extends StatelessWidget {
                       'female' => 1,
                       _ => -1,
                     },
-                    onSelect: (i) => cubit.setGender(i == 0 ? 'male' : 'female'),
+                    onSelect: (i) =>
+                        cubit.setGender(i == 0 ? 'male' : 'female'),
                   ),
                 ],
               ),
             ),
           ],
         ),
+        if (s.fromId.isNotEmpty) ...[
+          gap(6),
+          Text(
+            context.tr('Read from the national ID. Change it if it is wrong.'),
+            key: const ValueKey('add-from-id'),
+            style: type.small.copyWith(fontSize: 12, color: c.muted),
+          ),
+        ],
         gap(),
         NLTextField(
           key: const ValueKey('add-phone'),
@@ -647,7 +705,10 @@ class _PickOrType extends StatelessWidget {
     );
     final selected = other
         ? {othersOption}
-        : {for (final o in options) if (o == value) o};
+        : {
+            for (final o in options)
+              if (o == value) o,
+          };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -720,7 +781,10 @@ class _RegistriesStep extends StatelessWidget {
       final selected = s.selected.contains(n.key);
       final impliedBy = s.implied.contains(n.key)
           ? s.tree
-                .where((o) => o.implies.contains(n.key) && s.selected.contains(o.key))
+                .where(
+                  (o) =>
+                      o.implies.contains(n.key) && s.selected.contains(o.key),
+                )
                 .map((o) => o.nameFor(lang))
                 .firstOrNull
           : null;
@@ -783,7 +847,9 @@ class _RegistriesStep extends StatelessWidget {
                                 .tr('Also adds {names}')
                                 .replaceAll(
                                   '{names}',
-                                  n.implies.map((k) => names[k] ?? k).join(', '),
+                                  n.implies
+                                      .map((k) => names[k] ?? k)
+                                      .join(', '),
                                 ),
                             style: type.small.copyWith(
                               fontSize: 12,
@@ -798,6 +864,37 @@ class _RegistriesStep extends StatelessWidget {
             ),
           ),
         ),
+      );
+    }
+
+    /// A registry with its stages under it.
+    Widget family(v4.ClassificationNode n) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card(n),
+        if (s.selected.contains(n.key))
+          for (final ch in n.children) card(ch, child: true),
+      ],
+    );
+
+    /// One list on the phone; two columns, read down, on the desktop.
+    Widget group(Iterable<v4.ClassificationNode> nodes) {
+      final list = nodes.toList();
+      final wide =
+          MediaQuery.sizeOf(context).width >= AddPatientV4Screen.wideWidth;
+      Widget column(Iterable<v4.ClassificationNode> part) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final n in part) family(n)],
+      );
+      if (!wide || list.length < 4) return column(list);
+      final half = (list.length + 1) ~/ 2;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: column(list.take(half))),
+          const SizedBox(width: 16),
+          Expanded(child: column(list.skip(half))),
+        ],
       );
     }
 
@@ -824,11 +921,7 @@ class _RegistriesStep extends StatelessWidget {
           style: type.small.copyWith(color: c.muted),
         ),
         const SizedBox(height: 12),
-        for (final n in s.tree.where((n) => n.kind != 'control')) ...[
-          card(n),
-          if (s.selected.contains(n.key))
-            for (final ch in n.children) card(ch, child: true),
-        ],
+        group(s.tree.where((n) => n.kind != 'control')),
         // Shown only when the admin makes the control group visible (the
         // server then sends it).
         if (s.tree.any((n) => n.kind == 'control')) ...[
@@ -842,11 +935,7 @@ class _RegistriesStep extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (final n in s.tree.where((n) => n.kind == 'control')) ...[
-            card(n),
-            if (s.selected.contains(n.key))
-              for (final ch in n.children) card(ch, child: true),
-          ],
+          group(s.tree.where((n) => n.kind == 'control')),
         ],
       ],
     );
@@ -906,7 +995,10 @@ class _ConsentStep extends StatelessWidget {
                       ),
                       Text(
                         context.tr(hint),
-                        style: type.small.copyWith(fontSize: 13, color: c.muted),
+                        style: type.small.copyWith(
+                          fontSize: 13,
+                          color: c.muted,
+                        ),
                       ),
                     ],
                   ),
@@ -1015,41 +1107,41 @@ class _ConsentStep extends StatelessWidget {
             style: type.small.copyWith(color: c.muted),
           ),
         for (final center in s.centers)
-            InkWell(
-              key: ValueKey('center-${center.id}'),
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              onTap: () => cubit.setCenter(center.id),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      s.centerId == center.id
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      color: s.centerId == center.id ? c.info : c.muted,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+          InkWell(
+            key: ValueKey('center-${center.id}'),
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            onTap: () => cubit.setCenter(center.id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    s.centerId == center.id
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: s.centerId == center.id ? c.info : c.muted,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          center.nameFor(lang),
+                          style: type.label.copyWith(color: c.text),
+                        ),
+                        if (center.city != null)
                           Text(
-                            center.nameFor(lang),
-                            style: type.label.copyWith(color: c.text),
+                            center.city!,
+                            style: type.small.copyWith(color: c.muted),
                           ),
-                          if (center.city != null)
-                            Text(
-                              center.city!,
-                              style: type.small.copyWith(color: c.muted),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
         if (s.errors['center_id'] != null)
           NLFieldMessage(
             key: const ValueKey('add-center-error'),
