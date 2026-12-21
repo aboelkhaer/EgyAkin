@@ -124,20 +124,14 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
           !_sameDay(saved.occurredAt!, occurredAt)) {
         await api.updateRecord(saved.id, occurredAt);
       }
+      final questions = {for (final q in section.allQuestions) q.id: q};
       final items = [
         for (final e in answers.entries)
           {
             'question_id': e.key,
             'episode_id': episodeId,
             'instance_id': saved.id,
-            ...switch (e.value) {
-              null => {'value': null},
-              final a when a.isPickedState => {'state': a.state},
-              final a => {
-                'value': a.value,
-                if (a.other != null) 'other': a.other,
-              },
-            },
+            ...FormAnswer.saveBody(questions[e.key], e.value),
             'source': 'manual',
           },
       ];

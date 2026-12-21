@@ -131,4 +131,72 @@ void main() {
       expect(log.last?.value, ['Option 2', 'Old']);
     });
   });
+
+  group('the "Other" text', () {
+    testWidgets('goes when Others is taken off, and can be cleared', (
+      tester,
+    ) async {
+      final log = await _pump(
+        tester,
+        type: 'select',
+        values: ['A', 'Others'],
+        answer: const FormAnswer(value: 'Others', other: 'Snake bite'),
+      );
+      final field = find.byKey(const ValueKey('other-text-1'));
+      await tester.enterText(field, 'Scorpion');
+      expect(log.last?.other, 'Scorpion');
+      await tester.enterText(field, '');
+      expect(log.last?.value, 'Others');
+      expect(log.last?.other, isNull);
+      await tester.enterText(field, 'Scorpion');
+      await tester.pumpAndSettle();
+      await _tap(tester, 'option-1-A');
+      expect(log.last?.value, 'A');
+      expect(log.last?.other, isNull);
+    });
+
+    testWidgets('multiple keeps it only while Others is picked', (
+      tester,
+    ) async {
+      final log = await _pump(
+        tester,
+        type: 'multiple',
+        values: ['A', 'B', 'Others'],
+        answer: const FormAnswer(value: ['A', 'Others'], other: 'Snake bite'),
+      );
+      await _tap(tester, 'option-1-B');
+      expect(log.last?.other, 'Snake bite');
+      await _tap(tester, 'option-1-Others');
+      expect(log.last?.value, ['A', 'B']);
+      expect(log.last?.other, isNull);
+    });
+
+    test('a save of a choice always says it, null included', () {
+      FormQuestion q(String type) =>
+          FormQuestion.fromJson({'id': 1, 'question': 'Q', 'type': type})!;
+      expect(
+        FormAnswer.saveBody(q('select'), const FormAnswer(value: 'A')),
+        {'value': 'A', 'other': null},
+      );
+      expect(
+        FormAnswer.saveBody(
+          q('multiple'),
+          const FormAnswer(value: ['Others'], other: 'x'),
+        ),
+        {
+          'value': ['Others'],
+          'other': 'x',
+        },
+      );
+      expect(
+        FormAnswer.saveBody(q('select'), const FormAnswer(state: 'unknown')),
+        {'state': 'unknown', 'other': null},
+      );
+      expect(
+        FormAnswer.saveBody(q('string'), const FormAnswer(value: 'A')),
+        {'value': 'A'},
+      );
+      expect(FormAnswer.saveBody(q('select'), null), {'value': null});
+    });
+  });
 }

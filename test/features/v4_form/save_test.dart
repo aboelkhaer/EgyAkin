@@ -147,6 +147,7 @@ void main() {
           'question_id': '16',
           'episode_id': '7',
           'value': 'No',
+          'other': null,
           'source': 'manual',
         },
       ]);

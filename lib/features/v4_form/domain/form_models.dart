@@ -121,6 +121,26 @@ class FormAnswer {
     );
   }
 
+  /// What a save sends for [answer] (null clears it). A choice question
+  /// always says what its "Other" text is now, null included: the server
+  /// keeps the stored text when the key is left out.
+  static Map<String, dynamic> saveBody(
+    FormQuestion? question,
+    FormAnswer? answer,
+  ) {
+    if (answer == null) return {'value': null};
+    final isChoice =
+        question?.type == FormQuestionType.select ||
+        question?.type == FormQuestionType.multiple;
+    if (answer.isPickedState) {
+      return {'state': answer.state, if (isChoice) 'other': null};
+    }
+    return {
+      'value': answer.value,
+      if (isChoice || answer.other != null) 'other': answer.other,
+    };
+  }
+
   FormAnswer copyWith({
     Object? value = _keep,
     Object? other = _keep,

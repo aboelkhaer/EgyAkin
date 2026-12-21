@@ -183,6 +183,7 @@ void main() {
           'episode_id': '7',
           'instance_id': '9',
           'value': 'Bacterial',
+          'other': null,
           'source': 'manual',
         },
         {

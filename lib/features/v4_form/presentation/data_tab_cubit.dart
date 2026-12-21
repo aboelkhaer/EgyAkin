@@ -368,15 +368,9 @@ class DataTabCubit extends Cubit<DataTabState> {
       final item = <String, dynamic>{
         'question_id': q.id,
         'episode_id': episode,
+        // The server fills a confirmed carried answer itself.
+        ...FormAnswer.saveBody(a?.source == carriedConfirmSource ? null : q, a),
       };
-      if (a == null) {
-        item['value'] = null;
-      } else if (a.isPickedState) {
-        item['state'] = a.state;
-      } else {
-        item['value'] = a.value;
-        if (a.other != null) item['other'] = a.other;
-      }
       // A carried answer confirmed as it is says so; anything the doctor
       // typed or set with "All normal" is manual.
       if (a?.source == carriedConfirmSource) {

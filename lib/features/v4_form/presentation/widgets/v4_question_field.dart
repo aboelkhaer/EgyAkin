@@ -51,18 +51,28 @@ class V4QuestionField extends StatelessWidget {
   final String? serverMessage;
   final bool serverRefused;
 
-  FormAnswer _withValue(Object? value, {String? other}) => FormAnswer(
+  FormAnswer _withValue(Object? value, String? other) => FormAnswer(
     value: value,
-    other: other ?? answer?.other,
+    other: other,
     source: 'manual',
     // Editing a carried pre-fill counts as confirming it.
     confirmed: true,
   );
 
-  void _setValue(Object? value, {String? other}) =>
-      onChanged(FormValues.isEmpty(value) && other == null
-          ? null
-          : _withValue(value, other: other));
+  void _setValue(Object? value) => onChanged(
+    FormValues.isEmpty(value) ? null : _withValue(value, answer?.other),
+  );
+
+  /// A select or multiple answer. Its "Other" text goes with the Other
+  /// option: once that is taken off, the text goes too.
+  void _setChoice(Object? value, String? other) => onChanged(
+    FormValues.isEmpty(value)
+        ? null
+        : _withValue(
+            value,
+            FormValues.texts(value).any(_isOther) ? other : null,
+          ),
+  );
 
   /// The options of a select or multiple question. A stored value that is
   /// not in the question's list stays one until the doctor taps it off.
@@ -72,10 +82,10 @@ class V4QuestionField extends StatelessWidget {
       if (!question.values.contains(v)) v,
   ];
 
-  void _setOptions(List<String> options, Set<String> picked) => _setValue([
+  void _setOptions(List<String> options, Set<String> picked) => _setChoice([
     for (final o in options)
       if (picked.contains(o)) o,
-  ]);
+  ], answer?.other);
 
   @override
   Widget build(BuildContext context) {
@@ -248,10 +258,10 @@ class V4QuestionField extends StatelessWidget {
           selected: {?selected},
           enabled: canEdit,
           onTap: (option) =>
-              _setValue(option == selected ? null : option),
+              _setChoice(option == selected ? null : option, answer?.other),
           other: _isOther(selected) ? answer?.other : null,
           showOther: _isOther(selected),
-          onOther: (text) => _setValue(selected, other: text),
+          onOther: (text) => _setChoice(selected, text),
         );
       case FormQuestionType.multiple:
         final selected = FormValues.texts(value).toSet();
@@ -270,7 +280,7 @@ class V4QuestionField extends StatelessWidget {
           },
           showOther: selected.any(_isOther),
           other: answer?.other,
-          onOther: (text) => _setValue(selected.toList(), other: text),
+          onOther: (text) => _setChoice(selected.toList(), text),
         );
       case FormQuestionType.string when !q.isNumber:
         return NLTextField(
