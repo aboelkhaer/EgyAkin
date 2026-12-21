@@ -381,8 +381,13 @@ class _EnrolSheetState extends State<EnrolSheet> {
 
   Future<void> _pick(MemberStudy s) async {
     setState(() {
+      // Consent is to one study: another study asks for it again.
+      if (_study?.id != s.id) {
+        _group = 0;
+        _consent = false;
+      }
       _study = s;
-      _group = 0;
+      _error = null;
       _eligibility = null;
       _confirmAnyway = false;
       _checking = true;

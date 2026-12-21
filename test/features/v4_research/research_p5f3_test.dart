@@ -322,6 +322,52 @@ void main() {
       expect(went, isEmpty);
     });
 
+    testWidgets('consent and group belong to the study they were set for', (
+      tester,
+    ) async {
+      final api = _Api();
+      const groups = [
+        StudyGroup(id: '1', name: 'Control'),
+        StudyGroup(id: '2', name: 'Intervention'),
+      ];
+      await _pump(
+        tester,
+        EnrolSheet(
+          api: api,
+          patientId: '5',
+          studies: const [
+            MemberStudy(id: '7', name: 'First', groups: groups),
+            MemberStudy(id: '8', name: 'Second', groups: groups),
+          ],
+        ),
+      );
+      bool ticked() => tester
+          .widget<CheckboxListTile>(find.byKey(const ValueKey('enrol-consent')))
+          .value!;
+      Future<void> tap(Finder f) async {
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byKey(const ValueKey('enrol-study-7')));
+      await tap(find.text('Intervention'));
+      await tap(find.byKey(const ValueKey('enrol-consent')));
+      expect(ticked(), isTrue);
+
+      // The same study again keeps what was set.
+      await tap(find.byKey(const ValueKey('enrol-study-7')));
+      expect(ticked(), isTrue);
+
+      await tap(find.byKey(const ValueKey('enrol-study-8')));
+      expect(ticked(), isFalse);
+      expect(
+        tester
+            .widget<NLSegmented>(find.byKey(const ValueKey('enrol-group')))
+            .selected,
+        0,
+      );
+    });
+
     testWidgets('go to the missing answer closes the sheet', (tester) async {
       final went = <AnswerPlace>[];
       await _pump(
