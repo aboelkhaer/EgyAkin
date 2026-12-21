@@ -238,8 +238,14 @@ class LabIndexItem {
   }
 
   /// Creatinine and eGFR: what a kidney file is opened for. The server
-  /// codes them by question id or by name.
-  static const _kidney = ['71', 'creatinine', 'egfr'];
+  /// sends a question's export code once it has one, else its id.
+  static const _kidney = [
+    'creatinine_readings',
+    '71',
+    'creatinine',
+    'creatinine_readings_218',
+    'egfr',
+  ];
 
   int get _rank {
     final kidney = _kidney.indexOf(code);

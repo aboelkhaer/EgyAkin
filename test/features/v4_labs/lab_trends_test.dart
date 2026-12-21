@@ -217,6 +217,24 @@ void main() {
       expect(items.last.isVital, isTrue);
     });
 
+    test('creatinine comes first by its export code too', () {
+      // Real servers give every question a code (questions:assign-codes).
+      Map<String, dynamic> lab(String code) => {
+        'code': code,
+        'label': code,
+        'group': 'lab',
+        'count': 3,
+      };
+      final items = LabIndexItem.listFromResponse({
+        'data': [lab('other_findings'), lab('egfr'), lab('creatinine_readings')],
+      });
+      expect(items.map((i) => i.code), [
+        'creatinine_readings',
+        'egfr',
+        'other_findings',
+      ]);
+    });
+
     test('table: one reading saved twice is one value in its cell', () {
       Observation reading(String id, num value, String at) => Observation(
         id: id,
