@@ -18,6 +18,11 @@
 # - The API host is spread over two files (ApiEndPoint.baseUrl and the
 #   hand-maintained retrofit client api_services.g.dart). They are rewritten
 #   to the target host only for the build and restored right after.
+#   Mobile store build: nothing rewrites them for iOS or Android. Before a
+#   store build check by hand that ApiEndPoint.baseUrl
+#   (lib/app/constants/api_end_point.dart) and every URL in
+#   lib/app/api_services/api_services.g.dart point at the same production
+#   host: all v4 screens use ApiEndPoint.baseUrl, the older ones the client.
 # - main.dart.js is renamed with a content hash: Hostinger's CDN caches .js
 #   for 7 days whatever the origin says, so an unhashed name would keep old
 #   code in browsers.
