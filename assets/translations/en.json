@@ -1980,5 +1980,6 @@
   "This filter can't be opened in the app. Open it on the website.": "This filter can't be opened in the app. Open it on the website.",
   "“{value}” is not in the list and will not be saved. Choose the closest one.": "“{value}” is not in the list and will not be saved. Choose the closest one.",
   "Get a new certificate": "Get a new certificate",
-  "View study form": "View study form"
+  "View study form": "View study form",
+  "The patient is no longer in this study. Its answers can be read but not changed.": "The patient is no longer in this study. Its answers can be read but not changed."
 }

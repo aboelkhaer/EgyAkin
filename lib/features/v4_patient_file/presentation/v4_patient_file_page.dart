@@ -392,6 +392,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               enrolment: enrolment,
               visit: visit,
               canEdit: o.canEdit,
+              canSeeIdentity: o.isOwner,
+              activeClassifications: _activeKeys(o),
               episodes: _episodesOf(o),
               // P5-L6: study_id and study_visit_id go with the batch.
               saveAnswers: (items) => _client.saveAnswers(

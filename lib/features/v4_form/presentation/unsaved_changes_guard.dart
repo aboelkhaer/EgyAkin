@@ -12,6 +12,7 @@ class UnsavedChangesGuard extends StatelessWidget {
     required this.cubit,
     required this.child,
     this.section,
+    this.others = const [],
   });
 
   final DataTabCubit? cubit;
@@ -20,7 +21,11 @@ class UnsavedChangesGuard extends StatelessWidget {
   /// Only this section's edits count; leaving it keeps them in the file.
   final ({String episodeId, String sectionId})? section;
 
+  /// More forms of the same page, not on screen (a study's other visits).
+  final Iterable<DataTabCubit> others;
+
   bool _unsaved(DataTabCubit cubit) {
+    if (others.any((c) => !c.isClosed && c.hasUnsaved)) return true;
     final s = section;
     return s == null
         ? cubit.hasUnsaved
@@ -29,6 +34,11 @@ class UnsavedChangesGuard extends StatelessWidget {
 
   Future<void> _ask(BuildContext context) async {
     final navigator = Navigator.of(context);
+    // A save that ended off screen left nothing to lose.
+    final cubit = this.cubit;
+    if (cubit == null || cubit.isClosed || !_unsaved(cubit)) {
+      return navigator.pop();
+    }
     final leave = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: true,

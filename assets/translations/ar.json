@@ -1994,5 +1994,6 @@
   "This filter can't be opened in the app. Open it on the website.": "لا يمكن فتح هذا الفلتر في التطبيق. افتحه من الموقع.",
   "“{value}” is not in the list and will not be saved. Choose the closest one.": "«{value}» ليست في القائمة ولن تُحفظ. اختر الأقرب إليها.",
   "Get a new certificate": "احصل على شهادة جديدة",
-  "View study form": "عرض نموذج الدراسة"
+  "View study form": "عرض نموذج الدراسة",
+  "The patient is no longer in this study. Its answers can be read but not changed.": "المريض لم يعد في هذه الدراسة. يمكن قراءة إجاباتها دون تعديلها."
 }

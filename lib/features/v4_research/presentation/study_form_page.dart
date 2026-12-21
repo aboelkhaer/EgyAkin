@@ -2,13 +2,16 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
+import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 
 import '../../../exports.dart';
 import '../data/studies_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
 
 /// "Open study form" (spec 5.2): the generic Data tab filtered to one
-/// study, with a visit picker. Answers are saved with the visit id.
+/// study, with a visit picker. Answers are saved with the visit id. Read-only
+/// once the patient completed or left the study: the server takes no more
+/// answers for its visits.
 class StudyFormPage extends StatefulWidget {
   const StudyFormPage({
     super.key,
@@ -19,6 +22,8 @@ class StudyFormPage extends StatefulWidget {
     required this.saveAnswers,
     this.visit,
     this.canEdit = true,
+    this.canSeeIdentity = true,
+    this.activeClassifications = const {},
     this.onSaved,
     this.track,
   });
@@ -29,6 +34,10 @@ class StudyFormPage extends StatefulWidget {
   final List<DataEpisode> episodes;
   final StudyVisit? visit;
   final bool canEdit;
+
+  /// False for a non-owner: identity answers come masked and are not sent.
+  final bool canSeeIdentity;
+  final Set<String> activeClassifications;
 
   /// `PUT answers` for the file; the page adds `study_visit_id`.
   final AnswersSaver saveAnswers;
@@ -41,18 +50,29 @@ class StudyFormPage extends StatefulWidget {
 
 class _StudyFormPageState extends State<StudyFormPage> {
   StudyVisit? _visit;
-  DataTabCubit? _cubit;
+
+  /// One form per visit opened, by visit id: edits stay when the doctor
+  /// looks at another visit.
+  final _forms = <String?, DataTabCubit>{};
+
+  /// Visits whose form was read before another visit saved (they share the
+  /// answers that belong to no visit).
+  final _stale = <String?>{};
+
+  DataTabCubit get _cubit => _forms[_visit?.id]!;
 
   @override
   void initState() {
     super.initState();
     _visit = widget.visit;
-    _cubit = _build();
+    _forms[_visit?.id] = _build();
   }
 
   @override
   void dispose() {
-    _cubit?.close();
+    for (final form in _forms.values) {
+      form.close();
+    }
     super.dispose();
   }
 
@@ -74,62 +94,81 @@ class _StudyFormPageState extends State<StudyFormPage> {
       ]),
       onSaved: (_) {
         _track('study_visit_saved', const {});
+        _stale.addAll(_forms.keys.where((id) => id != visitId));
         widget.onSaved?.call();
       },
       track: _track,
       episodes: widget.episodes,
+      canSeeIdentity: widget.canSeeIdentity,
+      activeClassifications: widget.activeClassifications,
     )..load();
   }
 
   void _pick(StudyVisit v) {
     if (v.id == _visit?.id) return;
-    final old = _cubit;
     setState(() {
       _visit = v;
-      _cubit = _build();
+      _forms[v.id] ??= _build();
     });
-    old?.close();
+    if (_stale.remove(v.id)) unawaited(_cubit.refreshForms());
   }
 
   @override
   Widget build(BuildContext context) {
     final e = widget.enrolment;
-    return NLPageScaffold(
-      title: e.name,
-      maxWidth: 900,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (e.visits.isNotEmpty) ...[
-            SingleChildScrollView(
-              key: const ValueKey('study-visit-picker'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final v in e.visits)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: ChoiceChip(
-                        key: ValueKey('study-visit-pick-${v.id}'),
-                        label: Text(v.name),
-                        selected: v.id == _visit?.id,
-                        onSelected: (_) => _pick(v),
+    return UnsavedChangesGuard(
+      cubit: _cubit,
+      others: _forms.values,
+      child: NLPageScaffold(
+        title: e.name,
+        maxWidth: 900,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!e.isActive) ...[
+              NLNotice(
+                key: const ValueKey('study-form-closed'),
+                text: context.tr(
+                  "The patient is no longer in this study. Its answers can be read but not changed.",
+                ),
+                kind: NLNoticeKind.info,
+                icon: Icons.lock_outline_rounded,
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (e.visits.isNotEmpty) ...[
+              SingleChildScrollView(
+                key: const ValueKey('study-visit-picker'),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final v in e.visits)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: ChoiceChip(
+                          key: ValueKey('study-visit-pick-${v.id}'),
+                          label: Text(v.name),
+                          selected: v.id == _visit?.id,
+                          onSelected: (_) => _pick(v),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            BlocProvider<DataTabCubit>.value(
+              key: ValueKey('study-form-${_visit?.id}'),
+              value: _cubit,
+              child: LayoutBuilder(
+                builder: (context, c) => DataTab(
+                  canEdit: widget.canEdit && e.isActive,
+                  wide: c.maxWidth >= 900,
+                ),
               ),
             ),
-            const SizedBox(height: 12),
           ],
-          BlocProvider<DataTabCubit>.value(
-            key: ValueKey('study-form-${_visit?.id}'),
-            value: _cubit!,
-            child: LayoutBuilder(
-              builder: (context, c) =>
-                  DataTab(canEdit: widget.canEdit, wide: c.maxWidth >= 900),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

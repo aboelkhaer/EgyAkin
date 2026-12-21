@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
+import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/data/studies_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/study_form_page.dart';
 import 'package:egy_akin/features/v4_research/presentation/studies_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,6 +125,22 @@ class _OneApi extends _Api {
   Future<List<StudyEnrolment>> enrolments(String patientId) async => [
     enrolment,
   ];
+}
+
+/// The contract form for any visit.
+class _FormApi extends _Api {
+  final reads = <String?>[];
+
+  @override
+  Future<PatientForm> studyForm(
+    String patientId,
+    String studyId, {
+    String? visitId,
+    String? episodeId,
+  }) async {
+    reads.add(visitId);
+    return PatientForm.fromResponse(_contract('patient-form'));
+  }
 }
 
 void main() {
@@ -501,6 +520,114 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.calls, ['withdraw 9 Moved away keep=false']);
       expect(events, ['study_withdrawn']);
+    });
+  });
+
+  group('Study form', () {
+    const visits = [
+      StudyVisit(id: '31', name: 'Baseline'),
+      StudyVisit(id: '32', name: 'Month 3'),
+    ];
+
+    /// The form over a first page, as the patient file pushes it.
+    Future<_FormApi> open(
+      WidgetTester tester, {
+      String status = 'enrolled',
+      List<List<Map<String, dynamic>>>? saved,
+    }) async {
+      final api = _FormApi();
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NewLookTheme(
+                  child: StudyFormPage(
+                    api: api,
+                    patientId: '5',
+                    enrolment: StudyEnrolment(
+                      studyId: '9',
+                      name: 'S',
+                      status: status,
+                      visits: visits,
+                    ),
+                    visit: visits.first,
+                    episodes: const [DataEpisode(id: '7', name: 'AKI')],
+                    saveAnswers: (items) async {
+                      saved?.add(items);
+                      return const AnswersSaveResult();
+                    },
+                    track: (_, _) {},
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return api;
+    }
+
+    DataTabCubit cubit(WidgetTester tester) =>
+        BlocProvider.of<DataTabCubit>(tester.element(find.byType(DataTab)));
+
+    Future<void> pick(WidgetTester tester, String id) async {
+      await tester.tap(find.byKey(ValueKey('study-visit-pick-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('edits stay when the visit changes, and leaving asks', (
+      tester,
+    ) async {
+      final saved = <List<Map<String, dynamic>>>[];
+      final api = await open(tester, saved: saved);
+      cubit(tester).setAnswer('7', '16', const FormAnswer(value: 'No'));
+      await tester.pumpAndSettle();
+
+      await pick(tester, '32');
+      expect(cubit(tester).hasUnsaved, isFalse);
+      // The other visit's edit still counts.
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      await navigator.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('unsaved-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('unsaved-stay')));
+      await tester.pumpAndSettle();
+
+      await pick(tester, '31');
+      expect(cubit(tester).state.drafts['7']?['16']?.value, 'No');
+      expect(api.reads, ['31', '32']);
+
+      await cubit(tester).saveSection('7', '1');
+      await tester.pumpAndSettle();
+      expect(saved.single.every((i) => i['study_visit_id'] == '31'), isTrue);
+      // The other visit is read again: it shares what was saved.
+      api.reads.clear();
+      await pick(tester, '32');
+      expect(api.reads, ['32']);
+    });
+
+    testWidgets('leaving asks nothing when nothing changed', (tester) async {
+      await open(tester);
+      await tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyFormPage), findsNothing);
+    });
+
+    testWidgets('read-only once the patient completed the study', (
+      tester,
+    ) async {
+      await open(tester, status: 'completed');
+      expect(find.byKey(const ValueKey('study-form-closed')), findsOneWidget);
+      expect(tester.widget<DataTab>(find.byType(DataTab)).canEdit, isFalse);
     });
   });
 }
