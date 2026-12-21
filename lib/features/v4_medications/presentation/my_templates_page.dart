@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
@@ -169,11 +170,17 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
       _replace(saved ?? next);
       setState(() => _busyId = null);
       return true;
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _busyId = null;
-          _error = context.tr("Couldn't save. Try again.");
+          // 422, e.g. a medicine the doctor may not pick.
+          _error =
+              (e is PatientApiException &&
+                      e.failure == PatientApiFailure.invalid
+                  ? e.errors.values.firstOrNull?.firstOrNull ?? e.message
+                  : null) ??
+              context.tr("Couldn't save. Try again.");
         });
       }
       return false;

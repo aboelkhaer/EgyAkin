@@ -99,8 +99,8 @@ class TreatmentTemplate {
     for (final m in medicines)
       {
         ...MedicationDraft.of(m).toJson(),
-        'drug_id': int.tryParse(m.drugId ?? '') ?? m.drugId,
-        'generic_id': int.tryParse(m.genericId ?? '') ?? m.genericId,
+        'drug_id': int.tryParse(m.drugId ?? ''),
+        'generic_id': int.tryParse(m.genericId ?? ''),
         'start_date': null,
         'end_date': null,
         'patient_classification_id': null,

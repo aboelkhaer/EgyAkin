@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_medications/domain/treatment_template.dart'
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _med(String id, {String setting = 'discharge'}) => {
@@ -76,6 +77,7 @@ class _Templates implements TemplatesApi {
     : list = list ?? [_tpl('s1', shared: true), _tpl('m1'), _tpl('m2')];
 
   bool fail;
+  PatientApiException? refuse;
   final List<Map<String, dynamic>> list;
   final calls = <String>[];
   Map<String, dynamic>? lastCreate;
@@ -111,6 +113,7 @@ class _Templates implements TemplatesApi {
     required List<Map<String, dynamic>> items,
   }) async {
     if (fail) throw Exception('x');
+    if (refuse != null) throw refuse!;
     lastUpdate = {'id': id, 'name': name, 'items': items};
     return null;
   }
@@ -368,6 +371,27 @@ void main() {
     expect(last.onPressed, isNull);
     expect(tester.takeException(), isNull);
   }, variant: _looks);
+
+  testWidgets('My templates: a refused save shows the server’s reason', (
+    tester,
+  ) async {
+    final api = _Templates()
+      ..refuse = const PatientApiException(
+        PatientApiFailure.invalid,
+        message: 'The given data was invalid.',
+        errors: {
+          'items.0.drug_id': ['This medicine is not in the directory.'],
+        },
+      );
+    await _pump(
+      tester,
+      MyTemplatesPage(api: api, medicationsApi: _Meds()),
+      scroll: false,
+    );
+    await tester.tap(find.byKey(const ValueKey('my-template-remove-m1-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('This medicine is not in the directory.'), findsOneWidget);
+  });
 
   testWidgets('My templates: delete waits for Undo', (tester) async {
     final api = _Templates();
