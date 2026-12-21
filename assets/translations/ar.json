@@ -1983,5 +1983,7 @@
   "Leave without saving?": "هل تريد المغادرة دون حفظ؟",
   "Some answers in this file are not saved. If you leave now, they are lost.": "بعض الإجابات في هذا الملف لم تُحفظ. إذا غادرت الآن فستفقدها.",
   "Some answers in this section are not saved. They stay here until you close the file.": "بعض الإجابات في هذا القسم لم تُحفظ. ستبقى هنا حتى تغلق الملف.",
-  "Leave": "مغادرة"
+  "Leave": "مغادرة",
+  "The file was created, but the consent photo was not saved.": "تم إنشاء الملف، لكن صورة الموافقة لم تُحفظ.",
+  "Consent photo saved": "تم حفظ صورة الموافقة"
 }

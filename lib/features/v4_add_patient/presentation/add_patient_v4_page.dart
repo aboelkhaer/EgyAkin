@@ -81,6 +81,44 @@ class AddPatientV4Page extends StatelessWidget {
   final AddPatientApi? api;
   final CentersApi? centersApi;
 
+  /// Tells the doctor the photo was not saved, with a retry. The page and
+  /// its context are gone by then, so the texts are read now.
+  void _photoNotSaved(
+    BuildContext context,
+    AddPatientV4Cubit cubit,
+    String id,
+  ) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    final failed = context.tr(
+      'The file was created, but the consent photo was not saved.',
+    );
+    final retry = context.tr('Try again');
+    final saved = context.tr('Consent photo saved');
+    void show() {
+      messenger.showSnackBar(
+        SnackBar(
+          key: const ValueKey('consent-photo-failed'),
+          duration: const Duration(seconds: 20),
+          persist: false,
+          content: Text(failed),
+          action: SnackBarAction(
+            label: retry,
+            onPressed: () async {
+              if (await cubit.uploadConsentPhoto(id)) {
+                messenger.showSnackBar(SnackBar(content: Text(saved)));
+              } else {
+                show();
+              }
+            },
+          ),
+        ),
+      );
+    }
+
+    show();
+  }
+
   @override
   Widget build(BuildContext context) {
     final remembered = RememberedAnswers(sl<SharedPreferences>()).read(doctorId);
@@ -116,13 +154,16 @@ class AddPatientV4Page extends StatelessWidget {
         child: Builder(
           builder: (context) => AddPatientV4Screen(
         onCreated: (id) {
-          final s = context.read<AddPatientV4Cubit>().state;
+          final cubit = context.read<AddPatientV4Cubit>();
+          final s = cubit.state;
           unawaited(
             RememberedAnswers(sl<SharedPreferences>()).remember(doctorId, {
               '2': s.hospital,
               '168': s.department,
             }),
           );
+          // Shown over the new file: this page is replaced right away.
+          if (s.photoNotSaved) _photoNotSaved(context, cubit, id);
           openFile(id);
         },
         onOpenExisting: openFile,
@@ -138,7 +179,8 @@ class AddPatientV4Page extends StatelessWidget {
             source: picker.ImageSource.camera,
             imageQuality: 80,
           );
-          return file?.path;
+          // Keeps the name and type of a photo picked in a browser.
+          return file == null ? null : LocalFiles.fromXFile(file).path;
         },
         // The server requires the case center: search or request one.
         pickCenter: centersApi != null || sl.isRegistered<CentersApi>()

@@ -80,6 +80,7 @@ class AddPatientV4State {
     this.message,
     this.duplicate,
     this.createdId,
+    this.photoNotSaved = false,
   });
 
   final AddPatientV4Step step;
@@ -136,6 +137,9 @@ class AddPatientV4State {
   /// 409 on create: the file that already has this ID.
   final PatientCard? duplicate;
   final String? createdId;
+
+  /// The file was created, but the consent photo was not uploaded.
+  final bool photoNotSaved;
 
   IdentifierType get type => types.firstWhere(
     (t) => t.key == typeKey,
@@ -209,6 +213,7 @@ class AddPatientV4State {
     String? Function()? message,
     PatientCard? Function()? duplicate,
     String? Function()? createdId,
+    bool? photoNotSaved,
   }) => AddPatientV4State(
     step: step ?? this.step,
     types: types ?? this.types,
@@ -244,6 +249,7 @@ class AddPatientV4State {
     message: message == null ? this.message : message(),
     duplicate: duplicate == null ? this.duplicate : duplicate(),
     createdId: createdId == null ? this.createdId : createdId(),
+    photoNotSaved: photoNotSaved ?? this.photoNotSaved,
   );
 }
 
@@ -671,24 +677,16 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     );
     try {
       final id = await _api.create(requestBody);
-      final photo = state.consentPhoto;
-      if (photo != null) {
-        try {
-          await _api.uploadConsent(
-            id,
-            fields: {
-              'kind': 'registry',
-              'method': 'written',
-              'given_by': state.isMinor ? 'guardian' : 'patient',
-            },
-            filePath: photo,
-          );
-        } catch (_) {
-          // The file exists; the photo can be added again from the file.
-        }
-      }
+      // The file exists either way; the doctor is told when the photo failed.
+      final photoSaved = await uploadConsentPhoto(id);
       if (!isClosed) {
-        emit(state.copyWith(creating: false, createdId: () => id));
+        emit(
+          state.copyWith(
+            creating: false,
+            createdId: () => id,
+            photoNotSaved: !photoSaved,
+          ),
+        );
       }
     } on PatientApiException catch (e) {
       if (isClosed) return;
@@ -737,6 +735,27 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           ),
         );
       }
+    }
+  }
+
+  /// Uploads the picked consent photo to the file [id]; false when it
+  /// failed. Also the retry, which can run after this cubit is closed.
+  Future<bool> uploadConsentPhoto(String id) async {
+    final photo = state.consentPhoto;
+    if (photo == null) return true;
+    try {
+      await _api.uploadConsent(
+        id,
+        fields: {
+          'kind': 'registry',
+          'method': 'written',
+          'given_by': state.isMinor ? 'guardian' : 'patient',
+        },
+        filePath: photo,
+      );
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

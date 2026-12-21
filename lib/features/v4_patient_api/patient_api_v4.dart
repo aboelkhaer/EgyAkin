@@ -1,7 +1,10 @@
+import 'dart:io' show File;
+
 import 'package:dio/dio.dart';
 
 import '../../app/constants/api_end_point.dart';
 import '../../app/services/dio_factory.dart';
+import '../../app/utilities/local_files.dart';
 import '../v4_completeness/domain/completeness.dart';
 import '../v4_events/domain/event_record.dart';
 import '../v4_form/domain/form_models.dart';
@@ -308,7 +311,7 @@ class PatientApiV4 {
       '/patients/$patientId/consent',
       body: FormData.fromMap({
         ...fields,
-        'file': await MultipartFile.fromFile(filePath),
+        'file': await LocalFiles.toMultipart(File(filePath)),
       }),
     ),
   );

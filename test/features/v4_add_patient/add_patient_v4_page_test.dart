@@ -136,4 +136,26 @@ void main() {
     expect(opened, ['45']);
     expect(prefs.getKeys().map(prefs.get).join(), contains('MUH'));
   });
+
+  testWidgets('a consent photo that fails is said, and can be sent again', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    final api = _Api()..photoFails = true;
+    final cubit = await _pump(tester, api, opened);
+    cubit.setConsentPhoto('/tmp/consent.jpg');
+    await tester.pumpAndSettle();
+    await _create(tester);
+    // The file opens all the same, with the message over it.
+    expect(opened, ['45']);
+    expect(find.text('the file'), findsOneWidget);
+    expect(find.byKey(const ValueKey('consent-photo-failed')), findsOneWidget);
+
+    api.photoFails = false;
+    await tester.tap(find.byType(SnackBarAction));
+    await tester.pumpAndSettle();
+    expect(api.uploads, ['45:/tmp/consent.jpg', '45:/tmp/consent.jpg']);
+    expect(find.byKey(const ValueKey('consent-photo-failed')), findsNothing);
+    expect(find.text('Consent photo saved'), findsOneWidget);
+  });
 }
