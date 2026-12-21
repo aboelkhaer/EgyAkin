@@ -315,7 +315,7 @@ class ToDoCard extends StatelessWidget {
               label: context.tr('3-month follow-up due'),
               detail: o.followUpDate == null
                   ? null
-                  : intl.DateFormat('d MMM yyyy').format(o.followUpDate!),
+                  : context.nlDates().format(o.followUpDate!),
               onTap: onFollowUp,
             ),
           if (items.isEmpty && o.missingCount > 0)

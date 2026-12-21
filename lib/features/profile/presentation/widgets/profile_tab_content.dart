@@ -214,7 +214,7 @@ class ProfileTabContent extends StatelessWidget {
                           child: _StatsGrid(
                             isDark: isDark,
                             showClinicalStats: isResearchUser,
-                            patients: homeCubit.myPlusMarkedPatientsCount,
+                            patients: homeCubit.myPatientsCount,
                             score: context.read<HomeCubit>().doctorScore ??
                                 currentDoctorPoints.toString(),
                             savedPosts: effectiveHome.savedPosts ?? '0',
@@ -279,7 +279,7 @@ class ProfileTabContent extends StatelessWidget {
     final stats = <DesktopProfileStat>[
       if (isResearchUser) ...[
         DesktopProfileStat(
-          value: homeCubit.myPlusMarkedPatientsCount,
+          value: homeCubit.myPatientsCount,
           label: context.tr(AppStrings.patients),
           onTap: () => _openPatients(context),
         ),

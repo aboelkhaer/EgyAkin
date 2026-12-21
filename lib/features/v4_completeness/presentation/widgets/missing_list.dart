@@ -41,7 +41,7 @@ class MissingList extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
+                          child: NLOwnText(
                             section.name,
                             style: type.label.copyWith(color: c.text),
                           ),
@@ -69,7 +69,7 @@ class MissingList extends StatelessWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: NLOwnText(
                                 q.question,
                                 style: type.small.copyWith(color: c.text),
                               ),

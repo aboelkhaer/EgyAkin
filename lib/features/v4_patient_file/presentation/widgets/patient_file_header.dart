@@ -11,6 +11,9 @@ class PatientFileHeader extends StatelessWidget {
 
   final PatientOverview overview;
 
+  static String nameOf(BuildContext context, PatientOverview o) =>
+      o.name ?? context.tr('Patient #{id}').replaceAll('{id}', o.id);
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -33,7 +36,7 @@ class PatientFileHeader extends StatelessWidget {
             ],
             Expanded(
               child: Text(
-                o.name ?? context.tr('Patient #{id}').replaceAll('{id}', o.id),
+                nameOf(context, o),
                 key: const ValueKey('patient-file-name'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -90,7 +93,7 @@ class PatientSummaryBar extends StatelessWidget {
               : o.lastEgfr!.toStringAsFixed(1));
     final egfrDate = o.lastEgfrDate == null
         ? ''
-        : ' · ${intl.DateFormat('d MMM').format(o.lastEgfrDate!)}';
+        : ' · ${context.nlDates('d MMM').format(o.lastEgfrDate!)}';
     return Wrap(
       spacing: 8,
       runSpacing: 8,

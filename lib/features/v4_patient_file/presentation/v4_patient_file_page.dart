@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
@@ -45,6 +46,7 @@ import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
 import 'widgets/summary_cards.dart';
+import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 import 'consent_photo_sheet.dart';
@@ -67,6 +69,8 @@ class V4PatientFilePage extends StatefulWidget {
     this.centersApi,
     this.studiesApi,
     this.openAt,
+    this.initialTab,
+    this.openLabsTable = false,
     this.offerAddData = false,
     this.onAddData,
     this.pickConsent,
@@ -79,7 +83,16 @@ class V4PatientFilePage extends StatefulWidget {
     this.templatesApi,
     this.aiEntry,
     this.insightsApi,
+    this.viewer,
+    this.marker,
   });
+
+  /// The signed-in doctor: enables ask a doctor, ask AI, case chat, mark,
+  /// delete and the discussion. Null hides them.
+  final PatientFileViewer? viewer;
+
+  /// Marks and unmarks the patient; tests pass a fake.
+  final PatientMarker? marker;
 
   /// Insights (4.11); used only with `features.insights`.
   final InsightsApi? insightsApi;
@@ -130,6 +143,10 @@ class V4PatientFilePage extends StatefulWidget {
   /// Opens this section at this question once the file loads (a "Fix"
   /// from My research, spec 5.6).
   final AnswerPlace? openAt;
+
+  /// The tab, or the labs table, a refreshed browser page showed.
+  final String? initialTab;
+  final bool openLabsTable;
 
   @override
   State<V4PatientFilePage> createState() => _V4PatientFilePageState();
@@ -232,6 +249,61 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       });
     }
     return current;
+  }
+
+  /// The mark as last tapped, until the file is read again.
+  bool? _marked;
+  bool _marking = false;
+
+  PatientFileActions _actions(BuildContext context, PatientOverview o) {
+    final viewer = widget.viewer;
+    if (viewer == null) return const PatientFileActions();
+    final consult = viewer.canConsult(o);
+    final marked = _marked ?? o.isMarked;
+    return PatientFileActions(
+      onAskDoctor: consult ? () => viewer.askDoctor(patientId) : null,
+      onAskAi: consult ? () => viewer.askAi(patientId) : null,
+      onCaseChat: () => viewer.caseChat(context, o),
+      marked: marked,
+      onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
+      onDelete: viewer.canDelete(o)
+          ? () =>
+                unawaited(deletePatientFile(context, api: _client, overview: o))
+          : null,
+    );
+  }
+
+  Future<void> _toggleMark(
+    BuildContext context,
+    PatientOverview o, {
+    required bool marked,
+  }) async {
+    if (_marking) return;
+    _marking = true;
+    setState(() => _marked = marked);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final failure = await (widget.marker ?? PatientMarker()).setMarked(
+        context,
+        o,
+        marked: marked,
+      );
+      if (failure == null) return;
+      if (mounted) setState(() => _marked = !marked);
+      if (failure.isNotEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(failure)));
+      }
+    } finally {
+      _marking = false;
+    }
+  }
+
+  Future<void> _openDiscussion(BuildContext context) async {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    await widget.viewer?.openDiscussion(state.overview);
+    if (!file.isClosed) await file.refresh();
   }
 
   AiEntry? _ai;
@@ -483,18 +555,29 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (_openedAt) return;
           final at = widget.openAt;
           _openedAt = true;
-          if (at == null || !at.isExact) return;
+          if (widget.openLabsTable) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _openLabs(context);
+            });
+            return;
+          }
+          if (at == null || at.sectionId == null || at.questionId == null) {
+            return;
+          }
           final navigator = Navigator.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
+            final episode = at.episodeId;
             unawaited(
-              _goToField(
-                context,
-                navigator,
-                at.episodeId!,
-                at.sectionId!,
-                at.questionId!,
-              ),
+              episode == null
+                  ? _goToSection(context, navigator, at)
+                  : _goToField(
+                      context,
+                      navigator,
+                      episode,
+                      at.sectionId!,
+                      at.questionId!,
+                    ),
             );
           });
         },
@@ -520,6 +603,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
+          initialTab: widget.initialTab,
+          onTab: (key) => WebAddress.update(
+            context,
+            WebAddress.patient(patientId, tab: key),
+          ),
           episodeTabKey: 'data',
           labsTabKey: 'labs',
           onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
@@ -545,6 +633,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
           studies: (o) => _studiesTile(context, o),
+          actions: (o) => _actions(context, o),
+          onOpenDiscussion: widget.viewer == null
+              ? null
+              : () => unawaited(_openDiscussion(context)),
           notice: _notice(context, fileState),
           tabs: [
             PatientFileTab(
@@ -689,15 +781,18 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   void _openLabs(BuildContext context) {
     final state = context.read<PatientFileCubit>().state;
     Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => LabsTablePage(
-          patientId: patientId,
-          api: _client,
-          canEdit: state is PatientFileReady && state.overview.canEdit,
-          episodes: state is PatientFileReady
-              ? state.overview.readingEpisodes
-              : const [],
+      WebAddress.tag(
+        MaterialPageRoute<void>(
+          builder: (_) => LabsTablePage(
+            patientId: patientId,
+            api: _client,
+            canEdit: state is PatientFileReady && state.overview.canEdit,
+            episodes: state is PatientFileReady
+                ? state.overview.readingEpisodes
+                : const [],
+          ),
         ),
+        WebAddress.patientLabs(patientId),
       ),
     );
   }
@@ -827,6 +922,36 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   /// Opens one section of the Data tab at a question (Review "Go to field",
   /// "Add missing" after submit). [episodeLocked]: only a patient-level
   /// section can still be edited.
+  /// A place without its episode (Add outcome): the first open episode that
+  /// has the section. The file just stays open when none does.
+  Future<void> _goToSection(
+    BuildContext context,
+    NavigatorState navigator,
+    AnswerPlace at,
+  ) async {
+    final data = _dataOf(context);
+    if (data == null) return;
+    bool loading(DataTabState s) =>
+        s.forms.values.any((f) => f is EpisodeFormLoading);
+    if (loading(data.state)) {
+      await data.stream.firstWhere(
+        (s) => !loading(s),
+        orElse: () => data.state,
+      );
+    }
+    if (!mounted || !context.mounted) return;
+    for (final e in data.state.episodes) {
+      if (!e.isOpen || data.sectionOf(e.id, at.sectionId!) == null) continue;
+      return _goToField(
+        context,
+        navigator,
+        e.id,
+        at.sectionId!,
+        at.questionId!,
+      );
+    }
+  }
+
   Future<void> _goToField(
     BuildContext context,
     NavigatorState navigator,

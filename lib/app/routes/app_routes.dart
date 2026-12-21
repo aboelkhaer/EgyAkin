@@ -5,6 +5,7 @@ import 'package:egy_akin/features/v4_research/data/my_research_api.dart'
     show AnswerPlace;
 import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_actions.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
 import 'package:egy_akin/features/chat_room/presentation/cubit/chat_room_cubit.dart';
@@ -27,6 +28,7 @@ import 'package:egy_akin/features/marked_patients/presentation/pages/marked_pati
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_page.dart';
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/routes/slide_from_right_page_route.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop_components_gallery.dart';
 import 'package:flutter/cupertino.dart';
@@ -188,7 +190,7 @@ class RouteGenerator {
 
   /// A browser can open (or refresh) the app on any route, but routes need
   /// arguments only an in-app push provides. Start at splash unless the URL is
-  /// a deep link.
+  /// a deep link; home then opens the page again ([WebStartPage]).
   static Route<dynamic> getInitialRoute(String initialRoute) {
     // On web the initial route is the browser path, query included: links
     // shared on Facebook or WhatsApp come back with ?fbclid=… or ?utm_…,
@@ -197,13 +199,18 @@ class RouteGenerator {
     if (!kReleaseMode && routeName == AppRoutes.devComponents) {
       return getRoute(const RouteSettings(name: AppRoutes.devComponents));
     }
+    if (!_deepLinkRoute.hasMatch(routeName)) {
+      WebStartPage.remember(initialRoute);
+    }
     return getRoute(RouteSettings(
       name: _deepLinkRoute.hasMatch(routeName) ? routeName : AppRoutes.splash,
     ));
   }
 
-  static Route<dynamic> getRoute(RouteSettings settings) =>
-      RouteLayout.tag(_buildRoute(settings), settings.name);
+  static Route<dynamic> getRoute(RouteSettings settings) => WebAddress.tag(
+        RouteLayout.tag(_buildRoute(settings), settings.name),
+        WebAddress.forSettings(settings),
+      );
 
   static Route<dynamic> _buildRoute(RouteSettings settings) {
     // Check if this is a deep link pattern (just a number or /post/number)
@@ -472,9 +479,17 @@ class RouteGenerator {
                 builder: (context) => V4PatientFilePage(
                   patientId: args['patientId'] as String,
                   offerAddData: args['justCreated'] == true,
+                  viewer: PatientFileViewer(
+                    doctor: args['currentDoctorModel'] as DoctorModel,
+                    home: args['homeDataModel'] as HomeModelResponse,
+                    role: args['currentDoctorRole'] as String,
+                    points: args['currentDoctorPoints'] as int,
+                  ),
                   openAt: args['openAt'] is AnswerPlace
                       ? args['openAt'] as AnswerPlace
                       : null,
+                  initialTab: args['openTab'] as String?,
+                  openLabsTable: args['openLabsTable'] == true,
                   openSections: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: sections),
                   ),
@@ -574,6 +589,24 @@ class RouteGenerator {
               args.containsKey('currentDoctorRole') &&
               args.containsKey('currentDoctorPoints') &&
               args.containsKey('homeDataModel')) {
+            // v4 keeps the outcome as a section of the patient file.
+            if (PatientApiSwitch.useV4) {
+              final patientId = args['patientId'] as String;
+              return getRoute(
+                RouteSettings(
+                  name: AppRoutes.patientSections,
+                  arguments: <String, dynamic>{
+                    'patientId': patientId,
+                    'currentDoctorModel': args['currentDoctorModel'],
+                    'currentDoctorRole': args['currentDoctorRole'],
+                    'currentDoctorPoints': args['currentDoctorPoints'],
+                    'homeDataModel': args['homeDataModel'],
+                    'isAllDataOpen': false,
+                    'openAt': AnswerPlace.outcome(patientId),
+                  },
+                ),
+              );
+            }
             return MaterialPageRoute(
               builder: (_) => BlocProvider<OutcomeCubit>(
                 create: (context) => di.sl<OutcomeCubit>(),

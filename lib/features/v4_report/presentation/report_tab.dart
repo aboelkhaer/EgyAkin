@@ -222,7 +222,7 @@ class _ReportTabState extends State<ReportTab> {
                     .tr('Sent. The link expires on {date}.')
                     .replaceAll(
                       '{date}',
-                      intl.DateFormat('d MMM').format(_sentExpiry!),
+                      context.nlDates('d MMM').format(_sentExpiry!),
                     ),
                 kind: NLNoticeKind.success,
                 icon: Icons.check_circle_outline_rounded,
@@ -268,7 +268,7 @@ class _ReportTabState extends State<ReportTab> {
   }
 }
 
-String _day(DateTime d) => intl.DateFormat('d MMM yyyy').format(d);
+String _day(BuildContext context, DateTime d) => context.nlDates().format(d);
 
 class _Preview extends StatelessWidget {
   const _Preview({required this.report, this.trend});
@@ -288,8 +288,8 @@ class _Preview extends StatelessWidget {
       ),
     );
     final dates = [
-      if (report.admittedAt != null) _day(report.admittedAt!),
-      if (report.dischargedAt != null) _day(report.dischargedAt!),
+      if (report.admittedAt != null) _day(context, report.admittedAt!),
+      if (report.dischargedAt != null) _day(context, report.dischargedAt!),
     ].join(' – ');
     return NLCard(
       key: const ValueKey('report-preview'),
@@ -395,8 +395,8 @@ class _Preview extends StatelessWidget {
                     if (m.startDate != null || m.endDate != null)
                       Text(
                         [
-                          if (m.startDate != null) _day(m.startDate!),
-                          if (m.endDate != null) _day(m.endDate!),
+                          if (m.startDate != null) _day(context, m.startDate!),
+                          if (m.endDate != null) _day(context, m.endDate!),
                         ].join(' → '),
                         style: type.small.copyWith(color: c.muted),
                       ),
@@ -406,7 +406,7 @@ class _Preview extends StatelessWidget {
           if (report.followUpDate != null) ...[
             heading(context.tr('Follow-up')),
             Text(
-              _day(report.followUpDate!),
+              _day(context, report.followUpDate!),
               key: const ValueKey('report-follow-up'),
               style: type.body.copyWith(color: c.text),
             ),

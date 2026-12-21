@@ -204,7 +204,7 @@ class SuggestionsBanner extends StatelessWidget {
                                   ),
                                 ),
                               for (final row in group)
-                                Text(
+                                NLOwnText(
                                   row.message,
                                   style: type.small.copyWith(color: c.text),
                                 ),

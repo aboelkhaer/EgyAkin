@@ -30,6 +30,13 @@ class AnswerPlace {
     this.questionId,
   });
 
+  /// The Outcome section (section 8, question 79 on every server) of the
+  /// patient's main episode.
+  const AnswerPlace.outcome(this.patientId)
+    : episodeId = null,
+      sectionId = '8',
+      questionId = '79';
+
   final String patientId;
   final String? episodeId;
   final String? sectionId;

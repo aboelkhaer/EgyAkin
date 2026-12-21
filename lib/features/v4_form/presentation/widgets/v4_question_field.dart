@@ -165,7 +165,7 @@ class V4QuestionField extends StatelessWidget {
           if (shownBecause != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
+              child: NLOwnText(
                 shownBecause!,
                 key: ValueKey('shown-because-${q.id}'),
                 style: type.small.copyWith(fontSize: 12, color: c.muted),
@@ -202,7 +202,7 @@ class V4QuestionField extends StatelessWidget {
           if (serverMessage != null && !q.isNumber)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: NLOwnText(
                 serverMessage!,
                 style: type.small.copyWith(
                   color: serverRefused ? c.danger : c.warning,
@@ -399,7 +399,7 @@ class _Pill extends StatelessWidget {
       color: bg,
       borderRadius: BorderRadius.circular(999),
     ),
-    child: Text(
+    child: NLOwnText(
       label,
       style: context.nlType.small.copyWith(
         fontSize: 12,
@@ -532,10 +532,10 @@ class _OtherAnswerButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final c = context.nl;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    final picked = await showNLSheet<String>(
+      context,
+      isScrollControlled: false,
+      anchored: true,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -744,12 +744,9 @@ class _OptionPicker extends StatelessWidget {
   final ValueChanged<Set<String>>? onSet;
 
   Future<void> _open(BuildContext context) async {
-    final c = context.nl;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    await showNLSheet<void>(
+      context,
+      anchored: true,
       builder: (_) => _OptionPickerSheet(
         questionId: questionId,
         options: options,
@@ -1060,11 +1057,8 @@ class _Readings extends StatelessWidget {
     String text = '';
     DateTime date = DateTime.now();
     final c = context.nl;
-    final added = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: c.surface,
-      showDragHandle: true,
+    final added = await showNLSheet<bool>(
+      context,
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -1077,7 +1071,7 @@ class _Readings extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              NLOwnText(
                 question.question,
                 style: context.nlType.label.copyWith(color: c.text),
               ),

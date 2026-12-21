@@ -17,64 +17,164 @@ class NLTabs extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final double height;
 
+  /// More tabs than this scroll sideways when they do not fit, so every
+  /// label keeps the same size; fewer share the width.
+  static const _maxShared = 3;
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.hairline)),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: i == selected,
-                button: true,
-                child: InkWell(
-                  onTap: i == selected ? null : () => onSelect(i),
-                  child: AnimatedContainer(
-                    duration: NewLookMetrics.reduceMotion(context)
-                        ? Duration.zero
-                        : NewLookMetrics.tap,
-                    height: height,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          width: 3,
-                          color: i == selected ? c.accent : Colors.transparent,
-                        ),
-                      ),
+      child: labels.length <= _maxShared
+          ? _shared(context)
+          : LayoutBuilder(
+              builder: (context, constraints) =>
+                  _fits(context, constraints.maxWidth)
+                  ? _shared(context)
+                  : _ScrollingTabs(
+                      selected: selected,
+                      children: [
+                        for (var i = 0; i < labels.length; i++)
+                          _tab(context, i, padding: 14),
+                      ],
                     ),
-                    // A label that does not fit shrinks a little instead of
-                    // being cut with "…".
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          labels[i],
-                          maxLines: 1,
-                          style: type.label.copyWith(
-                            fontSize: 17,
-                            fontWeight: i == selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: i == selected ? c.text : c.muted,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+            ),
+    );
+  }
+
+  Widget _shared(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < labels.length; i++)
+        // A label that does not fit shrinks a little instead of being cut
+        // with "…".
+        Expanded(child: _tab(context, i, padding: 4, shrink: true)),
+    ],
+  );
+
+  TextStyle _style(BuildContext context, int i) {
+    final c = context.nl;
+    return context.nlType.label.copyWith(
+      fontSize: 17,
+      fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
+      color: i == selected ? c.text : c.muted,
+    );
+  }
+
+  /// Whether every label fits an equal share of [width] at full size.
+  bool _fits(BuildContext context, double width) {
+    final share = width / labels.length - 8;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: _style(context, selected).copyWith(fontWeight: FontWeight.w700),
+        ),
+        maxLines: 1,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final fits = painter.width <= share;
+      painter.dispose();
+      if (!fits) return false;
+    }
+    return true;
+  }
+
+  Widget _tab(
+    BuildContext context,
+    int i, {
+    required double padding,
+    bool shrink = false,
+  }) {
+    final text = Text(labels[i], maxLines: 1, style: _style(context, i));
+    return Semantics(
+      selected: i == selected,
+      button: true,
+      child: InkWell(
+        onTap: i == selected ? null : () => onSelect(i),
+        child: AnimatedContainer(
+          duration: NewLookMetrics.reduceMotion(context)
+              ? Duration.zero
+              : NewLookMetrics.tap,
+          height: height,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 3,
+                color: i == selected ? context.nl.accent : Colors.transparent,
               ),
             ),
-        ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: padding),
+            child: shrink
+                ? FittedBox(fit: BoxFit.scaleDown, child: text)
+                : text,
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Tabs in a sideways-scrolling row; the selected one is brought into view.
+class _ScrollingTabs extends StatefulWidget {
+  const _ScrollingTabs({required this.selected, required this.children});
+
+  final int selected;
+  final List<Widget> children;
+
+  @override
+  State<_ScrollingTabs> createState() => _ScrollingTabsState();
+}
+
+class _ScrollingTabsState extends State<_ScrollingTabs> {
+  final _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_ScrollingTabs old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) _reveal();
+  }
+
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final tab = _selectedKey.currentContext;
+    final box = tab?.findRenderObject();
+    if (tab == null || box == null) return;
+    // Only this row moves, not the page around it.
+    Scrollable.of(tab).position.ensureVisible(
+      box,
+      alignment: .5,
+      duration: NewLookMetrics.reduceMotion(tab)
+          ? Duration.zero
+          : NewLookMetrics.tap,
+    );
+  });
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    key: const ValueKey('nl-tabs-scroll'),
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          KeyedSubtree(
+            key: i == widget.selected ? _selectedKey : ValueKey('nl-tab-$i'),
+            child: widget.children[i],
+          ),
+      ],
+    ),
+  );
 }
 
 /// Bars for a multi-step form, with "Step 1 of 2 · Your account" below.

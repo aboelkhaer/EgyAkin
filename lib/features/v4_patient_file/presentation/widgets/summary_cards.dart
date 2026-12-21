@@ -28,7 +28,7 @@ String calculatedLabel(BuildContext context, String key) => switch (key) {
   _ => key.replaceAll('_', ' '),
 };
 
-String _day(DateTime d) => intl.DateFormat('d MMM yyyy').format(d.toLocal());
+String _day(BuildContext context, DateTime d) => context.nlDates().format(d.toLocal());
 
 /// One value row: label start, value end (LTR numbers), date or what it
 /// still needs below.
@@ -50,7 +50,7 @@ class CalculatedRow extends StatelessWidget {
                 .tr('Needs {input}')
                 .replaceAll('{input}', v.missing.join(', '));
     } else {
-      below = [?v.detail, if (v.date != null) _day(v.date!)].join(' · ');
+      below = [?v.detail, if (v.date != null) _day(context, v.date!)].join(' · ');
     }
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
@@ -175,12 +175,12 @@ class TrendsCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          NLOwnText(
                             t.label,
                             style: type.small.copyWith(color: c.text),
                           ),
                           Text(
-                            _day(t.latest!.date),
+                            _day(context, t.latest!.date),
                             style: type.small.copyWith(
                               fontSize: 12,
                               color: c.muted,
@@ -232,7 +232,7 @@ class DiscussionCard extends StatelessWidget {
 
   final DiscussionPreview discussion;
 
-  /// Opens the Discussion tab; null until that tab exists.
+  /// Opens the discussion; null shows the card without its link.
   final VoidCallback? onOpen;
 
   @override
@@ -243,7 +243,7 @@ class DiscussionCard extends StatelessWidget {
     return OverviewCard(
       key: const ValueKey('overview-discussion'),
       title: context.tr('Discussion ({n})').replaceAll('{n}', '${d.count}'),
-      actionLabel: context.tr('Open'),
+      actionLabel: context.tr(d.count == 0 ? 'Add comment' : 'Open'),
       onAction: onOpen,
       child: InkWell(
         onTap: onOpen,
@@ -251,8 +251,13 @@ class DiscussionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (d.text != null)
+            if (d.count == 0)
               Text(
+                context.tr('No comments yet. Start the discussion.'),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            if (d.text != null)
+              NLOwnText(
                 d.text!,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -264,7 +269,7 @@ class DiscussionCard extends StatelessWidget {
                 [
                   ?d.author,
                   if (d.createdAt != null)
-                    intl.DateFormat(
+                    context.nlDates(
                       'd MMM, HH:mm',
                     ).format(d.createdAt!.toLocal()),
                 ].join(' · '),
@@ -324,7 +329,7 @@ class FilesCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            NLOwnText(
                               f.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -341,7 +346,7 @@ class FilesCard extends StatelessWidget {
                                   ),
                                   PatientFileKind.other => context.tr('File'),
                                 },
-                                if (f.createdAt != null) _day(f.createdAt!),
+                                if (f.createdAt != null) _day(context, f.createdAt!),
                               ].join(' · '),
                               style: type.small.copyWith(
                                 fontSize: 12,

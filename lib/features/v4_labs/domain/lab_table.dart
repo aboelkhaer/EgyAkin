@@ -146,7 +146,16 @@ class LabTable {
       final day = at == null ? null : DateTime(at.year, at.month, at.day);
       final dk = dayKey(day);
       days[dk] = day;
-      (cells['${row.key}|$dk'] ??= []).add(o);
+      final cell = cells['${row.key}|$dk'] ??= [];
+      // One reading saved in two episodes, or once as an old single answer
+      // and once in the list, is still one reading.
+      final twin = cell.any(
+        (x) =>
+            x.value == o.value &&
+            x.valueText == o.valueText &&
+            x.observedAt == o.observedAt,
+      );
+      if (!twin) cell.add(o);
     }
     final dates = days.values.whereType<DateTime>().toList()
       ..sort((a, b) => b.compareTo(a));

@@ -283,7 +283,7 @@ class LabTrendPainter extends CustomPainter {
     }
 
     // Dates: oldest and newest (one label when all on one day).
-    final fmt = intl.DateFormat('d MMM yy');
+    final fmt = intl.DateFormat('d MMM yy', 'en_US');
     final first = series.points.first.date, last = series.points.last.date;
     final dy = plot.bottom + 6;
     if (scale.oneDate) {

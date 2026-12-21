@@ -287,13 +287,12 @@ class HomeCubit extends Cubit<HomeState> {
 
   int _parseCount(String? raw) => int.tryParse((raw ?? '').trim()) ?? 0;
 
-  /// Profile "Patients" tile: my patients + marked patients.
-  String get myPlusMarkedPatientsCount {
-    final my =
-        _parseCount(doctorPatientCount ?? homeDataModel.doctorPatientCount);
-    final marked = _parseCount(homeDataModel.markedPatientsCount);
-    return (my + marked).toString();
-  }
+  /// Profile "Patients" tile: the doctor's own patients, the same number as
+  /// on Home and the Patients page. Marked ones have their own count, and
+  /// adding them counted a marked own patient twice.
+  String get myPatientsCount =>
+      _parseCount(doctorPatientCount ?? homeDataModel.doctorPatientCount)
+          .toString();
 
   void adjustMarkedPatientsCount(int delta) {
     if (delta == 0) return;

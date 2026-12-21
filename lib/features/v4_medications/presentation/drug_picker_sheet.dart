@@ -334,7 +334,7 @@ class _GenericHeader extends StatelessWidget {
                     ),
                   ),
                   if (generic.drugClass != null)
-                    Text(
+                    NLOwnText(
                       generic.drugClass!,
                       style: type.small.copyWith(fontSize: 12, color: c.muted),
                     ),
@@ -396,7 +396,7 @@ class _ProductRow extends StatelessWidget {
                       style: type.small.copyWith(color: c.text),
                     ),
                     if (detail.isNotEmpty)
-                      Text(
+                      NLOwnText(
                         detail,
                         style: type.small.copyWith(
                           fontSize: 12,

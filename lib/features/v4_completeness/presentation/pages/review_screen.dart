@@ -388,7 +388,7 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
                     ),
                   ),
                   Text(
-                    intl.DateFormat('d MMM yyyy').format(followUp),
+                    context.nlDates().format(followUp),
                     key: const ValueKey('summary-follow-up-date'),
                     textDirection: TextDirection.ltr,
                     style: type.small.copyWith(color: c.muted),

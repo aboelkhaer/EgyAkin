@@ -92,7 +92,7 @@ class _OutcomeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                NLOwnText(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

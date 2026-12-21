@@ -3,7 +3,9 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/functions/update_dialog.dart';
+import 'package:egy_akin/features/home/presentation/web_start_page_opener.dart';
 import 'package:egy_akin/app/services/app_screen_tracker.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
@@ -475,6 +477,15 @@ class _HomeScreenState extends State<HomeScreen>
                                           homeCubit.signOut();
                                         },
                                       );
+                                    }
+
+                                    // The page the browser was refreshed on.
+                                    final start = homeData.isUserBlocked == true
+                                        ? null
+                                        : WebStartPage.take();
+                                    if (start != null) {
+                                      openWebStartPage(
+                                          context, homeCubit, start);
                                     }
 
                                     // Mark ready immediately so cold-start push can

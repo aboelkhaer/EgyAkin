@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:intl/intl.dart' as intl;
@@ -60,7 +61,10 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     final next = patient.nextSection?.name?.trim() ?? '';
     final subtitle = [
       context.tr(AppStrings.draftLabel),
-      if (done != null && total != null && total > 0)
+      // v4 says it in one number; sections count something else there.
+      if (patient.completenessPercent case final percent?)
+        context.tr('{n}% complete').replaceAll('{n}', '${percent.round()}')
+      else if (done != null && total != null && total > 0)
         '$done ${context.tr(AppStrings.ofSections)} $total '
             '${context.tr(AppStrings.sectionsLabel)}',
       if (next.isNotEmpty) '${context.tr(AppStrings.nextPrefix)} $next',
@@ -112,7 +116,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       leading: const _Icon(icon: Icons.event_repeat_rounded, tone: _Tone.warning),
       title: desktopPatientName(patient),
       subtitle: context.tr('3-month follow-up due'),
-      meta: date == null ? null : intl.DateFormat('d MMM').format(date),
+      meta: date == null ? null : context.nlDates('d MMM').format(date),
       onTap: () {
         unawaited(
             AppAnalytics.track('home_task_opened', {'type': 'follow_up'}));

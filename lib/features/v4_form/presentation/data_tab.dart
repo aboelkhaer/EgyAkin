@@ -317,7 +317,7 @@ class _DataTabState extends State<DataTab> {
             ListTile(
               key: ValueKey('search-hit-${e.id}-${question.id}'),
               contentPadding: EdgeInsets.zero,
-              title: Text(
+              title: NLOwnText(
                 question.question,
                 style: context.nlType.label.copyWith(color: c.text),
               ),
@@ -434,7 +434,7 @@ class _GroupCard extends StatelessWidget {
                     const SizedBox(width: 6),
                   ],
                   Expanded(
-                    child: Text(
+                    child: NLOwnText(
                       title,
                       style: context.nlType.label.copyWith(
                         fontWeight: FontWeight.w700,
@@ -513,7 +513,7 @@ class _SectionRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  NLOwnText(
                     title,
                     style: context.nlType.label.copyWith(color: c.text),
                   ),

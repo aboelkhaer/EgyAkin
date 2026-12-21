@@ -242,7 +242,7 @@ class _CertificateCardState extends State<CertificateCard> {
   List<Widget> _earned(BuildContext context, Certificate cert) {
     final c = context.nl;
     final type = context.nlType;
-    String day(DateTime d) => intl.DateFormat('d MMM yyyy').format(d);
+    String day(DateTime d) => context.nlDates().format(d);
     final period = cert.periodFrom != null && cert.periodTo != null
         ? '${day(cert.periodFrom!)} – ${day(cert.periodTo!)}'
         : null;

@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../exports.dart';
 
@@ -48,7 +49,9 @@ class _WhatsNewDialog extends StatelessWidget {
     final type = context.nlType;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
 
-    final features = <_WhatsNewFeature>[
+    // The v4 release is told only where its screens are on.
+    final v4 = PatientApiSwitch.useV4;
+    final features = v4 ? _v4Features(context) : <_WhatsNewFeature>[
       _WhatsNewFeature(
         icon: Icons.chat_bubble_rounded,
         title: context.tr(AppStrings.updateFeatureChatTitle),
@@ -130,7 +133,11 @@ class _WhatsNewDialog extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              context.tr(AppStrings.appFullyRedesignedTitle),
+                              context.tr(
+                                v4
+                                    ? 'A new patient file'
+                                    : AppStrings.appFullyRedesignedTitle,
+                              ),
                               style: type.heading2.copyWith(
                                 color: c.panelText,
                               ),
@@ -138,7 +145,9 @@ class _WhatsNewDialog extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               context.tr(
-                                AppStrings.appFullyRedesignedSubtitle,
+                                v4
+                                    ? 'One place for the case: the data, labs over time, medicines and the report.'
+                                    : AppStrings.appFullyRedesignedSubtitle,
                               ),
                               style: type.small.copyWith(
                                 color: c.panelMuted,
@@ -190,6 +199,47 @@ class _WhatsNewDialog extends StatelessWidget {
     );
   }
 }
+
+List<_WhatsNewFeature> _v4Features(BuildContext context) => [
+  _WhatsNewFeature(
+    icon: Icons.folder_shared_outlined,
+    title: context.tr('Patient file'),
+    body: context.tr(
+      'The overview shows what matters now and what is still missing.',
+    ),
+  ),
+  _WhatsNewFeature(
+    icon: Icons.show_chart_rounded,
+    title: context.tr('Labs & trends'),
+    body: context.tr(
+      'Every reading with its date, on a chart and in one table.',
+    ),
+  ),
+  _WhatsNewFeature(
+    icon: Icons.medication_outlined,
+    title: context.tr('Medications'),
+    body: context.tr(
+      'Medicines with their dose and dates, and ready templates.',
+    ),
+  ),
+  _WhatsNewFeature(
+    icon: Icons.account_tree_outlined,
+    title: context.tr('My registries'),
+    body: context.tr(
+      'CKD, dialysis, transplant and more, each with its own questions.',
+    ),
+  ),
+  _WhatsNewFeature(
+    icon: Icons.science_outlined,
+    title: context.tr('My research'),
+    body: context.tr('Your studies, their patients and what they still need.'),
+  ),
+  _WhatsNewFeature(
+    icon: Icons.description_outlined,
+    title: context.tr('Patient report'),
+    body: context.tr('See the report before you share it.'),
+  ),
+];
 
 class _WhatsNewFeature {
   final IconData icon;

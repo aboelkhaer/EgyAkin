@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
@@ -141,7 +142,7 @@ class _ConsultationCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: NLOwnText(
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -163,7 +164,7 @@ class _ConsultationCard extends StatelessWidget {
                     ),
                     if (workplace.isNotEmpty) ...[
                       SizedBox(height: 3.h),
-                      Text(
+                      NLOwnText(
                         workplace,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -176,7 +177,7 @@ class _ConsultationCard extends StatelessWidget {
                     ],
                     if (message.isNotEmpty) ...[
                       SizedBox(height: 4.h),
-                      Text(
+                      NLOwnText(
                         message,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

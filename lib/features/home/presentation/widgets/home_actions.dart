@@ -3,6 +3,8 @@ import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
 import '../../../../exports.dart';
 
@@ -12,6 +14,21 @@ abstract final class HomeActions {
   static int parseHomeInt(String? raw) {
     if (raw == null || raw.trim().isEmpty) return 0;
     return num.tryParse(raw.trim())?.toInt() ?? 0;
+  }
+
+  /// False with a message when the account may not add patients, so the
+  /// button never does nothing.
+  static bool canAddPatientOrExplain(BuildContext context) {
+    if (PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
+      return true;
+    }
+    customSnackBar(
+      context: context,
+      message: context.tr(
+        'Your account can\'t add patients. Ask the EGYAKIN team for access.',
+      ),
+    );
+    return false;
   }
 
   /// Opens Add patient after the syndicate card, permission, blocked and
@@ -25,11 +42,15 @@ abstract final class HomeActions {
     String? initialId,
   }) {
     if (!isVerifiedUser(homeData.isSyndicateCardRequired)) {
+      customSnackBar(
+        context: context,
+        message: context.tr(
+          'You can add patients after your syndicate card is approved.',
+        ),
+      );
       return;
     }
-    if (!PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
-      return;
-    }
+    if (!canAddPatientOrExplain(context)) return;
     if (homeData.isUserBlocked == true) {
       showBlockedDialog(
         context: context,
@@ -268,6 +289,17 @@ abstract final class HomeActions {
     required DoctorModel currentDoctorModel,
     required bool isDark,
   }) {
+    // v4: the signed-in page, as the other web tools (P6 site tools).
+    if (PatientApiSwitch.useV4) {
+      unawaited(
+        openWebTool(
+          navigatorKey.currentContext ?? context,
+          tool: 'analytics',
+          title: context.tr(AppStrings.analytics),
+        ),
+      );
+      return;
+    }
     final url =
         '${ApiEndPoint.baseUrl}/analytics?user_id=${currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
     if (kIsWeb) {

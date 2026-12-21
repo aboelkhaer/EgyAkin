@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'dart:convert';
 
 import 'package:egy_akin/app/constants/website_links.dart';
@@ -84,19 +85,12 @@ class _MoreScreenState extends State<MoreScreen> {
         )
       : null;
 
-  void _openAnalytics(BuildContext context, bool isDark) {
-    final url =
-        '${ApiEndPoint.baseUrl}/analytics?user_id=${widget.currentDoctorModel.id}&dark=${isDark ? 'true' : 'false'}';
-    // Browsers have no in-app web view.
-    if (kIsWeb) return openInNewTab(url);
-    navigatorKey.currentState?.pushNamed(
-      AppRoutes.webview,
-      arguments: AppRoutesArgs.webViewRouteArgs(
-        url: url,
-        title: context.tr(AppStrings.analytics),
-      ),
-    );
-  }
+  void _openAnalytics(BuildContext context, bool isDark) =>
+      HomeActions.openAnalytics(
+        context: context,
+        currentDoctorModel: widget.currentDoctorModel,
+        isDark: isDark,
+      );
 
   /// A page of egyakin.com, in the app's language, without leaving the app.
   void _openWebsite(String path) {

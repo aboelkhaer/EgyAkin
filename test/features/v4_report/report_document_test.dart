@@ -296,6 +296,55 @@ void main() {
     expect(find.text('7 Dec'), findsOneWidget);
   });
 
+  testWidgets('vital signs have their own table, and nothing is cut', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(700, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const days = ['2026-12-01', '2026-12-02', '2026-12-03'];
+    ReportLabRow row(String label, {bool vital = false}) => ReportLabRow(
+          label: label,
+          isVital: vital,
+          values: {for (final d in days) d: (value: '96', flag: 'high')},
+        );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ReportDocumentView(
+              document: ReportDocument(
+                scope: ReportScope.file,
+                lang: ReportLang.en,
+                labDates: days,
+                labs: [row('Heart rate', vital: true), row('Potassium')],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Finder inPanel(String key, String text) => find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.text(text),
+        );
+    expect(inPanel('report-vitals', 'Heart rate'), findsOneWidget);
+    expect(inPanel('report-labs', 'Potassium'), findsOneWidget);
+    expect(inPanel('report-labs', 'Heart rate'), findsNothing);
+    final panel = tester.getRect(find.byKey(const ValueKey('report-labs')));
+    for (final e in find.text('96 high').evaluate()) {
+      expect(tester.getRect(find.byWidget(e.widget)).right,
+          lessThanOrEqualTo(panel.right));
+    }
+  });
+
+  test('medicines read the words of the route and frequency', () {
+    final m = PatientReport.fromResponse(_fixture()).document!.medicines.first;
+    expect(m.route, 'Oral');
+    expect(m.frequency, 'Daily');
+  });
+
   test('document view words follow the report language', () {
     final d = PatientReport.fromResponse(_fixture()).document!;
     expect(d.lang, ReportLang.en);

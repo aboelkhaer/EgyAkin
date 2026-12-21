@@ -58,7 +58,10 @@ class _HomeHeaderState extends State<HomeHeader> {
 
   String _dateLabel(BuildContext context) {
     final localeCode = context.currentLocale?.languageCode ?? 'en';
-    return DateFormat('EEE, MMM d', localeCode).format(DateTime.now());
+    // The app writes numbers in Latin digits, in Arabic too.
+    final format = DateFormat('EEE, MMM d', localeCode)
+      ..useNativeDigits = false;
+    return format.format(DateTime.now());
   }
 
   String _initials() {
@@ -427,9 +430,7 @@ class _AddButton extends StatelessWidget {
 
     // Verified syndicate → Add patient (with email / block guards)
     if (syndicateVerified) {
-      if (!PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
-        return;
-      }
+      if (!HomeActions.canAddPatientOrExplain(context)) return;
 
       if (homeData.isUserBlocked == true) {
         showBlockedDialog(

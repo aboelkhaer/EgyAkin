@@ -92,6 +92,21 @@ void main() {
     expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch),
         findsOneWidget);
 
+    // Searches by itself a moment after the last key, once.
+    final field0 = find.byKey(const ValueKey('desktop-search-field'));
+    await tester.enterText(field0, 'a');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch), findsNothing);
+    await tester.enterText(field0, 'ami');
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pumpAndSettle();
+    expect(usecase.inputs.map((i) => i.dose), ['ami']);
+    expect(find.byKey(const ValueKey('search-doses-card')), findsOneWidget);
+    await tester.enterText(field0, '');
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch),
+        findsOneWidget);
+
     // All searches patients and doses; both cards show with counts.
     await tester.tap(find.byKey(const ValueKey('search-scope-all')));
     await tester.enterText(

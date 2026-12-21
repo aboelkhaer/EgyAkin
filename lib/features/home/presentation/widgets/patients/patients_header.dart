@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
@@ -111,9 +112,7 @@ class _PatientsAddButton extends StatelessWidget {
     final syndicateVerified = isVerifiedUser(homeData.isSyndicateCardRequired);
 
     if (syndicateVerified) {
-      if (!PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
-        return;
-      }
+      if (!HomeActions.canAddPatientOrExplain(context)) return;
 
       if (homeData.isUserBlocked == true) {
         showBlockedDialog(

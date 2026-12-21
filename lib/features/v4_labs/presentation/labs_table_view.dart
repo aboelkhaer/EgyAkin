@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
@@ -56,6 +58,7 @@ class LabsTableView extends StatelessWidget {
 
   static const _labWidth = 150.0;
   static const _dateWidth = 92.0;
+  static const _wideDate = 160.0;
   static const _rowHeight = 66.0;
   static const _headHeight = 40.0;
 
@@ -145,7 +148,7 @@ class LabsTableView extends StatelessWidget {
           );
         }
         final rows = t.rowsWithReadings;
-        final dates = intl.DateFormat('d MMM yy');
+        final dates = context.nlDates('d MMM yy');
         Widget head(String text, {Key? key, Color? fill, double? width}) =>
             Container(
               key: key,
@@ -178,7 +181,7 @@ class LabsTableView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    NLOwnText(
                       r.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -225,7 +228,7 @@ class LabsTableView extends StatelessWidget {
               ),
           ],
         );
-        Widget cell(LabRow r, DateTime? day) {
+        Widget cell(LabRow r, DateTime? day, double width) {
           final list = t.cell(r, day);
           final check = _worst(r.range, list);
           final fill = switch (check) {
@@ -264,7 +267,7 @@ class LabsTableView extends StatelessWidget {
             key: list.isEmpty
                 ? null
                 : ValueKey('lab-cell-${r.key}-${LabTable.dayKey(day)}'),
-            width: _dateWidth,
+            width: width,
             height: _rowHeight,
             alignment: AlignmentDirectional.centerStart,
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -286,29 +289,41 @@ class LabsTableView extends StatelessWidget {
                 children: [
                   labColumn,
                   Expanded(
-                    child: SingleChildScrollView(
-                      key: const ValueKey('labs-dates'),
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final d in t.dates)
-                            Column(
-                              children: [
-                                head(
-                                  d == null
-                                      ? context.tr('No date')
-                                      : dates.format(d),
-                                  key: d == null
-                                      ? const ValueKey('labs-no-date')
-                                      : null,
-                                  fill: d == null ? c.warningFill : null,
-                                  width: _dateWidth,
+                    // Few dates share the width; many scroll sideways.
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final width = math.max(
+                          _dateWidth,
+                          math.min(
+                            _wideDate,
+                            box.maxWidth / t.dates.length,
+                          ),
+                        );
+                        return SingleChildScrollView(
+                          key: const ValueKey('labs-dates'),
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final d in t.dates)
+                                Column(
+                                  children: [
+                                    head(
+                                      d == null
+                                          ? context.tr('No date')
+                                          : dates.format(d),
+                                      key: d == null
+                                          ? const ValueKey('labs-no-date')
+                                          : null,
+                                      fill: d == null ? c.warningFill : null,
+                                      width: width,
+                                    ),
+                                    for (final r in rows) cell(r, d, width),
+                                  ],
                                 ),
-                                for (final r in rows) cell(r, d),
-                              ],
-                            ),
-                        ],
-                      ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],

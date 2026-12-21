@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
@@ -86,7 +87,7 @@ class HomeFollowUpDueSection extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (_dueLabel(p) case final due?)
+                      if (_dueLabel(context, p) case final due?)
                         Text(
                           due,
                           textDirection: TextDirection.ltr,
@@ -131,9 +132,9 @@ class HomeFollowUpDueSection extends StatelessWidget {
     return 'Case #${p.id ?? ''}';
   }
 
-  static String? _dueLabel(PatientHomeDataModel p) {
+  static String? _dueLabel(BuildContext context, PatientHomeDataModel p) {
     final date = DateTime.tryParse(p.followUpDate ?? '');
     if (date == null) return null;
-    return intl.DateFormat('d MMM').format(date);
+    return context.nlDates('d MMM').format(date);
   }
 }

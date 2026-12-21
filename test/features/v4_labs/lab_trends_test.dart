@@ -1,7 +1,11 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/patient_calculations.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_labs/domain/lab_table.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
+    show Observation;
 import 'package:egy_akin/features/v4_labs/presentation/lab_trend_chart.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
@@ -198,6 +202,40 @@ void main() {
       expect(labs.map((l) => l.code), ['b', 'c', 'a']);
       expect(labs.first.latestOutOfRange, OutOfRange.low);
       expect(labs.first.label, 'b');
+    });
+
+    test('index: creatinine and eGFR first, vital signs after the labs', () {
+      final items = LabIndexItem.listFromResponse({
+        'data': [
+          {'code': 'hr', 'label': 'Heart rate', 'group': 'vital', 'count': 9},
+          {'code': '98', 'label': 'Albumin', 'group': 'lab', 'count': 2},
+          {'code': 'egfr', 'label': 'eGFR', 'group': 'lab', 'count': 2},
+          {'code': '71', 'label': 'Creatinine', 'group': 'lab', 'count': 2},
+        ],
+      });
+      expect(items.map((i) => i.code), ['71', 'egfr', '98', 'hr']);
+      expect(items.last.isVital, isTrue);
+    });
+
+    test('table: one reading saved twice is one value in its cell', () {
+      Observation reading(String id, num value, String at) => Observation(
+        id: id,
+        questionId: '71',
+        value: value,
+        observedAt: DateTime.parse(at),
+      );
+      final table = LabTable.build(const [
+        FormQuestion(
+          id: '71',
+          question: 'Creatinine',
+          type: FormQuestionType.repeatable,
+        ),
+      ], [
+        reading('1', 2.9, '2026-12-01T08:00:00'),
+        reading('2', 2.9, '2026-12-01T08:00:00'),
+        reading('3', 2.9, '2026-12-01T18:00:00'),
+      ]);
+      expect(table.cells.values.single, hasLength(2));
     });
 
     test('range text', () {

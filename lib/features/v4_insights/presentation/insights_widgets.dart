@@ -38,7 +38,7 @@ Future<void> showInsightReference(
           ),
           const SizedBox(height: 8),
           if (insight.referenceText != null)
-            Text(
+            NLOwnText(
               insight.referenceText!,
               style: type.body.copyWith(color: c.text),
             ),

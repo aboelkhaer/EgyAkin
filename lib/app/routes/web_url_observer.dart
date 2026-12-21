@@ -1,6 +1,7 @@
+import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Keeps the browser's address bar on the page that is showing.
@@ -17,9 +18,15 @@ class WebUrlRouteObserver extends NavigatorObserver {
 
   void _report(Route<dynamic>? route) {
     if (!enabled || route is! PageRoute) return;
-    final name = RouteLayout.nameOf(route);
-    if (name == null || !name.startsWith('/')) return;
-    SystemNavigator.routeInformationUpdated(uri: Uri.parse(name));
+    final address = WebAddress.of(route);
+    if (address == null || !address.startsWith('/')) return;
+    // Still starting: keep the address the browser asked for, so another
+    // refresh now doesn't lose it.
+    if (WebStartPage.isSet &&
+        const {AppRoutes.splash, AppRoutes.home}.contains(address)) {
+      return;
+    }
+    WebAddress.report(address);
   }
 
   @override

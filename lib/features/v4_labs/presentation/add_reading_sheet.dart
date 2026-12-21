@@ -156,7 +156,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: NLOwnText(
                           r.name,
                           style: type.small.copyWith(color: c.text),
                         ),
@@ -261,7 +261,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                   Icon(Icons.event_outlined, size: 18, color: c.muted),
                   const SizedBox(width: 8),
                   Text(
-                    intl.DateFormat('d MMM yyyy').format(_date),
+                    context.nlDates().format(_date),
                     style: type.small.copyWith(color: c.text),
                   ),
                 ],

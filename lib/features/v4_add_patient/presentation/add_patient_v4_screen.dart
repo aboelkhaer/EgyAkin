@@ -237,10 +237,9 @@ class AddPatientV4Screen extends StatelessWidget {
 
   Future<void> _showDuplicate(BuildContext context, v4.PatientCard card) async {
     final cubit = context.read<AddPatientV4Cubit>();
-    final open = await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: context.nl.surface,
+    final open = await showNLSheet<bool>(
+      context,
+      isScrollControlled: false,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

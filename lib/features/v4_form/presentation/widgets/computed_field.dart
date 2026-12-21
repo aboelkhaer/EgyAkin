@@ -28,7 +28,7 @@ class ComputedField extends StatelessWidget {
       ?v?.formula,
       if (v?.version != null) 'v${v!.version}',
       if (v?.inputDate != null)
-        intl.DateFormat('d MMM yyyy').format(v!.inputDate!),
+        context.nlDates().format(v!.inputDate!),
     ].join(' · ');
 
     return Container(
@@ -40,7 +40,7 @@ class ComputedField extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NLOwnText(
                   q.question,
                   style: type.label.copyWith(color: c.text),
                 ),
@@ -120,7 +120,7 @@ class ComputedField extends StatelessWidget {
                 padding: EdgeInsets.only(
                   top: (v?.pendingReview ?? false) ? 0 : 4,
                 ),
-                child: Text(
+                child: NLOwnText(
                   line,
                   key: ValueKey('computed-message-${q.id}'),
                   style: type.small.copyWith(color: c.muted),
@@ -169,7 +169,7 @@ class ComputedField extends StatelessWidget {
           if (calculable && method.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: NLOwnText(
                 method,
                 key: ValueKey('computed-method-${q.id}'),
                 style: type.small.copyWith(fontSize: 12, color: c.muted),
@@ -195,10 +195,9 @@ class ComputedField extends StatelessWidget {
         'formula': v.formula ?? question.code ?? question.id,
       }),
     );
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: context.nl.surface,
+    showNLSheet<void>(
+      context,
+      isScrollControlled: false,
       builder: (sheet) {
         final c = sheet.nl;
         final type = sheet.nlType;
@@ -210,7 +209,7 @@ class ComputedField extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                NLOwnText(
                   question.question,
                   style: type.heading2.copyWith(fontSize: 18, color: c.text),
                 ),
@@ -236,7 +235,7 @@ class ComputedField extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: NLOwnText(
                               i.label,
                               style: type.body.copyWith(color: c.text),
                             ),
@@ -245,7 +244,7 @@ class ComputedField extends StatelessWidget {
                             [
                               ?i.value,
                               if (i.date != null)
-                                intl.DateFormat('d MMM').format(i.date!),
+                                context.nlDates('d MMM').format(i.date!),
                             ].join(' · '),
                             textDirection: TextDirection.ltr,
                             style: type.body.copyWith(color: c.muted),
@@ -284,7 +283,7 @@ class ComputedField extends StatelessWidget {
                 ],
                 if (v.reference != null) ...[
                   const SizedBox(height: 12),
-                  Text(
+                  NLOwnText(
                     v.reference!,
                     style: type.small.copyWith(color: c.muted),
                   ),

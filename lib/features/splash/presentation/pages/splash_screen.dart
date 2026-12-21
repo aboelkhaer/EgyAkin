@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/force_update_dialog.dart';
 import 'package:egy_akin/app/shared/functions/store_version_lookup.dart';
@@ -376,7 +377,16 @@ class _SplashScreenState extends State<SplashScreen>
       unawaited(_acceptCenterInvite(centerToken));
     }
 
-    if (isAuth && isWelcomed) {
+    if (!isAuth && WebStartPage.isSet) {
+      // A browser opened on a page: sign in first, without the first-run
+      // slides. Sign-in, register and reset password open as asked.
+      final page = WebStartPage.takeSignedOutPage() ?? AppRoutes.signIn;
+      if (!isWelcomed) {
+        await sl<AppPreferences>().setBool(AppLocalStrings.isWelcomed, true);
+        if (!mounted) return;
+      }
+      Navigator.pushReplacementNamed(context, page);
+    } else if (isAuth && isWelcomed) {
       Navigator.pushReplacementNamed(context, AppRoutes.home, arguments: 0);
     } else if (isWelcomed) {
       Navigator.pushReplacementNamed(context, AppRoutes.signIn);

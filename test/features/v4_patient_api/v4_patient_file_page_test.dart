@@ -413,6 +413,7 @@ void main() {
     Finder key(String k) => find.byKey(ValueKey(k));
     Future<void> tap(String k) async {
       await tester.ensureVisible(key(k));
+      await tester.pump();
       await tester.tap(key(k));
       await tester.pumpAndSettle();
     }

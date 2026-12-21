@@ -8,8 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../desktop_harness.dart';
 
 class _Repo implements WebToolsRepository {
-  _Repo(this.failure);
+  _Repo(this.failure, {this.code});
   final WebToolFailure? failure;
+  final WebToolCode? code;
   int calls = 0;
 
   @override
@@ -21,6 +22,7 @@ class _Repo implements WebToolsRepository {
   }) {
     calls++;
     if (failure != null) throw WebToolException(failure!);
+    if (code != null) return Future.value(code);
     // Never completes: the hand-off stays on the skeleton.
     return Completer<WebToolCode>().future;
   }
@@ -54,6 +56,39 @@ void _expectNoWebWording(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('a page the browser would leave blank opens in a new tab', (
+    tester,
+  ) async {
+    final repo = _Repo(
+      null,
+      code: const WebToolCode(
+        url: 'https://api.example.org/tools?code=1',
+        tool: 'calculators',
+        titleEn: 'Calculators',
+        titleAr: '',
+      ),
+    );
+    final opened = <String>[];
+    await pumpDesktop(
+      tester,
+      BlocProvider(
+        create: (_) => WebToolCubit(repo, tool: 'calculators')..load(),
+        child: WebToolScreen(
+          title: 'Calculators',
+          canShowInside: (_) => false,
+          openTab: opened.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('web-tool-open-tab')));
+    await tester.pumpAndSettle();
+    expect(opened, ['https://api.example.org/tools?code=1']);
+    // Ready to open again: the code works once.
+    expect(repo.calls, 2);
+    expect(find.byKey(const ValueKey('web-tool-open-tab')), findsOneWidget);
+  }, variant: desktopWidths);
+
   testWidgets('hand-off shows only the app bar and the skeleton', (
     tester,
   ) async {
