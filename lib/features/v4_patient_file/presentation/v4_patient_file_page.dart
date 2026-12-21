@@ -906,6 +906,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
           insightsFooter: insights?.state.footer,
+          loadUnlinkedMedicines: insights == null
+              ? null
+              : () => insights.unlinkedMedicines(episode.id),
           onInsightShown: insights == null
               ? null
               : (i) => insights.shown(episode.id, i),

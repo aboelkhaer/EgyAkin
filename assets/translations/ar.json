@@ -1999,5 +1999,7 @@
   "Signed consent photo": "صورة الموافقة الموقعة",
   "Couldn't open the camera.": "تعذر فتح الكاميرا.",
   "Critical": "حرج",
-  "Choose a reason. This alert can't be dismissed without one.": "اختر سببًا. لا يمكن إغلاق هذا التنبيه بدون سبب."
+  "Choose a reason. This alert can't be dismissed without one.": "اختر سببًا. لا يمكن إغلاق هذا التنبيه بدون سبب.",
+  "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "يوجد دواء مكتوب يدويًا وغير مرتبط بقائمة الأدوية، فلا تستطيع قواعد الأدوية قراءته.",
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "عدد الأدوية المكتوبة يدويًا وغير المرتبطة بقائمة الأدوية: {count}، ولا تستطيع قواعد الأدوية قراءتها."
 }

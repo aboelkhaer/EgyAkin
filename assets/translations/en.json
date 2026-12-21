@@ -1985,5 +1985,7 @@
   "Signed consent photo": "Signed consent photo",
   "Couldn't open the camera.": "Couldn't open the camera.",
   "Critical": "Critical",
-  "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one."
+  "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one.",
+  "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.",
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them."
 }

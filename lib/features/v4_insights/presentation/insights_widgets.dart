@@ -189,11 +189,38 @@ class _LevelLabel extends StatelessWidget {
   );
 }
 
+/// "N medicines are typed by hand…": the server's sentence, else our own.
+class UnlinkedMedicinesLine extends StatelessWidget {
+  const UnlinkedMedicinesLine({super.key, required this.notice});
+
+  final UnlinkedMedicinesNotice notice;
+
+  @override
+  Widget build(BuildContext context) => _NeutralNotice(
+    icon: Icons.medication_outlined,
+    text:
+        notice.message ??
+        (notice.count == 1
+            ? context.tr(
+                'One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.',
+              )
+            : context
+                  .tr(
+                    'Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.',
+                  )
+                  .replaceAll('{count}', '${notice.count}')),
+  );
+}
+
 /// [NLNotice]'s shape without a severity color.
 class _NeutralNotice extends StatelessWidget {
-  const _NeutralNotice({required this.text});
+  const _NeutralNotice({
+    required this.text,
+    this.icon = Icons.fact_check_outlined,
+  });
 
   final String text;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +235,7 @@ class _NeutralNotice extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.fact_check_outlined, size: 18, color: c.muted),
+            Icon(icon, size: 18, color: c.muted),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
