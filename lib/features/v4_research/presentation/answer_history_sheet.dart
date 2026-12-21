@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_form/domain/computed_details.dart' show displayNumber;

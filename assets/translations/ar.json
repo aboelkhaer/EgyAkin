@@ -2026,5 +2026,7 @@
   "Guardian": "ولي الأمر",
   "Read from the national ID. Change it if it is wrong.": "مقروء من الرقم القومي. غيّره إن كان غير صحيح.",
   "What you are submitting": "ما ستقدّمه",
-  "{n} of {total} answered": "تمت الإجابة على {n} من {total}"
+  "{n} of {total} answered": "تمت الإجابة على {n} من {total}",
+  "Upload photo": "رفع صورة",
+  "Save research details": "حفظ تفاصيل البحث"
 }

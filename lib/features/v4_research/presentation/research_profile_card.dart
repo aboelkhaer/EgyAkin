@@ -128,13 +128,29 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
               ),
             ),
             const SizedBox(height: 16),
-            NLPrimaryButton(
-              key: const ValueKey('research-profile-save'),
-              label: context.tr('Save'),
-              arrow: false,
-              loading: _saving,
-              onPressed: _saving ? null : _save,
-            ),
+            // The desktop page has its own Save: this one says what it saves
+            // and stays small beside it.
+            if (context.isDesktopLayout)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: IntrinsicWidth(
+                  child: NLSecondaryButton(
+                    key: const ValueKey('research-profile-save'),
+                    label: context.tr('Save research details'),
+                    height: NewLookMetrics.denseButtonHeight,
+                    fontSize: 14,
+                    onPressed: _saving ? null : _save,
+                  ),
+                ),
+              )
+            else
+              NLPrimaryButton(
+                key: const ValueKey('research-profile-save'),
+                label: context.tr('Save'),
+                arrow: false,
+                loading: _saving,
+                onPressed: _saving ? null : _save,
+              ),
           ],
         ),
       ),

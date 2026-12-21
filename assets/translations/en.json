@@ -2012,5 +2012,7 @@
   "Guardian": "Guardian",
   "Read from the national ID. Change it if it is wrong.": "Read from the national ID. Change it if it is wrong.",
   "What you are submitting": "What you are submitting",
-  "{n} of {total} answered": "{n} of {total} answered"
+  "{n} of {total} answered": "{n} of {total} answered",
+  "Upload photo": "Upload photo",
+  "Save research details": "Save research details"
 }

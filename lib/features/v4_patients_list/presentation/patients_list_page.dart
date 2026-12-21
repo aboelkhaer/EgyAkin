@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart';

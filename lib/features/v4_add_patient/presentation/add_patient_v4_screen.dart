@@ -800,9 +800,9 @@ class _RegistriesStep extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: selected ? c.infoFill : c.surface,
+                color: selected ? context.nlSelected.fill : c.surface,
                 borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                border: Border.all(color: selected ? c.info : c.border),
+                border: Border.all(color: selected ? context.nlSelected.line : c.border),
               ),
               child: Row(
                 children: [
@@ -810,7 +810,7 @@ class _RegistriesStep extends StatelessWidget {
                     selected
                         ? Icons.check_box_rounded
                         : Icons.check_box_outline_blank_rounded,
-                    color: selected ? c.info : c.muted,
+                    color: selected ? context.nlSelected.line : c.muted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -972,9 +972,9 @@ class _ConsentStep extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: on ? c.infoFill : c.surface,
+              color: on ? context.nlSelected.fill : c.surface,
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              border: Border.all(color: on ? c.info : c.border),
+              border: Border.all(color: on ? context.nlSelected.line : c.border),
             ),
             child: Row(
               children: [
@@ -982,7 +982,7 @@ class _ConsentStep extends StatelessWidget {
                   on
                       ? Icons.radio_button_checked_rounded
                       : Icons.radio_button_unchecked_rounded,
-                  color: on ? c.info : c.muted,
+                  color: on ? context.nlSelected.line : c.muted,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1119,7 +1119,9 @@ class _ConsentStep extends StatelessWidget {
                     s.centerId == center.id
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: s.centerId == center.id ? c.info : c.muted,
+                    color: s.centerId == center.id
+                        ? context.nlSelected.line
+                        : c.muted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(

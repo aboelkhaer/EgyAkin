@@ -2,6 +2,7 @@ import 'package:egy_akin/app/services/theme_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../responsive/breakpoints.dart';
 import 'new_look_colors.dart';
 
 export 'new_look_colors.dart';
@@ -120,6 +121,18 @@ extension NewLookContext on BuildContext {
           : NewLookColors.light);
 
   NewLookType get nlType => NewLookType.of(this);
+
+  /// Line and fill of a chosen option. On the desktop it is the wine of the
+  /// tabs and buttons beside it, so one screen has one "selected" colour.
+  ({Color line, Color fill}) get nlSelected {
+    final c = nl;
+    if (!isDesktopLayout) return (line: c.info, fill: c.infoFill);
+    return (line: c.isDark ? c.accent : c.primary, fill: c.segmentTrack);
+  }
+
+  /// Ring of the text field being typed in. Red reads as an error, so the
+  /// desktop uses the info blue.
+  Color get nlFocus => isDesktopLayout ? nl.info : nl.accent;
 }
 
 /// Wraps a new-look screen: picks the light or dark set from the app's

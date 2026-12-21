@@ -547,10 +547,11 @@ class _ThemeRow extends StatelessWidget {
             final dark = state is ThemeLoaded && state.isDarkMode;
             void toggle() => context.read<ThemeBloc>().add(ToggleTheme());
             return SettingsRow(
-              key: ValueKey('settings-theme-${dark ? 'dark' : 'light'}'),
+              key: const ValueKey('settings-theme'),
               color: const Color(0xFFD2566A),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-              title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
+              // One name with a switch: on is dark, off is light.
+              title: context.tr('Dark Mode'),
               subtitle: context.tr(AppStrings.appearance),
               trailing: Switch(value: dark, onChanged: (_) => toggle()),
               onTap: toggle,

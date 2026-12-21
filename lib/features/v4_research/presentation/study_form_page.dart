@@ -176,6 +176,15 @@ class _StudyFormPageState extends State<StudyFormPage> {
                           key: ValueKey('study-visit-pick-${v.id}'),
                           label: Text(v.name),
                           selected: v.id == _visit?.id,
+                          labelStyle: context.nlType.small.copyWith(
+                            color: v.id == _visit?.id
+                                ? context.nl.onPrimary
+                                : context.nl.text,
+                          ),
+                          selectedColor: context.nl.primary,
+                          backgroundColor: context.nl.surface,
+                          side: BorderSide(color: context.nl.border),
+                          showCheckmark: false,
                           onSelected: (_) => _pick(v),
                         ),
                       ),

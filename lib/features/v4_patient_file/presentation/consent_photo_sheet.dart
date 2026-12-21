@@ -154,13 +154,21 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
               onPressed: _saving ? null : _pick,
               icon: Icon(
                 _photo == null
-                    ? Icons.photo_camera_outlined
+                    ? (context.isDesktopLayout
+                          ? Icons.upload_rounded
+                          : Icons.photo_camera_outlined)
                     : Icons.check_circle_outline_rounded,
                 size: 18,
                 color: c.primary,
               ),
               label: Text(
-                context.tr(_photo == null ? 'Take a photo' : 'Change photo'),
+                context.tr(
+                  _photo != null
+                      ? 'Change photo'
+                      : context.isDesktopLayout
+                      ? 'Upload photo'
+                      : 'Take a photo',
+                ),
                 style: type.small.copyWith(
                   fontWeight: FontWeight.w600,
                   color: c.primary,
@@ -178,11 +186,14 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
             ),
           ],
           const SizedBox(height: 12),
-          NLPrimaryButton(
-            key: const ValueKey('consent-photo-save'),
-            label: context.tr('Save'),
-            loading: _saving,
-            onPressed: _canSave ? _save : null,
+          Opacity(
+            opacity: _canSave || _saving ? 1 : .45,
+            child: NLPrimaryButton(
+              key: const ValueKey('consent-photo-save'),
+              label: context.tr('Save'),
+              loading: _saving,
+              onPressed: _canSave ? _save : null,
+            ),
           ),
         ],
       ),
