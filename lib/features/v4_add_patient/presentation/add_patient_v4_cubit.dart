@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_form/domain/number_normalizer.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart';
 
@@ -146,7 +147,8 @@ class AddPatientV4State {
     orElse: () => types.first,
   );
 
-  int? get ageYears => int.tryParse(age.trim());
+  /// Typed in any digits (٥٤, ۵۴ or 54).
+  int? get ageYears => int.tryParse(NumberNormalizer.normalize(age));
 
   bool get isMinor {
     final a = ageYears;

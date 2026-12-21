@@ -145,6 +145,15 @@ void _fillIdentity(AddPatientV4Cubit c, {String age = '54'}) {
 }
 
 void main() {
+  test('age in Arabic or Persian digits is read like 54', () {
+    for (final typed in ['54', '٥٤', '۵۴', ' ٥٤ ']) {
+      expect(AddPatientV4State(age: typed).ageYears, 54, reason: typed);
+    }
+    expect(const AddPatientV4State(age: '١٧').isMinor, isTrue);
+    expect(const AddPatientV4State(age: 'abc').ageYears, isNull);
+    expect(const AddPatientV4State(age: '').ageYears, isNull);
+  });
+
   group('cubit', () {
     test('lookup only for a complete ID; found blocks the next step', () async {
       final api = _Api()..lookupFixture = 'patients-lookup-found.json';
