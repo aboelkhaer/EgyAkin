@@ -81,19 +81,23 @@ class ReportItem {
     _ => text ?? '',
   };
 
-  static ReportItem? fromJson(Map m) {
+  static ReportItem? fromJson(Map m, {String? hideFilesAs}) {
     final id = _int(m['id']);
     final question = _str(m['question']);
     if (id == null || question == null) return null;
     final number = m['number'];
+    final items = m['items'] is List
+        ? (m['items'] as List).map(_str).whereType<String>().toList()
+        : const <String>[];
+    final hideNames = hideFilesAs != null && m['kind'] == 'files';
     return ReportItem(
       id: id,
       question: question,
       kind: _str(m['kind']) ?? 'text',
-      text: _str(m['text']),
-      items: m['items'] is List
-          ? (m['items'] as List).map(_str).whereType<String>().toList()
-          : const [],
+      text: hideNames ? null : _str(m['text']),
+      items: hideNames
+          ? [for (var i = 1; i <= items.length; i++) '$hideFilesAs $i']
+          : items,
       readings: _list(
         m['readings'],
         (r) => _str(r['value']) == null
@@ -206,7 +210,11 @@ class ReportSection {
   List<ReportItem> itemsOf(List<int> ids) =>
       ids.map(item).whereType<ReportItem>().toList();
 
-  static ReportSection? fromJson(Map m, ReportLang lang) {
+  static ReportSection? fromJson(
+    Map m,
+    ReportLang lang, {
+    String? hideFilesAs,
+  }) {
     final name = lang == ReportLang.ar
         ? (_str(m['name_ar']) ?? _str(m['name']))
         : _str(m['name']);
@@ -217,7 +225,10 @@ class ReportSection {
       sharedWith: m['shared_with'] is List
           ? (m['shared_with'] as List).map(_str).whereType<String>().toList()
           : const [],
-      items: _list(m['items'], ReportItem.fromJson),
+      items: _list(
+        m['items'],
+        (i) => ReportItem.fromJson(i, hideFilesAs: hideFilesAs),
+      ),
       blocks: _list(m['blocks'], ReportBlock.fromJson),
       records: ReportRecords.fromJson(m['records']),
     );
@@ -317,11 +328,8 @@ class ReportMedicine {
   final DateTime? endDate;
   final bool ongoing;
 
-  String get detail => [
-    ?dose,
-    ?route,
-    ?frequency,
-  ].where((s) => s.isNotEmpty).join(' · ');
+  String get detail =>
+      [?dose, ?route, ?frequency].where((s) => s.isNotEmpty).join(' · ');
 }
 
 class ReportCalculation {
@@ -462,6 +470,11 @@ class ReportDocument {
     final att = raw['attention'] is Map ? raw['attention'] as Map : const {};
     final note = raw['note'] is Map ? raw['note'] as Map : null;
     final outOfRange = att['out_of_range'];
+    // A file is often named after the patient: a masked report numbers them.
+    final hideFilesAs = raw['masked'] == true
+        ? (lang == ReportLang.ar ? 'ملف' : 'File')
+        : null;
+    var file = 0;
     return ReportDocument(
       scope: scope,
       lang: lang,
@@ -479,7 +492,7 @@ class ReportDocument {
       episodes: _list(raw['episodes'], (m) => ReportEpisode.fromJson(m, lang)),
       sharedSections: _list(
         raw['shared_sections'],
-        (m) => ReportSection.fromJson(m, lang),
+        (m) => ReportSection.fromJson(m, lang, hideFilesAs: hideFilesAs),
       ),
       episodeBlocks: _list(raw['episode_blocks'], (m) {
         final ep = m['episode'] is Map
@@ -488,7 +501,10 @@ class ReportDocument {
         if (ep == null) return null;
         return ReportEpisodeBlock(
           episode: ep,
-          sections: _list(m['sections'], (s) => ReportSection.fromJson(s, lang)),
+          sections: _list(
+            m['sections'],
+            (s) => ReportSection.fromJson(s, lang, hideFilesAs: hideFilesAs),
+          ),
         );
       }),
       keyNumbers: _list(raw['key_numbers'], (m) {
@@ -556,8 +572,9 @@ class ReportDocument {
       files: _list(raw['files'], (m) {
         final name = _str(m['name']);
         if (name == null) return null;
+        file++;
         return ReportFile(
-          name: name,
+          name: hideFilesAs == null ? name : '$hideFilesAs $file',
           question: _str(m['question']),
           date: _str(m['date']),
         );
