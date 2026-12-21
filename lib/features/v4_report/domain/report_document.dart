@@ -292,8 +292,11 @@ class ReportLabRow {
     this.refMin,
     this.refMax,
     this.values = const {},
+    this.isVital = false,
   });
 
+  /// `group: vital`: pulse, blood pressure, weight… have their own table.
+  final bool isVital;
   final String label;
   final String? unit;
   final num? refMin;
@@ -534,6 +537,7 @@ class ReportDocument {
         }
         return ReportLabRow(
           label: label,
+          isVital: m['group'] == 'vital',
           unit: _str(m['unit']),
           refMin: m['ref_min'] is num ? m['ref_min'] as num : null,
           refMax: m['ref_max'] is num ? m['ref_max'] as num : null,
@@ -547,8 +551,9 @@ class ReportDocument {
           name: name,
           strength: _str(m['strength']),
           dose: _str(m['dose']),
-          route: _str(m['route']),
-          frequency: _str(m['frequency']),
+          // The words; an older server sends the codes only.
+          route: _str(m['route_label']) ?? _str(m['route']),
+          frequency: _str(m['frequency_label']) ?? _str(m['frequency']),
           setting: _str(m['setting']),
           startDate: _date(m['start_date']),
           endDate: _date(m['end_date']),

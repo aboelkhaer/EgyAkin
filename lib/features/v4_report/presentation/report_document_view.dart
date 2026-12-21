@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +19,8 @@ const _words = <String, (String, String)>{
   'glance': ('At a glance', 'ملخص سريع'),
   'keynumbers': ('Key numbers', 'أرقام رئيسية'),
   'labs': ('Laboratory', 'التحاليل'),
+  'vitals': ('Vital signs and measurements', 'العلامات الحيوية والقياسات'),
+  'vital': ('Measurement', 'القياس'),
   'lab': ('Test', 'التحليل'),
   'range': ('Reference', 'الطبيعي'),
   'lastdates': ('Last 5 of {n} dates', 'آخر 5 تواريخ من {n}'),
@@ -41,6 +45,8 @@ const _words = <String, (String, String)>{
   'ongoing': ('ongoing', 'مستمر'),
   'current': ('Current', 'حالي'),
   'discharge': ('Discharge', 'عند الخروج'),
+  'in_hospital': ('In hospital', 'أثناء الإقامة'),
+  'icu': ('ICU', 'العناية المركزة'),
   'ai': ('AI answer, not reviewed', 'إجابة ذكاء اصطناعي لم تُراجع'),
   'carried': ('Carried over, not confirmed', 'منقولة وغير مؤكدة'),
   'masked': ('Identity hidden', 'الاسم مخفي'),
@@ -130,7 +136,11 @@ class ReportDocumentView extends StatelessWidget {
             _Heading(_w(d, 'keynumbers')),
             _KeyNumbers(d),
           ],
-          if (d.labs.isNotEmpty) ...[_Heading(_w(d, 'labs')), _Labs(d)],
+          for (final (key, vital) in const [('vitals', true), ('labs', false)])
+            if (d.labs.any((r) => r.isVital == vital)) ...[
+              _Heading(_w(d, key)),
+              _Labs(d, vital: vital),
+            ],
           if (d.sharedSections.isNotEmpty) ...[
             for (final s in d.sharedSections) _Section(d, s, shared: true),
           ],
@@ -574,9 +584,12 @@ class _Row extends StatelessWidget {
 }
 
 class _Labs extends StatefulWidget {
-  const _Labs(this.d);
+  const _Labs(this.d, {required this.vital});
 
   final ReportDocument d;
+
+  /// Vital signs, else the laboratory table.
+  final bool vital;
 
   @override
   State<_Labs> createState() => _LabsState();
@@ -584,6 +597,18 @@ class _Labs extends StatefulWidget {
 
 class _LabsState extends State<_Labs> {
   bool _all = false;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  List<ReportLabRow> get _rows => [
+    for (final r in widget.d.labs)
+      if (r.isVital == widget.vital) r,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -592,13 +617,17 @@ class _LabsState extends State<_Labs> {
     final type = context.nlType;
     // The newest five dates fit a phone. The PDF has them all, so the table
     // says when it leaves some out.
-    final total = d.labDates.length;
-    final dates = total > 5 && !_all
-        ? d.labDates.sublist(total - 5)
-        : d.labDates;
+    final rows = _rows;
+    // Only the days this table has something on.
+    final days = [
+      for (final date in d.labDates)
+        if (rows.any((r) => r.values[date] != null)) date,
+    ];
+    final total = days.length;
+    final dates = total > 5 && !_all ? days.sublist(total - 5) : days;
     TextStyle head() => type.small.copyWith(fontSize: 11, color: c.muted);
     return _Panel(
-      key: const ValueKey('report-labs'),
+      key: ValueKey(widget.vital ? 'report-vitals' : 'report-labs'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -612,12 +641,18 @@ class _LabsState extends State<_Labs> {
                       _all
                           ? ''
                           : _w(d, 'lastdates').replaceAll('{n}', '$total'),
-                      key: const ValueKey('report-labs-count'),
+                      key: ValueKey(
+                        widget.vital
+                            ? 'report-vitals-count'
+                            : 'report-labs-count',
+                      ),
                       style: head(),
                     ),
                   ),
                   TextButton(
-                    key: const ValueKey('report-labs-all'),
+                    key: ValueKey(
+                      widget.vital ? 'report-vitals-all' : 'report-labs-all',
+                    ),
                     onPressed: () => setState(() => _all = !_all),
                     style: TextButton.styleFrom(foregroundColor: c.accent),
                     child: Text(_w(d, _all ? 'fewdates' : 'alldates')),
@@ -625,32 +660,42 @@ class _LabsState extends State<_Labs> {
                 ],
               ),
             ),
-          _table(d, dates, head()),
+          _table(d, rows, dates, head()),
         ],
       ),
     );
   }
 
-  Widget _table(ReportDocument d, List<String> dates, TextStyle head) {
+  Widget _table(
+    ReportDocument d,
+    List<ReportLabRow> rows,
+    List<String> dates,
+    TextStyle head,
+  ) {
     final c = context.nl;
     final type = context.nlType;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minWidth: 120.0 * (dates.length + 2)),
-        child: Table(
-          defaultColumnWidth: const FixedColumnWidth(88),
-          columnWidths: const {0: FixedColumnWidth(140)},
+    // The columns share the width there is; a table too wide for it shows a
+    // scrollbar, so no value is cut without a sign of more.
+    return LayoutBuilder(
+      builder: (context, box) {
+        const first = 140.0, least = 76.0;
+        final n = dates.isEmpty ? 1 : dates.length;
+        final column = box.maxWidth.isFinite
+            ? math.max(least, (box.maxWidth - first) / n)
+            : least;
+        final table = Table(
+          defaultColumnWidth: FixedColumnWidth(column),
+          columnWidths: const {0: FixedColumnWidth(first)},
           border: TableBorder(horizontalInside: BorderSide(color: c.hairline)),
           children: [
             TableRow(
               decoration: BoxDecoration(color: c.segmentTrack),
               children: [
-                _Cell(_w(d, 'lab'), style: head),
+                _Cell(_w(d, widget.vital ? 'vital' : 'lab'), style: head),
                 for (final dt in dates) _Cell(_short(d, dt), style: head),
               ],
             ),
-            for (final r in d.labs)
+            for (final r in rows)
               TableRow(
                 children: [
                   _Cell(
@@ -666,8 +711,19 @@ class _LabsState extends State<_Labs> {
                 ],
               ),
           ],
-        ),
-      ),
+        );
+        if (first + column * n <= box.maxWidth + 0.5) return table;
+        return Scrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(bottom: 10),
+            child: table,
+          ),
+        );
+      },
     );
   }
 
@@ -1035,6 +1091,8 @@ class _Medicines extends StatelessWidget {
     String? setting(String? s) => switch (s) {
       'current' => _w(d, 'current'),
       'discharge' => _w(d, 'discharge'),
+      'in_hospital' => _w(d, 'in_hospital'),
+      'icu' => _w(d, 'icu'),
       final x => x,
     };
     return _Panel(

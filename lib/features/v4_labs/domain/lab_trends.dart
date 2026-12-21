@@ -53,8 +53,11 @@ class LabPoint {
     required this.date,
     this.observedAt,
     this.outOfRange,
+    this.isDischarge = false,
   });
 
+  /// `moment: discharge`: the value written as the discharge one.
+  final bool isDischarge;
   final num value;
   final DateTime date;
   final DateTime? observedAt;
@@ -70,6 +73,7 @@ class LabPoint {
       date: date,
       observedAt: _date(raw['observed_at']),
       outOfRange: OutOfRange.parse(raw['out_of_range']),
+      isDischarge: raw['moment'] == 'discharge',
     );
   }
 }
@@ -201,8 +205,11 @@ class LabIndexItem {
     this.latestValue,
     this.latestDate,
     this.latestOutOfRange,
+    this.isVital = false,
   });
 
+  /// `group: vital` (pulse, blood pressure…), not a lab.
+  final bool isVital;
   final String code;
   final String label;
   final String? unit;
@@ -218,6 +225,7 @@ class LabIndexItem {
     final latest = raw['latest'];
     return LabIndexItem(
       code: code,
+      isVital: raw['group'] == 'vital',
       label: _str(raw['label']) ?? code,
       unit: _str(raw['unit']),
       count: _num(raw['count'])?.toInt() ?? 0,
@@ -229,14 +237,26 @@ class LabIndexItem {
     );
   }
 
-  /// Labs with readings first (most readings first), then the rest in
-  /// the server's order.
+  /// Creatinine and eGFR: what a kidney file is opened for. The server
+  /// codes them by question id or by name.
+  static const _kidney = ['71', 'creatinine', 'egfr'];
+
+  int get _rank {
+    final kidney = _kidney.indexOf(code);
+    if (kidney >= 0) return kidney;
+    return _kidney.length + (isVital ? 1 : 0);
+  }
+
+  /// Labs with readings first: creatinine and eGFR, the other labs, then
+  /// the vital signs; the rest keeps the server's order.
   static List<LabIndexItem> listFromResponse(dynamic body) {
     final items = _list(_data(body), fromJson);
     final indexed = items.indexed.toList()
       ..sort((a, b) {
         final byHas = (b.$2.count > 0 ? 1 : 0) - (a.$2.count > 0 ? 1 : 0);
-        return byHas != 0 ? byHas : a.$1 - b.$1;
+        if (byHas != 0) return byHas;
+        final byRank = a.$2._rank - b.$2._rank;
+        return byRank != 0 ? byRank : a.$1 - b.$1;
       });
     return [for (final (_, item) in indexed) item];
   }

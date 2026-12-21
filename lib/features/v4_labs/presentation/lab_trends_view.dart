@@ -92,7 +92,21 @@ class LabTrendsView extends StatelessWidget {
               _OutOfRangeStrip(items: s.outOfRange, onOpen: cubit.select),
               const SizedBox(height: 12),
             ],
-            _Chips(state: s),
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _Chips(state: s)),
+                  const SizedBox(width: 16),
+                  _Buttons(
+                    onAddReading: onAddReading,
+                    onTableView: onTableView,
+                    compact: true,
+                  ),
+                ],
+              )
+            else
+              _Chips(state: s),
             const SizedBox(height: 12),
             NLSegmented(
               key: const ValueKey('lab-range'),
@@ -116,8 +130,7 @@ class LabTrendsView extends StatelessWidget {
               const SizedBox(height: 12),
               table,
             ],
-            const SizedBox(height: 12),
-            buttons,
+            if (!wide) ...[const SizedBox(height: 12), buttons],
             if (s.calculations.isNotEmpty) ...[
               const SizedBox(height: 12),
               calcs,
@@ -156,6 +169,13 @@ class _OutOfRangeStrip extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: c.danger,
             ),
+          ),
+          Text(
+            context.tr(
+              'Latest value of each lab. ↑ above normal, ↓ below normal.',
+            ),
+            key: const ValueKey('lab-out-legend'),
+            style: type.small.copyWith(fontSize: 12, color: c.muted),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -201,6 +221,16 @@ class _OutOfRangeStrip extends StatelessWidget {
                           ),
                         ),
                         _SideArrow(side: i.side),
+                        if (i.date != null) ...[
+                          const SizedBox(width: 4),
+                          Text(
+                            intl.DateFormat('d MMM').format(i.date!),
+                            style: type.small.copyWith(
+                              fontSize: 12,
+                              color: c.muted,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -524,7 +554,9 @@ class _ValuesCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      fmt.format(p.date),
+                      p.isDischarge
+                          ? '${fmt.format(p.date)} · ${context.tr('On discharge')}'
+                          : fmt.format(p.date),
                       style: type.small.copyWith(color: c.muted),
                     ),
                   ),
@@ -573,7 +605,14 @@ class _ValuesCard extends StatelessWidget {
 }
 
 class _Buttons extends StatelessWidget {
-  const _Buttons({this.onAddReading, this.onTableView});
+  const _Buttons({
+    this.onAddReading,
+    this.onTableView,
+    this.compact = false,
+  });
+
+  /// Normal-size buttons beside the chips (desktop) instead of a full row.
+  final bool compact;
 
   final VoidCallback? onAddReading;
   final VoidCallback? onTableView;
@@ -586,6 +625,10 @@ class _Buttons extends StatelessWidget {
             key: const ValueKey('lab-add-reading'),
             label: context.tr('Add reading'),
             onPressed: onAddReading,
+            expand: !compact,
+            arrow: !compact,
+            height: compact ? 40 : NewLookMetrics.buttonHeight,
+            fontSize: compact ? 14 : 17,
           );
     final table = onTableView == null
         ? null
@@ -593,7 +636,19 @@ class _Buttons extends StatelessWidget {
             key: const ValueKey('lab-table-view'),
             label: context.tr('Table view'),
             onPressed: onTableView,
+            height: compact ? 40 : 52,
+            fontSize: compact ? 14 : 16,
           );
+    if (compact) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (table != null) IntrinsicWidth(child: table),
+          if (add != null && table != null) const SizedBox(width: 8),
+          ?add,
+        ],
+      );
+    }
     return Row(
       children: [
         if (add != null) Expanded(child: add),

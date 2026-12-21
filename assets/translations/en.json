@@ -1989,5 +1989,7 @@
   "No patients match this search": "No patients match this search",
   "You can add patients after your syndicate card is approved.": "You can add patients after your syndicate card is approved.",
   "Your account can't add patients. Ask the EGYAKIN team for access.": "Your account can't add patients. Ask the EGYAKIN team for access.",
-  "{n}% complete": "{n}% complete"
+  "{n}% complete": "{n}% complete",
+  "Latest value of each lab. ↑ above normal, ↓ below normal.": "Latest value of each lab. ↑ above normal, ↓ below normal.",
+  "On discharge": "On discharge"
 }
