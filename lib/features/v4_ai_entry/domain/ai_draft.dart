@@ -254,6 +254,8 @@ class AiDraftItem {
         type: _str(raw['type']),
         value: raw['value'],
         display: shown(raw['value'], raw['other']),
+        // "60 %" must not read as a count.
+        unit: _str(raw['unit']),
         state: raw['status'] == 'conflict'
             ? AiItemState.conflict
             : AiItemState.filled,

@@ -19,6 +19,7 @@
                         "type": "string",
                         "status": "new",
                         "value": "Fever and oliguria",
+                        "unit": null,
                         "other": null,
                         "current": null,
                         "readings": [],
@@ -33,6 +34,7 @@
                         "type": "select",
                         "status": "conflict",
                         "value": "Others",
+                        "unit": null,
                         "other": "Snake bite",
                         "current": {
                             "value": "Sepsis",
@@ -59,6 +61,7 @@
                         "type": "repeatable",
                         "status": "new",
                         "value": null,
+                        "unit": null,
                         "other": null,
                         "current": null,
                         "readings": [

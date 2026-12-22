@@ -529,6 +529,22 @@ void main() {
     },
   );
 
+  test('a single answer shows the unit its value is in', () {
+    final item = AiDraftItem.listFromJson({
+      'question_id': 105,
+      'question': 'Neutrophils',
+      'type': 'string',
+      'status': 'new',
+      'value': '60',
+      'unit': '%',
+      'readings': [],
+      'flags': [],
+    }).single;
+
+    expect(item.valueText, '60 %');
+    expect(item.wrongUnit, isFalse);
+  });
+
   test('a value in another unit cannot be accepted as it stands', () async {
     final body = _fixture();
     final sections = (body['data'] as Map)['sections'] as List;
