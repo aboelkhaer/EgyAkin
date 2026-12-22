@@ -1454,7 +1454,6 @@
   "{n} days ago": "{n} days ago",
   "Completeness": "Completeness",
   "Fill missing": "Fill missing",
-  "To do on this file": "To do on this file",
   "Registries": "Registries",
   "Manage": "Manage",
   "No registry yet.": "No registry yet.",
@@ -2333,5 +2332,13 @@
   "Couldn't stop the link. Try again.": "Couldn't stop the link. Try again.",
   "Turned off": "Turned off",
   "No longer asked": "No longer asked",
-  "Old answers, to read only. They are not counted.": "Old answers, to read only. They are not counted."
+  "Old answers, to read only. They are not counted.": "Old answers, to read only. They are not counted.",
+  "Alerts": "Alerts",
+  "Readings to check": "Readings to check",
+  "Missing data": "Missing data",
+  "Show all ({n})": "Show all ({n})",
+  "No alerts and nothing missing right now.": "No alerts and nothing missing right now.",
+  "Couldn't load the alerts.": "Couldn't load the alerts.",
+  "Couldn't refresh the alerts. This list may be incomplete.": "Couldn't refresh the alerts. This list may be incomplete.",
+  "Loading the alerts": "Loading the alerts"
 }

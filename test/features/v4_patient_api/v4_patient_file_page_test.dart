@@ -368,6 +368,34 @@ void main() {
     );
   }, variant: desktopWidths);
 
+  testWidgets('the overview card shows the alert and dismisses it on the '
+      'server', (tester) async {
+    final insights = _Insights();
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(features: const {'insights': true}),
+        api: _InsightApi(),
+        insightsApi: insights,
+        openSections: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No urine ACR in the last 12 months.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('insight-reason-not_relevant')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('insight-dismiss-send')));
+    await tester.pumpAndSettle();
+    expect(insights.dismissed, ['ckd_urine_acr|not_relevant|7']);
+    expect(find.text('No urine ACR in the last 12 months.'), findsNothing);
+  }, variant: desktopWidths);
+
   testWidgets('Medications tab only with features.medications', (tester) async {
     Future<void> pump(bool on) async {
       await pumpDesktop(

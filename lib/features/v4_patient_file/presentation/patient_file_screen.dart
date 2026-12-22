@@ -5,8 +5,10 @@ import '../../../exports.dart';
 import '../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
+import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
+import 'widgets/attention_card.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/patient_file_header.dart';
 import 'widgets/summary_cards.dart';
@@ -55,7 +57,14 @@ class PatientFileScreen extends StatefulWidget {
     this.labsTabKey,
     this.studies,
     this.actions,
+    this.attention,
+    this.attentionActions,
   });
+
+  /// Alerts, values to check and missing answers for the overview's first
+  /// card. Without it the card shows what the overview and summary know.
+  final AttentionCubit? attention;
+  final AttentionActions Function(PatientOverview overview)? attentionActions;
 
   /// Ask a doctor, Ask AI, case chat, mark and delete; null hides them.
   final PatientFileActions Function(PatientOverview overview)? actions;
@@ -486,6 +495,15 @@ class _Overview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = screen.attention;
+    if (cubit == null) return _cards(context, const AttentionState());
+    return BlocBuilder<AttentionCubit, AttentionState>(
+      bloc: cubit,
+      builder: _cards,
+    );
+  }
+
+  Widget _cards(BuildContext context, AttentionState attention) {
     final o = overview;
     final main = o.mainEpisode;
     void fillMissing() {
@@ -500,14 +518,7 @@ class _Overview extends StatelessWidget {
           episode: main,
           onFillMissing: fillMissing,
           onQuickAdd: o.aiEntry && o.canEdit ? screen.onAddDataWith : null,
-        ),
-      if (ToDoCard.hasItems(o, todo))
-        ToDoCard(
-          overview: o,
-          onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
-          onFillMissing: fillMissing,
-          items: todo,
-          onOpenItem: screen.onOpenToDo == null ? null : openToDo,
+          missingElsewhere: AttentionCard.showsMissing(o, attention, todo),
         ),
       RegistriesCard(
         episodes: o.episodes,
@@ -552,6 +563,20 @@ class _Overview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (AttentionCard.hasItems(o, attention, todo)) ...[
+          AttentionCard(
+            overview: o,
+            state: attention,
+            wide: wide,
+            actions:
+                screen.attentionActions?.call(o) ?? const AttentionActions(),
+            onFollowUp: screen.onFollowUp == null ? fillMissing : followUp,
+            onFillMissing: fillMissing,
+            toDo: todo,
+            onOpenToDo: screen.onOpenToDo == null ? null : openToDo,
+          ),
+          const SizedBox(height: 12),
+        ],
         if (screen.suggestions != null)
           screen.suggestions!
         else if (o.suggestions.isNotEmpty)

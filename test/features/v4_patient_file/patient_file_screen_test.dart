@@ -184,9 +184,9 @@ void main() {
     expect(find.text('AKI outcomes 2027'), findsOneWidget);
 
     await tester.ensureVisible(
-      find.byKey(const ValueKey('overview-fill-missing')),
+      find.byKey(const ValueKey('attention-fill-missing')),
     );
-    await tester.tap(find.byKey(const ValueKey('overview-fill-missing')));
+    await tester.tap(find.byKey(const ValueKey('attention-fill-missing')));
     expect(filled?.id, '7');
 
     await tester.ensureVisible(find.byKey(const ValueKey('registry-8')));
@@ -206,7 +206,7 @@ void main() {
     expect(find.text('eGFR —'), findsOneWidget);
     expect(find.text('No registry yet.'), findsOneWidget);
     expect(find.byKey(const ValueKey('overview-completeness')), findsNothing);
-    expect(find.byKey(const ValueKey('overview-todo')), findsNothing);
+    expect(find.byKey(const ValueKey('overview-attention')), findsNothing);
     expect(find.byKey(const ValueKey('patient-file-review')), findsNothing);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
   }, variant: _looks);
@@ -257,8 +257,8 @@ void main() {
     expect(find.byKey(const ValueKey('overview-trends')), findsOneWidget);
     expect(find.byIcon(Icons.arrow_downward_rounded), findsOneWidget);
     expect(find.text('Check potassium tomorrow.'), findsOneWidget);
-    // The server's to-do list replaces the worked-out rows.
-    expect(find.byKey(const ValueKey('todo-follow-up')), findsNothing);
+    // One follow-up row, though both the overview and the summary know it.
+    expect(find.byKey(const ValueKey('todo-follow-up')), findsOneWidget);
     expect(find.text('Add: Basal creatinine'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('todo-item-0')));
     await tester.tap(find.byKey(const ValueKey('todo-item-0')));

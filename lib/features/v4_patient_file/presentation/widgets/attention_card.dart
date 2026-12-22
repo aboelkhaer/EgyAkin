@@ -1,0 +1,682 @@
+import 'dart:math' as math;
+
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../../../exports.dart';
+import '../../../v4_centers/presentation/widgets/choice_row.dart'
+    show showCentersSheet;
+import '../../../v4_insights/data/insights_api.dart';
+import '../../../v4_insights/presentation/insights_widgets.dart';
+import '../../domain/patient_attention.dart';
+import '../../domain/patient_overview.dart';
+import '../../domain/patient_summary.dart';
+import '../attention_cubit.dart';
+
+/// What the card's rows do. A null callback leaves its row without a tap.
+class AttentionActions {
+  const AttentionActions({
+    this.openQuestion,
+    this.dismiss,
+    this.onShown,
+    this.onRetry,
+  });
+
+  final void Function(String? episodeId, String? sectionId, String questionId)?
+  openQuestion;
+
+  /// Null for a viewer who may not edit.
+  final Future<bool> Function(
+    AttentionFinding finding,
+    InsightDismissReason reason,
+    String? note,
+  )?
+  dismiss;
+
+  /// A rule's text is on screen (analytics).
+  final ValueChanged<AttentionFinding>? onShown;
+  final VoidCallback? onRetry;
+}
+
+/// The one place for what needs the doctor on this file: rule alerts, values
+/// to check, missing answers and a due follow-up. Critical alerts come first
+/// and a long list stays behind "Show all".
+class AttentionCard extends StatefulWidget {
+  const AttentionCard({
+    super.key,
+    required this.overview,
+    required this.state,
+    required this.onFillMissing,
+    required this.onFollowUp,
+    this.actions = const AttentionActions(),
+    this.wide = false,
+    this.toDo = const [],
+    this.onOpenToDo,
+  });
+
+  final PatientOverview overview;
+  final AttentionState state;
+  final VoidCallback onFillMissing;
+  final VoidCallback onFollowUp;
+  final AttentionActions actions;
+  final bool wide;
+
+  /// `/summary` to-do rows: shown only while the review cannot be read.
+  final List<SummaryToDo> toDo;
+  final ValueChanged<SummaryToDo>? onOpenToDo;
+
+  static const shownAlerts = 3;
+
+  /// Critical alerts are not cut at [shownAlerts].
+  static const shownCritical = 6;
+  static const shownChecks = 2;
+  static const shownMissing = 3;
+
+  /// Whether the card says what is missing, so Completeness need not.
+  static bool showsMissing(
+    PatientOverview o,
+    AttentionState s,
+    List<SummaryToDo> toDo,
+  ) =>
+      (s.data?.missingCount ?? 0) > 0 ||
+      (s.data == null && !s.loading && _fallbackMissing(o, toDo));
+
+  static bool _fallbackMissing(PatientOverview o, List<SummaryToDo> toDo) =>
+      o.missingCount > 0 || toDo.any((t) => !_isFollowUp(t));
+
+  /// False only without a review to read and with nothing known to do.
+  static bool hasItems(
+    PatientOverview o,
+    AttentionState s,
+    List<SummaryToDo> toDo,
+  ) =>
+      s.loading ||
+      s.failed ||
+      s.data != null ||
+      o.followUpDue ||
+      o.missingCount > 0 ||
+      toDo.isNotEmpty;
+
+  @override
+  State<AttentionCard> createState() => _AttentionCardState();
+}
+
+bool _isFollowUp(SummaryToDo t) => t.key == 'follow_up';
+
+class _AttentionCardState extends State<AttentionCard> {
+  bool _allAlerts = false;
+  bool _allChecks = false;
+
+  void _reportShown(Iterable<AttentionFinding> shown) {
+    final onShown = widget.actions.onShown;
+    if (onShown == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final f in shown) {
+        if (f.isInsight) onShown(f);
+      }
+    });
+  }
+
+  VoidCallback? _open(AttentionFinding f) {
+    final question = f.questionId;
+    final open = widget.actions.openQuestion;
+    if (f.isInsight) return () => _details(f);
+    if (question == null || open == null) return null;
+    return () => open(f.episodeIds.first, f.finding.sectionId, question);
+  }
+
+  Future<void> _details(AttentionFinding f) => showCentersSheet<void>(
+    context,
+    builder: (sheet) {
+      final question = f.questionId;
+      final open = widget.actions.openQuestion;
+      final dismiss = widget.actions.dismiss;
+      return SingleChildScrollView(
+        key: const ValueKey('attention-details'),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InsightTile(
+              insight: f.finding,
+              onGoToField: question == null || open == null
+                  ? null
+                  : () {
+                      Navigator.of(sheet).pop();
+                      open(f.episodeIds.first, f.finding.sectionId, question);
+                    },
+              onDismiss: dismiss == null
+                  ? null
+                  : (reason, note) async {
+                      final ok = await dismiss(f, reason, note);
+                      if (ok && sheet.mounted) Navigator.of(sheet).pop();
+                      return ok;
+                    },
+            ),
+            const SizedBox(height: 4),
+            Text(
+              sheet.tr('EgyAkin suggests; the doctor decides.'),
+              style: sheet.nlType.small.copyWith(color: sheet.nl.muted),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _alerts(PatientAttention data) {
+    final all = data.alerts;
+    final critical = data.criticalCount;
+    final cut = math.max(
+      AttentionCard.shownAlerts,
+      math.min(critical, AttentionCard.shownCritical),
+    );
+    final shown = _allAlerts ? all : all.take(cut).toList();
+    _reportShown(shown);
+    return _Group(
+      key: const ValueKey('attention-alerts'),
+      icon: Icons.notifications_active_outlined,
+      title: context.tr('Alerts'),
+      count: all.length,
+      critical: critical,
+      moreLabel: all.length <= cut
+          ? null
+          : _allAlerts
+          ? context.tr('Show less')
+          : context.tr('Show all ({n})').replaceAll('{n}', '${all.length}'),
+      onMore: () => setState(() => _allAlerts = !_allAlerts),
+      children: [
+        for (final f in shown)
+          _FindingRow(
+            key: ValueKey('attention-alert-${f.rule ?? f.finding.message}'),
+            finding: f,
+            onTap: _open(f),
+          ),
+      ],
+    );
+  }
+
+  Widget _checks(PatientAttention data) {
+    final all = data.checks;
+    final shown = _allChecks
+        ? all
+        : all.take(AttentionCard.shownChecks).toList();
+    _reportShown(shown);
+    return _Group(
+      key: const ValueKey('attention-checks'),
+      icon: Icons.fact_check_outlined,
+      title: context.tr('Readings to check'),
+      count: all.length,
+      moreLabel: all.length <= AttentionCard.shownChecks
+          ? null
+          : _allChecks
+          ? context.tr('Show less')
+          : context.tr('Show all ({n})').replaceAll('{n}', '${all.length}'),
+      onMore: () => setState(() => _allChecks = !_allChecks),
+      children: [
+        for (final (i, f) in shown.indexed)
+          _FindingRow(
+            key: ValueKey('attention-check-$i'),
+            finding: f,
+            onTap: _open(f),
+          ),
+      ],
+    );
+  }
+
+  Widget _missing(PatientAttention data) {
+    final open = widget.actions.openQuestion;
+    final shown = data.missing.take(AttentionCard.shownMissing).toList();
+    return _Group(
+      key: const ValueKey('attention-missing'),
+      icon: Icons.checklist_rounded,
+      title: context.tr('Missing data'),
+      count: data.missingCount,
+      moreLabel: context.tr(
+        widget.overview.canEdit ? 'Fill missing' : 'Show all',
+      ),
+      moreKey: const ValueKey('attention-fill-missing'),
+      onMore: widget.onFillMissing,
+      children: [
+        for (final m in shown)
+          _Line(
+            key: ValueKey('attention-missing-${m.questionId}'),
+            text: m.question,
+            detail: m.note?.message,
+            onTap: open == null
+                ? null
+                : () => open(m.episodeId, m.sectionId, m.questionId),
+          ),
+      ],
+    );
+  }
+
+  /// What the overview itself knows, when there is no review.
+  List<Widget> _fallback() {
+    final o = widget.overview;
+    final rows = widget.toDo.where((t) => !_isFollowUp(t)).toList();
+    return [
+      if (rows.isNotEmpty || o.missingCount > 0)
+        _Group(
+          key: const ValueKey('attention-missing'),
+          icon: Icons.checklist_rounded,
+          title: context.tr('Missing data'),
+          count: o.missingCount > 0 ? o.missingCount : null,
+          moreLabel: context.tr(o.canEdit ? 'Fill missing' : 'Show all'),
+          moreKey: const ValueKey('attention-fill-missing'),
+          onMore: widget.onFillMissing,
+          children: [
+            for (final (i, t) in rows.indexed)
+              _Line(
+                key: ValueKey('todo-item-$i'),
+                text: t.label,
+                onTap: widget.onOpenToDo == null
+                    ? null
+                    : () => widget.onOpenToDo!(t),
+              ),
+          ],
+        ),
+    ];
+  }
+
+  Widget? _followUp() {
+    final o = widget.overview;
+    final server = widget.toDo.where(_isFollowUp).firstOrNull;
+    if (!o.followUpDue && server == null) return null;
+    final date = o.followUpDate;
+    return _Line(
+      key: const ValueKey('todo-follow-up'),
+      leading: Icon(
+        Icons.event_repeat_rounded,
+        size: 18,
+        color: context.nl.warning,
+      ),
+      text: date == null && server != null
+          ? server.label
+          : context.tr('3-month follow-up due'),
+      detail: date == null ? null : context.nlDates().format(date),
+      onTap: widget.onFollowUp,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final s = widget.state;
+    final data = s.data;
+    final followUp = _followUp();
+
+    if (data != null && data.isEmpty && !s.failed && followUp == null) {
+      return NLCard(
+        key: const ValueKey('attention-quiet'),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.check_circle_outline_rounded,
+              size: 20,
+              color: c.success,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.tr('No alerts and nothing missing right now.'),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final alerts = data == null || data.alerts.isEmpty ? null : _alerts(data);
+    final rest = <Widget>[
+      if (data != null && data.checks.isNotEmpty) _checks(data),
+      if (data != null && data.missingCount > 0) _missing(data),
+      if (data == null && !s.loading) ..._fallback(),
+      ?followUp,
+    ];
+    final split = widget.wide && alerts != null && rest.isNotEmpty;
+
+    return NLCard(
+      key: const ValueKey('overview-attention'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              context.tr('Needs your attention'),
+              style: type.label.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (s.failed) ...[
+            _LoadProblem(hasOld: data != null, onRetry: widget.actions.onRetry),
+            const SizedBox(height: 12),
+          ],
+          if (data == null && s.loading)
+            const _Checking(key: ValueKey('attention-loading')),
+          if (split)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: alerts),
+                const SizedBox(width: 32),
+                Expanded(flex: 2, child: _stack(rest)),
+              ],
+            )
+          else
+            _stack([?alerts, ...rest]),
+        ],
+      ),
+    );
+  }
+
+  Widget _stack(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(height: 16),
+        child,
+      ],
+    ],
+  );
+}
+
+/// "Alerts · 12", its rows, and a link to the rest.
+class _Group extends StatelessWidget {
+  const _Group({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.count,
+    this.critical = 0,
+    this.moreLabel,
+    this.moreKey,
+    this.onMore,
+  });
+
+  final IconData icon;
+  final String title;
+  final int? count;
+  final int critical;
+  final String? moreLabel;
+  final Key? moreKey;
+  final VoidCallback? onMore;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: c.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      count == null ? title : '$title · $count',
+                      style: type.small.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                    if (critical > 0)
+                      Container(
+                        key: const ValueKey('attention-critical-count'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.dangerFill,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${context.tr('Critical')} · $critical',
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: c.danger,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (moreLabel != null && onMore != null)
+                TextButton(
+                  key: moreKey,
+                  onPressed: onMore,
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.accent,
+                    minimumSize: const Size(44, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(
+                    moreLabel!,
+                    style: context.nlType.small.copyWith(
+                      color: context.nl.accent,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        for (final child in children) ...[const SizedBox(height: 4), child],
+      ],
+    );
+  }
+}
+
+/// A critical finding is a filled red row with the word "Critical"; the
+/// rest are plain rows.
+class _FindingRow extends StatelessWidget {
+  const _FindingRow({super.key, required this.finding, this.onTap});
+
+  final AttentionFinding finding;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final w = finding.finding;
+    if (w.isCritical) {
+      return _Line(
+        text: w.message,
+        level: context.tr('Critical'),
+        fill: c.dangerFill,
+        maxLines: 4,
+        leading: Icon(Icons.error_outline_rounded, size: 20, color: c.danger),
+        onTap: onTap,
+      );
+    }
+    final (icon, color) = switch (w.severity) {
+      'warning' => (Icons.warning_amber_rounded, c.warning),
+      'info' => (Icons.info_outline_rounded, c.info),
+      _ => (Icons.rule_rounded, c.muted),
+    };
+    return _Line(
+      text: w.message,
+      leading: Icon(icon, size: 18, color: color),
+      onTap: onTap,
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({
+    super.key,
+    required this.text,
+    this.detail,
+    this.level,
+    this.leading,
+    this.fill,
+    this.maxLines = 2,
+    this.onTap,
+  });
+
+  final String text;
+  final String? detail;
+
+  /// The severity in words, so it never rests on color alone.
+  final String? level;
+  final Widget? leading;
+  final Color? fill;
+  final int maxLines;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final radius = BorderRadius.circular(NewLookMetrics.radius);
+    return Material(
+      color: fill ?? Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: fill == null ? 0 : 12,
+              vertical: fill == null ? 6 : 10,
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (level != null)
+                        Text(
+                          level!,
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: c.danger,
+                          ),
+                        ),
+                      Text(
+                        text,
+                        maxLines: maxLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.small.copyWith(
+                          color: c.text,
+                          fontWeight: level == null
+                              ? FontWeight.w400
+                              : FontWeight.w600,
+                        ),
+                      ),
+                      if (detail != null)
+                        Text(
+                          detail!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            color: c.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (onTap != null)
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.chevron_left_rounded
+                        : Icons.chevron_right_rounded,
+                    color: c.muted,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The alerts could not be read: said in words, never shown as "nothing".
+class _LoadProblem extends StatelessWidget {
+  const _LoadProblem({required this.hasOld, this.onRetry});
+
+  final bool hasOld;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('attention-failed'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      NLNotice(
+        text: context.tr(
+          hasOld
+              ? "Couldn't refresh the alerts. This list may be incomplete."
+              : "Couldn't load the alerts.",
+        ),
+        kind: NLNoticeKind.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      if (onRetry != null)
+        TextButton(
+          key: const ValueKey('attention-retry'),
+          onPressed: onRetry,
+          style: TextButton.styleFrom(
+            foregroundColor: context.nl.accent,
+            minimumSize: const Size(44, 36),
+          ),
+          child: Text(
+            context.tr('Retry'),
+            style: context.nlType.small.copyWith(
+              color: context.nl.accent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+class _Checking extends StatelessWidget {
+  const _Checking({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: context.tr('Loading the alerts'),
+    child: Column(
+      children: [
+        for (var i = 0; i < 2; i++)
+          Container(
+            height: 36,
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: context.nl.segmentTrack,
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            ),
+          ),
+      ],
+    ),
+  );
+}
