@@ -92,8 +92,13 @@ void main() {
     } else {
       expect(list.top, greaterThanOrEqualTo(post.bottom));
     }
-    // Someone else's post: no menu.
-    expect(find.byIcon(Icons.more_horiz), findsNothing);
+    // Someone else's post: Report and Block, no Edit or Delete.
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.reportPost), findsOneWidget);
+    expect(find.text(AppStrings.blockThisDoctor), findsOneWidget);
+    expect(find.text(AppStrings.edit), findsNothing);
+    expect(find.text(AppStrings.delete), findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 

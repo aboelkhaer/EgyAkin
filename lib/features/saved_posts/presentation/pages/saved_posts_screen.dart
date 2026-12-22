@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_posts_page.dart';
@@ -336,15 +337,28 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                 widget.currentDoctorModel,
                                             homeData: widget.homeDataModel,
                                           );
+                                          final moderation = ModerationTarget.ofPost(
+                                            feed,
+                                            widget.currentDoctorModel,
+                                          );
                                           if (!canManage) {
-                                            return const SizedBox.shrink();
+                                            return moderation == null
+                                                ? const SizedBox.shrink()
+                                                : PostModerationMenuButton(
+                                                    target: moderation,
+                                                    color: titleColor,
+                                                  );
                                           }
 
                                           void onSelected(String value) {
                                                     switch (value) {
-                                                      case 'Report':
-                                                        debugPrint(
-                                                            'Report clicked');
+                                                      case kReportMenuValue:
+                                                      case kBlockMenuValue:
+                                                        onModerationSelected(
+                                                          context,
+                                                          value,
+                                                          moderation,
+                                                        );
                                                         break;
                                                       case 'Edit':
                                                         navigatorKey
@@ -372,7 +386,10 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                   }
 
                                           if (context.isDesktopLayout) {
-                                            return DesktopPostMenuButton(onSelected: onSelected);
+                                            return DesktopPostMenuButton(
+                                              onSelected: onSelected,
+                                              moderation: moderation,
+                                            );
                                           }
 
                                           return PopupMenuButton<String>(
@@ -417,6 +434,10 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                             ),
                                                           ],
                                                         ),
+                                                      ),
+                                                      ...moderationMenuItems(
+                                                        context,
+                                                        moderation,
                                                       ),
                                                     ];
                                                   },

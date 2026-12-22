@@ -802,7 +802,8 @@ class SectionFormPage extends StatelessWidget {
                     _ => const SizedBox.shrink(),
                   },
                 ),
-          maxWidth: context.isDesktopLayout ? 960 : 720,
+          maxWidth: 720,
+          desktopMaxWidth: ContentWidth.wide,
           child: SectionFormView(
             episodeId: episodeId,
             sectionId: sectionId,

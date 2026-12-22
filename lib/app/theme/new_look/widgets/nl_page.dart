@@ -1,20 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../responsive/breakpoints.dart';
 import '../new_look_theme.dart';
 
-/// Frame for a signed-in form page on phone and tablet (change password,
-/// email verification): a plain bar with back and title, then the content
-/// centred at up to [maxWidth]. The page scrolls.
+/// Frame for a signed-in page (v4 screens, change password, email
+/// verification).
+///
+/// Phone and tablet: a plain bar with back and title, then the content
+/// centred at up to [maxWidth]. Desktop layout (≥ 900): no bar; the back
+/// button sits in the page header beside the title and [actions], and the
+/// content starts under the title at up to [desktopMaxWidth]. The page
+/// scrolls.
 class NLPageScaffold extends StatelessWidget {
   const NLPageScaffold({
     super.key,
     required this.title,
     required this.child,
     this.maxWidth = 520,
+    this.desktopMaxWidth,
     this.onBack,
     this.pinned,
+    this.actions = const [],
+    this.subtitle,
   });
+
+  /// Content width on desktop; defaults to [maxWidth]. Lists and tables
+  /// pass [ContentWidth.dashboard] to use the whole page.
+  final double? desktopMaxWidth;
+
+  /// Desktop only: buttons at the end of the header row.
+  final List<Widget> actions;
+
+  /// Desktop only: muted line under the title.
+  final String? subtitle;
 
   /// Stays under the title while the page scrolls.
   final Widget? pinned;
@@ -28,6 +47,7 @@ class NLPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isDesktopLayout) return _desktop(context);
     final c = context.nl;
     final type = context.nlType;
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -50,8 +70,9 @@ class NLPageScaffold extends StatelessWidget {
                   children: [
                     IconButton(
                       key: const ValueKey('nl-page-back'),
-                      tooltip: MaterialLocalizations.of(context)
-                          .backButtonTooltip,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
                       onPressed:
                           onBack ?? () => Navigator.of(context).maybePop(),
                       icon: Icon(Icons.arrow_back_rounded, color: c.text),
@@ -91,6 +112,210 @@ class NLPageScaffold extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _desktop(BuildContext context) {
+    final c = context.nl;
+    final width = desktopMaxWidth ?? maxWidth;
+    Widget framed(Widget child) => Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width),
+        child: child,
+      ),
+    );
+    return Scaffold(
+      backgroundColor: c.background,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              NLDesktopPageHeader.gutter,
+              24,
+              NLDesktopPageHeader.gutter,
+              16,
+            ),
+            child: framed(
+              NLDesktopPageHeader(
+                title: title,
+                subtitle: subtitle,
+                onBack: onBack,
+                actions: actions,
+              ),
+            ),
+          ),
+          if (pinned != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: NLDesktopPageHeader.gutter,
+              ),
+              child: framed(pinned!),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                NLDesktopPageHeader.gutter,
+                8,
+                NLDesktopPageHeader.gutter,
+                40,
+              ),
+              child: framed(child),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Desktop page header: a back button, the title (and a muted [subtitle])
+/// and [actions] at the end of the same row. Replaces the phone's top bar,
+/// so going back is part of the page.
+class NLDesktopPageHeader extends StatelessWidget {
+  const NLDesktopPageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.onBack,
+    this.actions = const [],
+    this.showBack = true,
+  });
+
+  /// Space between the page edges and the content on desktop.
+  static const double gutter = 40;
+
+  final String title;
+  final String? subtitle;
+
+  /// Defaults to `Navigator.maybePop`.
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+  final bool showBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      children: [
+        if (showBack) ...[
+          NLDesktopBackButton(
+            key: const ValueKey('nl-page-back'),
+            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(width: 16),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.heading2.copyWith(color: c.text),
+                ),
+              ),
+              if (subtitle != null && subtitle!.isNotEmpty)
+                Text(
+                  subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.small.copyWith(color: c.muted),
+                ),
+            ],
+          ),
+        ),
+        if (actions.isNotEmpty) ...[
+          const SizedBox(width: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: actions,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The desktop back button: a 44px outlined square at the start of a page
+/// header.
+class NLDesktopBackButton extends StatelessWidget {
+  const NLDesktopBackButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return SizedBox.square(
+      dimension: NewLookMetrics.minTap,
+      child: Tooltip(
+        message: MaterialLocalizations.of(context).backButtonTooltip,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            foregroundColor: c.text,
+            backgroundColor: c.surface,
+            side: BorderSide(color: c.hairline),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            ),
+          ),
+          child: Icon(
+            Icons.arrow_back_rounded,
+            size: 20,
+            semanticLabel: MaterialLocalizations.of(
+              context,
+            ).backButtonTooltip,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cards side by side on wide pages: as many columns of at least
+/// [minItemWidth] as fit (up to [maxColumns]), each card the same width.
+/// One column when the page is narrow.
+class NLCardGrid extends StatelessWidget {
+  const NLCardGrid({
+    super.key,
+    required this.children,
+    this.minItemWidth = 340,
+    this.maxColumns = 3,
+    this.spacing = 16,
+  });
+
+  final List<Widget> children;
+  final double minItemWidth;
+  final int maxColumns;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final fit = ((width + spacing) / (minItemWidth + spacing)).floor();
+        final columns = fit.clamp(1, maxColumns);
+        final item = (width - spacing * (columns - 1)) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final child in children) SizedBox(width: item, child: child),
+          ],
+        );
+      },
     );
   }
 }

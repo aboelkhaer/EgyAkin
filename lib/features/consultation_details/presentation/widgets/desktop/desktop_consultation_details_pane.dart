@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 import '../../../../../exports.dart';
@@ -11,6 +12,10 @@ const String _noReplyPlaceholder = 'No reply available remove this';
 /// patient, status and actions, the request text with the invited doctors,
 /// the replies and the reply box. The details screen owns the cubit and the
 /// actions; this widget only lays them out.
+///
+/// With [asPage] it is the whole page of a consultation opened on its own
+/// (from a notification or a patient): a back button starts the header, and
+/// on wide windows the request sits in a column beside the replies.
 class DesktopConsultationDetailsPane extends StatelessWidget {
   const DesktopConsultationDetailsPane({
     super.key,
@@ -31,7 +36,14 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     required this.onOutcome,
     required this.onAddComment,
     required this.onDoctorTap,
+    this.asPage = false,
   });
+
+  /// Page layout instead of the pane beside the consultations list.
+  final bool asPage;
+
+  /// Narrowest content width that puts the request beside the replies.
+  static const double twoColumnsFrom = 960;
 
   final GetConsultationDetailsModelResponse details;
   final String patientName;
@@ -64,6 +76,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     final replies = doctors
         .where((d) => d.reply != null && d.reply != _noReplyPlaceholder)
         .toList();
+    if (asPage) return _page(context, doctors, replies);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -84,6 +97,92 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     );
   }
 
+  Widget _page(
+    BuildContext context,
+    List<DoctorsConsultationDetailsModelResponse> doctors,
+    List<DoctorsConsultationDetailsModelResponse> replies,
+  ) {
+    final t = context.tokens;
+    Widget card(Widget child, {Key? key}) =>
+        AppCard(key: key, padding: EdgeInsets.zero, child: child);
+    final repliesCard = card(
+      key: const ValueKey('consultation-replies-card'),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [_replies(context, replies)],
+            ),
+          ),
+          if (_isOpen) _composer(context),
+        ],
+      ),
+    );
+    return ColoredBox(
+      color: t.page,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          NLDesktopPageHeader.gutter,
+          24,
+          NLDesktopPageHeader.gutter,
+          24,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(context),
+            const SizedBox(height: AppSpace.lg),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < twoColumnsFrom) {
+                    return card(
+                      key: const ValueKey('consultation-replies-card'),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: ListView(
+                              padding: EdgeInsets.zero,
+                              children: [
+                                _request(context, doctors),
+                                Divider(height: 1, color: t.divider),
+                                _replies(context, replies),
+                              ],
+                            ),
+                          ),
+                          if (_isOpen) _composer(context),
+                        ],
+                      ),
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 420,
+                        child: card(
+                          key: const ValueKey('consultation-request-card'),
+                          SingleChildScrollView(
+                            child: _request(context, doctors),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      Expanded(child: repliesCard),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _header(BuildContext context) {
     final t = context.tokens;
     final time = desktopTimeAgo(context, details.createdAt);
@@ -100,10 +199,19 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
       if (hospital.isNotEmpty) hospital,
     ].join(' · ');
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 12, 16),
+      padding: asPage
+          ? EdgeInsets.zero
+          : const EdgeInsetsDirectional.fromSTEB(20, 16, 12, 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (asPage) ...[
+            NLDesktopBackButton(
+              key: const ValueKey('consultation-back'),
+              onPressed: onClose,
+            ),
+            const SizedBox(width: AppSpace.lg),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,14 +228,16 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                   AppLink(
                     label: name,
                     onTap: onOpenPatient,
-                    style: AppText.cardTitle.copyWith(color: t.primaryText),
+                    style: (asPage ? AppText.pageTitle : AppText.cardTitle)
+                        .copyWith(color: t.primaryText),
                   )
                 else
                   Text(
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.cardTitle.copyWith(color: t.ink),
+                    style: (asPage ? AppText.pageTitle : AppText.cardTitle)
+                        .copyWith(color: t.ink),
                   ),
                 if (asked.isNotEmpty) ...[
                   const SizedBox(height: 2),
@@ -143,6 +253,8 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
           ),
           const SizedBox(width: AppSpace.md),
           Flexible(
+            // On the page the actions sit at the end of the row.
+            fit: asPage ? FlexFit.tight : FlexFit.loose,
             child: Wrap(
               alignment: WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -183,11 +295,12 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                     size: AppButtonSize.small,
                     onPressed: onAddDoctors,
                   ),
-                AppIconButton(
-                  icon: Icons.close_rounded,
-                  tooltip: context.tr(AppStrings.close),
-                  onPressed: onClose,
-                ),
+                if (!asPage)
+                  AppIconButton(
+                    icon: Icons.close_rounded,
+                    tooltip: context.tr(AppStrings.close),
+                    onPressed: onClose,
+                  ),
               ],
             ),
           ),
@@ -419,8 +532,9 @@ class _ReplyRow extends StatelessWidget {
             child: GestureDetector(
               onTap: onDoctorTap,
               child: AppInitialsAvatar(
-                name: '${reply.doctorFirstName ?? ''} ${reply.doctorLastName ?? ''}'
-                    .trim(),
+                name:
+                    '${reply.doctorFirstName ?? ''} ${reply.doctorLastName ?? ''}'
+                        .trim(),
                 size: 34,
               ),
             ),

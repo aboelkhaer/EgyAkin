@@ -693,4 +693,53 @@ void main() {
     expect(again, 1);
     await cubit.close();
   });
+
+  testWidgets('desktop: back and title start the page, body from the start', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var popped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AiFullPage(
+                    title: 'Review AI draft',
+                    child: SizedBox(
+                      key: ValueKey('ai-body'),
+                      width: double.infinity,
+                      height: 50,
+                    ),
+                  ),
+                ),
+              );
+              popped = true;
+            },
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('ai-page-back')), findsNothing);
+    expect(find.byKey(const ValueKey('nl-page-back')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('nl-page-back'))).dx,
+      40,
+    );
+    final body = find.byKey(const ValueKey('ai-body'));
+    expect(tester.getTopLeft(body).dx, 24);
+    expect(tester.getSize(body).width, 1300 - 48);
+
+    await tester.tap(find.byKey(const ValueKey('nl-page-back')));
+    await tester.pumpAndSettle();
+    expect(popped, isTrue);
+  });
 }

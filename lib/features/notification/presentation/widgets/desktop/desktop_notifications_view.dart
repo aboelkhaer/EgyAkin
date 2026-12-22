@@ -5,7 +5,8 @@ import 'package:egy_akin/features/notification/presentation/widgets/notification
 import '../../../../../exports.dart';
 
 /// Desktop notifications page (≥ 900px): title with the unread count, then
-/// one card with filter pills and the Today / Recent groups. The pills filter
+/// one card with filter pills and the Today / Recent groups; on wide pages
+/// the filters stand in their own column beside the list. The pills filter
 /// the notifications already loaded; Load more fetches the next page.
 class DesktopNotificationsView extends StatefulWidget {
   const DesktopNotificationsView({
@@ -103,6 +104,27 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
               final gutter = constraints.maxWidth >= 1000
                   ? AppSpace.xxl
                   : AppSpace.lg;
+              // Room for a filter column beside a full list.
+              final twoColumns = constraints.maxWidth - 2 * gutter >= 1000;
+              final list = AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!twoColumns) _buildPills(context, data),
+                    if (data == null)
+                      const Padding(
+                        padding: EdgeInsets.all(48),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2.4),
+                        ),
+                      )
+                    else
+                      ..._buildGroups(context, data),
+                    _buildFooter(context, cubit, data, isLoadingMore),
+                  ],
+                ),
+              );
               return SingleChildScrollView(
                 controller: widget.scrollController,
                 padding: EdgeInsets.fromLTRB(
@@ -114,7 +136,9 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                 child: Align(
                   alignment: AlignmentDirectional.topStart,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 920),
+                    constraints: BoxConstraints(
+                      maxWidth: twoColumns ? ContentWidth.wide : 920,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -136,27 +160,28 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                           ],
                         ),
                         const SizedBox(height: AppSpace.lg),
-                        AppCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                        if (twoColumns)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildPills(context, data),
-                              if (data == null)
-                                const Padding(
-                                  padding: EdgeInsets.all(48),
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.4,
-                                    ),
+                              SizedBox(
+                                width: 240,
+                                child: AppCard(
+                                  key: const ValueKey('notifications-filters'),
+                                  padding: EdgeInsets.zero,
+                                  child: _buildPills(
+                                    context,
+                                    data,
+                                    vertical: true,
                                   ),
-                                )
-                              else
-                                ..._buildGroups(context, data),
-                              _buildFooter(context, cubit, data, isLoadingMore),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpace.lg),
+                              Expanded(child: list),
                             ],
-                          ),
-                        ),
+                          )
+                        else
+                          list,
                       ],
                     ),
                   ),
@@ -171,51 +196,66 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
 
   Widget _buildPills(
     BuildContext context,
-    GetAllNotificationsModelResponse? data,
-  ) {
+    GetAllNotificationsModelResponse? data, {
+    bool vertical = false,
+  }) {
     final all = data == null
         ? const <NotificationsModel>[]
         : _known([...?data.todayRecords, ...?data.recentRecords?.data]);
     final unread = all.where((n) => n.read == false).length;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.tokens.divider)),
-      ),
-      child: Wrap(
-        spacing: AppSpace.sm,
-        runSpacing: AppSpace.sm,
-        children: [
-          AppFilterPill(
-            label: context.tr(AppStrings.all),
-            selected: !_unreadOnly && _category == null,
-            onTap: () => setState(() {
-              _unreadOnly = false;
-              _category = null;
-            }),
-          ),
-          AppFilterPill(
-            label: unread > 0
-                ? '${context.tr(AppStrings.markAsUnread)} $unread'
-                : context.tr(AppStrings.markAsUnread),
-            selected: _unreadOnly,
-            onTap: () => setState(() {
-              _unreadOnly = true;
-              _category = null;
-            }),
-          ),
-          for (final c in _pillCategories)
-            AppFilterPill(
-              label: context.tr(c.filterLabel!),
-              selected: _category == c,
-              onTap: () => setState(() {
-                _unreadOnly = false;
-                _category = c;
-              }),
+    Widget layout(List<Widget> pills) => vertical
+        ? Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final p in pills) ...[
+                  p,
+                  if (p != pills.last) const SizedBox(height: AppSpace.sm),
+                ],
+              ],
             ),
-        ],
+          )
+        : Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.tokens.divider)),
+            ),
+            child: Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: pills,
+            ),
+          );
+    return layout([
+      AppFilterPill(
+        label: context.tr(AppStrings.all),
+        selected: !_unreadOnly && _category == null,
+        onTap: () => setState(() {
+          _unreadOnly = false;
+          _category = null;
+        }),
       ),
-    );
+      AppFilterPill(
+        label: unread > 0
+            ? '${context.tr(AppStrings.markAsUnread)} $unread'
+            : context.tr(AppStrings.markAsUnread),
+        selected: _unreadOnly,
+        onTap: () => setState(() {
+          _unreadOnly = true;
+          _category = null;
+        }),
+      ),
+      for (final c in _pillCategories)
+        AppFilterPill(
+          label: context.tr(c.filterLabel!),
+          selected: _category == c,
+          onTap: () => setState(() {
+            _unreadOnly = false;
+            _category = c;
+          }),
+        ),
+    ]);
   }
 
   List<Widget> _buildGroups(

@@ -1,11 +1,23 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 
-/// Desktop ••• button on a post the doctor can manage. It opens the small
-/// menu under the button and passes 'Edit' or 'Delete' to [onSelected],
-/// the same values as the phone popup menu.
+/// Desktop ••• button on a post. It opens the small menu under the button and
+/// passes 'Edit', 'Delete', 'Report' or 'Block' to [onSelected], the same
+/// values as the phone popup menu.
 class DesktopPostMenuButton extends StatelessWidget {
-  const DesktopPostMenuButton({super.key, required this.onSelected});
+  const DesktopPostMenuButton({
+    super.key,
+    required this.onSelected,
+    this.canManage = true,
+    this.moderation,
+  });
+
+  /// Edit and Delete.
+  final bool canManage;
+
+  /// Report and Block, on someone else's post.
+  final ModerationTarget? moderation;
 
   final ValueChanged<String> onSelected;
 
@@ -20,17 +32,24 @@ class DesktopPostMenuButton extends StatelessWidget {
             context: button,
             anchor: button,
             items: [
-              AppMenuItem(
-                value: 'Edit',
-                label: context.tr(AppStrings.edit),
-                icon: Icons.edit_outlined,
-              ),
-              AppMenuItem(
-                value: 'Delete',
-                label: context.tr(AppStrings.delete),
-                icon: Icons.delete_outline,
-                destructive: true,
-                dividerBefore: true,
+              if (canManage) ...[
+                AppMenuItem(
+                  value: 'Edit',
+                  label: context.tr(AppStrings.edit),
+                  icon: Icons.edit_outlined,
+                ),
+                AppMenuItem(
+                  value: 'Delete',
+                  label: context.tr(AppStrings.delete),
+                  icon: Icons.delete_outline,
+                  destructive: true,
+                  dividerBefore: true,
+                ),
+              ],
+              ...desktopModerationMenuItems(
+                context,
+                moderation,
+                dividerBefore: canManage,
               ),
             ],
           );

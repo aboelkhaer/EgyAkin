@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -99,6 +100,10 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                 final isHighlighted =
                     replyModel.id.toString() == highlightedCommentId;
                 final isOwn = _isOwnAuthor();
+                final moderation = ModerationTarget.ofComment(
+                  replyModel,
+                  currentDoctorModel,
+                );
                 final displayDoctor = resolveDoctorForAvatar(
                       replyModel.doctor ??
                           (isOwn ? currentDoctorModel : null),
@@ -185,7 +190,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (_canManage())
+                          if (_canManage() || moderation != null)
                             deleting
                                 ? Padding(
                                     padding: EdgeInsetsDirectional.only(
@@ -213,7 +218,14 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                           isDark),
                                     ),
                                     onSelected: (value) {
-                                      if (value != 'Delete') return;
+                                      if (value != 'Delete') {
+                                        onModerationSelected(
+                                          context,
+                                          value,
+                                          moderation,
+                                        );
+                                        return;
+                                      }
                                       showDeleteFeedCommentDialog(
                                         context: context,
                                         isReply: true,
@@ -231,27 +243,32 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       );
                                     },
                                     itemBuilder: (context) => [
-                                      PopupMenuItem(
-                                        value: 'Delete',
-                                        child: Row(
-                                          children: [
-                                            Icon(
-                                              Icons.delete_outline_rounded,
-                                              size: 18.sp,
-                                              color:
-                                                  HomeDashboardColors.danger,
-                                            ),
-                                            SizedBox(width: 8.w),
-                                            Text(
-                                              context.tr(AppStrings.delete),
-                                              style: TextStyle(
-                                                color: HomeDashboardColors
-                                                    .danger,
-                                                fontWeight: FontWeight.w600,
+                                      if (_canManage())
+                                        PopupMenuItem(
+                                          value: 'Delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.delete_outline_rounded,
+                                                size: 18.sp,
+                                                color:
+                                                    HomeDashboardColors.danger,
                                               ),
-                                            ),
-                                          ],
+                                              SizedBox(width: 8.w),
+                                              Text(
+                                                context.tr(AppStrings.delete),
+                                                style: TextStyle(
+                                                  color: HomeDashboardColors
+                                                      .danger,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
+                                      ...moderationMenuItems(
+                                        context,
+                                        moderation,
                                       ),
                                     ],
                                   ),

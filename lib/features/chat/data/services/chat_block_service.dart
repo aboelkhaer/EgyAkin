@@ -16,6 +16,13 @@ class ChatBlockService {
   final Set<int> _blockedIds = {};
   List<ChatUserModel> _blockedUsers = const [];
 
+  static final StreamController<int> _blockedEvents =
+      StreamController<int>.broadcast();
+
+  /// The id of each doctor right after **you** block them, so open community
+  /// lists can drop their posts and comments.
+  static Stream<int> get onBlocked => _blockedEvents.stream;
+
   /// Bumps whenever the blocked set / list changes (inbox badges, chat UI).
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
@@ -76,6 +83,8 @@ class ChatBlockService {
       }
       _bump();
       unawaited(refresh());
+      // After the caller's own code, which may still need its context.
+      Timer.run(() => _blockedEvents.add(userId));
       return const Right(null);
     } catch (e) {
       return Left(ErrorHandler.handle(e).failure);

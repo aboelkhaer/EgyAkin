@@ -228,6 +228,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
     };
     return AiFullPage(
       title: context.tr('Guided discharge'),
+      desktopMaxWidth: ContentWidth.reading,
       child: ListView(padding: const EdgeInsets.all(16), children: [body]),
     );
   }

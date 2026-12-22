@@ -189,10 +189,16 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
           consultDetails.doctorId.toString() !=
               widget.currentDoctorModel.id.toString());
 
-  Widget _buildDesktop(BuildContext context, ConsultationDetailsCubit cubit) {
+  /// [asPage]: opened on its own on desktop (not beside the list), so it
+  /// fills the page and the back button closes it.
+  Widget _buildDesktop(
+    BuildContext context,
+    ConsultationDetailsCubit cubit, {
+    bool asPage = false,
+  }) {
     final t = context.tokens;
     return Material(
-      color: t.surface,
+      color: asPage ? t.page : t.surface,
       child: BlocConsumer<ConsultationDetailsCubit, ConsultationDetailsState>(
         listener: (context, state) => _onStateChanged(context, state, cubit),
         builder: (context, state) {
@@ -231,7 +237,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                 ),
                 onToggleLock: _toggleConsultationLock,
                 onAddDoctors: () => _openAddDoctorsPanel(consultDetails),
-                onClose: widget.onClose ?? () {},
+                asPage: asPage,
+                onClose: widget.onClose ??
+                    (asPage ? () => Navigator.of(context).maybePop() : () {}),
                 onOpenPatient: patientId == null
                     ? null
                     : () => _openPatientById(patientId),
@@ -373,6 +381,9 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   Widget build(BuildContext context) {
     final cubit = ConsultationDetailsCubit.get(context);
     if (widget.embedded) return _buildDesktop(context, cubit);
+    if (context.isDesktopLayout) {
+      return _buildDesktop(context, cubit, asPage: true);
+    }
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
