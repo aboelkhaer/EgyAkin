@@ -9,6 +9,7 @@ import 'package:egy_akin/app/shared/functions/select_question_has_displayable_an
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_file_utils.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
+import 'package:egy_akin/app/utilities/browser_jpeg.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/add_patient/data/models/get_patient_history_for_add_patient.dart';
@@ -26,6 +27,7 @@ import 'package:egy_akin/features/patient_section_details/domain/usecases/update
 import 'package:egy_akin/features/patient_section_details/presentation/cubit/patient_section_details_state.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/models/repeatable_reading_entry.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWasm;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image/image.dart' as img;
@@ -1005,6 +1007,18 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
             fileName.endsWith('.bmp') ||
             fileName.endsWith('.tiff') ||
             fileName.endsWith('.webp')) {
+          if (kIsWasm) {
+            // The image package cannot decode here; the browser does it. A
+            // picture it cannot read is sent as it is.
+            final bytes = await LocalFiles.readBytes(file);
+            final jpeg = await browserJpeg(bytes, quality: 40);
+            filesList.add({
+              'file_name': fileName,
+              'file_data': base64Encode(jpeg ?? bytes),
+            });
+            continue;
+          }
+
           // Read the image from the file
           img.Image? image = img.decodeImage(await LocalFiles.readBytes(file));
 
