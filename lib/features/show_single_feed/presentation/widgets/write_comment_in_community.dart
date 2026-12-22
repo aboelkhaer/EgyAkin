@@ -83,14 +83,15 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     super.dispose();
   }
 
-  /// The server refuses a comment by a case's doctor that may identify the
-  /// patient: the words come back to be corrected, with the reason.
+  /// A comment or reply that was not sent (a word the community does not
+  /// allow, a case's patient named, no connection): the words come back to be
+  /// corrected, with the reason.
   void _giveBackRefused(
     ShowSingleFeedCubit cubit,
     String text,
     List<Mention> mentions,
   ) {
-    if (!mounted || !(widget.feed.casePost?.isCase ?? false)) return;
+    if (!mounted) return;
     final reason = cubit.state.maybeWhen(
       orElse: () => '',
       loaded: (_, __, ___, ____, _____, message, ______, _______, ________,
