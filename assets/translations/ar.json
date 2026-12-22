@@ -1194,7 +1194,7 @@
   "User unblocked": "تم إلغاء حظر المستخدم",
   "Blocked users": "المستخدمون المحظورون",
   "No blocked users": "لا يوجد مستخدمون محظورون",
-  "People you block in private chats will appear here.": "سيظهر هنا الأشخاص الذين تحظرهم في المحادثات الخاصة.",
+  "Doctors you block will appear here.": "سيظهر هنا الأطباء الذين تحظرهم.",
   "You can't message this user": "لا يمكنك مراسلة هذا المستخدم",
   "This member has been blocked": "تم حظر هذا العضو",
   "You won’t be able to message each other in this private chat.": "لن تتمكنا من مراسلة بعضكما في هذه المحادثة الخاصة.",
@@ -2077,5 +2077,18 @@
   "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "يوجد دواء مكتوب يدويًا وغير مرتبط بقائمة الأدوية، فلا تستطيع قواعد الأدوية قراءته.",
   "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "عدد الأدوية المكتوبة يدويًا وغير المرتبطة بقائمة الأدوية: {count}، ولا تستطيع قواعد الأدوية قراءتها.",
   "Age · Sex": "السن · النوع",
-  "Type the full ID. The search starts by itself and the file shows here.": "اكتب الرقم كاملًا. البحث يبدأ لوحده والملف يظهر هنا."
+  "Type the full ID. The search starts by itself and the file shows here.": "اكتب الرقم كاملًا. البحث يبدأ لوحده والملف يظهر هنا.",
+  "Report post": "الإبلاغ عن المنشور",
+  "Report comment": "الإبلاغ عن التعليق",
+  "Block this doctor": "حظر هذا الطبيب",
+  "Why are you reporting this? The doctor will not know who reported it.": "ما سبب الإبلاغ؟ لن يعرف الطبيب من أبلغ عنه.",
+  "More details (optional)": "تفاصيل إضافية (اختياري)",
+  "Tell us what is wrong": "اشرح لنا المشكلة",
+  "Choose a reason first": "اختر سببًا أولًا",
+  "Write a short note for this reason": "اكتب ملاحظة قصيرة لهذا السبب",
+  "Send report": "إرسال البلاغ",
+  "Thank you. Our team will review your report.": "شكرًا لك. سيراجع فريقنا بلاغك.",
+  "Too many reports. Wait a minute and try again.": "بلاغات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "Doctor blocked. Their posts and comments are hidden, and private chat is off.": "تم حظر الطبيب. أُخفيت منشوراته وتعليقاته وتوقفت المحادثة الخاصة بينكما.",
+  "Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat.": "ستختفي منشوراته وتعليقاته عندك، ولن تتمكنا من مراسلة بعضكما في المحادثة الخاصة."
 }

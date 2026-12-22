@@ -1,10 +1,12 @@
 
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
 
 import '../../../../exports.dart';
 
-class AllDoctorPostsCubit extends Cubit<AllDoctorPostsState> {
+class AllDoctorPostsCubit extends Cubit<AllDoctorPostsState>
+    with BlockedDoctorListener<AllDoctorPostsState> {
   AllDoctorPostsCubit(
       this._getAllDoctorPostsUsecase,
       this._addLikeOnPostUsecase,
@@ -12,7 +14,9 @@ class AllDoctorPostsCubit extends Cubit<AllDoctorPostsState> {
       this._deletePostInFeedsUsecase,
       this._addVoteAndUnvoteUsecase,
       this._addOptionOnPollUsecase)
-      : super(const AllDoctorPostsState.initial());
+      : super(const AllDoctorPostsState.initial()) {
+    listenForBlockedDoctors();
+  }
   static AllDoctorPostsCubit get(context) => BlocProvider.of(context);
   final GetAllDoctorPostsUsecase _getAllDoctorPostsUsecase;
   final AddLikeOnPostUsecase _addLikeOnPostUsecase;
@@ -29,6 +33,30 @@ class AllDoctorPostsCubit extends Cubit<AllDoctorPostsState> {
   final Map<int, int?> postSelectedOption = {};
 
   int changeCounter = 0;
+
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.response.data;
+          final posts = page?.data ?? const <PostCommunityModel>[];
+          final kept =
+              posts.where((post) => post.doctor?.id != doctorId).toList();
+          if (page == null || kept.length == posts.length) return value;
+          return value.copyWith(
+            response: value.response.copyWith(
+              data: page.copyWith(data: kept),
+            ),
+            snackBarMessage: '',
+            dialogMessage: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+  }
 
   getAllDoctorPosts(String doctorId) async {
     emit(const AllDoctorPostsState.loading());

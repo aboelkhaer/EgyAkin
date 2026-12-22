@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/community_groups_local_sync.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
@@ -27,7 +28,8 @@ void _notifySocialGroupInboxRemoved(String groupId) {
   } catch (_) {}
 }
 
-class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState> {
+class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState>
+    with BlockedDoctorListener<GroupDetailsInCommunityState> {
   GroupDetailsInCommunityCubit(
       this._getGroupDetailsInCommunityUsecase,
       this._leaveGroupInCommunityUsecase,
@@ -38,7 +40,9 @@ class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState> {
       this._addVoteAndUnvoteUsecase,
       this._addOptionOnPollUsecase,
       this._acceptOrDeclineMemberInGroupUsecase)
-      : super(const GroupDetailsInCommunityState.initial());
+      : super(const GroupDetailsInCommunityState.initial()) {
+    listenForBlockedDoctors();
+  }
   static GroupDetailsInCommunityCubit get(context) => BlocProvider.of(context);
 
   final GetGroupDetailsInCommunityUsecase _getGroupDetailsInCommunityUsecase;
@@ -59,6 +63,7 @@ class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState> {
   bool isLoadingMoreForScroll = false;
   bool isLastPage = false;
   int _currentPage = 1;
+  String? _groupId;
 
   void _resetPagination() {
     _currentPage = 1;
@@ -66,7 +71,40 @@ class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState> {
     isLoadingMoreForScroll = false;
   }
 
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    String? reloadGroupId;
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.groupDetails.data?.posts;
+          final posts = page?.data ?? const <PostCommunityModel>[];
+          final kept =
+              posts.where((post) => post.doctor?.id != doctorId).toList();
+          if (page == null || kept.length == posts.length) return value;
+          if (kept.length < kReloadBelowPosts && !isLastPage) {
+            reloadGroupId = _groupId;
+          }
+          return value.copyWith(
+            groupDetails: value.groupDetails.copyWith(
+              data: value.groupDetails.data?.copyWith(
+                posts: page.copyWith(data: kept),
+              ),
+            ),
+            snackBarMessage: '',
+            dialogMessage: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+    final groupId = reloadGroupId;
+    if (groupId != null) getGroupDetails(groupId);
+  }
+
   getGroupDetails(String groupId) async {
+    _groupId = groupId;
     emit(const GroupDetailsInCommunityState.loading());
     _resetPagination();
     final result = await _getGroupDetailsInCommunityUsecase.execute(

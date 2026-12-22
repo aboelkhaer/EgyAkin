@@ -1,9 +1,11 @@
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
 
 import '../../../../exports.dart';
 
-class SavedPostsCubit extends Cubit<SavedPostsState> {
+class SavedPostsCubit extends Cubit<SavedPostsState>
+    with BlockedDoctorListener<SavedPostsState> {
   SavedPostsCubit(
       this._getSavedPostsUsecase,
       this._addLikeOnPostUsecase,
@@ -11,7 +13,9 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
       this._deletePostInFeedsUsecase,
       this._addVoteAndUnvoteUsecase,
       this._addOptionOnPollUsecase)
-      : super(const SavedPostsState.initial());
+      : super(const SavedPostsState.initial()) {
+    listenForBlockedDoctors();
+  }
   static SavedPostsCubit get(context) => BlocProvider.of(context);
 
   final GetSavedPostsUsecase _getSavedPostsUsecase;
@@ -29,6 +33,7 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
   final Map<int, int?> postSelectedOption = {};
 
   int changeCounter = 0;
+  String _doctorId = '';
 
   bool get hasLoadedList => state.maybeWhen(
         loaded: (_, __, ___, ____, _____, ______, _______) => true,
@@ -108,7 +113,36 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
     );
   }
 
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    var reload = false;
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.response.data;
+          final posts = page?.data ?? const <PostCommunityModel>[];
+          final kept =
+              posts.where((post) => post.doctor?.id != doctorId).toList();
+          if (page == null || kept.length == posts.length) return value;
+          reload = kept.length < kReloadBelowPosts &&
+              (page.lastPage ?? 1) > currentPage;
+          return value.copyWith(
+            response: value.response.copyWith(
+              data: page.copyWith(data: kept),
+            ),
+            snackBarMessage: '',
+            dialogMessage: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+    if (reload) getSavedPosts(_doctorId);
+  }
+
   Future<void> getSavedPosts(String doctorId) async {
+    _doctorId = doctorId;
     emit(const SavedPostsState.loading());
     currentPage = 1;
     isLastPage = false;

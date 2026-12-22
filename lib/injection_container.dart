@@ -58,6 +58,7 @@ import 'features/v4_completeness/data/completeness_repository.dart';
 import 'features/v4_patient_api/patient_api_v4.dart';
 import 'features/v4_medications/data/medications_api.dart';
 import 'features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/community_moderation/data/community_report_api.dart';
 import 'features/v4_report/data/report_api.dart';
 import 'features/v4_medications/data/templates_api.dart';
 import 'features/v4_ai_entry/data/ai_draft_api.dart';
@@ -525,6 +526,9 @@ Future<void> diInit() async {
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
   sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));
   sl.registerLazySingleton<ReportApi>(() => DioReportApi(sl()));
+  sl.registerLazySingleton<CommunityReportApi>(
+    () => DioCommunityReportApi(sl()),
+  );
   sl.registerLazySingleton<TemplatesApi>(() => DioTemplatesApi(sl()));
   sl.registerLazySingleton<AiDraftApi>(() => DioAiDraftApi(sl()));
   sl.registerLazySingleton<InsightsApi>(() => DioInsightsApi(sl()));

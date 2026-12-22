@@ -1,9 +1,12 @@
+import 'dart:math' as math;
 
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_id_usecase.dart';
 
 import '../../../../exports.dart';
 
-class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState> {
+class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
+    with BlockedDoctorListener<ShowSingleFeedState> {
   ShowSingleFeedCubit(
       this._getCommentsInCommunityUsecase,
       this._addLikeOrUnlikeOnCommentInCommunityUsecase,
@@ -13,7 +16,9 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState> {
       this._addVoteAndUnvoteUsecase,
       this._addOptionOnPollUsecase,
       this._getPostByIdUsecase)
-      : super(const ShowSingleFeedState.initial());
+      : super(const ShowSingleFeedState.initial()) {
+    listenForBlockedDoctors();
+  }
   static ShowSingleFeedCubit get(context) => BlocProvider.of(context);
 
   final GetCommentsInCommunityUsecase _getCommentsInCommunityUsecase;
@@ -89,6 +94,65 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState> {
       }
     }
     return resolved;
+  }
+
+  /// Drops the doctor's comments (with the replies under them) and replies.
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    bool by(CommentModelInCommunity c) =>
+        (c.doctor?.id ?? c.doctorId) == doctorId;
+    final target = commentToReply;
+    if (target != null && by(target)) {
+      commentToReply = null;
+      replyAnchorTopPadding = 0;
+    }
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.commentsResponse.data;
+          if (page == null) return value;
+          var removed = 0;
+          final kept = <CommentModelInCommunity>[];
+          for (final comment in page.data ?? const <CommentModelInCommunity>[]) {
+            final replies =
+                comment.replies ?? const <CommentModelInCommunity>[];
+            if (by(comment)) {
+              removed += 1 + (comment.repliesCount ?? replies.length);
+              continue;
+            }
+            final left = replies.where((reply) => !by(reply)).toList();
+            final gone = replies.length - left.length;
+            removed += gone;
+            kept.add(
+              gone == 0
+                  ? comment
+                  : comment.copyWith(
+                      replies: left,
+                      repliesCount: math.max(
+                        left.length,
+                        (comment.repliesCount ?? replies.length) - gone,
+                      ),
+                    ),
+            );
+          }
+          if (removed == 0) return value;
+          return value.copyWith(
+            commentsResponse: value.commentsResponse.copyWith(
+              data: page.copyWith(data: kept),
+            ),
+            feed: value.feed.copyWith(
+              commentsCount: math.max(
+                0,
+                (value.feed.commentsCount ?? removed) - removed,
+              ),
+            ),
+            message: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
   }
 
   void clearReplyTarget({bool refresh = true}) {

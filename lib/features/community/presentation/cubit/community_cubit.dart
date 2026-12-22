@@ -1,11 +1,13 @@
 import 'dart:developer';
 
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
 
 import '../../../../exports.dart';
 
-class CommunityCubit extends Cubit<CommunityState> {
+class CommunityCubit extends Cubit<CommunityState>
+    with BlockedDoctorListener<CommunityState> {
   CommunityCubit(
     this._getAllFeedsUsecase,
     this._addLikeOnPostUsecase,
@@ -13,7 +15,9 @@ class CommunityCubit extends Cubit<CommunityState> {
     this._deletePostInFeedsUsecase,
     this._addVoteAndUnvoteUsecase,
     this._addOptionOnPollUsecase,
-  ) : super(const CommunityState.initial());
+  ) : super(const CommunityState.initial()) {
+    listenForBlockedDoctors();
+  }
   static CommunityCubit get(context) => BlocProvider.of(context);
   final GetAllFeedsUsecase _getAllFeedsUsecase;
   final AddLikeOnPostUsecase _addLikeOnPostUsecase;
@@ -354,6 +358,33 @@ class CommunityCubit extends Cubit<CommunityState> {
     try {
       sl<TrendingCubit>().decrementHashtags(tags);
     } catch (_) {}
+  }
+
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    var reload = false;
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.feedsResponse.data;
+          final posts = page?.data ?? const <PostCommunityModel>[];
+          final kept =
+              posts.where((post) => post.doctor?.id != doctorId).toList();
+          if (page == null || kept.length == posts.length) return value;
+          reload = kept.length < kReloadBelowPosts &&
+              (page.lastPage ?? 1) > _currentPage;
+          return value.copyWith(
+            feedsResponse: value.feedsResponse.copyWith(
+              data: page.copyWith(data: kept),
+            ),
+            message: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+    if (reload) getAllFeeds();
   }
 
   /// Drops the post from the list after the exit animation completes.
