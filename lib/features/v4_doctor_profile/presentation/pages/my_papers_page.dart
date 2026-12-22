@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -134,6 +135,7 @@ class _MyPapersPageState extends State<MyPapersPage> {
     return NLPageScaffold(
       title: context.tr('My papers'),
       maxWidth: 760,
+      desktopMaxWidth: ContentWidth.wide,
       child: mine != null
           ? _body(context, mine)
           : error == null
@@ -227,12 +229,18 @@ class _MyPapersPageState extends State<MyPapersPage> {
     return LayoutBuilder(
       builder: (context, box) => box.maxWidth < 520
           ? Column(children: [find, const SizedBox(height: 8), add])
-          : Row(
-              children: [
-                Expanded(flex: 3, child: find),
-                const SizedBox(width: 12),
-                Expanded(flex: 2, child: add),
-              ],
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Row(
+                  children: [
+                    Expanded(flex: 3, child: find),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: add),
+                  ],
+                ),
+              ),
             ),
     );
   }

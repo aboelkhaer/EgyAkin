@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -147,6 +148,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
         return NLPageScaffold(
           title: context.tr(_cubit.isMine ? 'My profile' : 'Doctor profile'),
           maxWidth: 1100,
+          desktopMaxWidth: ContentWidth.dashboard,
           child: profile != null
               ? _profile(context, profile)
               : problem == null

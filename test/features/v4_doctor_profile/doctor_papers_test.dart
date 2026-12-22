@@ -125,6 +125,18 @@ void main() {
     }
   }
 
+  testWidgets('a wide window keeps the search beside its results', (
+    tester,
+  ) async {
+    await pumpProfile(tester, page(), size: const Size(1200, 900));
+    await tapKey(tester, 'papers-find');
+    await tapKey(tester, 'papers-search');
+    expect(
+      tester.getTopLeft(byKey('found-35111222')).dx,
+      greaterThan(tester.getTopRight(byKey('papers-search')).dx),
+    );
+  });
+
   group('my papers', () {
     testWidgets('a PubMed paper opens; one typed by hand is edited', (
       tester,

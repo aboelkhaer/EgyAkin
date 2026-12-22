@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -111,6 +112,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     return NLPageScaffold(
       title: context.tr('Who sees my profile'),
       maxWidth: 640,
+      desktopMaxWidth: ContentWidth.wide,
       child: BlocBuilder<DoctorProfileCubit, DoctorProfileState>(
         bloc: widget.cubit,
         builder: (context, state) {
@@ -118,14 +120,30 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
           if (settings == null) {
             return const ProfileSkeleton(heights: [160, 320]);
           }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _publicCard(context, settings),
-              const SizedBox(height: 16),
-              _sectionsCard(context, settings),
-              ?_challengeCard(context, settings),
-            ],
+          final public = _publicCard(context, settings);
+          final sections = [
+            _sectionsCard(context, settings),
+            ?_challengeCard(context, settings),
+          ];
+          return LayoutBuilder(
+            builder: (context, box) => box.maxWidth < 760
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [public, const SizedBox(height: 16), ...sections],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: public),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: sections,
+                        ),
+                      ),
+                    ],
+                  ),
           );
         },
       ),

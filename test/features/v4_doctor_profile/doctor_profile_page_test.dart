@@ -533,6 +533,15 @@ void main() {
     bool isOn(WidgetTester tester, String key) =>
         tester.widget<Switch>(byKey(key)).value;
 
+    testWidgets('its cards are side by side on a wide window', (tester) async {
+      await open(tester, size: _desktop);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(byKey('visibility-sections')).dx,
+        greaterThan(tester.getTopRight(byKey('visibility-public')).dx),
+      );
+    });
+
     testWidgets('a part is hidden and shown one at a time', (tester) async {
       await open(tester);
       expect(isOn(tester, 'visibility-research-switch'), isFalse);

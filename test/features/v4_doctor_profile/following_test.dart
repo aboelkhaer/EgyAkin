@@ -120,6 +120,19 @@ void main() {
       });
     }
 
+    testWidgets('doctors are side by side on a wide window', (tester) async {
+      api.pages[FollowList.followers] = [
+        [_doctor(1), _doctor(2)],
+      ];
+      await pumpProfile(tester, page(), size: const Size(1440, 900));
+      final (first, second) = (
+        tester.getTopLeft(byKey('doctor-1')),
+        tester.getTopLeft(byKey('doctor-2')),
+      );
+      expect(second.dy, first.dy);
+      expect(second.dx, greaterThan(first.dx));
+    });
+
     testWidgets('more pages join without repeating anyone', (tester) async {
       api.pages[FollowList.followers] = [
         [_doctor(1), _doctor(2)],

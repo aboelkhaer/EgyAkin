@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -52,6 +53,9 @@ class FindPapersPage extends StatefulWidget {
 }
 
 class _FindPapersPageState extends State<FindPapersPage> {
+  /// From this width the search stays beside its results.
+  static const _twoColumns = 860.0;
+
   final _form = GlobalKey<FormState>();
   late final _orcid = TextEditingController(text: widget.mine.search.orcid);
   late final _name = TextEditingController(text: widget.mine.search.name);
@@ -166,13 +170,34 @@ class _FindPapersPageState extends State<FindPapersPage> {
     final page = NLPageScaffold(
       title: context.tr('Find my papers'),
       maxWidth: 760,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _searchCard(context),
-          const SizedBox(height: 16),
-          ..._answer(context),
-        ],
+      desktopMaxWidth: ContentWidth.wide,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final search = _searchCard(context);
+          if (box.maxWidth < _twoColumns) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                search,
+                const SizedBox(height: 16),
+                ..._answer(context),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: 400, child: search),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: _answer(context),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (_ticked.isEmpty) return page;
@@ -201,12 +226,22 @@ class _FindPapersPageState extends State<FindPapersPage> {
       ),
       child: SafeArea(
         top: false,
-        child: Center(
+        child: Align(
+          alignment: context.isDesktopLayout
+              ? AlignmentDirectional.centerStart
+              : Alignment.center,
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
+            constraints: BoxConstraints(
+              maxWidth: context.isDesktopLayout ? 480 : 800,
+            ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.isDesktopLayout
+                    ? NLDesktopPageHeader.gutter
+                    : 20,
+                vertical: 12,
+              ),
               child: NLPrimaryButton(
                 key: const ValueKey('papers-confirm'),
                 label: context

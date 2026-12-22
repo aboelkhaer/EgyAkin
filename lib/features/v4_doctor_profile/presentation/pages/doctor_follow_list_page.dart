@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,7 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
     return NLPageScaffold(
       title: titles[_list.index],
       maxWidth: 680,
+      desktopMaxWidth: ContentWidth.dashboard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -127,6 +129,14 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
       ),
     );
   }
+
+  Widget _row(DoctorCard doctor) => DoctorCardRow(
+    key: ValueKey('doctor-${doctor.id}'),
+    api: widget.api,
+    doctor: doctor,
+    source: _list.name,
+    onOpen: widget.onOpenDoctor,
+  );
 
   List<Widget> _body(BuildContext context) {
     final c = context.nl;
@@ -168,24 +178,33 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
       ];
     }
     return [
-      NLCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      if (context.isDesktopLayout)
+        NLCardGrid(
+          minItemWidth: 380,
           children: [
-            for (final (i, doctor) in _doctors.indexed) ...[
-              if (i > 0) Divider(height: 1, color: c.hairline),
-              DoctorCardRow(
-                key: ValueKey('doctor-${doctor.id}'),
-                api: widget.api,
-                doctor: doctor,
-                source: _list.name,
-                onOpen: widget.onOpenDoctor,
+            for (final doctor in _doctors)
+              NLCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: _row(doctor),
               ),
-            ],
           ],
+        )
+      else
+        NLCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, doctor) in _doctors.indexed) ...[
+                if (i > 0) Divider(height: 1, color: c.hairline),
+                _row(doctor),
+              ],
+            ],
+          ),
         ),
-      ),
       if (_loading)
         const Padding(
           padding: EdgeInsets.all(20),
