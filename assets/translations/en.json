@@ -2331,5 +2331,7 @@
   "Stop the link": "Stop the link",
   "The link no longer opens the report.": "The link no longer opens the report.",
   "Couldn't stop the link. Try again.": "Couldn't stop the link. Try again.",
-  "Turned off": "Turned off"
+  "Turned off": "Turned off",
+  "No longer asked": "No longer asked",
+  "Old answers, to read only. They are not counted.": "Old answers, to read only. They are not counted."
 }

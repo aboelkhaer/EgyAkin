@@ -323,6 +323,28 @@ void main() {
     expect(tester.takeException(), isNull);
   }, variant: _looks);
 
+  testWidgets('answers of questions no longer asked are read only', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester);
+    await _openHistory(tester);
+
+    expect(find.byKey(const ValueKey('old-answers-1')), findsOneWidget);
+    expect(find.text('Smoking before 2020'), findsOneWidget);
+    expect(find.byKey(const ValueKey('other-answer-331')), findsNothing);
+    final option = find.byKey(const ValueKey('option-331-No'));
+    await tester.ensureVisible(option);
+    await tester.pumpAndSettle();
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+    expect(cubit.state.drafts['7'] ?? const {}, isEmpty);
+
+    final section = cubit.state.formOf('7')!.sections.first;
+    expect(section.allQuestions.map((q) => q.id), isNot(contains('331')));
+    expect(section.withAnswers(const {}).oldAnswers, hasLength(1));
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
+
   testWidgets('All normal fills empty answers and Undo clears them', (
     tester,
   ) async {
