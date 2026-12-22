@@ -225,4 +225,132 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await cubit.close();
   });
+
+  group('details opened on its own (a pushed page)', () {
+    Future<_FakeDetailsRepo> pumpDetails(
+      WidgetTester tester,
+      double width,
+    ) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final details = _FakeDetailsRepo();
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+            BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          ],
+          child: ScreenUtilInit(
+            designSize: responsiveDesignSize(Size(width, 900)),
+            builder: (_, __) => MaterialApp(
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              BlocProvider<ConsultationDetailsCubit>(
+                                create: (_) => ConsultationDetailsCubit(
+                                  GetConsultationDetailsUsecase(details),
+                                  AddConsultationReplyUsecase(details),
+                                  LockOrUnlockConsultationUsecase(details),
+                                ),
+                                child: const ConsultationDetailsScreen(
+                                  currentDoctorModel: DoctorModel(id: 7),
+                                  homeDataModel: HomeModelResponse(
+                                    verified: true,
+                                  ),
+                                  isReceivedConsultation: false,
+                                  consultationId: '5',
+                                  patientName: 'Ahmed Samir',
+                                  isOpen: true,
+                                ),
+                              ),
+                        ),
+                      ),
+                      child: const Text('go'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return details;
+    }
+
+    testWidgets('wide desktop: back in the header, request beside replies', (
+      tester,
+    ) async {
+      await pumpDetails(tester, 1300);
+
+      expect(find.byKey(const ValueKey('consultation-back')), findsOneWidget);
+      expect(find.byTooltip(AppStrings.close), findsNothing);
+      final request = find.byKey(const ValueKey('consultation-request-card'));
+      final replies = find.byKey(const ValueKey('consultation-replies-card'));
+      expect(request, findsOneWidget);
+      expect(replies, findsOneWidget);
+      expect(tester.getTopLeft(request).dx, 40);
+      expect(tester.getTopLeft(replies).dx, greaterThan(400));
+      expect(tester.getTopRight(replies).dx, 1260);
+      expect(
+        find.descendant(
+          of: request,
+          matching: find.text('Is it time to start dialysis?'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: replies,
+          matching: find.byKey(const ValueKey('consultation-reply-field')),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('consultation-back')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('go'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('narrow desktop: one card with the request above replies', (
+      tester,
+    ) async {
+      await pumpDetails(tester, 960);
+
+      expect(find.byKey(const ValueKey('consultation-back')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('consultation-request-card')),
+        findsNothing,
+      );
+      final replies = find.byKey(const ValueKey('consultation-replies-card'));
+      expect(
+        find.descendant(
+          of: replies,
+          matching: find.text('Is it time to start dialysis?'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('phone keeps its own screen', (tester) async {
+      await pumpDetails(tester, 400);
+
+      expect(find.byKey(const ValueKey('consultation-back')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('consultation-replies-card')),
+        findsNothing,
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
+  });
 }

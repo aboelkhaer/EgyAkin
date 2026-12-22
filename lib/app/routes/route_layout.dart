@@ -114,6 +114,7 @@ abstract final class RouteLayout {
     AppRoutes.emailVerification,
     AppRoutes.contactUs,
     AppRoutes.aboutUs,
+    AppRoutes.consultationDetails,
   };
 
   static bool fillsDesktop(Route<dynamic>? route) =>

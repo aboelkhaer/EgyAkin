@@ -35,15 +35,59 @@ class AiDraftReviewPage extends StatelessWidget {
 /// Page with the new-look top bar whose body fills the rest (the review
 /// keeps its footer on screen, so it is not one scroll view).
 class AiFullPage extends StatelessWidget {
-  const AiFullPage({super.key, required this.title, required this.child});
+  const AiFullPage({
+    super.key,
+    required this.title,
+    required this.child,
+    this.desktopMaxWidth = ContentWidth.dashboard,
+  });
 
   final String title;
   final Widget child;
+
+  /// Widest the body gets on desktop, measured from the start edge.
+  final double desktopMaxWidth;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    if (context.isDesktopLayout) {
+      // Desktop: back and title start the page, and the body runs from the
+      // start edge (no phone bar, no centred column).
+      return Scaffold(
+        backgroundColor: c.background,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NLDesktopPageHeader.gutter,
+                24,
+                NLDesktopPageHeader.gutter,
+                16,
+              ),
+              child: NLDesktopPageHeader(title: title),
+            ),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ConstrainedBox(
+                  key: const ValueKey('ai-page-body'),
+                  constraints: BoxConstraints(maxWidth: desktopMaxWidth),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: NLDesktopPageHeader.gutter - 16,
+                    ),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
