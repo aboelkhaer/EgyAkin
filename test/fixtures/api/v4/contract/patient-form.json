@@ -1025,7 +1025,7 @@
                             "input_date": null,
                             "inputs": [],
                             "details": null,
-                            "reference": "URR = (pre-HD BUN − post-HD BUN) / pre-HD BUN × 100 (KDOQI Hemodialysis Adequacy 2015).",
+                            "reference": "URR = (pre-HD BUN − post-HD BUN) / pre-HD BUN × 100 (Churchill and Patri, Indian J Nephrol 2021;31:97-110).",
                             "missing_inputs": [
                                 {
                                     "question_id": 528,
