@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:typed_data';
 
 enum ConnectionState {
   initialized,
@@ -348,7 +349,9 @@ class RealtimeChannels {
   RealtimeChannel get(String name) {
     final js = _js.get(name);
     final cached = _byName[name];
-    if (cached != null && identical(cached._js, js)) return cached;
+    // Not identical(): in the WebAssembly build every JS value read gets a new
+    // Dart wrapper, so two reads of one channel are never identical.
+    if (cached != null && cached._js.strictEquals(js).toDart) return cached;
     return _byName[name] = RealtimeChannel._(js);
   }
 
@@ -388,12 +391,12 @@ class RealtimeChannel {
         return Message(
           id: m.id,
           name: m.name,
-          data: m.data.dartify(),
+          data: _toDart(m.data),
           clientId: m.clientId,
           connectionId: m.connectionId,
           timestamp: _dateTime(m.timestamp),
           encoding: m.encoding,
-          extras: m.extras.dartify(),
+          extras: _toDart(m.extras),
         );
       },
     );
@@ -461,9 +464,9 @@ PresenceMessage _presenceMessage(_JsPresenceMessage m) => PresenceMessage(
       action: PresenceAction.values.asNameMap()[m.action],
       clientId: m.clientId,
       connectionId: m.connectionId,
-      data: m.data.dartify(),
+      data: _toDart(m.data),
       encoding: m.encoding,
-      extras: m.extras.dartify(),
+      extras: _toDart(m.extras),
       timestamp: _dateTime(m.timestamp),
     );
 
@@ -472,6 +475,22 @@ ConnectionState _connectionState(String? name) =>
 
 ChannelState _channelState(String? name) =>
     ChannelState.values.asNameMap()[name] ?? ChannelState.initialized;
+
+/// [value] with whole numbers as int, as ably_flutter gives them. The
+/// WebAssembly build would otherwise turn every JS number into a double.
+Object? _toDart(JSAny? value) => _wholeNumbersAsInt(value.dartify());
+
+Object? _wholeNumbersAsInt(Object? value) => switch (value) {
+      int() => value,
+      double() when value.isFinite && value == value.truncateToDouble() =>
+        value.toInt(),
+      List<Object?>() when value is! TypedData =>
+        value.map(_wholeNumbersAsInt).toList(),
+      Map<Object?, Object?>() => value.map(
+          (key, item) => MapEntry(key, _wholeNumbersAsInt(item)),
+        ),
+      _ => value,
+    };
 
 DateTime? _dateTime(JSNumber? ms) => ms == null
     ? null
