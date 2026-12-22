@@ -15,6 +15,7 @@ import 'data_tab_cubit.dart';
 import 'unsaved_changes_guard.dart';
 import 'widgets/auto_filled_pill.dart';
 import 'widgets/national_id_field.dart';
+import 'widgets/old_answers.dart';
 import 'widgets/v4_question_field.dart';
 
 /// Marks answers set by "All normal" until the doctor edits them.
@@ -425,6 +426,11 @@ class _SectionFormViewState extends State<SectionFormView> {
       out.add(Divider(height: 1, color: c.hairline));
     }
     endRow();
+    if (section.oldAnswers.isNotEmpty) {
+      out.add(
+        OldAnswers(sectionId: section.id, questions: section.oldAnswers),
+      );
+    }
     for (final child in section.children) {
       final childBody = _sectionBody(
         context,

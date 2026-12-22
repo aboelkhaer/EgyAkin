@@ -28,6 +28,9 @@ FormSection _section() {
     'values': ['Bacterial', 'Fungal'],
     'conditions': [],
   });
+  s['old_answers'] = [
+    {'id': 490, 'question': 'Fluid look', 'type': 'string'},
+  ];
   return PatientForm.fromResponse(
     raw,
   ).allSections.firstWhere((x) => x.id == '40');
@@ -436,6 +439,31 @@ void main() {
       expect(find.byKey(const ValueKey('record-add-40')), findsNothing);
       await tap(tester, 'record-3');
       expect(find.byKey(const ValueKey('record-save')), findsNothing);
+    }, variant: looks);
+
+    testWidgets('a record keeps the answer of a question no longer asked', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..list = [
+          EventRecord.fromJson({
+            'id': 3,
+            'occurred_at': '2026-08-14',
+            'answers': {
+              '490': {'value': 'Cloudy'},
+            },
+          })!,
+          EventRecord.fromJson({'id': 4, 'occurred_at': '2026-11-02'})!,
+        ];
+      await pumpCard(tester, api);
+      await tap(tester, 'record-3');
+      expect(find.byKey(const ValueKey('old-answers-40')), findsOneWidget);
+      expect(find.byKey(const ValueKey('old-answer-490')), findsOneWidget);
+      await tap(tester, 'record-save');
+      expect(api.saved.expand((s) => s), isEmpty);
+      await tap(tester, 'record-4');
+      expect(find.byKey(const ValueKey('old-answers-40')), findsNothing);
+      expect(tester.takeException(), isNull);
     }, variant: looks);
 
     testWidgets('a repeating section in the form shows its records', (

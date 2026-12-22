@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../../v4_form/domain/form_models.dart';
 import '../../v4_form/domain/form_status.dart';
+import '../../v4_form/presentation/widgets/old_answers.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
 import '../domain/event_record.dart';
 import 'event_records_cubit.dart';
@@ -365,6 +366,11 @@ class _RecordSheetState extends State<RecordSheet> {
                       });
                     },
                   ),
+                OldAnswers(
+                  sectionId: section.id,
+                  questions: section.oldAnswers,
+                  answerOf: (id) => _record?.answers[id],
+                ),
                 if (state.error != null) ...[
                   const SizedBox(height: 8),
                   NLNotice(

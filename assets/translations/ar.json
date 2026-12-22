@@ -2345,5 +2345,7 @@
   "Stop the link": "إيقاف الرابط",
   "The link no longer opens the report.": "الرابط لم يعد يفتح التقرير.",
   "Couldn't stop the link. Try again.": "تعذر إيقاف الرابط. حاول مرة أخرى.",
-  "Turned off": "متوقف"
+  "Turned off": "متوقف",
+  "No longer asked": "أسئلة لم تعد مطلوبة",
+  "Old answers, to read only. They are not counted.": "إجابات قديمة للقراءة فقط، ولا تدخل في الحساب."
 }

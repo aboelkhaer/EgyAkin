@@ -734,6 +734,7 @@ class FormSection {
     this.hasUnconfirmed = false,
     this.instances = const [],
     this.questions = const [],
+    this.oldAnswers = const [],
     this.children = const [],
     this.conditions = const [],
   });
@@ -753,6 +754,11 @@ class FormSection {
   final bool hasUnconfirmed;
   final List<SectionInstance> instances;
   final List<FormQuestion> questions;
+
+  /// Questions the form no longer asks, with their answers, to read only:
+  /// never in [allQuestions], so never counted, edited or saved. In a
+  /// repeating section the answers are on the records.
+  final List<FormQuestion> oldAnswers;
   final List<FormSection> children;
 
   /// Section-level "show if" (`target_type = section`). Assumed to come as
@@ -791,6 +797,7 @@ class FormSection {
       for (final q in questions)
         answers.containsKey(q.id) ? q.withAnswer(answers[q.id]) : q,
     ],
+    oldAnswers: oldAnswers,
     children: [for (final c in children) c.withAnswers(answers)],
     conditions: conditions,
   );
@@ -814,6 +821,7 @@ class FormSection {
       hasUnconfirmed: raw['has_unconfirmed'] == true,
       instances: _list(raw['instances'], SectionInstance.fromJson),
       questions: _list(raw['questions'], FormQuestion.fromJson),
+      oldAnswers: _list(raw['old_answers'], FormQuestion.fromJson),
       children: _list(raw['children'], fromJson),
       conditions: _list(raw['conditions'], FormCondition.fromJson),
     );
