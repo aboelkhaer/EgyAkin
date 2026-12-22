@@ -1,0 +1,11 @@
+{
+    "value": false,
+    "code": "identifying_text",
+    "message": "Your text may identify the patient. Please change it and try again.",
+    "errors": {
+        "content": [
+            "The text has the patient's name or one of their numbers.",
+            "The text has an exact date. Write the day of the illness instead, such as day 3."
+        ]
+    }
+}

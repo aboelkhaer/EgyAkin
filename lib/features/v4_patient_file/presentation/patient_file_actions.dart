@@ -6,6 +6,8 @@ import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_pati
 import 'package:egy_akin/features/patient_sections/domain/usecases/make_mark_patient_usecase.dart';
 import 'package:egy_akin/features/patient_sections/domain/usecases/make_unmark_patient_usecase.dart';
 import 'package:egy_akin/features/patient_sections/presentation/widgets/delete_patient_dialog.dart';
+import 'package:egy_akin/features/v4_cases/presentation/cases_links.dart';
+import 'package:egy_akin/features/v4_cases/presentation/pages/share_case_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 
@@ -19,6 +21,7 @@ class PatientFileActions {
     this.onAskDoctor,
     this.onAskAi,
     this.onCaseChat,
+    this.onDiscussCase,
     this.onToggleMark,
     this.marked = false,
     this.onDelete,
@@ -27,12 +30,16 @@ class PatientFileActions {
   final VoidCallback? onAskDoctor;
   final VoidCallback? onAskAi;
   final VoidCallback? onCaseChat;
+  final VoidCallback? onDiscussCase;
   final VoidCallback? onToggleMark;
   final bool marked;
   final VoidCallback? onDelete;
 
   bool get hasButtons =>
-      onAskDoctor != null || onAskAi != null || onCaseChat != null;
+      onAskDoctor != null ||
+      onAskAi != null ||
+      onCaseChat != null ||
+      onDiscussCase != null;
 }
 
 /// The signed-in doctor the file was opened by; the consultation, chat and
@@ -110,6 +117,35 @@ class PatientFileViewer {
         contextId: id,
       ),
     );
+  }
+
+  /// The case in the community without the patient's identity; null when
+  /// the server does not offer it.
+  VoidCallback? discussCase(PatientOverview o) {
+    final api = CasesLinks.api;
+    if (!o.caseCard || api == null) return null;
+    return () {
+      _track('discuss_case');
+      unawaited(
+        openShareCase(
+          api: api,
+          doctor: doctor,
+          home: home,
+          patientId: o.id,
+          episodes: [
+            for (final e in o.episodes)
+              if (!e.isPopulation && e.parentEpisodeId == null)
+                (
+                  id: e.id,
+                  name: e.stageLabel == null
+                      ? e.name
+                      : '${e.name} · ${e.stageLabel}',
+                ),
+          ],
+          episodeId: o.mainEpisode?.id,
+        ),
+      );
+    };
   }
 
   /// The clinical discussion (patient comments); ends when it closes.
@@ -327,6 +363,13 @@ class PatientFileActionsRow extends StatelessWidget {
             Icons.chat_bubble_outline_rounded,
             AppStrings.caseChat,
             a.onCaseChat!,
+          ),
+        if (a.onDiscussCase != null)
+          button(
+            'patient-action-discuss-case',
+            Icons.forum_outlined,
+            'Discuss in community',
+            a.onDiscussCase!,
           ),
       ],
     );

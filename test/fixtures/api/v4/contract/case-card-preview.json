@@ -1,0 +1,108 @@
+{
+    "value": true,
+    "data": {
+        "case_card": {
+            "version": 1,
+            "age_band": "40-49",
+            "sex": "male",
+            "classification": {
+                "key": "aki",
+                "name_en": "Acute kidney injury",
+                "name_ar": "القصور الكلوي الحاد"
+            },
+            "complaints": [
+                {
+                    "key": "q24",
+                    "label": "Main complaint",
+                    "values": [
+                        {
+                            "en": "Vomiting",
+                            "ar": "قيء"
+                        }
+                    ]
+                }
+            ],
+            "history": [
+                {
+                    "key": "q16",
+                    "label": "Diabetes",
+                    "values": [
+                        {
+                            "en": "Yes",
+                            "ar": "نعم"
+                        }
+                    ]
+                }
+            ],
+            "labs": [
+                {
+                    "key": "q71",
+                    "label": "Creatinine readings",
+                    "unit": "mg/dL",
+                    "ref_min": 0.6,
+                    "ref_max": 1.3,
+                    "points": [
+                        {
+                            "day": 1,
+                            "moment": null,
+                            "value": 1.4,
+                            "out_of_range": "high"
+                        },
+                        {
+                            "day": 3,
+                            "moment": null,
+                            "value": 6.2,
+                            "out_of_range": "high"
+                        },
+                        {
+                            "day": null,
+                            "moment": "discharge",
+                            "value": 1.1,
+                            "out_of_range": null
+                        }
+                    ]
+                }
+            ],
+            "medications": [
+                {
+                    "key": "medication_310",
+                    "name": "FUROSEMIDE",
+                    "name_ar": "فوروسيميد"
+                }
+            ],
+            "outcome": [
+                {
+                    "key": "q79",
+                    "label": "Patient outcome",
+                    "values": [
+                        {
+                            "en": "Survivor",
+                            "ar": "تحسن"
+                        }
+                    ]
+                }
+            ]
+        },
+        "removed": [
+            {
+                "key": "q24",
+                "reason": "rare"
+            },
+            {
+                "key": "medication_902",
+                "reason": "excluded"
+            }
+        ],
+        "parts": [
+            "age_band",
+            "sex",
+            "classification",
+            "complaints",
+            "history",
+            "labs",
+            "medications",
+            "outcome"
+        ],
+        "max_text": 3000
+    }
+}

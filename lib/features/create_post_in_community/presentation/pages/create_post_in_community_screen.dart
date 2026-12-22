@@ -36,6 +36,9 @@ class _CreatePostInCommunityScreenState
     extends State<CreatePostInCommunityScreen>
     with SingleTickerProviderStateMixin {
   PollModel? _poll;
+
+  /// A discussed case: only its text can change.
+  bool get _isCase => widget.feed?.casePost?.isCase ?? false;
   late final ValueNotifier<TextDirection> _textDirectionNotifier;
   late final AnimationController _enterCtrl;
   late final Animation<double> _fadeIn;
@@ -261,7 +264,8 @@ class _CreatePostInCommunityScreenState
             destination:
                 '${context.tr(inGroup ? AppStrings.postingIn : AppStrings.publishingTo)} $destination',
             isEdit: isEdit,
-            isPublishedPoll: widget.feed?.poll != null,
+            isPublishedPoll: widget.feed?.poll != null && !_isCase,
+            textOnly: _isCase,
             poll: _poll,
             textDirection: _textDirectionNotifier,
             onTextChanged: (value) => _onTextChanged(cubit, value),
@@ -1882,7 +1886,9 @@ class _StudioDock extends StatelessWidget {
             final hasImages = cubit.imagesPicked.isNotEmpty ||
                 (cubit.editableFeed?.mediaPath?.isNotEmpty ?? false);
 
-            if (feed != null && feed!.poll != null) {
+            // A case keeps its words only: no pictures, no poll of its own.
+            final isCase = feed?.casePost?.isCase ?? false;
+            if (feed != null && feed!.poll != null && !isCase) {
               if (isKeyboardVisible) {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -2027,7 +2033,7 @@ class _StudioDock extends StatelessWidget {
                             )
                           : Column(
                               children: [
-                                Row(
+                                if (!isCase) Row(
                                   children: [
                                     if (!hasPoll) ...[
                                       _ToolChip(

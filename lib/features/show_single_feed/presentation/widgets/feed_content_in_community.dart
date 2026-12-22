@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/images_in_single_post.dart';
+import 'package:egy_akin/features/v4_cases/presentation/widgets/case_post_extras.dart';
 import '../../../../exports.dart';
 
 class FeedContentInCommunity extends StatelessWidget {
@@ -86,8 +87,14 @@ class FeedContentInCommunity extends StatelessWidget {
                   ),
                 ],
               ),
+        CasePostExtras(
+          feed: feed,
+          currentDoctorModel: currentDoctorModel,
+          homeDataModel: homeDataModel,
+          whole: true,
+        ),
         //! Poll
-        BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
+        if (!CasePostExtras.replacesPoll(feed)) BlocBuilder<ShowSingleFeedCubit, ShowSingleFeedState>(
           builder: (context, state) {
             return state.maybeWhen(
               orElse: () {
