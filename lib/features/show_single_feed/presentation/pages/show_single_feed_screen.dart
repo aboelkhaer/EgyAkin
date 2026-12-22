@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
+import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/desktop/desktop_single_post.dart';
@@ -37,11 +39,13 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
   late final ScrollController _scrollController;
 
   PostCommunityModel? _currentFeed;
+  StreamSubscription<int>? _blockedDoctors;
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<ShowSingleFeedCubit>();
+    _blockedDoctors = ChatBlockService.onBlocked.listen(_onDoctorBlocked);
     _currentFeed = widget.isComeFromNotification ? null : widget.feed;
     _cubit.showPostFrom = widget.showPostFrom;
     log(_cubit.showPostFrom);
@@ -97,8 +101,27 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
     }
   }
 
+  /// The post of a blocked doctor is no longer available: leave its page,
+  /// also when it sits under the page the block came from.
+  void _onDoctorBlocked(int doctorId) {
+    if (!mounted) return;
+    final author = (_currentFeed ?? widget.feed).doctor?.id;
+    final route = ModalRoute.of(context);
+    if (author != doctorId || route == null || route.isFirst) return;
+    final navigator = Navigator.of(context);
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
+  }
+
+  ModerationTarget? _moderation(PostCommunityModel feed) =>
+      ModerationTarget.ofPost(feed, widget.currentDoctorModel);
+
   @override
   void dispose() {
+    _blockedDoctors?.cancel();
     if (identical(_cubit.feedScrollController, _scrollController)) {
       _cubit.feedScrollController = null;
     }
@@ -139,8 +162,9 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
 
   void _onMenuSelected(String value, PostCommunityModel feed, bool isDark) {
     switch (value) {
-      case 'Report':
-        debugPrint('Report clicked');
+      case kReportMenuValue:
+      case kBlockMenuValue:
+        onModerationSelected(context, value, _moderation(feed));
         break;
       case 'Edit':
         navigatorKey.currentState?.pushNamed(
@@ -175,7 +199,9 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
 
   List<PopupMenuEntry<String>> _buildMenuItems(PostCommunityModel feed) {
     final items = <PopupMenuEntry<String>>[];
-    if (!_canManagePost(feed)) return items;
+    if (!_canManagePost(feed)) {
+      return moderationMenuItems(context, _moderation(feed));
+    }
 
     final showAdminBadge = showAdminOnlyBadgeOnFeedPost(
       feed: feed,
@@ -233,6 +259,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
         ),
       ),
     );
+    items.addAll(moderationMenuItems(context, _moderation(feed)));
     return items;
   }
 
@@ -244,6 +271,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
       commentsScrollController: _scrollController,
       composerKey: _cubit.composerKey,
       canManage: _canManagePost(feed),
+      moderation: _moderation(feed),
       onMenuSelected: (value) => _onMenuSelected(value, feed, false),
       onOpenDoctor: () => _openDoctorProfile(feed),
     );
@@ -324,7 +352,6 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                           feed: resolvedFeed,
                           homeDataModel: widget.homeDataModel,
                           currentDoctorModel: widget.currentDoctorModel,
-                          canManage: _canManagePost(resolvedFeed),
                           menuItems: _buildMenuItems(resolvedFeed),
                           onBack: () => navigatorKey.currentState?.pop(),
                           onOpenDoctor: () => _openDoctorProfile(resolvedFeed),
@@ -352,7 +379,6 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                     feed: feedToUse,
                     homeDataModel: widget.homeDataModel,
                     currentDoctorModel: widget.currentDoctorModel,
-                    canManage: _canManagePost(feedToUse),
                     menuItems: _buildMenuItems(feedToUse),
                     onBack: () => navigatorKey.currentState?.pop(),
                     onOpenDoctor: () => _openDoctorProfile(feedToUse),
@@ -438,7 +464,6 @@ class _FeedScaffold extends StatefulWidget {
   final PostCommunityModel feed;
   final HomeModelResponse homeDataModel;
   final DoctorModel currentDoctorModel;
-  final bool canManage;
   final List<PopupMenuEntry<String>> menuItems;
   final VoidCallback onBack;
   final VoidCallback onOpenDoctor;
@@ -451,7 +476,6 @@ class _FeedScaffold extends StatefulWidget {
     required this.feed,
     required this.homeDataModel,
     required this.currentDoctorModel,
-    required this.canManage,
     required this.menuItems,
     required this.onBack,
     required this.onOpenDoctor,
@@ -566,7 +590,6 @@ class _FeedScaffoldState extends State<_FeedScaffold>
                       primary: widget.primary,
                       topInset: top,
                       feed: widget.feed,
-                      canManage: widget.canManage,
                       menuItems: widget.menuItems,
                       onBack: widget.onBack,
                       onOpenDoctor: widget.onOpenDoctor,
@@ -678,7 +701,6 @@ class _FeedHeader extends StatelessWidget {
   final Color primary;
   final double topInset;
   final PostCommunityModel feed;
-  final bool canManage;
   final List<PopupMenuEntry<String>> menuItems;
   final VoidCallback onBack;
   final VoidCallback onOpenDoctor;
@@ -689,7 +711,6 @@ class _FeedHeader extends StatelessWidget {
     required this.primary,
     required this.topInset,
     required this.feed,
-    required this.canManage,
     required this.menuItems,
     required this.onBack,
     required this.onOpenDoctor,
@@ -799,7 +820,7 @@ class _FeedHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (canManage && menuItems.isNotEmpty)
+          if (menuItems.isNotEmpty)
             PopupMenuButton<String>(
               icon: Icon(
                 Icons.more_horiz_rounded,

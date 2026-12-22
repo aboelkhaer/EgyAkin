@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 
 /// The post page on desktop: the post card, and its comments beside it with
 /// the comment box pinned at the bottom. Below [_twoColumnWidth] the
@@ -17,6 +18,7 @@ class DesktopSinglePost extends StatelessWidget {
     required this.commentsScrollController,
     required this.composerKey,
     required this.canManage,
+    this.moderation,
     required this.onMenuSelected,
     required this.onOpenDoctor,
   });
@@ -30,6 +32,7 @@ class DesktopSinglePost extends StatelessWidget {
   final ScrollController commentsScrollController;
   final Key composerKey;
   final bool canManage;
+  final ModerationTarget? moderation;
   final ValueChanged<String> onMenuSelected;
   final VoidCallback onOpenDoctor;
 
@@ -48,7 +51,12 @@ class DesktopSinglePost extends StatelessWidget {
             AppBreadcrumb(context.tr(AppStrings.post)),
           ],
           actions: [
-            if (canManage) DesktopPostMenuButton(onSelected: onMenuSelected),
+            if (canManage || moderation != null)
+              DesktopPostMenuButton(
+                onSelected: onMenuSelected,
+                canManage: canManage,
+                moderation: moderation,
+              ),
           ],
           maxWidth: ContentWidth.wide,
           scrolls: false,

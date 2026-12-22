@@ -1180,7 +1180,7 @@
   "User unblocked": "User unblocked",
   "Blocked users": "Blocked users",
   "No blocked users": "No blocked users",
-  "People you block in private chats will appear here.": "People you block in private chats will appear here.",
+  "Doctors you block will appear here.": "Doctors you block will appear here.",
   "You can't message this user": "You can't message this user",
   "This member has been blocked": "This member has been blocked",
   "You won’t be able to message each other in this private chat.": "You won’t be able to message each other in this private chat.",
@@ -2061,5 +2061,18 @@
   "Critical": "Critical",
   "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one.",
   "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.",
-  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them."
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.",
+  "Report post": "Report post",
+  "Report comment": "Report comment",
+  "Block this doctor": "Block this doctor",
+  "Why are you reporting this? The doctor will not know who reported it.": "Why are you reporting this? The doctor will not know who reported it.",
+  "More details (optional)": "More details (optional)",
+  "Tell us what is wrong": "Tell us what is wrong",
+  "Choose a reason first": "Choose a reason first",
+  "Write a short note for this reason": "Write a short note for this reason",
+  "Send report": "Send report",
+  "Thank you. Our team will review your report.": "Thank you. Our team will review your report.",
+  "Too many reports. Wait a minute and try again.": "Too many reports. Wait a minute and try again.",
+  "Doctor blocked. Their posts and comments are hidden, and private chat is off.": "Doctor blocked. Their posts and comments are hidden, and private chat is off.",
+  "Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat.": "Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat."
 }

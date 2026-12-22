@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -185,6 +186,10 @@ class CommentWidgetInCommunity extends StatelessWidget {
                 final isHighlighted =
                     commentModel.id.toString() == highlightedCommentId;
                 final isOwn = _isOwnAuthor();
+                final moderation = ModerationTarget.ofComment(
+                  commentModel,
+                  currentDoctorModel,
+                );
                 final displayDoctor = resolveDoctorForAvatar(
                       commentModel.doctor ??
                           (isOwn ? currentDoctorModel : null),
@@ -287,7 +292,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  if (_canManage())
+                                  if (_canManage() || moderation != null)
                                     deleting
                                         ? Padding(
                                             padding: EdgeInsetsDirectional
@@ -318,35 +323,46 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                             onSelected: (value) {
                                               if (value == 'Delete') {
                                                 _onDelete(context, cubit);
+                                              } else {
+                                                onModerationSelected(
+                                                  context,
+                                                  value,
+                                                  moderation,
+                                                );
                                               }
                                             },
                                             itemBuilder: (context) => [
-                                              PopupMenuItem(
-                                                value: 'Delete',
-                                                child: Row(
-                                                  children: [
-                                                    Icon(
-                                                      Icons
-                                                          .delete_outline_rounded,
-                                                      size: 18.sp,
-                                                      color:
-                                                          HomeDashboardColors
-                                                              .danger,
-                                                    ),
-                                                    SizedBox(width: 8.w),
-                                                    Text(
-                                                      context.tr(
-                                                          AppStrings.delete),
-                                                      style: const TextStyle(
+                                              if (_canManage())
+                                                PopupMenuItem(
+                                                  value: 'Delete',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons
+                                                            .delete_outline_rounded,
+                                                        size: 18.sp,
                                                         color:
                                                             HomeDashboardColors
                                                                 .danger,
-                                                        fontWeight:
-                                                            FontWeight.w600,
                                                       ),
-                                                    ),
-                                                  ],
+                                                      SizedBox(width: 8.w),
+                                                      Text(
+                                                        context.tr(
+                                                            AppStrings.delete),
+                                                        style: const TextStyle(
+                                                          color:
+                                                              HomeDashboardColors
+                                                                  .danger,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
+                                              ...moderationMenuItems(
+                                                context,
+                                                moderation,
                                               ),
                                             ],
                                           ),

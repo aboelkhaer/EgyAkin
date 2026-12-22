@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
@@ -43,6 +44,7 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     CommunityCubit cubit = CommunityCubit.get(context);
+    final moderation = ModerationTarget.ofPost(feed, currentDoctorModel);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -366,9 +368,14 @@ class PostCard extends StatelessWidget {
                                         },
                                         builder: (context, state) {
                                           return state.maybeWhen(
-                                            orElse: () {
-                                              return const SizedBox.shrink();
-                                            },
+                                            // The feed may not be loaded here (a
+                                            // group opened from a link): Report
+                                            // and Block still work.
+                                            orElse: () => moderation == null
+                                                ? const SizedBox.shrink()
+                                                : PostModerationMenuButton(
+                                                    target: moderation,
+                                                  ),
                                             loaded: (
                                               feedsResponse,
                                               isDeletePostLoading,
@@ -422,7 +429,11 @@ class PostCard extends StatelessWidget {
                                                 homeData: homeDataModel,
                                               );
                                               if (!canManage) {
-                                                return const SizedBox.shrink();
+                                                return moderation == null
+                                                    ? const SizedBox.shrink()
+                                                    : PostModerationMenuButton(
+                                                        target: moderation,
+                                                      );
                                               }
 
                                               final showAdminBadge =
@@ -435,9 +446,13 @@ class PostCard extends StatelessWidget {
 
                                               void onSelected(String value) {
                                                 switch (value) {
-                                                  case 'Report':
-                                                    debugPrint(
-                                                        'Report clicked');
+                                                  case kReportMenuValue:
+                                                  case kBlockMenuValue:
+                                                    onModerationSelected(
+                                                      context,
+                                                      value,
+                                                      moderation,
+                                                    );
                                                     break;
                                                   case 'Edit':
                                                     navigatorKey.currentState
@@ -480,7 +495,9 @@ class PostCard extends StatelessWidget {
 
                                               if (context.isDesktopLayout) {
                                                 return DesktopPostMenuButton(
-                                                    onSelected: onSelected);
+                                                  onSelected: onSelected,
+                                                  moderation: moderation,
+                                                );
                                               }
 
                                               return PopupMenuButton<String>(
@@ -561,6 +578,10 @@ class PostCard extends StatelessWidget {
                                                           ],
                                                         ),
                                                       ),
+                                                    ),
+                                                    ...moderationMenuItems(
+                                                      context,
+                                                      moderation,
                                                     ),
                                                   ];
                                                 },

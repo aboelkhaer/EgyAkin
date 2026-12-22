@@ -1,17 +1,21 @@
+import 'package:egy_akin/features/community_moderation/presentation/blocked_doctor_listener.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
 
 import '../../../../exports.dart';
 
-class CommunitySearchCubit extends Cubit<CommunitySearchState> {
+class CommunitySearchCubit extends Cubit<CommunitySearchState>
+    with BlockedDoctorListener<CommunitySearchState> {
   CommunitySearchCubit(
       this._getResponseOfSearchInCommunityUsecase,
       this._addLikeOnPostUsecase,
       this._saveOrUnsavePostUsecase,
       this._addVoteAndUnvoteUsecase,
       this._addOptionOnPollUsecase)
-      : super(const CommunitySearchState.initial());
+      : super(const CommunitySearchState.initial()) {
+    listenForBlockedDoctors();
+  }
   static CommunitySearchCubit get(context) => BlocProvider.of(context);
   final GetResponseOfSearchInCommunityUsecase
       _getResponseOfSearchInCommunityUsecase;
@@ -170,6 +174,34 @@ class CommunitySearchCubit extends Cubit<CommunitySearchState> {
         },
       ),
     );
+  }
+
+  @override
+  void removeItemsOfDoctor(int doctorId) {
+    var reload = false;
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.response.data;
+          final posts = page?.data ?? const <PostCommunityModel>[];
+          final kept =
+              posts.where((post) => post.doctor?.id != doctorId).toList();
+          if (page == null || kept.length == posts.length) return value;
+          reload = kept.length < kReloadBelowPosts &&
+              (page.lastPage ?? 1) > currentPage;
+          return value.copyWith(
+            response: value.response.copyWith(
+              data: page.copyWith(data: kept),
+            ),
+            snackBarMessage: '',
+            dialogMessage: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+    if (reload) getResponseOfSearchInCommunity(0);
   }
 
   void clearSearchResults() {

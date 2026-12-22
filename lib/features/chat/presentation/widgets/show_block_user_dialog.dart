@@ -4,7 +4,8 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 
 import '../../../../exports.dart';
 
-/// Polished confirm dialog for blocking a chat peer in a 1:1 conversation.
+/// Polished confirm dialog for blocking a doctor, from a private chat or the
+/// community.
 Future<bool> showBlockUserDialog({
   required BuildContext context,
   required String displayName,
@@ -61,9 +62,10 @@ class _BlockUserDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     // Destructive action: the darker red.
     final danger = isDark ? AppColors.darkDestructive : AppColors.destructive;
-    final name = displayName.trim().isEmpty
-        ? context.tr(AppStrings.block).toLowerCase()
-        : displayName.trim();
+    final name = displayName.trim();
+    final title = name.isEmpty
+        ? context.tr(AppStrings.blockThisDoctor)
+        : '${context.tr(AppStrings.block)} $name';
 
     return Material(
       color: Colors.transparent,
@@ -157,7 +159,7 @@ class _BlockUserDialog extends StatelessWidget {
                     ),
                     SizedBox(height: 16.h),
                     Text(
-                      '${context.tr(AppStrings.block)} $name?',
+                      '$title?',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17.sp,
@@ -168,7 +170,7 @@ class _BlockUserDialog extends StatelessWidget {
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      context.tr(AppStrings.blockUserDescription),
+                      context.tr(AppStrings.blockDoctorDescription),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.5.sp,

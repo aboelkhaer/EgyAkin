@@ -1051,7 +1051,7 @@ class AppStrings {
   static const String blockedUsers = 'Blocked users';
   static const String noBlockedUsers = 'No blocked users';
   static const String noBlockedUsersHint =
-      'People you block in private chats will appear here.';
+      'Doctors you block will appear here.';
   static const String cantMessageThisUser = "You can't message this user";
   static const String memberHasBeenBlocked = 'This member has been blocked';
   static const String blockUserDescription =
@@ -1810,4 +1810,32 @@ class AppStrings {
       'A new version of EGYAKIN is available. Update it to keep using the app.';
   static const String nlUnavailableTitle =
       'EGYAKIN is unavailable';
+
+  // Community: report and block.
+  static const String reportPost =
+      'Report post';
+  static const String reportComment =
+      'Report comment';
+  static const String blockThisDoctor =
+      'Block this doctor';
+  static const String reportSheetHint =
+      'Why are you reporting this? The doctor will not know who reported it.';
+  static const String reportNoteOptional =
+      'More details (optional)';
+  static const String reportNoteRequired =
+      'Tell us what is wrong';
+  static const String reportReasonMissing =
+      'Choose a reason first';
+  static const String reportNoteMissing =
+      'Write a short note for this reason';
+  static const String sendReport =
+      'Send report';
+  static const String reportSent =
+      'Thank you. Our team will review your report.';
+  static const String reportTooMany =
+      'Too many reports. Wait a minute and try again.';
+  static const String doctorBlocked =
+      'Doctor blocked. Their posts and comments are hidden, and private chat is off.';
+  static const String blockDoctorDescription =
+      'Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat.';
 }
