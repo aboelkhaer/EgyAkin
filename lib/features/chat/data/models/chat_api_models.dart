@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'chat_api_models.freezed.dart';
@@ -215,6 +216,10 @@ class ChatMessageModel with _$ChatMessageModel {
     bool? isForwarded,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'updated_at') String? updatedAt,
+
+    /// Doctors named in [content] (v4 only; live events leave it out).
+    @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+    List<Mention>? mentions,
   }) = _ChatMessageModel;
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) =>

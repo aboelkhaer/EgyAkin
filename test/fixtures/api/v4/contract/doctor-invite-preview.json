@@ -1,0 +1,11 @@
+{
+    "value": true,
+    "data": {
+        "inviter": {
+            "name": "Dr. Mona Fathy",
+            "headline": "Nephrologist, Mansoura",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "verified": true
+        }
+    }
+}

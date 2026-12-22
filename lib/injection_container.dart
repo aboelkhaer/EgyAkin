@@ -61,6 +61,7 @@ import 'features/v4_medications/data/medications_api.dart';
 import 'features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/community_moderation/data/community_report_api.dart';
 import 'features/v4_report/data/report_api.dart';
+import 'features/v4_report/data/report_links_api.dart';
 import 'features/v4_medications/data/templates_api.dart';
 import 'features/v4_ai_entry/data/ai_draft_api.dart';
 import 'features/v4_insights/data/insights_api.dart';
@@ -72,6 +73,8 @@ import 'features/v4_research/data/studies_api.dart';
 import 'features/v4_registries/data/registries_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
 import 'features/v4_challenge/data/challenge_api.dart';
+import 'features/v4_invites/data/doctor_invite_api.dart';
+import 'features/v4_invites/data/my_invite_store.dart';
 import 'features/v4_doctor_profile/data/doctor_papers_api.dart';
 import 'features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
@@ -537,6 +540,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
   sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));
   sl.registerLazySingleton<ReportApi>(() => DioReportApi(sl()));
+  sl.registerLazySingleton<ReportLinksApi>(() => DioReportLinksApi(sl()));
   sl.registerLazySingleton<CommunityReportApi>(
     () => DioCommunityReportApi(sl()),
   );
@@ -551,6 +555,8 @@ Future<void> diInit() async {
   sl.registerLazySingleton<DoctorProfileApi>(() => DioDoctorProfileApi(sl()));
   sl.registerLazySingleton<DoctorPapersApi>(() => DioDoctorPapersApi(sl()));
   sl.registerLazySingleton<ChallengeApi>(() => DioChallengeApi(sl()));
+  sl.registerLazySingleton<DoctorInviteApi>(() => DioDoctorInviteApi(sl()));
+  sl.registerLazySingleton<MyInviteStore>(() => MyInviteStore(sl()));
   sl.registerLazySingleton<NationalIdRepository>(
     () => DioNationalIdRepository(sl()),
   );

@@ -291,6 +291,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       : Alignment.centerLeft,
                               child: HashtagText(
                                 content: replyText,
+                                mentions: replyModel.mentions,
                                 currentDoctorModel: currentDoctorModel,
                                 homeDataModel: homeDataModel,
                                 disableTrimLines: true,

@@ -3,6 +3,9 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_notice.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_api.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
+import 'package:egy_akin/features/v4_invites/presentation/doctor_invite_notice.dart';
 
 import '../../../../exports.dart';
 import '../widgets/new_look/nl_auth_parts.dart';
@@ -28,6 +31,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   /// Center invite token from `/tools/invite/{token}` (P2-F8).
   String? _centerToken;
 
+  /// A colleague's invite from `/invite/dr-…`.
+  String? _doctorToken;
+
   @override
   void initState() {
     super.initState();
@@ -37,6 +43,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     _consumePendingInviteToken();
     _consumePendingCenterToken();
+    _consumePendingDoctorToken();
+  }
+
+  Future<void> _consumePendingDoctorToken() async {
+    final token = await DoctorInviteLink.pending();
+    if (!mounted || token == null) return;
+    context.read<AuthenticationCubit>().registerDoctorToken = token;
+    setState(() => _doctorToken = token);
+  }
+
+  void _doctorInviteNotFound() {
+    context.read<AuthenticationCubit>().registerDoctorToken = null;
+    unawaited(DoctorInviteLink.clear());
   }
 
   Future<void> _consumePendingCenterToken() async {
@@ -109,6 +128,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (_doctorToken case final token?
+                      when sl.isRegistered<DoctorInviteApi>())
+                    DoctorInviteNotice(
+                      api: sl<DoctorInviteApi>(),
+                      token: token,
+                      onNotFound: _doctorInviteNotFound,
+                    ),
                   _RegisterForm(
                     step: _step,
                     step1Key: _step1Key,

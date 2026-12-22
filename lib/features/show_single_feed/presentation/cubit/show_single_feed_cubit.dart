@@ -1130,8 +1130,9 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
     String comment,
     PostCommunityModel feed,
     List<CommentModelInCommunity> commentsList,
-    DoctorModel currentDoctorModel,
-  ) async {
+    DoctorModel currentDoctorModel, {
+    String? sentText,
+  }) async {
     commentContent.clear();
     commentFocusNode.unfocus();
 
@@ -1165,7 +1166,7 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
     final result = await _createCommentOnPostInCommunityUsecase.execute(
       CreateCommentOnPostInCommunityUsecaseInput(
         postId: postId,
-        comment: comment,
+        comment: sentText ?? comment,
       ),
     );
 
@@ -1211,7 +1212,12 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
           feedPostId: int.parse(postId),
           doctorId: optimisticDoctor.id ?? currentDoctorModel.id,
           doctor: optimisticDoctor,
-          comment: comment,
+          // With a doctor named in it, the server's text is the one its
+          // mentions fit.
+          comment: sentText == null || sentText == comment
+              ? comment
+              : r.data!.comment ?? comment,
+          mentions: r.data!.mentions,
           createdAt: DateTime.now().toIso8601String(),
           updatedAt: DateTime.now().toIso8601String(),
           likesCount: 0,
@@ -1477,6 +1483,7 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
     CommentModelInCommunity parentComment,
     DoctorModel currentDoctorModel, {
     String? commentText,
+    String? sentText,
   }) async {
     final replyText = (commentText ?? commentContent.text).trim();
     commentContent.clear();
@@ -1508,7 +1515,7 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
     final result = await _createReplyOnCommentInCommunityUsecase.execute(
       CreateReplyOnCommentInCommunityUsecaseInput(
         postId: postId,
-        comment: replyText,
+        comment: sentText ?? replyText,
         parentId: int.parse(commentId),
       ),
     );
@@ -1570,7 +1577,10 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
           parentId: parentComment.id,
           doctorId: optimisticDoctor.id ?? currentDoctorModel.id,
           doctor: optimisticDoctor,
-          comment: replyText,
+          comment: sentText == null || sentText == replyText
+              ? replyText
+              : success.data!.comment ?? replyText,
+          mentions: success.data!.mentions,
           createdAt: DateTime.now().toIso8601String(),
           updatedAt: DateTime.now().toIso8601String(),
           likesCount: 0,

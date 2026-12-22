@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
+
 enum ChatMessageStatus {
   /// Optimistic local message waiting for API.
   sending,
@@ -253,6 +255,9 @@ class ChatMessageItem {
   /// remaining). Empty when the API omitted it.
   final List<ChatDeliveryPerson> deliveryPeople;
 
+  /// Doctors named in [text] (v4 only).
+  final List<Mention>? mentions;
+
   const ChatMessageItem({
     required this.id,
     required this.text,
@@ -279,6 +284,7 @@ class ChatMessageItem {
     this.reads = const [],
     this.readsCount = 0,
     this.deliveryPeople = const [],
+    this.mentions,
   });
 
   List<ChatDeliveryPerson> get seenByPeople => deliveryPeople
@@ -388,6 +394,7 @@ class ChatMessageItem {
     List<ChatReactionPerson>? reads,
     int? readsCount,
     List<ChatDeliveryPerson>? deliveryPeople,
+    List<Mention>? mentions,
   }) {
     final nextReactions = clearReaction
         ? const <ChatReactionGroupView>[]
@@ -429,6 +436,7 @@ class ChatMessageItem {
       reads: reads ?? this.reads,
       readsCount: readsCount ?? this.readsCount,
       deliveryPeople: deliveryPeople ?? this.deliveryPeople,
+      mentions: mentions ?? this.mentions,
     );
   }
 }

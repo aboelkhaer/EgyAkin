@@ -12,6 +12,7 @@ import 'package:egy_akin/features/authentication/data/datasources/registration_f
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -117,6 +118,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   String? registerInviteToken;
   /// Center invite token (`/tools/invite/{token}`), sent as `center_token`.
   String? registerCenterToken;
+  /// A colleague's invite (`/invite/dr-…`), sent as `doctor_token`.
+  String? registerDoctorToken;
   bool inviteEmailLocked = false;
   bool isMedicalStatistics = false;
   int registerErrorValid = 0;
@@ -337,6 +340,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
     if (centerToken != null && centerToken.isNotEmpty) {
       body['center_token'] = centerToken;
     }
+    final doctorToken = registerDoctorToken;
+    if (doctorToken != null) body['doctor_token'] = doctorToken;
     return body;
   }
 
@@ -380,6 +385,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
             registerInviteToken = null;
             registerCenterToken = null;
             await CenterInviteLink.clear();
+            registerDoctorToken = null;
+            await DoctorInviteLink.clear();
             registerInviteCode = '';
             inviteEmailLocked = false;
             await DeepLinkHandler().clearPendingInviteToken();

@@ -16,6 +16,8 @@ import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_sta
 import 'package:egy_akin/app/theme/new_look/new_look_theme.dart';
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/my_profile_card.dart';
+import 'package:egy_akin/features/v4_invites/data/my_invite_store.dart';
+import 'package:egy_akin/features/v4_invites/presentation/invite_colleague_card.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
@@ -642,20 +644,28 @@ class ProfileTabContent extends StatelessWidget {
     return items;
   }
 
-  /// The professional profile's card; null where the server is on API v3.
+  /// The professional profile's card and my invite link; null where the server is on API v3.
   Widget? _professionalProfile(EdgeInsetsGeometry padding) {
     if (!PatientApiSwitch.useV4 || !sl.isRegistered<DoctorProfileApi>()) {
       return null;
     }
     return NewLookTheme(
-      child: MyProfileCard(
-        api: sl<DoctorProfileApi>(),
-        padding: padding,
-        onOpen: () async {
-          await _openDoctorInfo();
-          // The photo can be changed there.
-          if (!cubit.isClosed) await cubit.getDoctorDataFromLocal();
-        },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MyProfileCard(
+            api: sl<DoctorProfileApi>(),
+            padding: padding,
+            onOpen: () async {
+              await _openDoctorInfo();
+              // The photo can be changed there.
+              if (!cubit.isClosed) await cubit.getDoctorDataFromLocal();
+            },
+          ),
+          if (sl.isRegistered<MyInviteStore>())
+            InviteColleagueCard(store: sl<MyInviteStore>(), padding: padding),
+        ],
       ),
     );
   }

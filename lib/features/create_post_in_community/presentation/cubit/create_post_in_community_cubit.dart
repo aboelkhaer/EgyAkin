@@ -13,6 +13,7 @@ import 'package:egy_akin/features/create_post_in_community/domain/usecases/creat
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/edit_post_with_image_in_community_usecase.dart';
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/edit_post_with_text_in_community_usecase.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -52,6 +53,13 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
 
   PostCommunityModel? editableFeed;
   String postContent = '';
+
+  /// The doctors picked in the text being written.
+  List<Mention> mentions = const [];
+
+  String _sent(String text) =>
+      mentions.isEmpty ? text : WrittenText.of(text, mentions).sent;
+
   List<File> imagesPicked = [];
   PostImageUploadMode uploadMode = PostImageUploadMode.fast;
 
@@ -421,7 +429,7 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
       final multipartFiles = await convertFilesToMultipart(files);
       final result = await _createPostInCommunityUsecase.execute(
         CreatePostWithImageInCommunityUsecaseInput(
-          postContent: postContent.trim(),
+          postContent: _sent(postContent).trim(),
           images: multipartFiles,
           mediaType: 'image',
           visibility: 'Public',
@@ -523,7 +531,7 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
       final result = await _editPostWithImageInCommunityUsecase.execute(
         EditPostWithImageInCommunityUsecaseInput(
           postId: editableFeed!.id.toString(),
-          postContent: editableFeed!.content ?? '',
+          postContent: _sent(editableFeed!.content ?? ''),
           images: multipartFiles,
           mediaType: 'image',
           visibility: 'Public',
@@ -604,7 +612,7 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
     final result = await _editPostWithTextInCommunityUsecase.execute(
       EditPostWithTextInCommunityUsecaseInput(
         postId: editableFeed!.id.toString(),
-        postContent: editableFeed!.content!.trim(),
+        postContent: _sent(editableFeed!.content!).trim(),
         mediaType: mediaType,
         visibility: 'Public',
         groupId: groupId,
@@ -665,7 +673,7 @@ class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
     );
     final result = await _createPostWithTextInCommunityUsecase.execute(
       CreatePostWithTextInCommunityUsecaseInput(
-        postContent: postContent,
+        postContent: _sent(postContent),
         mediaType: null,
         visibility: 'Public',
         groupId: groupId,

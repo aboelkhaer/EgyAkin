@@ -17,6 +17,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart' show LabRange;
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
+import 'package:egy_akin/features/v4_report/data/report_links_api.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:egy_akin/features/v4_labs/presentation/add_reading_sheet.dart';
@@ -786,6 +787,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                             ? null
                             : (code) =>
                                   trends.series(patientId, code, LabRange.all),
+                        linksApi: sl.isRegistered<ReportLinksApi>()
+                            ? sl<ReportLinksApi>()
+                            : null,
                       ),
                     ),
                   );

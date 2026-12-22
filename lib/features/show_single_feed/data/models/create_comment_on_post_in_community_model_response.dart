@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'create_comment_on_post_in_community_model_response.freezed.dart';
@@ -24,6 +25,10 @@ class CreateCommentOnPostInCommunityDataModelResponse
     int? id,
     String? comment,
     @JsonKey(name: 'doctor_id') int? doctorId,
+
+    /// Doctors named in [comment] (v4 only).
+    @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+    List<Mention>? mentions,
   }) = _CreateCommentOnPostInCommunityDataModelResponse;
 
   factory CreateCommentOnPostInCommunityDataModelResponse.fromJson(

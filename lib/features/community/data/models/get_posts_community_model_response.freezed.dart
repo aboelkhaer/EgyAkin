@@ -659,6 +659,10 @@ mixin _$PostCommunityModel {
       toJson: CasePost.toJson)
   CasePost? get casePost => throw _privateConstructorUsedError;
 
+  /// Doctors named in [content] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $PostCommunityModelCopyWith<PostCommunityModel> get copyWith =>
@@ -692,7 +696,9 @@ abstract class $PostCommunityModelCopyWith<$Res> {
           readValue: CasePost.readFrom,
           fromJson: CasePost.fromJson,
           toJson: CasePost.toJson)
-      CasePost? casePost});
+      CasePost? casePost,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   $GroupDetailsCopyWith<$Res>? get group;
   $DoctorModelCopyWith<$Res>? get doctor;
@@ -728,6 +734,7 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
     Object? doctor = freezed,
     Object? poll = freezed,
     Object? casePost = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -794,6 +801,10 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
           ? _value.casePost
           : casePost // ignore: cast_nullable_to_non_nullable
               as CasePost?,
+      mentions: freezed == mentions
+          ? _value.mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ) as $Val);
   }
 
@@ -863,7 +874,9 @@ abstract class _$$PostCommunityModelImplCopyWith<$Res>
           readValue: CasePost.readFrom,
           fromJson: CasePost.fromJson,
           toJson: CasePost.toJson)
-      CasePost? casePost});
+      CasePost? casePost,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   @override
   $GroupDetailsCopyWith<$Res>? get group;
@@ -900,6 +913,7 @@ class __$$PostCommunityModelImplCopyWithImpl<$Res>
     Object? doctor = freezed,
     Object? poll = freezed,
     Object? casePost = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_$PostCommunityModelImpl(
       id: freezed == id
@@ -966,6 +980,10 @@ class __$$PostCommunityModelImplCopyWithImpl<$Res>
           ? _value.casePost
           : casePost // ignore: cast_nullable_to_non_nullable
               as CasePost?,
+      mentions: freezed == mentions
+          ? _value._mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ));
   }
 }
@@ -995,9 +1013,12 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
           readValue: CasePost.readFrom,
           fromJson: CasePost.fromJson,
           toJson: CasePost.toJson)
-      this.casePost})
+      this.casePost,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions})
       : _mediaPath = mediaPath,
-        _existingMediaPath = existingMediaPath;
+        _existingMediaPath = existingMediaPath,
+        _mentions = mentions;
 
   factory _$PostCommunityModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$PostCommunityModelImplFromJson(json);
@@ -1069,9 +1090,23 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
       toJson: CasePost.toJson)
   final CasePost? casePost;
 
+  /// Doctors named in [content] (v4 only).
+  final List<Mention>? _mentions;
+
+  /// Doctors named in [content] (v4 only).
+  @override
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions {
+    final value = _mentions;
+    if (value == null) return null;
+    if (_mentions is EqualUnmodifiableListView) return _mentions;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll, casePost: $casePost)';
+    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll, casePost: $casePost, mentions: $mentions)';
   }
 
   @override
@@ -1103,7 +1138,8 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
             (identical(other.doctor, doctor) || other.doctor == doctor) &&
             (identical(other.poll, poll) || other.poll == poll) &&
             (identical(other.casePost, casePost) ||
-                other.casePost == casePost));
+                other.casePost == casePost) &&
+            const DeepCollectionEquality().equals(other._mentions, _mentions));
   }
 
   @JsonKey(ignore: true)
@@ -1125,7 +1161,8 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
       group,
       doctor,
       poll,
-      casePost);
+      casePost,
+      const DeepCollectionEquality().hash(_mentions));
 
   @JsonKey(ignore: true)
   @override
@@ -1166,7 +1203,9 @@ abstract class _PostCommunityModel implements PostCommunityModel {
           readValue: CasePost.readFrom,
           fromJson: CasePost.fromJson,
           toJson: CasePost.toJson)
-      final CasePost? casePost}) = _$PostCommunityModelImpl;
+      final CasePost? casePost,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions}) = _$PostCommunityModelImpl;
 
   factory _PostCommunityModel.fromJson(Map<String, dynamic> json) =
       _$PostCommunityModelImpl.fromJson;
@@ -1220,6 +1259,11 @@ abstract class _PostCommunityModel implements PostCommunityModel {
       fromJson: CasePost.fromJson,
       toJson: CasePost.toJson)
   CasePost? get casePost;
+  @override
+
+  /// Doctors named in [content] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions;
   @override
   @JsonKey(ignore: true)
   _$$PostCommunityModelImplCopyWith<_$PostCommunityModelImpl> get copyWith =>

@@ -6,6 +6,7 @@ import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart'
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_voice_played_cache.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
+import 'package:egy_akin/features/v4_invites/data/my_invite_store.dart';
 import 'package:egy_akin/injection_container.dart';
 import 'package:flutter/foundation.dart';
 
@@ -41,6 +42,8 @@ Future<void> clearChatSessionOnSignOut() async {
   } catch (e) {
     debugPrint('clearChatSessionOnSignOut block list failed: $e');
   }
+
+  if (sl.isRegistered<MyInviteStore>()) sl<MyInviteStore>().clear();
 
   await Future.wait([
     ChatArchivePrefs.clearAll(),

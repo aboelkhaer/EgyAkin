@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart' hide ImageSource;
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
@@ -90,6 +93,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     ),
   );
   final FocusNode _messageFocusNode = FocusNode();
+  MentionPicker? _mentionPicker;
   late List<ChatMessageItem> _messages = [];
   int? _overlayMessageIndex;
 
@@ -197,6 +201,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     );
     _chromeController.addListener(_onChromeAnimationTick);
     _chromeController.addStatusListener(_onChromeAnimationStatus);
+    if (widget.usesApi && _isGroupChat) {
+      final cubit = context.read<ChatRoomCubit>();
+      _mentionPicker = membersPicker(
+        _messageController,
+        members: () => cubit.participants,
+        myId: widget.currentDoctorModel.id,
+        onInserted: cubit.onComposerChanged,
+      );
+    }
     if (widget.usesApi) {
       // Cubit.init already kicks off loadMessages; keep a safety call for
       // routes that mount without going through init.
@@ -462,6 +475,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       ..removeStatusListener(_onChromeAnimationStatus)
       ..dispose();
     _messageFocusNode.dispose();
+    _mentionPicker?.dispose();
     _messageController.dispose();
     BrowserContextMenuLock.release();
     super.dispose();
@@ -726,7 +740,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
   Future<void> _sendAttachments(
     List<File> picked, {
-    String? captionOverride,
+    WrittenText? captionOverride,
   }) async {
     if (!widget.usesApi || picked.isEmpty) return;
 
@@ -778,10 +792,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     }
     if (images.isEmpty && voices.isEmpty && files.isEmpty) return;
 
-    final caption = (captionOverride ?? _messageController.text).trim();
+    final caption = captionOverride ?? _messageController.written;
     _messageController.clear();
     await context.read<ChatRoomCubit>().sendMessage(
-          text: caption.isEmpty ? null : caption,
+          text: caption.isEmpty ? null : caption.shown,
+          sentText: caption.sent,
           images: images,
           voices: voices,
           files: files,
@@ -1289,7 +1304,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   }
 
   Future<void> _sendMessage() async {
-    final text = _messageController.text.trim();
+    final written = _messageController.written;
+    final text = written.shown;
     final hasPendingImages = _pendingImages.isNotEmpty;
 
     if (hasPendingImages) {
@@ -1307,7 +1323,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       }
       final files = List<File>.from(_pendingImages);
       setState(() => _pendingImages.clear());
-      await _sendAttachments(files, captionOverride: text);
+      await _sendAttachments(files, captionOverride: written);
       return;
     }
 
@@ -1326,7 +1342,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       // WhatsApp: checkmark while editing saves in place.
       if (cubit.editingMessage != null) {
         _messageController.clear();
-        final error = await cubit.editMessage(text);
+        final error = await cubit.editMessage(text, sentText: written.sent);
         if (!mounted) return;
         if (error != null) {
           customSnackBar(
@@ -1339,7 +1355,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
       // Clear immediately for a smooth WhatsApp-like feel.
       _messageController.clear();
-      final error = await cubit.sendMessage(text: text);
+      final error = await cubit.sendMessage(
+        text: text,
+        sentText: written.sent,
+      );
       if (!mounted) return;
       // Bubble shows pending/failed + Resend; only surface "not ready" errors.
       if (error != null) {
@@ -2191,6 +2210,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                 return ChatInputBar(
                                                   controller:
                                                       _messageController,
+                                                  mentions: _mentionPicker,
                                                   focusNode:
                                                       _messageFocusNode,
                                                   hasText:

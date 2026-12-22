@@ -211,6 +211,10 @@ void main() {
       expect(body['invite_token'], 'inv9');
       cubit.applyCenterToken(null);
       expect(cubit.registerBodyForTest('d').containsKey('center_token'), false);
+      // A colleague's invite is a third key, sent only when there is one.
+      expect(body.containsKey('doctor_token'), false);
+      cubit.registerDoctorToken = 'dr-1';
+      expect(cubit.registerBodyForTest('d')['doctor_token'], 'dr-1');
     });
   });
 

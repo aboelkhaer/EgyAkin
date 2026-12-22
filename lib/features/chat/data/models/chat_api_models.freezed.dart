@@ -1628,6 +1628,10 @@ mixin _$ChatMessageModel {
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
+  /// Doctors named in [content] (v4 only; live events leave it out).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $ChatMessageModelCopyWith<ChatMessageModel> get copyWith =>
@@ -1667,7 +1671,9 @@ abstract class $ChatMessageModelCopyWith<$Res> {
       @JsonKey(name: 'is_forwarded', fromJson: _flexibleBoolFromJson)
       bool? isForwarded,
       @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt});
+      @JsonKey(name: 'updated_at') String? updatedAt,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   $ChatUserModelCopyWith<$Res>? get sender;
   $ChatReplyToModelCopyWith<$Res>? get replyTo;
@@ -1706,6 +1712,7 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
     Object? isForwarded = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -1788,6 +1795,10 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      mentions: freezed == mentions
+          ? _value.mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ) as $Val);
   }
 
@@ -1851,7 +1862,9 @@ abstract class _$$ChatMessageModelImplCopyWith<$Res>
       @JsonKey(name: 'is_forwarded', fromJson: _flexibleBoolFromJson)
       bool? isForwarded,
       @JsonKey(name: 'created_at') String? createdAt,
-      @JsonKey(name: 'updated_at') String? updatedAt});
+      @JsonKey(name: 'updated_at') String? updatedAt,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   @override
   $ChatUserModelCopyWith<$Res>? get sender;
@@ -1890,6 +1903,7 @@ class __$$ChatMessageModelImplCopyWithImpl<$Res>
     Object? isForwarded = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_$ChatMessageModelImpl(
       id: freezed == id
@@ -1972,6 +1986,10 @@ class __$$ChatMessageModelImplCopyWithImpl<$Res>
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      mentions: freezed == mentions
+          ? _value._mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ));
   }
 }
@@ -2006,11 +2024,14 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
       @JsonKey(name: 'is_forwarded', fromJson: _flexibleBoolFromJson)
       this.isForwarded,
       @JsonKey(name: 'created_at') this.createdAt,
-      @JsonKey(name: 'updated_at') this.updatedAt})
+      @JsonKey(name: 'updated_at') this.updatedAt,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions})
       : _attachments = attachments,
         _reads = reads,
         _reactions = reactions,
-        _delivery = delivery;
+        _delivery = delivery,
+        _mentions = mentions;
 
   factory _$ChatMessageModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatMessageModelImplFromJson(json);
@@ -2099,9 +2120,23 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
   @JsonKey(name: 'updated_at')
   final String? updatedAt;
 
+  /// Doctors named in [content] (v4 only; live events leave it out).
+  final List<Mention>? _mentions;
+
+  /// Doctors named in [content] (v4 only; live events leave it out).
+  @override
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions {
+    final value = _mentions;
+    if (value == null) return null;
+    if (_mentions is EqualUnmodifiableListView) return _mentions;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'ChatMessageModel(id: $id, conversationId: $conversationId, sender: $sender, type: $type, systemEvent: $systemEvent, content: $content, attachments: $attachments, replyTo: $replyTo, reads: $reads, readsCount: $readsCount, reactions: $reactions, status: $status, deliveredToCount: $deliveredToCount, seenByCount: $seenByCount, delivery: $delivery, isDeleted: $isDeleted, isEdited: $isEdited, isForwarded: $isForwarded, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ChatMessageModel(id: $id, conversationId: $conversationId, sender: $sender, type: $type, systemEvent: $systemEvent, content: $content, attachments: $attachments, replyTo: $replyTo, reads: $reads, readsCount: $readsCount, reactions: $reactions, status: $status, deliveredToCount: $deliveredToCount, seenByCount: $seenByCount, delivery: $delivery, isDeleted: $isDeleted, isEdited: $isEdited, isForwarded: $isForwarded, createdAt: $createdAt, updatedAt: $updatedAt, mentions: $mentions)';
   }
 
   @override
@@ -2140,7 +2175,8 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
-                other.updatedAt == updatedAt));
+                other.updatedAt == updatedAt) &&
+            const DeepCollectionEquality().equals(other._mentions, _mentions));
   }
 
   @JsonKey(ignore: true)
@@ -2166,7 +2202,8 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
         isEdited,
         isForwarded,
         createdAt,
-        updatedAt
+        updatedAt,
+        const DeepCollectionEquality().hash(_mentions)
       ]);
 
   @JsonKey(ignore: true)
@@ -2186,34 +2223,35 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
 
 abstract class _ChatMessageModel implements ChatMessageModel {
   const factory _ChatMessageModel(
-          {final int? id,
-          @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
-          final int? conversationId,
-          final ChatUserModel? sender,
-          final String? type,
-          @JsonKey(name: 'system_event') final String? systemEvent,
-          final String? content,
-          final List<ChatAttachmentModel>? attachments,
-          @JsonKey(name: 'reply_to') final ChatReplyToModel? replyTo,
-          final List<ChatUserModel>? reads,
-          @JsonKey(name: 'reads_count', fromJson: _flexibleIntFromJson)
-          final int? readsCount,
-          final List<ChatReactionModel>? reactions,
-          final String? status,
-          @JsonKey(name: 'delivered_to_count', fromJson: _flexibleIntFromJson)
-          final int? deliveredToCount,
-          @JsonKey(name: 'seen_by_count', fromJson: _flexibleIntFromJson)
-          final int? seenByCount,
-          final List<ChatDeliveryReceiptModel>? delivery,
-          @JsonKey(name: 'is_deleted', fromJson: _flexibleBoolFromJson)
-          final bool? isDeleted,
-          @JsonKey(name: 'is_edited', fromJson: _flexibleBoolFromJson)
-          final bool? isEdited,
-          @JsonKey(name: 'is_forwarded', fromJson: _flexibleBoolFromJson)
-          final bool? isForwarded,
-          @JsonKey(name: 'created_at') final String? createdAt,
-          @JsonKey(name: 'updated_at') final String? updatedAt}) =
-      _$ChatMessageModelImpl;
+      {final int? id,
+      @JsonKey(name: 'conversation_id', fromJson: _flexibleIntFromJson)
+      final int? conversationId,
+      final ChatUserModel? sender,
+      final String? type,
+      @JsonKey(name: 'system_event') final String? systemEvent,
+      final String? content,
+      final List<ChatAttachmentModel>? attachments,
+      @JsonKey(name: 'reply_to') final ChatReplyToModel? replyTo,
+      final List<ChatUserModel>? reads,
+      @JsonKey(name: 'reads_count', fromJson: _flexibleIntFromJson)
+      final int? readsCount,
+      final List<ChatReactionModel>? reactions,
+      final String? status,
+      @JsonKey(name: 'delivered_to_count', fromJson: _flexibleIntFromJson)
+      final int? deliveredToCount,
+      @JsonKey(name: 'seen_by_count', fromJson: _flexibleIntFromJson)
+      final int? seenByCount,
+      final List<ChatDeliveryReceiptModel>? delivery,
+      @JsonKey(name: 'is_deleted', fromJson: _flexibleBoolFromJson)
+      final bool? isDeleted,
+      @JsonKey(name: 'is_edited', fromJson: _flexibleBoolFromJson)
+      final bool? isEdited,
+      @JsonKey(name: 'is_forwarded', fromJson: _flexibleBoolFromJson)
+      final bool? isForwarded,
+      @JsonKey(name: 'created_at') final String? createdAt,
+      @JsonKey(name: 'updated_at') final String? updatedAt,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions}) = _$ChatMessageModelImpl;
 
   factory _ChatMessageModel.fromJson(Map<String, dynamic> json) =
       _$ChatMessageModelImpl.fromJson;
@@ -2269,6 +2307,11 @@ abstract class _ChatMessageModel implements ChatMessageModel {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
+  @override
+
+  /// Doctors named in [content] (v4 only; live events leave it out).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions;
   @override
   @JsonKey(ignore: true)
   _$$ChatMessageModelImplCopyWith<_$ChatMessageModelImpl> get copyWith =>

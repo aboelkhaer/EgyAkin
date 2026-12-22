@@ -79,6 +79,7 @@ class FeedContentInCommunity extends StatelessWidget {
                     // ),
                     child: HashtagText(
                       content: feed.content.toString(),
+                      mentions: feed.mentions,
                       trimLines: null,
                       currentDoctorModel: currentDoctorModel,
                       homeDataModel: homeDataModel,

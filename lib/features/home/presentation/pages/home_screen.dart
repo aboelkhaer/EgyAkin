@@ -16,6 +16,8 @@ import 'package:egy_akin/features/home/presentation/widgets/patients/patients_he
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:egy_akin/features/inbox/presentation/pages/inbox_screen.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_api.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
@@ -292,6 +294,7 @@ class _HomeScreenState extends State<HomeScreen>
           ChatPushNavigation.markHomeShellReady();
           ChatPushNavigation.flushPendingWithRetries();
           _checkPendingInviteConsultation();
+          unawaited(_acceptDoctorInvite());
         } else if (_deepLinkRetryCount < 5) {
           _deepLinkRetryCount++;
           Future.delayed(const Duration(seconds: 2), () {
@@ -302,6 +305,14 @@ class _HomeScreenState extends State<HomeScreen>
         }
       }
     });
+  }
+
+  /// A colleague's invite opened before a first Google or Apple sign-in.
+  Future<void> _acceptDoctorInvite() async {
+    if (!sl.isRegistered<DoctorInviteApi>()) return;
+    final thanks = await DoctorInviteLink.accept(sl<DoctorInviteApi>());
+    if (thanks == null || !mounted) return;
+    customSnackBar(context: context, message: thanks);
   }
 
   Future<void> _checkPendingInviteConsultation() async {

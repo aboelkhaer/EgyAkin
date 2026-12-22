@@ -1011,6 +1011,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                 final textWidget = scope != null
                     ? HashtagText(
                         content: displayText,
+                        mentions: message.mentions,
                         currentDoctorModel: scope.currentDoctorModel,
                         homeDataModel: scope.homeDataModel,
                         disableTrimLines: true,

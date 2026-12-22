@@ -623,6 +623,7 @@ class PostCard extends StatelessWidget {
                                     },
                                     child: HashtagText(
                                       content: feed.content.toString(),
+                                      mentions: feed.mentions,
                                       trimLines: 4,
                                       currentDoctorModel: currentDoctorModel,
                                       homeDataModel: homeDataModel,

@@ -12,6 +12,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -375,6 +376,17 @@ class _SplashScreenState extends State<SplashScreen>
         return;
       }
       unawaited(_acceptCenterInvite(centerToken));
+    }
+
+    // A colleague's invite: sign up with it. Signed in, the home screen
+    // tells the server.
+    if (!isAuth) {
+      final doctorToken = await DoctorInviteLink.pending();
+      if (!mounted) return;
+      if (doctorToken != null) {
+        Navigator.pushReplacementNamed(context, AppRoutes.register);
+        return;
+      }
     }
 
     if (!isAuth && WebStartPage.isSet) {

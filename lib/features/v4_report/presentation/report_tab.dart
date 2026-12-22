@@ -6,10 +6,13 @@ import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_labs/domain/lab_trends.dart';
 import '../../v4_labs/presentation/lab_trend_chart.dart';
+import '../data/report_links_api.dart';
 import '../domain/patient_report.dart';
 import '../domain/report_document.dart';
 import 'report_cubit.dart';
 import 'report_document_view.dart';
+import 'report_links_card.dart';
+import 'report_links_cubit.dart';
 
 /// The server's own reason (owner only, too many e-mails, mail refused),
 /// or null for a generic failure.
@@ -30,6 +33,7 @@ class ReportTab extends StatefulWidget {
     this.canEdit = true,
     this.wide = false,
     this.loadTrend,
+    this.linksApi,
     this.shareText,
     this.openUrl,
     this.copyText,
@@ -41,6 +45,9 @@ class ReportTab extends StatefulWidget {
 
   /// The preview's lab chart; null leaves it out.
   final Future<LabSeries> Function(String code)? loadTrend;
+
+  /// The links made before, to see and stop them; null leaves them out.
+  final ReportLinksApi? linksApi;
 
   /// Defaults to the system share sheet.
   final ShareReportText? shareText;
@@ -64,6 +71,7 @@ class _ReportTabState extends State<ReportTab> {
   DateTime? _sentExpiry;
   Future<LabSeries>? _trend;
   String? _trendCode;
+  ReportLinksCubit? _links;
 
   @override
   void initState() {
@@ -89,6 +97,7 @@ class _ReportTabState extends State<ReportTab> {
 
   @override
   void dispose() {
+    unawaited(_links?.close());
     _note.dispose();
     _noteFocus.dispose();
     super.dispose();
@@ -102,6 +111,15 @@ class _ReportTabState extends State<ReportTab> {
       _trend = load(code);
     }
     return _trend;
+  }
+
+  /// Made once the report says its doctor can share it.
+  ReportLinksCubit? _linksCubit() {
+    final api = widget.linksApi;
+    if (api == null || _links != null) return _links;
+    final links = ReportLinksCubit(api, context.read<ReportCubit>().patientId);
+    unawaited(links.load());
+    return _links = links;
   }
 
   Rect? _origin() {
@@ -123,6 +141,7 @@ class _ReportTabState extends State<ReportTab> {
     setState(() => _busy = true);
     try {
       final share = await context.read<ReportCubit>().link(channel);
+      unawaited(_links?.load());
       await use(share);
     } catch (e) {
       // 403 owner only: the server says why.
@@ -171,7 +190,9 @@ class _ReportTabState extends State<ReportTab> {
       context,
       builder: (_) => _EmailSheet(send: cubit.email),
     );
-    if (expires != null && mounted) setState(() => _sentExpiry = expires);
+    if (expires == null || !mounted) return;
+    unawaited(_links?.load());
+    setState(() => _sentExpiry = expires);
   }
 
   @override
@@ -228,7 +249,7 @@ class _ReportTabState extends State<ReportTab> {
               ),
               const SizedBox(height: 12),
             ],
-            if (report.canShare)
+            if (report.canShare) ...[
               _Actions(
                 shareKey: _shareKey,
                 busy: _busy,
@@ -236,8 +257,13 @@ class _ReportTabState extends State<ReportTab> {
                 onCopy: _copy,
                 onEmail: _email,
                 onPdf: _pdf,
-              )
-            else
+              ),
+              if (_linksCubit() case final links?)
+                BlocProvider.value(
+                  value: links,
+                  child: const ReportLinksCard(),
+                ),
+            ] else
               NLNotice(
                 key: const ValueKey('report-owner-only'),
                 text: context.tr(
@@ -489,7 +515,12 @@ class _DocumentPreview extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              choice(context.tr('Whole file'), ReportScope.file, scope, onScope),
+              choice(
+                context.tr('Whole file'),
+                ReportScope.file,
+                scope,
+                onScope,
+              ),
               choice(
                 context.tr('This episode'),
                 ReportScope.episode,

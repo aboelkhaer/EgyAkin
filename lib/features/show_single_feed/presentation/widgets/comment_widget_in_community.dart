@@ -398,6 +398,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                           : Alignment.centerLeft,
                                       child: HashtagText(
                                         content: commentText,
+                                        mentions: commentModel.mentions,
                                         currentDoctorModel:
                                             currentDoctorModel,
                                         homeDataModel: homeDataModel,

@@ -88,6 +88,7 @@ _$PostCommunityModelImpl _$$PostCommunityModelImplFromJson(
           ? null
           : PollModelResponse.fromJson(json['poll'] as Map<String, dynamic>),
       casePost: CasePost.fromJson(CasePost.readFrom(json, 'case_post')),
+      mentions: Mention.listFromJson(json['mentions']),
     );
 
 Map<String, dynamic> _$$PostCommunityModelImplToJson(
@@ -109,6 +110,7 @@ Map<String, dynamic> _$$PostCommunityModelImplToJson(
       'doctor': instance.doctor,
       'poll': instance.poll,
       'case_post': CasePost.toJson(instance.casePost),
+      'mentions': Mention.listToJson(instance.mentions),
     };
 
 _$PollModelResponseImpl _$$PollModelResponseImplFromJson(

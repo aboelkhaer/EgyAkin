@@ -1,6 +1,9 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 
 /// Desktop post composer: the author, the text, then either photos or a poll,
 /// and the tools and the submit button in the footer.
@@ -48,6 +51,7 @@ class DesktopPostComposer extends StatefulWidget {
 
 class _DesktopPostComposerState extends State<DesktopPostComposer> {
   late final HashtagTextEditingController _text;
+  MentionPicker? _picker;
 
   @override
   void initState() {
@@ -56,7 +60,9 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
     _text = HashtagTextEditingController(
       text: cubit.editableFeed?.content ?? cubit.postContent,
       hashtagStyle: const TextStyle(),
+      mentions: cubit.mentions,
     );
+    _picker = doctorsPicker(_text, onInserted: _changed);
   }
 
   @override
@@ -68,8 +74,14 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
     );
   }
 
+  void _changed(String text) {
+    context.read<CreatePostInCommunityCubit>().mentions = _text.mentions;
+    widget.onTextChanged(text);
+  }
+
   @override
   void dispose() {
+    _picker?.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -98,8 +110,16 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                 _Author(doctor: widget.doctor, destination: widget.destination),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-                  child: _textField(context),
+                  child: MentionKeys(
+                    picker: _picker,
+                    child: _textField(context),
+                  ),
                 ),
+                if (_picker case final picker?)
+                  MentionList(
+                    picker: picker,
+                    margin: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                  ),
                 if (widget.poll != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
@@ -163,7 +183,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
           contentPadding: EdgeInsets.zero,
           counterText: '',
         ),
-        onChanged: widget.onTextChanged,
+        onChanged: _changed,
       ),
     );
   }

@@ -225,6 +225,10 @@ mixin _$CreateCommentOnPostInCommunityDataModelResponse {
   @JsonKey(name: 'doctor_id')
   int? get doctorId => throw _privateConstructorUsedError;
 
+  /// Doctors named in [comment] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $CreateCommentOnPostInCommunityDataModelResponseCopyWith<
@@ -241,7 +245,11 @@ abstract class $CreateCommentOnPostInCommunityDataModelResponseCopyWith<$Res> {
           CreateCommentOnPostInCommunityDataModelResponse>;
   @useResult
   $Res call(
-      {int? id, String? comment, @JsonKey(name: 'doctor_id') int? doctorId});
+      {int? id,
+      String? comment,
+      @JsonKey(name: 'doctor_id') int? doctorId,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 }
 
 /// @nodoc
@@ -262,6 +270,7 @@ class _$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl<$Res,
     Object? id = freezed,
     Object? comment = freezed,
     Object? doctorId = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -276,6 +285,10 @@ class _$CreateCommentOnPostInCommunityDataModelResponseCopyWithImpl<$Res,
           ? _value.doctorId
           : doctorId // ignore: cast_nullable_to_non_nullable
               as int?,
+      mentions: freezed == mentions
+          ? _value.mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ) as $Val);
   }
 }
@@ -292,7 +305,11 @@ abstract class _$$CreateCommentOnPostInCommunityDataModelResponseImplCopyWith<
   @override
   @useResult
   $Res call(
-      {int? id, String? comment, @JsonKey(name: 'doctor_id') int? doctorId});
+      {int? id,
+      String? comment,
+      @JsonKey(name: 'doctor_id') int? doctorId,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 }
 
 /// @nodoc
@@ -313,6 +330,7 @@ class __$$CreateCommentOnPostInCommunityDataModelResponseImplCopyWithImpl<$Res>
     Object? id = freezed,
     Object? comment = freezed,
     Object? doctorId = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_$CreateCommentOnPostInCommunityDataModelResponseImpl(
       id: freezed == id
@@ -327,6 +345,10 @@ class __$$CreateCommentOnPostInCommunityDataModelResponseImplCopyWithImpl<$Res>
           ? _value.doctorId
           : doctorId // ignore: cast_nullable_to_non_nullable
               as int?,
+      mentions: freezed == mentions
+          ? _value._mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ));
   }
 }
@@ -336,7 +358,12 @@ class __$$CreateCommentOnPostInCommunityDataModelResponseImplCopyWithImpl<$Res>
 class _$CreateCommentOnPostInCommunityDataModelResponseImpl
     implements _CreateCommentOnPostInCommunityDataModelResponse {
   const _$CreateCommentOnPostInCommunityDataModelResponseImpl(
-      {this.id, this.comment, @JsonKey(name: 'doctor_id') this.doctorId});
+      {this.id,
+      this.comment,
+      @JsonKey(name: 'doctor_id') this.doctorId,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions})
+      : _mentions = mentions;
 
   factory _$CreateCommentOnPostInCommunityDataModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -350,9 +377,23 @@ class _$CreateCommentOnPostInCommunityDataModelResponseImpl
   @JsonKey(name: 'doctor_id')
   final int? doctorId;
 
+  /// Doctors named in [comment] (v4 only).
+  final List<Mention>? _mentions;
+
+  /// Doctors named in [comment] (v4 only).
+  @override
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions {
+    final value = _mentions;
+    if (value == null) return null;
+    if (_mentions is EqualUnmodifiableListView) return _mentions;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'CreateCommentOnPostInCommunityDataModelResponse(id: $id, comment: $comment, doctorId: $doctorId)';
+    return 'CreateCommentOnPostInCommunityDataModelResponse(id: $id, comment: $comment, doctorId: $doctorId, mentions: $mentions)';
   }
 
   @override
@@ -363,12 +404,14 @@ class _$CreateCommentOnPostInCommunityDataModelResponseImpl
             (identical(other.id, id) || other.id == id) &&
             (identical(other.comment, comment) || other.comment == comment) &&
             (identical(other.doctorId, doctorId) ||
-                other.doctorId == doctorId));
+                other.doctorId == doctorId) &&
+            const DeepCollectionEquality().equals(other._mentions, _mentions));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, comment, doctorId);
+  int get hashCode => Object.hash(runtimeType, id, comment, doctorId,
+      const DeepCollectionEquality().hash(_mentions));
 
   @JsonKey(ignore: true)
   @override
@@ -393,7 +436,9 @@ abstract class _CreateCommentOnPostInCommunityDataModelResponse
   const factory _CreateCommentOnPostInCommunityDataModelResponse(
           {final int? id,
           final String? comment,
-          @JsonKey(name: 'doctor_id') final int? doctorId}) =
+          @JsonKey(name: 'doctor_id') final int? doctorId,
+          @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+          final List<Mention>? mentions}) =
       _$CreateCommentOnPostInCommunityDataModelResponseImpl;
 
   factory _CreateCommentOnPostInCommunityDataModelResponse.fromJson(
@@ -407,6 +452,11 @@ abstract class _CreateCommentOnPostInCommunityDataModelResponse
   @override
   @JsonKey(name: 'doctor_id')
   int? get doctorId;
+  @override
+
+  /// Doctors named in [comment] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions;
   @override
   @JsonKey(ignore: true)
   _$$CreateCommentOnPostInCommunityDataModelResponseImplCopyWith<

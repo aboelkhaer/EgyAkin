@@ -141,6 +141,26 @@
                     android:host="test.egyakin.com"
                     android:pathPrefix="/tools/invite/" />
             </intent-filter>
+            <!-- App Links: a doctor's invite (/invite/dr-{token}); consultation
+                 invites keep opening their web page -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="api.egyakin.com"
+                    android:pathPrefix="/invite/dr-" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="test.egyakin.com"
+                    android:pathPrefix="/invite/dr-" />
+            </intent-filter>
 
 <!-- Custom URL scheme as fallback -->
 <intent-filter>

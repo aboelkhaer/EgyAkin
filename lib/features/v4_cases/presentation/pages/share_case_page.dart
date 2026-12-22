@@ -3,6 +3,10 @@ import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+import '../../../v4_mentions/data/mention.dart';
+import '../../../v4_mentions/presentation/mention_fields.dart';
+import '../../../v4_mentions/presentation/mention_list.dart';
+import '../../../v4_mentions/presentation/mention_picker.dart';
 import '../../data/case_models.dart';
 import '../../data/cases_api.dart';
 import '../cases_links.dart';
@@ -82,7 +86,11 @@ class _ShareCasePageState extends State<ShareCasePage> {
     widget.patientId,
     episodeId: widget.episodeId,
   );
-  final _text = TextEditingController();
+  final _text = HashtagTextEditingController(hashtagStyle: const TextStyle());
+  late final _picker = doctorsPicker(
+    _text,
+    onInserted: (_) => _cubit.textChanged(),
+  );
 
   /// Phone: the second step, reading the post.
   bool _reviewing = false;
@@ -94,8 +102,18 @@ class _ShareCasePageState extends State<ShareCasePage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _text.hashtagStyle = TextStyle(
+      color: context.nl.accent,
+      fontWeight: FontWeight.w600,
+    );
+  }
+
+  @override
   void dispose() {
     unawaited(_cubit.close());
+    _picker?.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -278,6 +296,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
         const SizedBox(height: 8),
         _TextBox(
           controller: _text,
+          picker: _picker,
           maxText: _maxText,
           readOnly: state.posting,
           failed: state.textErrors.isNotEmpty,
@@ -414,6 +433,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
               doctor: widget.doctor,
               home: widget.home,
               text: _content,
+              mentions: _text.mentions,
               card: state.preview!.card,
             ),
           ),
@@ -476,7 +496,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
               loading: state.posting,
               loadingLabel: context.tr('Posting'),
               onPressed: state.canPost && _textFits
-                  ? () => unawaited(_cubit.post(_content))
+                  ? () => unawaited(_cubit.post(_text.written.sent))
                   : null,
             ),
           ),
@@ -574,6 +594,7 @@ class _EpisodeChoice extends StatelessWidget {
 class _TextBox extends StatelessWidget {
   const _TextBox({
     required this.controller,
+    required this.picker,
     required this.maxText,
     required this.readOnly,
     required this.failed,
@@ -581,6 +602,7 @@ class _TextBox extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final MentionPicker? picker;
   final int maxText;
   final bool readOnly;
   final bool failed;
@@ -605,31 +627,39 @@ class _TextBox extends StatelessWidget {
           children: [
             Semantics(
               label: context.tr('Your question to colleagues'),
-              child: TextField(
-                key: const ValueKey('share-text'),
-                controller: controller,
-                readOnly: readOnly,
-                onChanged: onChanged,
-                minLines: 4,
-                maxLines: 12,
-                keyboardType: TextInputType.multiline,
-                textDirection: NLOwnText.directionOf(value.text),
-                style: type.body.copyWith(color: c.text),
-                cursorColor: c.accent,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: c.field,
-                  hintText: context.tr(
-                    'What do you want to ask about this case?',
+              child: MentionKeys(
+                picker: picker,
+                child: TextField(
+                  key: const ValueKey('share-text'),
+                  controller: controller,
+                  readOnly: readOnly,
+                  onChanged: onChanged,
+                  minLines: 4,
+                  maxLines: 12,
+                  keyboardType: TextInputType.multiline,
+                  textDirection: NLOwnText.directionOf(value.text),
+                  style: type.body.copyWith(color: c.text),
+                  cursorColor: c.accent,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: c.field,
+                    hintText: context.tr(
+                      'What do you want to ask about this case?',
+                    ),
+                    hintStyle: type.body.copyWith(color: c.muted),
+                    contentPadding: const EdgeInsets.all(14),
+                    border: border(line),
+                    enabledBorder: border(line),
+                    focusedBorder: border(failed ? c.danger : context.nlFocus),
                   ),
-                  hintStyle: type.body.copyWith(color: c.muted),
-                  contentPadding: const EdgeInsets.all(14),
-                  border: border(line),
-                  enabledBorder: border(line),
-                  focusedBorder: border(failed ? c.danger : context.nlFocus),
                 ),
               ),
             ),
+            if (picker case final picker?)
+              MentionList(
+                picker: picker,
+                margin: const EdgeInsets.only(top: 8),
+              ),
             const SizedBox(height: 4),
             Text(
               '\u2066$length / $maxText\u2069',
@@ -649,12 +679,14 @@ class _PostPreview extends StatelessWidget {
     required this.doctor,
     required this.home,
     required this.text,
+    required this.mentions,
     required this.card,
   });
 
   final DoctorModel doctor;
   final HomeModelResponse home;
   final String text;
+  final List<Mention> mentions;
   final CaseCard card;
 
   @override
@@ -690,6 +722,7 @@ class _PostPreview extends StatelessWidget {
             IgnorePointer(
               child: HashtagText(
                 content: text,
+                mentions: mentions,
                 currentDoctorModel: doctor,
                 homeDataModel: home,
                 disableTrimLines: true,

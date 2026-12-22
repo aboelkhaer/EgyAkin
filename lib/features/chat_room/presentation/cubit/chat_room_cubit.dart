@@ -21,7 +21,11 @@ import 'package:get_it/get_it.dart';
 import '../../../../exports.dart';
 
 class _PendingSendPayload {
+  /// As the server wants it: a picked doctor is `@[id]`.
   final String? text;
+
+  /// As the doctor wrote it.
+  final String? shownText;
   final List<File> images;
   final List<File> voices;
   final List<File> files;
@@ -30,6 +34,7 @@ class _PendingSendPayload {
 
   const _PendingSendPayload({
     this.text,
+    this.shownText,
     this.images = const [],
     this.voices = const [],
     this.files = const [],
@@ -752,6 +757,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
               : entry.status);
       _pendingSends[entry.tempId] = _PendingSendPayload(
         text: entry.text,
+        shownText: entry.text == null ? null : entry.previewText,
         images: entry.images,
         voices: entry.voices,
         files: entry.files,
@@ -1360,6 +1366,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
                       ? mapped.attachments
                       : prev.attachments,
                   replyTo: mapped.replyTo ?? prev.replyTo,
+                  mentions: mapped.mentions ?? prev.mentions,
                   isEdited: true,
                   reactionEmoji: mapped.reactionEmoji ?? prev.reactionEmoji,
                   reactions: mapped.reactions.isNotEmpty
@@ -1375,7 +1382,11 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
         final rIdx = _rawMessages.indexWhere((m) => m.id == message.id);
         if (rIdx >= 0) {
           final prevRaw = _rawMessages[rIdx];
-          final nextRaw = message.copyWith(isEdited: true);
+          final nextRaw = message.copyWith(
+            isEdited: true,
+            // Live events leave the mentions out.
+            mentions: message.mentions ?? prevRaw.mentions,
+          );
           // Edited payloads often omit reactions — don't wipe the badge.
           final keepRx = (nextRaw.reactions == null ||
                   nextRaw.reactions!.isEmpty) &&
@@ -2118,7 +2129,8 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
 
   /// WhatsApp-style in-place edit. Returns an error string on failure.
   /// Path uses conversation_id (not context_id).
-  Future<String?> editMessage(String content) async {
+  /// [sentText] is [content] with the picked doctors as `@[id]`.
+  Future<String?> editMessage(String content, {String? sentText}) async {
     final editing = _editingMessage;
     final conversationId = _conversationId;
     final chatType = _chatType;
@@ -2130,7 +2142,8 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
 
     final trimmed = content.trim();
     if (trimmed.isEmpty) return null;
-    if (trimmed == editing.text.trim()) {
+    final sent = sentText?.trim() ?? trimmed;
+    if (sent == trimmed && trimmed == editing.text.trim()) {
       _editingMessage = null;
       _stopTyping(force: true);
       _emitLoaded();
@@ -2172,7 +2185,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
       conversationId: conversationId,
       chatType: chatType,
       messageId: messageId,
-      content: trimmed,
+      content: sent,
     );
 
     return result.fold(
@@ -2260,6 +2273,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
   /// Failed messages stay in the list for tap-to-resend (no snackbar needed).
   Future<String?> sendMessage({
     String? text,
+    String? sentText,
     List<File> images = const [],
     List<File> voices = const [],
     List<File> files = const [],
@@ -2316,7 +2330,8 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
           );
 
     _pendingSends[tempId] = _PendingSendPayload(
-      text: hasContent ? trimmed : null,
+      text: hasContent ? sentText?.trim() ?? trimmed : null,
+      shownText: hasContent ? trimmed : null,
       images: List<File>.from(images),
       voices: List<File>.from(voices),
       files: List<File>.from(files),
@@ -2741,7 +2756,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
       }
 
       final previewText = () {
-        final t = payload.text?.trim() ?? '';
+        final t = (payload.shownText ?? payload.text)?.trim() ?? '';
         if (t.isNotEmpty) return t;
         if (payload.images.isNotEmpty) return '[Image]';
         if (payload.voices.isNotEmpty) return '[Voice]';

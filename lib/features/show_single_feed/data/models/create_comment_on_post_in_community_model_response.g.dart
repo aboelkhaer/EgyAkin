@@ -31,6 +31,7 @@ _$CreateCommentOnPostInCommunityDataModelResponseImpl
           id: (json['id'] as num?)?.toInt(),
           comment: json['comment'] as String?,
           doctorId: (json['doctor_id'] as num?)?.toInt(),
+          mentions: Mention.listFromJson(json['mentions']),
         );
 
 Map<String, dynamic>
@@ -40,4 +41,5 @@ Map<String, dynamic>
           'id': instance.id,
           'comment': instance.comment,
           'doctor_id': instance.doctorId,
+          'mentions': Mention.listToJson(instance.mentions),
         };

@@ -686,6 +686,10 @@ mixin _$CommentModelInCommunity {
   List<CommentModelInCommunity>? get replies =>
       throw _privateConstructorUsedError;
 
+  /// Doctors named in [comment] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $CommentModelInCommunityCopyWith<CommentModelInCommunity> get copyWith =>
@@ -710,7 +714,9 @@ abstract class $CommentModelInCommunityCopyWith<$Res> {
       @JsonKey(name: 'replies_count') int? repliesCount,
       bool? isLiked,
       DoctorModel? doctor,
-      List<CommentModelInCommunity>? replies});
+      List<CommentModelInCommunity>? replies,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   $DoctorModelCopyWith<$Res>? get doctor;
 }
@@ -741,6 +747,7 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
     Object? isLiked = freezed,
     Object? doctor = freezed,
     Object? replies = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -791,6 +798,10 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
           ? _value.replies
           : replies // ignore: cast_nullable_to_non_nullable
               as List<CommentModelInCommunity>?,
+      mentions: freezed == mentions
+          ? _value.mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ) as $Val);
   }
 
@@ -828,7 +839,9 @@ abstract class _$$CommentModelInCommunityImplCopyWith<$Res>
       @JsonKey(name: 'replies_count') int? repliesCount,
       bool? isLiked,
       DoctorModel? doctor,
-      List<CommentModelInCommunity>? replies});
+      List<CommentModelInCommunity>? replies,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      List<Mention>? mentions});
 
   @override
   $DoctorModelCopyWith<$Res>? get doctor;
@@ -859,6 +872,7 @@ class __$$CommentModelInCommunityImplCopyWithImpl<$Res>
     Object? isLiked = freezed,
     Object? doctor = freezed,
     Object? replies = freezed,
+    Object? mentions = freezed,
   }) {
     return _then(_$CommentModelInCommunityImpl(
       id: freezed == id
@@ -909,6 +923,10 @@ class __$$CommentModelInCommunityImplCopyWithImpl<$Res>
           ? _value._replies
           : replies // ignore: cast_nullable_to_non_nullable
               as List<CommentModelInCommunity>?,
+      mentions: freezed == mentions
+          ? _value._mentions
+          : mentions // ignore: cast_nullable_to_non_nullable
+              as List<Mention>?,
     ));
   }
 }
@@ -928,8 +946,11 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
       @JsonKey(name: 'replies_count') this.repliesCount,
       this.isLiked,
       this.doctor,
-      final List<CommentModelInCommunity>? replies})
-      : _replies = replies;
+      final List<CommentModelInCommunity>? replies,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions})
+      : _replies = replies,
+        _mentions = mentions;
 
   factory _$CommentModelInCommunityImpl.fromJson(Map<String, dynamic> json) =>
       _$$CommentModelInCommunityImplFromJson(json);
@@ -973,9 +994,23 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
     return EqualUnmodifiableListView(value);
   }
 
+  /// Doctors named in [comment] (v4 only).
+  final List<Mention>? _mentions;
+
+  /// Doctors named in [comment] (v4 only).
+  @override
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions {
+    final value = _mentions;
+    if (value == null) return null;
+    if (_mentions is EqualUnmodifiableListView) return _mentions;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies)';
+    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies, mentions: $mentions)';
   }
 
   @override
@@ -1001,7 +1036,8 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
                 other.repliesCount == repliesCount) &&
             (identical(other.isLiked, isLiked) || other.isLiked == isLiked) &&
             (identical(other.doctor, doctor) || other.doctor == doctor) &&
-            const DeepCollectionEquality().equals(other._replies, _replies));
+            const DeepCollectionEquality().equals(other._replies, _replies) &&
+            const DeepCollectionEquality().equals(other._mentions, _mentions));
   }
 
   @JsonKey(ignore: true)
@@ -1019,7 +1055,8 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
       repliesCount,
       isLiked,
       doctor,
-      const DeepCollectionEquality().hash(_replies));
+      const DeepCollectionEquality().hash(_replies),
+      const DeepCollectionEquality().hash(_mentions));
 
   @JsonKey(ignore: true)
   @override
@@ -1038,19 +1075,20 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
 
 abstract class _CommentModelInCommunity implements CommentModelInCommunity {
   const factory _CommentModelInCommunity(
-          {final int? id,
-          @JsonKey(name: 'feed_post_id') final int? feedPostId,
-          @JsonKey(name: 'doctor_id') final int? doctorId,
-          final String? comment,
-          @JsonKey(name: 'parent_id') final int? parentId,
-          @JsonKey(name: 'created_at') final String? createdAt,
-          @JsonKey(name: 'updated_at') final String? updatedAt,
-          @JsonKey(name: 'likes_count') final int? likesCount,
-          @JsonKey(name: 'replies_count') final int? repliesCount,
-          final bool? isLiked,
-          final DoctorModel? doctor,
-          final List<CommentModelInCommunity>? replies}) =
-      _$CommentModelInCommunityImpl;
+      {final int? id,
+      @JsonKey(name: 'feed_post_id') final int? feedPostId,
+      @JsonKey(name: 'doctor_id') final int? doctorId,
+      final String? comment,
+      @JsonKey(name: 'parent_id') final int? parentId,
+      @JsonKey(name: 'created_at') final String? createdAt,
+      @JsonKey(name: 'updated_at') final String? updatedAt,
+      @JsonKey(name: 'likes_count') final int? likesCount,
+      @JsonKey(name: 'replies_count') final int? repliesCount,
+      final bool? isLiked,
+      final DoctorModel? doctor,
+      final List<CommentModelInCommunity>? replies,
+      @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+      final List<Mention>? mentions}) = _$CommentModelInCommunityImpl;
 
   factory _CommentModelInCommunity.fromJson(Map<String, dynamic> json) =
       _$CommentModelInCommunityImpl.fromJson;
@@ -1086,6 +1124,11 @@ abstract class _CommentModelInCommunity implements CommentModelInCommunity {
   DoctorModel? get doctor;
   @override
   List<CommentModelInCommunity>? get replies;
+  @override
+
+  /// Doctors named in [comment] (v4 only).
+  @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+  List<Mention>? get mentions;
   @override
   @JsonKey(ignore: true)
   _$$CommentModelInCommunityImplCopyWith<_$CommentModelInCommunityImpl>

@@ -2,6 +2,7 @@ import 'package:app_links/app_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../exports.dart';
 import '../../features/v4_centers/data/center_invite_link.dart';
+import '../../features/v4_invites/data/doctor_invite_link.dart';
 import 'deep_link_navigation_service.dart';
 
 class DeepLinkHandler {
@@ -221,7 +222,10 @@ class DeepLinkHandler {
     return null;
   }
 
+  /// A doctor's invite shares the address of consultation invites and is kept
+  /// apart from them.
   Future<void> storePendingInviteToken(String token) async {
+    if (DoctorInviteLink.isToken(token)) return DoctorInviteLink.store(token);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppLocalStrings.pendingInviteToken, token);
   }

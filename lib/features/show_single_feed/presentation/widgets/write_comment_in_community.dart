@@ -2,6 +2,10 @@ import 'dart:ui';
 
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 
 import '../../../../exports.dart';
 
@@ -26,6 +30,7 @@ class WriteCommentInCommunity extends StatefulWidget {
 
 class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   late final HashtagTextEditingController _controller;
+  MentionPicker? _picker;
   late TextDirection _textDirection;
   late bool _hasText;
 
@@ -52,6 +57,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
       // Theme is not readable in initState; build() restyles it per mode.
       hashtagStyle: _hashtagStyle(AppColors.accent),
     );
+    _picker = doctorsPicker(_controller);
     _hasText = _controller.text.trim().isNotEmpty;
     _textDirection =
         _hasText ? _directionFor(_controller.text) : _appTextDirection();
@@ -72,13 +78,18 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
 
   @override
   void dispose() {
+    _picker?.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   /// The server refuses a comment by a case's doctor that may identify the
   /// patient: the words come back to be corrected, with the reason.
-  void _giveBackRefused(ShowSingleFeedCubit cubit, String text) {
+  void _giveBackRefused(
+    ShowSingleFeedCubit cubit,
+    String text,
+    List<Mention> mentions,
+  ) {
     if (!mounted || !(widget.feed.casePost?.isCase ?? false)) return;
     final reason = cubit.state.maybeWhen(
       orElse: () => '',
@@ -87,7 +98,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
           message,
     );
     if (reason.isEmpty) return;
-    if (_controller.text.isEmpty) _controller.text = text;
+    if (_controller.text.isEmpty) _controller.writeAgain(text, mentions);
     customSnackBar(context: context, message: context.tr(reason));
   }
 
@@ -95,7 +106,9 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     ShowSingleFeedCubit cubit,
     dynamic commentsData,
   ) async {
-    final text = _controller.text.trim();
+    final written = _controller.written;
+    final mentions = _controller.mentions;
+    final text = written.shown;
     if (text.isEmpty) return;
 
     // Clear the field + dismiss keyboard immediately for a calm handoff.
@@ -116,6 +129,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         cubit.commentToReply!,
         widget.currentDoctorModel,
         commentText: text,
+        sentText: written.sent,
       );
     } else {
       await cubit.createCommentOnPostInCommunity(
@@ -124,9 +138,10 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         widget.feed,
         commentsData ?? [],
         widget.currentDoctorModel,
+        sentText: written.sent,
       );
     }
-    _giveBackRefused(cubit, text);
+    _giveBackRefused(cubit, text, mentions);
   }
 
   @override
@@ -252,6 +267,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                         canSend: canSend,
                         isSending: isSending,
                         controller: _controller,
+                        picker: _picker,
                         textDirection: _textDirection,
                         focusNode: cubit.commentFocusNode,
                         onClearReply: () {
@@ -281,6 +297,7 @@ class _ComposerShell extends StatelessWidget {
   final bool canSend;
   final bool isSending;
   final TextEditingController controller;
+  final MentionPicker? picker;
   final TextDirection textDirection;
   final FocusNode focusNode;
   final VoidCallback onClearReply;
@@ -295,6 +312,7 @@ class _ComposerShell extends StatelessWidget {
     required this.canSend,
     required this.isSending,
     required this.controller,
+    required this.picker,
     required this.textDirection,
     required this.focusNode,
     required this.onClearReply,
@@ -324,6 +342,11 @@ class _ComposerShell extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (picker case final picker?)
+                MentionList(
+                  picker: picker,
+                  margin: const EdgeInsets.only(bottom: 8),
+                ),
               if (replyName != null) ...[
                 Container(
                   width: double.infinity,
@@ -385,7 +408,9 @@ class _ComposerShell extends StatelessWidget {
                           child: Stack(
                             alignment: AlignmentDirectional.topStart,
                             children: [
-                              TextField(
+                              MentionKeys(
+                                picker: picker,
+                                child: TextField(
                                 controller: controller,
                                 focusNode: focusNode,
                                 enabled: !isSending,
@@ -429,6 +454,7 @@ class _ComposerShell extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(22.r),
                                     borderSide: BorderSide(color: borderColor),
                                   ),
+                                ),
                                 ),
                               ),
                               if (!hasText)

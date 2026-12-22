@@ -1,6 +1,7 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_cases/data/case_models.dart';
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'get_posts_community_model_response.freezed.dart';
@@ -73,6 +74,10 @@ class PostCommunityModel with _$PostCommunityModel {
       toJson: CasePost.toJson,
     )
     CasePost? casePost,
+
+    /// Doctors named in [content] (v4 only).
+    @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+    List<Mention>? mentions,
   }) = _PostCommunityModel;
   factory PostCommunityModel.fromJson(Map<String, dynamic> json) =>
       _$PostCommunityModelFromJson(json);

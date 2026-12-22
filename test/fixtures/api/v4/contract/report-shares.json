@@ -1,0 +1,64 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 142,
+            "channel": "link",
+            "status": "active",
+            "code": "142-7F3KQ9ZD",
+            "episode": {
+                "id": 7,
+                "name": "AKI"
+            },
+            "shared_by": {
+                "id": 12,
+                "name": "Mona Adel"
+            },
+            "created_at": "2026-12-18T07:00:00.000000Z",
+            "expires_at": "2026-12-25T07:00:00.000000Z",
+            "revoked_at": null
+        },
+        {
+            "id": 140,
+            "channel": "link",
+            "status": "revoked",
+            "code": "140-7F3KQ9ZD",
+            "episode": null,
+            "shared_by": {
+                "id": 12,
+                "name": "Mona Adel"
+            },
+            "created_at": "2026-12-18T07:00:00.000000Z",
+            "expires_at": "2026-12-25T07:00:00.000000Z",
+            "revoked_at": "2026-12-19T09:30:00.000000Z"
+        },
+        {
+            "id": 121,
+            "channel": "email",
+            "status": "expired",
+            "code": "121-7F3KQ9ZD",
+            "episode": null,
+            "shared_by": {
+                "id": 12,
+                "name": "Mona Adel"
+            },
+            "created_at": "2026-12-01T07:00:00.000000Z",
+            "expires_at": "2026-12-08T07:00:00.000000Z",
+            "revoked_at": null
+        },
+        {
+            "id": 118,
+            "channel": "link",
+            "status": "stopped",
+            "code": "118-7F3KQ9ZD",
+            "episode": null,
+            "shared_by": {
+                "id": 12,
+                "name": "Mona Adel"
+            },
+            "created_at": "2026-12-18T07:00:00.000000Z",
+            "expires_at": "2026-12-25T07:00:00.000000Z",
+            "revoked_at": null
+        }
+    ]
+}

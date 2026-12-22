@@ -5,6 +5,9 @@ import 'package:egy_akin/features/create_post_in_community/presentation/pages/cr
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/build_setting_item.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/desktop/desktop_poll_form.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/desktop/desktop_post_composer.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 
 import '../../../../exports.dart';
@@ -1287,89 +1290,6 @@ class _IdentityPill extends StatelessWidget {
   }
 }
 
-class _HashtagTextEditingController extends TextEditingController {
-  _HashtagTextEditingController({
-    String? text,
-    required this.hashtagStyle,
-  }) : super(text: text);
-
-  TextStyle hashtagStyle;
-
-  static final RegExp _patternRegex = RegExp(
-    r'(#[a-zA-Z0-9_\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)|(\*[^*]+\*)',
-  );
-
-  @override
-  TextSpan buildTextSpan({
-    required BuildContext context,
-    TextStyle? style,
-    required bool withComposing,
-  }) {
-    // Keep default composing underline behavior for IME input.
-    if (withComposing && value.composing.isValid && value.isComposingRangeValid) {
-      return super.buildTextSpan(
-        context: context,
-        style: style,
-        withComposing: withComposing,
-      );
-    }
-
-    final text = value.text;
-    if (text.isEmpty || !_patternRegex.hasMatch(text)) {
-      return TextSpan(style: style, text: text);
-    }
-
-    final boldStyle = (style ?? const TextStyle()).merge(
-      const TextStyle(fontWeight: FontWeight.w800),
-    );
-    final starStyle = (style ?? const TextStyle()).merge(
-      TextStyle(
-        fontWeight: FontWeight.w500,
-        color: (style?.color ?? Colors.grey).withOpacity(0.45),
-      ),
-    );
-
-    final children = <InlineSpan>[];
-    var start = 0;
-    for (final match in _patternRegex.allMatches(text)) {
-      if (match.start > start) {
-        children.add(TextSpan(
-          text: text.substring(start, match.start),
-          style: style,
-        ));
-      }
-
-      final matched = match.group(0)!;
-      if (matched.startsWith('#')) {
-        // Use the exact controller text — no extra Unicode isolates,
-        // or the caret lags behind by the injected character count.
-        children.add(TextSpan(
-          text: matched,
-          style: style?.merge(hashtagStyle) ?? hashtagStyle,
-        ));
-      } else if (matched.startsWith('*') && matched.endsWith('*')) {
-        // Keep '*' visible for editing; emphasize the word between them.
-        children.add(TextSpan(text: '*', style: starStyle));
-        children.add(TextSpan(
-          text: matched.substring(1, matched.length - 1),
-          style: boldStyle,
-        ));
-        children.add(TextSpan(text: '*', style: starStyle));
-      }
-
-      start = match.end;
-    }
-    if (start < text.length) {
-      children.add(TextSpan(
-        text: text.substring(start),
-        style: style,
-      ));
-    }
-
-    return TextSpan(style: style, children: children);
-  }
-}
-
 class _WritingSheet extends StatefulWidget {
   final _StudioPalette palette;
   final bool desktop;
@@ -1392,34 +1312,42 @@ class _WritingSheet extends StatefulWidget {
 }
 
 class _WritingSheetState extends State<_WritingSheet> {
-  late final _HashtagTextEditingController _controller;
+  late final HashtagTextEditingController _controller;
+  MentionPicker? _picker;
 
   @override
   void initState() {
     super.initState();
-    _controller = _HashtagTextEditingController(
+    _controller = HashtagTextEditingController(
       text: widget.initialValue,
       hashtagStyle: TextStyle(
         color: widget.palette.accent,
         fontWeight: FontWeight.w700,
       ),
+      mentions: CreatePostInCommunityCubit.get(context).mentions,
     );
+    _picker = doctorsPicker(_controller, onInserted: _changed);
   }
 
   @override
   void didUpdateWidget(covariant _WritingSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.palette.accent != widget.palette.accent) {
-      _controller.hashtagStyle = TextStyle(
+      _controller.updateHashtagStyle(TextStyle(
         color: widget.palette.accent,
         fontWeight: FontWeight.w700,
-      );
-      _controller.notifyListeners();
+      ));
     }
+  }
+
+  void _changed(String text) {
+    CreatePostInCommunityCubit.get(context).mentions = _controller.mentions;
+    widget.onChanged(text);
   }
 
   @override
   void dispose() {
+    _picker?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -1429,7 +1357,7 @@ class _WritingSheetState extends State<_WritingSheet> {
     final palette = widget.palette;
     final desktop = widget.desktop;
     final radius = desktop ? 12.0 : 22.r;
-    return Material(
+    final sheet = Material(
       color: Colors.transparent,
       clipBehavior: Clip.antiAlias,
       borderRadius: BorderRadius.circular(radius),
@@ -1479,7 +1407,9 @@ class _WritingSheetState extends State<_WritingSheet> {
                   child: ValueListenableBuilder<TextDirection>(
                     valueListenable: widget.textDirectionNotifier,
                     builder: (context, textDirection, _) {
-                      return TextField(
+                      return MentionKeys(
+                        picker: _picker,
+                        child: TextField(
                         controller: _controller,
                         style: TextStyle(
                           color: palette.ink,
@@ -1512,8 +1442,9 @@ class _WritingSheetState extends State<_WritingSheet> {
                         minLines: 7,
                                         maxLength: 3000,
                                         textDirection: textDirection,
-                        onChanged: widget.onChanged,
-                                      );
+                        onChanged: _changed,
+                        ),
+                      );
                                     },
                                   ),
                 ),
@@ -1522,6 +1453,17 @@ class _WritingSheetState extends State<_WritingSheet> {
                               ),
                             ),
       ),
+    );
+    final picker = _picker;
+    return Column(
+      children: [
+        sheet,
+        if (picker != null)
+          MentionList(
+            picker: picker,
+            margin: const EdgeInsets.only(top: 10),
+          ),
+      ],
     );
   }
 }

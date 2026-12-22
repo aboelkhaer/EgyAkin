@@ -1,4 +1,5 @@
 // ignore_for_file: invalid_annotation_target
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../exports.dart';
@@ -57,6 +58,10 @@ class CommentModelInCommunity with _$CommentModelInCommunity {
     bool? isLiked,
     DoctorModel? doctor,
     List<CommentModelInCommunity>? replies,
+
+    /// Doctors named in [comment] (v4 only).
+    @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
+    List<Mention>? mentions,
   }) = _CommentModelInCommunity;
 
   factory CommentModelInCommunity.fromJson(Map<String, dynamic> json) =>

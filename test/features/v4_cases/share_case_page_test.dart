@@ -124,6 +124,29 @@ void main() {
     );
   });
 
+  testWidgets('a doctor picked in the question is sent as a mention', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(1200, 900));
+    await write(tester, 'Creatinine is rising, what next @Mo');
+    final text =
+        tester
+                .widget<TextField>(
+                  find.descendant(
+                    of: byKey('share-text'),
+                    matching: find.byType(TextField),
+                    matchRoot: true,
+                  ),
+                )
+                .controller!
+            as HashtagTextEditingController;
+    text.insertMention(userId: 71, name: 'Mona Fathy', start: 32);
+    await tester.pumpAndSettle();
+    await confirm(tester);
+    await tapKey(tester, 'share-post');
+    expect(api.calls.last, endsWith('Creatinine is rising, what next @[71]'));
+  });
+
   testWidgets('what was changed after confirming must be confirmed again', (
     tester,
   ) async {

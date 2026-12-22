@@ -593,6 +593,7 @@ class ChatMappers {
       reads: readPeople,
       readsCount: readCount,
       deliveryPeople: deliveryPeople,
+      mentions: message.mentions,
     );
   }
 

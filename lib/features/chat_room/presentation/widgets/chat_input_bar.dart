@@ -10,6 +10,8 @@ import 'package:egy_akin/features/chat/data/services/chat_voice_feedback.dart';
 import 'package:egy_akin/features/chat/data/services/chat_voice_playback_coordinator.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_link_preview.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_room_background.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
+import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -21,6 +23,9 @@ typedef VoiceRecordedCallback =
 /// - hold mic → record while held (release to send, slide left to cancel)
 class ChatInputBar extends StatefulWidget {
   final TextEditingController controller;
+
+  /// Names offered after an `@` in a group chat.
+  final MentionPicker? mentions;
   final VoidCallback onAttach;
   final VoidCallback onSendText;
   final VoiceRecordedCallback? onVoiceRecorded;
@@ -42,6 +47,7 @@ class ChatInputBar extends StatefulWidget {
   const ChatInputBar({
     super.key,
     required this.controller,
+    this.mentions,
     required this.onAttach,
     required this.onSendText,
     required this.hasText,
@@ -166,6 +172,10 @@ class _ChatInputBarState extends State<ChatInputBar>
   /// WhatsApp Desktop. Touch keyboards (phones, tablets, mobile browsers)
   /// keep Enter as a new line.
   KeyEventResult _onComposerKey(FocusNode node, KeyEvent event) {
+    // Enter picks an offered name before it sends.
+    if (widget.mentions?.onKey(event) == KeyEventResult.handled) {
+      return KeyEventResult.handled;
+    }
     final desktop = switch (defaultTargetPlatform) {
       TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
         true,
@@ -582,6 +592,11 @@ class _ChatInputBarState extends State<ChatInputBar>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (widget.mentions case final mentions? when !_recording)
+                MentionList(
+                  picker: mentions,
+                  margin: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 0),
+                ),
               if (_previewUrl != null && !_recording)
                 ChatLinkComposerPreview(
                   url: _previewUrl!,

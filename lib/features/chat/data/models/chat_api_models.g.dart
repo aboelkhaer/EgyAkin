@@ -178,6 +178,7 @@ _$ChatMessageModelImpl _$$ChatMessageModelImplFromJson(
       isForwarded: _flexibleBoolFromJson(json['is_forwarded']),
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
+      mentions: Mention.listFromJson(json['mentions']),
     );
 
 Map<String, dynamic> _$$ChatMessageModelImplToJson(
@@ -203,6 +204,7 @@ Map<String, dynamic> _$$ChatMessageModelImplToJson(
       'is_forwarded': instance.isForwarded,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
+      'mentions': Mention.listToJson(instance.mentions),
     };
 
 _$ChatMessagesListModelResponseImpl

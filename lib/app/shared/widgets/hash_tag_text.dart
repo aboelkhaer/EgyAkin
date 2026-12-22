@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/shared/widgets/link_preview_widget.dart';
 import 'package:egy_akin/app/shared/functions/chat_emoji_text.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
+import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:flutter/gestures.dart';
 import '../../../exports.dart';
 
@@ -23,6 +25,9 @@ class HashtagText extends StatefulWidget {
   /// Community posts show URL cards; chat bubbles should not.
   final bool showLinkPreviews;
 
+  /// Doctors named in [content] (v4 only): a tap opens their profile.
+  final List<Mention>? mentions;
+
   const HashtagText({
     super.key,
     required this.content,
@@ -36,6 +41,7 @@ class HashtagText extends StatefulWidget {
     this.style,
     this.hashtagStyle,
     this.showLinkPreviews = true,
+    this.mentions,
   });
 
   @override
@@ -149,11 +155,34 @@ class _HashtagTextState extends State<HashtagText> {
       r'(#[a-zA-Z0-9_\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)|(https?://[^\s]+)|(\*[^*]+\*)',
     );
 
+    final mentions = Mention.fit(widget.mentions, text);
+
+    // [from] to [to] of the text, its mentions apart from the rest.
+    void addText(int from, int to, TextSpan Function(String) plain) {
+      var at = from;
+      for (final mention in mentions) {
+        if (mention.start < at || mention.end > to) continue;
+        if (mention.start > at) {
+          spans.add(plain(text.substring(at, mention.start)));
+        }
+        spans.add(TextSpan(
+          // Isolated in its own direction, or the '@' of an Arabic name
+          // lands on the wrong side in an English line.
+          text: '\u2068${mention.text}\u2069',
+          style: hashtagStyle,
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => _onMentionTap(mention),
+        ));
+        at = mention.end;
+      }
+      if (at < to) spans.add(plain(text.substring(at, to)));
+    }
+
     int currentIndex = 0;
     for (final match in patternRegex.allMatches(text)) {
       if (match.start > currentIndex) {
-        spans.add(_buildNormalTextSpan(
-            text.substring(currentIndex, match.start), isDarkMode));
+        addText(currentIndex, match.start,
+            (part) => _buildNormalTextSpan(part, isDarkMode));
       }
 
       final matchedText = match.group(0)!;
@@ -168,18 +197,16 @@ class _HashtagTextState extends State<HashtagText> {
             ..onTap = () => _onHashtagTap(matchedText),
         ));
       } else if (matchedText.startsWith('*') && matchedText.endsWith('*')) {
-        final boldText = matchedText.substring(1, matchedText.length - 1);
-        spans.add(TextSpan(
-          text: boldText,
-          style: boldStyle,
-        ));
+        addText(match.start + 1, match.end - 1,
+            (part) => TextSpan(text: part, style: boldStyle));
       }
 
       currentIndex = match.end;
     }
 
     if (currentIndex < text.length) {
-      spans.add(_buildNormalTextSpan(text.substring(currentIndex), isDarkMode));
+      addText(currentIndex, text.length,
+          (part) => _buildNormalTextSpan(part, isDarkMode));
     }
 
     return TextSpan(style: defaultTextStyle, children: spans);
@@ -242,6 +269,11 @@ class _HashtagTextState extends State<HashtagText> {
 
     return TextSpan(children: spans);
   }
+
+  void _onMentionTap(Mention mention) => DoctorProfileLinks(
+        doctor: widget.currentDoctorModel,
+        homeData: widget.homeDataModel,
+      ).openDoctor(mention.userId);
 
   void _onHashtagTap(String hashtag) {
     navigatorKey.currentState?.pushNamed(
