@@ -14,6 +14,8 @@ abstract final class WebAddress {
   static const String myRegistries = '/myRegistries';
   static const String myResearch = '/myResearch';
   static const String findPatient = '/findPatient';
+  static const String weeklyChallenge = '/weeklyChallenge';
+  static const String leaderboard = '/leaderboard';
 
   static final Expando<String> _addresses = Expando('webAddress');
 

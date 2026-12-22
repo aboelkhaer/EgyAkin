@@ -62,7 +62,8 @@ void main() {
       expect(p.education.single.institution, 'Mansoura University');
       expect(p.interests.single.labelFor('ar'), 'الغسيل البريتوني');
       expect(p.research!.completenessPct, 86);
-      expect(p.papers.single.year, 2027);
+      expect([for (final x in p.papers) x.year], [2027, 2024]);
+      expect([for (final x in p.papers) x.usedMyCases], [true, false]);
       expect(p.certificates.single.checkUrl, isNull);
       expect(p.achievements.single.name, 'First 10 cases');
       expect(p.recentPosts.single.likes, 4);
@@ -126,7 +127,10 @@ void main() {
         contract('doctor-profile-options.json'),
       );
       expect(o.interests.single.key, 'aki');
-      expect([for (final s in o.sections) s.key], ['research', 'posts']);
+      expect(
+        [for (final s in o.sections) s.key],
+        ['research', 'posts', 'leaderboard'],
+      );
       expect(o.publicSections, {'research'});
       expect(
         [o.headlineLimit, o.aboutLimit, o.interestsLimit],

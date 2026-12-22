@@ -26,6 +26,10 @@ abstract final class ProfileSection {
   static const certificates = 'certificates';
   static const achievements = 'achievements';
   static const posts = 'posts';
+
+  /// My name on the weekly challenge leaderboard. Shown or hidden like the
+  /// parts above, but not a part of the profile page.
+  static const leaderboard = 'leaderboard';
 }
 
 /// Text the server sends in both languages.
@@ -250,13 +254,50 @@ class ProfileResearch {
       : null;
 }
 
+/// A paper on a profile: the registry's (it used the doctor's cases), one
+/// the doctor confirmed from PubMed, or one typed by hand.
 class ProfilePaper {
-  const ProfilePaper({required this.title, this.journal, this.year, this.url});
+  const ProfilePaper({
+    required this.title,
+    this.id,
+    this.source,
+    this.type,
+    this.journal,
+    this.year,
+    this.authors,
+    this.url,
+    this.doi,
+    this.ownUrl,
+    this.canEdit = false,
+  });
 
   final String title;
+
+  /// Null for a registry paper: the doctor did not add it.
+  final int? id;
+
+  /// `registry`, `pubmed` or `manual`.
+  final String? source;
+
+  /// `paper`, `poster`, `abstract` or `thesis`.
+  final String? type;
   final String? journal;
   final int? year;
+  final String? authors;
+
+  /// Where the paper opens: its own link, else the one made from the DOI.
   final String? url;
+
+  /// The rest comes only with my own list, see `MyPapers`.
+  final String? doi;
+
+  /// The link the doctor typed.
+  final String? ownUrl;
+
+  /// Typed by hand. PubMed's details stay as PubMed has them.
+  final bool canEdit;
+
+  bool get usedMyCases => source == 'registry';
 
   static ProfilePaper? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -264,9 +305,16 @@ class ProfilePaper {
     if (title == null) return null;
     return ProfilePaper(
       title: title,
+      id: _int(raw['id']),
+      source: _text(raw['source']),
+      type: _text(raw['type']),
       journal: _text(raw['journal']),
       year: _int(raw['year']),
+      authors: _text(raw['authors']),
       url: _text(raw['url']),
+      doi: _text(raw['doi']),
+      ownUrl: _text(raw['own_url']),
+      canEdit: raw['can_edit'] == true,
     );
   }
 }

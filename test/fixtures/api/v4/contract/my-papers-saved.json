@@ -1,0 +1,65 @@
+{
+    "value": true,
+    "message": "Saved.",
+    "data": {
+        "papers": [
+            {
+                "id": 12,
+                "source": "pubmed",
+                "type": "paper",
+                "title": "Peritoneal dialysis outcomes in the Nile Delta",
+                "journal": "Perit Dial Int",
+                "year": 2024,
+                "authors": "Fathy M, Saleh K, Fouad K, et al.",
+                "url": "https://doi.org/10.1177/08968608241234567",
+                "pmid": 38456123,
+                "doi": "10.1177/08968608241234567",
+                "own_url": null,
+                "can_edit": false
+            },
+            {
+                "id": 14,
+                "source": "manual",
+                "type": "thesis",
+                "title": "Access survival in haemodialysis",
+                "journal": "Mansoura University",
+                "year": 2016,
+                "authors": null,
+                "url": null,
+                "pmid": null,
+                "doi": null,
+                "own_url": null,
+                "can_edit": true
+            }
+        ],
+        "search": {
+            "by": "orcid",
+            "orcid": "0000-0002-1825-0097",
+            "name": "Mona Fathy",
+            "affiliation": "Egypt"
+        },
+        "types": [
+            {
+                "key": "paper",
+                "label": "Paper",
+                "label_ar": "بحث"
+            },
+            {
+                "key": "poster",
+                "label": "Poster",
+                "label_ar": "ملصق علمي"
+            },
+            {
+                "key": "abstract",
+                "label": "Abstract",
+                "label_ar": "ملخص"
+            },
+            {
+                "key": "thesis",
+                "label": "Thesis",
+                "label_ar": "رسالة علمية"
+            }
+        ],
+        "max": 200
+    }
+}

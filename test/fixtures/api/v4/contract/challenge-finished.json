@@ -1,0 +1,40 @@
+{
+    "value": true,
+    "data": {
+        "id": 3,
+        "title": "AKI: definition and stages",
+        "title_ar": "القصور الكلوي الحاد: التعريف والمراحل",
+        "source_note": "KDIGO 2012 AKI guideline",
+        "source_url": "https://egyakin.com/guides/kdigo-aki-staging",
+        "week_start": "2027-02-06",
+        "ends_at": "2027-02-13T00:00:00+02:00",
+        "questions_count": 5,
+        "players": 18,
+        "state": "finished",
+        "started_at": "2027-02-07T20:15:00+02:00",
+        "result": {
+            "score": 4,
+            "total": 5,
+            "seconds": 90,
+            "points": 4,
+            "rank": 2
+        },
+        "questions": [
+            {
+                "id": 11,
+                "question": "Creatinine points to stage 1 and urine output to stage 2. Which stage do you record?",
+                "question_ar": null,
+                "options": [
+                    "Stage 1",
+                    "Stage 2",
+                    "Neither"
+                ],
+                "options_ar": [],
+                "my_answer": 1,
+                "correct": 1,
+                "explanation": "KDIGO uses whichever criterion gives the higher stage.",
+                "explanation_ar": null
+            }
+        ]
+    }
+}

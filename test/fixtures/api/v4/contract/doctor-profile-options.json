@@ -20,6 +20,12 @@
                 "label": "Community posts",
                 "label_ar": "منشورات المجتمع",
                 "on_public_page": false
+            },
+            {
+                "key": "leaderboard",
+                "label": "My name on the weekly challenge leaderboard",
+                "label_ar": "اسمي في قائمة متصدري التحدي الأسبوعي",
+                "on_public_page": false
             }
         ],
         "limits": {

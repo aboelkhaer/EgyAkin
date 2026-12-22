@@ -202,9 +202,11 @@ class NLPanelPill extends StatelessWidget {
                 children: [
                   Icon(icon, size: 16, color: c.panelText),
                   const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: TextStyle(fontSize: 15, color: c.panelText),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(fontSize: 15, color: c.panelText),
+                    ),
                   ),
                 ],
               ),

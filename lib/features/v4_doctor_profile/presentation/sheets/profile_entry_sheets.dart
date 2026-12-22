@@ -14,11 +14,12 @@ import 'profile_sheet_frame.dart';
 
 const _firstYear = 1940;
 
-String? _filled(BuildContext context, String? value) =>
+/// A text that must be there.
+String? filledProblem(BuildContext context, String? value) =>
     (value ?? '').trim().isEmpty ? context.tr('Write this first') : null;
 
 /// A year is optional, but must make sense when given.
-String? _yearProblem(
+String? yearProblem(
   BuildContext context,
   String? value, {
   required int last,
@@ -39,8 +40,9 @@ String? _yearProblem(
   return null;
 }
 
-class _YearField extends StatelessWidget {
-  const _YearField({
+/// An optional year, digits only.
+class ProfileYearField extends StatelessWidget {
+  const ProfileYearField({
     super.key,
     required this.label,
     required this.controller,
@@ -175,7 +177,7 @@ class _PositionSheetState extends State<PositionSheet> {
     final position = widget.position;
     return ProfileSheetFrame(
       title: context.tr(position == null ? 'Add a job' : 'Edit job'),
-      isDirty: () => !_same(_before, _now),
+      isDirty: () => !sameValues(_before, _now),
       onSave: _save,
       onDelete: position == null
           ? null
@@ -192,7 +194,7 @@ class _PositionSheetState extends State<PositionSheet> {
               hint: context.tr('For example: Consultant nephrologist'),
               controller: _title,
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
-              validator: (v) => _filled(context, v),
+              validator: (v) => filledProblem(context, v),
             ),
             const SizedBox(height: 16),
             NLTextField(
@@ -212,7 +214,7 @@ class _PositionSheetState extends State<PositionSheet> {
                     ),
               // Typing another name leaves the listed center.
               onChanged: (_) => _centerId = null,
-              validator: (v) => _filled(context, v),
+              validator: (v) => filledProblem(context, v),
             ),
             const SizedBox(height: 8),
             Row(
@@ -238,22 +240,22 @@ class _PositionSheetState extends State<PositionSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _YearField(
+                  child: ProfileYearField(
                     key: const ValueKey('position-from'),
                     label: context.tr('From year'),
                     controller: _from,
-                    validator: (v) => _yearProblem(context, v, last: _thisYear),
+                    validator: (v) => yearProblem(context, v, last: _thisYear),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _current
                       ? const SizedBox()
-                      : _YearField(
+                      : ProfileYearField(
                           key: const ValueKey('position-to'),
                           label: context.tr('To year'),
                           controller: _to,
-                          validator: (v) => _yearProblem(
+                          validator: (v) => yearProblem(
                             context,
                             v,
                             last: _thisYear,
@@ -339,7 +341,7 @@ class _EducationSheetState extends State<EducationSheet> {
     final last = (widget.now ?? DateTime.now()).year + 8;
     return ProfileSheetFrame(
       title: context.tr(education == null ? 'Add education' : 'Edit education'),
-      isDirty: () => !_same(_before, _now),
+      isDirty: () => !sameValues(_before, _now),
       onSave: _save,
       onDelete: education == null
           ? null
@@ -356,7 +358,7 @@ class _EducationSheetState extends State<EducationSheet> {
               hint: context.tr('For example: MD Nephrology'),
               controller: _degree,
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
-              validator: (v) => _filled(context, v),
+              validator: (v) => filledProblem(context, v),
             ),
             const SizedBox(height: 16),
             NLTextField(
@@ -364,14 +366,14 @@ class _EducationSheetState extends State<EducationSheet> {
               label: context.tr('University or institution'),
               controller: _place,
               inputFormatters: [LengthLimitingTextInputFormatter(200)],
-              validator: (v) => _filled(context, v),
+              validator: (v) => filledProblem(context, v),
             ),
             const SizedBox(height: 16),
-            _YearField(
+            ProfileYearField(
               key: const ValueKey('education-year'),
               label: context.tr('Graduation year'),
               controller: _year,
-              validator: (v) => _yearProblem(context, v, last: last),
+              validator: (v) => yearProblem(context, v, last: last),
             ),
           ],
         ),
@@ -380,7 +382,8 @@ class _EducationSheetState extends State<EducationSheet> {
   }
 }
 
-bool _same(List<Object?> a, List<Object?> b) {
+/// Whether a form still holds the values it opened with.
+bool sameValues(List<Object?> a, List<Object?> b) {
   for (var i = 0; i < a.length; i++) {
     if (a[i] != b[i]) return false;
   }

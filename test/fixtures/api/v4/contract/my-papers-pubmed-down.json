@@ -1,0 +1,5 @@
+{
+    "value": false,
+    "message": "PubMed is not answering now. Try again in a few minutes.",
+    "code": "pubmed_unavailable"
+}
