@@ -2061,5 +2061,7 @@
   "Critical": "Critical",
   "Choose a reason. This alert can't be dismissed without one.": "Choose a reason. This alert can't be dismissed without one.",
   "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.": "One medicine is typed by hand and not linked to the medicines list, so the medicine rules cannot read it.",
-  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them."
+  "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.": "Medicines typed by hand and not linked to the medicines list: {count}. The medicine rules cannot read them.",
+  "Age · Sex": "Age · Sex",
+  "Type the full ID. The search starts by itself and the file shows here.": "Type the full ID. The search starts by itself and the file shows here."
 }

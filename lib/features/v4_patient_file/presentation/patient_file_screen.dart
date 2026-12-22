@@ -340,9 +340,16 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
               )
             : widget.tabs[_tab - 1].builder(context);
 
-        Widget page(List<Widget> children) => Center(
+        // Desktop: the file uses the page from the start edge, like the
+        // other desktop pages; the phone keeps it centred.
+        Widget page(List<Widget> children) => Align(
+          alignment: wide
+              ? AlignmentDirectional.topStart
+              : AlignmentDirectional.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
+            constraints: BoxConstraints(
+              maxWidth: wide ? ContentWidth.dashboard : 1200,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
@@ -364,7 +371,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
                             SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(32, 16, 32, 8),
+                              padding: const EdgeInsets.fromLTRB(
+                                NLDesktopPageHeader.gutter,
+                                16,
+                                NLDesktopPageHeader.gutter,
+                                8,
+                              ),
                               sliver: SliverToBoxAdapter(child: page(top)),
                             ),
                             if (tabs != null)
@@ -373,7 +385,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                                   color: context.nl.background,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 32,
+                                      horizontal: NLDesktopPageHeader.gutter,
                                     ),
                                     child: page([tabs]),
                                   ),
@@ -381,9 +393,9 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                               ),
                             SliverPadding(
                               padding: const EdgeInsets.fromLTRB(
-                                32,
+                                NLDesktopPageHeader.gutter,
                                 16,
-                                32,
+                                NLDesktopPageHeader.gutter,
                                 24,
                               ),
                               sliver: SliverToBoxAdapter(
@@ -584,31 +596,46 @@ class _TopBar extends StatelessWidget {
     final wide =
         MediaQuery.sizeOf(context).width >= PatientFileScreen.wideWidth;
     final episode = review;
+    // Desktop: the back button and title line up with the page under them.
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      height: wide ? 72 : 56,
+      padding: EdgeInsetsDirectional.only(
+        start: wide ? NLDesktopPageHeader.gutter : 4,
+        end: wide ? NLDesktopPageHeader.gutter - 12 : 4,
+      ),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.hairline)),
       ),
       child: Row(
         children: [
-          IconButton(
-            key: const ValueKey('patient-file-back'),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back_rounded, color: c.text),
-          ),
-          const SizedBox(width: 4),
+          if (wide)
+            NLDesktopBackButton(
+              key: const ValueKey('patient-file-back'),
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          else
+            IconButton(
+              key: const ValueKey('patient-file-back'),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: Icon(Icons.arrow_back_rounded, color: c.text),
+            ),
+          SizedBox(width: wide ? 16 : 4),
           Expanded(
             child: Text(
               wide && title != null ? title! : context.tr('Patient file'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.nlType.label.copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: c.text,
-              ),
+              style: wide
+                  ? context.nlType.heading2.copyWith(
+                      fontSize: 20,
+                      color: c.text,
+                    )
+                  : context.nlType.label.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
             ),
           ),
           if (wide && onAddData != null)

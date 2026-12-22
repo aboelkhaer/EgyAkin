@@ -106,7 +106,8 @@ class HomeEntryBadge extends StatelessWidget {
   }
 }
 
-/// Desktop: the same entries as a row above the attention list.
+/// Desktop: the same entries as one row above the attention list, sharing
+/// its width (they wrap only when each would be narrower than 170px).
 class DesktopHomeToolsRow extends StatelessWidget {
   const DesktopHomeToolsRow({super.key, required this.entries});
 
@@ -116,14 +117,34 @@ class DesktopHomeToolsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 12.0;
+        final n = entries.isEmpty ? 1 : entries.length;
+        final share = box.maxWidth.isFinite
+            ? ((box.maxWidth - gap * (n - 1)) / n).floorToDouble()
+            : 0.0;
+        final width = share >= 170 ? share : 220.0;
+        return _tiles(context, c, type, width, gap);
+      },
+    );
+  }
+
+  Widget _tiles(
+    BuildContext context,
+    NewLookColors c,
+    NewLookType type,
+    double width,
+    double gap,
+  ) {
     return Wrap(
       key: const ValueKey('desktop-home-v4-tools'),
-      spacing: 12,
-      runSpacing: 12,
+      spacing: gap,
+      runSpacing: gap,
       children: [
         for (final e in entries)
           SizedBox(
-            width: 220,
+            width: width,
             child: Material(
               color: c.surface,
               borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
