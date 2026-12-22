@@ -21,6 +21,9 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/widgets/home_follow_up_due_section.dart';
+import 'package:egy_akin/features/v4_challenge/data/challenge_api.dart';
+import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
+import 'package:egy_akin/features/v4_challenge/presentation/widgets/challenge_home_card.dart';
 import 'package:egy_akin/features/v4_home/home_v4_entries.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
@@ -325,6 +328,21 @@ class _HomeTabState extends State<HomeTab> {
                         )
                       : null;
 
+              // v4.1 only: this week's challenge, when there is one.
+              final Widget? weeklyChallenge =
+                  PatientApiSwitch.useV4 && ChallengeLinks.isOffered
+                      ? NewLookTheme(
+                          child: ChallengeHomeCard(
+                            api: sl<ChallengeApi>(),
+                            home: homeData,
+                            onOpen: ChallengeLinks(
+                              doctor: currentDoctor,
+                              homeData: homeData,
+                            ).openChallenge,
+                          ),
+                        )
+                      : null;
+
               void openPatient(
                 PatientHomeDataModel patient, {
                 required bool isAllDataOpen,
@@ -411,6 +429,7 @@ class _HomeTabState extends State<HomeTab> {
                 banners,
                 // v4 only: open snapshot studies (spec 5.1).
                 ?snapshotStudies,
+                ?weeklyChallenge,
               ];
 
               final mainSections = <Widget>[
@@ -578,11 +597,16 @@ class _HomeTabState extends State<HomeTab> {
                       drafts: _draftsFor(homeData),
                       hasUnreadNotifications: homeCubit.isUnreadNotification ||
                           _parseHomeInt(homeData.unreadCount) > 0,
-                      banners: snapshotStudies == null
+                      banners: snapshotStudies == null &&
+                              weeklyChallenge == null
                           ? banners
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [banners, snapshotStudies],
+                              children: [
+                                banners,
+                                ?snapshotStudies,
+                                ?weeklyChallenge,
+                              ],
                             ),
                       adminSection: DoctorsActivation(isDark: isDarkMode),
                       toolsRow: v4Entries.isEmpty

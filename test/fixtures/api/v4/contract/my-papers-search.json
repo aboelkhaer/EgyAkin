@@ -1,0 +1,32 @@
+{
+    "value": true,
+    "data": {
+        "searched": {
+            "by": "name",
+            "orcid": null,
+            "name": "Mona Fathy",
+            "affiliation": "Egypt"
+        },
+        "papers": [
+            {
+                "pmid": 38456123,
+                "title": "Peritoneal dialysis outcomes in the Nile Delta",
+                "journal": "Perit Dial Int",
+                "year": 2024,
+                "authors": "Fathy M, Saleh K, Fouad K, et al.",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/38456123/",
+                "added": true
+            },
+            {
+                "pmid": 35111222,
+                "title": "Catheter infections in haemodialysis",
+                "journal": "BMC Nephrol",
+                "year": 2022,
+                "authors": "Ali M, Fathy MA",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/35111222/",
+                "added": false
+            }
+        ],
+        "more": false
+    }
+}

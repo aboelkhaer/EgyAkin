@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../v4_centers/data/centers_api.dart';
+import '../../data/doctor_papers_api.dart';
 import '../../data/doctor_profile_api.dart';
 import '../../data/doctor_profile_models.dart';
 import '../cubit/doctor_profile_cubit.dart';
@@ -16,9 +17,11 @@ import '../sheets/profile_entry_sheets.dart';
 import '../sheets/profile_sheet_frame.dart';
 import '../sheets/profile_text_sheets.dart';
 import '../widgets/follow_button.dart';
+import '../widgets/paper_parts.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/profile_parts.dart';
 import '../widgets/profile_sections.dart';
+import 'my_papers_page.dart';
 import 'profile_visibility_page.dart';
 
 /// A doctor's professional profile, or the older screen on a server that has
@@ -30,6 +33,8 @@ class DoctorProfilePage extends StatefulWidget {
     required this.links,
     this.doctorId,
     this.centers,
+    this.papers,
+    this.saveOrcid,
     this.openAt,
     this.olderScreen,
   });
@@ -42,6 +47,12 @@ class DoctorProfilePage extends StatefulWidget {
 
   /// The list of workplaces to choose from; null leaves only typing one.
   final CentersApi? centers;
+
+  /// Lets me add my own papers; null only shows them.
+  final DoctorPapersApi? papers;
+
+  /// Keeps an ORCID typed for the paper search on my account.
+  final Future<void> Function(String orcid)? saveOrcid;
 
   /// A [ProfileSection] to scroll to once the profile is here.
   final String? openAt;
@@ -102,6 +113,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   bool _scrolled = false;
   bool _savingPhoto = false;
   bool _allAchievements = false;
+  bool _allPapers = false;
 
   DoctorProfileCubit get _cubit => widget.cubit;
   DoctorProfileApi get _api => widget.page.api;
@@ -509,36 +521,50 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   }
 
   Widget? _papers(BuildContext context, DoctorProfile p) {
+    const few = 5;
     final orcid = p.orcid;
+    final shown = _allPapers ? p.papers : p.papers.take(few);
+    final canAdd = widget.page.papers != null;
     return _section(
       context,
       p,
       ProfileSection.papers,
       title: context.tr('Papers'),
       icon: Icons.article_outlined,
+      invite: context.tr('Add your papers, thesis or posters'),
+      onInvite: canAdd ? _openPapers : null,
+      actions: canAdd
+          ? _edit(context, p, ProfileSection.papers, _openPapers)
+          : const [],
       child: p.papers.isEmpty && orcid == null
           ? null
-          : ProfileRows(
-              rows: [
-                for (final paper in p.papers)
-                  ProfileRow(
-                    title: paper.title,
-                    lines: [
-                      if (paper.journal != null || paper.year != null)
-                        [
-                          ?paper.journal,
-                          if (paper.year != null) '${paper.year}',
-                        ].join(' · '),
-                    ],
-                    trailing: _opens(context, paper.url),
-                    onTap: _opener(paper.url),
-                  ),
-                if (orcid != null)
-                  ProfileRow(
-                    key: const ValueKey('profile-orcid'),
-                    title: 'ORCID $orcid',
-                    trailing: _opens(context, orcid),
-                    onTap: () => _links.openUrl('https://orcid.org/$orcid'),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProfileRows(
+                  rows: [
+                    for (final paper in shown)
+                      ProfileRow(
+                        title: paper.title,
+                        lines: paperLines(context, paper),
+                        trailing: _opens(context, paper.url),
+                        onTap: _opener(paper.url),
+                      ),
+                    if (orcid != null)
+                      ProfileRow(
+                        key: const ValueKey('profile-orcid'),
+                        title: 'ORCID $orcid',
+                        trailing: _opens(context, orcid),
+                        onTap: () => _links.openUrl('https://orcid.org/$orcid'),
+                      ),
+                  ],
+                ),
+                if (p.papers.length > few && !_allPapers)
+                  _seeAll(
+                    context,
+                    const ValueKey('papers-all'),
+                    '${context.tr('See all')} (${p.papers.length})',
+                    () => setState(() => _allPapers = true),
                   ),
               ],
             ),
@@ -708,23 +734,35 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   Future<void> _openFollows(DoctorProfile p, FollowList list) =>
       _links.openFollowList(_api, p, list);
 
-  Future<void> _openVisibility() async {
+  /// Opens a page of my own profile; the browser keeps the profile's address.
+  Future<void> _openMine(Widget page) async {
     final mine = _cubit.state.profile?.id;
     await Navigator.of(context).push(
       WebAddress.tag(
-        MaterialPageRoute<void>(
-          builder: (_) => NewLookTheme(
-            child: ProfileVisibilityPage(
-              api: _api,
-              cubit: _cubit,
-              onShare: _links.share,
-              onOpen: _links.openUrl,
-            ),
-          ),
-        ),
+        MaterialPageRoute<void>(builder: (_) => NewLookTheme(child: page)),
         mine == null ? null : WebAddress.doctor('$mine'),
       ),
     );
+  }
+
+  Future<void> _openVisibility() => _openMine(
+    ProfileVisibilityPage(
+      api: _api,
+      cubit: _cubit,
+      onShare: _links.share,
+      onOpen: _links.openUrl,
+    ),
+  );
+
+  Future<void> _openPapers() async {
+    await _openMine(
+      MyPapersPage(
+        api: widget.page.papers!,
+        onOpenUrl: _links.openUrl,
+        saveOrcid: widget.page.saveOrcid,
+      ),
+    );
+    if (mounted) await _cubit.load();
   }
 
   Future<void> _changePhoto() async {

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
+import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
@@ -67,7 +68,17 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
     return;
   }
 
+  final challenge = PatientApiSwitch.useV4 && ChallengeLinks.isOffered;
+
   switch ('/${segments.first}') {
+    case WebAddress.weeklyChallenge when challenge:
+      unawaited(
+        ChallengeLinks(doctor: doctor, homeData: homeData).openChallenge(),
+      );
+    case WebAddress.leaderboard when challenge:
+      unawaited(
+        ChallengeLinks(doctor: doctor, homeData: homeData).openLeaderboard(),
+      );
     case WebAddress.followUpDue when useV4:
       v4.openFollowUpDue();
     case WebAddress.myRegistries when useV4 && sl.isRegistered<RegistriesApi>():

@@ -78,10 +78,24 @@
         "orcid": "0000-0002-1825-0097",
         "papers": [
             {
+                "id": null,
+                "source": "registry",
+                "type": "paper",
                 "title": "Community-acquired AKI in Egyptian hospitals",
                 "journal": "Kidney International Reports",
                 "year": 2027,
+                "authors": null,
                 "url": "https://doi.org/10.1016/j.ekir.2027.01.001"
+            },
+            {
+                "id": 12,
+                "source": "pubmed",
+                "type": "paper",
+                "title": "Peritoneal dialysis outcomes in the Nile Delta",
+                "journal": "Perit Dial Int",
+                "year": 2024,
+                "authors": "Fathy M, Saleh K, Fouad K, et al.",
+                "url": "https://doi.org/10.1177/08968608241234567"
             }
         ],
         "certificates": [
@@ -133,7 +147,8 @@
                 "papers": "app",
                 "certificates": "app",
                 "achievements": "app",
-                "posts": "app"
+                "posts": "app",
+                "leaderboard": "app"
             }
         },
         "completeness": {

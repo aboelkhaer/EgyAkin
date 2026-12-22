@@ -1,0 +1,253 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/utilities/translation_extension.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../data/doctor_papers_api.dart';
+import '../../data/doctor_papers_models.dart';
+import '../../data/doctor_profile_models.dart';
+import '../widgets/profile_parts.dart';
+import 'profile_entry_sheets.dart';
+import 'profile_sheet_frame.dart';
+
+/// "10.1000/xyz" from a DOI typed or pasted in any of its usual forms.
+String plainDoi(String text) => text.trim().replaceFirst(
+  RegExp(r'^(https?://(dx\.)?doi\.org/|doi:\s*)', caseSensitive: false),
+  '',
+);
+
+/// Adds or edits a paper typed by hand: a thesis, a poster, or a paper that
+/// is not on PubMed. Closes with my whole list.
+class PaperSheet extends StatefulWidget {
+  const PaperSheet({
+    super.key,
+    required this.api,
+    required this.types,
+    this.paper,
+    this.now,
+  });
+
+  final DoctorPapersApi api;
+
+  /// The kinds to choose from, from the server.
+  final List<ProfileLabel> types;
+
+  /// Null adds a new one.
+  final ProfilePaper? paper;
+  final DateTime? now;
+
+  @override
+  State<PaperSheet> createState() => _PaperSheetState();
+}
+
+class _PaperSheetState extends State<PaperSheet> {
+  /// Keeps an address in its own order on an Arabic page.
+  static String _ltr(String text) => '\u2066$text\u2069';
+
+  static final _doiShape = RegExp(r'^10\.\d{4,9}/\S+$');
+
+  final _form = GlobalKey<FormState>();
+  late final _title = TextEditingController(text: widget.paper?.title);
+  late final _journal = TextEditingController(text: widget.paper?.journal);
+  late final _year = TextEditingController(
+    text: widget.paper?.year?.toString(),
+  );
+  late final _authors = TextEditingController(text: widget.paper?.authors);
+  late final _doi = TextEditingController(text: widget.paper?.doi);
+  late final _url = TextEditingController(text: widget.paper?.ownUrl);
+  late String _type =
+      widget.paper?.type ?? widget.types.firstOrNull?.key ?? 'paper';
+  late final List<Object?> _before;
+
+  List<Object?> get _now => [
+    _type,
+    for (final field in [_title, _journal, _year, _authors, _doi, _url])
+      field.text.trim(),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _before = _now;
+  }
+
+  @override
+  void dispose() {
+    for (final field in [_title, _journal, _year, _authors, _doi, _url]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _doiProblem(String? value) {
+    final doi = plainDoi(value ?? '');
+    return doi.isEmpty || _doiShape.hasMatch(doi)
+        ? null
+        : context.tr('A DOI looks like 10.1000/xyz123');
+  }
+
+  String? _urlProblem(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return null;
+    final uri = Uri.tryParse(text);
+    final opens =
+        uri != null &&
+        (uri.isScheme('https') || uri.isScheme('http')) &&
+        uri.host.contains('.');
+    return opens
+        ? null
+        : context.tr('Write the whole link, starting with https://');
+  }
+
+  Future<MyPapers>? _save() {
+    if (!_form.currentState!.validate()) return null;
+    return widget.api.save(
+      PaperDraft(
+        title: _title.text,
+        type: _type,
+        journal: _journal.text,
+        year: int.tryParse(_year.text),
+        authors: _authors.text,
+        doi: plainDoi(_doi.text),
+        url: _url.text,
+      ),
+      id: widget.paper?.id,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.paper?.id;
+    return ProfileSheetFrame<MyPapers>(
+      title: context.tr(id == null ? 'Add a paper by hand' : 'Edit paper'),
+      isDirty: () => !sameValues(_before, _now),
+      onSave: _save,
+      onDelete: id == null ? null : () => widget.api.delete(id),
+      deleteQuestion: context.tr('Delete this paper?'),
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.types.isNotEmpty) ...[
+              _types(context),
+              const SizedBox(height: 16),
+            ],
+            NLTextField(
+              key: const ValueKey('paper-title'),
+              label: context.tr('Title'),
+              controller: _title,
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+              validator: (v) => filledProblem(context, v),
+            ),
+            const SizedBox(height: 16),
+            NLTextField(
+              key: const ValueKey('paper-journal'),
+              label: context.tr('Journal, conference or university'),
+              controller: _journal,
+              inputFormatters: [LengthLimitingTextInputFormatter(200)],
+            ),
+            const SizedBox(height: 16),
+            ProfileYearField(
+              key: const ValueKey('paper-year'),
+              label: context.tr('Year'),
+              controller: _year,
+              // A paper can carry next year's date.
+              validator: (v) => yearProblem(
+                context,
+                v,
+                last: (widget.now ?? DateTime.now()).year + 1,
+              ),
+            ),
+            const SizedBox(height: 16),
+            NLTextField(
+              key: const ValueKey('paper-authors'),
+              label: context.tr('Authors'),
+              hint: context.tr('For example: Ali M, Fathy MA'),
+              controller: _authors,
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+            ),
+            const SizedBox(height: 16),
+            NLTextField(
+              key: const ValueKey('paper-doi'),
+              label: 'DOI',
+              hint: _ltr('10.1000/xyz123'),
+              controller: _doi,
+              ltr: true,
+              inputFormatters: [LengthLimitingTextInputFormatter(255)],
+              validator: _doiProblem,
+            ),
+            const SizedBox(height: 16),
+            NLTextField(
+              key: const ValueKey('paper-url'),
+              label: context.tr('Link'),
+              hint: _ltr('https://'),
+              controller: _url,
+              ltr: true,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+              validator: _urlProblem,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _types(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = profileLanguage(context);
+    final chosen = context.nlSelected;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.tr('Type'), style: type.label.copyWith(color: c.text)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final kind in widget.types)
+              Semantics(
+                button: true,
+                selected: kind.key == _type,
+                child: Material(
+                  color: kind.key == _type ? chosen.fill : c.field,
+                  shape: StadiumBorder(
+                    side: BorderSide(
+                      color: kind.key == _type ? chosen.line : c.fieldBorder,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: ValueKey('paper-type-${kind.key}'),
+                    onTap: () => setState(() => _type = kind.key),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: NewLookMetrics.minTap,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          widthFactor: 1,
+                          child: Text(
+                            kind.labelFor(lang),
+                            style: type.label.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

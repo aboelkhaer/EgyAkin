@@ -1,0 +1,48 @@
+{
+    "value": true,
+    "data": {
+        "period": "week",
+        "top": [
+            {
+                "rank": 1,
+                "doctor": {
+                    "id": 71,
+                    "full_name": "Mona Fathy",
+                    "image": "https://api.egyakin.com/images/logo.jpg",
+                    "center": {
+                        "id": 3,
+                        "name": "Mansoura University Hospital",
+                        "name_ar": "مستشفى جامعة المنصورة",
+                        "country_code": "EG",
+                        "governorate": "Dakahlia",
+                        "city": "Mansoura",
+                        "type": "university",
+                        "parent_id": null,
+                        "verified": true
+                    }
+                },
+                "points": 5,
+                "seconds": 74,
+                "is_me": false
+            },
+            {
+                "rank": 2,
+                "doctor": {
+                    "id": 102,
+                    "full_name": "Karim Fouad",
+                    "image": "https://api.egyakin.com/images/logo.jpg",
+                    "center": null
+                },
+                "points": 4,
+                "seconds": 90,
+                "is_me": true
+            }
+        ],
+        "me": {
+            "rank": 2,
+            "points": 4,
+            "seconds": 90,
+            "hidden": false
+        }
+    }
+}

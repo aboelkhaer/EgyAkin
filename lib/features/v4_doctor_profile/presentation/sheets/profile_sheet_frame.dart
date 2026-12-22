@@ -55,9 +55,9 @@ Future<bool> askProfileQuestion(
 }
 
 /// The frame of every edit sheet: title, scrolling body, the error of a
-/// failed save and the Save button. Closes with the saved profile, and asks
-/// first when typed text would be lost.
-class ProfileSheetFrame extends StatefulWidget {
+/// failed save and the Save button. Closes with what was saved, the whole
+/// profile or list, and asks first when typed text would be lost.
+class ProfileSheetFrame<T extends Object> extends StatefulWidget {
   const ProfileSheetFrame({
     super.key,
     required this.title,
@@ -72,22 +72,23 @@ class ProfileSheetFrame extends StatefulWidget {
   final Widget child;
 
   /// Null stops the save: a field is not valid yet and says so itself.
-  final Future<DoctorProfile>? Function() onSave;
+  final Future<T>? Function() onSave;
   final bool Function() isDirty;
 
   /// Shows a Delete button under Save.
-  final Future<DoctorProfile> Function()? onDelete;
+  final Future<T> Function()? onDelete;
   final String? deleteQuestion;
 
   @override
-  State<ProfileSheetFrame> createState() => _ProfileSheetFrameState();
+  State<ProfileSheetFrame<T>> createState() => _ProfileSheetFrameState<T>();
 }
 
-class _ProfileSheetFrameState extends State<ProfileSheetFrame> {
+class _ProfileSheetFrameState<T extends Object>
+    extends State<ProfileSheetFrame<T>> {
   bool _saving = false;
   String? _error;
 
-  Future<void> _run(Future<DoctorProfile>? Function() action) async {
+  Future<void> _run(Future<T>? Function() action) async {
     if (_saving) return;
     final future = action();
     if (future == null) return;
@@ -97,8 +98,8 @@ class _ProfileSheetFrameState extends State<ProfileSheetFrame> {
     });
     final navigator = Navigator.of(context);
     try {
-      final profile = await future;
-      if (mounted) navigator.pop(profile);
+      final saved = await future;
+      if (mounted) navigator.pop(saved);
     } catch (e) {
       if (!mounted) return;
       setState(() {

@@ -124,6 +124,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
               _publicCard(context, settings),
               const SizedBox(height: 16),
               _sectionsCard(context, settings),
+              ?_challengeCard(context, settings),
             ],
           );
         },
@@ -267,15 +268,41 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
                     child: Center(child: CircularProgressIndicator()),
                   )
           else
-            for (final (i, section) in options.sections.indexed)
+            for (final (i, section)
+                in options.sections
+                    .where((s) => s.key != ProfileSection.leaderboard)
+                    .indexed)
               _sectionRow(
                 context,
                 settings,
                 section,
                 first: i == 0,
-                onPublicPage: options.publicSections.contains(section.key),
+                appOnlyNote: !options.publicSections.contains(section.key),
               ),
         ],
+      ),
+    );
+  }
+
+  /// My name on the challenge leaderboard: a switch like the others, but not
+  /// a part of the profile page.
+  Widget? _challengeCard(BuildContext context, ProfileSettings settings) {
+    final section = _options?.sections
+        .where((s) => s.key == ProfileSection.leaderboard)
+        .firstOrNull;
+    if (section == null) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: NLCard(
+        key: const ValueKey('visibility-challenge'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _title(context, context.tr('Weekly challenge')),
+            _sectionRow(context, settings, section, first: true),
+          ],
+        ),
       ),
     );
   }
@@ -285,7 +312,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
     ProfileSettings settings,
     ProfileLabel section, {
     required bool first,
-    required bool onPublicPage,
+    bool appOnlyNote = false,
   }) {
     final c = context.nl;
     final type = context.nlType;
@@ -303,7 +330,7 @@ class _ProfileVisibilityPageState extends State<ProfileVisibilityPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: type.body.copyWith(color: c.text)),
-                if (!onPublicPage)
+                if (appOnlyNote)
                   Text(
                     context.tr('In the app only, never on the public page'),
                     style: type.small.copyWith(fontSize: 13, color: c.muted),

@@ -1,0 +1,5 @@
+{
+    "value": false,
+    "message": "You have already answered this challenge.",
+    "code": "already_answered"
+}
