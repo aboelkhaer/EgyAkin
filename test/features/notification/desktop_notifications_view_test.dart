@@ -74,66 +74,73 @@ void main() {
     );
   });
 
-  testWidgets('pills filter the loaded list and rows show dots and tags', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1300, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  for (final (width, column) in const [(1300.0, true), (1000.0, false)]) {
+    testWidgets('pills filter the loaded list and rows show dots and tags '
+        '(${width.toInt()}: filters ${column ? 'beside' : 'above'} the list)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
-    final repo = _FakeRepo(_data);
-    final cubit = NotificationCubit(
-      UpdateNotificationUsecase(repo),
-      GetAllNotificationUsecase(repo),
-    );
-    await cubit.getAllNotifications();
+      final repo = _FakeRepo(_data);
+      final cubit = NotificationCubit(
+        UpdateNotificationUsecase(repo),
+        GetAllNotificationUsecase(repo),
+      );
+      await cubit.getAllNotifications();
 
-    await tester.pumpWidget(
-      BlocProvider<LocalizationBloc>(
-        create: (_) => LocalizationBloc(),
-        child: BlocProvider<NotificationCubit>.value(
-          value: cubit,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: DesktopNotificationsView(
-                currentDoctorModel: DoctorModel(id: 7),
-                accountVerification: true,
-                isSyndicateCardRequired: 'Verified',
-                currentDoctorRole: 'User',
-                currentDoctorPoints: 10,
-                homeDataModel: HomeModelResponse(),
+      await tester.pumpWidget(
+        BlocProvider<LocalizationBloc>(
+          create: (_) => LocalizationBloc(),
+          child: BlocProvider<NotificationCubit>.value(
+            value: cubit,
+            child: const MaterialApp(
+              home: Scaffold(
+                body: DesktopNotificationsView(
+                  currentDoctorModel: DoctorModel(id: 7),
+                  accountVerification: true,
+                  isSyndicateCardRequired: 'Verified',
+                  currentDoctorRole: 'User',
+                  currentDoctorPoints: 10,
+                  homeDataModel: HomeModelResponse(),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(find.text('Dr. Ahmed asked you about Mona'), findsOneWidget);
-    expect(find.text('Dr. Mariam liked your post'), findsOneWidget);
-    expect(find.text('Hidden row'), findsNothing);
-    expect(
-      find.byKey(const ValueKey('notification-unread-dot')),
-      findsNWidgets(2),
-    );
-    expect(find.text(AppStrings.likeTag), findsOneWidget);
-    expect(find.text(AppStrings.loadMore), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('notifications-filters')),
+        column ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Dr. Ahmed asked you about Mona'), findsOneWidget);
+      expect(find.text('Dr. Mariam liked your post'), findsOneWidget);
+      expect(find.text('Hidden row'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('notification-unread-dot')),
+        findsNWidgets(2),
+      );
+      expect(find.text(AppStrings.likeTag), findsOneWidget);
+      expect(find.text(AppStrings.loadMore), findsOneWidget);
 
-    await tester.tap(find.text('${AppStrings.markAsUnread} 2'));
-    await tester.pump();
-    expect(find.text('Dr. Mariam liked your post'), findsNothing);
-    expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
+      await tester.tap(find.text('${AppStrings.markAsUnread} 2'));
+      await tester.pump();
+      expect(find.text('Dr. Mariam liked your post'), findsNothing);
+      expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.groups));
-    await tester.pump();
-    expect(find.text('Dr. Ahmed asked you about Mona'), findsNothing);
-    expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
+      await tester.tap(find.text(AppStrings.groups));
+      await tester.pump();
+      expect(find.text('Dr. Ahmed asked you about Mona'), findsNothing);
+      expect(find.text('Dr. Khaled invited you to a group'), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.achievements));
-    await tester.pump();
-    expect(find.text(AppStrings.noResultsFound), findsOneWidget);
+      await tester.tap(find.text(AppStrings.achievements));
+      await tester.pump();
+      expect(find.text(AppStrings.noResultsFound), findsOneWidget);
 
-    await cubit.close();
-  });
+      await cubit.close();
+    });
+  }
 }

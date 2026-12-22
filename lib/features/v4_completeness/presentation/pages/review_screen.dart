@@ -132,6 +132,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return NLPageScaffold(
       title: context.tr('Review before final submit'),
       maxWidth: 640,
+      desktopMaxWidth: ContentWidth.reading,
       child: FutureBuilder<CompletenessReport>(
         future: _report,
         builder: (context, snapshot) {
@@ -413,6 +414,7 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
     return NLPageScaffold(
       title: context.tr('Case submitted'),
       maxWidth: 640,
+      desktopMaxWidth: ContentWidth.reading,
       onBack: widget.onDone,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

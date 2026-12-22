@@ -58,6 +58,7 @@ class MyRegistriesScreen extends StatelessWidget {
     return NLPageScaffold(
       title: context.tr('My registries'),
       maxWidth: 760,
+      desktopMaxWidth: ContentWidth.dashboard,
       child: BlocBuilder<MyRegistriesCubit, MyRegistriesState>(
         builder: (context, s) {
           if (s.loading) {
@@ -113,6 +114,19 @@ class MyRegistriesScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            );
+          }
+          if (context.isDesktopLayout) {
+            return NLCardGrid(
+              key: const ValueKey('registries-grid'),
+              children: [
+                for (final r in s.items)
+                  RegistryCard(
+                    registry: r,
+                    onTap: () => onOpenRegistry(r),
+                    onLink: (path, kind) => onOpenLink(r, path, kind),
+                  ),
+              ],
             );
           }
           return Column(

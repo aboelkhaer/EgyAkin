@@ -71,101 +71,57 @@ class AddPatientV4Screen extends StatelessWidget {
         final bottom = MediaQuery.paddingOf(context).bottom;
         final message = state.message;
 
-        final Widget body;
-        final Widget footer;
         if (wide) {
-          body = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (notice != null) ...[notice!, const SizedBox(height: 16)],
-              for (var i = 0; i < steps.length; i++) ...[
-                NLCard(
-                  key: ValueKey('add-step-card-$i'),
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        '${i + 1}. ${titles[i]}',
-                        style: context.nlType.heading2.copyWith(
-                          fontSize: 18,
-                          color: c.text,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      steps[i],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ],
-          );
-          footer = Row(
-            children: [
-              Expanded(child: _MissingLine(state: state)),
-              const SizedBox(width: 16),
-              SizedBox(
-                width: 280,
-                child: Opacity(
-                  opacity: state.canCreate || state.creating ? 1 : .45,
-                  child: NLPrimaryButton(
-                    key: const ValueKey('add-create'),
-                    label: context.tr('Create file'),
-                    loading: state.creating,
-                    onPressed: state.canCreate ? cubit.create : null,
-                  ),
-                ),
-              ),
-            ],
-          );
-        } else {
-          final i = state.step.index;
-          body = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (notice != null) ...[notice!, const SizedBox(height: 16)],
-              NLStepIndicator(
-                step: i + 1,
-                total: steps.length,
-                label: titles[i],
-              ),
-              const SizedBox(height: 20),
-              steps[i],
-            ],
-          );
-          final last = i == steps.length - 1;
-          final valid = switch (state.step) {
-            AddPatientV4Step.identity => state.identityValid,
-            AddPatientV4Step.registries => state.registriesValid,
-            AddPatientV4Step.consent => state.canCreate,
-          };
-          footer = Row(
-            children: [
-              if (i > 0) ...[
-                Expanded(
-                  child: NLSecondaryButton(
-                    key: const ValueKey('add-back'),
-                    label: context.tr('Back'),
-                    onPressed: cubit.back,
-                  ),
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                flex: 2,
-                child: NLPrimaryButton(
-                  key: ValueKey(last ? 'add-create' : 'add-next'),
-                  label: context.tr(last ? 'Create file' : 'Next'),
-                  loading: state.creating,
-                  onPressed: !valid
-                      ? null
-                      : (last ? cubit.create : () => cubit.next()),
-                ),
-              ),
-            ],
+          return _DesktopAddPatient(
+            state: state,
+            notice: notice,
+            titles: titles,
+            steps: steps,
+            onCreate: cubit.create,
           );
         }
+
+        final i = state.step.index;
+        final body = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (notice != null) ...[notice!, const SizedBox(height: 16)],
+            NLStepIndicator(step: i + 1, total: steps.length, label: titles[i]),
+            const SizedBox(height: 20),
+            steps[i],
+          ],
+        );
+        final last = i == steps.length - 1;
+        final valid = switch (state.step) {
+          AddPatientV4Step.identity => state.identityValid,
+          AddPatientV4Step.registries => state.registriesValid,
+          AddPatientV4Step.consent => state.canCreate,
+        };
+        final footer = Row(
+          children: [
+            if (i > 0) ...[
+              Expanded(
+                child: NLSecondaryButton(
+                  key: const ValueKey('add-back'),
+                  label: context.tr('Back'),
+                  onPressed: cubit.back,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              flex: 2,
+              child: NLPrimaryButton(
+                key: ValueKey(last ? 'add-create' : 'add-next'),
+                label: context.tr(last ? 'Create file' : 'Next'),
+                loading: state.creating,
+                onPressed: !valid
+                    ? null
+                    : (last ? cubit.create : () => cubit.next()),
+              ),
+            ),
+          ],
+        );
 
         return Scaffold(
           backgroundColor: c.background,
@@ -175,21 +131,16 @@ class AddPatientV4Screen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _TopBar(
-                  onBack: !wide && state.step.index > 0
+                  onBack: state.step.index > 0
                       ? cubit.back
                       : () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      wide ? 32 : 16,
-                      20,
-                      wide ? 32 : 16,
-                      24,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: wide ? 760 : 560),
+                        constraints: const BoxConstraints(maxWidth: 560),
                         child: body,
                       ),
                     ),
@@ -217,9 +168,7 @@ class AddPatientV4Screen extends StatelessWidget {
                         ),
                       Center(
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: wide ? 760 : 560,
-                          ),
+                          constraints: const BoxConstraints(maxWidth: 560),
                           child: footer,
                         ),
                       ),
@@ -276,7 +225,7 @@ class AddPatientV4Screen extends StatelessWidget {
   }
 }
 
-/// Desktop: beside "Create file", what the doctor still has to give.
+/// Desktop: under "Create file", what the doctor still has to give.
 class _MissingLine extends StatelessWidget {
   const _MissingLine({required this.state});
 
@@ -314,8 +263,236 @@ class _MissingLine extends StatelessWidget {
     return Text(
       text,
       key: const ValueKey('add-missing'),
-      textAlign: TextAlign.end,
       style: context.nlType.small.copyWith(color: c.muted),
+    );
+  }
+}
+
+/// Desktop add patient: the page header carries back, the title and
+/// "Create file"; the three steps are cards in one scrolling column, and a
+/// panel beside them lists the steps (tap to jump), what is still needed and
+/// the notices.
+class _DesktopAddPatient extends StatefulWidget {
+  const _DesktopAddPatient({
+    required this.state,
+    required this.notice,
+    required this.titles,
+    required this.steps,
+    required this.onCreate,
+  });
+
+  final AddPatientV4State state;
+  final Widget? notice;
+  final List<String> titles;
+  final List<Widget> steps;
+  final VoidCallback onCreate;
+
+  @override
+  State<_DesktopAddPatient> createState() => _DesktopAddPatientState();
+}
+
+class _DesktopAddPatientState extends State<_DesktopAddPatient> {
+  final _cards = [GlobalKey(), GlobalKey(), GlobalKey()];
+
+  void _jump(int i) {
+    final target = _cards[i].currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: NewLookMetrics.reduceMotion(context)
+          ? Duration.zero
+          : NewLookMetrics.page,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final state = widget.state;
+    final message = state.message;
+    final done = [state.identityValid, state.registriesValid, state.canCreate];
+    const gutter = NLDesktopPageHeader.gutter;
+    final create = SizedBox(
+      width: 220,
+      child: Opacity(
+        opacity: state.canCreate || state.creating ? 1 : .45,
+        child: NLPrimaryButton(
+          key: const ValueKey('add-create'),
+          label: context.tr('Create file'),
+          loading: state.creating,
+          onPressed: state.canCreate ? widget.onCreate : null,
+        ),
+      ),
+    );
+    return Scaffold(
+      backgroundColor: c.background,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(gutter, 24, gutter, 16),
+            child: NLDesktopPageHeader(
+              title: context.tr('New patient'),
+              actions: [create],
+            ),
+          ),
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 12),
+              child: NLNotice(
+                key: const ValueKey('add-message'),
+                text: context.tr(message),
+                kind: NLNoticeKind.warning,
+                icon: Icons.warning_amber_rounded,
+              ),
+            ),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      gutter,
+                      8,
+                      24,
+                      gutter,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (widget.notice != null) ...[
+                          widget.notice!,
+                          const SizedBox(height: 16),
+                        ],
+                        for (var i = 0; i < widget.steps.length; i++) ...[
+                          KeyedSubtree(
+                            key: _cards[i],
+                            child: NLCard(
+                              key: ValueKey('add-step-card-$i'),
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    '${i + 1}. ${widget.titles[i]}',
+                                    style: type.heading2.copyWith(
+                                      fontSize: 18,
+                                      color: c.text,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  widget.steps[i],
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 300,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      0,
+                      8,
+                      gutter,
+                      gutter,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        NLCard(
+                          key: const ValueKey('add-steps-panel'),
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < widget.titles.length; i++)
+                                _StepLink(
+                                  key: ValueKey('add-step-link-$i'),
+                                  number: i + 1,
+                                  title: widget.titles[i],
+                                  done: done[i],
+                                  onTap: () => _jump(i),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _MissingLine(state: state),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One step in the desktop panel: its number (a tick once it is complete)
+/// and title; tapping scrolls to its card.
+class _StepLink extends StatelessWidget {
+  const _StepLink({
+    super.key,
+    required this.number,
+    required this.title,
+    required this.done,
+    required this.onTap,
+  });
+
+  final int number;
+  final String title;
+  final bool done;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final selected = context.nlSelected;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: NewLookMetrics.minTap),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: done ? selected.line : null,
+                border: done ? null : Border.all(color: c.fieldBorder),
+              ),
+              child: done
+                  ? Icon(Icons.check_rounded, size: 16, color: c.surface)
+                  : Text(
+                      '$number',
+                      style: type.small.copyWith(fontSize: 13, color: c.muted),
+                    ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title,
+                style: type.label.copyWith(color: done ? c.text : c.muted),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -449,211 +626,284 @@ class _IdentityStep extends StatelessWidget {
     final cubit = context.read<AddPatientV4Cubit>();
     final s = context.watch<AddPatientV4Cubit>().state;
     final lang = context.currentLocale?.languageCode ?? 'en';
+    final wide =
+        MediaQuery.sizeOf(context).width >= AddPatientV4Screen.wideWidth;
     Widget gap([double h = 14]) => SizedBox(height: h);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(context.tr('ID type'), style: type.label.copyWith(color: c.text)),
-        gap(6),
-        DropdownButtonFormField<String>(
-          key: const ValueKey('add-id-type'),
-          initialValue: s.typeKey,
-          isExpanded: true,
-          dropdownColor: c.surface,
-          style: type.body.copyWith(color: c.text),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: c.field,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              borderSide: BorderSide(color: c.fieldBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              borderSide: BorderSide(color: c.fieldBorder),
-            ),
-          ),
-          items: [
-            for (final t in s.types)
-              DropdownMenuItem(value: t.key, child: Text(t.nameFor(lang))),
-          ],
-          onChanged: s.noId ? null : (k) => k == null ? null : cubit.setType(k),
+
+    final idTypeLabel = Text(
+      context.tr('ID type'),
+      style: type.label.copyWith(color: c.text),
+    );
+    final idType = DropdownButtonFormField<String>(
+      key: const ValueKey('add-id-type'),
+      initialValue: s.typeKey,
+      isExpanded: true,
+      dropdownColor: c.surface,
+      style: type.body.copyWith(color: c.text),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: c.field,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderSide: BorderSide(color: c.fieldBorder),
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderSide: BorderSide(color: c.fieldBorder),
+        ),
+      ),
+      items: [
+        for (final t in s.types)
+          DropdownMenuItem(value: t.key, child: Text(t.nameFor(lang))),
+      ],
+      onChanged: s.noId ? null : (k) => k == null ? null : cubit.setType(k),
+    );
+    final idField = NLTextField(
+      key: ValueKey('add-id-${s.typeKey}'),
+      label: s.type.nameFor(lang),
+      initialValue: s.idValue,
+      ltr: true,
+      keyboardType: s.typeKey == 'passport'
+          ? TextInputType.text
+          : TextInputType.number,
+      onChanged: cubit.setId,
+      suffixIcon: s.lookup == LookupStatus.checking
+          ? const Padding(
+              padding: EdgeInsets.all(12),
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          : null,
+    );
+    final idError = s.errors['identifier.value'] == null
+        ? null
+        : NLFieldMessage(text: s.errors['identifier.value']!);
+    final noIdBox = NLCheckbox(
+      key: const ValueKey('add-no-id'),
+      value: s.noId,
+      onChanged: cubit.setNoId,
+      label: Text(
+        context.tr('The patient has no ID'),
+        style: type.small.copyWith(color: c.text),
+      ),
+    );
+    final found = <Widget>[
+      if (s.lookup == LookupStatus.found && s.card != null) ...[
         gap(),
-        if (!s.noId)
-          NLTextField(
-            key: ValueKey('add-id-${s.typeKey}'),
-            label: s.type.nameFor(lang),
-            initialValue: s.idValue,
-            ltr: true,
-            keyboardType: s.typeKey == 'passport'
-                ? TextInputType.text
-                : TextInputType.number,
-            onChanged: cubit.setId,
-            suffixIcon: s.lookup == LookupStatus.checking
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                : null,
-          ),
-        if (s.errors['identifier.value'] != null)
-          NLFieldMessage(text: s.errors['identifier.value']!),
-        gap(8),
-        NLCheckbox(
-          key: const ValueKey('add-no-id'),
-          value: s.noId,
-          onChanged: cubit.setNoId,
-          label: Text(
-            context.tr('The patient has no ID'),
-            style: type.small.copyWith(color: c.text),
-          ),
+        Text(
+          context.tr('This patient already has a file'),
+          style: type.label.copyWith(color: c.info),
         ),
-        if (s.lookup == LookupStatus.found && s.card != null) ...[
-          gap(),
-          Text(
-            context.tr('This patient already has a file'),
-            style: type.label.copyWith(color: c.info),
-          ),
-          gap(6),
-          ExistingFileCard(
-            card: s.card!,
-            onOpen: () => onOpenExisting(s.card!.patientId),
-          ),
-        ],
-        if (s.lookup == LookupStatus.throttled) ...[
-          gap(),
-          NLNotice(
-            key: const ValueKey('add-throttled'),
-            text: context.tr('Too many searches. Try again in a minute.'),
-            kind: NLNoticeKind.warning,
-            icon: Icons.hourglass_bottom_rounded,
-          ),
-        ],
-        if (s.noId) ...[
-          gap(),
-          NLNotice(
-            text: context.tr(
-              'Without an ID we check name, age and governorate for a file that may be the same patient.',
-            ),
-            kind: NLNoticeKind.info,
-            icon: Icons.info_outline_rounded,
-          ),
-        ],
+        gap(6),
+        ExistingFileCard(
+          card: s.card!,
+          onOpen: () => onOpenExisting(s.card!.patientId),
+        ),
+      ],
+      if (s.lookup == LookupStatus.throttled) ...[
         gap(),
         NLNotice(
-          text: context.tr('ID searches are logged.'),
-          kind: NLNoticeKind.info,
-          icon: Icons.lock_outline_rounded,
+          key: const ValueKey('add-throttled'),
+          text: context.tr('Too many searches. Try again in a minute.'),
+          kind: NLNoticeKind.warning,
+          icon: Icons.hourglass_bottom_rounded,
         ),
-        gap(20),
-        NLTextField(
-          key: const ValueKey('add-name'),
-          label: context.tr('Full name'),
-          initialValue: s.name,
-          onChanged: cubit.setName,
+      ],
+    ];
+    final noIdNotice = NLNotice(
+      text: context.tr(
+        'Without an ID we check name, age and governorate for a file that may be the same patient.',
+      ),
+      kind: NLNoticeKind.info,
+      icon: Icons.info_outline_rounded,
+    );
+    final logged = NLNotice(
+      text: context.tr('ID searches are logged.'),
+      kind: NLNoticeKind.info,
+      icon: Icons.lock_outline_rounded,
+    );
+    final name = NLTextField(
+      key: const ValueKey('add-name'),
+      label: context.tr('Full name'),
+      initialValue: s.name,
+      onChanged: cubit.setName,
+    );
+    final nameError = s.errors['name'] == null
+        ? null
+        : NLFieldMessage(text: s.errors['name']!);
+    // A new field each time the ID fills the age: a field keeps its first
+    // value.
+    final age = KeyedSubtree(
+      key: ValueKey('add-age-${s.idFills}'),
+      child: NLTextField(
+        key: const ValueKey('add-age'),
+        label: context.tr('Age (years)'),
+        initialValue: s.age,
+        ltr: true,
+        keyboardType: TextInputType.number,
+        onChanged: cubit.setAge,
+      ),
+    );
+    final sex = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.tr('Sex'), style: type.label.copyWith(color: c.text)),
+        gap(6),
+        NLSegmented(
+          key: const ValueKey('add-gender'),
+          options: [context.tr('Male'), context.tr('Female')],
+          selected: switch (s.gender) {
+            'male' => 0,
+            'female' => 1,
+            _ => -1,
+          },
+          onSelect: (i) => cubit.setGender(i == 0 ? 'male' : 'female'),
         ),
-        if (s.errors['name'] != null) NLFieldMessage(text: s.errors['name']!),
-        gap(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              // A new field each time the ID fills the age: a field keeps its
-              // first value.
-              child: KeyedSubtree(
-                key: ValueKey('add-age-${s.idFills}'),
-                child: NLTextField(
-                  key: const ValueKey('add-age'),
-                  label: context.tr('Age (years)'),
-                  initialValue: s.age,
-                  ltr: true,
-                  keyboardType: TextInputType.number,
-                  onChanged: cubit.setAge,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.tr('Sex'),
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                  gap(6),
-                  NLSegmented(
-                    key: const ValueKey('add-gender'),
-                    options: [context.tr('Male'), context.tr('Female')],
-                    selected: switch (s.gender) {
-                      'male' => 0,
-                      'female' => 1,
-                      _ => -1,
-                    },
-                    onSelect: (i) =>
-                        cubit.setGender(i == 0 ? 'male' : 'female'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (s.fromId.isNotEmpty) ...[
-          gap(6),
-          Text(
+      ],
+    );
+    final fromId = s.fromId.isEmpty
+        ? null
+        : Text(
             context.tr('Read from the national ID. Change it if it is wrong.'),
             key: const ValueKey('add-from-id'),
             style: type.small.copyWith(fontSize: 12, color: c.muted),
-          ),
-        ],
-        gap(),
-        NLTextField(
-          key: const ValueKey('add-phone'),
-          label: context.tr('Phone (optional)'),
-          initialValue: s.phone,
-          ltr: true,
-          keyboardType: TextInputType.phone,
-          onChanged: cubit.setPhone,
-        ),
-        if (s.phoneShared) ...[
-          gap(8),
-          NLNotice(
+          );
+    final phone = NLTextField(
+      key: const ValueKey('add-phone'),
+      label: context.tr('Phone (optional)'),
+      initialValue: s.phone,
+      ltr: true,
+      keyboardType: TextInputType.phone,
+      onChanged: cubit.setPhone,
+    );
+    final phoneShared = !s.phoneShared
+        ? null
+        : NLNotice(
             key: const ValueKey('add-phone-shared'),
             text: context.tr(
               'Another file has this phone. Check it is not the same patient.',
             ),
             kind: NLNoticeKind.warning,
             icon: Icons.warning_amber_rounded,
+          );
+    final hospital = _PickOrType(
+      fieldKey: 'hospital',
+      label: context.tr('Hospital'),
+      value: s.hospital,
+      options: s.hospitalOptions,
+      other: s.hospitalOther,
+      remembered: s.remembered.contains('hospital'),
+      onPick: cubit.pickHospital,
+      onType: cubit.setHospital,
+    );
+    final department = _PickOrType(
+      fieldKey: 'department',
+      label: context.tr('Department'),
+      value: s.department,
+      options: s.departmentOptions,
+      other: s.departmentOther,
+      remembered: s.remembered.contains('department'),
+      onPick: cubit.pickDepartment,
+      onType: cubit.setDepartment,
+    );
+
+    if (wide) {
+      // Desktop: two fields a row, notices last.
+      Widget pair(Widget start, Widget end) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: start),
+          const SizedBox(width: 24),
+          Expanded(child: end),
+        ],
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          pair(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [idTypeLabel, gap(6), idType],
+            ),
+            s.noId
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 26),
+                    child: noIdBox,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [idField, ?idError],
+                  ),
+          ),
+          if (!s.noId) ...[gap(8), noIdBox],
+          ...found,
+          gap(20),
+          pair(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [name, ?nameError],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                phone,
+                if (phoneShared != null) ...[gap(8), phoneShared],
+              ],
+            ),
+          ),
+          gap(),
+          pair(age, sex),
+          if (fromId != null) ...[gap(6), fromId],
+          gap(),
+          pair(hospital, department),
+          gap(20),
+          pair(
+            s.noId ? noIdNotice : logged,
+            s.noId ? logged : const SizedBox(),
           ),
         ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        idTypeLabel,
+        gap(6),
+        idType,
         gap(),
-        _PickOrType(
-          fieldKey: 'hospital',
-          label: context.tr('Hospital'),
-          value: s.hospital,
-          options: s.hospitalOptions,
-          other: s.hospitalOther,
-          remembered: s.remembered.contains('hospital'),
-          onPick: cubit.pickHospital,
-          onType: cubit.setHospital,
-        ),
+        if (!s.noId) idField,
+        ?idError,
+        gap(8),
+        noIdBox,
+        ...found,
+        if (s.noId) ...[gap(), noIdNotice],
         gap(),
-        _PickOrType(
-          fieldKey: 'department',
-          label: context.tr('Department'),
-          value: s.department,
-          options: s.departmentOptions,
-          other: s.departmentOther,
-          remembered: s.remembered.contains('department'),
-          onPick: cubit.pickDepartment,
-          onType: cubit.setDepartment,
+        logged,
+        gap(20),
+        name,
+        ?nameError,
+        gap(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: age),
+            const SizedBox(width: 12),
+            Expanded(child: sex),
+          ],
         ),
+        if (fromId != null) ...[gap(6), fromId],
+        gap(),
+        phone,
+        if (phoneShared != null) ...[gap(8), phoneShared],
+        gap(),
+        hospital,
+        gap(),
+        department,
       ],
     );
   }
@@ -802,7 +1052,9 @@ class _RegistriesStep extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected ? context.nlSelected.fill : c.surface,
                 borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                border: Border.all(color: selected ? context.nlSelected.line : c.border),
+                border: Border.all(
+                  color: selected ? context.nlSelected.line : c.border,
+                ),
               ),
               child: Row(
                 children: [
@@ -974,7 +1226,9 @@ class _ConsentStep extends StatelessWidget {
             decoration: BoxDecoration(
               color: on ? context.nlSelected.fill : c.surface,
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-              border: Border.all(color: on ? context.nlSelected.line : c.border),
+              border: Border.all(
+                color: on ? context.nlSelected.line : c.border,
+              ),
             ),
             child: Row(
               children: [

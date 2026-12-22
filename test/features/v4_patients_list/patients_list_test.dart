@@ -125,4 +125,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, 2);
   }, variant: _looks);
+
+  testWidgets('desktop: one table across the page; phone: a card per patient', (
+    tester,
+  ) async {
+    final cubit = PatientsListCubit(
+      (_, __) async => PatientListPage.fromResponse(_c('patients-list.json')),
+    )..load();
+    await _pump(tester, cubit);
+    final desktop = _looks.currentValue!.width >= 900;
+    expect(
+      find.byKey(const ValueKey('patients-table')),
+      desktop ? findsOneWidget : findsNothing,
+    );
+    expect(find.byType(PatientListRow), desktop ? findsNothing : findsWidgets);
+    if (desktop) {
+      // The table is wider than the old 760 column.
+      final table = tester.getRect(
+        find.byKey(const ValueKey('patients-table')),
+      );
+      expect(table.width, greaterThan(1100));
+      expect(find.text('Registries'), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
 }

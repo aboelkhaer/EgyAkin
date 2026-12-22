@@ -279,6 +279,15 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
     });
   }
 
+  Widget _card(TreatmentTemplate t) => _TemplateCard(
+    template: t,
+    busy: _busyId == t.id,
+    onRename: () => _rename(t),
+    onDelete: () => _delete(t),
+    onEditItem: (i) => _editItem(t, i),
+    onRemoveItem: (i) => _removeItem(t, i),
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -326,22 +335,20 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
             ),
             const SizedBox(height: 12),
           ],
-          for (final t in list) ...[
-            _TemplateCard(
-              template: t,
-              busy: _busyId == t.id,
-              onRename: () => _rename(t),
-              onDelete: () => _delete(t),
-              onEditItem: (i) => _editItem(t, i),
-              onRemoveItem: (i) => _removeItem(t, i),
-            ),
-            const SizedBox(height: 12),
-          ],
+          if (context.isDesktopLayout)
+            NLCardGrid(
+              key: const ValueKey('my-templates-grid'),
+              minItemWidth: 380,
+              children: [for (final t in list) _card(t)],
+            )
+          else
+            for (final t in list) ...[_card(t), const SizedBox(height: 12)],
         ],
       );
     }
     return NLPageScaffold(
       title: context.tr('My templates'),
+      desktopMaxWidth: ContentWidth.dashboard,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: body,

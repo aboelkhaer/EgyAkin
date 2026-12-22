@@ -199,6 +199,7 @@ class _MyResearchPageState extends State<MyResearchPage> {
     return NLPageScaffold(
       title: context.tr('My research'),
       maxWidth: 1100,
+      desktopMaxWidth: ContentWidth.dashboard,
       child: body,
     );
   }

@@ -40,6 +40,7 @@ class LabsTablePage extends StatelessWidget {
     child: NLPageScaffold(
       title: context.tr('Labs'),
       maxWidth: 1100,
+      desktopMaxWidth: ContentWidth.dashboard,
       child: LabsTableView(canEdit: canEdit, episodes: episodes),
     ),
   );

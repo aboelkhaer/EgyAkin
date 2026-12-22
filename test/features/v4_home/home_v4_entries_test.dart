@@ -161,4 +161,34 @@ void main() {
     expect(follow, 1);
     expect(tester.takeException(), isNull);
   }, variant: _looks);
+
+  testWidgets('desktop row: four entries share one row when they fit', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (context) => DesktopHomeToolsRow(
+        entries: homeV4Entries(
+          context,
+          onFindPatient: () {},
+          onMyRegistries: () {},
+          onFollowUpDue: () {},
+          onResearch: () {},
+        ),
+      ),
+    );
+    final tops = {
+      for (final k in const [
+        'find_patient',
+        'my_registries',
+        'follow_up_due',
+        'research',
+      ])
+        tester.getRect(find.byKey(ValueKey('home-entry-$k'))).top,
+    };
+    final wide = _looks.currentValue!.width >= 900;
+    // 1280: one row. 390: each would be under 170px, so they wrap.
+    expect(tops.length, wide ? 1 : greaterThan(1));
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
 }

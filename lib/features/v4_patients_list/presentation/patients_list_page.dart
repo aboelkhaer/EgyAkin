@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/app_data_table.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -34,9 +35,11 @@ class V4PatientsListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final desktop = context.isDesktopLayout;
     return NLPageScaffold(
       title: title,
       maxWidth: 760,
+      desktopMaxWidth: ContentWidth.dashboard,
       child: BlocBuilder<PatientsListCubit, PatientsListState>(
         builder: (context, s) {
           final cubit = context.read<PatientsListCubit>();
@@ -114,20 +117,28 @@ class V4PatientsListScreen extends StatelessWidget {
                 ),
               );
             }
-            children.addAll([
-              for (final p in s.items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: PatientListRow(item: p, onTap: () => onOpen(p.id)),
-                ),
-            ]);
+            if (desktop) {
+              children.add(PatientsTable(items: s.items, onOpen: onOpen));
+            } else {
+              children.addAll([
+                for (final p in s.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: PatientListRow(item: p, onTap: () => onOpen(p.id)),
+                  ),
+              ]);
+            }
             if (s.hasMore) {
+              if (desktop) children.add(const SizedBox(height: 12));
+              final more = NLSecondaryButton(
+                key: const ValueKey('patients-more'),
+                label: context.tr('Show more'),
+                onPressed: s.loadingMore ? null : cubit.loadMore,
+              );
               children.add(
-                NLSecondaryButton(
-                  key: const ValueKey('patients-more'),
-                  label: context.tr('Show more'),
-                  onPressed: s.loadingMore ? null : cubit.loadMore,
-                ),
+                desktop
+                    ? Align(child: SizedBox(width: 240, child: more))
+                    : more,
               );
             }
           }
@@ -136,6 +147,110 @@ class V4PatientsListScreen extends StatelessWidget {
             children: children,
           );
         },
+      ),
+    );
+  }
+}
+
+/// Desktop: the patients as one table across the page (patient, age and
+/// sex, hospital, registries, follow-up, studies, completeness). A row opens
+/// the file.
+class PatientsTable extends StatelessWidget {
+  const PatientsTable({super.key, required this.items, required this.onOpen});
+
+  final List<PatientListItem> items;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final cell = type.small.copyWith(color: c.text);
+    final muted = type.small.copyWith(color: c.muted);
+    Widget text(String? value) => NLOwnText(
+      value == null || value.isEmpty ? '—' : value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: value == null || value.isEmpty ? muted : cell,
+    );
+    return Container(
+      key: const ValueKey('patients-table'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
+        border: Border.all(color: c.hairline),
+      ),
+      child: AppDataTable(
+        semanticLabel: context.tr('Patients'),
+        columns: [
+          AppTableColumn(context.tr('Patient'), flex: 22, minWidth: 200),
+          AppTableColumn(context.tr('Age · Sex'), width: 110),
+          AppTableColumn(context.tr('Hospital'), flex: 16, minWidth: 150),
+          AppTableColumn(context.tr('Registries'), flex: 22, minWidth: 180),
+          AppTableColumn(context.tr('Follow-up'), width: 120),
+          AppTableColumn(context.tr('Studies'), flex: 10, minWidth: 110),
+          AppTableColumn(context.tr('Complete'), width: 90, alignEnd: true),
+        ],
+        onRowTap: (i) => onOpen(items[i].id),
+        rows: [
+          for (final p in items)
+            [
+              Row(
+                key: ValueKey('patient-row-${p.id}'),
+                children: [
+                  if (!p.isOwner) ...[
+                    Icon(Icons.lock_outline_rounded, size: 14, color: c.muted),
+                    const SizedBox(width: 4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      p.name ??
+                          context.tr('Case #{id}').replaceAll('{id}', p.id),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.label.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              text(
+                [
+                  if (p.age != null)
+                    context.tr('{n} y').replaceAll('{n}', '${p.age}'),
+                  if (p.gender != null)
+                    context.tr(p.gender == 'female' ? 'Female' : 'Male'),
+                ].join(' · '),
+              ),
+              text(p.hospital),
+              text(p.episodes.map(PatientListRow._episode).join(', ')),
+              p.followUpDate == null
+                  ? text(null)
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _Chip(
+                        label: context.nlDates('d MMM').format(p.followUpDate!),
+                        warning: p.followUpDue,
+                      ),
+                    ),
+              text(p.studyBadges.join(', ')),
+              p.completeness?.percent == null
+                  ? text(null)
+                  : Text(
+                      '${p.completeness!.percent}%',
+                      textDirection: TextDirection.ltr,
+                      style: type.label.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: p.completeness?.minimumComplete == false
+                            ? c.warning
+                            : c.text,
+                      ),
+                    ),
+            ],
+        ],
       ),
     );
   }
@@ -231,9 +346,9 @@ class PatientListRow extends StatelessWidget {
                                   .tr('Follow-up {date}')
                                   .replaceAll(
                                     '{date}',
-                                    context.nlDates(
-                                      'd MMM',
-                                    ).format(p.followUpDate!),
+                                    context
+                                        .nlDates('d MMM')
+                                        .format(p.followUpDate!),
                                   ),
                               warning: p.followUpDue,
                             ),

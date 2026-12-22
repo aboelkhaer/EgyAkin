@@ -694,8 +694,14 @@ void main() {
     testWidgets('hospital and department are pick lists', (tester) async {
       final api = _Api();
       final (cubit, _, _) = await pump(tester, api);
-      expect(find.byKey(const ValueKey('option-picker-add-hospital')), findsOneWidget);
-      expect(find.byKey(const ValueKey('option-picker-add-department')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('option-picker-add-hospital')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('option-picker-add-department')),
+        findsOneWidget,
+      );
       // Remembered name outside the list: Others with the name typed.
       expect(find.byKey(const ValueKey('add-hospital-other')), findsOneWidget);
       await tap(tester, 'option-picker-add-department');
@@ -788,6 +794,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Desktop: the search and its result side by side.
+      final desktop = width >= 900;
+      expect(
+        find.byKey(const ValueKey('find-result-panel')),
+        desktop ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('find-idle')),
+        desktop ? findsOneWidget : findsNothing,
+      );
       await type(tester, 'find-id-eg_national_id', _id);
       await tap(tester, 'find-new');
       expect(fresh, ['eg_national_id:$_id']);
@@ -796,6 +812,40 @@ void main() {
       await type(tester, 'find-id-eg_national_id', '29001011234568');
       await tap(tester, 'existing-open');
       expect(opened, ['45']);
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('desktop: Create file in the header, a steps panel that '
+        'jumps to a card, two fields a row', (tester) async {
+      await pump(tester, _Api());
+      final wide = looks.currentValue!.$1 >= 900;
+      final panel = find.byKey(const ValueKey('add-steps-panel'));
+      expect(panel, wide ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const ValueKey('add-top-back')),
+        wide ? findsNothing : findsOneWidget,
+      );
+      if (!wide) return;
+      expect(find.byKey(const ValueKey('nl-page-back')), findsOneWidget);
+      // Create file shares the header row with back and the title.
+      final create = tester.getRect(find.byKey(const ValueKey('add-create')));
+      final back = tester.getRect(find.byKey(const ValueKey('nl-page-back')));
+      expect((create.center.dy - back.center.dy).abs(), lessThan(8));
+      // Name and phone side by side.
+      final name = tester.getRect(find.byKey(const ValueKey('add-name')));
+      final phone = tester.getRect(find.byKey(const ValueKey('add-phone')));
+      expect((name.top - phone.top).abs(), lessThan(1));
+      expect(name.width, closeTo(phone.width, 1));
+      // A step turns into a tick once it is complete.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-step-link-0')),
+          matching: find.byIcon(Icons.check_rounded),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('add-step-link-2')));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }, variant: looks);
   });
