@@ -4,7 +4,6 @@ import 'package:egy_akin/features/v4_completeness/presentation/widgets/completen
 import '../../../../exports.dart';
 import '../../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
 import '../../domain/patient_overview.dart';
-import '../../domain/patient_summary.dart';
 import 'journey_timeline.dart';
 import '../../../v4_registries/presentation/registry_badge.dart';
 
@@ -163,9 +162,14 @@ class CompletenessCard extends StatelessWidget {
     required this.episode,
     required this.onFillMissing,
     this.onQuickAdd,
+    this.missingElsewhere = false,
   });
 
   final PatientEpisode episode;
+
+  /// The attention card lists what is missing, so this card keeps to the
+  /// ring and the minimum.
+  final bool missingElsewhere;
   final VoidCallback onFillMissing;
 
   /// Record / Photo / Paste / Files: open Add data on that option (4.1).
@@ -189,6 +193,8 @@ class CompletenessCard extends StatelessWidget {
                 Text(
                   missing == 0
                       ? context.tr('All required answers are filled in.')
+                      : missingElsewhere
+                      ? episode.name
                       : context.tr('{n} missing').replaceAll('{n}', '$missing'),
                   style: type.label.copyWith(color: c.text),
                 ),
@@ -204,7 +210,7 @@ class CompletenessCard extends StatelessWidget {
               ],
             ),
           ),
-          if (missing > 0)
+          if (missing > 0 && !missingElsewhere)
             IntrinsicWidth(
               child: NLSecondaryButton(
                 key: const ValueKey('overview-fill-missing'),
@@ -257,77 +263,6 @@ class CompletenessCard extends StatelessWidget {
                 ),
               ],
             ),
-    );
-  }
-}
-
-/// "To do on this file": follow-up due and missing (spec 2.5).
-class ToDoCard extends StatelessWidget {
-  const ToDoCard({
-    super.key,
-    required this.overview,
-    required this.onFollowUp,
-    required this.onFillMissing,
-    this.items = const [],
-    this.onOpenItem,
-  });
-
-  final PatientOverview overview;
-  final VoidCallback onFollowUp;
-  final VoidCallback onFillMissing;
-
-  /// The server's list (`/summary` todo). When set it replaces the rows
-  /// worked out from the overview, so nothing shows twice.
-  final List<SummaryToDo> items;
-  final ValueChanged<SummaryToDo>? onOpenItem;
-
-  static bool hasItems(PatientOverview o, [List<SummaryToDo> items = const []]) =>
-      items.isNotEmpty || o.followUpDue || o.missingCount > 0;
-
-  IconData _icon(SummaryToDo t) => switch (t.key) {
-    'follow_up' => Icons.event_repeat_rounded,
-    'contradiction' => Icons.rule_rounded,
-    'insight' => Icons.lightbulb_outline_rounded,
-    _ => Icons.checklist_rounded,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final o = overview;
-    return OverviewCard(
-      key: const ValueKey('overview-todo'),
-      title: context.tr('To do on this file'),
-      child: Column(
-        children: [
-          for (final (i, t) in items.indexed)
-            _Row(
-              key: ValueKey('todo-item-$i'),
-              leading: Icon(_icon(t), color: c.warning),
-              label: t.label,
-              onTap: onOpenItem == null ? null : () => onOpenItem!(t),
-            ),
-          if (items.isEmpty && o.followUpDue)
-            _Row(
-              key: const ValueKey('todo-follow-up'),
-              leading: Icon(Icons.event_repeat_rounded, color: c.warning),
-              label: context.tr('3-month follow-up due'),
-              detail: o.followUpDate == null
-                  ? null
-                  : context.nlDates().format(o.followUpDate!),
-              onTap: onFollowUp,
-            ),
-          if (items.isEmpty && o.missingCount > 0)
-            _Row(
-              key: const ValueKey('todo-missing'),
-              leading: Icon(Icons.checklist_rounded, color: c.warning),
-              label: context
-                  .tr('{n} missing')
-                  .replaceAll('{n}', '${o.missingCount}'),
-              onTap: onFillMissing,
-            ),
-        ],
-      ),
     );
   }
 }

@@ -47,7 +47,9 @@ import '../../../exports.dart';
 import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
+import 'widgets/attention_card.dart';
 import 'widgets/summary_cards.dart';
+import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
@@ -207,8 +209,14 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
     );
     // Ends with the cubit.
-    cubit.stream.distinct((a, b) => identical(a.items, b.items)).listen((_) {
+    var read = false;
+    cubit.stream.distinct((a, b) => identical(a.items, b.items)).listen((s) {
       _reportStale = true;
+      if (s.loading) return;
+      // The first list is only the read; a later one is a change, and the
+      // medicine rules may say something else now.
+      if (read) unawaited(_attention.reload());
+      read = true;
     });
     unawaited(cubit.load());
     return cubit;
@@ -321,7 +329,52 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     return _insights ??= InsightsCubit(
       api,
       patientId,
+      onDismissed: _attention.dismissed,
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    );
+  }
+
+  late final AttentionCubit _attention = AttentionCubit(
+    (episodeId) => _client.review(patientId, episodeId: episodeId),
+  );
+
+  AttentionActions _attentionActions(BuildContext context, PatientOverview o) {
+    final insights = _insightsFor(o);
+    return AttentionActions(
+      openQuestion: (episodeId, sectionId, questionId) => unawaited(
+        _goToField(
+          context,
+          Navigator.of(context),
+          episodeId ?? '',
+          sectionId ?? '',
+          questionId,
+          canEdit: o.canEdit,
+          episodeLocked: !o.episodes.any((e) => e.id == episodeId && e.isOpen),
+        ),
+      ),
+      dismiss: insights == null || !o.canEdit
+          ? null
+          : (finding, reason, note) async {
+              // Dismissals are kept per episode.
+              for (final id in finding.episodeIds) {
+                final ok = await insights.dismiss(
+                  id,
+                  finding.finding,
+                  reason,
+                  note: note,
+                );
+                if (!ok) {
+                  // An episode before this one may have taken it.
+                  unawaited(_attention.reload());
+                  return false;
+                }
+              }
+              return true;
+            },
+      onShown: insights == null
+          ? null
+          : (f) => insights.shown(f.episodeIds.first ?? '', f.finding),
+      onRetry: () => unawaited(_attention.reload()),
     );
   }
 
@@ -445,6 +498,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     _report?.close();
     _suggestions?.close();
     _insights?.close();
+    _attention.close();
     super.dispose();
   }
 
@@ -565,6 +619,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (state is PatientFileReady) {
             // Every save reads the file again.
             _reportStale = true;
+            unawaited(_attention.load(state.overview));
             unawaited(
               _data?.updateEpisodes(
                 _episodesOf(state.overview),
@@ -654,6 +709,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
           studies: (o) => _studiesTile(context, o),
           actions: (o) => _actions(context, o),
+          attention: _attention,
+          attentionActions: (o) => _attentionActions(context, o),
           onOpenDiscussion: widget.viewer == null
               ? null
               : () => unawaited(_openDiscussion(context)),
@@ -801,9 +858,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
-  void _openLabs(BuildContext context) {
+  Future<void> _openLabs(BuildContext context) async {
     final state = context.read<PatientFileCubit>().state;
-    Navigator.of(context).push<void>(
+    await Navigator.of(context).push<void>(
       WebAddress.tag(
         MaterialPageRoute<void>(
           builder: (_) => LabsTablePage(
@@ -818,6 +875,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         WebAddress.patientLabs(patientId),
       ),
     );
+    // A reading may have been added there.
+    if (mounted) await _attention.reload();
   }
 
   /// The kidney calculators tool page (no patient data).

@@ -1468,7 +1468,6 @@
   "{n} days ago": "منذ {n} يوم",
   "Completeness": "اكتمال البيانات",
   "Fill missing": "أكمل الناقص",
-  "To do on this file": "مطلوب في هذا الملف",
   "Registries": "السجلات",
   "Manage": "إدارة",
   "No registry yet.": "لا يوجد سجل بعد.",
@@ -2345,5 +2344,13 @@
   "Stop the link": "إيقاف الرابط",
   "The link no longer opens the report.": "الرابط لم يعد يفتح التقرير.",
   "Couldn't stop the link. Try again.": "تعذر إيقاف الرابط. حاول مرة أخرى.",
-  "Turned off": "متوقف"
+  "Turned off": "متوقف",
+  "Alerts": "تنبيهات",
+  "Readings to check": "قراءات تحتاج مراجعة",
+  "Missing data": "بيانات ناقصة",
+  "Show all ({n})": "عرض الكل ({n})",
+  "No alerts and nothing missing right now.": "لا توجد تنبيهات ولا بيانات ناقصة الآن.",
+  "Couldn't load the alerts.": "تعذّر تحميل التنبيهات.",
+  "Couldn't refresh the alerts. This list may be incomplete.": "تعذّر تحديث التنبيهات. قد تكون هذه القائمة غير مكتملة.",
+  "Loading the alerts": "جارٍ تحميل التنبيهات"
 }

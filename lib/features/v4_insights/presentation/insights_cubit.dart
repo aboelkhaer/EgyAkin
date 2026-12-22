@@ -23,12 +23,19 @@ class InsightsState {
 /// Insights of one patient (spec 4.11). Loads an episode once, hides a
 /// rule after it is dismissed. A failed load shows nothing.
 class InsightsCubit extends Cubit<InsightsState> {
-  InsightsCubit(this._api, this.patientId, {this.track = _noTrack})
-    : super(const InsightsState());
+  InsightsCubit(
+    this._api,
+    this.patientId, {
+    this.track = _noTrack,
+    this.onDismissed,
+  }) : super(const InsightsState());
 
   final InsightsApi _api;
   final String patientId;
   final InsightTrack track;
+
+  /// Told each rule the server took a dismissal of.
+  final void Function(String rule)? onDismissed;
   final Set<String> _loading = {};
   final Set<String> _shown = {};
 
@@ -79,7 +86,7 @@ class InsightsCubit extends Cubit<InsightsState> {
 
   /// True once the server took the dismissal.
   Future<bool> dismiss(
-    String episodeId,
+    String? episodeId,
     ReviewWarning insight,
     InsightDismissReason reason, {
     String? note,
@@ -98,7 +105,8 @@ class InsightsCubit extends Cubit<InsightsState> {
       return false;
     }
     track('insight_dismissed', {'rule': rule, 'reason': reason.value});
-    if (!isClosed) {
+    onDismissed?.call(rule);
+    if (!isClosed && episodeId != null) {
       emit(
         InsightsState(
           byEpisode: {

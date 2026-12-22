@@ -1,0 +1,389 @@
+
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
+import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_attention.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/attention_cubit.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/attention_card.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../desktop_harness.dart';
+
+ReviewWarning _rule(
+  String key, {
+  String severity = 'review',
+  String kind = 'out_of_range',
+  List<String> questions = const ['1'],
+}) => ReviewWarning(
+  message: 'Rule $key',
+  ruleKey: key,
+  severity: severity,
+  kind: kind,
+  questionIds: questions,
+  sectionId: '4',
+);
+
+const _missing = SectionMissing(
+  sectionId: '6',
+  name: 'Labs',
+  missing: [
+    MissingQuestion(questionId: '10', question: 'Basal creatinine'),
+    MissingQuestion(questionId: '11', question: 'Urine ACR'),
+  ],
+);
+
+PatientAttention _attention(CompletenessReport report) =>
+    PatientAttention.fromReports([(episodeId: '7', report: report)]);
+
+PatientOverview _overview({bool canEdit = true, bool followUpDue = false}) =>
+    PatientOverview(
+      id: '45',
+      isOwner: true,
+      canEdit: canEdit,
+      followUpDue: followUpDue,
+      episodes: const [PatientEpisode(id: '7', name: 'AKI')],
+    );
+
+void main() {
+  group('what goes where', () {
+    test('most severe alerts first, data quality among values to check', () {
+      final a = _attention(
+        CompletenessReport(
+          percent: 50,
+          insights: [
+            _rule('info', severity: 'info'),
+            _rule('review'),
+            _rule('units', kind: 'data_quality', questions: ['3']),
+            _rule('warning', severity: 'warning'),
+            _rule('critical', severity: 'critical'),
+          ],
+          warnings: const [
+            ReviewWarning(message: '22 is unusual', questionIds: ['71']),
+          ],
+        ),
+      );
+      expect(a.alerts.map((f) => f.rule), [
+        'critical',
+        'warning',
+        'review',
+        'info',
+      ]);
+      expect(a.criticalCount, 1);
+      expect(a.checks.map((f) => f.finding.message), [
+        'Rule units',
+        '22 is unusual',
+      ]);
+    });
+
+    test('a critical contradiction or data-quality rule is an alert', () {
+      final a = _attention(
+        CompletenessReport(
+          percent: 50,
+          insights: [
+            _rule('units', kind: 'data_quality', severity: 'critical'),
+          ],
+          warnings: [_rule('clash', kind: 'x', severity: 'critical')],
+        ),
+      );
+      expect(a.criticalCount, 2);
+      expect(a.checks, isEmpty);
+    });
+
+    test('a mild rule about a missing answer goes under that answer', () {
+      final a = _attention(
+        CompletenessReport(
+          percent: 50,
+          sections: const [_missing],
+          insights: [
+            _rule(
+              'acr',
+              kind: 'missing_data',
+              severity: 'info',
+              questions: ['11'],
+            ),
+            _rule(
+              'biopsy',
+              kind: 'missing_data',
+              severity: 'warning',
+              questions: ['10'],
+            ),
+            _rule('other', kind: 'missing_data', questions: ['99']),
+          ],
+        ),
+      );
+      expect(a.alerts.map((f) => f.rule), ['biopsy', 'other']);
+      expect(a.missing.first.questionId, '11');
+      expect(a.missing.first.note?.rule, 'acr');
+      expect(a.missingCount, 2);
+    });
+
+    test('the same rule, or the same answer to check, shows once', () {
+      final report = CompletenessReport(
+        percent: 50,
+        insights: [
+          _rule('k', severity: 'warning'),
+          _rule('units', kind: 'data_quality', questions: ['71']),
+        ],
+        warnings: const [
+          ReviewWarning(message: '22 is unusual', questionIds: ['71']),
+        ],
+      );
+      final a = PatientAttention.fromReports([
+        (episodeId: '7', report: report),
+        (episodeId: '9', report: report),
+      ]);
+      expect(a.alerts.single.episodeIds, ['7', '9']);
+      expect(a.checks.single.rule, 'units');
+    });
+
+    test('a dismissed rule leaves every list; the answer stays missing', () {
+      final a = _attention(
+        CompletenessReport(
+          percent: 50,
+          sections: const [_missing],
+          insights: [
+            _rule('k'),
+            _rule('acr', kind: 'missing_data', questions: ['11']),
+          ],
+        ),
+      );
+      expect(a.without('k').alerts, isEmpty);
+      final b = a.without('acr');
+      expect(b.missing.map((m) => m.note), [null, null]);
+      expect(b.missingCount, 2);
+    });
+  });
+
+  group('cubit', () {
+    test('a failed first read is failed, never "nothing"', () async {
+      final cubit = AttentionCubit((_) async => throw Exception('offline'));
+      await cubit.load(_overview());
+      expect(cubit.state.failed, isTrue);
+      expect(cubit.state.data, isNull);
+    });
+
+    test('a failed refresh keeps the list and says so', () async {
+      var fail = false;
+      final cubit = AttentionCubit((_) async {
+        if (fail) throw Exception('offline');
+        return CompletenessReport(percent: 1, insights: [_rule('k')]);
+      });
+      await cubit.load(_overview());
+      fail = true;
+      await cubit.reload();
+      expect(cubit.state.data?.alerts.single.rule, 'k');
+      expect(cubit.state.failed, isTrue);
+    });
+
+    test('an older answer never replaces a newer one', () async {
+      final calls = <Completer<CompletenessReport>>[];
+      final cubit = AttentionCubit((_) {
+        calls.add(Completer());
+        return calls.last.future;
+      });
+      final first = cubit.load(_overview());
+      final second = cubit.reload();
+      calls[1].complete(
+        CompletenessReport(percent: 1, insights: [_rule('new')]),
+      );
+      await second;
+      calls[0].complete(
+        CompletenessReport(percent: 1, insights: [_rule('old')]),
+      );
+      await first;
+      expect(cubit.state.data?.alerts.single.rule, 'new');
+    });
+
+    test('reads the main episode first, then the other open ones', () {
+      const o = PatientOverview(
+        id: '45',
+        isOwner: true,
+        episodes: [
+          PatientEpisode(id: '1', name: 'AKI', status: EpisodeStatus.ended),
+          PatientEpisode(id: '2', name: 'CKD'),
+          PatientEpisode(id: '3', name: 'HD'),
+          PatientEpisode(id: '4', name: 'Pregnancy', isPopulation: true),
+        ],
+      );
+      expect(AttentionCubit.episodesOf(o), ['2', '3']);
+      expect(
+        AttentionCubit.episodesOf(
+          const PatientOverview(id: '1', isOwner: true),
+        ),
+        [null],
+      );
+    });
+  });
+
+  group('card', () {
+    Future<void> pump(
+      WidgetTester tester,
+      AttentionState state, {
+      PatientOverview? overview,
+      AttentionActions actions = const AttentionActions(),
+      VoidCallback? onFillMissing,
+      bool rtl = false,
+      bool dark = false,
+    }) => pumpDesktop(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: AttentionCard(
+            overview: overview ?? _overview(),
+            state: state,
+            wide: desktopWidths.currentValue! >= 900,
+            actions: actions,
+            onFillMissing: onFillMissing ?? () {},
+            onFollowUp: () {},
+          ),
+        ),
+      ),
+      rtl: rtl,
+      dark: dark,
+    );
+
+    testWidgets('many alerts: the serious ones, then Show all', (tester) async {
+      final shown = <String?>{};
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              insights: [
+                for (var i = 0; i < 12; i++) _rule('r$i'),
+                _rule('c1', severity: 'critical'),
+              ],
+            ),
+          ),
+        ),
+        actions: AttentionActions(onShown: (f) => shown.add(f.rule)),
+        rtl: true,
+        dark: true,
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const ValueKey('attention-critical-count')),
+        findsOneWidget,
+      );
+      expect(shown, {'c1', 'r0', 'r1'});
+      expect(find.text('Rule r2'), findsNothing);
+      await tester.tap(find.text('Show all (13)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rule r11'), findsOneWidget);
+      expect(shown.length, 13);
+    }, variant: desktopWidths);
+
+    testWidgets('critical alerts are not cut at three', (tester) async {
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              insights: [
+                for (var i = 0; i < 5; i++) _rule('c$i', severity: 'critical'),
+                _rule('r'),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Rule c4'), findsOneWidget);
+      expect(find.text('Rule r'), findsNothing);
+    }, variant: desktopWidths);
+
+    testWidgets('details: go to the question, dismiss with a reason', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      final dismissed = <String>[];
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              sections: const [_missing],
+              insights: [_rule('k', severity: 'critical')],
+            ),
+          ),
+        ),
+        actions: AttentionActions(
+          openQuestion: (e, s, q) => opened.add('$e/$s/$q'),
+          dismiss: (f, reason, note) async {
+            dismissed.add('${f.rule}|${reason.value}');
+            return true;
+          },
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('attention-missing-10')));
+      expect(opened, ['7/6/10']);
+
+      await tester.tap(find.text('Rule k'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('insight-go-k')));
+      await tester.pumpAndSettle();
+      expect(opened.last, '7/4/1');
+      expect(find.byKey(const ValueKey('attention-details')), findsNothing);
+
+      await tester.tap(find.text('Rule k'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('insight-dismiss-k')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          ValueKey('insight-reason-${InsightDismissReason.alreadyDone.value}'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('insight-dismiss-send')));
+      await tester.pumpAndSettle();
+      expect(dismissed, ['k|already_done']);
+      expect(find.byKey(const ValueKey('attention-details')), findsNothing);
+    }, variant: desktopWidths);
+
+    testWidgets('a viewer has no Dismiss', (tester) async {
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(percent: 50, insights: [_rule('k')]),
+          ),
+        ),
+        overview: _overview(canEdit: false),
+      );
+      await tester.tap(find.text('Rule k'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('attention-details')), findsOneWidget);
+      expect(find.byKey(const ValueKey('insight-dismiss-k')), findsNothing);
+    }, variant: desktopWidths);
+
+    testWidgets('nothing to show is one quiet line, unless the read failed', (
+      tester,
+    ) async {
+      const nothing = PatientAttention();
+      await pump(tester, const AttentionState(data: nothing));
+      expect(find.byKey(const ValueKey('attention-quiet')), findsOneWidget);
+
+      var retried = 0;
+      await pump(
+        tester,
+        const AttentionState(data: nothing, failed: true),
+        actions: AttentionActions(onRetry: () => retried++),
+      );
+      expect(find.byKey(const ValueKey('attention-quiet')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('attention-retry')));
+      expect(retried, 1);
+
+      await pump(
+        tester,
+        const AttentionState(data: nothing),
+        overview: _overview(followUpDue: true),
+      );
+      expect(find.byKey(const ValueKey('todo-follow-up')), findsOneWidget);
+      expect(find.byKey(const ValueKey('attention-quiet')), findsNothing);
+    }, variant: desktopWidths);
+  });
+}
