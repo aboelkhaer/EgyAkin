@@ -11,6 +11,7 @@ class DesktopPostComposer extends StatefulWidget {
     required this.destination,
     required this.isEdit,
     required this.isPublishedPoll,
+    this.textOnly = false,
     required this.poll,
     required this.textDirection,
     required this.onTextChanged,
@@ -28,6 +29,9 @@ class DesktopPostComposer extends StatefulWidget {
 
   /// The post being edited already has a poll, which can't change.
   final bool isPublishedPoll;
+
+  /// No pictures and no poll, e.g. on a discussed case.
+  final bool textOnly;
   final PollModel? poll;
   final ValueListenable<TextDirection> textDirection;
   final ValueChanged<String> onTextChanged;
@@ -188,7 +192,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
         children: [
           Wrap(
             children: [
-              if (!hasPoll) ...[
+              if (!hasPoll && !widget.textOnly) ...[
                 AppButton(
                   key: const ValueKey('composer-gallery'),
                   label: context.tr(AppStrings.gallery),
@@ -208,7 +212,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                       : () => cubit.pickImageAndShowIt(true, context),
                 ),
               ],
-              if (!hasImages)
+              if (!hasImages && !widget.textOnly)
                 AppButton(
                   key: const ValueKey('composer-poll'),
                   label: context.tr(AppStrings.poll),

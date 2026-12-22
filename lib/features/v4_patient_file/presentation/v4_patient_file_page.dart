@@ -265,6 +265,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       onAskDoctor: consult ? () => viewer.askDoctor(patientId) : null,
       onAskAi: consult ? () => viewer.askAi(patientId) : null,
       onCaseChat: () => viewer.caseChat(context, o),
+      onDiscussCase: viewer.discussCase(o),
       marked: marked,
       onToggleMark: () => unawaited(_toggleMark(context, o, marked: !marked)),
       onDelete: viewer.canDelete(o)

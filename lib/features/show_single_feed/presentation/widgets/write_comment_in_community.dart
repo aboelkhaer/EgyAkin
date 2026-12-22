@@ -76,10 +76,25 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     super.dispose();
   }
 
-  void _submit(
+  /// The server refuses a comment by a case's doctor that may identify the
+  /// patient: the words come back to be corrected, with the reason.
+  void _giveBackRefused(ShowSingleFeedCubit cubit, String text) {
+    if (!mounted || !(widget.feed.casePost?.isCase ?? false)) return;
+    final reason = cubit.state.maybeWhen(
+      orElse: () => '',
+      loaded: (_, __, ___, ____, _____, message, ______, _______, ________,
+              _________, __________, ___________) =>
+          message,
+    );
+    if (reason.isEmpty) return;
+    if (_controller.text.isEmpty) _controller.text = text;
+    customSnackBar(context: context, message: context.tr(reason));
+  }
+
+  Future<void> _submit(
     ShowSingleFeedCubit cubit,
     dynamic commentsData,
-  ) {
+  ) async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
@@ -95,7 +110,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     }
 
     if (cubit.commentToReply != null) {
-      cubit.createReplyOnComment(
+      await cubit.createReplyOnComment(
         widget.feed.id.toString(),
         cubit.commentToReply!.id.toString(),
         cubit.commentToReply!,
@@ -103,7 +118,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         commentText: text,
       );
     } else {
-      cubit.createCommentOnPostInCommunity(
+      await cubit.createCommentOnPostInCommunity(
         widget.feed.id.toString(),
         text,
         widget.feed,
@@ -111,6 +126,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         widget.currentDoctorModel,
       );
     }
+    _giveBackRefused(cubit, text);
   }
 
   @override

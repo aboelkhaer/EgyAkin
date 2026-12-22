@@ -1,0 +1,113 @@
+{
+    "value": true,
+    "data": {
+        "post_id": 512,
+        "content": "A man in his forties with a rising creatinine. What would you do next?",
+        "created_at": "2027-02-02T07:30:00.000000Z",
+        "author": {
+            "id": 71,
+            "full_name": "Mona Fathy",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "verified": true
+        },
+        "is_case": true,
+        "case_card": {
+            "version": 1,
+            "age_band": "40-49",
+            "sex": "male",
+            "classification": null,
+            "complaints": [
+                {
+                    "key": "q24",
+                    "label": "Main complaint",
+                    "values": [
+                        {
+                            "en": "Vomiting",
+                            "ar": "قيء"
+                        }
+                    ]
+                }
+            ],
+            "history": [
+                {
+                    "key": "q16",
+                    "label": "Diabetes",
+                    "values": [
+                        {
+                            "en": "Yes",
+                            "ar": "نعم"
+                        }
+                    ]
+                }
+            ],
+            "labs": [
+                {
+                    "key": "q71",
+                    "label": "Creatinine readings",
+                    "unit": "mg/dL",
+                    "ref_min": 0.6,
+                    "ref_max": 1.3,
+                    "points": [
+                        {
+                            "day": 1,
+                            "moment": null,
+                            "value": 1.4,
+                            "out_of_range": "high"
+                        },
+                        {
+                            "day": 3,
+                            "moment": null,
+                            "value": 6.2,
+                            "out_of_range": "high"
+                        }
+                    ]
+                }
+            ],
+            "medications": [
+                {
+                    "key": "medication_310",
+                    "name": "FUROSEMIDE",
+                    "name_ar": "فوروسيميد"
+                }
+            ],
+            "outcome": []
+        },
+        "case_card_locked": false,
+        "case_of_week": {
+            "id": 4,
+            "status": "live",
+            "week_start": "2027-02-06",
+            "reveal_at": "2027-02-11T18:00:00.000000Z",
+            "question": "What is the most likely diagnosis?",
+            "poll_id": 88,
+            "voting_open": true,
+            "my_option_id": 402,
+            "answer": null,
+            "needs_my_consent": false
+        },
+        "options": [
+            {
+                "id": 401,
+                "text": "Acute tubular necrosis",
+                "votes_count": 9,
+                "is_voted": false
+            },
+            {
+                "id": 402,
+                "text": "Acute interstitial nephritis",
+                "votes_count": 21,
+                "is_voted": true
+            },
+            {
+                "id": 403,
+                "text": "Rapidly progressive GN",
+                "votes_count": 4,
+                "is_voted": false
+            }
+        ],
+        "likes_count": 12,
+        "comments_count": 7,
+        "is_liked": true,
+        "is_saved": false
+    }
+}

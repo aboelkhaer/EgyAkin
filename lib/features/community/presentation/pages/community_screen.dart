@@ -4,6 +4,7 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_saved_panel.dart';
+import 'package:egy_akin/features/v4_cases/presentation/widgets/week_case_banner.dart';
 
 class CommunityScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -424,9 +425,19 @@ class _CommunityScreenState extends State<CommunityScreen>
   }
 
   Widget _buildDesktop(BuildContext context) {
-    final feedHeader = DesktopCommunityComposer(
-      doctor: widget.currentDoctorModel,
-      onTap: _openCreatePost,
+    final feedHeader = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DesktopCommunityComposer(
+          doctor: widget.currentDoctorModel,
+          onTap: _openCreatePost,
+        ),
+        WeekCaseBanner(
+          currentDoctorModel: widget.currentDoctorModel,
+          homeDataModel: widget.homeDataModel,
+          padding: const EdgeInsets.only(bottom: AppSpace.lg),
+        ),
+      ],
     );
     // Fade between Feeds / Trending / Groups / Saved underline tabs.
     final index = _desktopTabIndex.clamp(0, 3);
@@ -625,11 +636,21 @@ class _CommunityScreenState extends State<CommunityScreen>
                             horizontalInset,
                             8.h,
                           ),
-                          child: _CreatePostStrip(
-                            isDark: isDark,
-                            primary: primary,
-                            doctor: widget.currentDoctorModel,
-                            onTap: _openCreatePost,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _CreatePostStrip(
+                                isDark: isDark,
+                                primary: primary,
+                                doctor: widget.currentDoctorModel,
+                                onTap: _openCreatePost,
+                              ),
+                              WeekCaseBanner(
+                                currentDoctorModel: widget.currentDoctorModel,
+                                homeDataModel: widget.homeDataModel,
+                                padding: EdgeInsets.only(top: 10.h),
+                              ),
+                            ],
                           ),
                         ),
                       ),

@@ -651,6 +651,14 @@ mixin _$PostCommunityModel {
   DoctorModel? get doctor => throw _privateConstructorUsedError;
   PollModelResponse? get poll => throw _privateConstructorUsedError;
 
+  /// A discussed case or a case of the week (v4 only).
+  @JsonKey(
+      name: 'case_post',
+      readValue: CasePost.readFrom,
+      fromJson: CasePost.fromJson,
+      toJson: CasePost.toJson)
+  CasePost? get casePost => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $PostCommunityModelCopyWith<PostCommunityModel> get copyWith =>
@@ -678,7 +686,13 @@ abstract class $PostCommunityModelCopyWith<$Res> {
       @JsonKey(name: 'existing_media_path') List<String>? existingMediaPath,
       GroupDetails? group,
       DoctorModel? doctor,
-      PollModelResponse? poll});
+      PollModelResponse? poll,
+      @JsonKey(
+          name: 'case_post',
+          readValue: CasePost.readFrom,
+          fromJson: CasePost.fromJson,
+          toJson: CasePost.toJson)
+      CasePost? casePost});
 
   $GroupDetailsCopyWith<$Res>? get group;
   $DoctorModelCopyWith<$Res>? get doctor;
@@ -713,6 +727,7 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
     Object? group = freezed,
     Object? doctor = freezed,
     Object? poll = freezed,
+    Object? casePost = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -775,6 +790,10 @@ class _$PostCommunityModelCopyWithImpl<$Res, $Val extends PostCommunityModel>
           ? _value.poll
           : poll // ignore: cast_nullable_to_non_nullable
               as PollModelResponse?,
+      casePost: freezed == casePost
+          ? _value.casePost
+          : casePost // ignore: cast_nullable_to_non_nullable
+              as CasePost?,
     ) as $Val);
   }
 
@@ -838,7 +857,13 @@ abstract class _$$PostCommunityModelImplCopyWith<$Res>
       @JsonKey(name: 'existing_media_path') List<String>? existingMediaPath,
       GroupDetails? group,
       DoctorModel? doctor,
-      PollModelResponse? poll});
+      PollModelResponse? poll,
+      @JsonKey(
+          name: 'case_post',
+          readValue: CasePost.readFrom,
+          fromJson: CasePost.fromJson,
+          toJson: CasePost.toJson)
+      CasePost? casePost});
 
   @override
   $GroupDetailsCopyWith<$Res>? get group;
@@ -874,6 +899,7 @@ class __$$PostCommunityModelImplCopyWithImpl<$Res>
     Object? group = freezed,
     Object? doctor = freezed,
     Object? poll = freezed,
+    Object? casePost = freezed,
   }) {
     return _then(_$PostCommunityModelImpl(
       id: freezed == id
@@ -936,6 +962,10 @@ class __$$PostCommunityModelImplCopyWithImpl<$Res>
           ? _value.poll
           : poll // ignore: cast_nullable_to_non_nullable
               as PollModelResponse?,
+      casePost: freezed == casePost
+          ? _value.casePost
+          : casePost // ignore: cast_nullable_to_non_nullable
+              as CasePost?,
     ));
   }
 }
@@ -959,7 +989,13 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
       final List<String>? existingMediaPath,
       this.group,
       this.doctor,
-      this.poll})
+      this.poll,
+      @JsonKey(
+          name: 'case_post',
+          readValue: CasePost.readFrom,
+          fromJson: CasePost.fromJson,
+          toJson: CasePost.toJson)
+      this.casePost})
       : _mediaPath = mediaPath,
         _existingMediaPath = existingMediaPath;
 
@@ -1024,9 +1060,18 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
   @override
   final PollModelResponse? poll;
 
+  /// A discussed case or a case of the week (v4 only).
+  @override
+  @JsonKey(
+      name: 'case_post',
+      readValue: CasePost.readFrom,
+      fromJson: CasePost.fromJson,
+      toJson: CasePost.toJson)
+  final CasePost? casePost;
+
   @override
   String toString() {
-    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll)';
+    return 'PostCommunityModel(id: $id, content: $content, mediaType: $mediaType, mediaPath: $mediaPath, visibility: $visibility, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, commentsCount: $commentsCount, isSaved: $isSaved, isLiked: $isLiked, existingMediaPath: $existingMediaPath, group: $group, doctor: $doctor, poll: $poll, casePost: $casePost)';
   }
 
   @override
@@ -1056,7 +1101,9 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
                 .equals(other._existingMediaPath, _existingMediaPath) &&
             (identical(other.group, group) || other.group == group) &&
             (identical(other.doctor, doctor) || other.doctor == doctor) &&
-            (identical(other.poll, poll) || other.poll == poll));
+            (identical(other.poll, poll) || other.poll == poll) &&
+            (identical(other.casePost, casePost) ||
+                other.casePost == casePost));
   }
 
   @JsonKey(ignore: true)
@@ -1077,7 +1124,8 @@ class _$PostCommunityModelImpl implements _PostCommunityModel {
       const DeepCollectionEquality().hash(_existingMediaPath),
       group,
       doctor,
-      poll);
+      poll,
+      casePost);
 
   @JsonKey(ignore: true)
   @override
@@ -1112,7 +1160,13 @@ abstract class _PostCommunityModel implements PostCommunityModel {
       final List<String>? existingMediaPath,
       final GroupDetails? group,
       final DoctorModel? doctor,
-      final PollModelResponse? poll}) = _$PostCommunityModelImpl;
+      final PollModelResponse? poll,
+      @JsonKey(
+          name: 'case_post',
+          readValue: CasePost.readFrom,
+          fromJson: CasePost.fromJson,
+          toJson: CasePost.toJson)
+      final CasePost? casePost}) = _$PostCommunityModelImpl;
 
   factory _PostCommunityModel.fromJson(Map<String, dynamic> json) =
       _$PostCommunityModelImpl.fromJson;
@@ -1157,6 +1211,15 @@ abstract class _PostCommunityModel implements PostCommunityModel {
   DoctorModel? get doctor;
   @override
   PollModelResponse? get poll;
+  @override
+
+  /// A discussed case or a case of the week (v4 only).
+  @JsonKey(
+      name: 'case_post',
+      readValue: CasePost.readFrom,
+      fromJson: CasePost.fromJson,
+      toJson: CasePost.toJson)
+  CasePost? get casePost;
   @override
   @JsonKey(ignore: true)
   _$$PostCommunityModelImplCopyWith<_$PostCommunityModelImpl> get copyWith =>

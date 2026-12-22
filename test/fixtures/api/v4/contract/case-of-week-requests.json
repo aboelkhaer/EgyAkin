@@ -1,0 +1,106 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 4,
+            "post_id": 512,
+            "post_content": "A man in his forties with a rising creatinine. What would you do next?",
+            "case_card": {
+                "version": 1,
+                "age_band": "40-49",
+                "sex": "male",
+                "classification": {
+                    "key": "aki",
+                    "name_en": "Acute kidney injury",
+                    "name_ar": "القصور الكلوي الحاد"
+                },
+                "complaints": [
+                    {
+                        "key": "q24",
+                        "label": "Main complaint",
+                        "values": [
+                            {
+                                "en": "Vomiting",
+                                "ar": "قيء"
+                            }
+                        ]
+                    }
+                ],
+                "history": [
+                    {
+                        "key": "q16",
+                        "label": "Diabetes",
+                        "values": [
+                            {
+                                "en": "Yes",
+                                "ar": "نعم"
+                            }
+                        ]
+                    }
+                ],
+                "labs": [
+                    {
+                        "key": "q71",
+                        "label": "Creatinine readings",
+                        "unit": "mg/dL",
+                        "ref_min": 0.6,
+                        "ref_max": 1.3,
+                        "points": [
+                            {
+                                "day": 1,
+                                "moment": null,
+                                "value": 1.4,
+                                "out_of_range": "high"
+                            },
+                            {
+                                "day": 3,
+                                "moment": null,
+                                "value": 6.2,
+                                "out_of_range": "high"
+                            },
+                            {
+                                "day": null,
+                                "moment": "discharge",
+                                "value": 1.1,
+                                "out_of_range": null
+                            }
+                        ]
+                    }
+                ],
+                "medications": [
+                    {
+                        "key": "medication_310",
+                        "name": "FUROSEMIDE",
+                        "name_ar": "فوروسيميد"
+                    }
+                ],
+                "outcome": [
+                    {
+                        "key": "q79",
+                        "label": "Patient outcome",
+                        "values": [
+                            {
+                                "en": "Survivor",
+                                "ar": "تحسن"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": "draft",
+            "week_start": "2027-02-06",
+            "reveal_at": "2027-02-11T18:00:00.000000Z",
+            "question": "What is the most likely diagnosis?",
+            "options": [
+                "Acute tubular necrosis",
+                "Acute interstitial nephritis",
+                "Rapidly progressive GN"
+            ],
+            "answer": "Acute interstitial nephritis",
+            "explanation": "A new drug, fever and eosinophils in the urine.",
+            "consented_at": null,
+            "can_agree": true,
+            "can_refuse": true
+        }
+    ]
+}

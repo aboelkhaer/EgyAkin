@@ -198,6 +198,7 @@ class PatientOverview {
     this.report = false,
     this.treatmentTemplates = false,
     this.insights = false,
+    this.caseCard = false,
   });
 
   final String id;
@@ -231,6 +232,10 @@ class PatientOverview {
 
   /// `features.insights`: rule insights on sections and Review (4.11).
   final bool insights;
+
+  /// `features.case_card`: this doctor may discuss the case in the
+  /// community without the patient's identity.
+  final bool caseCard;
 
   /// Masked by the server when [isOwner] is false.
   final String? name;
@@ -358,6 +363,9 @@ class PatientOverview {
       insights:
           data['features'] is Map &&
           (data['features'] as Map)['insights'] == true,
+      caseCard:
+          data['features'] is Map &&
+          (data['features'] as Map)['case_card'] == true,
     );
   }
 }

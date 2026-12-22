@@ -5,6 +5,7 @@ import 'package:egy_akin/features/community/presentation/widgets/share_button.da
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
+import 'package:egy_akin/features/v4_cases/presentation/widgets/case_post_extras.dart';
 import '../../../../exports.dart';
 
 class PostCard extends StatelessWidget {
@@ -617,8 +618,14 @@ class PostCard extends StatelessWidget {
                 ),
               ),
 
+              CasePostExtras(
+                feed: feed,
+                currentDoctorModel: currentDoctorModel,
+                homeDataModel: homeDataModel,
+              ),
+
               //! Poll UI (if poll exists)
-              viewPollWidget ??
+              if (!CasePostExtras.replacesPoll(feed)) viewPollWidget ??
                   BlocBuilder<CommunityCubit, CommunityState>(
                     builder: (context, state) {
                       return state.maybeWhen(

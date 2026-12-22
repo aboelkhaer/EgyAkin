@@ -1,0 +1,9 @@
+{
+    "value": true,
+    "data": {
+        "is_case": true,
+        "case_card": null,
+        "case_card_locked": true,
+        "case_of_week": null
+    }
+}
