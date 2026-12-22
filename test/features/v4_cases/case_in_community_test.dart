@@ -239,6 +239,27 @@ void main() {
       expect(find.text('Take it back'), findsOneWidget);
     });
 
+    testWidgets('a case chosen without asking can still be taken back', (
+      tester,
+    ) async {
+      final body = contract('case-of-week-requests.json');
+      ((body['data'] as List).first as Map<String, dynamic>).addAll({
+        'status': 'scheduled',
+        'consented_at': null,
+        'can_agree': false,
+        'can_refuse': true,
+      });
+      api.mine = WeekRequest.listFromResponse(body);
+      await open(tester);
+      expect(find.textContaining('You agreed'), findsNothing);
+      expect(find.textContaining('Your case was chosen.'), findsOneWidget);
+      expect(byKey('agree-4'), findsNothing);
+      await tapKey(tester, 'refuse-4');
+      expect(find.text('Take your case back?'), findsOneWidget);
+      await tapKey(tester, 'case-dialog-yes');
+      expect(api.calls.last, 'answer 4 false');
+    });
+
     testWidgets('refusing asks first', (tester) async {
       await open(tester);
       await tapKey(tester, 'refuse-4');

@@ -14,7 +14,8 @@ import '../widgets/case_parts.dart';
 import '../widgets/week_poll_view.dart';
 
 /// My cases that were chosen as a case of the week. The doctor reads all
-/// that readers will see, the answer included, then agrees or refuses.
+/// that readers will see, the answer included, and agrees or refuses when
+/// the server asks; the case can be taken back at any time.
 class WeekRequestsPage extends StatefulWidget {
   const WeekRequestsPage({
     super.key,
@@ -173,7 +174,9 @@ class _Request extends StatelessWidget {
         NLNoticeKind.warning,
       ),
       WeekStatus.scheduled => (
-        'You agreed. It shows in its week.',
+        r.agreed
+            ? 'You agreed. It shows in its week.'
+            : 'Your case was chosen. It shows in its week, and you can take it back at any time.',
         NLNoticeKind.success,
       ),
       WeekStatus.live => ('It is showing this week.', NLNoticeKind.success),

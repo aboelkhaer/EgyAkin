@@ -452,6 +452,7 @@ class WeekRequest {
     this.options = const [],
     this.answer,
     this.explanation,
+    this.agreed = false,
     this.canAgree = false,
     this.canRefuse = false,
   });
@@ -467,6 +468,9 @@ class WeekRequest {
   final List<String> options;
   final String? answer;
   final String? explanation;
+
+  /// False when the case was chosen without asking its doctor.
+  final bool agreed;
   final bool canAgree;
 
   /// Also after agreeing: the case can be taken back at any time.
@@ -490,6 +494,7 @@ class WeekRequest {
       options: _list(raw['options'], _str),
       answer: _str(raw['answer']),
       explanation: _str(raw['explanation']),
+      agreed: raw['consented_at'] != null,
       canAgree: raw['can_agree'] == true,
       canRefuse: raw['can_refuse'] == true,
     );
