@@ -9,12 +9,21 @@ class PostsTab extends StatefulWidget {
   final ScrollController feedsScrollController;
   final Widget? listHeader;
 
+  /// Chooses between all posts and those of the doctors I follow. Stays on
+  /// screen while the feed loads or fails, so the choice can be taken back.
+  final Widget? feedScope;
+
+  /// Shown when the doctors I follow have no posts.
+  final Widget? emptyFollowing;
+
   const PostsTab({
     super.key,
     required this.currentDoctorModel,
     required this.homeDataModel,
     required this.feedsScrollController,
     this.listHeader,
+    this.feedScope,
+    this.emptyFollowing,
   });
 
   @override
@@ -81,6 +90,23 @@ class _PostsTabState extends State<PostsTab> {
     super.dispose();
   }
 
+  Widget _underScope(Widget body) {
+    final scope = widget.feedScope;
+    if (scope == null) return body;
+    return Column(children: [scope, Expanded(child: body)]);
+  }
+
+  /// What scrolls with the posts, above them.
+  Widget? get _header {
+    final scope = widget.feedScope;
+    final header = widget.listHeader;
+    if (scope == null) return header;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [?header, scope],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     CommunityCubit cubit = CommunityCubit.get(context);
@@ -113,17 +139,21 @@ class _PostsTabState extends State<PostsTab> {
                         left: gutter,
                         right: gutter + endInset,
                       ),
-                      child: const ShimmerLoadingFeeds(
-                        numberOfShimmer: 5,
+                      child: _underScope(
+                        const ShimmerLoadingFeeds(
+                          numberOfShimmer: 5,
+                        ),
                       ),
                     ),
                   );
                 },
                 error: (message) => Padding(
                   padding: EdgeInsets.only(top: chromeInset),
-                  child: LoadErrorView(
-                    message: message,
-                    onRetry: () => CommunityCubit.get(context).getAllFeeds(),
+                  child: _underScope(
+                    LoadErrorView(
+                      message: message,
+                      onRetry: () => CommunityCubit.get(context).getAllFeeds(),
+                    ),
                   ),
                 ),
                 loaded: (
@@ -134,7 +164,10 @@ class _PostsTabState extends State<PostsTab> {
                   isSeeMore,
                   changeCounter,
                 ) {
-                  final headerCount = widget.listHeader != null ? 1 : 0;
+                  final header = _header;
+                  final headerCount = header != null ? 1 : 0;
+                  final emptyFollowing =
+                      cubit.followingOnly ? widget.emptyFollowing : null;
                   final feeds = feedsResponse.data!.data!;
 
                   return Column(
@@ -161,23 +194,26 @@ class _PostsTabState extends State<PostsTab> {
                                     ),
                                     child: Column(
                                       children: [
-                                        if (widget.listHeader != null)
-                                          widget.listHeader!,
-                                        SizedBox(height: 80.h),
-                                        DashboardEmptyState(
-                                          isDark: isDarkMode,
-                                          icon: Icons.article_outlined,
-                                          title:
-                                              context.tr(AppStrings.noPostsYet),
-                                          subtitle: context.tr(
-                                            AppStrings
-                                                .communityPostsWillShowHere,
+                                        ?header,
+                                        if (emptyFollowing != null)
+                                          emptyFollowing
+                                        else ...[
+                                          SizedBox(height: 80.h),
+                                          DashboardEmptyState(
+                                            isDark: isDarkMode,
+                                            icon: Icons.article_outlined,
+                                            title: context
+                                                .tr(AppStrings.noPostsYet),
+                                            subtitle: context.tr(
+                                              AppStrings
+                                                  .communityPostsWillShowHere,
+                                            ),
+                                            hint: context.tr(
+                                              AppStrings.pullDownToRefreshFeed,
+                                            ),
+                                            hintIcon: Icons.refresh_rounded,
                                           ),
-                                          hint: context.tr(
-                                            AppStrings.pullDownToRefreshFeed,
-                                          ),
-                                          hintIcon: Icons.refresh_rounded,
-                                        ),
+                                        ],
                                         SizedBox(height: 80.h),
                                       ],
                                     ),
@@ -204,8 +240,8 @@ class _PostsTabState extends State<PostsTab> {
                                               .bottom,
                                     ),
                                     itemBuilder: (context, index) {
-                                      if (headerCount == 1 && index == 0) {
-                                        return widget.listHeader!;
+                                      if (header != null && index == 0) {
+                                        return header;
                                       }
 
                                       final feedIndex = index - headerCount;

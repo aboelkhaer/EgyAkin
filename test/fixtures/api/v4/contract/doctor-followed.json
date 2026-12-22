@@ -1,0 +1,11 @@
+{
+    "value": true,
+    "data": {
+        "follow": {
+            "is_following": true,
+            "follows_me": false,
+            "can_follow": true
+        },
+        "followers": 19
+    }
+}

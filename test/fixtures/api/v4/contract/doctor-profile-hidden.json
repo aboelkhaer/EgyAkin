@@ -1,0 +1,56 @@
+{
+    "value": true,
+    "data": {
+        "id": 71,
+        "is_me": false,
+        "header": {
+            "name": "Mona",
+            "lname": "Fathy",
+            "full_name": "Mona Fathy",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "headline": "Dialysis unit lead",
+            "specialty": "Nephrology",
+            "job": "Consultant",
+            "highest_degree": "MD",
+            "working_place": "Mansoura University Hospital",
+            "governorate": "Dakahlia",
+            "country": "Egypt",
+            "center": {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true
+            },
+            "verified": true
+        },
+        "about": null,
+        "positions": [],
+        "education": [],
+        "interests": [],
+        "research": null,
+        "orcid": null,
+        "papers": [],
+        "certificates": [],
+        "achievements": [],
+        "recent_posts": [],
+        "counts": {
+            "posts": null,
+            "followers": 18,
+            "following": 6,
+            "points": 1240
+        },
+        "follow": {
+            "is_following": true,
+            "follows_me": false,
+            "can_follow": true
+        },
+        "public_url": "https://egyakin.com/doctors/mona-fathy",
+        "settings": null,
+        "completeness": null
+    }
+}

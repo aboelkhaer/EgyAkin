@@ -5,6 +5,7 @@ import 'package:egy_akin/features/v4_research/data/my_research_api.dart'
     show AnswerPlace;
 import 'package:egy_akin/features/v4_research/presentation/training_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_route.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_actions.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:egy_akin/features/chat/presentation/pages/blocked_users_screen.dart';
@@ -769,27 +770,31 @@ class RouteGenerator {
               args.containsKey('homeDataModel') &&
               args.containsKey('initialIndex') &&
               args.containsKey('isNavigateToTheButtonOfInformationTab')) {
+            Widget olderProfile(BuildContext _) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider<DoctorInfoViewCubit>(
+                        create: (context) => di.sl<DoctorInfoViewCubit>()),
+                    BlocProvider.value(value: di.resolveHomeCubit()),
+                  ],
+                  child: DoctorInfoViewScreen(
+                    currentDoctorModel:
+                        args['currentDoctorModel'] as DoctorModel,
+                    doctorId: args['doctorId'] as String,
+                    accountVerification: args['accountVerification'] as bool,
+                    isSyndicateCardRequired:
+                        args['isSyndicateCardRequired'] as String,
+                    currentDoctorRole: args['currentDoctorRole'] as String,
+                    currentDoctorPoints: args['currentDoctorPoints'] as int,
+                    homeDataModel: args['homeDataModel'] as HomeModelResponse,
+                    initialIndex: args['initialIndex'] as int,
+                    isNavigateToTheButtonOfInformationTab:
+                        args['isNavigateToTheButtonOfInformationTab'] as bool,
+                  ),
+                );
+            final profile =
+                professionalProfileFor(args, olderScreen: olderProfile);
             return MaterialPageRoute(
-              builder: (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider<DoctorInfoViewCubit>(
-                      create: (context) => di.sl<DoctorInfoViewCubit>()),
-                  BlocProvider.value(value: di.resolveHomeCubit()),
-                ],
-                child: DoctorInfoViewScreen(
-                  currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
-                  doctorId: args['doctorId'] as String,
-                  accountVerification: args['accountVerification'] as bool,
-                  isSyndicateCardRequired:
-                      args['isSyndicateCardRequired'] as String,
-                  currentDoctorRole: args['currentDoctorRole'] as String,
-                  currentDoctorPoints: args['currentDoctorPoints'] as int,
-                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
-                  initialIndex: args['initialIndex'] as int,
-                  isNavigateToTheButtonOfInformationTab:
-                      args['isNavigateToTheButtonOfInformationTab'] as bool,
-                ),
-              ),
+              builder: (context) => profile ?? olderProfile(context),
             );
           } else {
             return unDefinedRoute();

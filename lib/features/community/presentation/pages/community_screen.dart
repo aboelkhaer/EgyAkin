@@ -4,6 +4,10 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_saved_panel.dart';
+import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/following_feed.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 class CommunityScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
@@ -359,6 +363,27 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
   }
 
+  /// Following doctors came with API v4.
+  bool get _hasFollowing =>
+      PatientApiSwitch.useV4 && _communityCubit.canShowFollowing;
+
+  /// The "Doctors I follow" feed; null where following is not offered.
+  Widget? _feedScope(EdgeInsets padding) =>
+      _hasFollowing ? FeedScopeSwitch(padding: padding) : null;
+
+  Widget? _emptyFollowing(EdgeInsets padding) {
+    if (!_hasFollowing) return null;
+    return FollowingFeedEmpty(
+      api: sl<DoctorProfileApi>(),
+      padding: padding,
+      onRefresh: _communityCubit.getAllFeeds,
+      onOpenDoctor: (id) => DoctorProfileLinks(
+        doctor: widget.currentDoctorModel,
+        homeData: widget.homeDataModel,
+      ).openDoctor(id),
+    );
+  }
+
   void _selectDesktopTab(int index) {
     if (_desktopTabIndex == index) {
       if (index == 0) _onFeedsTabTapped(0);
@@ -373,7 +398,10 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   void _onDesktopTab(int index) => _selectDesktopTab(index);
 
-  Widget _communityTabs({required Widget feedHeader}) {
+  Widget _communityTabs({
+    required Widget feedHeader,
+    required double inset,
+  }) {
     return TabBarView(
       controller: _tabController,
       children: [
@@ -382,6 +410,10 @@ class _CommunityScreenState extends State<CommunityScreen>
           currentDoctorModel: widget.currentDoctorModel,
           feedsScrollController: feedsScrollController,
           listHeader: feedHeader,
+          feedScope: _feedScope(EdgeInsets.fromLTRB(inset, 0, inset, 8.h)),
+          emptyFollowing: _emptyFollowing(
+            EdgeInsets.symmetric(horizontal: inset),
+          ),
         ),
         TrendingTab(
           homeDataModel: widget.homeDataModel,
@@ -467,6 +499,8 @@ class _CommunityScreenState extends State<CommunityScreen>
               currentDoctorModel: widget.currentDoctorModel,
               feedsScrollController: feedsScrollController,
               listHeader: feedHeader,
+              feedScope: _feedScope(const EdgeInsets.only(bottom: AppSpace.lg)),
+              emptyFollowing: _emptyFollowing(EdgeInsets.zero),
             ),
         },
       ),
@@ -618,6 +652,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                     child: NotificationListener<ScrollNotification>(
                       onNotification: _onScrollNotification,
                       child: _communityTabs(
+                        inset: horizontalInset,
                         feedHeader: Padding(
                           padding: EdgeInsets.fromLTRB(
                             horizontalInset,

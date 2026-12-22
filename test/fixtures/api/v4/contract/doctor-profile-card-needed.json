@@ -1,0 +1,5 @@
+{
+    "value": false,
+    "message": "Your syndicate card must be verified before your profile can be public.",
+    "code": "card_not_verified"
+}

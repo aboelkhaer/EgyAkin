@@ -1,0 +1,43 @@
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+
+import '../../../exports.dart';
+import '../../v4_centers/data/centers_api.dart';
+import '../../v4_patient_api/patient_api_switch.dart';
+import '../data/doctor_profile_api.dart';
+import '../data/doctor_profile_models.dart';
+import 'doctor_profile_links.dart';
+import 'pages/doctor_profile_page.dart';
+
+/// The professional profile for the arguments of [AppRoutes.doctorInfoView],
+/// or null when the older screen should open: on API v3, for the contact and
+/// account details, and for an admin sent to review a syndicate card.
+Widget? professionalProfileFor(
+  Map<String, dynamic> args, {
+  required WidgetBuilder olderScreen,
+}) {
+  final doctorId = args['doctorId'] as String;
+  if (!PatientApiSwitch.useV4 ||
+      !sl.isRegistered<DoctorProfileApi>() ||
+      int.tryParse(doctorId) == null ||
+      args['accountDetails'] == true) {
+    return null;
+  }
+  final toCardReview = args['isNavigateToTheButtonOfInformationTab'] == true;
+  if (toCardReview &&
+      PermissionHelper.canPermission(AppPermissions.viewAdminSideInProfiles)) {
+    return null;
+  }
+  final links = DoctorProfileLinks(
+    doctor: args['currentDoctorModel'] as DoctorModel,
+    homeData: args['homeDataModel'] as HomeModelResponse,
+  );
+  return DoctorProfilePage(
+    api: sl<DoctorProfileApi>(),
+    links: links,
+    doctorId: links.isMe(int.parse(doctorId)) ? null : doctorId,
+    centers: sl.isRegistered<CentersApi>() ? sl<CentersApi>() : null,
+    // The achievements notification opens the older screen's second tab.
+    openAt: args['initialIndex'] == 1 ? ProfileSection.achievements : null,
+    olderScreen: olderScreen,
+  );
+}

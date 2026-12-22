@@ -25,6 +25,9 @@ abstract final class WebAddress {
 
   static String tool(String key) => '/tool/$key';
 
+  /// A doctor's profile.
+  static String doctor(String id) => '/doctor/$id';
+
   static Route<T> tag<T>(Route<T> route, String? address) {
     if (address != null) _addresses[route] = address;
     return route;
@@ -45,6 +48,9 @@ abstract final class WebAddress {
       case AppRoutes.showSingleFeed:
         final id = _id(args['feedId']);
         return id == null ? null : '/post/$id';
+      case AppRoutes.doctorInfoView:
+        final id = _id(args['doctorId']);
+        return id == null ? null : doctor(id);
     }
     return null;
   }

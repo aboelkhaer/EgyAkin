@@ -1,0 +1,197 @@
+{
+    "value": true,
+    "data": {
+        "id": 71,
+        "is_me": true,
+        "header": {
+            "name": "Mona",
+            "lname": "Fathy",
+            "full_name": "Mona Fathy",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "headline": "Dialysis unit lead",
+            "specialty": "Nephrology",
+            "job": "Consultant",
+            "highest_degree": "MD",
+            "working_place": "Mansoura University Hospital",
+            "governorate": "Dakahlia",
+            "country": "Egypt",
+            "center": {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true
+            },
+            "verified": true
+        },
+        "about": "I look after dialysis patients and teach residents.",
+        "positions": [
+            {
+                "id": 5,
+                "title": "Consultant nephrologist",
+                "organisation": "Mansoura University Hospital",
+                "center": {
+                    "id": 3,
+                    "name": "Mansoura University Hospital",
+                    "name_ar": "مستشفى جامعة المنصورة",
+                    "country_code": "EG",
+                    "governorate": "Dakahlia",
+                    "city": "Mansoura",
+                    "type": "university",
+                    "parent_id": null,
+                    "verified": true
+                },
+                "from_year": 2018,
+                "to_year": null,
+                "current": true,
+                "sort": 0
+            }
+        ],
+        "education": [
+            {
+                "id": 8,
+                "degree": "MD Nephrology",
+                "institution": "Mansoura University",
+                "year": 2015,
+                "sort": 0
+            }
+        ],
+        "interests": [
+            {
+                "code": "peritoneal_dialysis",
+                "label": "Peritoneal dialysis",
+                "label_ar": "الغسيل البريتوني"
+            }
+        ],
+        "research": {
+            "cases": 47,
+            "complete_cases": 39,
+            "completeness_pct": 86,
+            "studies": 2,
+            "certificates": 1
+        },
+        "orcid": "0000-0002-1825-0097",
+        "papers": [
+            {
+                "title": "Community-acquired AKI in Egyptian hospitals",
+                "journal": "Kidney International Reports",
+                "year": 2027,
+                "url": "https://doi.org/10.1016/j.ekir.2027.01.001"
+            }
+        ],
+        "certificates": [
+            {
+                "kind": "contributor",
+                "period_from": "2025-12-20",
+                "period_to": "2026-12-19",
+                "issued_at": "2026-12-19T09:00:00+00:00",
+                "check_url": "https://egyakin.com/certificates/K7MZ4QW9TB"
+            }
+        ],
+        "achievements": [
+            {
+                "id": 2,
+                "name": "First 10 cases",
+                "description": "Added 10 patients.",
+                "image": "https://api.egyakin.com/storage/achievement_images/10.png"
+            }
+        ],
+        "recent_posts": [
+            {
+                "id": 310,
+                "content": "New KDIGO anemia guideline is out.",
+                "media_type": null,
+                "media_path": [],
+                "likes_count": 4,
+                "comments_count": 1,
+                "created_at": "2026-12-20T06:00:00.000000Z"
+            }
+        ],
+        "counts": {
+            "posts": 12,
+            "followers": 18,
+            "following": 6,
+            "points": 1240
+        },
+        "follow": null,
+        "public_url": "https://egyakin.com/doctors/mona-fathy",
+        "settings": {
+            "public_profile": true,
+            "can_publish": true,
+            "public_url": "https://egyakin.com/doctors/mona-fathy",
+            "privacy": {
+                "about": "app",
+                "positions": "app",
+                "education": "app",
+                "interests": "app",
+                "research": "nobody",
+                "papers": "app",
+                "certificates": "app",
+                "achievements": "app",
+                "posts": "app"
+            }
+        },
+        "completeness": {
+            "percent": 88,
+            "next": {
+                "key": "photo",
+                "label": "Add your photo",
+                "label_ar": "أضف صورتك"
+            },
+            "items": [
+                {
+                    "key": "photo",
+                    "label": "Add your photo",
+                    "label_ar": "أضف صورتك",
+                    "done": false
+                },
+                {
+                    "key": "headline",
+                    "label": "Write a headline",
+                    "label_ar": "اكتب عنوانًا تعريفيًا",
+                    "done": true
+                },
+                {
+                    "key": "specialty",
+                    "label": "Add your specialty",
+                    "label_ar": "أضف تخصصك",
+                    "done": true
+                },
+                {
+                    "key": "about",
+                    "label": "Write about yourself",
+                    "label_ar": "اكتب نبذة عنك",
+                    "done": true
+                },
+                {
+                    "key": "positions",
+                    "label": "Add your job",
+                    "label_ar": "أضف وظيفتك",
+                    "done": true
+                },
+                {
+                    "key": "education",
+                    "label": "Add your education",
+                    "label_ar": "أضف مؤهلاتك",
+                    "done": true
+                },
+                {
+                    "key": "interests",
+                    "label": "Choose your interests",
+                    "label_ar": "اختر اهتماماتك",
+                    "done": true
+                },
+                {
+                    "key": "verified_card",
+                    "label": "Verify your syndicate card",
+                    "label_ar": "وثّق كارنيه النقابة",
+                    "done": true
+                }
+            ]
+        }
+    }
+}

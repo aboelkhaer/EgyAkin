@@ -1,0 +1,129 @@
+{
+    "value": true,
+    "data": {
+        "id": 71,
+        "is_me": false,
+        "header": {
+            "name": "Mona",
+            "lname": "Fathy",
+            "full_name": "Mona Fathy",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "headline": "Dialysis unit lead",
+            "specialty": "Nephrology",
+            "job": "Consultant",
+            "highest_degree": "MD",
+            "working_place": "Mansoura University Hospital",
+            "governorate": "Dakahlia",
+            "country": "Egypt",
+            "center": {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true
+            },
+            "verified": true
+        },
+        "about": "I look after dialysis patients and teach residents.",
+        "positions": [
+            {
+                "id": 5,
+                "title": "Consultant nephrologist",
+                "organisation": "Mansoura University Hospital",
+                "center": {
+                    "id": 3,
+                    "name": "Mansoura University Hospital",
+                    "name_ar": "مستشفى جامعة المنصورة",
+                    "country_code": "EG",
+                    "governorate": "Dakahlia",
+                    "city": "Mansoura",
+                    "type": "university",
+                    "parent_id": null,
+                    "verified": true
+                },
+                "from_year": 2018,
+                "to_year": null,
+                "current": true,
+                "sort": 0
+            }
+        ],
+        "education": [
+            {
+                "id": 8,
+                "degree": "MD Nephrology",
+                "institution": "Mansoura University",
+                "year": 2015,
+                "sort": 0
+            }
+        ],
+        "interests": [
+            {
+                "code": "peritoneal_dialysis",
+                "label": "Peritoneal dialysis",
+                "label_ar": "الغسيل البريتوني"
+            }
+        ],
+        "research": {
+            "cases": 47,
+            "complete_cases": 39,
+            "completeness_pct": 86,
+            "studies": 2,
+            "certificates": 1
+        },
+        "orcid": "0000-0002-1825-0097",
+        "papers": [
+            {
+                "title": "Community-acquired AKI in Egyptian hospitals",
+                "journal": "Kidney International Reports",
+                "year": 2027,
+                "url": "https://doi.org/10.1016/j.ekir.2027.01.001"
+            }
+        ],
+        "certificates": [
+            {
+                "kind": "contributor",
+                "period_from": "2025-12-20",
+                "period_to": "2026-12-19",
+                "issued_at": "2026-12-19T09:00:00+00:00",
+                "check_url": null
+            }
+        ],
+        "achievements": [
+            {
+                "id": 2,
+                "name": "First 10 cases",
+                "description": "Added 10 patients.",
+                "image": "https://api.egyakin.com/storage/achievement_images/10.png"
+            }
+        ],
+        "recent_posts": [
+            {
+                "id": 310,
+                "content": "New KDIGO anemia guideline is out.",
+                "media_type": null,
+                "media_path": [],
+                "likes_count": 4,
+                "comments_count": 1,
+                "created_at": "2026-12-20T06:00:00.000000Z"
+            }
+        ],
+        "counts": {
+            "posts": 12,
+            "followers": 18,
+            "following": 6,
+            "points": 1240
+        },
+        "follow": {
+            "is_following": true,
+            "follows_me": false,
+            "can_follow": true
+        },
+        "public_url": "https://egyakin.com/doctors/mona-fathy",
+        "settings": null,
+        "completeness": null
+    }
+}

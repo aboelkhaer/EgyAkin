@@ -13,6 +13,10 @@ import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_p
 import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_view.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/profile_banner_art.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
+import 'package:egy_akin/app/theme/new_look/new_look_theme.dart';
+import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/my_profile_card.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
 
@@ -176,7 +180,7 @@ class ProfileTabContent extends StatelessWidget {
                           onAvatarTap: () => _openDoctorInfo(),
                           onCameraTap: isCameraBusy
                               ? null
-                              : () => _onChangeProfilePhoto(context, cubit),
+                              : () => changeProfilePhoto(context, cubit),
                         ),
                       ),
                       if (bothVerified)
@@ -224,6 +228,11 @@ class ProfileTabContent extends StatelessWidget {
                             onSaved: () => _openSavedPosts(context),
                             onAllPosts: () => _openAllPosts(context),
                           ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: _professionalProfile(
+                          EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
                         ),
                       ),
                       SliverToBoxAdapter(
@@ -420,7 +429,7 @@ class ProfileTabContent extends StatelessWidget {
       onAvatarTap: _openDoctorInfo,
       onChangePhoto: cubit.isCameraBusy
           ? null
-          : () => _onChangeProfilePhoto(context, cubit),
+          : () => changeProfilePhoto(context, cubit),
       onEditProfile: () =>
           navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile),
       stats: stats,
@@ -433,6 +442,9 @@ class ProfileTabContent extends StatelessWidget {
           _emailNotice(context, doctor, doctorFromCubit, emailVerified),
         if (needsSyndicate) _syndicateNotice(home),
       ],
+      professionalProfile: _professionalProfile(
+        const EdgeInsets.only(top: AppSpace.md),
+      ),
     );
   }
 
@@ -630,8 +642,26 @@ class ProfileTabContent extends StatelessWidget {
     return items;
   }
 
-  void _openDoctorInfo() {
-    navigatorKey.currentState?.pushNamed(
+  /// The professional profile's card; null where the server is on API v3.
+  Widget? _professionalProfile(EdgeInsetsGeometry padding) {
+    if (!PatientApiSwitch.useV4 || !sl.isRegistered<DoctorProfileApi>()) {
+      return null;
+    }
+    return NewLookTheme(
+      child: MyProfileCard(
+        api: sl<DoctorProfileApi>(),
+        padding: padding,
+        onOpen: () async {
+          await _openDoctorInfo();
+          // The photo can be changed there.
+          if (!cubit.isClosed) await cubit.getDoctorDataFromLocal();
+        },
+      ),
+    );
+  }
+
+  Future<void> _openDoctorInfo() async {
+    await navigatorKey.currentState?.pushNamed(
       AppRoutes.doctorInfoView,
       arguments: AppRoutesArgs.doctorInfoViewRouteArgs(
         doctorId: cubit.currentDoctor.id.toString(),
@@ -711,7 +741,8 @@ class ProfileTabContent extends StatelessWidget {
     );
   }
 
-  Future<void> _onChangeProfilePhoto(
+  /// Picks a photo, asks to use it, and uploads it through [cubit].
+  static Future<void> changeProfilePhoto(
     BuildContext context,
     ProfileCubit cubit,
   ) async {

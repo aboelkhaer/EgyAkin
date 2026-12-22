@@ -69,6 +69,7 @@ import 'features/v4_research/data/my_research_api.dart';
 import 'features/v4_research/data/studies_api.dart';
 import 'features/v4_registries/data/registries_api.dart';
 import 'features/v4_centers/data/centers_api.dart';
+import 'features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
 import 'features/v4_form/data/national_id_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
@@ -176,6 +177,16 @@ AllGroupsInCommunityCubit resolveAllGroupsInCommunityCubit() {
   return sl<AllGroupsInCommunityCubit>();
 }
 
+CommunityCubit _newCommunityCubit() => CommunityCubit(
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      sl(),
+      followingFeed: (page) => sl<DoctorProfileApi>().followingFeed(page),
+    );
+
 /// Clears community / groups singleton cubits so the next login never shows
 /// the previous account's "Your groups", discover list, or feeds.
 ///
@@ -197,9 +208,7 @@ void resetCommunitySessionCubits() {
     }
   }
 
-  reset<CommunityCubit>(
-    () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()),
-  );
+  reset<CommunityCubit>(_newCommunityCubit);
   reset<TrendingCubit>(() => TrendingCubit(sl()));
   reset<GroupsCubit>(() => GroupsCubit(sl(), sl(), sl(), sl(), sl(), sl()));
   reset<MyGroupsInCommunityCubit>(() => MyGroupsInCommunityCubit(sl(), sl()));
@@ -291,9 +300,7 @@ Future<void> diInit() async {
   sl.registerFactory(() => AboutUsCubit());
   sl.registerLazySingleton(() => ConsultationCubit(sl(), sl()));
   sl.registerFactory(() => ConsultationDetailsCubit(sl(), sl(), sl()));
-  sl.registerLazySingleton(
-    () => CommunityCubit(sl(), sl(), sl(), sl(), sl(), sl()),
-  );
+  sl.registerLazySingleton(_newCommunityCubit);
   sl.registerLazySingleton(
     () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
   );
@@ -533,6 +540,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<MyResearchApi>(() => DioMyResearchApi(sl()));
   sl.registerLazySingleton<StudiesApi>(() => DioStudiesApi(sl()));
   sl.registerLazySingleton<AiApi>(() => DioAiApi(sl()));
+  sl.registerLazySingleton<DoctorProfileApi>(() => DioDoctorProfileApi(sl()));
   sl.registerLazySingleton<NationalIdRepository>(
     () => DioNationalIdRepository(sl()),
   );

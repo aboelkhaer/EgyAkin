@@ -62,6 +62,7 @@ class DesktopProfileView extends StatefulWidget {
     required this.signingOut,
     required this.tabs,
     this.notices = const [],
+    this.professionalProfile,
   });
 
   final String displayName;
@@ -81,6 +82,9 @@ class DesktopProfileView extends StatefulWidget {
   final bool signingOut;
   final List<DesktopProfileTab> tabs;
   final List<Widget> notices;
+
+  /// The card that opens my professional profile (v4.1); brings its own gap.
+  final Widget? professionalProfile;
 
   @override
   State<DesktopProfileView> createState() => _DesktopProfileViewState();
@@ -138,6 +142,7 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
                         const SizedBox(height: AppSpace.md),
                         notice,
                       ],
+                      ?widget.professionalProfile,
                       const SizedBox(height: AppSpace.lg),
                       if (twoColumns)
                         Row(

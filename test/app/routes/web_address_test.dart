@@ -9,7 +9,7 @@ void main() {
     WebStartPage.take();
   });
 
-  test('a patient file and a post have their own address', () {
+  test('a patient file, a post and a doctor have their own address', () {
     String? address(String name, Map<String, dynamic> args) =>
         WebAddress.forSettings(RouteSettings(name: name, arguments: args));
     expect(
@@ -24,6 +24,7 @@ void main() {
       '/patient/12?tab=labs',
     );
     expect(address(AppRoutes.showSingleFeed, {'feedId': '9'}), '/post/9');
+    expect(address(AppRoutes.doctorInfoView, {'doctorId': '7'}), '/doctor/7');
     expect(address(AppRoutes.patientSections, {'patientId': 'x'}), isNull);
     expect(address(AppRoutes.search, const {}), isNull);
   });

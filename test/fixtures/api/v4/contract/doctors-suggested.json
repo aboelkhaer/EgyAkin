@@ -1,0 +1,27 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 71,
+            "full_name": "Mona Fathy",
+            "image": "https://api.egyakin.com/images/logo.jpg",
+            "headline": "Dialysis unit lead",
+            "specialty": "Nephrology",
+            "working_place": "Mansoura University Hospital",
+            "center": {
+                "id": 3,
+                "name": "Mansoura University Hospital",
+                "name_ar": "مستشفى جامعة المنصورة",
+                "country_code": "EG",
+                "governorate": "Dakahlia",
+                "city": "Mansoura",
+                "type": "university",
+                "parent_id": null,
+                "verified": true
+            },
+            "verified": true,
+            "is_me": false,
+            "is_following": false
+        }
+    ]
+}

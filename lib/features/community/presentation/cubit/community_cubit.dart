@@ -2,8 +2,15 @@ import 'dart:developer';
 
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:dartz/dartz.dart' show Either, Left, Right;
 
 import '../../../../exports.dart';
+
+/// One page of the posts of the doctors I follow.
+typedef FollowingFeed = Future<GetPostsCommunityModelResponse> Function(
+  int page,
+);
 
 class CommunityCubit extends Cubit<CommunityState> {
   CommunityCubit(
@@ -12,8 +19,10 @@ class CommunityCubit extends Cubit<CommunityState> {
     this._saveOrUnsavePostUsecase,
     this._deletePostInFeedsUsecase,
     this._addVoteAndUnvoteUsecase,
-    this._addOptionOnPollUsecase,
-  ) : super(const CommunityState.initial());
+    this._addOptionOnPollUsecase, {
+    FollowingFeed? followingFeed,
+  })  : _followingFeed = followingFeed,
+        super(const CommunityState.initial());
   static CommunityCubit get(context) => BlocProvider.of(context);
   final GetAllFeedsUsecase _getAllFeedsUsecase;
   final AddLikeOnPostUsecase _addLikeOnPostUsecase;
@@ -21,6 +30,9 @@ class CommunityCubit extends Cubit<CommunityState> {
   final DeletePostInFeedsUsecase _deletePostInFeedsUsecase;
   final AddVoteAndUnvoteUsecase _addVoteAndUnvoteUsecase;
   final AddOptionOnPollUsecase _addOptionOnPollUsecase;
+
+  /// Null where following doctors is not offered.
+  final FollowingFeed? _followingFeed;
   final Map<int, Set<int>> postSelectedOptions = {};
   final Map<int, int?> postSelectedOption = {};
 
@@ -31,14 +43,51 @@ class CommunityCubit extends Cubit<CommunityState> {
   bool isLastPage = false;
   int _currentPage = 1;
 
+  bool get canShowFollowing => _followingFeed != null;
+
+  /// The feed shows only the doctors I follow, not everyone.
+  bool get followingOnly => _followingOnly;
+  bool _followingOnly = false;
+
+  /// Counts the feeds asked for: an answer for an earlier one (another scope,
+  /// a refresh since) belongs to a feed no longer on screen.
+  int _feedRequest = 0;
+
+  Future<void> showFollowing(bool value) async {
+    if (value == _followingOnly || !canShowFollowing) return;
+    _followingOnly = value;
+    await getAllFeeds();
+  }
+
+  Future<Either<Failure, GetPostsCommunityModelResponse>> _feedPage(
+    int page,
+  ) async {
+    final following = _followingFeed;
+    if (!_followingOnly || following == null) {
+      return _getAllFeedsUsecase.execute(page);
+    }
+    try {
+      return Right(await following(page));
+    } on PatientApiException catch (e) {
+      return Left(e.failure == PatientApiFailure.offline
+          ? DataSource.noInternetConnection.getFailure()
+          : DataSource.defaultError.getFailure());
+    } catch (e) {
+      debugPrint(e.toString());
+      return Left(DataSource.defaultError.getFailure());
+    }
+  }
+
   getAllFeeds() async {
+    final request = ++_feedRequest;
     _currentPage = 1;
     isLastPage = false;
     isLoadingMoreForScroll = false;
     postSelectedOptions.clear();
     postSelectedOption.clear();
     emit(const CommunityState.loading());
-    final result = await _getAllFeedsUsecase.execute(_currentPage);
+    final result = await _feedPage(_currentPage);
+    if (request != _feedRequest || isClosed) return;
     result.fold(
       (l) {
         emit(CommunityState.error(l.message));
@@ -151,6 +200,7 @@ class CommunityCubit extends Cubit<CommunityState> {
   }
 
   void loadMoreFeeds() async {
+    final request = _feedRequest;
     _currentPage++;
     emit(state.maybeMap(
       orElse: () => state,
@@ -163,7 +213,8 @@ class CommunityCubit extends Cubit<CommunityState> {
         changeCounter,
       ),
     ));
-    final result = await _getAllFeedsUsecase.execute(_currentPage);
+    final result = await _feedPage(_currentPage);
+    if (request != _feedRequest || isClosed) return;
     result.fold(
       (l) {
         _currentPage--;

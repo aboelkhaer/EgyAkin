@@ -1,0 +1,32 @@
+{
+    "value": true,
+    "data": {
+        "interests": [
+            {
+                "code": "aki",
+                "label": "Acute kidney injury",
+                "label_ar": "القصور الكلوي الحاد"
+            }
+        ],
+        "sections": [
+            {
+                "key": "research",
+                "label": "Research numbers",
+                "label_ar": "أرقام البحث",
+                "on_public_page": true
+            },
+            {
+                "key": "posts",
+                "label": "Community posts",
+                "label_ar": "منشورات المجتمع",
+                "on_public_page": false
+            }
+        ],
+        "limits": {
+            "headline": 120,
+            "about": 2000,
+            "entries": 20,
+            "interests": 15
+        }
+    }
+}
