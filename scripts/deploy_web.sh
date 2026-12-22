@@ -129,14 +129,21 @@ mv main.dart.js "main.dart.${JS_HASH}.js"
 mv main.dart.wasm "main.dart.${WASM_HASH}.wasm"
 [ -f main.dart.wasm.map ] && mv main.dart.wasm.map "main.dart.${WASM_HASH}.wasm.map"
 mv main.dart.mjs "main.dart.${MJS_HASH}.mjs"
+# Hostinger does not compress .wasm. web/flutter_bootstrap.js loads this gzip
+# copy and unpacks it in the browser; .pack is a name no server treats
+# specially.
+PACKED_WASM="main.dart.${WASM_HASH}.wasm.pack"
+gzip -9 -n -c "main.dart.${WASM_HASH}.wasm" > "$PACKED_WASM"
 sed -i.bak \
   -e "s#\"main.dart.js\"#\"main.dart.${JS_HASH}.js\"#g" \
   -e "s#\"main.dart.wasm\"#\"main.dart.${WASM_HASH}.wasm\"#g" \
   -e "s#\"main.dart.mjs\"#\"main.dart.${MJS_HASH}.mjs\"#g" \
+  -e "s#const packedWasm = \"\";#const packedWasm = \"${PACKED_WASM}\";#" \
   flutter_bootstrap.js && rm -f flutter_bootstrap.js.bak
 grep -q "main.dart.${JS_HASH}.js" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.js; check the loader." >&2; exit 1; }
 grep -q "main.dart.${WASM_HASH}.wasm" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.wasm; check the loader." >&2; exit 1; }
 grep -q "main.dart.${MJS_HASH}.mjs" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer references main.dart.mjs; check the loader." >&2; exit 1; }
+grep -q "const packedWasm = \"${PACKED_WASM}\";" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer has the packedWasm line; check web/flutter_bootstrap.js." >&2; exit 1; }
 grep -q "<base href=\"${BASE_HREF}\">" index.html || { echo "index.html has no <base href=\"${BASE_HREF}\">; check web/index.html." >&2; exit 1; }
 
 cat > .htaccess <<HTACCESS
@@ -148,12 +155,7 @@ DirectoryIndex index.html
 <IfModule mod_mime.c>
   AddType application/wasm .wasm
   AddType text/javascript .mjs
-</IfModule>
-# The module is about 10 MB, 3.5 MB compressed.
-<IfModule mod_deflate.c>
-<IfModule mod_filter.c>
-  AddOutputFilterByType DEFLATE application/wasm
-</IfModule>
+  AddType application/octet-stream .pack
 </IfModule>
 
 # Multi-threaded skwasm needs cross-origin isolation:
@@ -172,6 +174,10 @@ Header set Cache-Control "no-cache"
 </FilesMatch>
 <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|flutter\.js|version\.json|manifest\.json)$">
 Header set Cache-Control "no-cache, no-store, must-revalidate"
+</FilesMatch>
+# The name changes with the content, so a browser never has to ask again.
+<FilesMatch "^main\.dart\.[0-9a-f]+\.(wasm|wasm\.pack|mjs)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
 </IfModule>
 
@@ -193,15 +199,31 @@ HTACCESS
 rsync -az --delete --exclude ".well-known/" --exclude ".DS_Store" -e "ssh" ./ "${SSH_HOST}:${REMOTE_DIR}/"
 
 echo "Deployed ${ENV_NAME} (API ${API_HOST}) -> ${SITE}"
-curl -s -o /dev/null -w "index: %{http_code}\n" "${SITE}/"
-curl -s -o /dev/null -w "main.dart.${JS_HASH}.js: %{http_code}\n" "${SITE}/main.dart.${JS_HASH}.js"
-curl -s -o /dev/null -H "Accept-Encoding: br, gzip" -w "main.dart.${WASM_HASH}.wasm: %{http_code} %{content_type}, %{size_download} bytes sent (compressed is about 3500000)\n" "${SITE}/main.dart.${WASM_HASH}.wasm"
-curl -s -o /dev/null -w "main.dart.${MJS_HASH}.mjs: %{http_code}\n" "${SITE}/main.dart.${MJS_HASH}.mjs"
-curl -s -o /dev/null -w "https://${OLD_HOST}/: %{http_code} -> %{redirect_url}\n" "https://${OLD_HOST}/"
 
 # Chrome and Edge cannot start the app if this type is wrong.
-WASM_TYPE="$(curl -s -o /dev/null -w "%{content_type}" "${SITE}/main.dart.${WASM_HASH}.wasm")"
+WASM_URL="${SITE}/main.dart.${WASM_HASH}.wasm"
+WASM_TYPE="$(curl -s -o /dev/null --retry 3 --max-time 120 -w "%{content_type}" "$WASM_URL" || true)"
 if [[ "$WASM_TYPE" != application/wasm* ]]; then
-  echo "WARNING: the server sends main.dart.${WASM_HASH}.wasm as '${WASM_TYPE}', not application/wasm. The app does not open in Chrome and Edge. Fix the AddType line or go back to the previous build now." >&2
+  echo "WARNING: the server sends main.dart.${WASM_HASH}.wasm as '${WASM_TYPE}', not application/wasm. The app may not open in Chrome and Edge. Fix the AddType line or go back to the previous build now." >&2
   exit 1
 fi
+echo "main.dart.${WASM_HASH}.wasm: ${WASM_TYPE}"
+
+# The app still opens without the packed copy, but downloads 10 MB.
+PACKED_HASH="$(curl -s --retry 3 --max-time 120 "${SITE}/${PACKED_WASM}" | gzip -dc 2>/dev/null | shasum -a 256 | cut -c1-12 || true)"
+if [ "$PACKED_HASH" = "$WASM_HASH" ]; then
+  echo "${PACKED_WASM}: ok, $(wc -c < "$PACKED_WASM" | tr -d ' ') bytes"
+else
+  echo "WARNING: ${PACKED_WASM} did not arrive as uploaded. The app works, but Chrome and Edge download the full module." >&2
+fi
+
+# For information only: a failure here does not undo or stop anything.
+report() {
+  local label="$1"; shift
+  curl -s -o /dev/null --max-time 60 -w "${label}\n" "$@" || echo "  (no answer, curl code $?)"
+}
+report "index: %{http_code}" "${SITE}/"
+report "main.dart.${JS_HASH}.js: %{http_code}" "${SITE}/main.dart.${JS_HASH}.js"
+report "main.dart.${MJS_HASH}.mjs: %{http_code}" "${SITE}/main.dart.${MJS_HASH}.mjs"
+# The old address may be gone from DNS: that is fine.
+report "https://${OLD_HOST}/: %{http_code} -> %{redirect_url}" "https://${OLD_HOST}/"

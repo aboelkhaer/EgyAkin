@@ -27,6 +27,8 @@ Cross-Origin-Embedder-Policy: credentialless
 
 The server must send the module as `application/wasm` and the loader as JavaScript. The generated `.htaccess` sets both, and the script ends with an error if the module arrives with another type: Chrome and Edge then cannot start the app (Hostinger sends `.wasm` as `text/plain` when nothing sets it).
 
+Hostinger does not compress `application/wasm`, and ignores a compression line in `.htaccess`. So the script also uploads `main.dart.<hash>.wasm.pack`, a gzip copy (about 3.5 MB instead of 10), and `web/flutter_bootstrap.js` unpacks it in the browser. When the copy cannot be used, the browser loads the full module.
+
 Code that runs on the web must work in both builds:
 
 - JavaScript numbers read through `dart:js_interop` arrive as `double`, and `identical()` is never true for two reads of one JavaScript object (use `strictEquals`).
