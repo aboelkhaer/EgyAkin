@@ -4,6 +4,7 @@
     "data": {
         "post_id": 512,
         "content": "A man in his forties with a rising creatinine. What would you do next?",
+        "mentions": [],
         "case_card": {
             "version": 1,
             "age_band": "40-49",

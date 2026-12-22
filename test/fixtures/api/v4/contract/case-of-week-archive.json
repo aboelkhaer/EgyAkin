@@ -4,6 +4,7 @@
         {
             "post_id": 512,
             "content": "A man in his forties with a rising creatinine. What would you do next?",
+            "mentions": [],
             "created_at": "2027-02-02T07:30:00.000000Z",
             "author": {
                 "id": 71,

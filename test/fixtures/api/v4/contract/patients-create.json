@@ -105,7 +105,8 @@
             "lab_trends": true,
             "insights": true,
             "ai_entry": false,
-            "report": true
+            "report": true,
+            "case_card": true
         }
     }
 }
