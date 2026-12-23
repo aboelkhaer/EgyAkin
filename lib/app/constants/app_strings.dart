@@ -1653,6 +1653,10 @@ class AppStrings {
   static const String gfrStageG3b = 'Moderately to severely decreased';
   static const String gfrStageG4 = 'Severely decreased';
   static const String gfrStageG5 = 'Kidney failure';
+  static const String gfrSource = 'Source';
+  static const String gfrCategory = 'GFR category';
+  static const String gfrAdultsOnly = 'These equations are for adults: enter an age from 18 to 120.';
+  static const String gfrValueRange = 'Enter a number from {min} to {max}.';
 
   // Desktop search
   static const String doses = 'Doses';

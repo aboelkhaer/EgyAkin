@@ -3,6 +3,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_input.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result_dialog.dart';
 import 'package:intl/intl.dart';
@@ -324,7 +325,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           key: 'cystatin',
           label: context.tr(AppStrings.cystatinCMgL),
           controller: _cystatin,
-          error: AppStrings.pleaseEnterCystatinLevel,
+          input: GfrInput.cystatin,
           onChanged: cubit.changeCystatinValue,
         ),
       _number(
@@ -332,7 +333,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
         key: 'age',
         label: context.tr(AppStrings.age),
         controller: _age,
-        error: AppStrings.pleaseEnterAge,
+        input: GfrInput.age,
         decimal: false,
         inputFormatters: gfrAgeInputFormatters,
         onChanged: (v) => cubit.ageForm = v,
@@ -361,7 +362,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           key: 'height',
           label: context.tr(AppStrings.heightCm),
           controller: _height,
-          error: context.tr(AppStrings.pleaseEnterHeight),
+          input: GfrInput.height,
           onChanged: (v) => cubit.heightForm = v,
         ),
         _number(
@@ -369,7 +370,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           key: 'weight',
           label: context.tr(AppStrings.weightKg),
           controller: _weight,
-          error: context.tr(AppStrings.pleaseEnterWeight),
+          input: GfrInput.weight,
           onChanged: (v) => cubit.weightForm = v,
         ),
       ],
@@ -418,7 +419,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
               context,
               key: 'creatinine',
               controller: _creatinine,
-              error: AppStrings.pleaseEnterCreatinineLevel,
+              input: GfrInput.creatinine,
               decimal: true,
               inputFormatters: gfrCreatinineInputFormatters,
               onChanged: (v) => cubit.creatinineForm = v,
@@ -451,7 +452,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     required String key,
     required String label,
     required TextEditingController controller,
-    required String error,
+    required GfrInput input,
     required ValueChanged<String> onChanged,
     bool decimal = true,
     List<TextInputFormatter>? inputFormatters,
@@ -463,7 +464,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
         context,
         key: key,
         controller: controller,
-        error: error,
+        input: input,
         decimal: decimal,
         inputFormatters: inputFormatters,
         onChanged: onChanged,
@@ -475,7 +476,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     BuildContext context, {
     required String key,
     required TextEditingController controller,
-    required String error,
+    required GfrInput input,
     required bool decimal,
     required ValueChanged<String> onChanged,
     List<TextInputFormatter>? inputFormatters,
@@ -485,9 +486,8 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
       title: '',
       textFormFieldController: controller,
       textInputType: TextInputType.numberWithOptions(decimal: decimal),
-      inputFormatters: inputFormatters,
-      validator: (value) =>
-          value == null || value.trim().isEmpty ? context.tr(error) : null,
+      inputFormatters: inputFormatters ?? gfrDecimalInputFormatters,
+      validator: (value) => _cubit.inputProblem(context, input, value),
       onChanged: onChanged,
     );
   }
@@ -604,6 +604,13 @@ class _ResultPanel extends StatelessWidget {
                         value!.equationLabel,
                         style: AppText.caption.copyWith(color: t.muted),
                       ),
+                      if (value.source != null) ...[
+                        const SizedBox(height: 4),
+                        GfrSourceLine(
+                          source: value.source!,
+                          style: AppText.caption.copyWith(color: t.muted),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -662,6 +669,10 @@ class _Value extends StatelessWidget {
     final t = context.tokens;
     final stage = _stageIndex(egfr);
     final color = _stageColors[stage];
+    final textColor = gfrCkdStageColor(
+      egfr,
+      dark: Theme.of(context).brightness == Brightness.dark,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -675,7 +686,7 @@ class _Value extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   height: 1.05,
                   letterSpacing: -1,
-                  color: color,
+                  color: textColor,
                 ),
               ),
               TextSpan(
@@ -702,9 +713,9 @@ class _Value extends StatelessWidget {
                 border: Border.all(color: color.withValues(alpha: 0.35)),
               ),
               child: Text(
-                '${context.tr(AppStrings.stageLabel)} ${_stages[stage].$1}',
+                gfrCategoryText(context, egfr),
                 style: AppText.caption.copyWith(
-                  color: color,
+                  color: textColor,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -837,7 +848,7 @@ class _HistoryCard extends StatelessWidget {
     final nkf = parseNkfHistoryResult(e.result);
     if (nkf != null) return [for (final l in nkf) l.egfr];
     final v = double.tryParse(e.result ?? '');
-    return v == null ? const [] : [v];
+    return v == null || !v.isFinite ? const [] : [v];
   }
 
   @override
@@ -946,7 +957,12 @@ class _HistoryCard extends StatelessWidget {
             ? '—'
             : values.map((v) => v.toStringAsFixed(1)).join(' / '),
         style: AppText.secondary.copyWith(
-          color: first == null ? t.muted : _stageColors[_stageIndex(first)],
+          color: first == null
+              ? t.muted
+              : gfrCkdStageColor(
+                  first,
+                  dark: Theme.of(context).brightness == Brightness.dark,
+                ),
           fontWeight: FontWeight.w700,
         ),
       ),

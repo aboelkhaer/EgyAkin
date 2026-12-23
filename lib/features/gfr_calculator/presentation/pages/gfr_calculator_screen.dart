@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_input.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_history_section.dart';
@@ -233,14 +234,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                             decimal: true,
                           ),
                           inputFormatters: gfrCreatinineInputFormatters,
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return context.tr(
-                                AppStrings.pleaseEnterCreatinineLevel,
-                              );
-                            }
-                            return null;
-                          },
+                          validator: (value) =>
+                              cubit.inputProblem(context, GfrInput.creatinine, value),
                           onChanged: (value) => cubit.creatinineForm = value,
                         ),
                       ),
@@ -252,14 +247,9 @@ class _NkfBiomarkerSection extends StatelessWidget {
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return context.tr(
-                                AppStrings.pleaseEnterCystatinLevel,
-                              );
-                            }
-                            return null;
-                          },
+                          inputFormatters: gfrDecimalInputFormatters,
+                          validator: (value) =>
+                              cubit.inputProblem(context, GfrInput.cystatin, value),
                           onChanged: cubit.changeCystatinValue,
                         ),
                       ),
@@ -273,14 +263,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                       decimal: true,
                     ),
                     inputFormatters: gfrCreatinineInputFormatters,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return context.tr(
-                          AppStrings.pleaseEnterCreatinineLevel,
-                        );
-                      }
-                      return null;
-                    },
+                    validator: (value) =>
+                        cubit.inputProblem(context, GfrInput.creatinine, value),
                     onChanged: (value) => cubit.creatinineForm = value,
                   )
                 else
@@ -290,14 +274,9 @@ class _NkfBiomarkerSection extends StatelessWidget {
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return context.tr(
-                          AppStrings.pleaseEnterCystatinLevel,
-                        );
-                      }
-                      return null;
-                    },
+                    inputFormatters: gfrDecimalInputFormatters,
+                    validator: (value) =>
+                        cubit.inputProblem(context, GfrInput.cystatin, value),
                     onChanged: cubit.changeCystatinValue,
                   ),
               ],
@@ -334,12 +313,9 @@ class _SobhFieldsSection extends StatelessWidget {
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
                   title: context.tr(AppStrings.heightCm),
                   textInputType: TextInputType.number,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return context.tr(AppStrings.pleaseEnterHeight);
-                    }
-                    return null;
-                  },
+                  inputFormatters: gfrDecimalInputFormatters,
+                  validator: (value) =>
+                      cubit.inputProblem(context, GfrInput.height, value),
                   onChanged: (value) => cubit.heightForm = value,
                 ),
               ),
@@ -349,12 +325,9 @@ class _SobhFieldsSection extends StatelessWidget {
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
                   title: context.tr(AppStrings.weightKg),
                   textInputType: TextInputType.number,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return context.tr(AppStrings.pleaseEnterWeight);
-                    }
-                    return null;
-                  },
+                  inputFormatters: gfrDecimalInputFormatters,
+                  validator: (value) =>
+                      cubit.inputProblem(context, GfrInput.weight, value),
                   onChanged: (value) => cubit.weightForm = value,
                 ),
               ),
@@ -461,12 +434,8 @@ class _PatientInputsSection extends StatelessWidget {
                     title: context.tr(AppStrings.age),
                     textInputType: TextInputType.number,
                     inputFormatters: gfrAgeInputFormatters,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return context.tr(AppStrings.pleaseEnterAge);
-                      }
-                      return null;
-                    },
+                    validator: (value) =>
+                        cubit.inputProblem(context, GfrInput.age, value),
                     onChanged: (value) => cubit.ageForm = value,
                   ),
                 ],
@@ -492,14 +461,8 @@ class _PatientInputsSection extends StatelessWidget {
                         decimal: true,
                       ),
                       inputFormatters: gfrCreatinineInputFormatters,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return context.tr(
-                            AppStrings.pleaseEnterCreatinineLevel,
-                          );
-                        }
-                        return null;
-                      },
+                      validator: (value) =>
+                          cubit.inputProblem(context, GfrInput.creatinine, value),
                       onChanged: (value) => cubit.creatinineForm = value,
                     ),
                   ],

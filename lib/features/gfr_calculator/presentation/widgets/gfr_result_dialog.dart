@@ -2,7 +2,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 
-/// CKD GFR category (KDIGO) for display only.
+/// GFR category (KDIGO) for display only: one eGFR does not make CKD.
 String gfrCkdStageLabel(double egfr) {
   if (egfr >= 90) return 'G1';
   if (egfr >= 60) return 'G2';
@@ -12,10 +12,31 @@ String gfrCkdStageLabel(double egfr) {
   return 'G5';
 }
 
-Color gfrCkdStageColor(double egfr) {
-  if (egfr >= 60) return Colors.green.shade600;
-  if (egfr >= 30) return Colors.orange.shade700;
-  return const Color(0xFFD23A4E);
+/// The category's color as small text, readable (4.5:1) on the card and on its
+/// own tint.
+Color gfrCkdStageColor(double egfr, {required bool dark}) {
+  if (egfr >= 60) return Color(dark ? 0xFF81C784 : 0xFF1B5E20);
+  if (egfr >= 30) return Color(dark ? 0xFFFFB74D : 0xFF9A3412);
+  return Color(dark ? 0xFFF7A3AE : 0xFFA61C33);
+}
+
+/// "GFR category G3a".
+String gfrCategoryText(BuildContext context, double egfr) =>
+    '${context.tr(AppStrings.gfrCategory)} ${gfrCkdStageLabel(egfr)}';
+
+/// "Source: …" under a result.
+class GfrSourceLine extends StatelessWidget {
+  const GfrSourceLine({super.key, required this.source, required this.style});
+
+  final String source;
+  final TextStyle style;
+
+  // The isolate marks keep the citation left to right in an Arabic page.
+  @override
+  Widget build(BuildContext context) => Text(
+        '${context.tr(AppStrings.gfrSource)}: \u2066$source\u2069',
+        style: style,
+      );
 }
 
 /// The last calculation, shown in the desktop result card.
@@ -24,8 +45,10 @@ class GfrDesktopResult {
     required this.equationLabel,
     this.singleEgfr,
     this.nkfResults,
+    this.source,
   });
 
+  final String? source;
   final String equationLabel;
   final double? singleEgfr;
   final List<NkfEgfrResultLine>? nkfResults;
@@ -57,6 +80,7 @@ Future<void> showGfrResultDialog({
   required String equationLabel,
   double? singleEgfr,
   List<NkfEgfrResultLine>? nkfResults,
+  String? source,
 }) {
   assert(singleEgfr != null || (nkfResults != null && nkfResults.isNotEmpty));
 
@@ -66,6 +90,7 @@ Future<void> showGfrResultDialog({
       equationLabel: equationLabel,
       singleEgfr: singleEgfr,
       nkfResults: nkfResults,
+      source: source,
     );
     return Future<void>.value();
   }
@@ -142,6 +167,13 @@ Future<void> showGfrResultDialog({
                       results: nkfResults,
                       theme: theme,
                     ),
+                  if (source != null) ...[
+                    SizedBox(height: 10.h),
+                    GfrSourceLine(
+                      source: source,
+                      style: TextStyle(fontSize: 11.sp, color: theme.subtitle),
+                    ),
+                  ],
                   SizedBox(height: 20.h),
                   SizedBox(
                     width: double.infinity,
@@ -173,8 +205,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stage = gfrCkdStageLabel(egfr);
-    final stageColor = gfrCkdStageColor(egfr);
+    final stageColor = gfrCkdStageColor(egfr, dark: theme.isDarkMode);
     final unit = context.tr(AppStrings.egfrUnitIndexed);
 
     return Column(
@@ -227,7 +258,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
                   border: Border.all(color: stageColor.withOpacity(0.4)),
                 ),
                 child: Text(
-                  'CKD $stage',
+                  gfrCategoryText(context, egfr),
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w700,
@@ -296,8 +327,7 @@ class _NkfResultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stage = gfrCkdStageLabel(egfr);
-    final stageColor = gfrCkdStageColor(egfr);
+    final stageColor = gfrCkdStageColor(egfr, dark: theme.isDarkMode);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
@@ -341,7 +371,7 @@ class _NkfResultRow extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               Text(
-                'CKD $stage',
+                gfrCategoryText(context, egfr),
                 style: TextStyle(
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700,

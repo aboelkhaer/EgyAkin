@@ -65,7 +65,9 @@ void main() {
     // No popup: the result is in the card, with the stage.
     expect(find.byType(Dialog), findsNothing);
     expect(find.text(AppStrings.gfrResultPlaceholder), findsNothing);
-    expect(find.textContaining('${AppStrings.stageLabel} G'), findsWidgets);
+    expect(find.textContaining('${AppStrings.gfrCategory} G'), findsWidgets);
+    expect(find.textContaining('CKD G'), findsNothing);
+    expect(find.textContaining('Ann Intern Med 2006'), findsOneWidget);
     expect(cubit.gfrHistory, hasLength(1));
     expect(find.text('Cr 1.9 mg/dL · ${AppStrings.age} 54 · Male'), findsOneWidget);
 
