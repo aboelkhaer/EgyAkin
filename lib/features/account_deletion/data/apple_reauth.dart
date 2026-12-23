@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/oauth_web_config.dart';
+import 'package:egy_akin/app/utilities/script_loader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -19,6 +20,7 @@ Future<AppleCode?> askAppleAgain() async {
       defaultTargetPlatform == TargetPlatform.macOS;
   if (!kIsWeb && !onApple) return null;
   try {
+    if (kIsWeb) await loadAppleSignInScript();
     final credential = await SignInWithApple.getAppleIDCredential(
       scopes: const [],
       webAuthenticationOptions: kIsWeb

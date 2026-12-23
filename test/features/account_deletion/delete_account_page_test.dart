@@ -53,6 +53,7 @@ final _box = find.descendant(
 
 void main() {
   final left = <bool>[];
+  var prepared = 0;
 
   Future<void> pump(
     WidgetTester tester,
@@ -60,12 +61,14 @@ void main() {
     Future<AppleCode?> Function()? askApple,
   }) async {
     left.clear();
+    prepared = 0;
     await pumpPhone(
       tester,
       NewLookTheme(
         child: DeleteAccountPage(
           api: api,
           askApple: askApple ?? () async => fail('Apple was asked'),
+          prepareApple: () async => prepared++,
           onLeave: ({required deleted}) async => left.add(deleted),
         ),
       ),
@@ -87,6 +90,7 @@ void main() {
   ) async {
     final api = _Api();
     await pump(tester, api);
+    expect(prepared, 0);
     expect(find.text(AppStrings.deletionPosts), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
     expect(find.text('830'), findsOneWidget);
@@ -144,6 +148,7 @@ void main() {
           : const AppleCode(code: 'c1', clientId: 'app'),
     );
     expect(find.byType(TextFormField), findsNothing);
+    expect(prepared, 1, reason: 'Apple is ready before the tap');
     await tap(tester, _box);
     await tap(tester, _button);
     expect(api.sent, isEmpty);

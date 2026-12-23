@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/utilities/script_loader.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
 import '../../../exports.dart';
@@ -12,11 +13,16 @@ class DeleteAccountPage extends StatefulWidget {
     super.key,
     required this.api,
     this.askApple = askAppleAgain,
+    this.prepareApple = loadAppleSignInScript,
     this.onLeave = _leaveForSignIn,
   });
 
   final AccountDeletionApi api;
   final Future<AppleCode?> Function() askApple;
+
+  /// Loads Apple's script (web only) before the tap: a browser opens Apple's
+  /// window only right after it.
+  final Future<void> Function() prepareApple;
 
   /// Every token is dead by now, so this must not call the server. Not
   /// [deleted]: the server no longer knows this session, for example because
@@ -65,6 +71,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   Future<void> _load() async {
     try {
       final preview = await widget.api.preview();
+      if (preview.appleSignIn) widget.prepareApple().ignore();
       if (mounted) setState(() => _preview = preview);
     } catch (e) {
       if (mounted) setState(() => _loadError = _errorText(e));
