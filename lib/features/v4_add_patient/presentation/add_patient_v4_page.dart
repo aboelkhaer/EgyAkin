@@ -47,8 +47,10 @@ class PatientApiAddPatient implements AddPatientApi {
       _api.sectionOptions(AddPatientApi.registrationSectionId);
 
   @override
-  Future<String> create(Map<String, dynamic> body) async =>
-      (await _api.create(body)).id;
+  Future<({String id, bool existed})> create(Map<String, dynamic> body) async {
+    final created = await _api.create(body);
+    return (id: created.file.id, existed: created.existed);
+  }
 
   @override
   Future<void> uploadConsent(
@@ -163,15 +165,15 @@ class AddPatientV4Page extends StatelessWidget {
             }),
           );
           // Shown over the new file: this page is replaced right away.
-          if (s.changesMayBeMissing) {
+          if (s.alreadyCreated) {
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               SnackBar(
-                key: const ValueKey('changes-may-be-missing'),
+                key: const ValueKey('file-already-created'),
                 duration: const Duration(seconds: 10),
                 persist: false,
                 content: Text(
                   context.tr(
-                    'An earlier try may have created this file. Check that your last changes are in it.',
+                    'An earlier try had already created this file. Changes you made after it were not saved.',
                   ),
                 ),
               ),

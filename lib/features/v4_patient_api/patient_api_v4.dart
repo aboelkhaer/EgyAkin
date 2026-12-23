@@ -28,6 +28,7 @@ class PatientApiV4 {
     String path, {
     Map<String, dynamic>? query,
     Object? body,
+    void Function(int? status)? onStatus,
   }) async {
     final dio = await _dioFactory.getDio();
     try {
@@ -37,6 +38,7 @@ class PatientApiV4 {
         data: body,
         options: Options(method: method),
       );
+      onStatus?.call(response.statusCode);
       return response.data;
     } on DioException catch (e) {
       throw PatientApiException.fromDio(e);
@@ -71,10 +73,20 @@ class PatientApiV4 {
   );
 
   /// 409 → [PatientApiFailure.duplicate] with the existing file's card.
-  Future<PatientOverview> create(Map<String, dynamic> body) async =>
-      PatientOverview.fromResponse(
-        await _send('POST', '/patients', body: body),
-      );
+  /// `existed`: 200 instead of 201, an earlier try with the same `client_id`
+  /// already made this file and nothing in [body] was saved.
+  Future<({PatientOverview file, bool existed})> create(
+    Map<String, dynamic> body,
+  ) async {
+    int? status;
+    final data = await _send(
+      'POST',
+      '/patients',
+      body: body,
+      onStatus: (s) => status = s,
+    );
+    return (file: PatientOverview.fromResponse(data), existed: status == 200);
+  }
 
   /// Soft delete; the owner or an admin (403 otherwise).
   Future<void> deletePatient(String patientId) =>

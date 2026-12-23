@@ -44,7 +44,11 @@ class _Api implements AddPatientApi {
   Future<Map<String, List<String>>> registrationOptions() async => const {};
 
   @override
-  Future<String> create(Map<String, dynamic> body) async => '45';
+  Future<({String id, bool existed})> create(Map<String, dynamic> body) async =>
+      (id: '45', existed: existed);
+
+  /// An earlier try had already made the file.
+  bool existed = false;
 
   @override
   Future<void> uploadConsent(
@@ -135,6 +139,16 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(opened, ['45']);
     expect(prefs.getKeys().map(prefs.get).join(), contains('MUH'));
+  });
+
+  testWidgets('a file an earlier try had made opens, and the doctor is told', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _pump(tester, _Api()..existed = true, opened);
+    await _create(tester);
+    expect(opened, ['45']);
+    expect(find.byKey(const ValueKey('file-already-created')), findsOneWidget);
   });
 
   testWidgets('a consent photo that fails is said, and can be sent again', (

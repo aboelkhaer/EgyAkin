@@ -2512,7 +2512,7 @@
   "Your sign-in has ended. Sign in again.": "انتهت جلسة الدخول. سجّل الدخول مرة أخرى.",
   "Sign in again": "تسجيل الدخول مرة أخرى",
   "The server did not answer. The file may have been created. Try again: it will not be made twice.": "لم يرد الخادم. ربما أُنشئ الملف بالفعل. حاول مرة أخرى: لن يتكرر الملف.",
-  "An earlier try may have created this file. Check that your last changes are in it.": "ربما أُنشئ هذا الملف في محاولة سابقة. تأكد أن آخر تعديلاتك موجودة فيه.",
+  "An earlier try had already created this file. Changes you made after it were not saved.": "هذا الملف أُنشئ بالفعل في محاولة سابقة. ما عدّلته بعدها لم يُحفظ.",
   "This patient is not saved yet. If you leave now, what you typed is lost.": "لم يُحفظ هذا المريض بعد. إذا خرجت الآن سيضيع ما كتبته.",
   "Your comment was sent. Open the discussion again to see it.": "تم إرسال تعليقك. افتح المناقشة مرة أخرى لتراه.",
   "The consultation was sent, but not the e-mail invite to {emails}. {reason} Open the consultation to invite again.": "تم إرسال الاستشارة، لكن لم تُرسل دعوة البريد الإلكتروني إلى {emails}. {reason} افتح الاستشارة لإرسال الدعوة مرة أخرى.",

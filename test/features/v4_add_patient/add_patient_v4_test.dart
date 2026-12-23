@@ -107,7 +107,7 @@ class _Api implements AddPatientApi {
       options ?? (throw Exception('offline'));
 
   @override
-  Future<String> create(Map<String, dynamic> body) async {
+  Future<({String id, bool existed})> create(Map<String, dynamic> body) async {
     created = {...body}..remove('client_id');
     clientIds.add(body['client_id'] as String);
     if (createTimesOut) {
@@ -132,7 +132,10 @@ class _Api implements AddPatientApi {
       ),
       422 => throw _http(422, 'patients-create-invalid.json'),
       403 => throw _http(403, 'patient-create-training-required.json'),
-      _ => '${_c('patients-create.json')['data']['id']}',
+      _ => (
+        id: '${_c('patients-create.json')['data']['id']}',
+        existed: createStatus == 200,
+      ),
     };
   }
 
@@ -535,8 +538,8 @@ void main() {
       await c.close();
     });
 
-    test('every try of a form sends one client_id; edits after a lost '
-        'answer are pointed out', () async {
+    test('every try of a form sends one client_id; a file an earlier try '
+        'made (200) is pointed out', () async {
       final api = _Api()..createTimesOut = true;
       final c = _cubit(api);
       await c.load();
@@ -550,15 +553,16 @@ void main() {
       api.createStatus = 422;
       c.setName('Ahmed Aly');
       await c.create();
-      api.createStatus = 201;
+      api.createStatus = 200;
       await c.create();
       expect(api.clientIds, hasLength(3));
       expect(api.clientIds.toSet(), hasLength(1));
       expect(c.state.createdId, '45');
-      expect(c.state.changesMayBeMissing, isTrue);
+      expect(c.state.alreadyCreated, isTrue);
       await c.close();
 
       // The next form is another file.
+      api.createStatus = 201;
       final next = _cubit(api);
       await next.load();
       _fillIdentity(next);
@@ -568,11 +572,11 @@ void main() {
         ..setConsent(ConsentMethod.verbal);
       await next.create();
       expect(api.clientIds.toSet(), hasLength(2));
-      expect(next.state.changesMayBeMissing, isFalse);
+      expect(next.state.alreadyCreated, isFalse);
       await next.close();
     });
 
-    test('a retry with nothing changed says nothing', () async {
+    test('a retry that made the file itself (201) says nothing', () async {
       final api = _Api()..createTimesOut = true;
       final c = _cubit(api);
       await c.load();
@@ -583,9 +587,10 @@ void main() {
         ..setConsent(ConsentMethod.verbal);
       await c.create();
       api.createTimesOut = false;
+      c.setName('Ahmed Aly');
       await c.create();
       expect(c.state.createdId, '45');
-      expect(c.state.changesMayBeMissing, isFalse);
+      expect(c.state.alreadyCreated, isFalse);
       await c.close();
     });
 

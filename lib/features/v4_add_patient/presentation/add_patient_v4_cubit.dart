@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -51,8 +50,9 @@ abstract class AddPatientApi {
   /// question id (Hospital and Department are picked from them).
   Future<Map<String, List<String>>> registrationOptions();
 
-  /// Returns the new patient's id.
-  Future<String> create(Map<String, dynamic> body);
+  /// The patient's id; `existed` when an earlier try had already made the
+  /// file, so nothing in this one was saved.
+  Future<({String id, bool existed})> create(Map<String, dynamic> body);
   Future<void> uploadConsent(
     String patientId, {
     required Map<String, dynamic> fields,
@@ -102,7 +102,7 @@ class AddPatientV4State {
     this.duplicate,
     this.createdId,
     this.photoNotSaved = false,
-    this.changesMayBeMissing = false,
+    this.alreadyCreated = false,
     this.fromId = const {},
     this.idFills = 0,
   });
@@ -165,9 +165,9 @@ class AddPatientV4State {
   /// The file was created, but the consent photo was not uploaded.
   final bool photoNotSaved;
 
-  /// The file may be the one an earlier try made, before the doctor's last
-  /// changes.
-  final bool changesMayBeMissing;
+  /// An earlier try had already made the file: what the doctor changed after
+  /// it was not saved.
+  final bool alreadyCreated;
 
   /// `age` and `gender` when read from the national ID and not edited since.
   final Set<String> fromId;
@@ -271,7 +271,7 @@ class AddPatientV4State {
     PatientCard? Function()? duplicate,
     String? Function()? createdId,
     bool? photoNotSaved,
-    bool? changesMayBeMissing,
+    bool? alreadyCreated,
     Set<String>? fromId,
     int? idFills,
   }) => AddPatientV4State(
@@ -310,7 +310,7 @@ class AddPatientV4State {
     duplicate: duplicate == null ? this.duplicate : duplicate(),
     createdId: createdId == null ? this.createdId : createdId(),
     photoNotSaved: photoNotSaved ?? this.photoNotSaved,
-    changesMayBeMissing: changesMayBeMissing ?? this.changesMayBeMissing,
+    alreadyCreated: alreadyCreated ?? this.alreadyCreated,
     fromId: fromId ?? this.fromId,
     idFills: idFills ?? this.idFills,
   );
@@ -781,8 +781,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       _newFile();
     }
     try {
-      final id = await _api.create({...body, 'client_id': _clientId});
-      final before = _maybeSaved;
+      final created = await _api.create({...body, 'client_id': _clientId});
+      final id = created.id;
       // The file exists either way; the doctor is told when the photo failed.
       final photoSaved = await uploadConsentPhoto(id);
       if (!isClosed) {
@@ -791,8 +791,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
             creating: false,
             createdId: () => id,
             photoNotSaved: !photoSaved,
-            changesMayBeMissing:
-                before != null && jsonEncode(before) != jsonEncode(body),
+            alreadyCreated: created.existed,
           ),
         );
       }
