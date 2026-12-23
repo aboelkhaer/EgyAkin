@@ -30,19 +30,21 @@ class PhoneSecretStore implements SecretStore {
 
   static const _wait = Duration(seconds: 4);
 
-  static FlutterSecureStorage _open(String name, {required bool resetOnError}) =>
-      FlutterSecureStorage(
-        aOptions: AndroidOptions(
-          storageNamespace: name,
-          resetOnError: resetOnError,
-        ),
-        // Readable while the phone is locked, for the delivery receipt a push
-        // sends; not before the first unlock after a restart.
-        iOptions: IOSOptions(
-          accountName: name,
-          accessibility: KeychainAccessibility.first_unlock,
-        ),
-      );
+  static FlutterSecureStorage _open(
+    String name, {
+    required bool resetOnError,
+  }) => FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      storageNamespace: name,
+      resetOnError: resetOnError,
+    ),
+    // Readable while the phone is locked, for the delivery receipt a push
+    // sends; not before the first unlock after a restart.
+    iOptions: IOSOptions(
+      accountName: name,
+      accessibility: KeychainAccessibility.first_unlock,
+    ),
+  );
 
   @override
   Future<String?> read(String key) => _store.read(key: key).timeout(_wait);
@@ -119,11 +121,15 @@ class SessionVault {
   Future<String?> read(String key) => _inTurn(() async {
     await _open();
     if (_known.containsKey(key)) return _known[key];
-    try {
-      return _known[key] = await _lookUp(_prefs, _store, key);
-    } catch (e) {
-      debugPrint('Session vault read failed: ${e.runtimeType}');
-      return null;
+    for (var left = 2; ; left--) {
+      try {
+        return _known[key] = await _lookUp(_prefs, _store, key);
+      } catch (e) {
+        debugPrint('Session vault read failed: ${e.runtimeType}');
+        // A second look: an empty answer sends the doctor to sign-in.
+        if (left == 1) return null;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
     }
   });
 

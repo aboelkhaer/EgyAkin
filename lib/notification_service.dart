@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/utilities/launch_fingerprint.dart';
+import 'package:egy_akin/app/utilities/text_fingerprint.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -207,7 +207,7 @@ class NotificationServices {
       final prefs = await SharedPreferences.getInstance();
       const handledKey = 'local_notif_launch_handled_v1';
       final responseId = launch?.notificationResponse?.id?.toString() ?? '';
-      final fingerprint = launchFingerprint('$responseId|$payload');
+      final fingerprint = textFingerprint('$responseId|$payload');
       final handled = prefs.getString(handledKey);
       // Up to 23 Dec 2026 the whole push was kept here, a patient's name
       // included.

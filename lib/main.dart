@@ -7,6 +7,9 @@ import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart'
 import 'package:egy_akin/injection_container.dart' as di;
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
+import 'package:egy_akin/app/services/idle_sign_out.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/failed_part.dart';
@@ -15,6 +18,7 @@ import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// FCM background isolate — must be a top-level function registered
 /// *before* [runApp]. Posts delivered receipt per backend contract.
@@ -188,11 +192,50 @@ class _MyAppState extends State<MyApp> {
         unawaited(di.sl<PendingSignOuts>().flush());
       }
       unawaited(cleanOldTempFiles());
+      unawaited(_checkLeftovers());
+      if (kIsWeb) _idleSignOut.start();
     });
     // Locale is already loaded in main(); sync bloc state immediately
     // (don't wait for first frame or English keys flash on splash).
     _initializeLocalization();
     _initializeTheme();
+  }
+
+  final _idleSignOut = IdleSignOut(
+    isSignedIn: () async =>
+        (await di.sl<AppPreferences>().getString(AppLocalStrings.keyToken) ??
+                '')
+            .isNotEmpty,
+    signOut: _signOutIdle,
+  );
+
+  static Future<void> _signOutIdle() async {
+    await di.sl<HomeCubit>().signOut(onPurpose: false);
+    // Shown over the sign-in screen, which opens on the next frame.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    customSnackBar(
+      context: context,
+      message: context.tr(
+        'You were signed out because the app was not used for 12 hours.',
+      ),
+    );
+  }
+
+  /// Unsaved answers and lists kept for a doctor: old ones go, and so does
+  /// everything of a doctor who is not the one signed in.
+  static Future<void> _checkLeftovers() async {
+    if (!di.sl.isRegistered<KeptDrafts>()) return;
+    final doctor = await di.sl<AppPreferences>().getDoctorData();
+    await DoctorLeftovers.claim(di.sl<SharedPreferences>(), doctor?.id);
+    await di.sl<KeptDrafts>().purge();
+  }
+
+  @override
+  void dispose() {
+    if (kIsWeb) _idleSignOut.dispose();
+    super.dispose();
   }
 
   void _bootstrapChatPresence() {

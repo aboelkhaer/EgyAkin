@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/script_loader.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
@@ -34,6 +35,7 @@ class DeleteAccountPage extends StatefulWidget {
 }
 
 Future<void> _leaveForSignIn({required bool deleted}) async {
+  if (deleted) await DoctorLeftovers.clearDrafts();
   await sl<HomeCubit>().signOutForUnUnauthenticated();
   if (!deleted) return;
   // Shown over the sign-in screen, which opens on the next frame.

@@ -20,6 +20,7 @@ class UnsavedChangesGuard extends StatefulWidget {
     required this.child,
     this.section,
     this.others = const [],
+    this.onLeave,
   });
 
   final DataTabCubit? cubit;
@@ -30,6 +31,9 @@ class UnsavedChangesGuard extends StatefulWidget {
 
   /// More forms of the same page, not on screen (a study's other visits).
   final Iterable<DataTabCubit> others;
+
+  /// The doctor chose to leave a whole file without saving.
+  final VoidCallback? onLeave;
 
   @override
   State<UnsavedChangesGuard> createState() => _UnsavedChangesGuardState();
@@ -121,6 +125,7 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
         ),
       ),
     );
+    if (leave == true && widget.section == null) widget.onLeave?.call();
     return leave == true;
   }
 

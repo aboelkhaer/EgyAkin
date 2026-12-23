@@ -1,10 +1,13 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart'
     show AnswersSaveResult;
 import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
+import 'package:egy_akin/features/v4_form/presentation/draft_keeper.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/put_back_notice.dart';
 
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -63,6 +66,9 @@ class _StudyFormPageState extends State<StudyFormPage> {
   /// looks at another visit.
   final _forms = <String?, DataTabCubit>{};
 
+  /// Keeps each visit's unsaved answers on the device.
+  final _keepers = <String?, DraftKeeper>{};
+
   /// Visits whose form was read before another visit saved (they share the
   /// answers that belong to no visit).
   final _stale = <String?>{};
@@ -99,6 +105,9 @@ class _StudyFormPageState extends State<StudyFormPage> {
 
   @override
   void dispose() {
+    for (final keeper in _keepers.values) {
+      keeper.dispose();
+    }
     for (final form in _forms.values) {
       form.close();
     }
@@ -111,7 +120,7 @@ class _StudyFormPageState extends State<StudyFormPage> {
   DataTabCubit _build() {
     final visitId = _visit?.id;
     final studyId = widget.enrolment.studyId;
-    return DataTabCubit(
+    final form = DataTabCubit(
       loadForm: (episodeId) => widget.api.studyForm(
         widget.patientId,
         studyId,
@@ -131,7 +140,16 @@ class _StudyFormPageState extends State<StudyFormPage> {
       episodes: widget.episodes,
       canSeeIdentity: widget.canSeeIdentity,
       activeClassifications: widget.activeClassifications,
-    )..load();
+    );
+    if (widget.canEdit && !_closed && sl.isRegistered<KeptDrafts>()) {
+      _keepers[visitId] = DraftKeeper(
+        cubit: form,
+        slot: sl<KeptDrafts>().slot(
+          'study:$studyId:${visitId ?? '-'}:${widget.patientId}',
+        ),
+      );
+    }
+    return form..load();
   }
 
   void _pick(StudyVisit v) {
@@ -150,6 +168,11 @@ class _StudyFormPageState extends State<StudyFormPage> {
       // Nothing left to save: leaving does not ask.
       cubit: _closed ? null : _cubit,
       others: _closed ? const [] : _forms.values,
+      onLeave: () {
+        for (final keeper in _keepers.values) {
+          keeper.forget();
+        }
+      },
       child: NLPageScaffold(
         title: e.name,
         maxWidth: 900,
@@ -199,6 +222,11 @@ class _StudyFormPageState extends State<StudyFormPage> {
               ),
               const SizedBox(height: 12),
             ],
+            if (_keepers[_visit?.id] case final keeper? when !_closed)
+              PutBackNotice(
+                key: ValueKey('put-back-${_visit?.id}'),
+                keeper: keeper,
+              ),
             BlocProvider<DataTabCubit>.value(
               key: ValueKey('study-form-${_visit?.id}'),
               value: _cubit,

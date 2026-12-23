@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
+import 'package:egy_akin/app/services/idle_session.dart';
 import 'package:egy_akin/app/services/native_shared_auth.dart';
 import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/app/services/website_session/website_session.dart';
@@ -107,6 +109,8 @@ class AppPreferences implements LocalStorageProcess {
     await _write(key, value);
     if (key == AppLocalStrings.keyToken) {
       unawaited(NativeSharedAuth.save(value as String?));
+      // Web: the 12 hours without use count from here.
+      if (kIsWeb) IdleSession.instance.touch(always: true);
       // Web: a sign-in inside /app signs the EGYAKIN website in too.
       if (kIsWeb && value is String && value.isNotEmpty) {
         unawaited(linkWebsiteSession(value));
@@ -142,6 +146,7 @@ class AppPreferences implements LocalStorageProcess {
   Future<void> setDoctorData(DoctorModel doctorModel) async {
     final modelContainer = jsonEncode(doctorModel.toJson());
     await _write(AppLocalStrings.doctorData, modelContainer);
+    await DoctorLeftovers.claim(_sharedPreferences, doctorModel.id);
     unawaited(AppAnalytics.identify(doctorModel.id));
   }
 

@@ -11,9 +11,7 @@ import '../../../../app/services/deep_link_handler.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
-import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
-import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
