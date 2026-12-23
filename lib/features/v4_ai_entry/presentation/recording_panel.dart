@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
 import '../data/ai_inputs.dart';
 
@@ -85,7 +86,11 @@ class _RecordingPanelState extends State<RecordingPanel> {
       file = null;
     }
     _stopping = false;
-    if (!mounted) return;
+    if (!mounted) {
+      // Closed while it was stopping: nobody will send it.
+      unawaited(deleteTempCopies([file]));
+      return;
+    }
     if (file == null) {
       setState(() => _state = _Rec.empty);
       return;

@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../../exports.dart';
 import '../../domain/usecases/upload_ai_form_files_usecase.dart';
 import 'ai_form_upload_state.dart';
@@ -13,6 +14,16 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
     : super(const AiFormUploadState());
 
   final UploadAiFormFilesUsecase _uploadAiFormFilesUsecase;
+
+  /// Picked and smaller copies, deleted when the screen is left. A failed
+  /// send is retried from the screen, so not before.
+  final Set<File> _copies = {};
+
+  @override
+  Future<void> close() {
+    if (!state.isSubmitting) unawaited(deleteTempCopies({..._copies}));
+    return super.close();
+  }
 
   Future<void> pickImages() async {
     emit(state.copyWith(isPickingImages: true, errorMessage: ''));
@@ -24,6 +35,10 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
     final resizedImages = await Future.wait(
       images.map((e) => _shrinkForReading(LocalFiles.fromXFile(e))),
     );
+    _copies.addAll([
+      ...images.map((e) => File(e.path)),
+      ...resizedImages,
+    ]);
     emit(
       state.copyWith(
         selectedImages: resizedImages,
@@ -44,6 +59,7 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
         .map(LocalFiles.fromPlatformFile)
         .whereType<File>()
         .toList();
+    _copies.addAll(files);
     emit(
       state.copyWith(
         selectedFiles: files,
@@ -91,6 +107,11 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
         patientId: patientId,
       ),
     );
+
+    if (isClosed) {
+      unawaited(deleteTempCopies({..._copies}));
+      return;
+    }
 
     result.fold(
       (failure) {

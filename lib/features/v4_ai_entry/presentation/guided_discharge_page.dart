@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/ai_draft_api.dart';
@@ -24,6 +25,7 @@ class GuidedDischargePage extends StatefulWidget {
     this.sectionId,
     this.store,
     this.track = _noTrack,
+    this.deleteCopies = deleteTempCopies,
   });
 
   final AiDraftApi api;
@@ -33,6 +35,7 @@ class GuidedDischargePage extends StatefulWidget {
   final AiRecorder Function() recorder;
   final PendingAiDraftStore? store;
   final AiTrack track;
+  final Future<void> Function(Iterable<File> files) deleteCopies;
 
   @override
   State<GuidedDischargePage> createState() => _GuidedDischargePageState();
@@ -47,6 +50,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   List<GuidedPrompt> _prompts = const [];
   final Set<int> _ticked = {};
   File? _audio;
+  bool _busy = false;
   String? _error;
 
   @override
@@ -74,8 +78,19 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
     }
   }
 
+  @override
+  void dispose() {
+    if (!_busy) unawaited(widget.deleteCopies([?_audio]));
+    super.dispose();
+  }
+
   Future<void> _send(File audio) async {
+    final previous = _audio;
+    if (previous != null && previous.path != audio.path) {
+      unawaited(widget.deleteCopies([previous]));
+    }
     _audio = audio;
+    _busy = true;
     // No partial transcript yet: every prompt is ticked at the end.
     setState(() {
       _ticked.addAll(List.generate(_prompts.length, (i) => i));
@@ -107,6 +122,9 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
         _state = _G.sendFailed;
         _error = centersErrorText(context, e);
       });
+    } finally {
+      _busy = false;
+      if (!mounted) unawaited(widget.deleteCopies([audio]));
     }
   }
 
