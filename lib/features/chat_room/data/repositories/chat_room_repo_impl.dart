@@ -66,6 +66,7 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
     List<File> voices = const [],
     List<int> voiceDurationsSeconds = const [],
     List<File> files = const [],
+    String? clientId,
     CancelToken? cancelToken,
   }) {
     // Honor cancel before/after the shared API delay so a tap on cancel
@@ -81,6 +82,7 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
         voices: voices,
         voiceDurationsSeconds: voiceDurationsSeconds,
         files: files,
+        clientId: clientId,
         cancelToken: cancelToken,
       ),
       cancelToken: cancelToken,
@@ -175,12 +177,14 @@ class ChatRoomRepositoryImpl extends ChatRoomRepository {
     required String query,
     int page = 1,
     int perPage = 30,
+    int? conversationId,
   }) {
     return _guard(
       () => chatRoomRemoteDataSource.searchMessages(
         query: query,
         page: page,
         perPage: perPage,
+        conversationId: conversationId,
       ),
     );
   }

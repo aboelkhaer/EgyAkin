@@ -265,7 +265,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
           style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
         ),
         content: Text(
-          context.tr(AppStrings.groupChat),
+          context.tr(AppStrings.leaveGroupQuestion),
           style: TextStyle(fontSize: 12.sp),
         ),
         actions: [

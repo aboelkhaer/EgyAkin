@@ -21,6 +21,32 @@ class DioFactory {
   /// of the system's own limit of a minute or more.
   static const _connectTimeout = Duration(seconds: 20);
 
+  /// How long to wait for the server's answer. A save gets longer than a read:
+  /// giving up on it early invites a second one.
+  static const _readTimeout = Duration(seconds: 30);
+  static const _saveTimeout = Duration(seconds: 60);
+
+  /// Uploads, and the calls below.
+  static const _slowTimeout = Duration(seconds: AppStrings.apiTimeOut);
+
+  /// Calls the server really takes long to answer: reading a voice note or a
+  /// photo and the AI opinion, making a PDF or an Excel file, and looking a
+  /// doctor's papers up in PubMed.
+  static final _slowCalls = RegExp(
+    '/(AIconsultation|ai-form|ai-draft|generatePDF|exportFilteredPatients|'
+    r'report|research/me/export|certificates|me/papers)(/|$)',
+  );
+
+  static Duration _answerTimeout(RequestOptions options) {
+    final data = options.data;
+    if (data is FormData && data.files.isNotEmpty) return _slowTimeout;
+    if (_slowCalls.hasMatch(options.uri.path)) return _slowTimeout;
+    // The browser counts until the whole answer is in, so a big list on a
+    // slow line needs the longer one.
+    if (options.method.toUpperCase() == 'GET' && !kIsWeb) return _readTimeout;
+    return _saveTimeout;
+  }
+
   /// The generated client writes its own host in every address (and passes it
   /// as the base): [ApiEndPoint.baseUrl] decides instead.
   static void _useOneHost(RequestOptions options) {
@@ -77,10 +103,9 @@ class DioFactory {
 
         // Browser XHR only applies sendTimeout while uploading a body; setting
         // it on GET/HEAD dumps a Dio warning on every call.
-        options.sendTimeout = options.data == null
-            ? null
-            : const Duration(seconds: AppStrings.apiTimeOut);
-        options.receiveTimeout = const Duration(seconds: AppStrings.apiTimeOut);
+        final answerTimeout = _answerTimeout(options);
+        options.sendTimeout = options.data == null ? null : answerTimeout;
+        options.receiveTimeout ??= answerTimeout;
 
         return handler.next(options);
       },

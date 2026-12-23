@@ -142,6 +142,7 @@ class _Repo extends Fake implements ChatRoomRepository {
     List<File> voices = const [],
     List<int> voiceDurationsSeconds = const [],
     List<File> files = const [],
+    String? clientId,
     CancelToken? cancelToken,
   }) async {
     sent.add(content);

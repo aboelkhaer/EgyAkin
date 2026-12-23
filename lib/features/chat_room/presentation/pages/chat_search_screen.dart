@@ -43,6 +43,10 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
   String? _error;
   int _page = 1;
   bool _hasMore = false;
+
+  /// Moves on with every change of the text, so a slow answer for an older
+  /// text is dropped.
+  int _searchGeneration = 0;
   final List<ChatMessageSearchHit> _hits = [];
 
   ChatRoomRepository get _repo => GetIt.I<ChatRoomRepository>();
@@ -75,12 +79,14 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
   void _onQueryChanged(String value) {
     setState(() => _query = value);
     _debounce?.cancel();
+    _searchGeneration++;
     final q = value.trim();
     if (q.length < 2) {
       setState(() {
         _hits.clear();
         _error = null;
         _loading = false;
+        _loadingMore = false;
         _hasMore = false;
         _page = 1;
       });
@@ -128,10 +134,12 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       return;
     }
 
+    final generation = reset ? ++_searchGeneration : _searchGeneration;
     final page = reset ? 1 : _page + 1;
     setState(() {
       if (reset) {
         _loading = true;
+        _loadingMore = false;
         _error = null;
       } else {
         _loadingMore = true;
@@ -142,8 +150,9 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       query: q,
       page: page,
       perPage: 40,
+      conversationId: widget.conversationId,
     );
-    if (!mounted) return;
+    if (!mounted || generation != _searchGeneration) return;
 
     result.fold(
       (failure) {

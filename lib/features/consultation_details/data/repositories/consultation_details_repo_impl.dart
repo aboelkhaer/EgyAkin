@@ -30,13 +30,18 @@ class ConsultationDetailsRepositoryImpl extends ConsultationDetailsRepository {
   @override
   Future<Either<Failure, AddConsultationReplyModelResponse>>
       addConsultationReply(
-          {required String consultationId, required String reply}) async {
+          {required String consultationId,
+          required String reply,
+          String? clientId}) async {
     if (await networkInfo.isConnected) {
       try {
         await Future.delayed(const Duration(
             milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
         final response = await consultationDetailsDataSource
-            .addConsultationReply(consultationId: consultationId, reply: reply);
+            .addConsultationReply(
+                consultationId: consultationId,
+                reply: reply,
+                clientId: clientId);
         return Right(response);
       } catch (error) {
         debugPrint(error.toString());

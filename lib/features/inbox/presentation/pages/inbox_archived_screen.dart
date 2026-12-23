@@ -52,6 +52,15 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
     setState(() => _loading = false);
   }
 
+  /// Near the end of the list: read the next archived chats.
+  bool _onListMoved(ScrollMetrics metrics) {
+    if (metrics.axis == Axis.vertical &&
+        metrics.pixels >= metrics.maxScrollExtent - 240) {
+      unawaited(_requireCubit.loadMoreArchivedThreads());
+    }
+    return false;
+  }
+
   InboxCubit get _requireCubit =>
       _cubit ?? context.read<InboxCubit>();
 
@@ -166,55 +175,68 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
               return RefreshIndicator(
                 color: primary,
                 onRefresh: _load,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-                  children: [
-                    InboxGroupedThreadsCard(
-                      threads: threads,
-                      isDark: isDark,
-                      primary: primary,
-                      isArchivedList: true,
-                      onThreadTap: _openThread,
-                      onArchive: _unarchive,
-                      onToggleRead: _toggleRead,
-                      onTogglePin: _togglePin,
-                      emptyPlaceholder: Padding(
-                        padding: EdgeInsets.only(top: 120.h),
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.archive_outlined,
-                              size: 42.sp,
-                              color: subtitle,
-                            ),
-                            SizedBox(height: 12.h),
-                            Text(
-                              context.tr(AppStrings.noArchivedChats),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: title,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(height: 6.h),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20.w),
-                              child: Text(
-                                context.tr(AppStrings.noArchivedChatsSubtitle),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (n) => _onListMoved(n.metrics),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) => _onListMoved(n.metrics),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                      children: [
+                        InboxGroupedThreadsCard(
+                          threads: threads,
+                          isDark: isDark,
+                          primary: primary,
+                          isArchivedList: true,
+                          onThreadTap: _openThread,
+                          onArchive: _unarchive,
+                          onToggleRead: _toggleRead,
+                          onTogglePin: _togglePin,
+                          emptyPlaceholder: Padding(
+                            padding: EdgeInsets.only(top: 120.h),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.archive_outlined,
+                                  size: 42.sp,
                                   color: subtitle,
-                                  fontSize: 12.sp,
                                 ),
-                              ),
+                                SizedBox(height: 12.h),
+                                Text(
+                                  context.tr(AppStrings.noArchivedChats),
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: title,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(height: 6.h),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                  child: Text(
+                                    context.tr(AppStrings.noArchivedChatsSubtitle),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: subtitle,
+                                      fontSize: 12.sp,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                        if (cubit.hasMoreArchived)
+                          Padding(
+                            padding: EdgeInsets.only(top: 16.h),
+                            child: Center(
+                              child: CircularProgressIndicator(color: primary),
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               );
             },

@@ -45,7 +45,8 @@ class ConsultationDetailsScreen extends StatefulWidget {
 }
 
 class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
-  /// Desktop reply box; the phone box keeps its own field.
+  /// The reply box, on a phone and on desktop. It is only emptied once the
+  /// reply is sent.
   final TextEditingController _replyController = TextEditingController();
 
   @override
@@ -558,8 +559,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     isDark: isDark,
                                     primary: primary,
                                     isSending: isSendingConsultation,
-                                    showSend: newConsultationValue.trim() !=
-                                        AppStrings.empty,
+                                    controller: _replyController,
                                     onChanged: (val) {
                                       cubit.newConsultation = val;
                                       cubit.newConsultationValueChanged(val);
@@ -567,7 +567,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     onSend: () => _onSendReply(
                                       cubit: cubit,
                                       consultDetails: consultDetails,
-                                      reply: newConsultationValue,
+                                      reply: _replyController.text,
                                     ),
                                   ),
                                 ),
@@ -1132,7 +1132,7 @@ class _ReplyComposer extends StatelessWidget {
   final bool isDark;
   final Color primary;
   final bool isSending;
-  final bool showSend;
+  final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onSend;
 
@@ -1140,7 +1140,7 @@ class _ReplyComposer extends StatelessWidget {
     required this.isDark,
     required this.primary,
     required this.isSending,
-    required this.showSend,
+    required this.controller,
     required this.onChanged,
     required this.onSend,
   });
@@ -1172,7 +1172,21 @@ class _ReplyComposer extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 2.h),
           child: Row(
             children: [
-              if (isSending)
+              Expanded(
+                child: CustomTextFormField(
+                  title: context.tr(AppStrings.writeConsultation),
+                  textFormFieldController: controller,
+                  enabled: !isSending,
+                  textInputType: TextInputType.text,
+                  enableSuggestions: true,
+                  onChanged: onChanged,
+                  onFieldSubmitted: (_) {},
+                  textInputAction: TextInputAction.done,
+                  validator: (_) => null,
+                ),
+              ),
+              if (isSending) ...[
+                SizedBox(width: 8.w),
                 SizedBox(
                   width: 28.w,
                   height: 28.w,
@@ -1180,40 +1194,34 @@ class _ReplyComposer extends StatelessWidget {
                     strokeWidth: 2.2,
                     color: primary,
                   ),
-                )
-              else
-                Expanded(
-                  child: CustomTextFormField(
-                    title: context.tr(AppStrings.writeConsultation),
-                    textInputType: TextInputType.text,
-                    enableSuggestions: true,
-                    onChanged: onChanged,
-                    onFieldSubmitted: (_) {},
-                    textInputAction: TextInputAction.done,
-                    validator: (_) => null,
-                  ),
                 ),
-              if (!isSending && showSend) ...[
-                SizedBox(width: 8.w),
-                Material(
-                  color: primary,
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: InkWell(
-                    onTap: onSend,
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: SizedBox(
-                      width: 42.w,
-                      height: 42.w,
-                      child: Icon(
-                        Icons.send_rounded,
-                        size: 18.sp,
-                        color: Colors.white,
-                        textDirection: Directionality.of(context),
-                      ),
-                    ),
-                  ),
+              ] else
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller,
+                  builder: (context, value, _) => value.text.trim().isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: EdgeInsetsDirectional.only(start: 8.w),
+                          child: Material(
+                            color: primary,
+                            borderRadius: BorderRadius.circular(12.r),
+                            child: InkWell(
+                              onTap: onSend,
+                              borderRadius: BorderRadius.circular(12.r),
+                              child: SizedBox(
+                                width: 42.w,
+                                height: 42.w,
+                                child: Icon(
+                                  Icons.send_rounded,
+                                  size: 18.sp,
+                                  color: Colors.white,
+                                  textDirection: Directionality.of(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
-              ],
             ],
           ),
         ),

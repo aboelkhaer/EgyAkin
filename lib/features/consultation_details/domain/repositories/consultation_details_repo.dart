@@ -11,6 +11,7 @@ abstract class ConsultationDetailsRepository {
       addConsultationReply({
     required String consultationId,
     required String reply,
+    String? clientId,
   });
 
   Future<Either<Failure, LockOrUnlockConsultationModelResponse>>

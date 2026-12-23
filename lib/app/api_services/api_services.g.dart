@@ -1762,12 +1762,18 @@ class _ApiServices implements ApiServices {
   @override
   Future<AddConsultationReplyModelResponse> addConsultationReply(
     String consultationId,
-    String reply,
-  ) async {
+    String reply, {
+    String? clientId,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
-    final _data = {'reply': reply};
+    final _data = {
+      'reply': reply,
+      'client_id': clientId,
+    };
+    _data.removeWhere((k, v) => v == null);
     final _options = _setStreamType<AddConsultationReplyModelResponse>(Options(
       method: 'PUT',
       headers: _headers,
@@ -4623,6 +4629,7 @@ class _ApiServices implements ApiServices {
     List<MultipartFile> voices,
     List<String> voiceDurations,
     List<MultipartFile> files,
+    String? clientId,
     CancelToken? cancelToken,
   ) async {
     final _extra = <String, dynamic>{};
@@ -4658,6 +4665,12 @@ class _ApiServices implements ApiServices {
       _data.fields.add(MapEntry('voice_durations[]', i));
     });
     _data.files.addAll(files.map((i) => MapEntry('files[]', i)));
+    if (clientId != null) {
+      _data.fields.add(MapEntry(
+        'client_id',
+        clientId,
+      ));
+    }
     final _options = _setStreamType<ChatMessageEnvelopeModelResponse>(Options(
       method: 'POST',
       headers: _headers,
@@ -4985,14 +4998,17 @@ class _ApiServices implements ApiServices {
   Future<ChatMessageSearchModelResponse> searchChatMessages(
     String query,
     int page,
-    int perPage,
-  ) async {
+    int perPage, {
+    int? conversationId,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'q': query,
       r'page': page,
       r'per_page': perPage,
+      r'conversation_id': conversationId,
     };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ChatMessageSearchModelResponse>(Options(

@@ -17,6 +17,11 @@ class ChatPendingSendStore {
 
   final Map<String, Map<String, ChatPendingSendEntry>> _byChat = {};
 
+  /// The last save of each message. A slower, older save must not put back a
+  /// message that was changed or sent in the meantime.
+  final Map<String, int> _lastSave = {};
+  int _saves = 0;
+
   /// Shared across cubit instances so leaving mid-upload doesn't double-send.
   final Set<String> _inFlightTempIds = {};
 
@@ -139,13 +144,22 @@ class ChatPendingSendStore {
     final key = _chatKey(chatType, contextId);
     final map = _byChat.putIfAbsent(key, () => {});
     map[entry.tempId] = entry;
-    unawaited(_saveDurable(chatType: chatType, contextId: contextId, entry: entry));
+    final save = _lastSave[entry.tempId] = ++_saves;
+    unawaited(
+      _saveDurable(
+        chatType: chatType,
+        contextId: contextId,
+        entry: entry,
+        save: save,
+      ),
+    );
   }
 
   Future<void> _saveDurable({
     required String chatType,
     required int contextId,
     required ChatPendingSendEntry entry,
+    required int save,
   }) async {
     if (kIsWeb) return;
     try {
@@ -169,6 +183,7 @@ class ChatPendingSendStore {
         kind: 'files',
         sources: entry.files,
       );
+      if (_lastSave[entry.tempId] != save) return;
       final durable = entry.copyWithFiles(
         images: images,
         voices: voices,
@@ -189,6 +204,7 @@ class ChatPendingSendStore {
   }) {
     final key = _chatKey(chatType, contextId);
     _byChat[key]?.remove(tempId);
+    _lastSave.remove(tempId);
     unawaited(_removeDurable(chatKey: key, tempId: tempId));
   }
 
@@ -224,6 +240,7 @@ class ChatPendingSendStore {
   Future<void> clearAll() async {
     await ensureLoaded();
     _byChat.clear();
+    _lastSave.clear();
     _inFlightTempIds.clear();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -260,6 +277,10 @@ class ChatPendingSendStore {
 
 class ChatPendingSendEntry {
   final String tempId;
+
+  /// What the server knows this message by: every copy sent with the same
+  /// id is kept as one message.
+  final String clientId;
   final String previewText;
   final String timeLabel;
   final ChatMessageStatus status;
@@ -283,7 +304,8 @@ class ChatPendingSendEntry {
     this.files = const [],
     this.voiceDurationsMs = const [],
     this.replyToId,
-  });
+    String? clientId,
+  }) : clientId = clientId ?? tempId;
 
   ChatPendingSendEntry copyWithStatus(ChatMessageStatus status) {
     return ChatPendingSendEntry(
@@ -298,6 +320,7 @@ class ChatPendingSendEntry {
       files: files,
       voiceDurationsMs: voiceDurationsMs,
       replyToId: replyToId,
+      clientId: clientId,
     );
   }
 
@@ -305,6 +328,7 @@ class ChatPendingSendEntry {
     ChatMessageStatus? status,
     String? timeLabel,
     DateTime? createdAt,
+    String? clientId,
   }) {
     return ChatPendingSendEntry(
       tempId: tempId,
@@ -318,6 +342,7 @@ class ChatPendingSendEntry {
       files: files,
       voiceDurationsMs: voiceDurationsMs,
       replyToId: replyToId,
+      clientId: clientId ?? this.clientId,
     );
   }
 
@@ -338,11 +363,13 @@ class ChatPendingSendEntry {
       files: files ?? this.files,
       voiceDurationsMs: voiceDurationsMs,
       replyToId: replyToId,
+      clientId: clientId,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'tempId': tempId,
+        'clientId': clientId,
         'previewText': previewText,
         'timeLabel': timeLabel,
         'status': status.name,
@@ -390,6 +417,7 @@ class ChatPendingSendEntry {
               .toList(growable: false) ??
           const [],
       replyToId: (json['replyToId'] as num?)?.toInt(),
+      clientId: json['clientId'] as String?,
     );
   }
 

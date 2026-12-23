@@ -20,6 +20,12 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
   static ConsultationDetailsCubit get(context) => BlocProvider.of(context);
   String newConsultation = '';
 
+  /// The reply that is not in yet and the id it goes with. A second try with
+  /// the same text keeps the id, so a reply whose answer was lost on the way
+  /// is not posted twice.
+  String? _unsentReply;
+  String? _unsentReplyId;
+
   getConsultationDetails(String consultationId) async {
     emit(const ConsultationDetailsState.loading());
 
@@ -55,6 +61,10 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
 
   addConsultationReply(
       {required String consultationId, required String reply}) async {
+    if (_unsentReply != reply) {
+      _unsentReply = reply;
+      _unsentReplyId = 'reply_${DateTime.now().microsecondsSinceEpoch}';
+    }
     emit(
       state.maybeMap(
         orElse: () => state,
@@ -71,7 +81,9 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
 
     final result = await _addConsultationReplyUsecase.execute(
         AddConsultationReplyUsecaseInput(
-            consultationId: consultationId, reply: reply));
+            consultationId: consultationId,
+            reply: reply,
+            clientId: _unsentReplyId));
     result.fold(
       (l) {
         emit(
@@ -89,6 +101,7 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
         );
       },
       (r) async {
+        _unsentReply = null;
         emit(
           state.maybeMap(
             orElse: () => state,
@@ -116,7 +129,7 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
         value.isSendedConsultation,
         '',
         true,
-        false,
+        value.isLocked,
       ),
     ));
     final result = await _lockOrUnlockConsultationUsecase.execute(
@@ -136,7 +149,7 @@ class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
             value.isSendedConsultation,
             l.message,
             false,
-           false,
+            value.isLocked,
           ),
         ));
       },

@@ -32,7 +32,11 @@ class _PendingSendPayload {
   final List<int> voiceDurationsMs;
   final int? replyToId;
 
+  /// Sent with every copy of this message, so the server keeps one.
+  final String clientId;
+
   const _PendingSendPayload({
+    required this.clientId,
     this.text,
     this.shownText,
     this.images = const [],
@@ -44,6 +48,17 @@ class _PendingSendPayload {
 
   bool get hasAttachments =>
       images.isNotEmpty || voices.isNotEmpty || files.isNotEmpty;
+
+  _PendingSendPayload withClientId(String clientId) => _PendingSendPayload(
+        clientId: clientId,
+        text: text,
+        shownText: shownText,
+        images: images,
+        voices: voices,
+        files: files,
+        voiceDurationsMs: voiceDurationsMs,
+        replyToId: replyToId,
+      );
 }
 
 /// Watches for a server message that still arrived after the user cancelled
@@ -756,6 +771,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
               ? ChatMessageStatus.pending
               : entry.status);
       _pendingSends[entry.tempId] = _PendingSendPayload(
+        clientId: entry.clientId,
         text: entry.text,
         shownText: entry.text == null ? null : entry.previewText,
         images: entry.images,
@@ -862,8 +878,35 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
         files: payload.files,
         voiceDurationsMs: payload.voiceDurationsMs,
         replyToId: payload.replyToId,
+        clientId: payload.clientId,
       ),
     );
+  }
+
+  /// The server's copy of a cancelled send is deleted for everyone, so the
+  /// next try is a new message: under the old id the server would answer with
+  /// the copy that is on its way out.
+  void _sendAsNewMessage(String tempId) {
+    final payload = _pendingSends[tempId];
+    if (payload == null) return;
+    final clientId = 'local_${DateTime.now().microsecondsSinceEpoch}';
+    _pendingSends[tempId] = payload.withClientId(clientId);
+
+    final contextId = _contextId;
+    final chatType = _chatType;
+    if (contextId == null || chatType == null) return;
+    for (final entry in ChatPendingSendStore.instance.entriesFor(
+      chatType: chatType,
+      contextId: contextId,
+    )) {
+      if (entry.tempId != tempId) continue;
+      ChatPendingSendStore.instance.save(
+        chatType: chatType,
+        contextId: contextId,
+        entry: entry.copyWith(clientId: clientId),
+      );
+      break;
+    }
   }
 
   void _updatePersistedStatus(String tempId, ChatMessageStatus status) {
@@ -2330,6 +2373,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
           );
 
     _pendingSends[tempId] = _PendingSendPayload(
+      clientId: tempId,
       text: hasContent ? sentText?.trim() ?? trimmed : null,
       shownText: hasContent ? trimmed : null,
       images: List<File>.from(images),
@@ -2596,6 +2640,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
 
   void _armCancelledSendWatch(String tempId, _PendingSendPayload payload) {
     if (!payload.hasAttachments) return;
+    _sendAsNewMessage(tempId);
     _cancelledSendWatches[tempId] = _CancelledSendWatch(
       until: DateTime.now().add(const Duration(seconds: 25)),
       imageCount: payload.images.length,
@@ -2798,6 +2843,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
         voices: payload.voices,
         voiceDurationsSeconds: _voiceDurationsSecondsForPayload(payload),
         files: payload.files,
+        clientId: payload.clientId,
         cancelToken: cancelToken,
       );
 
@@ -2826,6 +2872,7 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
         });
         if (serverMessageId != null) {
           _cancelledSendWatches.remove(tempId);
+          _sendAsNewMessage(tempId);
           if (serverConversationId != null) {
             _conversationId ??= serverConversationId;
           }
@@ -3042,9 +3089,15 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
                   uploadProgress: null,
                 );
               }
+              // A copy sent before the answer was lost can already be in the
+              // list, when the list was read again in between.
               _messages = [
                 for (var i = 0; i < _messages.length; i++)
-                  if (i == idx) mapped else _messages[i],
+                  if (i == idx)
+                    mapped
+                  else if (_messages[i].id != mapped.id &&
+                      _messages[i].clientTempId != tempId)
+                    _messages[i],
               ];
             } else if (!_rawMessages.any((m) => m.id == message.id)) {
               _messages = [..._messages, mapped];
@@ -3054,11 +3107,13 @@ class ChatRoomCubit extends Cubit<ChatRoomState> {
               _rawMessages = [..._rawMessages, message];
             }
 
-            _notifyInboxPreview(
-              previewText,
-              previewCount: previewCount,
-              messageId: message.id,
-            );
+            if (message.isDeleted != true) {
+              _notifyInboxPreview(
+                previewText,
+                previewCount: previewCount,
+                messageId: message.id,
+              );
+            }
             // Peer already has this conversation channel open → delivered.
             if (_peerIsInThisConversation() &&
                 mapped.status == ChatMessageStatus.sent) {

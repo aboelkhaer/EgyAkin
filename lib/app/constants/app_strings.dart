@@ -407,6 +407,8 @@ class AppStrings {
   static const String groupInvitationsWithNewLine = 'Group\nInvitations';
   static const String allGroups = 'All Groups';
   static const String leaveGroup = 'Leave Group';
+  static const String leaveGroupQuestion =
+      'Do you want to leave this group? You will not get its messages anymore.';
   static const String deleteGroup = 'Delete Group';
   static const String fromMembers = 'FromMembers';
   static const String created = 'Created';

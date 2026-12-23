@@ -24,6 +24,7 @@ abstract class ChatRoomDataSource {
     List<File> voices,
     List<int> voiceDurationsSeconds,
     List<File> files,
+    String? clientId,
     CancelToken? cancelToken,
   });
 
@@ -64,6 +65,7 @@ abstract class ChatRoomDataSource {
     required String query,
     int page = 1,
     int perPage = 30,
+    int? conversationId,
   });
 
   Future<ChatConversationEnvelopeModelResponse> createGroup({
@@ -182,6 +184,7 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
     List<File> voices = const [],
     List<int> voiceDurationsSeconds = const [],
     List<File> files = const [],
+    String? clientId,
     CancelToken? cancelToken,
   }) async {
     return _apiServices.sendChatMessage(
@@ -194,6 +197,7 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
       await LocalFiles.toVoiceMultipartList(voices),
       voiceDurationsSeconds.map((s) => s.toString()).toList(growable: false),
       await LocalFiles.toMultipartList(files),
+      clientId,
       cancelToken,
     );
   }
@@ -295,8 +299,14 @@ class ChatRoomDataSourceImpl implements ChatRoomDataSource {
     required String query,
     int page = 1,
     int perPage = 30,
+    int? conversationId,
   }) {
-    return _apiServices.searchChatMessages(query, page, perPage);
+    return _apiServices.searchChatMessages(
+      query,
+      page,
+      perPage,
+      conversationId: conversationId,
+    );
   }
 
   @override
