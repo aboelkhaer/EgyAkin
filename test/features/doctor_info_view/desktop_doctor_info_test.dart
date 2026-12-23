@@ -7,17 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 final _widths = ValueVariant<double>({652, 1000, 1440});
 
 class _FakeInfo extends Fake implements GetDoctorInfoViewUsecase {
+  _FakeInfo(this.patientCount);
+
+  final String? patientCount;
+
   @override
   Future<Either<Failure, DoctorInfoViewModelResponse>> execute(
     String doctorId,
   ) async =>
-      const Right(
+      Right(
         DoctorInfoViewModelResponse(
-          patientCount: '128',
+          patientCount: patientCount,
           scoreValue: '92',
           postsCount: '14',
           savedPostsCount: '3',
-          data: DoctorModel(
+          data: const DoctorModel(
             id: 42,
             firstName: 'Sara',
             lastName: 'Elhosary',
@@ -47,12 +51,16 @@ class _FakeVerify extends Fake implements VerifyUserEmailUsecase {}
 
 class _FakeHome extends Fake implements HomeCubit {}
 
-Future<void> _pump(WidgetTester tester, {required String doctorId}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  required String doctorId,
+  String? patientCount = '128',
+}) async {
   tester.view.physicalSize = Size(_widths.currentValue!, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final cubit = DoctorInfoViewCubit(
-    _FakeInfo(),
+    _FakeInfo(patientCount),
     _FakeAchievements(),
     _FakeSyndicate(),
     _FakeBlock(),
@@ -106,6 +114,17 @@ void main() {
     expect(find.text('128'), findsOneWidget);
     expect(find.text(AppStrings.information), findsOneWidget);
     expect(find.text(AppStrings.achievements), findsOneWidget);
+  }, variant: _widths);
+
+  // API v4 answers null for a doctor who keeps their research numbers private.
+  testWidgets('no patients tile when the server gives no count', (
+    tester,
+  ) async {
+    await _pump(tester, doctorId: '42', patientCount: null);
+    expect(find.text(AppStrings.patients), findsNothing);
+    expect(find.text('92'), findsOneWidget);
+    expect(find.byKey(const ValueKey('doctor-metric-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('doctor-metric-3')), findsNothing);
   }, variant: _widths);
 
   testWidgets('own profile shows Edit instead of Message', (tester) async {

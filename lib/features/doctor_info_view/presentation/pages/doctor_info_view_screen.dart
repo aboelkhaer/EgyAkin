@@ -1061,11 +1061,12 @@ class _MetricsRail extends StatelessWidget {
         );
 
         return <_MetricItem>[
-          if (verified)
+          // Null when this doctor keeps their research numbers private.
+          if (verified && doctorInfo?.patientCount != null)
             _MetricItem(
               icon: Icons.people_alt_rounded,
               accent: const Color(0xFFD2566A),
-              value: doctorInfo?.patientCount?.toString() ?? '0',
+              value: doctorInfo!.patientCount!,
               label: context.tr(AppStrings.patients),
               onTap: () {
                 navigatorKey.currentState?.pushNamed(
@@ -1077,7 +1078,7 @@ class _MetricsRail extends StatelessWidget {
                     currentDoctorPoints: currentDoctorPoints,
                     isSyndicateCardRequired: isSyndicateCardRequired,
                     doctorFirstName:
-                        doctorInfo?.data?.firstName?.toString() ?? '',
+                        doctorInfo.data?.firstName?.toString() ?? '',
                     currentDoctorRole: currentDoctorRole,
                     homeDataModel: homeDataModel,
                   ),
