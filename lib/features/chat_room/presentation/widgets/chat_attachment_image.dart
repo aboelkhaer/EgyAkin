@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:path_provider/path_provider.dart';
@@ -59,6 +60,20 @@ Map<String, String>? chatProtectedFileHeadersIfCached({
 
 /// Browsers have no temp directory: downloads stay in memory as blob URLs.
 final Map<String, File> _webChatFiles = {};
+const _maxWebChatFiles = 50;
+
+void _keepWebChatFile(String key, File file) {
+  _webChatFiles[key] = file;
+  trimOldest(_webChatFiles, _maxWebChatFiles).forEach(LocalFiles.releaseBytes);
+}
+
+/// Forgets the previous doctor's chat downloads and session on sign-out.
+void clearChatFilesOnSignOut() {
+  _webChatFiles.values.forEach(LocalFiles.releaseBytes);
+  _webChatFiles.clear();
+  _cachedChatProtectedFileHeaders = null;
+  _cachedChatProtectedFileToken = null;
+}
 
 /// Downloads a signed `/chat/files/{id}` URL with Bearer auth (same as images /
 /// voice). Caches by [cacheId] under the temp directory.
@@ -89,7 +104,12 @@ Future<File> downloadChatProtectedFile({
   }
 
   final headers = await chatProtectedFileHeaders(accept: accept);
-  final dio = Dio();
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: kIsWeb ? null : const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 60),
+    ),
+  );
   final response = await dio.get<List<int>>(
     url,
     options: Options(
@@ -127,11 +147,13 @@ Future<File> downloadChatProtectedFile({
   }
   final safeName = _safeFileBaseName(originalName) ?? cacheId;
   if (dir == null) {
-    return _webChatFiles[webKey] = LocalFiles.fromBytes(
+    final file = LocalFiles.fromBytes(
       Uint8List.fromList(bytes),
       name: '${safeName}_$cacheId$ext',
       mimeType: response.headers.value('content-type') ?? mimeType,
     );
+    _keepWebChatFile(webKey, file);
+    return file;
   }
   final out = File('${dir.path}/${filePrefix}_${safeName}_$cacheId$ext');
   await out.writeAsBytes(bytes, flush: true);

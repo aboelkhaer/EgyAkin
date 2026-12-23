@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:metadata_fetch/metadata_fetch.dart';
 import '../../../exports.dart';
 
@@ -118,6 +119,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
     try {
       final metadata = await MetadataFetch.extract(widget.url);
       _metadataCache[widget.url] = metadata;
+      trimOldest(_metadataCache, 200);
 
       if (metadata != null && _hasValidMetadata(metadata)) {
         _setMetadata(metadata);

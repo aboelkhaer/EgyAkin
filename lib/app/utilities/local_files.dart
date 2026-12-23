@@ -57,6 +57,9 @@ abstract final class LocalFiles {
     return bytes;
   }
 
+  /// Web only: drops the in-memory copy of [file]. Its blob URL still works.
+  static void releaseBytes(File file) => _webBytes.remove(file.path);
+
   static Future<int> length(File file) async {
     if (!kIsWeb) return file.length();
     final cached = _webBytes[file.path];

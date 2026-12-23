@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:any_link_preview/any_link_preview.dart';
+import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_attachment_image.dart';
 import 'package:http/http.dart' as http;
@@ -367,6 +368,7 @@ Future<ChatLinkMeta?> fetchChatLinkMeta(String url) async {
   final resolved = (meta ?? const ChatLinkMeta())
       .merge(_fallbackMeta(url));
   chatLinkMetaCache[url] = resolved;
+  trimOldest(chatLinkMetaCache, 200);
   return resolved;
 }
 

@@ -14,6 +14,10 @@ class ChatVoicePlayedCache {
 
   static const _prefsKey = 'chat_voice_played_keys_v1';
 
+  /// The list is saved whole on every play, so the oldest ones drop off.
+  @visibleForTesting
+  static const maxKept = 2000;
+
   static final Set<String> _played = {};
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
   static Future<void>? _loadFuture;
@@ -65,6 +69,9 @@ class ChatVoicePlayedCache {
     if (key == 'unknown') return;
     unawaited(ensureLoaded().then((_) {
       if (!_played.add(key)) return;
+      while (_played.length > maxKept) {
+        _played.remove(_played.first);
+      }
       _bumpRevision();
       unawaited(_persist());
     }));
