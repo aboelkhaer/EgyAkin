@@ -673,7 +673,10 @@ class _StateChip extends StatelessWidget {
               ),
             ),
             if (onClear != null)
-              InkResponse(
+              Semantics(
+                button: true,
+                label: context.tr('Remove'),
+                child: InkResponse(
                 onTap: onClear,
                 radius: 16,
                 child: Padding(
@@ -685,6 +688,7 @@ class _StateChip extends StatelessWidget {
                     semanticLabel: context.tr('Clear'),
                   ),
                 ),
+              ),
               ),
           ],
         ),

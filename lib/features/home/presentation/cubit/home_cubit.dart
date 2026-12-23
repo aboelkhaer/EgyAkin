@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -19,6 +20,8 @@ import 'package:egy_akin/app/shared/functions/app_update_message_utils.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
 import 'package:egy_akin/app/shared/functions/reduce_image_resolution.dart';
 import 'package:egy_akin/app/utilities/base_usecase.dart';
+import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
+import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
 import 'dart:convert';
 import 'package:egy_akin/features/authentication/data/models/authentication_model_response.dart';
@@ -39,7 +42,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:persistent_bottom_nav_bar/persistent_tab_view.dart';
 
-class HomeCubit extends Cubit<HomeState> {
+class HomeCubit extends SafeCubit<HomeState> {
   HomeCubit(
     this._getHomeUsecase,
     this._uploadSyndicateCardUsecase,
@@ -798,7 +801,7 @@ class HomeCubit extends Cubit<HomeState> {
         debugPrint('getUserMe failed: ${l.message}');
         if (_isUnauthenticatedFailure(l)) {
           // Clears session + navigates once (Dio may also call this).
-          await signOutForUnUnauthenticated();
+          await signOutForUnUnauthenticated(ended: true);
         }
         return false;
       },
@@ -1199,7 +1202,9 @@ class HomeCubit extends Cubit<HomeState> {
     unawaited(clearNetworkImages());
   }
 
-  signOutForUnUnauthenticated() async {
+  /// Clears this session and opens Sign in. [ended]: the server ended it
+  /// while the doctor was using the app, so the sign-in screen says why.
+  Future<void> signOutForUnUnauthenticated({bool ended = false}) async {
     if (_signingOutUnauthInFlight) return;
     _signingOutUnauthInFlight = true;
     _endedByUnauth = true;
@@ -1231,12 +1236,25 @@ class HomeCubit extends Cubit<HomeState> {
         if (currentName == AppRoutes.signIn) return;
         nav.pushNamedAndRemoveUntil(AppRoutes.signIn, (route) => false);
       });
+      if (ended) _sayThatSignInEnded();
     } finally {
       // Allow a later login's getHome / another expiry after re-auth.
       Future<void>.delayed(const Duration(seconds: 2), () {
         _signingOutUnauthInFlight = false;
       });
     }
+  }
+
+  void _sayThatSignInEnded() {
+    // Over the sign-in screen, which opens on the next frame.
+    Future<void>.delayed(const Duration(milliseconds: 600), () {
+      final context = navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      customSnackBar(
+        context: context,
+        message: context.tr('Your sign-in has ended. Sign in again.'),
+      );
+    });
   }
 
   removeNotificationCount() {

@@ -776,7 +776,7 @@ class _HomeScreenState extends State<HomeScreen>
               currentDoctorModel: cubit.currentDoctorModel,
               homeDataModel: cubit.homeDataModel,
               currentDoctorPoints:
-                  cubit.doctorScore == null ? 0 : int.parse(cubit.doctorScore!),
+                  wholeNumber(cubit.doctorScore),
             );
           },
           loaded: (
@@ -797,7 +797,7 @@ class _HomeScreenState extends State<HomeScreen>
               homeDataModel: homeData,
               currentDoctorModel: cubit.currentDoctorModel,
               currentDoctorPoints:
-                  cubit.doctorScore == null ? 0 : int.parse(cubit.doctorScore!),
+                  wholeNumber(cubit.doctorScore),
               currentDoctorRole: homeData.role.toString(),
             );
           },
@@ -849,7 +849,7 @@ class _HomeScreenState extends State<HomeScreen>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 8.sp,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1471,7 +1471,7 @@ class _InboxUnreadBadgeIcon extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 8.sp,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

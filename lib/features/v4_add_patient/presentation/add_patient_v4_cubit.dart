@@ -58,6 +58,10 @@ abstract class AddPatientApi {
   });
 }
 
+/// A create without an ID that got no answer: it may have worked.
+const maybeCreatedMessage =
+    'The server did not answer. The file may have been created: look in your patients before you try again.';
+
 class AddPatientV4State {
   const AddPatientV4State({
     this.step = AddPatientV4Step.identity,
@@ -191,6 +195,17 @@ class AddPatientV4State {
 
   /// The server refuses a file without a case center.
   bool get centerValid => centerId != null;
+
+  /// Whether leaving loses work of the doctor. An ID alone does not count
+  /// (it is typed to look the patient up), nor what it filled in.
+  bool get hasTyped =>
+      createdId == null &&
+      (name.trim().isNotEmpty ||
+          (age.trim().isNotEmpty && !fromId.contains('age')) ||
+          (gender != null && !fromId.contains('gender')) ||
+          phone.trim().isNotEmpty ||
+          selected.isNotEmpty ||
+          consent != null);
 
   /// In the order of the screen; empty when nothing is missing.
   List<AddPatientMissing> get missing => [
@@ -783,9 +798,16 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           emit(
             state.copyWith(
               creating: false,
-              message: () => e.failure == PatientApiFailure.offline
-                  ? 'Saving needs internet'
-                  : (e.message ?? "Couldn't save. Try again."),
+              // An ID stops a second file for the same patient; without one
+              // a retry could make it.
+              message: () => state.noId && e.unanswered
+                  ? maybeCreatedMessage
+                  : switch (e.failure) {
+                      PatientApiFailure.offline => 'Saving needs internet',
+                      PatientApiFailure.signedOut =>
+                        'Your sign-in has ended. Sign in again.',
+                      _ => e.message ?? "Couldn't save. Try again.",
+                    },
             ),
           );
           final training = e.training;

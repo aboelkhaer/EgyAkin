@@ -35,6 +35,9 @@ class _Api implements AddPatientApi {
   final lookups = <String>[];
   Map<String, dynamic>? created;
   int createStatus = 201;
+
+  /// The request left, but no answer came.
+  bool createTimesOut = false;
   final uploads = <String>[];
 
   @override
@@ -103,6 +106,14 @@ class _Api implements AddPatientApi {
   @override
   Future<String> create(Map<String, dynamic> body) async {
     created = body;
+    if (createTimesOut) {
+      throw PatientApiException.fromDio(
+        DioException(
+          requestOptions: RequestOptions(path: '/'),
+          type: DioExceptionType.receiveTimeout,
+        ),
+      );
+    }
     return switch (createStatus) {
       409 => throw _http(409, 'patients-create-duplicate.json'),
       422 when invalidBody != null => throw PatientApiException.fromDio(
@@ -493,6 +504,30 @@ void main() {
         'The national ID must be 14 digits.',
       );
       expect(c.state.step, AddPatientV4Step.identity);
+      await c.close();
+    });
+
+    test('no answer: only a file without an ID may exist already', () async {
+      final api = _Api()..createTimesOut = true;
+      final c = _cubit(api);
+      await c.load();
+      expect(c.state.hasTyped, isFalse);
+      c.setId(_id);
+      await _settle();
+      expect(c.state.hasTyped, isFalse, reason: 'an ID only looks up');
+      _fillIdentity(c);
+      expect(c.state.hasTyped, isTrue);
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal)
+        ..goTo(AddPatientV4Step.consent);
+      await c.create();
+      expect(c.state.message, 'Saving needs internet');
+
+      c.setNoId(true);
+      await c.create();
+      expect(c.state.message, maybeCreatedMessage);
+      expect(c.state.creating, isFalse);
       await c.close();
     });
 

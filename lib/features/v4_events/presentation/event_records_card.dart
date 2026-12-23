@@ -32,6 +32,9 @@ class EventRecordsCard extends StatelessWidget {
           SnackBar(
             key: const ValueKey('record-deleted'),
             duration: cubit.undoWindow,
+            // With an action a bar stays by default, and this Undo does
+            // nothing once the window has passed.
+            persist: false,
             content: Text(context.tr('Record deleted')),
             action: SnackBarAction(
               label: context.tr('Undo'),
@@ -381,6 +384,9 @@ class _RecordSheetState extends State<RecordSheet> {
                     text: switch (state.error) {
                       'offline' => context.tr(
                         'Saving needs internet. Your answers stay here.',
+                      ),
+                      'signedOut' => context.tr(
+                        'Your sign-in has ended. Sign in again.',
                       ),
                       'invalid' => context.tr(
                         'Some answers were not saved. Check the marked fields.',

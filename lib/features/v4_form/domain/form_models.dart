@@ -979,6 +979,16 @@ typedef SavedAnswer = ({String questionId, String? instanceId});
 const answerNotSavedMessage =
     'Not saved: this question does not apply to this case now.';
 
+/// The same, where only an answer of another section that is not saved yet
+/// shows the question.
+const answerSaveFirstMessage =
+    'Not saved yet: save “{section}” first, then save this section again.';
+
+/// The server no longer accepts this sign-in (401 on a save). The unsaved
+/// answers of a patient file wait for the same doctor to sign in again.
+const signInEndedOnSaveMessage =
+    'Not saved: your sign-in has ended. Sign in again and open this file: your answers are kept.';
+
 /// A diagnosis code the server added because of a saved answer. The app
 /// must add it to the codes it holds: the next save of that list would
 /// otherwise take it off again.

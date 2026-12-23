@@ -314,9 +314,18 @@ class _SectionFormViewState extends State<SectionFormView> {
               onTap: openHistory,
             ),
         ],
-        serverMessage: switch (state.messages[widget.episodeId]?[q.id]?.text) {
+        serverMessage: switch (state.messages[widget.episodeId]?[q.id]) {
           null => null,
-          final text => context.tr(text),
+          FieldMessage(:final text, :final saveFirst) =>
+            context
+                .tr(text)
+                .replaceAll(
+                  '{section}',
+                  saveFirst?.nameFor(
+                        context.currentLocale?.languageCode ?? 'en',
+                      ) ??
+                      '',
+                ),
         },
         serverRefused:
             state.messages[widget.episodeId]?[q.id]?.refused ?? false,
@@ -742,6 +751,9 @@ class _SaveBar extends StatelessWidget {
                 SectionSaveError.offline => context.tr(
                   'Saving needs internet. Your answers stay here.',
                 ),
+                SectionSaveError.signedOut => context.tr(
+                  signInEndedOnSaveMessage,
+                ),
                 SectionSaveError.invalid => context.tr(
                   'Some answers were not saved. Check the marked fields.',
                 ),
@@ -753,6 +765,15 @@ class _SaveBar extends StatelessWidget {
                 ),
               },
             ),
+            if (error == SectionSaveError.signedOut) ...[
+              const SizedBox(height: 10),
+              NLSecondaryButton(
+                key: const ValueKey('section-sign-in-again'),
+                label: context.tr('Sign in again'),
+                onPressed: () =>
+                    sl<HomeCubit>().signOutForUnUnauthenticated(),
+              ),
+            ],
             const SizedBox(height: 12),
           ],
           if (toConfirm > 0) ...[
