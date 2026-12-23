@@ -473,7 +473,11 @@ class Observation {
     this.typedUnit,
     this.state,
     this.unitStatus,
+    this.canEdit = false,
   });
+
+  /// This doctor may correct or delete it.
+  final bool canEdit;
 
   /// known | unknown (an old value saved without a unit); null when the lab
   /// has no unit or the server does not say.
@@ -534,6 +538,7 @@ class Observation {
       typedUnit: _str(raw['typed_unit']),
       state: _str(raw['state']),
       unitStatus: _str(raw['unit_status']),
+      canEdit: raw['can_edit'] == true,
     );
   }
 

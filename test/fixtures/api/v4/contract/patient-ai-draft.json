@@ -108,6 +108,8 @@
                 "dose": "1",
                 "frequency": "twice daily",
                 "setting": "discharge",
+                "stopped": false,
+                "end_date": null,
                 "evidence": "lasix 40 twice"
             }
         ],

@@ -254,7 +254,8 @@ class _DataTabState extends State<DataTab> {
         _GroupCard(
           key: ValueKey('data-episode-${e.id}'),
           title: e.name,
-          locked: !e.isOpen,
+          // Until its form is read, a submitted episode counts as locked.
+          locked: reader == null ? !e.isOpen : cubit.isEpisodeLocked(e.id),
           collapsed: collapsed,
           onToggle: e.isOpen
               ? null

@@ -56,7 +56,12 @@ abstract class AiDraftApi {
 
   Future<AiDraft> draft(String patientId, String draftId);
 
-  Future<void> apply(String patientId, String draftId, AiDraftDecision d);
+  /// Closes the draft: what was left out can only be entered by hand.
+  Future<AiApplyResult> apply(
+    String patientId,
+    String draftId,
+    AiDraftDecision d,
+  );
 
   Future<void> discard(String patientId, String draftId);
 
@@ -144,14 +149,16 @@ class DioAiDraftApi implements AiDraftApi {
       );
 
   @override
-  Future<void> apply(
+  Future<AiApplyResult> apply(
     String patientId,
     String draftId,
     AiDraftDecision d,
-  ) async => _send(
-    'POST',
-    '/patients/$patientId/ai-draft/$draftId/apply',
-    body: d.toJson(),
+  ) async => AiApplyResult.fromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/ai-draft/$draftId/apply',
+      body: d.toJson(),
+    ),
   );
 
   @override

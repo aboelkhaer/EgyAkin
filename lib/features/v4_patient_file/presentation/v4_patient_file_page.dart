@@ -12,7 +12,14 @@ import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
+import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart'
+    show CenterPicker;
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4
+    show Center;
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
+    show Observation;
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart' show LabRange;
@@ -25,6 +32,7 @@ import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
+import 'package:egy_akin/features/v4_labs/domain/readings_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
@@ -54,6 +62,7 @@ import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 import 'consent_photo_sheet.dart';
+import 'registries_sheet.dart';
 import '../../v4_research/data/my_research_api.dart';
 import '../../v4_research/data/studies_api.dart';
 import '../../v4_research/presentation/studies_tile.dart';
@@ -348,8 +357,6 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           episodeId ?? '',
           sectionId ?? '',
           questionId,
-          canEdit: o.canEdit,
-          episodeLocked: !o.episodes.any((e) => e.id == episodeId && e.isOpen),
         ),
       ),
       dismiss: insights == null || !o.canEdit
@@ -588,6 +595,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       saveReading: (reading) => client.addObservation(patientId, reading),
+      readingsApi: _ReadingsApi(client, patientId),
       onSaved: (_) => unawaited(file.refresh()),
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
@@ -599,6 +607,29 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       episodes: _episodesOf(o),
       activeClassifications: _activeKeys(o),
     )..load();
+  }
+
+  String? _episodesSeen;
+
+  /// AI entry and the report keep the episodes they were made with: a new
+  /// admission starts them again.
+  void _followEpisodes(PatientOverview o) {
+    final seen = [
+      o.mainEpisode?.id,
+      for (final e in o.episodes)
+        if (e.isOpen) e.id,
+    ].join(',');
+    final before = _episodesSeen;
+    _episodesSeen = seen;
+    if (before == null || before == seen) return;
+    _ai = null;
+    final report = _report;
+    _report = null;
+    if (report != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(report.close()),
+      );
+    }
   }
 
   static Set<String> _activeKeys(PatientOverview o) => {
@@ -619,6 +650,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (state is PatientFileReady) {
             // Every save reads the file again.
             _reportStale = true;
+            _followEpisodes(state.overview);
             unawaited(_attention.load(state.overview));
             unawaited(
               _data?.updateEpisodes(
@@ -675,6 +707,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
             _aiOn(a) != _aiOn(b) ||
+            _canEdit(a) != _canEdit(b) ||
             _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
@@ -704,6 +737,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               fileState is PatientFileReady &&
                   _aiEntryFor(fileState.overview) != null
               ? (option) => _addData(context, option)
+              : null,
+          onManageRegistries:
+              _canEdit(fileState)
+              ? () => unawaited(_manageRegistries(context))
               : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
@@ -786,7 +823,6 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                                   episodeId,
                                   sectionId,
                                   questionId,
-                                  canEdit: canEdit,
                                 );
                               },
                       ),
@@ -859,7 +895,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }
 
   Future<void> _openLabs(BuildContext context) async {
-    final state = context.read<PatientFileCubit>().state;
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    var changed = false;
     await Navigator.of(context).push<void>(
       WebAddress.tag(
         MaterialPageRoute<void>(
@@ -870,13 +908,22 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             episodes: state is PatientFileReady
                 ? state.overview.readingEpisodes
                 : const [],
+            onChanged: () => changed = true,
           ),
         ),
         WebAddress.patientLabs(patientId),
       ),
     );
-    // A reading may have been added there.
-    if (mounted) await _attention.reload();
+    if (!mounted) return;
+    if (changed) _readingsChanged(file);
+    await _attention.reload();
+  }
+
+  /// A reading was added, corrected or deleted outside the Data tab.
+  void _readingsChanged(PatientFileCubit file) {
+    unawaited(_trends?.load());
+    unawaited(_data?.refreshForms());
+    unawaited(file.refresh());
   }
 
   /// The kidney calculators tool page (no patient data).
@@ -922,8 +969,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           context,
         ).showSnackBar(SnackBar(content: Text(warning)));
       }
-      unawaited(_trends?.load());
-      unawaited(file.refresh());
+      _readingsChanged(file);
     } finally {
       await table.close();
     }
@@ -931,6 +977,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   static bool _insightsOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.insights;
+
+  static bool _canEdit(PatientFileState s) =>
+      s is PatientFileReady && s.overview.canEdit;
 
   static bool _aiOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.aiEntry && s.overview.canEdit;
@@ -1001,11 +1050,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     return state is PatientFileReady ? _dataFor(state.overview, file) : null;
   }
 
-  /// Opens one section of the Data tab at a question (Review "Go to field",
-  /// "Add missing" after submit). [episodeLocked]: only a patient-level
-  /// section can still be edited.
-  /// A place without its episode (Add outcome): the first open episode that
-  /// has the section. The file just stays open when none does.
+  /// A place without its episode (Add outcome): the first episode, open
+  /// ones first, whose form has the section and still takes an answer there.
+  /// The outcome is mostly added after the final submit, so a submitted
+  /// episode counts too.
   Future<void> _goToSection(
     BuildContext context,
     NavigatorState navigator,
@@ -1013,21 +1061,43 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   ) async {
     final data = _dataOf(context);
     if (data == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final notHere = context.tr('This question is not in this form.');
     await _formsLoaded(data);
     if (!mounted || !context.mounted) return;
-    for (final e in data.state.episodes) {
-      if (!e.isOpen ||
-          data.placeOf(e.id, at.questionId, sectionId: at.sectionId) == null) {
-        continue;
-      }
-      return _goToField(
-        context,
-        navigator,
-        e.id,
-        at.sectionId!,
-        at.questionId!,
-      );
+    final places = [
+      for (final e in data.state.episodes)
+        ?data.placeOf(e.id, at.questionId, sectionId: at.sectionId),
+    ];
+    if (places.isEmpty) {
+      messenger?.showSnackBar(SnackBar(content: Text(notHere)));
+      return;
     }
+    final editable = [
+      for (final p in places)
+        if (data.canEditSection(p.episodeId, p.section.id)) p,
+    ];
+    bool unanswered(({String episodeId, FormSection section}) p) {
+      final question = p.section.allQuestions
+          .where((q) => q.id == at.questionId)
+          .firstOrNull;
+      final answer = question == null
+          ? null
+          : data.readerFor(p.episodeId)?.answerOf(question);
+      return answer == null || !(answer.hasValue || answer.isPickedState);
+    }
+
+    final place =
+        editable.where(unanswered).firstOrNull ??
+        editable.firstOrNull ??
+        places.first;
+    return _goToField(
+      context,
+      navigator,
+      place.episodeId,
+      at.sectionId!,
+      at.questionId!,
+    );
   }
 
   static Future<void> _formsLoaded(DataTabCubit data) async {
@@ -1037,15 +1107,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     await data.stream.firstWhere((s) => !loading(s), orElse: () => data.state);
   }
 
+  /// Opens one section of the Data tab at a question (Review "Go to field",
+  /// "Add missing" after submit); read-only where the server locked it or
+  /// the doctor may not edit the file.
   Future<void> _goToField(
     BuildContext context,
     NavigatorState navigator,
     String episodeId,
     String sectionId,
-    String questionId, {
-    bool canEdit = true,
-    bool episodeLocked = false,
-  }) async {
+    String questionId,
+  ) async {
     final data = _dataOf(context);
     if (data == null) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -1058,7 +1129,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       return;
     }
     final (episodeId: owner, :section) = place;
-    final editable = canEdit && (!episodeLocked || section.isPatientLevel);
+    final file = context.read<PatientFileCubit>().state;
+    final editable =
+        (file is! PatientFileReady || file.overview.canEdit) &&
+        data.canEditSection(owner, section.id);
     final lang = context.currentLocale?.languageCode ?? 'en';
     await navigator.push(
       MaterialPageRoute<void>(
@@ -1078,6 +1152,41 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ),
       ),
     );
+  }
+
+  /// A new admission or registry, a new stage, or the end of an episode.
+  Future<void> _manageRegistries(BuildContext context) async {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final centers = _centers;
+    final saved = context.tr('Registries updated');
+    final change = await showCentersSheet<RegistriesChange>(
+      context,
+      builder: (sheetContext) => RegistriesSheet(
+        api: _client,
+        overview: state.overview,
+        hasUnsavedAnswers: _data?.hasUnsaved ?? false,
+        pickCenter: centers == null
+            ? null
+            : (currentId) => showCentersSheet<v4.Center>(
+                sheetContext,
+                builder: (_) => CenterPicker(
+                  api: centers,
+                  currentId: currentId,
+                  title: 'Case center',
+                ),
+              ),
+      ),
+    );
+    if (file.isClosed) return;
+    if (change != null) {
+      messenger.showSnackBar(SnackBar(content: Text(change.warning ?? saved)));
+      unawaited(_suggestions?.load());
+    }
+    // Also after a refusal: another doctor may have changed the file.
+    await file.refresh();
   }
 
   /// The signed consent photo, also when its upload failed at creation.
@@ -1109,6 +1218,47 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       taggedIds: o.studyIds.toSet(),
     );
     if (study != null) await cubit.load();
+  }
+
+  /// The submit locks the episode, so answers typed but not saved are saved
+  /// first, once the doctor agrees. Returns false to stay on the review.
+  Future<bool> _saveBeforeSubmit(BuildContext context, String episodeId) async {
+    final data = _data;
+    if (data == null || data.unsavedSections(forEpisode: episodeId).isEmpty) {
+      return true;
+    }
+    final save = await showGeneralDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black54,
+      transitionBuilder: nlDialogTransition,
+      pageBuilder: (dialogContext, _, _) => NewLookTheme(
+        child: Builder(
+          builder: (dialogContext) => NLDialog(
+            key: const ValueKey('submit-unsaved-dialog'),
+            title: dialogContext.tr('Some answers are not saved'),
+            message: dialogContext.tr(
+              'After the final submit they can no longer be saved. Save them now, then submit?',
+            ),
+            icon: Icons.warning_amber_rounded,
+            tone: NLDialogTone.warning,
+            primaryKey: const ValueKey('submit-save'),
+            primaryLabel: dialogContext.tr('Save and submit'),
+            onPrimary: () => Navigator.of(dialogContext).pop(true),
+            secondaryKey: const ValueKey('submit-cancel'),
+            secondaryLabel: dialogContext.tr('Cancel'),
+            onSecondary: () => Navigator.of(dialogContext).pop(false),
+          ),
+        ),
+      ),
+    );
+    if (save != true || !context.mounted) return false;
+    final notSaved = context.tr(
+      'Some answers could not be saved, so the case was not submitted. Go back to the Data tab and check them.',
+    );
+    if (await data.saveAll(forEpisode: episodeId)) return true;
+    throw PatientApiException(PatientApiFailure.invalid, message: notSaved);
   }
 
   Future<void> _review(BuildContext context, PatientEpisode episode) async {
@@ -1149,7 +1299,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           onGoToField: (sectionId, questionId) =>
               _goToField(context, navigator, episode.id, sectionId, questionId),
           onSubmit: ({required withMissing}) async {
+            if (!await _saveBeforeSubmit(reviewContext, episode.id)) return;
             await client.submitEpisode(patientId, episode.id);
+            // The locks of the forms already read.
+            await _data?.refreshForms();
             final CompletenessReport report = await client
                 .completeness(patientId, episodeId: episode.id)
                 .catchError(
@@ -1159,15 +1312,12 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               MaterialPageRoute<void>(
                 builder: (_) => SubmitSummaryScreen(
                   report: report,
-                  // The episode is locked now: read-only, except
-                  // patient-level sections.
                   onAddMissing: (sectionId, questionId) => _goToField(
                     context,
                     navigator,
                     episode.id,
                     sectionId,
                     questionId,
-                    episodeLocked: true,
                   ),
                   onDone: () => navigator.pop(),
                 ),
@@ -1179,6 +1329,25 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
     await cubit.load();
   }
+}
+
+/// Saved readings over the v4 API for one patient.
+class _ReadingsApi implements ReadingsApi {
+  _ReadingsApi(this._api, this._patientId);
+
+  final PatientApiV4 _api;
+  final String _patientId;
+
+  @override
+  Future<List<Observation>> readings(String questionId) =>
+      _api.observations(_patientId, questionId: questionId);
+
+  @override
+  Future<String?> update(String id, Map<String, dynamic> changes) async =>
+      (await _api.updateObservation(_patientId, id, changes))?.warning;
+
+  @override
+  Future<void> delete(String id) => _api.deleteObservation(_patientId, id);
 }
 
 /// Event records over the v4 API for one patient.

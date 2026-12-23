@@ -35,6 +35,7 @@ class _Api implements AiDraftApi {
   final calls = <String>[];
   AiDraftDecision? applied;
   Object? applyError;
+  AiApplyResult applyResult = AiApplyResult.unknown;
   Object? draftError;
 
   @override
@@ -55,7 +56,7 @@ class _Api implements AiDraftApi {
   }
 
   @override
-  Future<void> apply(
+  Future<AiApplyResult> apply(
     String patientId,
     String draftId,
     AiDraftDecision d,
@@ -63,6 +64,7 @@ class _Api implements AiDraftApi {
     calls.add('apply $draftId');
     if (applyError != null) throw applyError!;
     applied = d;
+    return applyResult;
   }
 
   @override
@@ -493,6 +495,135 @@ void main() {
     expect(api.calls, ['apply 12']);
     expect(popped, isTrue);
     expect(tester.takeException(), isNull);
+    await cubit.close();
+  }, variant: _looks);
+
+  AiDraft contractDraft() => AiDraft.fromResponse(
+    jsonDecode(
+      File(
+        'test/fixtures/api/v4/contract/patient-ai-draft.json',
+      ).readAsStringSync(),
+    ),
+  );
+
+  test('the apply answer says what was left out (contract)', () {
+    final result = AiApplyResult.fromResponse(
+      jsonDecode(
+        File(
+          'test/fixtures/api/v4/contract/patient-ai-draft-applied.json',
+        ).readAsStringSync(),
+      ),
+    );
+    expect(result.isKnown, isTrue);
+    final left = result.notSaved(
+      contractDraft(),
+      const AiDraftDecision(
+        accepted: {'20', '22', '71.0', '71.1'},
+        medications: {'m1', 'm2'},
+      ),
+    );
+    expect({for (final i in left) i.id: i.reason}, {
+      '22': 'conflict',
+      '71.1': 'needs_date',
+    });
+    // Not accepted: not missed.
+    expect(
+      result.notSaved(contractDraft(), const AiDraftDecision(accepted: {'20'})),
+      isEmpty,
+    );
+    // A reading already in the file is not a loss; an accepted answer the
+    // server says nothing about is.
+    final quiet = const AiApplyResult(skipped: {'71.0': 'duplicate'}).notSaved(
+      contractDraft(),
+      const AiDraftDecision(accepted: {'20', '71.0'}, medications: {'m1'}),
+    );
+    expect(quiet.map((i) => i.id), ['20', 'm1']);
+    expect(quiet.first.reason, isNull);
+    // An answer without the lists reports nothing.
+    expect(
+      AiApplyResult.fromResponse({'value': true}).notSaved(
+        contractDraft(),
+        const AiDraftDecision(accepted: {'20'}),
+      ),
+      isEmpty,
+    );
+  });
+
+  testWidgets('what Apply left out is listed, and back still refreshes', (
+    tester,
+  ) async {
+    for (final back in [false, true]) {
+      final api = _Api()
+        ..applyResult = const AiApplyResult(skipped: {'71.0': 'locked'});
+      final cubit = AiDraftReviewCubit(api, '45');
+      await cubit.open(draft: AiDraft.fromResponse(api.body));
+      cubit.toggle('71.0', true);
+      bool? popped;
+      await _pump(
+        tester,
+        Builder(
+          key: UniqueKey(),
+          builder: (context) => TextButton(
+            onPressed: () async {
+              popped = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider.value(
+                    value: cubit,
+                    child: const AiDraftReviewPage(),
+                  ),
+                ),
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('ai-apply')));
+      await tester.pumpAndSettle();
+      expect(cubit.state.phase, AiReviewPhase.partlyApplied);
+      expect(
+        find.byKey(const ValueKey('ai-not-saved-71.0')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('This section is locked because the case was submitted.'),
+        findsOneWidget,
+      );
+      expect(popped, isNull);
+      if (back) {
+        await tester.binding.handlePopRoute();
+      } else {
+        await tester.tap(find.byKey(const ValueKey('ai-not-saved-done')));
+      }
+      await tester.pumpAndSettle();
+      expect(popped, isTrue);
+      expect(tester.takeException(), isNull);
+      await cubit.close();
+    }
+  }, variant: _looks);
+
+  testWidgets('a stopped medicine says so, with its date', (tester) async {
+    final body = _fixture();
+    final meds = (body['data'] as Map)['medications'] as List;
+    final first = meds.first as Map;
+    (body['data'] as Map)['medications'] = [
+      {...first, 'id': 'a', 'stopped': true, 'end_date': '2026-11-02'},
+      {...first, 'id': 'b', 'stopped': true, 'end_date': null},
+      {...first, 'id': 'c', 'stopped': false, 'end_date': null},
+    ];
+    final cubit = AiDraftReviewCubit(_Api(), '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    await _pump(
+      tester,
+      Scaffold(
+        body: BlocProvider.value(value: cubit, child: const AiDraftReviewView()),
+      ),
+    );
+    expect(find.text('Stopped on 2 Nov 2026'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-med-stopped-b')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-med-stopped-c')), findsNothing);
     await cubit.close();
   }, variant: _looks);
 

@@ -8,6 +8,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart'
     show DictionaryItem, Observation;
 import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
+import '../../v4_labs/domain/readings_api.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 
@@ -155,6 +156,10 @@ typedef ReadingSaver =
 /// The kidney diagnoses list, which the server adds codes to.
 const kidneyDiagnosesCode = 'shared_kidney_diagnoses';
 
+/// Under a field whose edit came too late: the case was submitted first.
+const answerLockedMessage =
+    'Your change was not saved: the case was submitted first.';
+
 /// Draft marker for a carried answer the doctor confirmed as it is.
 const carriedConfirmSource = 'carried_confirmed';
 
@@ -174,6 +179,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.recordsApi,
     this.answerHistory,
     this.saveReading,
+    this.readingsApi,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -197,6 +203,15 @@ class DataTabCubit extends Cubit<DataTabState> {
   /// Saves one dated number with its unit; null keeps readings in the
   /// section's own save.
   final ReadingSaver? saveReading;
+
+  /// Corrects and deletes saved readings; null hides it.
+  final ReadingsApi? readingsApi;
+
+  /// A saved reading was corrected or deleted.
+  Future<void> readingsChanged() async {
+    onSaved?.call(const AnswersSaveResult());
+    await _refreshForms();
+  }
 
   /// An answer's changes (spec 5.3); null hides History.
   final Future<List<AnswerRevision>> Function(String questionId)? answerHistory;
@@ -424,15 +439,20 @@ class DataTabCubit extends Cubit<DataTabState> {
     return find(form.sections);
   }
 
-  /// Whether the doctor may still edit this section: a submitted episode
-  /// locks its own sections, never the patient-level ones it shows.
-  /// `section.locked` stays the server's last word.
-  bool canEditSection(String episodeId, String sectionId) {
-    final episode = state.episodes.where((e) => e.id == episodeId).firstOrNull;
-    return episode == null ||
-        episode.isOpen ||
-        (sectionOf(episodeId, sectionId)?.isPatientLevel ?? false);
-  }
+  /// Whether the doctor may still edit this section. Only the server knows:
+  /// after the final submit the outcome, patient-level sections and the ones
+  /// an administrator opened again stay editable, and an ended episode that
+  /// was never submitted is not locked at all.
+  bool canEditSection(String episodeId, String sectionId) =>
+      !(sectionOf(episodeId, sectionId)?.locked ?? false);
+
+  /// Whether the submit closed any of the episode's own sections.
+  bool isEpisodeLocked(String episodeId) =>
+      state
+          .formOf(episodeId)
+          ?.sections
+          .any((s) => !s.isPatientLevel && s.locked) ??
+      false;
 
   /// The batch items this section would save now. Hidden questions and
   /// carried pre-fills not yet confirmed are never sent.
@@ -471,18 +491,50 @@ class DataTabCubit extends Cubit<DataTabState> {
     return items;
   }
 
-  /// Whether any section holds edits a save would send.
-  bool get hasUnsaved {
-    if (!canSave) return false;
+  /// The sections holding edits a save would send. With [forEpisode], only
+  /// what its final submit would lock or needs: its own sections and the
+  /// patient-level ones.
+  Iterable<({String episodeId, String sectionId})> unsavedSections({
+    String? forEpisode,
+  }) sync* {
+    if (!canSave) return;
     for (final e in state.drafts.entries) {
       if (e.value.isEmpty) continue;
       for (final s
           in state.formOf(e.key)?.sections ?? const <FormSection>[]) {
+        if (forEpisode != null && e.key != forEpisode && !s.isPatientLevel) {
+          continue;
+        }
         if (!s.allQuestions.any((q) => e.value.containsKey(q.id))) continue;
-        if (pendingItems(e.key, s.id).isNotEmpty) return true;
+        if (pendingItems(e.key, s.id).isNotEmpty) {
+          yield (episodeId: e.key, sectionId: s.id);
+        }
       }
     }
-    return false;
+  }
+
+  /// Whether any section holds edits a save would send.
+  bool get hasUnsaved => unsavedSections().isNotEmpty;
+
+  /// Saves every section with edits, one after the other (each save reads
+  /// the forms again). Returns true when nothing was left unsaved.
+  Future<bool> saveAll({String? forEpisode}) async {
+    for (final s in unsavedSections(forEpisode: forEpisode).toList()) {
+      final key = DataTabState.sectionKey(s.episodeId, s.sectionId);
+      if (state.saving.contains(key)) {
+        // Its own Save is on its way.
+        await stream.firstWhere(
+          (state) => !state.saving.contains(key),
+          orElse: () => state,
+        );
+      }
+      if (isClosed) return false;
+      if (pendingItems(s.episodeId, s.sectionId).isNotEmpty) {
+        await saveSection(s.episodeId, s.sectionId);
+      }
+      if (isClosed) return false;
+    }
+    return unsavedSections(forEpisode: forEpisode).isEmpty;
   }
 
   /// Confirms every carried pre-fill shown in the section ("Confirm all
@@ -763,14 +815,44 @@ class DataTabCubit extends Cubit<DataTabState> {
     final read = {for (final f in fresh) ?f?.key};
     if (isClosed) return read;
     final listed = {for (final e in state.episodes) e.id};
+    final forms = {
+      for (final f in fresh)
+        if (f != null && listed.contains(f.key)) f.key: f.value,
+    };
+    // A section locked meanwhile (the case was submitted): its edits can no
+    // longer be saved, and must not look like the stored answers.
+    final drafts = {...state.drafts};
+    final messages = {...state.messages};
+    forms.forEach((id, form) {
+      final edits = drafts[id];
+      if (edits == null || edits.isEmpty) return;
+      final lost = {
+        for (final s in form.sections)
+          if (s.locked)
+            for (final q in s.allQuestions)
+              if (edits.containsKey(q.id)) q.id,
+      };
+      if (lost.isEmpty) return;
+      final unsaved = {
+        for (final s in state.formOf(id)?.sections ?? const <FormSection>[])
+          for (final item in pendingItems(id, s.id)) '${item['question_id']}',
+      };
+      drafts[id] = {...edits}..removeWhere((q, _) => lost.contains(q));
+      messages[id] = {
+        ...?messages[id],
+        for (final q in lost)
+          if (unsaved.contains(q))
+            q: const FieldMessage(answerLockedMessage, refused: true),
+      };
+    });
     emit(
       state.copyWith(
         forms: {
           ...state.forms,
-          for (final f in fresh)
-            if (f != null && listed.contains(f.key))
-              f.key: EpisodeFormReady(f.value),
+          for (final f in forms.entries) f.key: EpisodeFormReady(f.value),
         },
+        drafts: drafts,
+        messages: messages,
       ),
     );
     return read;

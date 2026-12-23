@@ -224,8 +224,15 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
 
     // Server feedback wins until the doctor edits the value again.
     final serverText = _editedSinceSave ? null : widget.serverMessage;
+    final typed = _controller.text;
     final (String? message, bool danger) = switch (true) {
       _ when serverText != null => (serverText, widget.serverRefused),
+      // Old answers in words stay as they are; only new typing is checked.
+      _
+          when _editedSinceSave &&
+              !NumberNormalizer.isUnfinished(typed) &&
+              !NumberNormalizer.isReading(typed) =>
+        (context.tr('Enter a number, for example 1.5'), true),
       _ when _check == RangeCheck.hard => (
           context.tr('This value is not possible. Check it.'),
           true,

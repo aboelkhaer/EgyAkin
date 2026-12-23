@@ -1,0 +1,33 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 302,
+            "setting": "discharge",
+            "patient_classification_id": 7,
+            "drug_id": 812,
+            "generic_id": 77,
+            "name_text": "Prograf",
+            "strength": "1 mg",
+            "form": "capsule",
+            "route": "oral",
+            "dose": "2",
+            "dose_unit": "capsule",
+            "frequency": "twice_daily",
+            "start_date": "2026-11-30",
+            "end_date": null,
+            "ongoing": true,
+            "duration_text": null,
+            "indication_icd10": "Z94.0",
+            "indication_text": null,
+            "adherence": null,
+            "stop_reason": null,
+            "source": "template",
+            "entered_by": {
+                "id": 12,
+                "name": "Dr. Mona Adel"
+            }
+        }
+    ],
+    "note_text": "Tacrolimus trough in one week."
+}

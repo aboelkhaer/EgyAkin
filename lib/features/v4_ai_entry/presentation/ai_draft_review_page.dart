@@ -7,7 +7,8 @@ import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
 
 /// AI draft review (spec 4.2). Needs an [AiDraftReviewCubit] above it.
-/// Pops true once applied, false when discarded.
+/// Pops true once applied (also after a list of what was not saved), false
+/// when discarded.
 class AiDraftReviewPage extends StatelessWidget {
   const AiDraftReviewPage({super.key, this.onStartAgain});
 
@@ -25,9 +26,19 @@ class AiDraftReviewPage extends StatelessWidget {
             Navigator.of(context).maybePop(false);
           }
         },
-        child: AiFullPage(
-          title: context.tr('Review AI draft'),
-          child: AiDraftReviewView(onStartAgain: onStartAgain),
+        child: BlocSelector<AiDraftReviewCubit, AiReviewState, bool>(
+          selector: (s) => s.phase == AiReviewPhase.partlyApplied,
+          // Back after a partial Apply still tells the file to read again.
+          builder: (context, partly) => PopScope<bool>(
+            canPop: !partly,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) Navigator.of(context).pop(true);
+            },
+            child: AiFullPage(
+              title: context.tr('Review AI draft'),
+              child: AiDraftReviewView(onStartAgain: onStartAgain),
+            ),
+          ),
         ),
       );
 }
@@ -228,6 +239,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                   ),
               ],
             );
+          case AiReviewPhase.partlyApplied:
+            return _NotSavedList(items: s.notSaved);
           case AiReviewPhase.ready:
             return _ready(context, s, cubit);
         }
@@ -348,6 +361,26 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                           m.detail,
                           style: type.small.copyWith(color: c.muted),
                         ),
+                      if (m.stopped)
+                        Text(
+                          m.endDate == null
+                              ? context.tr(
+                                  'Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.',
+                                )
+                              : context
+                                    .tr('Stopped on {date}')
+                                    .replaceAll(
+                                      '{date}',
+                                      intl.DateFormat(
+                                        'd MMM yyyy',
+                                      ).format(m.endDate!),
+                                    ),
+                          key: ValueKey('ai-med-stopped-${m.id}'),
+                          style: type.small.copyWith(
+                            color: c.warning,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -372,7 +405,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
             NLNotice(
               key: const ValueKey('ai-apply-failed'),
               kind: NLNoticeKind.danger,
-              text: context.tr("Couldn't save. Try again."),
+              text:
+                  s.problemMessage ?? context.tr("Couldn't save. Try again."),
             ),
             const SizedBox(height: 8),
           ],
@@ -438,6 +472,81 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           ],
         );
       },
+    );
+  }
+}
+
+/// After Apply: what the doctor accepted and the server did not write. The
+/// draft is closed, so it can only be entered by hand.
+class _NotSavedList extends StatelessWidget {
+  const _NotSavedList({required this.items});
+
+  final List<AiNotSaved> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Column(
+      key: const ValueKey('ai-not-saved'),
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              NLNotice(
+                kind: NLNoticeKind.warning,
+                text: context
+                    .tr(
+                      'The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.',
+                    )
+                    .replaceAll('{n}', '${items.length}'),
+              ),
+              const SizedBox(height: 12),
+              NLCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (n, i) in items.indexed) ...[
+                      if (n > 0) Divider(height: 20, color: c.hairline),
+                      Text(
+                        i.label,
+                        key: ValueKey('ai-not-saved-${i.id}'),
+                        style: type.small.copyWith(color: c.muted),
+                      ),
+                      if (i.value.isNotEmpty || i.date != null)
+                        Text(
+                          [
+                            if (i.value.isNotEmpty) i.value,
+                            if (i.date != null)
+                              intl.DateFormat('d MMM yyyy').format(i.date!),
+                          ].join(' · '),
+                          style: type.body.copyWith(
+                            color: c.text,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      Text(
+                        context.tr(i.message),
+                        style: type.small.copyWith(color: c.warning),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: NLPrimaryButton(
+            key: const ValueKey('ai-not-saved-done'),
+            arrow: false,
+            label: context.tr('Done'),
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ),
+      ],
     );
   }
 }

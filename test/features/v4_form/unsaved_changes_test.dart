@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
@@ -161,6 +162,142 @@ void main() {
     await c.saveSection('7', '1');
     expect(c.hasUnsaved, isFalse);
     await c.close();
+  });
+
+  group('saveAll', () {
+    late List<List<Map<String, dynamic>>> sent;
+    var locked = false;
+    Object? fail;
+    DataTabCubit make() {
+      sent = [];
+      locked = false;
+      fail = null;
+      return DataTabCubit(
+        loadForm: (_) async {
+          final raw = _c('patient-form.json');
+          if (locked) {
+            for (final s in raw['data']['sections'] as List) {
+              if (s['id'] == 6) s['locked'] = true;
+            }
+          }
+          return PatientForm.fromResponse(raw);
+        },
+        saveAnswers: (items) async {
+          sent.add(items);
+          if (fail != null) throw fail!;
+          return const AnswersSaveResult();
+        },
+        episodes: const [_ckd, _aki],
+      );
+    }
+
+    test('saves every section with edits', () async {
+      final c = make();
+      await c.load();
+      c
+        ..setAnswer('9', '16', _no)
+        ..setAnswer('7', '71', const FormAnswer(value: '2'));
+      expect(await c.saveAll(), isTrue);
+      expect(sent.map((i) => i.single['question_id']).toSet(), {'16', '71'});
+      expect(c.hasUnsaved, isFalse);
+      await c.close();
+    });
+
+    test('for one episode: its own and the patient-level sections', () async {
+      final c = make();
+      await c.load();
+      expect(c.sectionWithQuestion('9', '16')!.isPatientLevel, isTrue);
+      c
+        ..setAnswer('9', '16', _no)
+        ..setAnswer('9', '71', const FormAnswer(value: '1'))
+        ..setAnswer('7', '71', const FormAnswer(value: '2'));
+      expect(await c.saveAll(forEpisode: '7'), isTrue);
+      expect(
+        [for (final i in sent) (i.single['episode_id'], i.single['question_id'])]
+            .toSet(),
+        {('9', '16'), ('7', '71')},
+      );
+      expect(c.hasUnsaved, isTrue);
+      await c.close();
+    });
+
+    test('a failed save keeps the edit and says so', () async {
+      final c = make();
+      await c.load();
+      c.setAnswer('7', '71', const FormAnswer(value: '2'));
+      fail = const PatientApiException(PatientApiFailure.offline);
+      expect(await c.saveAll(), isFalse);
+      expect(c.state.drafts['7']?['71']?.value, '2');
+      await c.close();
+    });
+
+    test('an edit of a section locked meanwhile goes, with a line', () async {
+      final c = make();
+      await c.load();
+      c
+        ..setAnswer('9', '16', _no)
+        ..setAnswer('7', '71', const FormAnswer(value: '2'));
+      locked = true;
+      await c.refreshForms();
+      expect(c.state.drafts['7'], isEmpty);
+      expect(c.state.messages['7']?['71']?.text, answerLockedMessage);
+      expect(c.state.drafts['9']?['16']?.value, 'No');
+      await c.close();
+    });
+  });
+
+  testWidgets('the app going to the background saves the edits of a file, '
+      'not of one section', (tester) async {
+    final sent = <Object>[];
+    final cubit = DataTabCubit(
+      loadForm: (_) async =>
+          PatientForm.fromResponse(_c('patient-form.json')),
+      saveAnswers: (items) async {
+        sent.add(items);
+        return const AnswersSaveResult();
+      },
+      episodes: const [_aki],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    Future<void> background() async {
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(
+      UnsavedChangesGuard(
+        key: const ValueKey('section'),
+        cubit: cubit,
+        section: (episodeId: '7', sectionId: '1'),
+        child: const SizedBox(),
+      ),
+    );
+    cubit.setAnswer('7', '16', _no);
+    await background();
+    expect(sent, isEmpty);
+
+    await tester.pumpWidget(
+      UnsavedChangesGuard(
+        key: const ValueKey('file'),
+        cubit: cubit,
+        child: const SizedBox(),
+      ),
+    );
+    await background();
+    expect(sent, hasLength(1));
+    expect(cubit.hasUnsaved, isFalse);
+    await background();
+    expect(sent, hasLength(1), reason: 'nothing left to save');
   });
 
   testWidgets('a section page asks before it closes with edits', (

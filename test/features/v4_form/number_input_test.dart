@@ -50,6 +50,26 @@ void main() {
     });
   });
 
+  test('latinDigits changes digits only', () {
+    expect(NumberNormalizer.latinDigits('A١٢٣,4 ۵'), 'A123,4 5');
+  });
+
+  test('isReading takes a number or a detection limit', () {
+    for (final ok in ['1.5', '<0.1', '>1000', '-2']) {
+      expect(NumberNormalizer.isReading(ok), isTrue, reason: ok);
+    }
+    for (final bad in ['', 'abc', '2.1mg', '1.2.3', '<']) {
+      expect(NumberNormalizer.isReading(bad), isFalse, reason: bad);
+    }
+  });
+
+  test('isUnfinished: no error while the number is being typed', () {
+    for (final start in ['', '-', '<', '<-', '.']) {
+      expect(NumberNormalizer.isUnfinished(start), isTrue, reason: start);
+    }
+    expect(NumberNormalizer.isUnfinished('a'), isFalse);
+  });
+
   group('NumberRange', () {
     final creatinine = NumberRange.fromJson({
       'unit': 'mg/dL',

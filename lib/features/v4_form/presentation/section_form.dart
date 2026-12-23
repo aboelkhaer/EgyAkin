@@ -6,6 +6,8 @@ import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
+import '../../v4_labs/domain/lab_table.dart' show LabRow;
+import '../../v4_labs/presentation/readings_sheet.dart';
 import '../../v4_research/presentation/answer_history_sheet.dart';
 import '../data/national_id_repository.dart';
 import '../domain/form_models.dart';
@@ -298,6 +300,10 @@ class _SectionFormViewState extends State<SectionFormView> {
                 at: at,
                 unit: unit,
               ),
+        onManageReadings:
+            cubit.readingsApi == null || q.scope == QuestionScope.studyVisit
+            ? null
+            : () => _manageReadings(context, q),
         compactOther: desktop,
         actions: [
           if (desktop && openHistory != null)
@@ -487,6 +493,25 @@ class _SectionFormViewState extends State<SectionFormView> {
           focusQuestionId: m.questionId,
         ),
       ),
+    );
+  }
+
+  /// The saved readings of [q], to correct or delete one.
+  Future<void> _manageReadings(BuildContext context, FormQuestion q) async {
+    final cubit = context.read<DataTabCubit>();
+    // The edit holds the whole list: saving it later would bring back a
+    // reading deleted now.
+    if (cubit.state.drafts[widget.episodeId]?.containsKey(q.id) ?? false) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.tr('Save this section first.'))),
+      );
+      return;
+    }
+    await showReadingsSheet(
+      context,
+      api: cubit.readingsApi!,
+      lab: LabRow.of(q),
+      onChanged: () => unawaited(cubit.readingsChanged()),
     );
   }
 

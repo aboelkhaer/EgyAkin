@@ -2,6 +2,9 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/domain/number_normalizer.dart';
+import '../../v4_form/presentation/widgets/smart_number_field.dart'
+    show NormalizingNumberFormatter;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/lab_table.dart';
 import 'labs_table_cubit.dart';
@@ -67,7 +70,11 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
       !_saving &&
       (!_asksEpisode || _episodeId != null) &&
       _value.trim().isNotEmpty &&
+      _isValueValid &&
       (_lab != null || (_extra && _name.trim().length >= 2));
+
+  /// A listed lab takes a number; a typed one also words ("Positive").
+  bool get _isValueValid => _extra || NumberNormalizer.isReading(_value);
 
   Future<void> _save() async {
     final cubit = context.read<LabsTableCubit>();
@@ -264,8 +271,18 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                 : context.tr('Value'),
             ltr: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            // ١٫٥ and 1,5 become 1.5 while typing.
+            inputFormatters: [if (!_extra) const NormalizingNumberFormatter()],
             onChanged: (v) => setState(() => _value = v),
           ),
+          if (!_isValueValid && !NumberNormalizer.isUnfinished(_value)) ...[
+            const SizedBox(height: 6),
+            Text(
+              context.tr('Enter a number, for example 1.5'),
+              key: const ValueKey('add-value-error'),
+              style: type.small.copyWith(color: c.danger),
+            ),
+          ],
           const SizedBox(height: 10),
           InkWell(
             key: const ValueKey('add-date'),

@@ -340,6 +340,8 @@ class AiDraftMedication {
     this.frequency,
     this.setting,
     this.evidence,
+    this.stopped = false,
+    this.endDate,
   });
 
   final String id;
@@ -351,6 +353,14 @@ class AiDraftMedication {
   final String? frequency;
   final String? setting;
   final String? evidence;
+
+  /// The text says the patient no longer takes it: it is saved as over, not
+  /// as a current medicine.
+  final bool stopped;
+
+  /// When it was stopped; null when the text does not say. The server then
+  /// saves the day before Apply.
+  final DateTime? endDate;
 
   String get title => strength == null ? name : '$name $strength';
 
@@ -375,6 +385,8 @@ class AiDraftMedication {
       frequency: _str(raw['frequency']),
       setting: _str(raw['setting']),
       evidence: _str(raw['evidence']),
+      stopped: raw['stopped'] == true,
+      endDate: _date(raw['end_date']),
     );
   }
 }
@@ -539,6 +551,96 @@ class AiDraftDecision {
     'reading_dates': {for (final e in dates.entries) e.key: dayText(e.value)},
     'accepted_medications': medications.toList(),
     'accepted_files': files.toList(),
+  };
+}
+
+/// What Apply wrote, and why it left out an accepted item.
+class AiApplyResult {
+  const AiApplyResult({
+    this.answers = const {},
+    this.readings = const {},
+    this.medications = const {},
+    this.skipped = const {},
+    this.isKnown = true,
+  });
+
+  /// The server did not say: nothing is reported as left out.
+  static const unknown = AiApplyResult(isKnown: false);
+
+  final Set<String> answers;
+  final Set<String> readings;
+  final Set<String> medications;
+
+  /// Item id → the reason key.
+  final Map<String, String> skipped;
+  final bool isKnown;
+
+  static AiApplyResult fromResponse(dynamic body) {
+    final d = _data(body);
+    if (d is! Map || d['answers'] is! List) return unknown;
+    final skipped = d['skipped'];
+    return AiApplyResult(
+      answers: _codes(d['answers']).toSet(),
+      readings: _codes(d['readings']).toSet(),
+      medications: _codes(d['medications']).toSet(),
+      skipped: {
+        if (skipped is List)
+          for (final s in skipped)
+            if (s is Map && _str(s['key']) != null)
+              _str(s['key'])!: _str(s['reason']) ?? '',
+      },
+    );
+  }
+
+  /// The accepted things that are not in the file now. A reading that was
+  /// already there is not one of them.
+  List<AiNotSaved> notSaved(AiDraft draft, AiDraftDecision decision) {
+    if (!isKnown) return const [];
+    return [
+      for (final i in draft.items)
+        if (decision.accepted.contains(i.id) &&
+            !(i.isReading ? readings : answers).contains(i.id) &&
+            skipped[i.id] != 'duplicate')
+          AiNotSaved(
+            id: i.id,
+            label: i.label,
+            value: decision.edited[i.id] ?? i.valueText,
+            date: decision.dates[i.id] ?? i.date,
+            reason: skipped[i.id],
+          ),
+      for (final m in draft.medications)
+        if (decision.medications.contains(m.id) && !medications.contains(m.id))
+          AiNotSaved(id: m.id, label: m.title, value: m.detail),
+    ];
+  }
+}
+
+/// An accepted item the server did not write.
+class AiNotSaved {
+  const AiNotSaved({
+    required this.id,
+    required this.label,
+    required this.value,
+    this.date,
+    this.reason,
+  });
+
+  final String id;
+  final String label;
+  final String value;
+  final DateTime? date;
+
+  /// The server's reason key; null when it gave none.
+  final String? reason;
+
+  /// The line shown (an English key for `context.tr`).
+  String get message => switch (reason) {
+    'conflict' => 'The file has another answer now, so it was kept.',
+    'needs_date' => 'It has no date.',
+    'unit_not_accepted' => 'It is in a unit this field does not take.',
+    'locked' => 'This section is locked because the case was submitted.',
+    'out_of_range' => 'Outside the possible range.',
+    _ => 'This question is not asked in this file now.',
   };
 }
 

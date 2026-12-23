@@ -21,7 +21,8 @@
                 "id": 101,
                 "name": "Dr. Mona Saleh"
             },
-            "warning": null
+            "warning": null,
+            "can_edit": true
         },
         {
             "id": 901,
@@ -43,7 +44,8 @@
                 "id": 102,
                 "name": "Dr. Karim Fouad"
             },
-            "warning": null
+            "warning": null,
+            "can_edit": true
         },
         {
             "id": 902,
@@ -65,7 +67,8 @@
                 "id": 101,
                 "name": "Dr. Mona Saleh"
             },
-            "warning": null
+            "warning": null,
+            "can_edit": true
         },
         {
             "id": 904,
@@ -87,7 +90,8 @@
                 "id": 101,
                 "name": "Dr. Mona Saleh"
             },
-            "warning": null
+            "warning": null,
+            "can_edit": true
         },
         {
             "id": 850,
@@ -109,7 +113,8 @@
                 "id": 101,
                 "name": "Dr. Mona Saleh"
             },
-            "warning": null
+            "warning": null,
+            "can_edit": true
         }
     ]
 }
