@@ -9,6 +9,7 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
+import 'package:egy_akin/app/shared/widgets/failed_part.dart';
 import 'package:egy_akin/app/utilities/release_log.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -90,6 +91,12 @@ void main() async {
     debugPrint('FlutterError: ${details.exception}');
     debugPrint('Stack trace: ${details.stack}');
   };
+
+  // A part that cannot be drawn says so instead of showing a grey box. Debug
+  // builds keep Flutter's red one with the error in it.
+  if (kReleaseMode) {
+    ErrorWidget.builder = (_) => const FailedPart();
+  }
 
   // Handle errors outside of Flutter framework
   PlatformDispatcher.instance.onError = (error, stack) {
