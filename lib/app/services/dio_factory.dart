@@ -188,7 +188,7 @@ class DioFactory {
       try {
         if (sl.isRegistered<HomeCubit>()) {
           // Session clear + single Sign In navigation live in the cubit.
-          await sl<HomeCubit>().signOutForUnUnauthenticated();
+          await sl<HomeCubit>().signOutForUnUnauthenticated(ended: true);
         } else {
           await appPreferences.removeDoctorData();
           await appPreferences.removeData(AppLocalStrings.permissions);

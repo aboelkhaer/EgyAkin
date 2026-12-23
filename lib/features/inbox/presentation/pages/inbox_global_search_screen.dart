@@ -773,7 +773,10 @@ class _Header extends StatelessWidget {
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 160),
                         child: hasText
-                            ? GestureDetector(
+                            ? Semantics(
+                              button: true,
+                              label: context.tr('Clear'),
+                              child: GestureDetector(
                                 key: const ValueKey('clear'),
                                 onTap: onClear,
                                 child: Icon(
@@ -781,7 +784,8 @@ class _Header extends StatelessWidget {
                                   size: 16.sp,
                                   color: subColor,
                                 ),
-                              )
+                              ),
+                            )
                             : const SizedBox.shrink(key: ValueKey('empty')),
                       ),
                     ],

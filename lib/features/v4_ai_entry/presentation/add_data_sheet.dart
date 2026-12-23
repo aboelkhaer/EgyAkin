@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
+import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../data/ai_draft_api.dart';
@@ -68,6 +69,7 @@ class AddDataSheet extends StatefulWidget {
     this.sectionIds = const [],
     this.track = _noTrack,
     this.onGuided,
+    this.deleteCopies = deleteTempCopies,
   });
 
   final AiDraftApi api;
@@ -87,6 +89,7 @@ class AddDataSheet extends StatefulWidget {
 
   /// Guided discharge (4.3); null hides the link.
   final VoidCallback? onGuided;
+  final Future<void> Function(Iterable<File> files) deleteCopies;
 
   @override
   State<AddDataSheet> createState() => _AddDataSheetState();
@@ -105,6 +108,17 @@ class _AddDataSheetState extends State<AddDataSheet> {
   String? _error;
   AiDraftInput? _last;
 
+  /// Recordings and picked copies of this sheet, for the clean-up.
+  final Set<File> _copies = {};
+  bool _busy = false;
+
+  /// Not before a retry could still need them, nor while they are being sent.
+  void _dropCopies() {
+    if (_busy) return;
+    unawaited(widget.deleteCopies({..._copies}));
+    _copies.clear();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -118,6 +132,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   @override
   void dispose() {
+    _dropCopies();
     _text.dispose();
     super.dispose();
   }
@@ -142,7 +157,8 @@ class _AddDataSheetState extends State<AddDataSheet> {
     } catch (_) {
       picked = const [];
     }
-    if (!mounted) return;
+    _copies.addAll(picked);
+    if (!mounted) return _dropCopies();
     setState(() {
       final room = kAiMaxFiles - _files.length;
       _tooMany = picked.length > room;
@@ -153,6 +169,8 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   Future<void> _send(AiDraftInput input) async {
     _last = input;
+    _copies.addAll([?input.audio, ...input.files]);
+    _busy = true;
     setState(() {
       _step = _Step.sending;
       _progress = 0;
@@ -182,6 +200,9 @@ class _AddDataSheetState extends State<AddDataSheet> {
         _step = _Step.failed;
         _error = centersErrorText(context, e);
       });
+    } finally {
+      _busy = false;
+      if (!mounted) _dropCopies();
     }
   }
 

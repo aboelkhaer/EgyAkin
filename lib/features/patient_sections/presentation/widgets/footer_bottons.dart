@@ -300,7 +300,7 @@ class _PrimaryActionButton extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w400,
                             height: 1.1,
                             color: Colors.white.withOpacity(0.8),

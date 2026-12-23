@@ -76,7 +76,7 @@ class NotificationTabIcon extends StatelessWidget {
                 context.read<HomeCubit>().hideHomeHeader(1);
               }
 
-              if (int.parse(homeData.unreadCount!) > 0) {
+              if (wholeNumber(homeData.unreadCount) > 0) {
                 context.read<NotificationCubit>().getAllNotifications();
                 Future.delayed(
                   const Duration(milliseconds: 100),

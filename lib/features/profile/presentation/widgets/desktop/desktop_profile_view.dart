@@ -695,7 +695,10 @@ class _Avatar extends StatelessWidget {
             bottom: 2,
             child: Material(
               color: Colors.transparent,
-              child: InkWell(
+              child: Semantics(
+                button: true,
+                label: context.tr('Change photo'),
+                child: InkWell(
                 onTap: isCameraBusy ? null : onCameraTap,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
@@ -743,6 +746,7 @@ class _Avatar extends StatelessWidget {
                           ),
                   ),
                 ),
+              ),
               ),
             ),
           ),

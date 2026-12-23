@@ -1,7 +1,7 @@
 import 'package:egy_akin/app/shared/functions/animate_to_bottom_of_screen.dart';
 import '../../../../exports.dart';
 
-class PostDetailsCubit extends Cubit<PostDetailsState> {
+class PostDetailsCubit extends SafeCubit<PostDetailsState> {
   PostDetailsCubit(
     this._getPostCommentsUsecase,
     this._deletePostCommentUsecase,

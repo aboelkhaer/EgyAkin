@@ -195,7 +195,8 @@ class ChatRoomHeader extends StatelessWidget {
                             ),
                             if (onCall != null)
                               IconButton(
-                                onPressed: onCall,
+                                tooltip: context.tr('Call'),
+onPressed: onCall,
                                 padding: EdgeInsets.zero,
                                 constraints: BoxConstraints(
                                   minWidth: 32.w,

@@ -54,7 +54,10 @@ import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_i
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get_it/get_it.dart';
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/app/services/native_shared_auth.dart';
 import 'package:egy_akin/app/services/push_token_sync.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'exports.dart';
 import 'features/v4_completeness/data/completeness_repository.dart';
 import 'features/v4_cases/data/cases_api.dart';
@@ -282,7 +285,26 @@ Future<void> diInit() async {
   //! Core
   final sharedPrefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
-  sl.registerLazySingleton<AppPreferences>(() => AppPreferences(sl()));
+  sl.registerLazySingleton<AppPreferences>(
+    () => AppPreferences(
+      sl(),
+      vault: kIsWeb
+          ? null
+          : SessionVault.onPhone(
+              sl(),
+              // iOS keeps these from before the app was deleted.
+              onFreshInstall: () {
+                unawaited(NativeSharedAuth.save(null));
+                unawaited(sl<KeptDrafts>().clear());
+              },
+            ),
+    ),
+  );
+  sl.registerLazySingleton<KeptDrafts>(
+    () => KeptDrafts.onDevice(
+      () async => (await sl<AppPreferences>().getDoctorData())?.id,
+    ),
+  );
   sl.registerLazySingleton<RegistrationFormCache>(
     () => RegistrationFormCache(sl()),
   );
@@ -311,7 +333,6 @@ Future<void> diInit() async {
   );
   sl.registerLazySingleton<PendingSignOuts>(
     () => PendingSignOuts(
-      storage: sl(),
       preferences: sl(),
       connection: connectionProbe(),
     ),

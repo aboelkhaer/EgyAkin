@@ -314,10 +314,18 @@ class _DictionaryLookupFieldState extends State<DictionaryLookupField> {
                   ),
                 ),
                 if (single != null && enabled)
-                  InkWell(
-                    key: const ValueKey('lookup-clear'),
-                    onTap: () => onChanged(const []),
-                    child: Icon(Icons.close_rounded, size: 18, color: c.muted),
+                  Semantics(
+                    button: true,
+                    label: context.tr('Remove'),
+                    child: InkWell(
+                      key: const ValueKey('lookup-clear'),
+                      onTap: () => onChanged(const []),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: c.muted,
+                      ),
+                    ),
                   )
                 else
                   Icon(Icons.search_rounded, size: 18, color: c.muted),

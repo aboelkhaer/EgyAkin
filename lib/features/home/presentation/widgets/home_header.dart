@@ -310,7 +310,10 @@ class _NotificationBell extends StatelessWidget {
             ? (int.tryParse(unreadFromState) ?? 0) > 0
             : hasUnread;
 
-        return GestureDetector(
+        return Semantics(
+          button: true,
+          label: context.tr('Notifications'),
+          child: GestureDetector(
           onTap: onTap,
           child: Container(
             width: 34.r,
@@ -346,6 +349,7 @@ class _NotificationBell extends StatelessWidget {
               ],
             ),
           ),
+        ),
         );
       },
     );
@@ -405,7 +409,10 @@ class _AddButton extends StatelessWidget {
     final iconColor = nl?.onPrimary ??
         (isDark ? const Color(0xFFFFB3BD) : const Color(0xFFEFE9DE));
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Add patient'),
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 36.r,
@@ -418,6 +425,7 @@ class _AddButton extends StatelessWidget {
         ),
         child: Icon(Icons.add_rounded, color: iconColor, size: 22.sp),
       ),
+    ),
     );
   }
 
@@ -463,7 +471,7 @@ class _AddButton extends StatelessWidget {
         arguments: AppRoutesArgs.addPatientRouteArgs(
           currentDoctorModel: cubit.currentDoctorModel,
           currentDoctorRole: homeData.role.toString(),
-          currentDoctorPoints: int.parse(homeData.scoreValue!),
+          currentDoctorPoints: wholeNumber(homeData.scoreValue),
           homeDataModel: homeData,
         ),
       );

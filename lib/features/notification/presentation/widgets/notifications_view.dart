@@ -1,6 +1,7 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
 
+/// The rows of one group, as a sliver: only the ones on screen are built.
 class NotificationsView extends StatelessWidget {
   final List<NotificationsModel> notificationsModel;
   final DoctorModel currentDoctorModel;
@@ -27,10 +28,7 @@ class NotificationsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
+    return SliverList.separated(
       itemCount: notificationsModel.length,
       separatorBuilder: (_, __) => SizedBox(height: 8.h),
       itemBuilder: (context, index) {
@@ -45,13 +43,13 @@ class NotificationsView extends StatelessWidget {
           isDarkMode: isDarkMode,
         );
 
-        if (!animateItems) return tile;
+        // Only the first screenful comes in with a movement.
+        if (!animateItems || index >= 10) return tile;
 
-        final delayIndex = index > 10 ? 10 : index;
         return FadeInUp(
           from: 14,
           duration: const Duration(milliseconds: 420),
-          delay: Duration(milliseconds: 35 * delayIndex),
+          delay: Duration(milliseconds: 35 * index),
           child: tile,
         );
       },

@@ -1434,6 +1434,7 @@ class _RoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
       color: background,
       elevation: isDark ? 0 : 1.5,
@@ -1525,7 +1526,7 @@ class _PillBadge extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 9.sp,
+          fontSize: 10.sp,
           fontWeight: FontWeight.w700,
           color: color,
         ),
@@ -1717,7 +1718,7 @@ class _GroupHeader extends StatelessWidget {
           child: Text(
             '$count',
             style: TextStyle(
-              fontSize: 9.sp,
+              fontSize: 10.sp,
               fontWeight: FontWeight.w700,
               color: color,
             ),

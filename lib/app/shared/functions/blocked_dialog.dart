@@ -74,6 +74,7 @@ class _BlockedAccountDialog extends StatelessWidget {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
+        persist: false,
         behavior: SnackBarBehavior.floating,
         margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
         backgroundColor:

@@ -194,6 +194,7 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
                 ]),
           error: switch (failure) {
             PatientApiFailure.offline => 'offline',
+            PatientApiFailure.signedOut => 'signedOut',
             PatientApiFailure.invalid => 'invalid',
             _ => 'failed',
           },

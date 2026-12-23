@@ -5,7 +5,7 @@ import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_i
 
 import '../../../../exports.dart';
 
-class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
+class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     with BlockedDoctorListener<ShowSingleFeedState> {
   ShowSingleFeedCubit(
       this._getCommentsInCommunityUsecase,

@@ -104,7 +104,8 @@ class AppValidators {
 
     // Check if the number is between 18 and 99
     if (age < 18 || age > 99) {
-      return 'Age between 18 and 99';
+      return LocalizationService.instance
+          .translate('Age between 18 and 99');
     }
 
     return null; // Return null for a valid age
@@ -119,7 +120,8 @@ class AppValidators {
 
     // Check if the length is exactly 11 digits
     if (value.length != 11) {
-      return 'Phone must be 11 digits';
+      return LocalizationService.instance
+          .translate('Phone must be 11 digits');
     }
 
     return null; // Return null for a valid phone number

@@ -3,6 +3,8 @@ import '../shared/widgets/desktop/desktop.dart';
 
 DateTime? _lastSnackBarTime; // Track the last time a SnackBar was shown
 
+/// [message] may be a text of the app in English: it is translated here. Any
+/// other text, such as an answer of the server, shows as it is.
 void customSnackBar({required BuildContext context, required String message}) {
   // Prefer the nearest ScaffoldMessenger (e.g. the one wrapping a modal
   // bottom sheet) so the bar paints on top of the sheet at its bottom —
@@ -35,13 +37,16 @@ void customSnackBar({required BuildContext context, required String message}) {
 
   final snackBar = SnackBar(
     content: Text(
-      message,
+      context.tr(message),
       style: TextStyle(
         color: isDarkMode ? AppColors.darkTitle : Colors.white,
       ),
     ),
     backgroundColor: isDarkMode ? AppColors.darkCardBG : AppColors.darkCardBG,
-    duration: const Duration(seconds: AppStrings.snackBarDelay),
+    // As long as the desktop toast. With an action a bar stays until it is
+    // tapped, and it covers the buttons under it.
+    duration: const Duration(seconds: 4),
+    persist: false,
     // Fixed pins flush to the scaffold bottom (above the sheet content).
     // Wide windows use the theme's floating, width-capped style.
     behavior: Theme.of(context).snackBarTheme.width != null
@@ -66,6 +71,7 @@ void _showDesktopToast(BuildContext context, String message) {
   if (overlay == null) return;
   _desktopToast?.remove();
   final okLabel = context.tr(AppStrings.ok);
+  final text = context.tr(message);
   late final OverlayEntry entry;
   void close() {
     if (_desktopToast == entry) _desktopToast = null;
@@ -73,7 +79,7 @@ void _showDesktopToast(BuildContext context, String message) {
   }
 
   entry = OverlayEntry(
-    builder: (_) => DesktopToast(message: message, okLabel: okLabel, onClose: close),
+    builder: (_) => DesktopToast(message: text, okLabel: okLabel, onClose: close),
   );
   _desktopToast = entry;
   overlay.insert(entry);

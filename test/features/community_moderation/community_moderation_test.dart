@@ -461,6 +461,7 @@ void main() {
       DoctorModel by, {
       HomeModelResponse home = _home,
       bool reply = false,
+      DoctorModel postBy = _omar,
     }) async {
       final comment = CommentModelInCommunity(
         id: 10,
@@ -470,7 +471,7 @@ void main() {
       );
       final cubit = _single([comment]);
       addTearDown(cubit.close);
-      final post = _post(5, _me);
+      final post = _post(5, postBy);
       await cubit.getCommentsInCommunity('5', post, false);
       await pumpPhone(
         tester,
@@ -483,6 +484,7 @@ void main() {
                     currentDoctorModel: _me,
                     commentModel: comment.copyWith(id: 11),
                     replyIndex: 0,
+                    updatedFeed: post,
                   )
                 : CommentWidgetInCommunity(
                     commentModel: comment,
@@ -516,6 +518,14 @@ void main() {
         expect(find.text(AppStrings.delete), findsOneWidget);
         expect(find.text(AppStrings.reportComment), findsNothing);
         expect(find.text(AppStrings.blockThisDoctor), findsNothing);
+      });
+
+      testWidgets("someone else's $what on my post: Delete too", (
+        tester,
+      ) async {
+        await pumpComment(tester, _sara, postBy: _me, reply: reply);
+        expect(find.text(AppStrings.delete), findsOneWidget);
+        expect(find.text(AppStrings.reportComment), findsOneWidget);
       });
 
       testWidgets("admin on someone else's $what: all", (tester) async {

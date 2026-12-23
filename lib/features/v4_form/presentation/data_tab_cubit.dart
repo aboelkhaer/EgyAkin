@@ -49,13 +49,17 @@ class EpisodeFormFailed extends EpisodeFormLoad {
 /// A server line under one field: a soft range warning (value kept) or a
 /// refusal (value not saved).
 class FieldMessage {
-  const FieldMessage(this.text, {this.refused = false});
+  const FieldMessage(this.text, {this.refused = false, this.saveFirst});
 
   final String text;
   final bool refused;
+
+  /// The section whose unsaved answer shows this question: the server left
+  /// this one out because it has not seen that answer yet.
+  final FormSection? saveFirst;
 }
 
-enum SectionSaveError { offline, failed, invalid, locked }
+enum SectionSaveError { offline, signedOut, failed, invalid, locked }
 
 class DataTabState {
   const DataTabState({
@@ -516,10 +520,73 @@ class DataTabCubit extends Cubit<DataTabState> {
   /// Whether any section holds edits a save would send.
   bool get hasUnsaved => unsavedSections().isNotEmpty;
 
+  /// The section to save before [questionId] (in [sectionId]) can be saved:
+  /// an unsaved answer there is what shows the question, and the server
+  /// only knows saved answers. Null when no other section is behind it.
+  FormSection? _sectionToSaveFirst(
+    String episodeId,
+    String sectionId,
+    String questionId,
+  ) {
+    final form = state.formOf(episodeId);
+    final drafts = state.drafts[episodeId];
+    if (form == null || drafts == null) return null;
+    final own = {
+      for (final q
+          in sectionOf(episodeId, sectionId)?.allQuestions ??
+              const <FormQuestion>[])
+        q.id,
+    };
+    bool shownWith(Map<String, FormAnswer?> answers) => FormReader(
+      form,
+      drafts: answers,
+      activeClassifications: activeClassifications,
+    ).evaluator.isQuestionVisible(questionId);
+
+    if (!shownWith(drafts)) return null;
+    for (final s in form.sections) {
+      final ids = {
+        for (final q in s.allQuestions)
+          if (!own.contains(q.id) && drafts.containsKey(q.id)) q.id,
+      };
+      if (ids.isEmpty || pendingItems(episodeId, s.id).isEmpty) continue;
+      if (!shownWith({...drafts}..removeWhere((id, _) => ids.contains(id)))) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  /// [sections] with the ones whose answers show questions of others first.
+  List<({String episodeId, String sectionId})> _inSaveOrder(
+    Iterable<({String episodeId, String sectionId})> sections,
+  ) {
+    final ordered = <({String episodeId, String sectionId})>[];
+    final open = <({String episodeId, String sectionId})>{};
+    void place(({String episodeId, String sectionId}) s) {
+      // Two sections that show questions of each other: as they come.
+      if (ordered.contains(s) || !open.add(s)) return;
+      for (final item in pendingItems(s.episodeId, s.sectionId)) {
+        final first = _sectionToSaveFirst(
+          s.episodeId,
+          s.sectionId,
+          '${item['question_id']}',
+        );
+        if (first != null) {
+          place((episodeId: s.episodeId, sectionId: first.id));
+        }
+      }
+      ordered.add(s);
+    }
+
+    sections.forEach(place);
+    return ordered;
+  }
+
   /// Saves every section with edits, one after the other (each save reads
   /// the forms again). Returns true when nothing was left unsaved.
   Future<bool> saveAll({String? forEpisode}) async {
-    for (final s in unsavedSections(forEpisode: forEpisode).toList()) {
+    for (final s in _inSaveOrder(unsavedSections(forEpisode: forEpisode))) {
       final key = DataTabState.sectionKey(s.episodeId, s.sectionId);
       if (state.saving.contains(key)) {
         // Its own Save is on its way.
@@ -625,7 +692,18 @@ class DataTabCubit extends Cubit<DataTabState> {
         messages[w.questionId] = FieldMessage(w.message);
       }
       for (final id in skipped) {
-        messages[id] = const FieldMessage(answerNotSavedMessage, refused: true);
+        final first = _sectionToSaveFirst(episodeId, sectionId, id);
+        messages[id] = first == null
+            ? const FieldMessage(answerNotSavedMessage, refused: true)
+            : FieldMessage(
+                answerSaveFirstMessage,
+                refused: true,
+                saveFirst: first,
+              );
+      }
+      // Answers that waited for this section can be saved now.
+      if (skipped.isEmpty) {
+        messages.removeWhere((_, m) => m.saveFirst?.id == sectionId);
       }
       emit(
         state.copyWith(
@@ -690,6 +768,7 @@ class DataTabCubit extends Cubit<DataTabState> {
             ...state.saveErrors,
             key: switch (failure) {
               PatientApiFailure.offline => SectionSaveError.offline,
+              PatientApiFailure.signedOut => SectionSaveError.signedOut,
               PatientApiFailure.invalid => SectionSaveError.invalid,
               PatientApiFailure.forbidden => SectionSaveError.locked,
               _ => SectionSaveError.failed,

@@ -121,9 +121,9 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     final voices = _displayVoiceCount;
     final docs = _displayDocCount;
     final parts = <String>[];
-    if (images != null) parts.add('$images photos');
-    if (voices != null) parts.add('$voices voices');
-    if (docs != null) parts.add('$docs files');
+    if (images != null) parts.add(context.tr('{count} photos').replaceAll('{count}', '$images'));
+    if (voices != null) parts.add(context.tr('{count} voices').replaceAll('{count}', '$voices'));
+    if (docs != null) parts.add(context.tr('{count} files').replaceAll('{count}', '$docs'));
     if (name.isNotEmpty) parts.add(name);
     return parts.join(' · ');
   }
@@ -592,7 +592,13 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
 
     final tapped = _images[index.clamp(0, _images.length - 1)];
     final isLocal = tapped.attachment.localFile != null;
-    final headers = allLocal ? null : await chatProtectedFileHeaders();
+    // A local file's path is not an address: it gets no headers anyway.
+    final headers = allLocal
+        ? null
+        : chatHeadersFor(
+            urls.where((u) => u.startsWith('http')),
+            await chatProtectedFileHeaders(),
+          );
     if (!mounted) return;
 
     Navigator.of(context).push(
@@ -639,7 +645,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     final action = await showGeneralDialog<String>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Dismiss',
+      barrierLabel: context.tr('Dismiss'),
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 260),
       pageBuilder: (ctx, animation, secondaryAnimation) {
@@ -1483,7 +1489,10 @@ class _MediaTileState extends State<_MediaTile> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Open'),
+      child: GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -1556,6 +1565,7 @@ class _MediaTileState extends State<_MediaTile> {
           ),
         ),
       ),
+    ),
     );
   }
 }

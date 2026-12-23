@@ -163,7 +163,7 @@ class _ChatReplyBannerState extends State<ChatReplyBanner>
             ? context.tr(AppStrings.editingMessage)
             : (message.isOutgoing
                 ? context.tr(AppStrings.you)
-                : (widget.peerDisplayName ?? 'Unknown'));
+                : (widget.peerDisplayName ?? context.tr('Unknown')));
         final nameColor = widget.isEditing || message.isOutgoing
             ? accentColor
             : (isDark ? Colors.white : accentColor);
@@ -394,7 +394,10 @@ class _CloseReplyButtonState extends State<_CloseReplyButton> {
         ? Colors.white.withOpacity(0.5)
         : const Color(0xFF948A7B);
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Close'),
+      child: GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),
@@ -422,6 +425,7 @@ class _CloseReplyButtonState extends State<_CloseReplyButton> {
           ),
         ),
       ),
+    ),
     );
   }
 }

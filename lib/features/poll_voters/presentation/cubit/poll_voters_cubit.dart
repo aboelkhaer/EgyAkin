@@ -2,7 +2,7 @@ import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_sta
 
 import '../../../../exports.dart';
 
-class PollVotersCubit extends Cubit<PollVotersState> {
+class PollVotersCubit extends SafeCubit<PollVotersState> {
   PollVotersCubit(this._getPollVotersUsecase)
       : super(const PollVotersState.initial());
   final GetPollVotersUsecase _getPollVotersUsecase;

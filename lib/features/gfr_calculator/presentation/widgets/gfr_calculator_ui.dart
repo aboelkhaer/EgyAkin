@@ -185,7 +185,7 @@ class GfrSelectOption extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: TextStyle(
-                          fontSize: 9.sp,
+                          fontSize: 10.sp,
                           color: theme.subtitle,
                         ),
                       ),

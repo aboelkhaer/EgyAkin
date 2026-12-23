@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'dart:io';
@@ -223,9 +224,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
           orElse: () {},
         );
       });
-    } else {
-    _messages = _demoMessages();
-      _scheduleFocusMessageJump();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -806,43 +804,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         );
   }
 
-  List<ChatMessageItem> _demoMessages() {
-    return const [
-      ChatMessageItem(
-        id: '1',
-        text:
-            'Hi Dr. Ahmed, I\'ve reviewed the latest lab results for patient #4821. The creatinine levels have improved slightly.',
-        timeLabel: '10:24 AM',
-        isOutgoing: false,
-        showAvatar: true,
-      ),
-      ChatMessageItem(
-        id: '2',
-        text:
-            'That\'s great news, Dr. Mai. Should we adjust the dosage for the current medication?',
-        timeLabel: '10:27 AM',
-        isOutgoing: true,
-        status: ChatMessageStatus.seen,
-      ),
-      ChatMessageItem(
-        id: '3',
-        text:
-            'Yes, I recommend reducing the dosage by 25% and scheduling a follow-up in two weeks.',
-        timeLabel: '10:28 AM',
-        isOutgoing: false,
-        showAvatar: true,
-      ),
-      ChatMessageItem(
-        id: '4',
-        text: 'Understood. I will update the prescription accordingly.',
-        timeLabel: '10:30 AM',
-        isOutgoing: true,
-        status: ChatMessageStatus.delivered,
-        reactionEmoji: '👍',
-      ),
-    ];
-  }
-
   void _showMessageOverlay(
     int index,
     ChatMessageItem message,
@@ -1321,7 +1282,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       await Agreements.ensure(context, Agreement.communityRules) && mounted;
 
   Future<void> _sendVoice(File file, Duration duration) async {
-    if (!await _agreedToRules()) return;
+    if (!await _agreedToRules() || !mounted) return;
     await context.read<ChatRoomCubit>().sendMessage(
       voices: [file],
       voiceDurationMs: duration.inMilliseconds,
@@ -1334,6 +1295,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final hasPendingImages = _pendingImages.isNotEmpty;
     if (!hasPendingImages && text.isEmpty) return;
     if (widget.usesApi && !await _agreedToRules()) return;
+    if (!mounted) return;
 
     if (hasPendingImages) {
       if (!widget.usesApi) {
@@ -1454,7 +1416,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   Widget build(BuildContext context) {
     final Widget chat;
     if (!widget.usesApi) {
-      chat = _buildChatScaffold(context, livePeerIsOnline: _peerIsOnline);
+      chat = Scaffold(
+        body: LoadErrorView(
+          key: const ValueKey('chat-not-found'),
+          message: 'This chat could not be opened. Open it from your chats.',
+          onRetry: widget.onClose ?? () => Navigator.of(context).maybePop(),
+          retryLabel: AppStrings.back,
+        ),
+      );
     } else {
       // Rebuild header when app/conversation presence flips during loading
       // (loaded state is the only Bloc field that carries peerIsOnline).
@@ -1891,7 +1860,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                         ),
                                                         SizedBox(height: 12.h),
                                                         Text(
-                                                          chatError,
+                                                          context.tr(chatError),
                                                           textAlign:
                                                               TextAlign.center,
                                                           style: TextStyle(

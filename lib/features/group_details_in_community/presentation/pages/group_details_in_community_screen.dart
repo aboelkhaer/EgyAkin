@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/app/shared/functions/date_formate_for_group.dart';
@@ -52,6 +54,8 @@ class _GroupDetailsInCommunityScreenState
     _scrollController.dispose();
     super.dispose();
   }
+
+  void _reload() => _cubit.getGroupDetails(widget.groupId);
 
   Future<void> _onRefresh() async {
     await context
@@ -344,8 +348,6 @@ class _GroupDetailsInCommunityScreenState
               listener: (context, state) {
                 state.maybeWhen(
                   orElse: () {},
-                  error: (message) =>
-                      customSnackBar(context: context, message: message),
                   loaded: (
                     _,
                     snackBarMessage,
@@ -380,6 +382,11 @@ class _GroupDetailsInCommunityScreenState
               builder: (context, state) {
                 return state.maybeWhen(
                   orElse: () => _Loading(isDark: isDark),
+                  error: (message) => LoadErrorView(
+                    message: message,
+                    onRetry: _reload,
+                    showBack: true,
+                  ),
                   loaded: (
                     groupDetails,
                     _,
@@ -392,7 +399,7 @@ class _GroupDetailsInCommunityScreenState
                   ) {
                     final group = groupDetails.data?.group;
                     if (group == null) {
-                      return _Loading(isDark: isDark);
+                      return LoadErrorView(onRetry: _reload, showBack: true);
                     }
                     final posts = groupDetails.data?.posts?.data ?? [];
                     final canSeePosts = group.userStatus != null &&
@@ -911,13 +918,17 @@ class _ProfileHeader extends StatelessWidget {
                           .isNotEmpty)
                         Opacity(
                           opacity: isDark ? 0.22 : 0.18,
-                          child: GestureDetector(
+                          child: Semantics(
+                            button: true,
+                            label: context.tr('Open photo'),
+                            child: GestureDetector(
                             onTap: canOpenMedia ? onOpenCover : null,
                             child: CustomCachedNetworkImage(
                               imageUrl: group.headerPicture.toString(),
                               width: double.infinity,
                               fit: BoxFit.cover,
                             ),
+                          ),
                           ),
                         ),
                       // Keep chrome + title readable over busy cover art
@@ -992,7 +1003,7 @@ class _ProfileHeader extends StatelessWidget {
                                   ? AdminOnlyBadge(
                                       showBadge: true,
                                       style: BadgeStyle.premium,
-                                      fontSize: 6.sp,
+                                      fontSize: 8.sp,
                                       badgePadding: EdgeInsets.symmetric(
                                         horizontal: 3.w,
                                         vertical: 0.5.h,
@@ -1040,7 +1051,7 @@ class _ProfileHeader extends StatelessWidget {
                                           ? AdminOnlyBadge(
                                               showBadge: true,
                                               style: BadgeStyle.premium,
-                                              fontSize: 6.sp,
+                                              fontSize: 8.sp,
                                               badgePadding:
                                                   EdgeInsets.symmetric(
                                                 horizontal: 3.w,
@@ -1450,13 +1461,17 @@ class _GlassIconButton extends StatelessWidget {
           : Colors.white.withValues(alpha: 0.72),
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: iconSemanticLabel(context, icon),
+        child: InkWell(
         onTap: onTap,
         child: SizedBox(
           width: 36.r,
           height: 36.r,
           child: Icon(icon, size: 17.sp, color: iconColor),
         ),
+      ),
       ),
     );
   }

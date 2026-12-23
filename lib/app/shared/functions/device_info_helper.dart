@@ -1,6 +1,7 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:egy_akin/app/utilities/app_platform.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 class DeviceIdService {
@@ -8,9 +9,7 @@ class DeviceIdService {
     try {
       // For Android
       if (AppPlatform.isAndroid) {
-        final androidInfo = await DeviceInfoPlugin().androidInfo;
-        // Use ANDROID_ID (persistent across installs but can change on factory reset)
-        return androidInfo.id;
+        return await installId();
       }
       // For iOS
       else if (AppPlatform.isIOS) {
@@ -26,6 +25,20 @@ class DeviceIdService {
       return await _generateFallbackId();
     }
   }
+
+  /// Android: an id of this installation. `androidInfo.id`, used before, is
+  /// the system build's number and the same on every phone of one model, so
+  /// two doctors' phones looked like one to the server.
+  static Future<String> installId() async {
+    final settings = await SharedPreferences.getInstance();
+    final stored = settings.getString(_installIdKey);
+    if (stored != null && stored.isNotEmpty) return stored;
+    final id = const Uuid().v4();
+    await settings.setString(_installIdKey, id);
+    return id;
+  }
+
+  static const _installIdKey = 'install_id';
 
   static Future<String> _generateFallbackId() async {
     // Final fallback - store in secure storage

@@ -59,7 +59,7 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
         accountVerification: widget.homeDataModel.verified ?? true,
         currentDoctorRole: widget.homeDataModel.role.toString(),
         currentDoctorPoints:
-            int.parse(widget.homeDataModel.scoreValue ?? '0'),
+            wholeNumber(widget.homeDataModel.scoreValue),
         homeDataModel: widget.homeDataModel,
         isNavigateToTheButtonOfInformationTab: false,
       ),

@@ -102,7 +102,7 @@ class PatientBmiCard extends StatelessWidget {
                     Text(
                       context.tr(AppStrings.bmiUpper),
                       style: TextStyle(
-                        fontSize: 9.sp,
+                        fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.3,
                         color: accent,

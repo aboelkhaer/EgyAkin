@@ -551,3 +551,5 @@ export 'package:egy_akin/app/shared/widgets/language_selector.dart';
 export 'package:egy_akin/app/shared/widgets/translatable_password_validator.dart';
 export 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 export 'package:egy_akin/app/shared/permissions/permission_guard.dart';
+export 'package:egy_akin/app/shared/functions/whole_number.dart';
+export 'package:egy_akin/app/shared/safe_cubit.dart';

@@ -1086,7 +1086,10 @@ class _ProfileHeader extends StatelessWidget {
                             bottom: -2,
                             child: Material(
                               color: Colors.transparent,
-                              child: InkWell(
+                              child: Semantics(
+                                button: true,
+                                label: context.tr('Change photo'),
+                                child: InkWell(
                                 borderRadius: BorderRadius.circular(12.r),
                                 onTap: onCameraTap,
                                 child: AnimatedOpacity(
@@ -1178,6 +1181,7 @@ class _ProfileHeader extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                              ),
                               ),
                             ),
                           ),

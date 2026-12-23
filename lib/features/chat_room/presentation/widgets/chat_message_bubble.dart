@@ -1185,7 +1185,10 @@ class _LiveMessageBubbleBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: context.tr('Resend'),
+              child: GestureDetector(
               onTap: onResend,
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -1196,6 +1199,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                   color: const Color(0xFFD23A4E),
                 ),
               ),
+            ),
             ),
             Flexible(child: content),
           ],
@@ -1516,7 +1520,7 @@ class _IncomingBubble extends StatelessWidget {
                             style: TextStyle(
                               color: AppColors.brand(context),
                               fontWeight: FontWeight.w600,
-                              fontSize: 9.sp,
+                              fontSize: 10.sp,
                             ),
                           ),
                   ),
@@ -1846,7 +1850,7 @@ class _ReplyQuoteBanner extends StatelessWidget {
     final hasMedia = image != null || voice != null || hasLinkThumb;
     final displayName = reply.isOutgoing
         ? context.tr(AppStrings.you)
-        : (reply.senderName.isEmpty ? 'Unknown' : reply.senderName);
+        : (reply.senderName.isEmpty ? context.tr('Unknown') : reply.senderName);
     final nameColor = reply.isOutgoing
         ? (isOutgoing ? Colors.white : AppColors.brand(context))
         : (isOutgoing ? Colors.white : accentColor);
@@ -2053,7 +2057,13 @@ class _ImageAttachmentGrid extends StatelessWidget {
 
     final tapped = attachments[index.clamp(0, attachments.length - 1)];
     final isLocal = tapped.localFile != null;
-    final headers = allLocal ? null : await chatProtectedFileHeaders();
+    // A local file's path is not an address: it gets no headers anyway.
+    final headers = allLocal
+        ? null
+        : chatHeadersFor(
+            urls.where((u) => u.startsWith('http')),
+            await chatProtectedFileHeaders(),
+          );
     if (!context.mounted) return;
 
     // Soft-reload on RouteAware didPopNext wipes lagging reactions — mark this
@@ -2287,7 +2297,10 @@ class _UploadOverlay extends StatelessWidget {
           ),
           Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: Semantics(
+              button: true,
+              label: context.tr(isRetry ? 'Retry' : 'Cancel'),
+              child: InkWell(
               onTap: onAction,
               customBorder: const CircleBorder(),
               child: SizedBox(
@@ -2323,6 +2336,7 @@ class _UploadOverlay extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ],

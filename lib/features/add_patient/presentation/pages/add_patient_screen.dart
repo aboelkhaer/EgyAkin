@@ -420,7 +420,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                   return _AddPatientLoadingView(
                                     isDark: isDark,
                                     primary: primary,
-                                    message: 'Creating patient…',
+                                    message: context.tr('Creating patient…'),
                                   );
                                 }
                                 return Theme(
@@ -1501,7 +1501,7 @@ class _AddPatientFooterLoading extends StatelessWidget {
             ),
             SizedBox(width: 10.w),
             Text(
-              'Creating patient…',
+              context.tr('Creating patient…'),
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,
@@ -1532,6 +1532,7 @@ class _RoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1577,7 +1578,10 @@ class _MicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Fill with AI'),
+      child: GestureDetector(
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
@@ -1626,6 +1630,7 @@ class _MicButton extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

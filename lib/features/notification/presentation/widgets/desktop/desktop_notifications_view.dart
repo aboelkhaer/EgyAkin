@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
@@ -80,8 +81,6 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
       listener: (context, state) {
         state.maybeWhen(
           orElse: () {},
-          error: (message) =>
-              customSnackBar(context: context, message: message),
           loaded: (_, __) =>
               context.read<HomeCubit>().removeNotificationCount(),
         );
@@ -89,6 +88,10 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
       builder: (context, state) {
         final data = state.maybeWhen(
           loaded: (data, _) => data,
+          orElse: () => null,
+        );
+        final loadError = state.maybeWhen(
+          error: (message) => message,
           orElse: () => null,
         );
         final isLoadingMore = state.maybeWhen(
@@ -112,7 +115,12 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!twoColumns) _buildPills(context, data),
-                    if (data == null)
+                    if (loadError != null)
+                      LoadErrorView(
+                        message: loadError,
+                        onRetry: cubit.getAllNotifications,
+                      )
+                    else if (data == null)
                       const Padding(
                         padding: EdgeInsets.all(48),
                         child: Center(
@@ -329,12 +337,13 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
       ),
       alignment: Alignment.center,
       child: AppButton.tinted(
-        label: context.tr(AppStrings.loadMore),
+        label: context.tr(
+          cubit.moreFailed ? "Couldn't load. Try again." : AppStrings.loadMore,
+        ),
         size: AppButtonSize.small,
         isLoading: isLoadingMore,
         onPressed: () {
           if (cubit.isLoadingMoreForScroll) return;
-          cubit.isLoadingMoreForScroll = true;
           cubit.loadMoreNotifications();
         },
       ),

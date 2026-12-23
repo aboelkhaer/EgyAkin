@@ -345,7 +345,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                           drLastName:
                               patient.doctor?.lastName ?? AppStrings.empty,
                           currentDoctorPoints:
-                              int.parse(widget.homeDataModel.scoreValue!),
+                              wholeNumber(widget.homeDataModel.scoreValue),
                           accountVerification:
                               widget.homeDataModel.verified ?? false,
                           currentDoctorModel: widget.currentDoctorModel,
@@ -378,7 +378,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                                 currentDoctorRole:
                                     widget.homeDataModel.role.toString(),
                                 currentDoctorPoints:
-                                    int.parse(widget.homeDataModel.scoreValue!),
+                                    wholeNumber(widget.homeDataModel.scoreValue),
                                 homeDataModel: widget.homeDataModel,
                               ),
                             );
@@ -393,7 +393,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                                     widget.homeDataModel.verified ?? false,
                                 patientName: patient.name.toString(),
                                 currentDoctorPoints:
-                                    int.parse(widget.homeDataModel.scoreValue!),
+                                    wholeNumber(widget.homeDataModel.scoreValue),
                                 currentDoctorRole:
                                     widget.homeDataModel.role.toString(),
                                 isSyndicateCardRequired: widget.homeDataModel
@@ -411,7 +411,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                                 patientId: patient.id.toString(),
                                 currentDoctorModel: widget.currentDoctorModel,
                                 currentDoctorPoints:
-                                    int.parse(widget.homeDataModel.scoreValue!),
+                                    wholeNumber(widget.homeDataModel.scoreValue),
                                 currentDoctorRole:
                                     widget.homeDataModel.role.toString(),
                                 homeDataModel: widget.homeDataModel,

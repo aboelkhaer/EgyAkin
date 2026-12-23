@@ -5,7 +5,7 @@ import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
 
 import '../../../../exports.dart';
 
-class AllDoctorPostsCubit extends Cubit<AllDoctorPostsState>
+class AllDoctorPostsCubit extends SafeCubit<AllDoctorPostsState>
     with BlockedDoctorListener<AllDoctorPostsState> {
   AllDoctorPostsCubit(
       this._getAllDoctorPostsUsecase,

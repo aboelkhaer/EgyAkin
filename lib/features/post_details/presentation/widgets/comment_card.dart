@@ -50,6 +50,7 @@ class CommentCard extends StatelessWidget {
                 final hasPermission = await PermissionHelper.hasPermission(
                   AppPermissions.deletePatientComment,
                 );
+                if (!context.mounted) return;
 
                 if (hasPermission) {
                   // User has permission - show delete confirmation dialog

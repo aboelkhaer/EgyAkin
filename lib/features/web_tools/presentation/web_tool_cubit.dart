@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/web_tool_models.dart';
@@ -25,7 +26,7 @@ class WebToolFailed extends WebToolState {
 /// Opens one tool page: asks for a one-time code, and when the page says the
 /// code is used or expired (410) asks again once, silently. A second expiry
 /// shows "Couldn't load this page" with Try again.
-class WebToolCubit extends Cubit<WebToolState> {
+class WebToolCubit extends SafeCubit<WebToolState> {
   WebToolCubit(
     this._repository, {
     this.tool,

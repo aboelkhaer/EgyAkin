@@ -246,7 +246,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 ? const TextStyle(height: 0, fontSize: 0)
                 : desktop
                     ? AppText.caption.copyWith(color: t.danger)
-                    : const TextStyle(fontSize: 9, height: 0.3),
+                    : const TextStyle(fontSize: 10, height: 0.3),
             filled: true,
             fillColor: widget.fillColor ??
                 (desktop
@@ -317,7 +317,10 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                   ),
             suffixIcon: widget.suffix ??
                 (widget.visiblePasswordIcon == true
-                    ? GestureDetector(
+                    ? Semantics(
+                      button: true,
+                      label: context.tr('Show password'),
+                      child: GestureDetector(
                         onTap: widget.visiblePasswordIconFunction,
                         child: Icon(
                           Icons.visibility_off,
@@ -325,9 +328,13 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                               ? AppColors.darkDescription
                               : Colors.grey,
                         ),
-                      )
+                      ),
+                    )
                     : widget.visiblePasswordIcon == false
-                        ? GestureDetector(
+                        ? Semantics(
+                          button: true,
+                          label: context.tr('Hide password'),
+                          child: GestureDetector(
                             onTap: widget.unVisiblePasswordIconFunction,
                             child: Icon(
                               Icons.visibility,
@@ -335,9 +342,13 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                                   ? AppColors.darkDescription
                                   : Colors.grey,
                             ),
-                          )
+                          ),
+                        )
                         : widget.showClearButton && !_isTextEmpty
-                            ? GestureDetector(
+                            ? Semantics(
+                              button: true,
+                              label: context.tr('Clear'),
+                              child: GestureDetector(
                                 onTap: () {
                                   _controller.clear();
                                   widget.onChanged?.call('');
@@ -353,7 +364,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                                       : Colors.grey,
                                   size: 20,
                                 ),
-                              )
+                              ),
+                            )
                             : null),
             prefixIcon: widget.prefixIcon,
             prefixIconConstraints: widget.prefixIconConstraints ??

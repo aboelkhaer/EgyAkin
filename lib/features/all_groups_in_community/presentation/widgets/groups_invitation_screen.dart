@@ -225,7 +225,10 @@ class _CircleAction extends StatelessWidget {
     return Material(
       color: color.withOpacity(isDark ? 0.18 : 0.12),
       shape: const CircleBorder(),
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: context.tr(icon == Icons.close_rounded ? 'Decline' : 'Accept'),
+        child: InkWell(
         customBorder: const CircleBorder(),
         onTap: loading ? null : onTap,
         child: SizedBox(
@@ -241,6 +244,7 @@ class _CircleAction extends StatelessWidget {
                 )
               : Icon(icon, size: 16.sp, color: color),
         ),
+      ),
       ),
     );
   }

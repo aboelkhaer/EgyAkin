@@ -82,7 +82,7 @@ class HomeNetworkInsightsSection extends StatelessWidget {
                 child: Text(
                   context.tr(AppStrings.researchUpper),
                   style: TextStyle(
-                    fontSize: 9.sp,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.3,
                     color: primary,

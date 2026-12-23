@@ -531,7 +531,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                                                   padding: EdgeInsets.only(
                                                       top: 6.h),
                                                   child: Text(
-                                                    'Files upload immediately after selection',
+                                                    context.tr('Files upload immediately after selection'),
                                                     style: TextStyle(
                                                       fontSize: 10.sp,
                                                       color: muted,
@@ -594,7 +594,7 @@ class _BuildSectionDetailsIfFinalSubmitFalseState
                 sectionModel: widget.sectionModel,
                 patientId: widget.patientId,
                 currentDoctorPoints:
-                    int.parse(widget.homeDataModel.scoreValue.toString()),
+                    wholeNumber(widget.homeDataModel.scoreValue),
                 finalSubmitStatus: widget.finalSubmitStatus,
                 homeDataModel: widget.homeDataModel,
                 isAllDataOpen: widget.isAllDataOpen,

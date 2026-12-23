@@ -6,7 +6,7 @@ import 'package:egy_akin/features/all_doctors_patients/presentation/cubit/all_do
 
 import '../../../../exports.dart';
 
-class AllDoctorsPatientsCubit extends Cubit<AllDoctorsPatientsState> {
+class AllDoctorsPatientsCubit extends SafeCubit<AllDoctorsPatientsState> {
   AllDoctorsPatientsCubit(this._getAllDoctorsPatientsUsecase,
       this._applyPatientsFiltersUsecase, this._exportPatientsUsecase)
       : super(const AllDoctorsPatientsState.initial());

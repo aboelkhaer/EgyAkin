@@ -4,7 +4,7 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:get_it/get_it.dart';
 import '../../../../../exports.dart';
 
-class MyGroupsInCommunityCubit extends Cubit<MyGroupsInCommunityState> {
+class MyGroupsInCommunityCubit extends SafeCubit<MyGroupsInCommunityState> {
   MyGroupsInCommunityCubit(
       this._getMyGroupsUsecase, this._joinGroupInCommunityUsecase)
       : super(const MyGroupsInCommunityState.initial());

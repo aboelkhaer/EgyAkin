@@ -368,7 +368,9 @@ class _AchievementsTabState extends State<AchievementsTab> {
                         child: Row(
                           children: [
                             Text(
-                              '${achievements.length} unlocked',
+                              context
+                                  .tr('{count} unlocked')
+                                  .replaceAll('{count}', '${achievements.length}'),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w600,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_scre
 import 'package:egy_akin/features/v4_patient_file/presentation/v4_patient_file_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../app/services/session_vault_test.dart' show FakeSecretStore;
 import '../desktop_harness.dart';
 
 dynamic _c(String name) =>
@@ -409,6 +411,69 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await leave();
     expect(left, 3);
+  }, variant: desktopWidths);
+
+  testWidgets('answers of a session that ended are back when the file opens', (
+    tester,
+  ) async {
+    final store = FakeSecretStore();
+    sl.registerSingleton<KeptDrafts>(
+      KeptDrafts(store: store, doctorId: () async => 5),
+    );
+    addTearDown(sl.unregister<KeptDrafts>);
+    await pumpDesktop(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => V4PatientFilePage(
+                patientId: '45',
+                repository: _Repo(),
+                api: _Api(),
+                openSections: () {},
+              ),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    final notice = find.byKey(const ValueKey('put-back-notice'));
+    Future<DataTabCubit> openData() async {
+      await tester.tap(find.text('Data'));
+      await tester.pumpAndSettle();
+      return tester
+          .element(find.byKey(const ValueKey('data-episode-7')))
+          .read<DataTabCubit>();
+    }
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+    (await openData()).setAnswer('7', '16', _no);
+    await tester.pumpAndSettle();
+
+    // Signed out by the server: the page goes without a question.
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(store.values.keys, ['5|file:45']);
+
+    // Told on whatever tab the file opens.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(notice, findsOneWidget);
+    expect((await openData()).state.drafts['7']?['16']?.value, 'No');
+    expect(tester.takeException(), isNull);
+
+    // Left without saving: gone for good.
+    await navigator.maybePop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PatientFileScreen), findsNothing);
+    expect(store.values, isEmpty);
   }, variant: desktopWidths);
 
   testWidgets('the file keeps its form when an episode is added, and asks '

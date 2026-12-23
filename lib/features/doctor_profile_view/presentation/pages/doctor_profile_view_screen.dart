@@ -689,6 +689,7 @@ class _RoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
@@ -1126,7 +1127,7 @@ class _SaveFooter extends StatelessWidget {
                               Text(
                                 context.tr(AppStrings.saveChangesToYourProfile),
                                 style: TextStyle(
-                                  fontSize: 9.sp,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.w400,
                                   color: Colors.white.withOpacity(0.8),
                                 ),

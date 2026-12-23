@@ -263,7 +263,10 @@ class FeedContentInCommunity extends StatelessWidget {
                       SizedBox(width: 14.w),
                       ShareButton(feed: feedResponse),
                       const Spacer(),
-                      InkWell(
+                      Semantics(
+                        button: true,
+                        label: context.tr('Save post'),
+                        child: InkWell(
                         onTap: () => cubit.addOrRemoveSave(),
                         borderRadius: BorderRadius.circular(10.r),
                         highlightColor: Colors.transparent,
@@ -293,6 +296,7 @@ class FeedContentInCommunity extends StatelessWidget {
                                 : Colors.grey.shade400,
                           ),
                         ),
+                      ),
                       ),
                     ],
                   );

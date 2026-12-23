@@ -3,8 +3,9 @@ import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 import '../../../../app/shared/functions/multiple_question_has_displayable_answer.dart';
 import '../../../../exports.dart';
+import '../../../v4_form/domain/number_normalizer.dart';
 
-class AddPatientCubit extends Cubit<AddPatientState> {
+class AddPatientCubit extends SafeCubit<AddPatientState> {
   AddPatientCubit(
     this._getPatientHistoryForAddPatientUsecase,
     this._addPatientForFirstTimetUsecase,
@@ -115,6 +116,23 @@ class AddPatientCubit extends Cubit<AddPatientState> {
     );
   }
 
+  static const _digitQuestions = {'National ID', 'Phone', 'Mobile', 'Age'};
+
+  /// ID, phone and age typed on an Arabic keyboard (٤٥) are checked and saved
+  /// as 45.
+  void _useLatinDigits(QuestionModel question) {
+    final value = formData[question.id.toString()];
+    if (value is String && _digitQuestions.contains(question.question)) {
+      formData[question.id.toString()] = NumberNormalizer.latinDigits(value);
+    }
+  }
+
+  bool _hasTypedText(QuestionModel question) {
+    if (question.type == 'select' || question.type == 'multiple') return false;
+    final value = formData[question.id.toString()];
+    return value is String && value.trim().isNotEmpty;
+  }
+
   addPatientForFirstTime() async {
     bool isValid = true;
     firstInvalidQuestionId = null;
@@ -125,7 +143,9 @@ class AddPatientCubit extends Cubit<AddPatientState> {
 
     for (var question in questionModelList!) {
       final questionId = question.id.toString();
-      if (question.mandatory == true) {
+      _useLatinDigits(question);
+      // A typed value is checked even where the question is optional.
+      if (question.mandatory == true || _hasTypedText(question)) {
         if (question.type == 'select') {
           Map myMap = formData[questionId] ??= {
             'answers': '',
@@ -186,7 +206,7 @@ class AddPatientCubit extends Cubit<AddPatientState> {
 
           if ((myMap['other_field'] == null ||
                   myMap['other_field'].toString().isEmpty) &&
-              (myMap['answers'] as List).contains('Others')) {
+              hasOthersAnswer(myMap['answers'])) {
             _emitFieldError(
               questionId,
               '${LocalizationService.instance.translate(AppStrings.youMustAddOthersFieldIn)} \n{${question.question}}',

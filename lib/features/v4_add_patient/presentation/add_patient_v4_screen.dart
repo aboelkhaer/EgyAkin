@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -71,13 +72,29 @@ class AddPatientV4Screen extends StatelessWidget {
         final bottom = MediaQuery.paddingOf(context).bottom;
         final message = state.message;
 
+        // Back on a phone goes one step back first, as the arrow does.
+        Widget guarded(Widget page) => LeaveGuard(
+          unsaved: state.hasTyped,
+          message: context.tr(
+            'This patient is not saved yet. If you leave now, what you typed is lost.',
+          ),
+          onBack: () {
+            if (wide || cubit.state.step.index == 0) return false;
+            cubit.back();
+            return true;
+          },
+          child: page,
+        );
+
         if (wide) {
-          return _DesktopAddPatient(
-            state: state,
-            notice: notice,
-            titles: titles,
-            steps: steps,
-            onCreate: cubit.create,
+          return guarded(
+            _DesktopAddPatient(
+              state: state,
+              notice: notice,
+              titles: titles,
+              steps: steps,
+              onCreate: cubit.create,
+            ),
           );
         }
 
@@ -123,59 +140,61 @@ class AddPatientV4Screen extends StatelessWidget {
           ],
         );
 
-        return Scaffold(
-          backgroundColor: c.background,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _TopBar(
-                  onBack: state.step.index > 0
-                      ? cubit.back
-                      : () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
-                        child: body,
+        return guarded(
+          Scaffold(
+            backgroundColor: c.background,
+            body: SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _TopBar(
+                    onBack: state.step.index > 0
+                        ? cubit.back
+                        : () => Navigator.of(context).maybePop(),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: body,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Container(
-                  padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    border: Border(top: BorderSide(color: c.hairline)),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (message != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: NLNotice(
-                            key: const ValueKey('add-message'),
-                            text: context.tr(message),
-                            kind: NLNoticeKind.warning,
-                            icon: Icons.warning_amber_rounded,
+                  Container(
+                    padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: Border(top: BorderSide(color: c.hairline)),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (message != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: NLNotice(
+                              key: const ValueKey('add-message'),
+                              text: context.tr(message),
+                              kind: NLNoticeKind.warning,
+                              icon: Icons.warning_amber_rounded,
+                            ),
+                          ),
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: footer,
                           ),
                         ),
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: footer,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

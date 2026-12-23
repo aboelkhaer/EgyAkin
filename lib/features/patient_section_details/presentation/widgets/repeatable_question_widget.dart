@@ -120,6 +120,9 @@ class RepeatableQuestionWidget extends StatelessWidget {
           },
         ),
         duration: const Duration(seconds: 4),
+        // Undo goes by the reading's place in the list: it must not outlive
+        // the next change.
+        persist: false,
       ),
     );
   }

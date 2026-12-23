@@ -3,7 +3,7 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_member_search_s
 
 import '../../../../exports.dart';
 
-class InboxMemberSearchCubit extends Cubit<InboxMemberSearchState> {
+class InboxMemberSearchCubit extends SafeCubit<InboxMemberSearchState> {
   InboxMemberSearchCubit(this._repository)
       : super(const InboxMemberSearchState.initial());
 

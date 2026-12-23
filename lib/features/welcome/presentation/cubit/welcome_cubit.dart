@@ -2,7 +2,7 @@ import '../../../../exports.dart';
 
 part 'welcome_state.dart';
 
-class WelcomeCubit extends Cubit<WelcomeState> {
+class WelcomeCubit extends SafeCubit<WelcomeState> {
   WelcomeCubit() : super(WelcomeInitial());
   static WelcomeCubit get(context) => BlocProvider.of(context);
 

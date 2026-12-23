@@ -150,7 +150,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       PermissionHelper.canPermission(AppPermissions.removeGroupMember);
 
   Future<void> _confirmAndRemove(DoctorModel doctor) async {
-    final name = doctorDisplayName(doctor, fallback: 'this member');
+    final name = doctorDisplayName(doctor, fallback: context.tr('this member'));
     final confirmed = context.isDesktopLayout
         ? await showAppConfirmDialog(
             context: context,
@@ -176,7 +176,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
         final surface = HomeDashboardColors.cardBg(isDark);
         final title = HomeDashboardColors.title(isDark);
         final sub = HomeDashboardColors.subtitle(isDark);
-        final name = doctorDisplayName(doctor, fallback: 'this member');
+        final name = doctorDisplayName(doctor, fallback: context.tr('this member'));
 
         return SafeArea(
           child: Padding(
@@ -1074,7 +1074,10 @@ class _RoundAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: context.tr(icon == Icons.close_rounded ? 'Decline' : 'Accept'),
+        child: InkWell(
         onTap: loading ? null : onTap,
         customBorder: const CircleBorder(),
         child: Ink(
@@ -1094,6 +1097,7 @@ class _RoundAction extends StatelessWidget {
                 )
               : Icon(icon, size: 16.sp, color: color),
         ),
+      ),
       ),
     );
   }

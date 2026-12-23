@@ -4,29 +4,68 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../../exports.dart';
 import '../../domain/usecases/upload_ai_form_files_usecase.dart';
 import 'ai_form_upload_state.dart';
 
-class AiFormUploadCubit extends Cubit<AiFormUploadState> {
+const photosNotOpenedMessage =
+    'The photos could not be opened. Check that EGYAKIN may see your photos in the settings.';
+const filesNotOpenedMessage = 'The file could not be opened. Try again.';
+
+class AiFormUploadCubit extends SafeCubit<AiFormUploadState> {
   AiFormUploadCubit(this._uploadAiFormFilesUsecase)
     : super(const AiFormUploadState());
 
   final UploadAiFormFilesUsecase _uploadAiFormFilesUsecase;
 
+  /// Picked and smaller copies, deleted when the screen is left. A failed
+  /// send is retried from the screen, so not before.
+  final Set<File> _copies = {};
+
+  @override
+  Future<void> close() {
+    if (!state.isSubmitting) unawaited(deleteTempCopies({..._copies}));
+    return super.close();
+  }
+
   Future<void> pickImages() async {
     emit(state.copyWith(isPickingImages: true, errorMessage: ''));
-    final images = await ImagePicker().pickMultiImage(imageQuality: 85);
-    if (images.isEmpty) {
-      emit(state.copyWith(isPickingImages: false));
+    final List<File> resizedImages;
+    try {
+      final images = await ImagePicker().pickMultiImage(imageQuality: 85);
+      _copies.addAll(images.map((e) => File(e.path)));
+      if (isClosed) {
+        unawaited(deleteTempCopies({..._copies}));
+        return;
+      }
+      if (images.isEmpty) {
+        emit(state.copyWith(isPickingImages: false));
+        return;
+      }
+      resizedImages = await Future.wait(
+        images.map((e) => _shrinkForReading(LocalFiles.fromXFile(e))),
+      );
+      _copies.addAll(resizedImages);
+    } catch (e) {
+      debugPrint('Picking photos failed: $e');
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isPickingImages: false,
+          errorMessage: photosNotOpenedMessage,
+        ),
+      );
       return;
     }
-    final resizedImages = await Future.wait(
-      images.map((e) => _shrinkForReading(LocalFiles.fromXFile(e))),
-    );
+    if (isClosed) {
+      unawaited(deleteTempCopies({..._copies}));
+      return;
+    }
     emit(
       state.copyWith(
-        selectedImages: resizedImages,
+        // Added to the ones already picked.
+        selectedImages: [...state.selectedImages, ...resizedImages],
         isPickingImages: false,
         errorMessage: '',
       ),
@@ -35,7 +74,21 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
 
   Future<void> pickFiles() async {
     emit(state.copyWith(isPickingFiles: true, errorMessage: ''));
-    final picked = await FilePicker.pickFiles();
+    final List<PlatformFile> picked;
+    try {
+      picked = await FilePicker.pickFiles();
+    } catch (e) {
+      debugPrint('Picking files failed: $e');
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isPickingFiles: false,
+          errorMessage: filesNotOpenedMessage,
+        ),
+      );
+      return;
+    }
+    if (isClosed) return;
     if (picked.isEmpty) {
       emit(state.copyWith(isPickingFiles: false));
       return;
@@ -44,9 +97,16 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
         .map(LocalFiles.fromPlatformFile)
         .whereType<File>()
         .toList();
+    _copies.addAll(files);
     emit(
       state.copyWith(
-        selectedFiles: files,
+        selectedFiles: [
+          ...state.selectedFiles,
+          // The same file picked twice is one file.
+          ...files.where(
+            (f) => state.selectedFiles.every((old) => old.path != f.path),
+          ),
+        ],
         isPickingFiles: false,
         errorMessage: '',
       ),
@@ -55,12 +115,12 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
 
   void clearImageAt(int index) {
     final updated = List<File>.from(state.selectedImages)..removeAt(index);
-    emit(state.copyWith(selectedImages: updated));
+    emit(state.copyWith(selectedImages: updated, errorMessage: ''));
   }
 
   void clearFileAt(int index) {
     final updated = List<File>.from(state.selectedFiles)..removeAt(index);
-    emit(state.copyWith(selectedFiles: updated));
+    emit(state.copyWith(selectedFiles: updated, errorMessage: ''));
   }
 
   Future<void> submit(String sectionId, {String? patientId}) async {
@@ -91,6 +151,11 @@ class AiFormUploadCubit extends Cubit<AiFormUploadState> {
         patientId: patientId,
       ),
     );
+
+    if (isClosed) {
+      unawaited(deleteTempCopies({..._copies}));
+      return;
+    }
 
     result.fold(
       (failure) {

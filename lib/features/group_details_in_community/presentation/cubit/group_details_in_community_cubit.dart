@@ -28,7 +28,7 @@ void _notifySocialGroupInboxRemoved(String groupId) {
   } catch (_) {}
 }
 
-class GroupDetailsInCommunityCubit extends Cubit<GroupDetailsInCommunityState>
+class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityState>
     with BlockedDoctorListener<GroupDetailsInCommunityState> {
   GroupDetailsInCommunityCubit(
       this._getGroupDetailsInCommunityUsecase,

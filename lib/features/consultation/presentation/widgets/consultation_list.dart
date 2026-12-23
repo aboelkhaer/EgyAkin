@@ -124,7 +124,10 @@ class ConsultationList extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GestureDetector(
+                        Semantics(
+                          button: true,
+                          label: context.tr('Open profile'),
+                          child: GestureDetector(
                           onTap: () {
                             navigatorKey.currentState?.pushNamed(
                               AppRoutes.doctorInfoView,
@@ -138,9 +141,7 @@ class ConsultationList extends StatelessWidget {
                                     .toString(),
                                 accountVerification: homeDataModel.verified!,
                                 currentDoctorRole: homeDataModel.role!,
-                                currentDoctorPoints: int.parse(
-                                  homeDataModel.scoreValue.toString(),
-                                ),
+                                currentDoctorPoints: wholeNumber(homeDataModel.scoreValue),
                                 homeDataModel: homeDataModel,
                                 isNavigateToTheButtonOfInformationTab: false,
                               ),
@@ -160,6 +161,7 @@ class ConsultationList extends StatelessWidget {
                               width: 40.w,
                             ),
                           ),
+                        ),
                         ),
                         SizedBox(width: 10.w),
                         Expanded(

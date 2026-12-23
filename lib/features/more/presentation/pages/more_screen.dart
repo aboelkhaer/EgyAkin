@@ -138,9 +138,8 @@ class _MoreScreenState extends State<MoreScreen> {
       if (context.mounted) {
         customSnackBar(
           context: context,
-          message: context.tr(
-            '${AppStrings.failedToClearUpdateMessageFlag}: ${e.toString()}',
-          ),
+          message:
+              '${context.tr(AppStrings.failedToClearUpdateMessageFlag)}: $e',
         );
       }
     }
@@ -170,9 +169,8 @@ class _MoreScreenState extends State<MoreScreen> {
       if (context.mounted) {
         customSnackBar(
           context: context,
-          message: context.tr(
-            'Failed to show current user permissions: ${e.toString()}',
-          ),
+          message:
+              '${context.tr('Failed to show current user permissions')}: $e',
         );
       }
     }

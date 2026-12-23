@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class ConsultationCubit extends Cubit<ConsultationState> {
+class ConsultationCubit extends SafeCubit<ConsultationState> {
   ConsultationCubit(this._getCurrentDoctorConsultationUsecase,
       this._getReceivedConsultationUsecase)
       : super(const ConsultationState.initial());
@@ -21,6 +21,10 @@ class ConsultationCubit extends Cubit<ConsultationState> {
   bool isLoadingMy = false;
   bool isLoadingReceived = false;
 
+  /// Why the last load of each list failed; null after one that worked.
+  String? myError;
+  String? receivedError;
+
   getCurrentDoctorConsultations() async {
     isLoadingMy = true;
     emit(const ConsultationState.myConsultationsLoading());
@@ -30,10 +34,12 @@ class ConsultationCubit extends Cubit<ConsultationState> {
     result.fold(
       (l) {
         isLoadingMy = false;
+        myError = l.message;
         emit(ConsultationState.error(l.message));
       },
       (response) async {
         isLoadingMy = false;
+        myError = null;
         myConsultations = response;
         emit(ConsultationState.myConsultationsLoaded(myConsultations));
       },
@@ -48,10 +54,12 @@ class ConsultationCubit extends Cubit<ConsultationState> {
     result.fold(
       (l) {
         isLoadingReceived = false;
+        receivedError = l.message;
         emit(ConsultationState.error(l.message));
       },
       (response) async {
         isLoadingReceived = false;
+        receivedError = null;
         receivedConsultations = response;
         emit(ConsultationState.receivedConsultationsLoaded(
           receivedConsultations,

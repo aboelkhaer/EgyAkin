@@ -197,12 +197,16 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
           listener: (context, state) {
             state.maybeWhen(
               orElse: () {},
-              loaded: (_, newComment, __, ___, ____) {
+              loaded: (_, newComment, __, ___, message) {
+                if (message.isNotEmpty) {
+                  customSnackBar(
+                    context: context,
+                    message: context.tr(message),
+                  );
+                }
                 if (newComment.isEmpty && _controller.text.isNotEmpty) {
-                  // Desktop: deleting a comment or retrying after a failed
-                  // send keeps the unsent text.
-                  if (context.isDesktopLayout &&
-                      widget.cubit.newComment.trim().isNotEmpty) {
+                  // Opening the list again keeps the unsent text.
+                  if (widget.cubit.newComment.trim().isNotEmpty) {
                     widget.cubit.newCommentValueChanged(
                       widget.cubit.newComment,
                     );
@@ -302,7 +306,10 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          GestureDetector(
+                          Semantics(
+                            button: true,
+                            label: context.tr('Send'),
+                            child: GestureDetector(
                             onTap: canSend ? () => _trySubmit(context) : null,
                             child: AnimatedOpacity(
                               duration: const Duration(milliseconds: 150),
@@ -331,6 +338,7 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
                                       ),
                               ),
                             ),
+                          ),
                           ),
                         ],
                       ),

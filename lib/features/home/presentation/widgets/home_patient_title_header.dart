@@ -59,13 +59,17 @@ class HomePatientTitleHeader extends StatelessWidget {
           ],
         ),
         isWithIcon
-            ? GestureDetector(
+            ? Semantics(
+              button: true,
+              label: context.tr('Open'),
+              child: GestureDetector(
                 onTap: onTap,
                 child: Icon(
                   Icons.arrow_forward,
                   color: Colors.grey.shade700,
                 ),
-              )
+              ),
+            )
             : const SizedBox.shrink(),
       ],
     );

@@ -40,5 +40,8 @@ String? iconSemanticLabel(BuildContext context, IconData icon) {
   if (icon == Icons.edit_rounded || icon == Icons.edit_outlined) {
     return context.tr(AppStrings.edit);
   }
+  if (icon == Icons.delete_rounded || icon == Icons.delete_outline_rounded) {
+    return m.deleteButtonTooltip;
+  }
   return null;
 }

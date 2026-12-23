@@ -622,7 +622,10 @@ class _SearchHeader extends StatelessWidget {
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 160),
                     child: hasText
-                        ? GestureDetector(
+                        ? Semantics(
+                          button: true,
+                          label: context.tr('Clear'),
+                          child: GestureDetector(
                             key: const ValueKey('clear'),
                             onTap: onClear,
                             behavior: HitTestBehavior.opaque,
@@ -634,7 +637,8 @@ class _SearchHeader extends StatelessWidget {
                                 color: iconColor,
                               ),
                             ),
-                          )
+                          ),
+                        )
                         : const SizedBox.shrink(key: ValueKey('empty')),
                   ),
                 ],

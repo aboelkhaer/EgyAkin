@@ -494,6 +494,7 @@ class _RoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
       color: Colors.transparent,
       child: InkWell(
@@ -664,7 +665,10 @@ class _SearchFieldState extends State<_SearchField> {
                 padding: EdgeInsetsDirectional.only(end: 6.w),
                 child: Material(
                   color: Colors.transparent,
-                  child: InkWell(
+                  child: Semantics(
+                    button: true,
+                    label: context.tr('Search'),
+                    child: InkWell(
                     onTap: widget.onSearchTap,
                     borderRadius: BorderRadius.circular(14.r),
                     child: AnimatedContainer(
@@ -691,6 +695,7 @@ class _SearchFieldState extends State<_SearchField> {
                         textDirection: Directionality.of(context),
                       ),
                     ),
+                  ),
                   ),
                 ),
               ),

@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class SearchCubit extends Cubit<SearchState> {
+class SearchCubit extends SafeCubit<SearchState> {
   SearchCubit(this._getSearchHomeUsecase) : super(const SearchState.initial());
   final GetSearchHomeUsecase _getSearchHomeUsecase;
   static SearchCubit get(context) => BlocProvider.of(context);

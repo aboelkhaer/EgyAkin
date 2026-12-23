@@ -44,7 +44,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(AppPageHeader), findsOneWidget);
-    expect(find.text(AppStrings.back), findsOneWidget);
+    // No chat was named: no sample messages, only a way back.
+    expect(find.byKey(const ValueKey('chat-not-found')), findsOneWidget);
+    expect(find.text(AppStrings.back), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 

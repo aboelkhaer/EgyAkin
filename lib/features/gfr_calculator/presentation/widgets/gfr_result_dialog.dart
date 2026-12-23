@@ -335,7 +335,7 @@ class _NkfResultRow extends StatelessWidget {
               Text(
                 unit,
                 style: TextStyle(
-                  fontSize: 9.sp,
+                  fontSize: 10.sp,
                   color: theme.subtitle,
                 ),
               ),

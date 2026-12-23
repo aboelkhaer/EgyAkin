@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
@@ -51,6 +52,8 @@ import 'package:egy_akin/features/v4_registries/presentation/suggestions_banner.
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 
+import '../../v4_form/presentation/draft_keeper.dart';
+import '../../v4_form/presentation/widgets/put_back_notice.dart';
 import '../../../exports.dart';
 import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
@@ -167,6 +170,7 @@ class V4PatientFilePage extends StatefulWidget {
 
 class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
+  DraftKeeper? _keeper;
 
   /// [_data] for the leave warning (set after the frame that made it).
   final ValueNotifier<DataTabCubit?> _unsaved = ValueNotifier(null);
@@ -478,13 +482,24 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             },
           );
     final assistant = centers == null ? null : AssistantBanner(api: centers);
-    if (pending == null) return assistant;
+    final kept = sl.isRegistered<KeptDrafts>()
+        ? ValueListenableBuilder(
+            // Known once the forms are open.
+            valueListenable: _unsaved,
+            builder: (_, _, _) => switch (_keeper) {
+              final keeper? => PutBackNotice(keeper: keeper),
+              null => const SizedBox.shrink(),
+            },
+          )
+        : null;
+    if (pending == null && kept == null) return assistant;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?kept,
         ?assistant,
-        if (assistant != null) const SizedBox(height: 8),
-        pending,
+        if (assistant != null && pending != null) const SizedBox(height: 8),
+        ?pending,
       ],
     );
   }
@@ -499,6 +514,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   @override
   void dispose() {
     _unsaved.dispose();
+    _keeper?.dispose();
     _data?.close();
     _meds?.close();
     _trends?.close();
@@ -591,7 +607,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _unsaved.value = _data;
     });
-    return _data = DataTabCubit(
+    final data = _data = DataTabCubit(
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       saveReading: (reading) => client.addObservation(patientId, reading),
@@ -606,7 +622,27 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           : null,
       episodes: _episodesOf(o),
       activeClassifications: _activeKeys(o),
-    )..load();
+    );
+    if (o.canEdit && sl.isRegistered<KeptDrafts>()) {
+      _keeper = DraftKeeper(cubit: data, slot: _keptSlot());
+    }
+    return data..load();
+  }
+
+  Future<KeptDraftSlot?> _keptSlot() =>
+      sl<KeptDrafts>().slot('file:$patientId');
+
+  bool _askedKept = false;
+
+  /// Opens the forms at once when unsaved answers of an earlier visit wait
+  /// for them, whatever tab the doctor is on.
+  Future<void> _openKept(PatientOverview o, PatientFileCubit file) async {
+    if (_askedKept) return;
+    _askedKept = true;
+    if (!o.canEdit || !sl.isRegistered<KeptDrafts>()) return;
+    final kept = await (await _keptSlot())?.read();
+    if (kept == null || !mounted || file.isClosed) return;
+    _dataFor(o, file);
   }
 
   String? _episodesSeen;
@@ -650,6 +686,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (state is PatientFileReady) {
             // Every save reads the file again.
             _reportStale = true;
+            unawaited(
+              _openKept(state.overview, context.read<PatientFileCubit>()),
+            );
             _followEpisodes(state.overview);
             unawaited(_attention.load(state.overview));
             unawaited(
@@ -691,7 +730,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         child: ValueListenableBuilder<DataTabCubit?>(
           valueListenable: _unsaved,
           builder: (_, data, child) =>
-              UnsavedChangesGuard(cubit: data, child: child!),
+              UnsavedChangesGuard(
+                cubit: data,
+                onLeave: () => _keeper?.forget(),
+                child: child!,
+              ),
           child: _buildFile(context),
         ),
       ),

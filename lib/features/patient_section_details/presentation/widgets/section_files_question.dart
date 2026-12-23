@@ -371,7 +371,7 @@ class _UploadDropZoneState extends State<_UploadDropZone> {
                             primary: widget.primary,
                           ),
                           _LimitChip(
-                            label: '2MB / file',
+                            label: context.tr('2MB / file'),
                             isDark: widget.isDark,
                             primary: widget.primary,
                           ),
@@ -417,7 +417,7 @@ class _LimitChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 9.sp,
+          fontSize: 10.sp,
           fontWeight: FontWeight.w600,
           color: primary,
         ),

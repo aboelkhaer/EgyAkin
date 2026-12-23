@@ -5,7 +5,7 @@ import 'package:egy_akin/features/all_doctors_patients/domain/usecases/patients_
 
 import '../../../../exports.dart';
 
-class CurrentDoctorPatientsCubit extends Cubit<CurrentDoctorPatientsState> {
+class CurrentDoctorPatientsCubit extends SafeCubit<CurrentDoctorPatientsState> {
   CurrentDoctorPatientsCubit(this._getCurrentDoctorPatientsUsecase,
       this._exportPatientsUsecase, this._applyPatientsFiltersUsecase)
       : super(const CurrentDoctorPatientsState.initial());

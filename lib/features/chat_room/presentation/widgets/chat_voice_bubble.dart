@@ -442,7 +442,10 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
             initials: widget.senderInitials,
           ),
           SizedBox(width: 4.w),
-          GestureDetector(
+          Semantics(
+            button: true,
+            label: context.tr('Play or pause'),
+            child: GestureDetector(
             onTap: _loading ? null : _toggle,
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
@@ -467,6 +470,7 @@ class _ChatVoiceBubbleState extends State<ChatVoiceBubble> {
                       ),
               ),
             ),
+          ),
           ),
           SizedBox(width: 4.w),
           Expanded(
@@ -659,6 +663,7 @@ class _MicAvatar extends StatelessWidget {
               alignment: Alignment.center,
               child: hasImage
                   ? CachedNetworkImage(
+                      memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context, layoutWidth: size * 2),
                       imageUrl: imageUrl!,
                       width: size,
                       height: size,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -30,7 +31,7 @@ enum PostImageUploadMode {
   fullQuality,
 }
 
-class CreatePostInCommunityCubit extends Cubit<CreatePostInCommunityState> {
+class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
   /// Used only for [PostImageUploadMode.fast].
   static const int _uploadMaxLongEdge = 1600;
   static const int _uploadJpegQuality = 82;

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Names of the files this app leaves in the temporary folder: push pictures,
-/// pictures made smaller before an upload, and chat downloads. A chat file is
-/// downloaded again when it is opened.
+/// pictures made smaller before an upload, recordings, and chat downloads. A
+/// chat file is downloaded again when it is opened.
 const _ownPrefixes = [
   'notif_',
   'optimized_image_',
@@ -15,7 +15,25 @@ const _ownPrefixes = [
   'chat_doc_',
   'chat_gallery_doc_',
   'chat_voice_',
+  'record_',
+  'ai_case_',
+  'ai_read_',
+  // image_picker on iOS.
+  'image_picker_',
 ];
+
+/// Folders the picker plugins make for their copies: `file_picker`, or one
+/// named by a random id for each pick.
+final _pickerFolder = RegExp(
+  r'^(file_picker|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$',
+  caseSensitive: false,
+);
+
+/// The two folders temporary files are written to. They differ on iOS.
+Future<Set<String>> _temporaryRoots() async => {
+  (await getTemporaryDirectory()).path,
+  Directory.systemTemp.path,
+};
 
 /// Deletes the app's own temporary files older than [olderThan]. A week is
 /// far past any upload still using one: unsent chat messages keep their own
@@ -28,22 +46,70 @@ Future<int> cleanOldTempFiles({
   if (kIsWeb) return 0;
   var deleted = 0;
   try {
-    final dir = directory ?? await getTemporaryDirectory();
+    final roots = directory == null
+        ? await _temporaryRoots()
+        : {directory.path};
     final limit = (now ?? DateTime.now()).subtract(olderThan);
-    await for (final entry in dir.list(followLinks: false)) {
-      if (entry is! File) continue;
-      final name = entry.path.split(Platform.pathSeparator).last;
-      if (!_ownPrefixes.any(name.startsWith)) continue;
-      try {
-        if ((await entry.lastModified()).isAfter(limit)) continue;
-        await entry.delete();
-        deleted++;
-      } catch (_) {
-        // In use or already gone.
-      }
+    for (final root in roots) {
+      deleted += await _clean(Directory(root), limit);
     }
   } catch (e) {
     debugPrint('Temp clean-up failed: $e');
   }
   return deleted;
+}
+
+/// On sign-out nothing the doctor recorded, picked or opened stays behind.
+Future<int> clearTempFilesOnSignOut({Directory? directory}) =>
+    cleanOldTempFiles(directory: directory, olderThan: Duration.zero);
+
+Future<int> _clean(Directory root, DateTime limit) async {
+  if (!await root.exists()) return 0;
+  var deleted = 0;
+  await for (final entry in root.list(followLinks: false)) {
+    final name = entry.path.split(Platform.pathSeparator).last;
+    final own = entry is File
+        ? _ownPrefixes.any(name.startsWith)
+        : entry is Directory && _pickerFolder.hasMatch(name);
+    if (!own) continue;
+    try {
+      if ((await entry.stat()).modified.isAfter(limit)) continue;
+      await entry.delete(recursive: true);
+      deleted++;
+    } catch (_) {
+      // In use or already gone.
+    }
+  }
+  return deleted;
+}
+
+/// Deletes recordings and picked copies once they were sent or given up. Only
+/// inside the temporary folders: the doctor's own photo or document, wherever
+/// a picker handed it over from, is never touched.
+Future<void> deleteTempCopies(
+  Iterable<File?> files, {
+  Directory? directory,
+}) async {
+  if (kIsWeb) return;
+  final copies = files.nonNulls.toSet();
+  if (copies.isEmpty) return;
+  try {
+    final roots = <String>{
+      for (final root
+          in directory == null ? await _temporaryRoots() : {directory.path})
+        await Directory(root).resolveSymbolicLinks(),
+    };
+    for (final file in copies) {
+      try {
+        final path = await file.resolveSymbolicLinks();
+        if (roots.any((r) => path.startsWith('$r${Platform.pathSeparator}'))) {
+          await file.delete();
+        }
+      } catch (_) {
+        // Already gone.
+      }
+    }
+  } catch (e) {
+    debugPrint('Temp copies stay for the weekly clean-up: $e');
+  }
 }

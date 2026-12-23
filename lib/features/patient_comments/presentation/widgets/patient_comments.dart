@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comment_card.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comments_loading.dart';
@@ -136,15 +137,11 @@ class _PatientCommentsState extends State<PatientComments> {
               comments.map((e) => e.id).join(','),
           orElse: () => '',
         );
-        return prevIds != nextIds ||
-            current.maybeWhen(error: (_) => true, orElse: () => false);
+        return prevIds != nextIds;
       },
       listener: (context, state) {
         state.maybeWhen(
           orElse: () {},
-          error: (message) {
-            customSnackBar(context: context, message: message);
-          },
           loaded: (comments, _, __, ___, ____) {
             if (!_seeded) return;
             _syncComments(comments);
@@ -155,38 +152,9 @@ class _PatientCommentsState extends State<PatientComments> {
       builder: (context, state) {
         return state.maybeWhen(
           orElse: () => PatientCommentsLoadingList(isDark: widget.isDark),
-          error: (message) => Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 28.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    size: 36.sp,
-                    color: HomeDashboardColors.danger,
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    context.tr(AppStrings.somethingWentWrong),
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w800,
-                      color: HomeDashboardColors.title(widget.isDark),
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: HomeDashboardColors.subtitle(widget.isDark),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          error: (message) => LoadErrorView(
+            message: message,
+            onRetry: () => widget.cubit.getPatientComments(widget.patientId),
           ),
           loaded: (
             comments,

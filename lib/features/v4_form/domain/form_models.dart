@@ -198,6 +198,33 @@ class FormAnswer {
     );
   }
 
+  /// What the doctor put in, for keeping an unsaved answer: [fromJson] reads
+  /// it back. What only the server says about it is left out.
+  Map<String, dynamic> toJson() => {
+    'value': value,
+    'other': ?other,
+    'state': state,
+    'source': ?source,
+    if (!confirmed) 'confirmed': false,
+    'carried_from_episode_id': ?carriedFromEpisodeId,
+    'unit': ?unit,
+    'unit_status': ?unitStatus,
+    'other_codes': ?otherCodes,
+    if (autoCodes.isNotEmpty)
+      'auto_codes': [
+        for (final c in autoCodes)
+          {
+            'code': c.code,
+            'question_id': ?c.questionId,
+            'option': ?c.option,
+          },
+      ],
+    if (readingUnits case final units?)
+      'reading_units': [
+        for (final u in units) {'unit': u.unit, 'unit_status': u.status},
+      ],
+  };
+
   /// What a save sends for [answer] (null clears it). A choice question
   /// always says what its "Other" text is now, null included: the server
   /// keeps the stored text when the key is left out.
@@ -978,6 +1005,16 @@ typedef SavedAnswer = ({String questionId, String? instanceId});
 /// show the question for this patient). Translated where it is shown.
 const answerNotSavedMessage =
     'Not saved: this question does not apply to this case now.';
+
+/// The same, where only an answer of another section that is not saved yet
+/// shows the question.
+const answerSaveFirstMessage =
+    'Not saved yet: save “{section}” first, then save this section again.';
+
+/// The server no longer accepts this sign-in (401 on a save). The unsaved
+/// answers of a patient file wait for the same doctor to sign in again.
+const signInEndedOnSaveMessage =
+    'Not saved: your sign-in has ended. Sign in again and open this file: your answers are kept.';
 
 /// A diagnosis code the server added because of a saved answer. The app
 /// must add it to the codes it holds: the next save of that list would

@@ -4,7 +4,7 @@ import 'package:egy_akin/app/shared/functions/saved_posts_local_sync.dart';
 
 import '../../../../../exports.dart';
 
-class GroupsCubit extends Cubit<GroupsState> {
+class GroupsCubit extends SafeCubit<GroupsState> {
   GroupsCubit(
       this._getGroupsTabUsecase,
       this._addLikeOnPostUsecase,

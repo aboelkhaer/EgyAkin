@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class NotificationCubit extends Cubit<NotificationState> {
+class NotificationCubit extends SafeCubit<NotificationState> {
   NotificationCubit(
       this._updateNotificationUsecase, this._getAllNotificationUsecase)
       : super(const NotificationState.initial());
@@ -28,20 +28,25 @@ class NotificationCubit extends Cubit<NotificationState> {
     await getAllNotifications(showLoading: !hasCachedNotifications);
   }
 
-  updateNotification() async {
-    final result = await _updateNotificationUsecase.execute(NoParams());
+  /// Why the last refresh failed while older rows were kept on screen.
+  String? refreshError;
 
+  /// The next page did not load. Scrolling does not ask for it again by
+  /// itself; the page offers a "Try again" for it.
+  bool moreFailed = false;
+
+  /// Marks all as read on the server. When that fails the rows stay as they
+  /// are: the doctor can still read them, and the next opening marks them.
+  Future<void> updateNotification() async {
+    final result = await _updateNotificationUsecase.execute(NoParams());
+    if (isClosed) return;
     result.fold(
-      (l) {
-        emit(NotificationState.error(l.message));
-      },
-      (r) async {
-        emit(state.maybeMap(
-          orElse: () => state,
-          loaded: (value) =>
-              NotificationState.loaded(value.notificationData, false),
-        ));
-      },
+      (l) {},
+      (r) => emit(state.maybeMap(
+        orElse: () => state,
+        loaded: (value) =>
+            NotificationState.loaded(value.notificationData, false),
+      )),
     );
   }
 
@@ -51,16 +56,24 @@ class NotificationCubit extends Cubit<NotificationState> {
     if (showLoading) {
       emit(const NotificationState.loading());
     }
-    currentPage = 1;
-    isLastPage = false;
-    final result = await _getAllNotificationUsecase.execute(currentPage);
+    refreshError = null;
+    final result = await _getAllNotificationUsecase.execute(1);
+    if (isClosed) return;
 
     await result.fold<Future<void>>(
       (l) async {
-        emit(NotificationState.error(l.message));
+        // Rows already on screen stay there.
+        if (hasCachedNotifications) {
+          refreshError = l.message;
+        } else {
+          emit(NotificationState.error(l.message));
+        }
       },
       (notificationData) async {
         _lastFetchedAt = DateTime.now();
+        currentPage = 1;
+        moreFailed = false;
+        isLastPage = (notificationData.recentRecords?.lastPage ?? 1) <= 1;
         emit(NotificationState.loaded(notificationData, false));
         // Mark all as read on the server so the home header badge stays cleared.
         await updateNotification();
@@ -71,46 +84,54 @@ class NotificationCubit extends Cubit<NotificationState> {
   bool isLoadingMoreForScroll = false;
   bool isLastPage = false;
 
-  loadMoreNotifications() async {
-    currentPage++;
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => NotificationState.loaded(value.notificationData, true),
-    ));
-    final result = await _getAllNotificationUsecase.execute(currentPage);
+  Future<void> loadMoreNotifications() async {
+    isLoadingMoreForScroll = true;
+    moreFailed = false;
+    final page = currentPage + 1;
+    _emitLoaded((data) => data, isSeeMore: true);
+    final result = await _getAllNotificationUsecase.execute(page);
+    isLoadingMoreForScroll = false;
+    if (isClosed) return;
     result.fold(
       (l) {
-        currentPage--;
-        emit(NotificationState.error(l.message));
+        moreFailed = true;
+        _emitLoaded((data) => data, isSeeMore: false);
       },
-      (loadMoreNotifications) async {
-        final currentState = state;
-        currentState.when(
-          initial: () {},
-          loading: () {},
-          loaded: (notificationData, isSeeMore) {
-            final updatedData = notificationData.copyWith(
-              recentRecords: notificationData.recentRecords!.copyWith(
+      (more) {
+        // Refreshed meanwhile: the rows start from page 1 again.
+        if (currentPage != page - 1) {
+          _emitLoaded((data) => data, isSeeMore: false);
+          return;
+        }
+        currentPage = page;
+        _emitLoaded(
+          (data) {
+            isLastPage = currentPage >= (data.recentRecords?.lastPage ?? 1);
+            return data.copyWith(
+              recentRecords: data.recentRecords?.copyWith(
                 data: [
-                  ...notificationData.recentRecords!.data!,
-                  ...loadMoreNotifications.recentRecords!.data!
+                  ...?data.recentRecords?.data,
+                  ...?more.recentRecords?.data,
                 ],
               ),
             );
-            if (currentPage >= notificationData.recentRecords!.lastPage!) {
-              isLastPage = true;
-            } else {
-              isLastPage = false;
-            }
-            isLoadingMoreForScroll = false;
-            emit(state.maybeMap(
-              orElse: () => state,
-              loaded: (value) => NotificationState.loaded(updatedData, false),
-            ));
           },
-          error: (error) {},
+          isSeeMore: false,
         );
       },
+    );
+  }
+
+  /// Changes the rows on screen, if there are any.
+  void _emitLoaded(
+    GetAllNotificationsModelResponse Function(GetAllNotificationsModelResponse)
+        change, {
+    required bool isSeeMore,
+  }) {
+    state.maybeWhen(
+      orElse: () {},
+      loaded: (data, _) =>
+          emit(NotificationState.loaded(change(data), isSeeMore)),
     );
   }
 }

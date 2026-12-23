@@ -271,14 +271,14 @@ void showErrorDialog(BuildContext context, String message) {
     barrierDismissible: true,
     builder: (BuildContext context) {
       return AlertDialog(
-        title: const Text('Error'),
-        content: Text(message),
+        title: Text(context.tr('Error')),
+        content: Text(context.tr(message)),
         actions: <Widget>[
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('OK'),
+            child: Text(context.tr('OK')),
           ),
         ],
       );

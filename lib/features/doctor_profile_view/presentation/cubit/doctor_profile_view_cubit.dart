@@ -6,7 +6,7 @@ import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_
 
 import '../../../../exports.dart';
 
-class DoctorProfileViewCubit extends Cubit<DoctorProfileViewState> {
+class DoctorProfileViewCubit extends SafeCubit<DoctorProfileViewState> {
   DoctorProfileViewCubit(this._updateDoctorProfileUsecase)
       : super(const DoctorProfileViewState.initial());
   final UpdateDoctorProfileUsecase _updateDoctorProfileUsecase;

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../app/utilities/local_files.dart';
 
 /// Records the doctor's voice for Add data and guided discharge. Behind an
@@ -26,12 +27,16 @@ abstract class AiRecorder {
 class PluginAiRecorder implements AiRecorder {
   final AudioRecorder _recorder = AudioRecorder();
 
+  /// A recording nobody was handed yet.
+  String? _unfinished;
+
   @override
   Future<bool> start() async {
     if (!await _recorder.hasPermission()) return false;
     final path = kIsWeb
         ? ''
         : '${(await getTemporaryDirectory()).path}/ai_case_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    if (path.isNotEmpty) _unfinished = path;
     await _recorder.start(
       // Same as the section recorder: browsers get WAV at a speech rate.
       kIsWeb
@@ -49,6 +54,7 @@ class PluginAiRecorder implements AiRecorder {
   @override
   Future<File?> stop() async {
     final path = await _recorder.stop();
+    _unfinished = null;
     if (path == null || path.isEmpty) return null;
     return kIsWeb
         ? LocalFiles.fromXFile(XFile(path, mimeType: 'audio/wav'))
@@ -62,7 +68,11 @@ class PluginAiRecorder implements AiRecorder {
       .map((a) => ((a.current + 45) / 45).clamp(0.0, 1.0).toDouble());
 
   @override
-  Future<void> dispose() => _recorder.dispose();
+  Future<void> dispose() async {
+    await _recorder.dispose();
+    final left = _unfinished;
+    if (left != null) await deleteTempCopies([File(left)]);
+  }
 }
 
 /// Photos and files for Add data.

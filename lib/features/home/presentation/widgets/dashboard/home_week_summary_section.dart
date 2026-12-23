@@ -163,7 +163,7 @@ class _WeekMetric extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 9.sp,
+            fontSize: 10.sp,
             color: HomeLook.of(context).subtitle,
           ),
         ),

@@ -133,7 +133,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
     final first = capitalizeFirstText(doctor.firstName ?? '') ?? '';
     final last = capitalizeFirstText(doctor.lastName ?? '') ?? '';
     final full = '$first $last'.trim();
-    return full.isEmpty ? 'Doctor' : full;
+    return full.isEmpty ? LocalizationService.instance.translate('Doctor') : full;
   }
 
   @override

@@ -1351,6 +1351,8 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                             debugPrint(
                                 'Medicine creation success: $success'); // Debug print
 
+                            if (!context.mounted) return;
+
                             // Close loading dialog
                             Navigator.pop(context);
 
@@ -2393,7 +2395,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                 //   sectionModel: widget.sectionModel,
                 //   patientId: widget.patientId,
                 //   currentDoctorPoints:
-                //       int.parse(widget.homeDataModel.scoreValue.toString()),
+                //       wholeNumber(widget.homeDataModel.scoreValue),
                 //   finalSubmitStatus: widget.finalSubmitStatus,
                 //   homeDataModel: widget.homeDataModel,
                 // ),

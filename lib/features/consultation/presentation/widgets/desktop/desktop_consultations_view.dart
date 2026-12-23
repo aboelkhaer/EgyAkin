@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -185,6 +186,9 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
     final loading = _isReceivedTab
         ? cubit.isLoadingReceived && cubit.receivedConsultations.isEmpty
         : cubit.isLoadingMy && cubit.myConsultations.isEmpty;
+    final error = _isReceivedTab
+        ? (cubit.receivedConsultations.isEmpty ? cubit.receivedError : null)
+        : (cubit.myConsultations.isEmpty ? cubit.myError : null);
     final items = _visible(cubit);
     final received = cubit.receivedConsultations.length;
     return AppCard(
@@ -268,6 +272,13 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
             child: loading
                 ? const Center(
                     child: CircularProgressIndicator(strokeWidth: 2.4),
+                  )
+                : error != null
+                ? LoadErrorView(
+                    message: error,
+                    onRetry: _isReceivedTab
+                        ? cubit.getReceivedConsultations
+                        : cubit.getCurrentDoctorConsultations,
                   )
                 : items.isEmpty
                 ? Padding(

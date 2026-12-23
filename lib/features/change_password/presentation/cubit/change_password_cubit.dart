@@ -2,7 +2,7 @@ import 'package:egy_akin/features/change_password/presentation/cubit/change_pass
 
 import '../../../../exports.dart';
 
-class ChangePasswordCubit extends Cubit<ChangePasswordState> {
+class ChangePasswordCubit extends SafeCubit<ChangePasswordState> {
   ChangePasswordCubit(this._changePasswordUsecase)
       : super(const ChangePasswordState.initial());
   static ChangePasswordCubit get(context) => BlocProvider.of(context);

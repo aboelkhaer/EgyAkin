@@ -15,6 +15,20 @@ bool multipleQuestionHasDisplayableAnswer({
   return false;
 }
 
+/// The picked options of a multiple question. Voice entry can leave them as
+/// one text; an option that holds a comma itself stays whole.
+List<dynamic> multipleAnswersOf(dynamic answers, List<dynamic>? options) {
+  if (answers is String) {
+    final whole = _matchOptionValue(answers, options);
+    if (whole != null) return [whole];
+  }
+  return _extractMultipleAnswers(answers);
+}
+
+/// Whether "Others" is picked in the stored answers of a multiple question.
+bool hasOthersAnswer(dynamic answers) =>
+    _extractMultipleAnswers(answers).contains(AppStrings.others);
+
 List<dynamic> _extractMultipleAnswers(dynamic storedAnswer) {
   if (storedAnswer is Map) {
     final raw = storedAnswer[AppStrings.answers];

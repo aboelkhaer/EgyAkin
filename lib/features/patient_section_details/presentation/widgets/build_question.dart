@@ -802,7 +802,7 @@ class _CompactDoubleQuestionFieldState
                 child: Text(
                   state.errorText ?? '',
                   style: TextStyle(
-                    fontSize: 9.sp,
+                    fontSize: 10.sp,
                     height: 1.2,
                     color: context.tokens.danger,
                   ),

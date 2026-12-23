@@ -409,6 +409,7 @@ class _Avatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: hasImage
           ? CachedNetworkImage(
+              memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context, layoutWidth: size * 2),
               imageUrl: imageUrl,
               width: size,
               height: size,

@@ -1,7 +1,11 @@
 import 'package:egy_akin/app/shared/functions/animate_to_bottom_of_screen.dart';
 import '../../../../exports.dart';
 
-class PatientCommentsCubit extends Cubit<PatientCommentsState> {
+/// The comment is on the server, but the list could not be read again.
+const commentSentNotShownMessage =
+    'Your comment was sent. Open the discussion again to see it.';
+
+class PatientCommentsCubit extends SafeCubit<PatientCommentsState> {
   PatientCommentsCubit(this._getPatientCommentsUsecase,
       this._addPatientCommentsUsecase, this._deletePatientCommentsUsecase)
       : super(const PatientCommentsState.initial());
@@ -46,7 +50,14 @@ class PatientCommentsCubit extends Cubit<PatientCommentsState> {
 
     result.fold(
       (l) {
-        emit(PatientCommentsState.error(l.message));
+        // Not sent: the discussion and the typed comment stay.
+        emit(PatientCommentsState.loaded(
+          previousComments,
+          newComment,
+          false,
+          false,
+          l.message,
+        ));
       },
       (result) async {
         newComment = '';
@@ -54,7 +65,13 @@ class PatientCommentsCubit extends Cubit<PatientCommentsState> {
             await _getPatientCommentsUsecase.execute(patientId);
         getCommentsResult.fold(
           (l) {
-            emit(PatientCommentsState.error(l.message));
+            emit(PatientCommentsState.loaded(
+              previousComments,
+              '',
+              false,
+              false,
+              commentSentNotShownMessage,
+            ));
           },
           (r) async {
             emit(PatientCommentsState.loaded(r.data!, '', false, false, ''));
@@ -80,13 +97,21 @@ class PatientCommentsCubit extends Cubit<PatientCommentsState> {
     );
   }
 
+  /// Says why nothing changed; the list and the typed comment stay.
+  void _emitMessage(String message) => emit(
+        state.maybeMap(
+          orElse: () => state,
+          loaded: (value) => value.copyWith(message: message),
+        ),
+      );
+
   void deletePatientComment(String commentId) async {
+    // The same reason twice must be said twice.
+    _emitMessage('');
     final result = await _deletePatientCommentsUsecase.execute(commentId);
 
     result.fold(
-      (l) {
-        emit(PatientCommentsState.error(l.message));
-      },
+      (l) => _emitMessage(l.message),
       (result) async {
         state.maybeMap(
           loaded: (value) {
@@ -94,7 +119,7 @@ class PatientCommentsCubit extends Cubit<PatientCommentsState> {
                 .where((comment) => comment.id.toString() != commentId)
                 .toList();
             emit(PatientCommentsState.loaded(
-                updatedComments, '', false, false, ''));
+                updatedComments, value.newComment, value.isLoading, false, ''));
           },
           orElse: () => state,
         );

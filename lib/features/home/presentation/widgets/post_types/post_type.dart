@@ -57,6 +57,7 @@ class PostType extends StatelessWidget {
                             child: Hero(
                               tag: 'postImage${postModel.id}',
                               child: CachedNetworkImage(
+                                memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context, layoutWidth: size.width * 0.6),
                                 imageUrl: postModel.mediaPath![0].toString(),
                                 fadeInDuration:
                                     const Duration(milliseconds: 300),

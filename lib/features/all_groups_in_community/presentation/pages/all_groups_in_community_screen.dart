@@ -280,7 +280,10 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                               child: Material(
                                 color: primary,
                                 shape: const CircleBorder(),
-                                child: InkWell(
+                                child: Semantics(
+                                  button: true,
+                                  label: context.tr('Create group'),
+                                  child: InkWell(
                                   customBorder: const CircleBorder(),
                                   onTap: _openCreateGroup,
                                   child: SizedBox(
@@ -292,6 +295,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                                       color: Colors.white,
                                     ),
                                   ),
+                                ),
                                 ),
                               ),
                             ),

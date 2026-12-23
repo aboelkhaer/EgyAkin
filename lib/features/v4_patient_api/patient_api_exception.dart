@@ -28,6 +28,7 @@ class PatientApiException implements Exception {
     this.retryAfter,
     this.training,
     this.code,
+    this.unanswered = false,
   });
 
   final PatientApiFailure failure;
@@ -44,19 +45,30 @@ class PatientApiException implements Exception {
   /// The server's reason key, e.g. `not_enrolled` (409 in a study).
   final String? code;
 
+  /// The request may have reached the server, but its answer never came.
+  final bool unanswered;
+
   factory PatientApiException.fromDio(DioException e) {
     final status = e.response?.statusCode;
     final body = e.response?.data;
     final map = body is Map ? body : const {};
     final message = map['message']?.toString();
     if (status == null) {
-      return PatientApiException(switch (e.type) {
-        DioExceptionType.connectionError ||
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.receiveTimeout ||
-        DioExceptionType.sendTimeout => PatientApiFailure.offline,
-        _ => PatientApiFailure.failed,
-      });
+      return PatientApiException(
+        switch (e.type) {
+          DioExceptionType.connectionError ||
+          DioExceptionType.connectionTimeout ||
+          DioExceptionType.receiveTimeout ||
+          DioExceptionType.sendTimeout => PatientApiFailure.offline,
+          _ => PatientApiFailure.failed,
+        },
+        unanswered: switch (e.type) {
+          DioExceptionType.receiveTimeout ||
+          DioExceptionType.sendTimeout ||
+          DioExceptionType.unknown => true,
+          _ => false,
+        },
+      );
     }
     final errors = <String, List<String>>{};
     final raw = map['errors'];

@@ -203,7 +203,7 @@ class DesktopHomeLoading extends StatelessWidget {
             builder: (context, constraints) {
               final twoColumn = constraints.maxWidth >= _twoColumnWidth;
               return Semantics(
-                label: 'Loading',
+                label: context.tr('Loading'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

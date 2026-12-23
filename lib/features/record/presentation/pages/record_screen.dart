@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
+import 'package:egy_akin/app/shared/functions/permission_refused.dart';
 import 'dart:io';
 
 import 'package:just_audio/just_audio.dart';
@@ -95,7 +97,7 @@ class _RecordScreenState extends State<RecordScreen> {
     _playerStateSub?.cancel();
     _recordTimer?.cancel();
     _player.dispose();
-    _recorder.dispose();
+    unawaited(_recorder.dispose().whenComplete(_deleteRecording));
     super.dispose();
   }
 
@@ -110,8 +112,9 @@ class _RecordScreenState extends State<RecordScreen> {
         if (mounted) {
           customSnackBar(
             context: context,
-            message:
-                'Recording stopped at ${_formatDuration(_recordLimit)} limit.',
+            message: context
+                .tr('Recording stopped at the limit of {time}.')
+                .replaceAll('{time}', _formatDuration(_recordLimit)),
           );
         }
         _isAutoStopping = false;
@@ -129,9 +132,9 @@ class _RecordScreenState extends State<RecordScreen> {
     final hasPermission = await _recorder.hasPermission();
     if (!hasPermission) {
       if (!mounted) return;
-      customSnackBar(
-        context: context,
-        message: 'Microphone permission is required.',
+      showPermissionRefused(
+        context,
+        'EGYAKIN cannot use the microphone. Allow it in the settings, then try again.',
       );
       return;
     }
@@ -156,7 +159,10 @@ class _RecordScreenState extends State<RecordScreen> {
 
     await WakelockPlus.enable();
 
-    if (!mounted) return;
+    if (!mounted) {
+      if (path.isNotEmpty) unawaited(deleteTempCopies([File(path)]));
+      return;
+    }
     setState(() {
       _isRecording = true;
       _isRecordPaused = false;
@@ -232,9 +238,17 @@ class _RecordScreenState extends State<RecordScreen> {
     });
   }
 
+  /// The recording has the patient in it: gone once it was used or given up.
+  Future<void> _deleteRecording() async {
+    final path = _recordFilePath;
+    if (path == null || path.isEmpty) return;
+    await deleteTempCopies([File(path)]);
+  }
+
   Future<void> _reRecord() async {
     await _player.stop();
     await _player.seek(Duration.zero);
+    unawaited(_deleteRecording());
     if (!mounted) return;
     context.read<RecordCubit>().resetAnalysis();
     setState(() {
@@ -413,12 +427,12 @@ class _RecordScreenState extends State<RecordScreen> {
 
   Future<void> _sendRecordAndFill() async {
     if (_recordFilePath == null || _recordFilePath!.isEmpty) {
-      customSnackBar(context: context, message: 'Please record first.');
+      customSnackBar(context: context, message: context.tr('Please record first.'));
       return;
     }
 
     if (!kIsWeb && !File(_recordFilePath!).existsSync()) {
-      customSnackBar(context: context, message: 'Recorded file was not found.');
+      customSnackBar(context: context, message: context.tr('Recorded file was not found.'));
       return;
     }
 
@@ -461,7 +475,8 @@ class _RecordScreenState extends State<RecordScreen> {
             listener: (context, state) {
               if (state.errorMessage != null &&
                   state.errorMessage!.isNotEmpty) {
-                customSnackBar(context: context, message: state.errorMessage!);
+                customSnackBar(
+                    context: context, message: context.tr(state.errorMessage!));
                 context.read<RecordCubit>().clearErrorMessageOnly();
                 return;
               }
@@ -479,7 +494,7 @@ class _RecordScreenState extends State<RecordScreen> {
                   backgroundColor:
                       isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
                   appBar: AppBar(
-                    title: const Text('Record Answers'),
+                    title: Text(context.tr('Record Answers')),
                     centerTitle: true,
                     elevation: 0,
                   ),
@@ -654,15 +669,15 @@ class _RecordScreenState extends State<RecordScreen> {
                                   Text(
                                     _isRecording
                                         ? (_isRecordPaused
-                                            ? 'Recording paused'
-                                            : 'Recording...')
+                                            ? context.tr('Recording paused')
+                                            : context.tr('Recording...'))
                                         : (_recordFilePath == null
-                                            ? 'Tap Start to record your answers'
+                                            ? context.tr('Tap Start to record your answers')
                                             : (_isPlaying
-                                                ? 'Listening to your recording...'
+                                                ? context.tr('Listening to your recording...')
                                                 : (_isPlaybackCompleted
-                                                    ? 'Playback finished'
-                                                    : 'Recording ready'))),
+                                                    ? context.tr('Playback finished')
+                                                    : context.tr('Recording ready')))),
                                     style: TextStyle(
                                       color: isDarkMode
                                           ? AppColors.darkTitle
@@ -759,7 +774,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                             shape: BoxShape.circle,
                                           ),
                                           child: IconButton(
-                                            onPressed: _togglePlayPause,
+                                            tooltip: context.tr(_isPlaying ? 'Pause' : 'Play'),
+onPressed: _togglePlayPause,
                                             icon: Icon(
                                               _isPlaying
                                                   ? Icons.pause
@@ -1024,8 +1040,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                               Expanded(
                                                 child: _ActionButton(
                                                   title: _isRecordPaused
-                                                      ? 'Continue'
-                                                      : 'Pause',
+                                                      ? context.tr('Continue')
+                                                      : context.tr('Pause'),
                                                   onTap: _pauseOrResumeRecord,
                                                   background: isDarkMode
                                                       ? AppColors.darkCardBG
@@ -1043,7 +1059,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                               const SizedBox(width: 10),
                                               Expanded(
                                                 child: _ActionButton(
-                                                  title: 'Stop',
+                                                  title: context.tr('Stop'),
                                                   onTap: _stopRecord,
                                                   background: const Color(0xFFD23A4E),
                                                   borderColor: const Color(0xFFD23A4E),
@@ -1058,8 +1074,8 @@ class _RecordScreenState extends State<RecordScreen> {
                                             width: double.infinity,
                                             child: _ActionButton(
                                               title: _recordFilePath == null
-                                                  ? 'Start'
-                                                  : 'Re-record',
+                                                  ? context.tr('Start recording')
+                                                  : context.tr('Re-record'),
                                               onTap: _recordFilePath == null
                                                   ? _startRecord
                                                   : _reRecord,
@@ -1076,7 +1092,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                             SizedBox(
                                               width: double.infinity,
                                               child: _ActionButton(
-                                                title: 'Analysis Answers',
+                                                title: context.tr('Analyze answers'),
                                                 onTap: _sendRecordAndFill,
                                                 background: isDarkMode
                                                     ? AppColors.darkCardBG
@@ -1122,7 +1138,7 @@ class _FillingFormSliderLoader extends StatelessWidget {
       tween: Tween<double>(begin: 0, end: 1),
       builder: (context, value, _) {
         return _ProfessionalAnalysisLoader(
-          label: 'Filling form with audio data...',
+          label: context.tr('Filling form with audio data...'),
           progress: value,
           isDarkMode: isDarkMode,
         );

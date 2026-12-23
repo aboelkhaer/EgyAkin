@@ -417,7 +417,7 @@ class _ReactionUserRow extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    isMe ? 'You' : person.name,
+                    isMe ? context.tr('You') : person.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

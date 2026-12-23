@@ -410,7 +410,10 @@ class _PollTopBar extends StatelessWidget {
               shape: const CircleBorder(),
               elevation: palette.isDark ? 0 : 1.5,
               shadowColor: Colors.black26,
-              child: InkWell(
+              child: Semantics(
+                button: true,
+                label: context.tr('Close'),
+                child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onBack,
                 child: SizedBox(
@@ -422,6 +425,7 @@ class _PollTopBar extends StatelessWidget {
                     color: palette.ink,
                   ),
                 ),
+              ),
               ),
             ),
             SizedBox(width: 12.w),
@@ -518,7 +522,7 @@ class _PollIntroChip extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Short question · clear options · ready to publish',
+                  context.tr('Short question · clear options · ready to publish'),
                   style: TextStyle(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w500,
@@ -726,7 +730,7 @@ class _OptionRow extends StatelessWidget {
                 contentPadding: EdgeInsets.symmetric(vertical: 8.h),
                 isDense: true,
                 counterText: '',
-                errorStyle: TextStyle(fontSize: 9.sp, height: 0.9),
+                errorStyle: TextStyle(fontSize: 10.sp, height: 0.9),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -742,7 +746,10 @@ class _OptionRow extends StatelessWidget {
             ),
           ),
           if (canRemove)
-            InkWell(
+            Semantics(
+              button: true,
+              label: context.tr('Remove'),
+              child: InkWell(
               onTap: onRemove,
               borderRadius: BorderRadius.circular(8.r),
               child: Padding(
@@ -753,6 +760,7 @@ class _OptionRow extends StatelessWidget {
                   color: palette.muted,
                 ),
               ),
+            ),
             ),
         ],
       ),

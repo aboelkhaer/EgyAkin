@@ -50,7 +50,7 @@ class AllPatientSection extends StatelessWidget {
                                     homeData.isSyndicateCardRequired!,
                                 currentDoctorRole: homeData.role.toString(),
                                 currentDoctorPoints:
-                                    int.parse(homeData.scoreValue!),
+                                    wholeNumber(homeData.scoreValue),
                                 homeDataModel: homeData,
                               ));
                         },
@@ -134,7 +134,7 @@ class AllPatientSection extends StatelessWidget {
                                 hospital: patient.hospital ?? AppStrings.empty,
                                 currentDoctorModel: currentDoctorModel,
                                 currentDoctorPoints:
-                                    int.parse(homeData.scoreValue!),
+                                    wholeNumber(homeData.scoreValue),
                                 currentDoctorRole: homeData.role.toString(),
                                 isSyndicateCardRequired:
                                     patient.doctor!.isSyndicateCardRequired!,
@@ -160,7 +160,7 @@ class AllPatientSection extends StatelessWidget {
                                       currentDoctorRole:
                                           homeData.role.toString(),
                                       currentDoctorPoints:
-                                          int.parse(homeData.scoreValue!),
+                                          wholeNumber(homeData.scoreValue),
                                       homeDataModel: homeData,
                                     ),
                                   );
@@ -177,7 +177,7 @@ class AllPatientSection extends StatelessWidget {
                                             patientName:
                                                 patient.name.toString(),
                                             currentDoctorPoints:
-                                                int.parse(homeData.scoreValue!),
+                                                wholeNumber(homeData.scoreValue),
                                             currentDoctorRole:
                                                 homeData.role.toString(),
                                             homeDataModel: homeData,
@@ -194,7 +194,7 @@ class AllPatientSection extends StatelessWidget {
                                       currentDoctorRole:
                                           homeData.role.toString(),
                                       currentDoctorPoints:
-                                          int.parse(homeData.scoreValue!),
+                                          wholeNumber(homeData.scoreValue),
                                       currentDoctorModel: currentDoctorModel,
                                       homeDataModel: homeData,
                                       isAllDataOpen: false,

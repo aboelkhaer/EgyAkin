@@ -13,7 +13,7 @@ typedef FollowingFeed = Future<GetPostsCommunityModelResponse> Function(
   int page,
 );
 
-class CommunityCubit extends Cubit<CommunityState>
+class CommunityCubit extends SafeCubit<CommunityState>
     with BlockedDoctorListener<CommunityState> {
   CommunityCubit(
     this._getAllFeedsUsecase,

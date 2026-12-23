@@ -55,7 +55,7 @@ class _PatientsAddButton extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         return state.maybeWhen(
-          orElse: () => _circleButton(onTap: null),
+          orElse: () => _circleButton(context: context, onTap: null),
           loaded: (
             homeData,
             currentDoctorModel,
@@ -69,6 +69,7 @@ class _PatientsAddButton extends StatelessWidget {
             changesCounter,
           ) {
             return _circleButton(
+              context: context,
               onTap: () => _handleAdd(
                 context: context,
                 homeData: homeData,
@@ -81,14 +82,20 @@ class _PatientsAddButton extends StatelessWidget {
     );
   }
 
-  Widget _circleButton({required VoidCallback? onTap}) {
+  Widget _circleButton({
+    required BuildContext context,
+    required VoidCallback? onTap,
+  }) {
     // Same solid primary button as the Home header.
     final nl = isDark ? NewLookColors.dark : NewLookColors.light;
     final fill = nl.primary;
     final border = nl.primary;
     final iconColor = nl.onPrimary;
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Add patient'),
+      child: GestureDetector(
       onTap: onTap,
       child: Container(
         width: 36.r,
@@ -101,6 +108,7 @@ class _PatientsAddButton extends StatelessWidget {
         ),
         child: Icon(Icons.add_rounded, color: iconColor, size: 22.sp),
       ),
+    ),
     );
   }
 
@@ -145,7 +153,7 @@ class _PatientsAddButton extends StatelessWidget {
         arguments: AppRoutesArgs.addPatientRouteArgs(
           currentDoctorModel: cubit.currentDoctorModel,
           currentDoctorRole: homeData.role.toString(),
-          currentDoctorPoints: int.parse(homeData.scoreValue!),
+          currentDoctorPoints: wholeNumber(homeData.scoreValue),
           homeDataModel: homeData,
         ),
       );

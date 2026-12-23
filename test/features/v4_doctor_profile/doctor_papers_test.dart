@@ -330,6 +330,21 @@ void main() {
       expect(find.text('Add to my papers (1)'), findsOneWidget);
       expect(find.text('No internet connection'), findsOneWidget);
     });
+
+    testWidgets('a paper of another doctor: the reason of the server', (
+      tester,
+    ) async {
+      await openFind(tester);
+      await tapKey(tester, 'papers-search');
+      await tapKey(tester, 'found-35111222');
+      api.error = const PatientApiException(
+        PatientApiFailure.invalid,
+        code: 'not_yours',
+        message: 'Your name is not among the authors.',
+      );
+      await tapKey(tester, 'papers-confirm');
+      expect(find.text('Your name is not among the authors.'), findsOneWidget);
+    });
   });
 
   group('by hand', () {

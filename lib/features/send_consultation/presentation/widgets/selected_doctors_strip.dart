@@ -208,7 +208,10 @@ class _DoctorChip extends StatelessWidget {
               ),
               if (canRemove) ...[
                 SizedBox(width: 4.w),
-                GestureDetector(
+                Semantics(
+                  button: true,
+                  label: context.tr('Remove'),
+                  child: GestureDetector(
                   onTap: onRemove,
                   child: Container(
                     width: 22.r,
@@ -224,6 +227,7 @@ class _DoctorChip extends StatelessWidget {
                       color: HomeDashboardColors.danger,
                     ),
                   ),
+                ),
                 ),
               ],
             ],
@@ -290,7 +294,10 @@ class _EmailChip extends StatelessWidget {
           ),
           if (onRemove != null) ...[
             SizedBox(width: 4.w),
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: context.tr('Remove'),
+              child: GestureDetector(
               onTap: onRemove,
               child: Container(
                 width: 22.r,
@@ -306,6 +313,7 @@ class _EmailChip extends StatelessWidget {
                   color: HomeDashboardColors.danger,
                 ),
               ),
+            ),
             ),
           ],
         ],

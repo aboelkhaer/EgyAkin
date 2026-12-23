@@ -647,7 +647,7 @@ class _PreviewCommentCard extends StatelessWidget {
                         child: Text(
                           timeAgo,
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w600,
                             color: subtitleColor,
                           ),

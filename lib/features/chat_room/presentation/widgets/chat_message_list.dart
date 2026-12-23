@@ -699,7 +699,10 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
             offset: widget.visible ? Offset.zero : const Offset(0, 0.3),
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
-            child: GestureDetector(
+            child: Semantics(
+              button: true,
+              label: context.tr('Go to the latest messages'),
+              child: GestureDetector(
               onTap: widget.onTap,
               child: AnimatedBuilder(
                 animation: Listenable.merge([_bob, _shine]),
@@ -832,6 +835,7 @@ class _ScrollToBottomButtonState extends State<_ScrollToBottomButton>
                   );
                 },
               ),
+            ),
             ),
           ),
         ),

@@ -101,7 +101,7 @@ class NewLookType {
   /// Mono label: 13, caps, +0.1em letter spacing.
   TextStyle get mono => const TextStyle(
         fontFamily: NewLookFonts.mono,
-        fontFamilyFallback: [NewLookFonts.sans],
+        fontFamilyFallback: [NewLookFonts.sans, NewLookFonts.arabic],
         fontSize: 13,
         fontWeight: FontWeight.w500,
         letterSpacing: 1.3,

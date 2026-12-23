@@ -2,7 +2,7 @@ import 'package:egy_akin/features/profile_patients/presentation/cubit/profile_pa
 
 import '../../../../exports.dart';
 
-class ProfilePatientsCubit extends Cubit<ProfilePatientsState> {
+class ProfilePatientsCubit extends SafeCubit<ProfilePatientsState> {
   ProfilePatientsCubit(this._getProfilePatientsUsecase)
       : super(const ProfilePatientsState.initial());
   final GetProfilePatientsUsecase _getProfilePatientsUsecase;

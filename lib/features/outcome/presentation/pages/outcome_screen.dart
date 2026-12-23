@@ -377,6 +377,7 @@ class _OutcomeRoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
       onTap: onTap,
       child: Container(
@@ -425,7 +426,10 @@ class _OutcomeAiActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Fill with AI'),
+      child: GestureDetector(
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
@@ -474,6 +478,7 @@ class _OutcomeAiActionButton extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

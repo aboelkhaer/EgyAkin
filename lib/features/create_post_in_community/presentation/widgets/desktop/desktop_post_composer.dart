@@ -359,6 +359,10 @@ class _Photos extends StatelessWidget {
                 width: width,
                 onRemove: () => cubit.removeMediaPathInEditableFeed(i),
                 child: CachedNetworkImage(
+                  memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(
+                    context,
+                    layoutWidth: width * 2,
+                  ),
                   imageUrl: remote[i],
                   fit: BoxFit.cover,
                 ),

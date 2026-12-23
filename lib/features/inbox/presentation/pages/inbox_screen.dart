@@ -985,7 +985,10 @@ class _InboxScreenState extends State<InboxScreen> {
                                             elevation: 2,
                                             shadowColor:
                                                 primary.withOpacity(0.45),
-                                            child: InkWell(
+                                            child: Semantics(
+                                              button: true,
+                                              label: context.tr('New message'),
+                                              child: InkWell(
                                               customBorder:
                                                   const CircleBorder(),
                                               onTap: _openComposeOverlay,
@@ -998,6 +1001,7 @@ class _InboxScreenState extends State<InboxScreen> {
                                                   size: 18.sp,
                                                 ),
                                               ),
+                                            ),
                                             ),
                                           ),
                                         ],
@@ -1924,7 +1928,7 @@ class _FilterChip extends StatelessWidget {
                   child: Text(
                     '$count',
                     style: TextStyle(
-                      fontSize: 9.sp,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.w700,
                       color: selected ? Colors.white : primary,
                     ),

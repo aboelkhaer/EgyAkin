@@ -7,7 +7,7 @@ import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result
 import 'dart:math';
 import '../../../../exports.dart';
 
-class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
+class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
   GfrCalculatorCubit(this._preferences)
       : _historyStorage = GfrCalculatorHistoryStorage(),
         super(const GfrCalculatorState.initial(0)) {

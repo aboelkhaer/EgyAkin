@@ -243,7 +243,7 @@ class _ChatEmojiPanelState extends State<ChatEmojiPanel> {
                                 if (widget.onBackspace != null)
                                   IconButton(
                                     onPressed: widget.onBackspace,
-                                    tooltip: 'Backspace',
+                                    tooltip: context.tr('Backspace'),
                                     padding: EdgeInsets.zero,
                                     constraints: BoxConstraints(
                                       minWidth: 40.w,

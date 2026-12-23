@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_list.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -36,6 +37,9 @@ class _MyConsultationsTabState extends State<MyConsultationsTab> {
             state.maybeWhen(
               orElse: () {},
               error: (message) {
+                // An empty list says it in its place.
+                if (ConsultationCubit.get(context).myConsultations.isEmpty)
+                  return;
                 customSnackBar(context: context, message: message);
               },
             );
@@ -52,6 +56,13 @@ class _MyConsultationsTabState extends State<MyConsultationsTab> {
                     color: primary,
                   ),
                 ),
+              );
+            }
+            final error = cubit.myError;
+            if (error != null && cubit.myConsultations.isEmpty) {
+              return LoadErrorView(
+                message: error,
+                onRetry: cubit.getCurrentDoctorConsultations,
               );
             }
             return RefreshIndicator(

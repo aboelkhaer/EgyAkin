@@ -106,7 +106,10 @@ class _InboxChatMoreSheet extends StatelessWidget {
                               ? Colors.white.withOpacity(0.08)
                               : Colors.black.withOpacity(0.06),
                           shape: const CircleBorder(),
-                          child: InkWell(
+                          child: Semantics(
+                            button: true,
+                            label: context.tr('Close'),
+                            child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () => Navigator.pop(context),
                             child: SizedBox(
@@ -118,6 +121,7 @@ class _InboxChatMoreSheet extends StatelessWidget {
                                 color: HomeDashboardColors.subtitle(isDark),
                               ),
                             ),
+                          ),
                           ),
                         ),
                       ],

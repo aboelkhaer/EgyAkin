@@ -10,7 +10,7 @@ void _syncConsultationOpen(String consultationId, bool isOpen) {
   cubit.updateConsultationIsOpen(consultationId, isOpen);
 }
 
-class ConsultationDetailsCubit extends Cubit<ConsultationDetailsState> {
+class ConsultationDetailsCubit extends SafeCubit<ConsultationDetailsState> {
   ConsultationDetailsCubit(this._getConsultationDetailsUsecase,
       this._addConsultationReplyUsecase, this._lockOrUnlockConsultationUsecase)
       : super(const ConsultationDetailsState.initial());

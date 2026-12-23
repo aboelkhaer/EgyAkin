@@ -115,7 +115,7 @@ class NLSocialButtons extends StatelessWidget {
 
     final google = NLSecondaryButton(
       key: const ValueKey('nl-google'),
-      label: context.tr(AppStrings.google),
+      label: context.tr(AppStrings.continueWithGoogle),
       height: 50,
       fontSize: 15,
       weight: FontWeight.w600,
@@ -153,11 +153,40 @@ class NLSocialButtons extends StatelessWidget {
             },
     );
 
-    if (!apple) return google;
+    // An account made this way has no "I agree" tick, so the line says it.
+    final privacy = Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      children: [
+        Text(
+          context.tr(AppStrings.byContinuingYouAgreeToThe),
+          textAlign: TextAlign.center,
+          style: context.nlType.small.copyWith(color: c.muted),
+        ),
+        NLLink(
+          key: const ValueKey('nl-social-privacy'),
+          label: context.tr(AppStrings.privacyPolicy),
+          minHeight: 0,
+          fontSize: context.nlType.small.fontSize ?? 14,
+          onTap: () => launchURL(
+            url: 'https://egyakin.com/policy',
+            onError: (error) => showErrorDialog(context, error),
+          ),
+        ),
+      ],
+    );
+
+    if (!apple) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [google, const SizedBox(height: 12), privacy],
+      );
+    }
 
     final appleButton = NLSecondaryButton(
       key: const ValueKey('nl-apple'),
-      label: context.tr(AppStrings.apple),
+      label: context.tr(AppStrings.continueWithApple),
       height: 50,
       fontSize: 15,
       weight: FontWeight.w600,
@@ -188,11 +217,16 @@ class NLSocialButtons extends StatelessWidget {
             },
     );
 
-    return Row(
+    // One under the other: Apple's rules want the whole "Continue with Apple"
+    // on its button, and it does not fit half a phone's width.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: google),
-        const SizedBox(width: 12),
-        Expanded(child: appleButton),
+        appleButton,
+        const SizedBox(height: 12),
+        google,
+        const SizedBox(height: 12),
+        privacy,
       ],
     );
   }

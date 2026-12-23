@@ -100,12 +100,18 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'Potassium 4.8');
     await tester.pump();
+    // The app shows one message in a few seconds at most.
+    await tester.runAsync(
+      () => Future<void>.delayed(
+        const Duration(seconds: AppStrings.snackBarDelay, milliseconds: 100),
+      ),
+    );
     server.failAdd = true;
     await tester.tap(find.text(AppStrings.send));
     await tester.pumpAndSettle();
+    // Said in a message; the discussion and the text stay.
     expect(find.text('No connection'), findsOneWidget);
-    await tester.tap(find.text(AppStrings.tryAgain));
-    await tester.pumpAndSettle();
+    expect(find.text('Hold the diuretic.'), findsOneWidget);
     expect(find.text('Potassium 4.8'), findsOneWidget);
 
     server.failAdd = false;

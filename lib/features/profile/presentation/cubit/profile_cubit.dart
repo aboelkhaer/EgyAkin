@@ -1,6 +1,8 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
@@ -21,7 +23,12 @@ import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
 
 //! don't remove imports
 
-class ProfileCubit extends Cubit<ProfileState> {
+const photosNotAllowedMessage =
+    'EGYAKIN cannot see your photos. Allow it in the settings, then try again.';
+const photoNotOpenedMessage = 'This photo could not be opened. Try another one.';
+const photoNotSavedMessage = 'Your photo was not saved. Try again.';
+
+class ProfileCubit extends SafeCubit<ProfileState> {
   ProfileCubit(this._uploadProfileImageUsecase, this._signOutUsecase)
       : super(const ProfileState.initial());
   final UploadProfileImageUsecase _uploadProfileImageUsecase;
@@ -71,7 +78,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       } catch (e) {
         isPickingImage = false;
         imagePicked = null;
-        emit(ProfileState.error('Failed to optimize image: $e'));
+        emit(const ProfileState.error(photoNotOpenedMessage));
         emit(ProfileState.loaded(currentDoctor, false));
         return null;
       }
@@ -84,16 +91,16 @@ class ProfileCubit extends Cubit<ProfileState> {
       imagePicked = null;
       if (e.code == 'photo_access_denied') {
         emit(const ProfileState.error(
-            'Photo access denied. Please allow photo access from settings.'));
+            photosNotAllowedMessage));
       } else {
-        emit(ProfileState.error('An unexpected error occurred: ${e.message}'));
+        emit(const ProfileState.error(photoNotOpenedMessage));
       }
       emit(ProfileState.loaded(currentDoctor, false));
       return null;
     } catch (e) {
       isPickingImage = false;
       imagePicked = null;
-      emit(ProfileState.error('An unexpected error occurred: $e'));
+      emit(const ProfileState.error(photoNotOpenedMessage));
       emit(ProfileState.loaded(currentDoctor, false));
       return null;
     }
@@ -129,7 +136,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           if (newUrl == null || newUrl.isEmpty) {
             isUploadingImage = false;
             imagePicked = null;
-            emit(const ProfileState.error('Failed to update profile image'));
+            emit(const ProfileState.error(photoNotSavedMessage));
             emit(ProfileState.loaded(currentDoctor, false));
             return;
           }
@@ -154,7 +161,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     } catch (e) {
       isUploadingImage = false;
       imagePicked = null;
-      emit(ProfileState.error('An unexpected error occurred: $e'));
+      emit(const ProfileState.error(photoNotSavedMessage));
       emit(ProfileState.loaded(currentDoctor, false));
     }
   }
@@ -182,6 +189,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     await signOutOnServer(_signOutUsecase);
     // Always clear local session — logout can 403 for blocked accounts.
+    await DoctorLeftovers.clearDrafts();
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

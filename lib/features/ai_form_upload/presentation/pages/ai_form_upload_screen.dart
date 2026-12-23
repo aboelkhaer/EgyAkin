@@ -55,7 +55,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
       child: BlocConsumer<AiFormUploadCubit, AiFormUploadState>(
         listener: (context, state) {
           if (state.errorMessage.isNotEmpty) {
-            customSnackBar(context: context, message: state.errorMessage);
+            customSnackBar(context: context, message: context.tr(state.errorMessage));
           }
           if (state.answersMap != null) {
             Navigator.of(context).pop(
@@ -71,7 +71,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
             backgroundColor:
                 isDarkMode ? AppColors.darkScaffoldBG : const Color(0xFFF6F2EA),
             appBar: AppBar(
-              title: const Text('AI Image Analysis'),
+              title: Text(context.tr('AI Image Analysis')),
               centerTitle: true,
             ),
             body: Padding(
@@ -94,7 +94,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Upload content for AI analysis',
+                          context.tr('Upload content for AI analysis'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: isDarkMode
@@ -104,7 +104,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Add images and supporting files, then analyze to fill this section automatically.',
+                          context.tr('Add images and supporting files, then analyze to fill this section automatically.'),
                           style: TextStyle(
                             fontSize: 12,
                             color: isDarkMode
@@ -119,8 +119,8 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                               child: _PickerButton(
                                 icon: Icons.photo_library_outlined,
                                 label: state.isPickingImages
-                                    ? 'Loading...'
-                                    : 'Add Images',
+                                    ? context.tr('Loading...')
+                                    : context.tr('Add Images'),
                                 isLoading: state.isPickingImages,
                                 onPressed: state.isPickingImages
                                     ? null
@@ -132,8 +132,8 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                               child: _PickerButton(
                                 icon: Icons.attach_file,
                                 label: state.isPickingFiles
-                                    ? 'Loading...'
-                                    : 'Add Files',
+                                    ? context.tr('Loading...')
+                                    : context.tr('Add Files'),
                                 isLoading: state.isPickingFiles,
                                 onPressed: state.isPickingFiles
                                     ? null
@@ -151,7 +151,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                       children: [
                         if (state.selectedImages.isNotEmpty) ...[
                           Text(
-                            'Images (${state.selectedImages.length})',
+                            '${context.tr('Images')} (${state.selectedImages.length})',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: isDarkMode
@@ -190,7 +190,7 @@ class _AiFormUploadScreenState extends State<AiFormUploadScreen> {
                         ],
                         if (state.selectedFiles.isNotEmpty) ...[
                           Text(
-                            'Files (${state.selectedFiles.length})',
+                            '${context.tr('Files')} (${state.selectedFiles.length})',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: isDarkMode
@@ -432,7 +432,10 @@ class _ImagePreviewCard extends StatelessWidget {
             Positioned(
               top: 4,
               right: 4,
-              child: GestureDetector(
+              child: Semantics(
+                button: true,
+                label: context.tr('Remove'),
+                child: GestureDetector(
                 onTap: onRemove,
                 child: Container(
                   padding: const EdgeInsets.all(4),
@@ -446,6 +449,7 @@ class _ImagePreviewCard extends StatelessWidget {
                     color: Colors.white,
                   ),
                 ),
+              ),
               ),
             ),
           ],
@@ -542,11 +546,11 @@ class _AnalyzeActionButton extends StatelessWidget {
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: isSubmitting
-                ? const Row(
+                ? Row(
                     key: ValueKey('loading'),
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
@@ -556,9 +560,9 @@ class _AnalyzeActionButton extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Text(
-                        'Analyzing...',
+                        context.tr('Analyzing...'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -566,14 +570,14 @@ class _AnalyzeActionButton extends StatelessWidget {
                       ),
                     ],
                   )
-                : const Row(
+                : Row(
                     key: ValueKey('ready'),
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.auto_awesome_rounded, color: Colors.white),
-                      SizedBox(width: 8),
+                      const Icon(Icons.auto_awesome_rounded, color: Colors.white),
+                      const SizedBox(width: 8),
                       Text(
-                        'Analyze and Fill Form',
+                        context.tr('Analyze and Fill Form'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -631,7 +635,7 @@ class _AnalysisProgressCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  stepLabel,
+                  context.tr(stepLabel),
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: isDarkMode ? AppColors.darkTitle : Colors.black87,
@@ -642,19 +646,19 @@ class _AnalysisProgressCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _StepLine(
-            title: '1. Uploading files',
+            title: context.tr('1. Uploading files'),
             done: _activeStep > 1,
             active: _activeStep == 1,
           ),
           const SizedBox(height: 6),
           _StepLine(
-            title: '2. AI analyzing content',
+            title: context.tr('2. AI analyzing content'),
             done: _activeStep > 2,
             active: _activeStep == 2,
           ),
           const SizedBox(height: 6),
           _StepLine(
-            title: '3. Filling form fields',
+            title: context.tr('3. Filling form fields'),
             done: _activeStep > 3,
             active: _activeStep == 3,
           ),

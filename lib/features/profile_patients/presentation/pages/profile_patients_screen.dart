@@ -901,7 +901,10 @@ class _ProfilePatientsHeader extends StatelessWidget {
                   child: Material(
                     color: isDark ? const Color(0xFF3A3337) : Colors.white,
                     shape: const CircleBorder(),
-                    child: InkWell(
+                    child: Semantics(
+                      button: true,
+                      label: context.tr('Back'),
+                      child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onBack,
                       child: Container(
@@ -922,6 +925,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
                               isDark ? Colors.white : const Color(0xFF16131A),
                         ),
                       ),
+                    ),
                     ),
                   ),
                 ),

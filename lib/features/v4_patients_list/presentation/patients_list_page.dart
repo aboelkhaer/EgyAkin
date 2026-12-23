@@ -130,6 +130,17 @@ class V4PatientsListScreen extends StatelessWidget {
             }
             if (s.hasMore) {
               if (desktop) children.add(const SizedBox(height: 12));
+              if (s.moreFailed) {
+                children.addAll([
+                  NLNotice(
+                    key: const ValueKey('patients-more-failed'),
+                    text: context.tr("Couldn't load. Try again."),
+                    kind: NLNoticeKind.warning,
+                    icon: Icons.warning_amber_rounded,
+                  ),
+                  const SizedBox(height: 10),
+                ]);
+              }
               final more = NLSecondaryButton(
                 key: const ValueKey('patients-more'),
                 label: context.tr('Show more'),

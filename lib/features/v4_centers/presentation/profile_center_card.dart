@@ -9,8 +9,8 @@ import 'widgets/choice_row.dart';
 
 /// Main center on the profile (spec 2.16), plus the supervisor for a data
 /// assistant (2.17). Saved through its own calls, never through the old
-/// profile save. Hidden when the center list cannot load, so the profile
-/// screen never breaks because of it.
+/// profile save. A failed load shows "Try again" in the card's place; the
+/// rest of the profile works without it.
 class ProfileCenterCard extends StatefulWidget {
   const ProfileCenterCard({
     super.key,
@@ -99,7 +99,31 @@ class _ProfileCenterCardState extends State<ProfileCenterCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_failed || _mine == null) return const SizedBox.shrink();
+    if (_failed) {
+      return NLCard(
+        key: const ValueKey('profile-center-failed'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr('Main center'),
+              style: context.nlType.label.copyWith(color: context.nl.text),
+            ),
+            const SizedBox(height: 8),
+            NLSecondaryButton(
+              key: const ValueKey('profile-center-retry'),
+              label: context.tr("Couldn't load. Try again."),
+              leading: const Icon(Icons.refresh_rounded),
+              onPressed: () {
+                setState(() => _failed = false);
+                _load();
+              },
+            ),
+          ],
+        ),
+      );
+    }
+    if (_mine == null) return const SizedBox.shrink();
     final c = context.nl;
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
@@ -337,6 +361,7 @@ class _CenterPickerState extends State<CenterPicker> {
               key: const ValueKey('center-search'),
               label: context.tr('Search centers'),
               hint: context.tr('Hospital or unit name'),
+              initialValue: _query,
               onChanged: _onQuery,
               textInputAction: TextInputAction.search,
             ),
@@ -398,6 +423,7 @@ class _CenterPickerState extends State<CenterPicker> {
               key: const ValueKey('center-request-governorate'),
               label: context.tr('Governorate'),
               trailing: const _Optional(),
+              initialValue: _governorate,
               onChanged: (v) => _governorate = v,
             ),
             const SizedBox(height: 12),
@@ -405,6 +431,7 @@ class _CenterPickerState extends State<CenterPicker> {
               key: const ValueKey('center-request-city'),
               label: context.tr('City'),
               trailing: const _Optional(),
+              initialValue: _city,
               onChanged: (v) => _city = v,
               textInputAction: TextInputAction.done,
             ),
@@ -422,6 +449,17 @@ class _CenterPickerState extends State<CenterPicker> {
           ],
           if (_requesting) ...[
             const SizedBox(height: 16),
+            NLSecondaryButton(
+              key: const ValueKey('center-request-back'),
+              label: context.tr('Back to the list'),
+              onPressed: _saving
+                  ? null
+                  : () => setState(() {
+                      _requesting = false;
+                      _error = null;
+                    }),
+            ),
+            const SizedBox(height: 8),
             NLPrimaryButton(
               key: const ValueKey('center-request-send'),
               label: context.tr('Send request'),

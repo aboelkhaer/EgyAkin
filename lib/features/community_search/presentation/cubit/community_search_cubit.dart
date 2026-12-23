@@ -5,7 +5,7 @@ import 'package:egy_akin/features/community_search/presentation/cubit/community_
 
 import '../../../../exports.dart';
 
-class CommunitySearchCubit extends Cubit<CommunitySearchState>
+class CommunitySearchCubit extends SafeCubit<CommunitySearchState>
     with BlockedDoctorListener<CommunitySearchState> {
   CommunitySearchCubit(
       this._getResponseOfSearchInCommunityUsecase,

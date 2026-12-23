@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../../../exports.dart';
 
-class GroupsInvitationsCubit extends Cubit<GroupsInvitationsState> {
+class GroupsInvitationsCubit extends SafeCubit<GroupsInvitationsState> {
   GroupsInvitationsCubit(
       this._getDoctorInvitationsForGroupsUsecase,
       this._acceptOrDeclineMemberInGroupUsecase,

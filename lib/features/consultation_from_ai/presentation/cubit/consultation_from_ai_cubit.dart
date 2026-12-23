@@ -2,7 +2,7 @@ import 'package:egy_akin/features/consultation_from_ai/presentation/cubit/consul
 
 import '../../../../exports.dart';
 
-class ConsultationFromAICubit extends Cubit<ConsultationFromAIState> {
+class ConsultationFromAICubit extends SafeCubit<ConsultationFromAIState> {
   ConsultationFromAICubit(this._getAiConsultationHistoryUsecase,
       this._sendAiConsultationRequestUsecase)
       : super(const ConsultationFromAIState.initial());

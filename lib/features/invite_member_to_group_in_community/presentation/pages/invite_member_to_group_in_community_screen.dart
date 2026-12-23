@@ -15,7 +15,7 @@ class InviteMemberToGroupInCommunityScreen extends StatelessWidget {
         InviteMemberToGroupInCommunityCubit.get(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Invite Member'),
+        title: Text(context.tr('Invite Member')),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
@@ -89,9 +90,7 @@ class _PatientSectionDetailsScreenState
     return _isSectionAlwaysOpen;
   }
 
-  @override
-  void initState() {
-    _recommendationController = TextEditingController();
+  void _load() {
     if (widget.sectionModel.sectionId == 12) {
       context
           .read<PatientSectionDetailsCubit>()
@@ -101,6 +100,12 @@ class _PatientSectionDetailsScreenState
           widget.sectionModel.sectionId.toString(),
           widget.patientId.toString());
     }
+  }
+
+  @override
+  void initState() {
+    _recommendationController = TextEditingController();
+    _load();
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -628,10 +633,6 @@ class _PatientSectionDetailsScreenState
                       listener: (context, state) {
                         state.maybeWhen(
                             orElse: () {},
-                            error: (message) {
-                              customSnackBar(
-                                  context: context, message: message);
-                            },
                             medicationSectionLoaded: (
                               response,
                               changesCounter,
@@ -663,6 +664,10 @@ class _PatientSectionDetailsScreenState
                               primary: primary,
                             );
                           },
+                          error: (message) => LoadErrorView(
+                            message: message,
+                            onRetry: _load,
+                          ),
                           loaded: (
                             questions,
                             isSubmitLoading,
@@ -810,6 +815,7 @@ class _SectionRoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
       onTap: onTap,
       child: Container(
@@ -857,7 +863,10 @@ class _SectionAiActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Fill with AI'),
+      child: GestureDetector(
       onTap: onTap,
       child: Stack(
         clipBehavior: Clip.none,
@@ -906,6 +915,7 @@ class _SectionAiActionButton extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

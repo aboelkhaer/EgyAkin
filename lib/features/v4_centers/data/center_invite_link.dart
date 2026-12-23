@@ -8,8 +8,9 @@ abstract final class CenterInviteLink {
 
   static const _hosts = {'egyakin.com', 'www.egyakin.com', 'test.egyakin.com'};
 
-  /// `https://egyakin.com/tools/invite/{token}` or
-  /// `egyakin://center-invite/{token}`; null for any other link.
+  /// `https://egyakin.com/tools/invite/{token}`; null for any other link. Not
+  /// `egyakin://`: any app or page can open that one, and our own site never
+  /// does for a center.
   static String? extractToken(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (uri.scheme == 'https' || uri.scheme == 'http') {
@@ -20,14 +21,6 @@ abstract final class CenterInviteLink {
         return _clean(segments[2]);
       }
       return null;
-    }
-    if (uri.scheme == 'egyakin') {
-      if (uri.host == 'center-invite') {
-        return segments.isEmpty ? null : _clean(segments.first);
-      }
-      if (segments.length >= 2 && segments[0] == 'center-invite') {
-        return _clean(segments[1]);
-      }
     }
     return null;
   }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
@@ -569,6 +570,7 @@ class _CreatePostInCommunityScreenState
                                                   : 0,
                                               remoteBuilder: (i) => FadeIn(
                                                 child: CachedNetworkImage(
+                                                  memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context),
                                                   imageUrl: c.editableFeed!
                                                       .mediaPath![i],
                                                   fit: BoxFit.cover,
@@ -1006,7 +1008,10 @@ class _StudioTopBar extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Row(
                   children: [
-                    InkWell(
+                    Semantics(
+                      button: true,
+                      label: context.tr('Close'),
+                      child: InkWell(
                       onTap: onBack,
                       borderRadius: BorderRadius.circular(8),
                       child: Padding(
@@ -1017,6 +1022,7 @@ class _StudioTopBar extends StatelessWidget {
                           color: palette.ink,
                         ),
                       ),
+                    ),
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -1097,7 +1103,10 @@ class _StudioTopBar extends StatelessWidget {
               shape: const CircleBorder(),
               elevation: palette.isDark ? 0 : 1.5,
               shadowColor: Colors.black26,
-              child: InkWell(
+              child: Semantics(
+                button: true,
+                label: context.tr('Close'),
+                child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onBack,
                 child: SizedBox(
@@ -1109,6 +1118,7 @@ class _StudioTopBar extends StatelessWidget {
                     color: palette.ink,
                   ),
                 ),
+              ),
               ),
             ),
             SizedBox(width: 12.w),
@@ -1672,7 +1682,10 @@ class _MiniIconBtn extends StatelessWidget {
     return Material(
       color: palette.toolBg,
       borderRadius: BorderRadius.circular(10.r),
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: iconSemanticLabel(context, icon),
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10.r),
         child: Padding(
@@ -1684,6 +1697,7 @@ class _MiniIconBtn extends StatelessWidget {
           ),
                                       ),
                                     ),
+      ),
                                   );
   }
 }
@@ -1753,7 +1767,10 @@ class _MediaFilmstrip extends StatelessWidget {
                     child: Material(
                       color: Colors.black.withOpacity(0.55),
                       shape: const CircleBorder(),
-                      child: InkWell(
+                      child: Semantics(
+                        button: true,
+                        label: context.tr('Remove'),
+                        child: InkWell(
                         customBorder: const CircleBorder(),
                                                   onTap: () {
                           if (isLocal) {
@@ -1771,6 +1788,7 @@ class _MediaFilmstrip extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
+                      ),
                                                   ),
                                                 ),
                                               ],
