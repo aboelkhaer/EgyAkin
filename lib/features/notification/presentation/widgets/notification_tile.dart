@@ -93,7 +93,10 @@ class NotificationTile extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          GestureDetector(
+                          Semantics(
+                            button: true,
+                            label: context.tr('Open profile'),
+                            child: GestureDetector(
                             onTap: onAvatarTap,
                             child: Container(
                               width: 42.w,
@@ -121,6 +124,7 @@ class NotificationTile extends StatelessWidget {
                                     ),
                               ),
                             ),
+                          ),
                           ),
                           SizedBox(width: 12.w),
                           Expanded(
@@ -241,7 +245,10 @@ extension on NotificationTile {
                 cursor: onAvatarTap == null
                     ? MouseCursor.defer
                     : SystemMouseCursors.click,
-                child: GestureDetector(
+                child: Semantics(
+                  button: true,
+                  label: context.tr('Open profile'),
+                  child: GestureDetector(
                   onTap: onAvatarTap,
                   child: SizedBox(
                     width: 36,
@@ -258,6 +265,7 @@ extension on NotificationTile {
                           ),
                     ),
                   ),
+                ),
                 ),
               ),
               const SizedBox(width: AppSpace.md),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../exports.dart';
 
@@ -19,6 +20,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
   late final WebViewController controller;
   bool isLoading = true;
 
+  /// The page itself did not load: a Retry stands in place of a blank page.
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -37,18 +41,20 @@ class _WebViewScreenState extends State<WebViewScreen> {
         NavigationDelegate(
           onProgress: (int progress) {
             // Update loading progress if needed
-            if (progress == 100) {
+            if (progress == 100 && mounted) {
               setState(() {
                 isLoading = false;
               });
             }
           },
           onPageStarted: (String url) {
+            if (!mounted) return;
             setState(() {
               isLoading = true;
             });
           },
           onPageFinished: (String url) {
+            if (!mounted) return;
             setState(() {
               isLoading = false;
             });
@@ -56,13 +62,25 @@ class _WebViewScreenState extends State<WebViewScreen> {
           onWebResourceError: (WebResourceError error) {
             // Handle web resource errors
             debugPrint('WebView error: ${error.description}');
+            // A picture or script that is missing does not hide the page.
+            if (!mounted || error.isForMainFrame == false) return;
             setState(() {
               isLoading = false;
+              _failed = true;
             });
           },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+  }
+
+  void _reload() {
+    setState(() {
+      isLoading = true;
+      _failed = false;
+    });
+    // After a failed first load there may be no page to reload.
+    controller.loadRequest(Uri.parse(widget.url));
   }
 
   void _updateWebViewBackground(bool isDarkMode) {
@@ -104,11 +122,16 @@ class _WebViewScreenState extends State<WebViewScreen> {
             ),
             actions: [
               IconButton(
+                tooltip: context.tr('Reload'),
                 icon: Icon(
                   Icons.refresh,
                   color: isDarkMode ? AppColors.darkTitle : AppColors.title,
                 ),
                 onPressed: () {
+                  if (_failed) {
+                    _reload();
+                    return;
+                  }
                   setState(() {
                     isLoading = true;
                   });
@@ -126,6 +149,11 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   color: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
                   child: WebViewWidget(controller: controller),
                 ),
+                if (_failed)
+                  Container(
+                    color: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
+                    child: LoadErrorView(onRetry: _reload),
+                  ),
                 // Loading indicator
                 if (isLoading)
                   Container(

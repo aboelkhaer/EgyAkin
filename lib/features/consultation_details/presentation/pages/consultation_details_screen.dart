@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -144,9 +145,7 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
             widget.homeDataModel.isSyndicateCardRequired.toString(),
         accountVerification: widget.homeDataModel.verified!,
         currentDoctorRole: widget.homeDataModel.role.toString(),
-        currentDoctorPoints: int.parse(
-          widget.homeDataModel.scoreValue.toString(),
-        ),
+        currentDoctorPoints: wholeNumber(widget.homeDataModel.scoreValue),
         homeDataModel: widget.homeDataModel,
         initialIndex: 0,
         isNavigateToTheButtonOfInformationTab: false,
@@ -162,9 +161,6 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
   ) {
     state.maybeWhen(
       orElse: () {},
-      error: (message) {
-        customSnackBar(context: context, message: context.tr(message));
-      },
       loaded: (
         consultDetails,
         newCommentValue,
@@ -206,6 +202,13 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
           return state.maybeWhen(
             orElse: () => const Center(
               child: CircularProgressIndicator(strokeWidth: 2.4),
+            ),
+            error: (message) => LoadErrorView(
+              message: message,
+              onRetry: () => cubit.getConsultationDetails(
+                widget.consultationId.toString(),
+              ),
+              showBack: asPage,
             ),
             loaded: (
               consultDetails,
@@ -409,6 +412,13 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
               builder: (context, state) {
                 return state.maybeWhen(
                   orElse: () => _LoadingView(isDark: isDark, primary: primary),
+                  error: (message) => LoadErrorView(
+                    message: message,
+                    onRetry: () => cubit.getConsultationDetails(
+                      widget.consultationId.toString(),
+                    ),
+                    showBack: true,
+                  ),
                   loaded: (
                     consultDetails,
                     newConsultationValue,
@@ -746,6 +756,7 @@ class _RoundIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),
@@ -879,7 +890,7 @@ class _CountPill extends StatelessWidget {
       child: Text(
         '$count',
         style: TextStyle(
-          fontSize: 9.sp,
+          fontSize: 10.sp,
           fontWeight: FontWeight.w700,
           color: primary,
         ),
@@ -1205,7 +1216,10 @@ class _ReplyComposer extends StatelessWidget {
                           child: Material(
                             color: primary,
                             borderRadius: BorderRadius.circular(12.r),
-                            child: InkWell(
+                            child: Semantics(
+                              button: true,
+                              label: context.tr('Send'),
+                              child: InkWell(
                               onTap: onSend,
                               borderRadius: BorderRadius.circular(12.r),
                               child: SizedBox(
@@ -1218,6 +1232,7 @@ class _ReplyComposer extends StatelessWidget {
                                   textDirection: Directionality.of(context),
                                 ),
                               ),
+                            ),
                             ),
                           ),
                         ),

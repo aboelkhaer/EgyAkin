@@ -408,10 +408,15 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: looks);
 
-    testWidgets('profile center is hidden when it cannot load', (tester) async {
+    testWidgets('profile center offers a retry when it cannot load', (
+      tester,
+    ) async {
       final api = _Api()..myCentersFail = true;
       await pump(tester, ProfileCenterCard(api: api));
       expect(find.byKey(const ValueKey('profile-center-card')), findsNothing);
+      api.myCentersFail = false;
+      await tap(tester, 'profile-center-retry');
+      expect(find.byKey(const ValueKey('profile-center-card')), findsOneWidget);
     }, variant: looks);
 
     testWidgets('assistant: banner, supervisor picker, profile row', (

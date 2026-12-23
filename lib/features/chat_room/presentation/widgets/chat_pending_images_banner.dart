@@ -131,7 +131,10 @@ class ChatPendingImagesBanner extends StatelessWidget {
                           : () => onRemoveAt!(0),
                     ),
                   ],
-                  GestureDetector(
+                  Semantics(
+                    button: true,
+                    label: context.tr('Remove'),
+                    child: GestureDetector(
                     onTap: onClose,
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
@@ -144,6 +147,7 @@ class ChatPendingImagesBanner extends StatelessWidget {
                             : const Color(0xFF948A7B),
                       ),
                     ),
+                  ),
                   ),
                 ],
               ),
@@ -182,7 +186,10 @@ class _Thumb extends StatelessWidget {
             Positioned(
               right: -4,
               top: -4,
-              child: GestureDetector(
+              child: Semantics(
+                button: true,
+                label: context.tr('Remove'),
+                child: GestureDetector(
                 onTap: onRemove,
                 behavior: HitTestBehavior.opaque,
                 child: Container(
@@ -194,6 +201,7 @@ class _Thumb extends StatelessWidget {
                   ),
                   child: Icon(Icons.close, size: 10.sp, color: Colors.white),
                 ),
+              ),
               ),
             ),
         ],

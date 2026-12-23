@@ -135,10 +135,10 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
         text != '[File]') {
       return text;
     }
-    if (message.hasVoice) return '🎤 Voice message';
-    if (message.hasImages) return '📷 Photo';
-    if (message.hasFiles) return '📎 File';
-    return text.isEmpty ? 'Message' : text;
+    if (message.hasVoice) return '🎤 ${context.tr('Voice message')}';
+    if (message.hasImages) return '📷 ${context.tr('Photo')}';
+    if (message.hasFiles) return '📎 ${context.tr('File')}';
+    return text.isEmpty ? context.tr('Message') : text;
   }
 
   @override
@@ -330,7 +330,7 @@ class _ChatSeenBySheetState extends State<ChatSeenBySheet>
                             ),
                             SizedBox(width: 6.w),
                             Text(
-                              'Live',
+                              context.tr('Live'),
                               style: TextStyle(
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w600,

@@ -336,7 +336,10 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
-                    child: GestureDetector(
+                    child: Semantics(
+                      button: true,
+                      label: context.tr('Close'),
+                      child: GestureDetector(
                       onTap: () => _animateOut(widget.onDismiss),
                       behavior: HitTestBehavior.opaque,
                       child: Opacity(
@@ -358,6 +361,7 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
                           ),
                         ),
                       ),
+                    ),
                     ),
                   ),
                   Positioned(

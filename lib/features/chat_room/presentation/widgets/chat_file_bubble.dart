@@ -43,7 +43,7 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
     if (name != null && name.isNotEmpty) return name;
     final local = widget.attachment.localFile;
     if (local != null && local.path.isNotEmpty) return LocalFiles.name(local);
-    return 'File';
+    return context.tr('File');
   }
 
   void _openInBrowser(File file) => openOrDownloadInBrowser(
@@ -239,7 +239,10 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
           ),
           Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: Semantics(
+              button: true,
+              label: context.tr(widget.showRetry ? 'Retry' : 'Cancel'),
+              child: InkWell(
               onTap: widget.showRetry
                   ? widget.onRetryUpload
                   : widget.onCancelUpload,
@@ -281,6 +284,7 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
         ],

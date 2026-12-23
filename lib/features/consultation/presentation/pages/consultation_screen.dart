@@ -151,7 +151,10 @@ class _ConsultationHeader extends StatelessWidget {
                   Material(
                     color: isDark ? const Color(0xFF3A3337) : Colors.white,
                     shape: const CircleBorder(),
-                    child: InkWell(
+                    child: Semantics(
+                      button: true,
+                      label: context.tr('Back'),
+                      child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onBack,
                       child: Container(
@@ -171,6 +174,7 @@ class _ConsultationHeader extends StatelessWidget {
                           color: HomeDashboardColors.title(isDark),
                         ),
                       ),
+                    ),
                     ),
                   ),
                   SizedBox(width: 10.w),

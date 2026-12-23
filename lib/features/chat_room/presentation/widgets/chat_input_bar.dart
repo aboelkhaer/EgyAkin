@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'dart:io';
 
@@ -663,6 +664,9 @@ class _ChatInputBarState extends State<ChatInputBar>
             opacity: widget.isEditing ? 0.35 : 1,
             child: _CircleIconButton(
               size: _barHeight,
+              label: context.tr(
+                widget.attachmentPanelOpen ? 'Keyboard' : 'Attach',
+              ),
               onPressed: widget.isEditing ? () {} : widget.onAttach,
               backgroundColor: fieldBg,
               icon: widget.attachmentPanelOpen
@@ -841,7 +845,8 @@ class _ChatInputBarState extends State<ChatInputBar>
                                 width: _barHeight,
                                 height: _barHeight,
                                 child: IconButton(
-                                  onPressed: widget.onEmoji ?? () {},
+                                  tooltip: context.tr(widget.emojiPanelOpen ? 'Keyboard' : 'Emoji'),
+onPressed: widget.onEmoji ?? () {},
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(
                                     minWidth: _barHeight,
@@ -877,6 +882,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                 ignoring: _recording,
                 child: _CircleIconButton(
                   size: _barHeight,
+                  label: context.tr(widget.isEditing ? 'Save' : 'Send'),
                   onPressed: widget.onSendText,
                   backgroundColor: AppColors.brand(context),
                   icon: widget.isEditing
@@ -886,7 +892,15 @@ class _ChatInputBarState extends State<ChatInputBar>
                 ),
               )
             // Mic Listener must stay mounted + hittable during hold-to-send.
-            : Listener(
+            : Semantics(
+                button: true,
+                label: context.tr('Record a voice message'),
+                // A screen reader cannot hold: a double tap records hands-free.
+                onTap: () {
+                  if (widget.hasText || _recording || _starting) return;
+                  unawaited(_startRecording(locked: true));
+                },
+                child: Listener(
                 behavior: HitTestBehavior.opaque,
                 onPointerDown: (e) {
                   if (widget.hasText || _recording || _starting) return;
@@ -945,6 +959,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                     ),
                   ),
                 ),
+              ),
               ),
       ],
     );
@@ -1081,7 +1096,10 @@ class _ChatInputBarState extends State<ChatInputBar>
           ],
           if (_lockedMode) ...[
             SizedBox(width: 8.w),
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: context.tr('Send'),
+              child: GestureDetector(
               onTapDown: (_) {
                 if (_finishing) return;
                 setState(() => _sendPressed = true);
@@ -1108,6 +1126,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                   ),
                 ),
               ),
+            ),
             ),
           ],
         ],
@@ -1181,7 +1200,10 @@ class _RecIconButton extends StatelessWidget {
       child: Material(
         color: color,
         shape: const CircleBorder(),
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          label: iconSemanticLabel(context, icon),
+          child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
@@ -1189,6 +1211,7 @@ class _RecIconButton extends StatelessWidget {
             height: 40.r,
             child: Icon(icon, color: iconColor, size: 22.sp),
           ),
+        ),
         ),
       ),
     );
@@ -1273,6 +1296,8 @@ class _LiveWaveform extends StatelessWidget {
 }
 
 class _CircleIconButton extends StatelessWidget {
+  /// Said by a screen reader.
+  final String label;
   final double size;
   final VoidCallback onPressed;
   final Color backgroundColor;
@@ -1281,6 +1306,7 @@ class _CircleIconButton extends StatelessWidget {
   final Color? borderColor;
 
   const _CircleIconButton({
+    required this.label,
     required this.size,
     required this.onPressed,
     required this.backgroundColor,
@@ -1303,10 +1329,14 @@ class _CircleIconButton extends StatelessWidget {
         ),
         elevation: 0,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
           onTap: onPressed,
           customBorder: const CircleBorder(),
           child: Center(child: Icon(icon, color: iconColor, size: 18)),
+        ),
         ),
       ),
     );

@@ -93,7 +93,7 @@ class _LocalReactionHold {
   bool get isActive => DateTime.now().isBefore(until);
 }
 
-class ChatRoomCubit extends Cubit<ChatRoomState> {
+class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   ChatRoomCubit(this._repository, this._realtime, this._networkInfo)
       : super(const ChatRoomState.initial()) {
     _realtimeSub = _realtime.events.listen(_onRealtimeEvent);
