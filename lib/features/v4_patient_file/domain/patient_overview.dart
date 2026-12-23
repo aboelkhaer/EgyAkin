@@ -1,6 +1,8 @@
 // Shapes of `GET v4/patients/{id}` and `/journey` (P2-L1 contract), as
 // assumed until the fixtures land.
 
+import '../../v4_patient_api/patient_api_models.dart' as v4 show Center;
+
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
 String? _str(dynamic v) {
@@ -57,6 +59,8 @@ class PatientEpisode {
     this.parentEpisodeId,
     this.registryNo,
     this.badge,
+    this.endsOn,
+    this.endedAt,
   });
 
   final String id;
@@ -81,7 +85,20 @@ class PatientEpisode {
   final DateTime? submittedAt;
   final EpisodeCompleteness? completeness;
 
+  /// `submit` (AKI) or `manual` (CKD, HD ...); null when the server did not
+  /// say.
+  final String? endsOn;
+  final DateTime? endedAt;
+
   bool get isOpen => status == EpisodeStatus.open;
+
+  bool get endsByHand => endsOn == 'manual';
+
+  /// Still running for the server: no second one can be added. A CKD episode
+  /// stays so after its submit, until it is ended by hand.
+  bool get isActive =>
+      endedAt == null &&
+      (isOpen || (status == EpisodeStatus.submitted && endsByHand));
 
   static PatientEpisode? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -107,6 +124,8 @@ class PatientEpisode {
       parentEpisodeId: _str(raw['parent_episode_id']),
       registryNo: _str(raw['registry_no']),
       badge: _str(raw['badge']),
+      endsOn: _str(raw['ends_on']),
+      endedAt: _date(raw['ended_at']),
     );
   }
 }
@@ -177,6 +196,7 @@ class PatientOverview {
     this.age,
     this.gender,
     this.hospital,
+    this.center,
     this.updatedAt,
     this.lastEgfr,
     this.lastEgfrDate,
@@ -242,6 +262,9 @@ class PatientOverview {
   final int? age;
   final String? gender;
   final String? hospital;
+
+  /// The case center.
+  final v4.Center? center;
   final DateTime? updatedAt;
 
   /// Null shows "—" (Phase 1 12b).
@@ -317,6 +340,7 @@ class PatientOverview {
       age: _num(data['age'])?.toInt(),
       gender: _str(data['gender']),
       hospital: _str(data['hospital']),
+      center: v4.Center.fromJson(data['center']),
       updatedAt: _date(data['updated_at']),
       lastEgfr: egfr is Map ? _num(egfr['value']) : _num(egfr),
       lastEgfrDate: egfr is Map ? _date(egfr['date']) : null,

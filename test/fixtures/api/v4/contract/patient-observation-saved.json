@@ -20,6 +20,7 @@
             "id": 101,
             "name": "Dr. Mona Saleh"
         },
-        "warning": "Creatinine 14.2 mg/dL is unusual. Please check it."
+        "warning": "Creatinine 14.2 mg/dL is unusual. Please check it.",
+        "can_edit": true
     }
 }

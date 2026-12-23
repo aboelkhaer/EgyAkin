@@ -12,8 +12,12 @@ import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
+import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart'
+    show CenterPicker;
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4
+    show Center;
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
     show Observation;
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
@@ -58,6 +62,7 @@ import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
 import 'consent_photo_sheet.dart';
+import 'registries_sheet.dart';
 import '../../v4_research/data/my_research_api.dart';
 import '../../v4_research/data/studies_api.dart';
 import '../../v4_research/presentation/studies_tile.dart';
@@ -604,6 +609,29 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     )..load();
   }
 
+  String? _episodesSeen;
+
+  /// AI entry and the report keep the episodes they were made with: a new
+  /// admission starts them again.
+  void _followEpisodes(PatientOverview o) {
+    final seen = [
+      o.mainEpisode?.id,
+      for (final e in o.episodes)
+        if (e.isOpen) e.id,
+    ].join(',');
+    final before = _episodesSeen;
+    _episodesSeen = seen;
+    if (before == null || before == seen) return;
+    _ai = null;
+    final report = _report;
+    _report = null;
+    if (report != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(report.close()),
+      );
+    }
+  }
+
   static Set<String> _activeKeys(PatientOverview o) => {
     for (final e in o.episodes)
       if (e.isOpen) ...[?e.classificationKey, ?e.stageKey],
@@ -622,6 +650,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           if (state is PatientFileReady) {
             // Every save reads the file again.
             _reportStale = true;
+            _followEpisodes(state.overview);
             unawaited(_attention.load(state.overview));
             unawaited(
               _data?.updateEpisodes(
@@ -678,6 +707,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
             _aiOn(a) != _aiOn(b) ||
+            _canEdit(a) != _canEdit(b) ||
             _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
@@ -707,6 +737,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               fileState is PatientFileReady &&
                   _aiEntryFor(fileState.overview) != null
               ? (option) => _addData(context, option)
+              : null,
+          onManageRegistries:
+              _canEdit(fileState)
+              ? () => unawaited(_manageRegistries(context))
               : null,
           onAddStudy: _centers == null ? null : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
@@ -944,6 +978,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   static bool _insightsOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.insights;
 
+  static bool _canEdit(PatientFileState s) =>
+      s is PatientFileReady && s.overview.canEdit;
+
   static bool _aiOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.aiEntry && s.overview.canEdit;
 
@@ -1115,6 +1152,41 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         ),
       ),
     );
+  }
+
+  /// A new admission or registry, a new stage, or the end of an episode.
+  Future<void> _manageRegistries(BuildContext context) async {
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final centers = _centers;
+    final saved = context.tr('Registries updated');
+    final change = await showCentersSheet<RegistriesChange>(
+      context,
+      builder: (sheetContext) => RegistriesSheet(
+        api: _client,
+        overview: state.overview,
+        hasUnsavedAnswers: _data?.hasUnsaved ?? false,
+        pickCenter: centers == null
+            ? null
+            : (currentId) => showCentersSheet<v4.Center>(
+                sheetContext,
+                builder: (_) => CenterPicker(
+                  api: centers,
+                  currentId: currentId,
+                  title: 'Case center',
+                ),
+              ),
+      ),
+    );
+    if (file.isClosed) return;
+    if (change != null) {
+      messenger.showSnackBar(SnackBar(content: Text(change.warning ?? saved)));
+      unawaited(_suggestions?.load());
+    }
+    // Also after a refusal: another doctor may have changed the file.
+    await file.refresh();
   }
 
   /// The signed consent photo, also when its upload failed at creation.
