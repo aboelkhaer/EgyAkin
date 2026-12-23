@@ -94,6 +94,29 @@ class _Api implements PatientApiV4 {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+/// Creatinine on [days] days.
+class _LongStayApi extends _Api {
+  _LongStayApi(this.days);
+
+  final int days;
+
+  @override
+  Future<List<Observation>> observations(
+    String patientId, {
+    String? questionId,
+    String? episodeId,
+  }) async => [
+    for (var d = 0; d < days; d++)
+      Observation(
+        id: '$d',
+        questionId: '71',
+        value: d,
+        unit: 'mg/dL',
+        observedAt: DateTime(2026, 3, 1 + d, 12),
+      ),
+  ];
+}
+
 /// The contract form; episode 9 (CKD) also asks for its own lab.
 class _TwoFormsApi extends _Api {
   final reads = <String?>[];
@@ -232,6 +255,36 @@ void main() {
       expect(row(93, 'HCO3 /mmhg', 'mEq/L').nameWithoutUnit, 'HCO3 /mmhg');
       expect(row(152, 'PTT', 'seconds').nameWithoutUnit, 'PTT');
       expect(row(113, 'Casts', null, 'multiple').isNumber, isFalse);
+    });
+
+    testWidgets('a long stay builds only the dates on screen', (tester) async {
+      await _pump(
+        tester,
+        LabsTablePage(patientId: '45', api: _LongStayApi(60)),
+        page: true,
+        look: const _Look(390),
+      );
+      Finder cells() => find.byWidgetPredicate(
+        (w) => '${w.key}'.contains('lab-cell-q71-'),
+        skipOffstage: false,
+      );
+      expect(cells().evaluate().length, lessThan(20));
+
+      // The last date is still reached by scrolling, in line with its lab.
+      final dates = find.descendant(
+        of: find.byKey(const ValueKey('labs-dates')),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(dates).position;
+      expect(position.maxScrollExtent, greaterThan(60 * 92 - 390));
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final last = cells().last;
+      expect(
+        tester.getTopLeft(last).dy,
+        tester.getTopLeft(find.byKey(const ValueKey('lab-row-q71'))).dy,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('unknown and other units are said, never compared', (
@@ -585,8 +638,8 @@ void main() {
           tester,
           Builder(
             builder: (context) => TextButton(
-              onPressed: () async => applied =
-                  await showModalBottomSheet<PatientFilters>(
+              onPressed: () async =>
+                  applied = await showModalBottomSheet<PatientFilters>(
                     context: context,
                     isScrollControlled: true,
                     builder: (_) => PatientFiltersSheet(
