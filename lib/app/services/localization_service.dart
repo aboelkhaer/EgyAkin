@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,17 +50,34 @@ class LocalizationService {
         _currentLocale = Locale(savedLanguage);
       } else {
         // Use device locale if no saved preference
-        final deviceLocale = WidgetsBinding.instance.window.locale;
-        if (supportedLocales.contains(deviceLocale)) {
-          _currentLocale = deviceLocale;
+        final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
+        if (_usedBefore(prefs)) {
+          // Phones report a country too (ar_EG), which never matched, so a
+          // doctor who already uses the app has it in English: keep that.
+          _currentLocale = supportedLocales.contains(deviceLocale)
+              ? deviceLocale
+              : const Locale(_defaultLanguage);
         } else {
-          _currentLocale = const Locale(_defaultLanguage);
+          _currentLocale = supportedLocales.firstWhere(
+            (locale) => locale.languageCode == deviceLocale.languageCode,
+            orElse: () => const Locale(_defaultLanguage),
+          );
+          await prefs.setString(_languageKey, _currentLocale.languageCode);
         }
       }
     } catch (e) {
       _currentLocale = const Locale(_defaultLanguage);
     }
   }
+
+  /// Whether someone already passed the welcome screens or signed in here.
+  bool _usedBefore(SharedPreferences prefs) =>
+      (prefs.getBool(AppLocalStrings.isWelcomed) ?? false) ||
+      (prefs.getString(AppLocalStrings.keyToken) ?? '').isNotEmpty;
+
+  /// Lets a test start the service again.
+  @visibleForTesting
+  void resetForTest() => _isInitialized = false;
 
   // Load translations from JSON file
   Future<void> _loadTranslations(String languageCode) async {
