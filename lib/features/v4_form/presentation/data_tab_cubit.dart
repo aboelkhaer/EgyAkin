@@ -8,6 +8,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart'
     show DictionaryItem, Observation;
 import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
+import '../../v4_labs/domain/readings_api.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 
@@ -178,6 +179,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.recordsApi,
     this.answerHistory,
     this.saveReading,
+    this.readingsApi,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -201,6 +203,15 @@ class DataTabCubit extends Cubit<DataTabState> {
   /// Saves one dated number with its unit; null keeps readings in the
   /// section's own save.
   final ReadingSaver? saveReading;
+
+  /// Corrects and deletes saved readings; null hides it.
+  final ReadingsApi? readingsApi;
+
+  /// A saved reading was corrected or deleted.
+  Future<void> readingsChanged() async {
+    onSaved?.call(const AnswersSaveResult());
+    await _refreshForms();
+  }
 
   /// An answer's changes (spec 5.3); null hides History.
   final Future<List<AnswerRevision>> Function(String questionId)? answerHistory;

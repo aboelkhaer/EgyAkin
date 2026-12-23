@@ -24,6 +24,30 @@ abstract final class NumberNormalizer {
     return out.toString();
   }
 
+  /// Arabic and Persian digits as 0–9, everything else as typed: for ID and
+  /// phone numbers, where a comma or a space is not a decimal point.
+  static String latinDigits(String input) => String.fromCharCodes([
+    for (final rune in input.runes)
+      if (rune >= _arabicZero && rune <= _arabicZero + 9)
+        0x30 + rune - _arabicZero
+      else if (rune >= _persianZero && rune <= _persianZero + 9)
+        0x30 + rune - _persianZero
+      else
+        rune,
+  ]);
+
+  /// Whether a lab takes the text: a number, or one below or above what the
+  /// device measures ("<0.1", ">1000").
+  static bool isReading(String input) {
+    final text = normalize(input);
+    return parse(RegExp('^[<>]').hasMatch(text) ? text.substring(1) : text) !=
+        null;
+  }
+
+  /// The start of a number still being typed: "-", ".", "<".
+  static bool isUnfinished(String input) =>
+      RegExp(r'^[<>]?[-+]?\.?$').hasMatch(normalize(input));
+
   /// The number, or null when the text is not one after normalising.
   static double? parse(String input) {
     final normalized = normalize(input);

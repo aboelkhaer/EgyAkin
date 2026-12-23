@@ -263,6 +263,30 @@ void main() {
       await c.close();
     });
 
+    test('an ID and a phone typed in Arabic digits are looked up in Latin '
+        'ones', () async {
+      String arabic(String s) => String.fromCharCodes([
+        for (final c in s.codeUnits) c - 0x30 + 0x0660,
+      ]);
+      final api = _Api();
+      final c = _cubit(api);
+      await c.load();
+      c.setId(arabic(_id));
+      await _settle();
+      expect(c.state.idValue, _id);
+      expect(api.lookups, ['eg_national_id:$_id']);
+      expect(c.state.fromId, {'age', 'gender'});
+      c.setPhone(arabic('01001234567'));
+      await _settle();
+      expect(c.state.phone, '01001234567');
+      // A passport keeps its letters.
+      c
+        ..setType('passport')
+        ..setId('A١٢٣,4');
+      expect(c.state.idValue, 'A123,4');
+      await c.close();
+    });
+
     test('a shared phone only warns', () async {
       final api = _Api()..lookupFixture = 'patients-lookup-found.json';
       final c = _cubit(api);

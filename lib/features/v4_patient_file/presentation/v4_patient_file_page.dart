@@ -14,6 +14,8 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
+    show Observation;
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart' show LabRange;
@@ -26,6 +28,7 @@ import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
+import 'package:egy_akin/features/v4_labs/domain/readings_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
@@ -587,6 +590,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       saveReading: (reading) => client.addObservation(patientId, reading),
+      readingsApi: _ReadingsApi(client, patientId),
       onSaved: (_) => unawaited(file.refresh()),
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
@@ -857,7 +861,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   }
 
   Future<void> _openLabs(BuildContext context) async {
-    final state = context.read<PatientFileCubit>().state;
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    var changed = false;
     await Navigator.of(context).push<void>(
       WebAddress.tag(
         MaterialPageRoute<void>(
@@ -868,13 +874,22 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             episodes: state is PatientFileReady
                 ? state.overview.readingEpisodes
                 : const [],
+            onChanged: () => changed = true,
           ),
         ),
         WebAddress.patientLabs(patientId),
       ),
     );
-    // A reading may have been added there.
-    if (mounted) await _attention.reload();
+    if (!mounted) return;
+    if (changed) _readingsChanged(file);
+    await _attention.reload();
+  }
+
+  /// A reading was added, corrected or deleted outside the Data tab.
+  void _readingsChanged(PatientFileCubit file) {
+    unawaited(_trends?.load());
+    unawaited(_data?.refreshForms());
+    unawaited(file.refresh());
   }
 
   /// The kidney calculators tool page (no patient data).
@@ -920,8 +935,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           context,
         ).showSnackBar(SnackBar(content: Text(warning)));
       }
-      unawaited(_trends?.load());
-      unawaited(file.refresh());
+      _readingsChanged(file);
     } finally {
       await table.close();
     }
@@ -1243,6 +1257,25 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
     await cubit.load();
   }
+}
+
+/// Saved readings over the v4 API for one patient.
+class _ReadingsApi implements ReadingsApi {
+  _ReadingsApi(this._api, this._patientId);
+
+  final PatientApiV4 _api;
+  final String _patientId;
+
+  @override
+  Future<List<Observation>> readings(String questionId) =>
+      _api.observations(_patientId, questionId: questionId);
+
+  @override
+  Future<String?> update(String id, Map<String, dynamic> changes) async =>
+      (await _api.updateObservation(_patientId, id, changes))?.warning;
+
+  @override
+  Future<void> delete(String id) => _api.deleteObservation(_patientId, id);
 }
 
 /// Event records over the v4 API for one patient.

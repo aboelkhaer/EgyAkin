@@ -447,7 +447,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   }
 
   void setId(String value) {
-    final v = value.trim();
+    // An Arabic keyboard types ٠–٩: the ID is looked up and saved in 0–9.
+    final v = NumberNormalizer.latinDigits(value).trim();
     _idTimer?.cancel();
     emit(
       state.copyWith(
@@ -521,7 +522,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   }
 
   void setPhone(String value) {
-    final v = value.trim();
+    final v = NumberNormalizer.latinDigits(value).trim();
     _phoneTimer?.cancel();
     emit(state.copyWith(phone: v, phoneShared: false));
     final phoneType = state.types.firstWhere(

@@ -349,6 +349,33 @@ void main() {
       expect(find.textContaining('unusual'), findsOneWidget);
     }, variant: _looks);
 
+    testWidgets('Arabic digits are read, and words are refused', (
+      tester,
+    ) async {
+      final api = _Api(extra: true);
+      await _pump(tester, LabsTablePage(patientId: '45', api: api), page: true);
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
+      await tester.pumpAndSettle();
+      final save = find.byKey(const ValueKey('add-save'));
+      final error = find.byKey(const ValueKey('add-value-error'));
+      expect(error, findsNothing);
+      await _type(tester, 'add-value', '2.1 mg');
+      await tester.pumpAndSettle();
+      expect(error, findsOneWidget);
+      expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
+      await _type(tester, 'add-value', '<0.1');
+      await tester.pumpAndSettle();
+      expect(error, findsNothing);
+      expect(tester.widget<NLPrimaryButton>(save).onPressed, isNotNull);
+      await _type(tester, 'add-value', '٢٫١');
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(api.posted.single['value'], '2.1');
+    }, variant: _looks);
+
     testWidgets('several open episodes: the doctor says which one', (
       tester,
     ) async {

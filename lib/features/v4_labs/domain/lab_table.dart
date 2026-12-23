@@ -16,7 +16,11 @@ class LabRow {
     this.extra = false,
     this.episodeIds = const {},
     this.isNumber = true,
+    this.isChoice = false,
   });
+
+  /// Answered from a list of options.
+  final bool isChoice;
 
   /// False for findings answered in words (casts, a CT summary).
   final bool isNumber;
@@ -73,6 +77,9 @@ class LabRow {
         range: q.range,
         episodeIds: episodeIds,
         isNumber: q.readingType == null && q.keyboardType != 'text',
+        isChoice:
+            q.readingType == FormQuestionType.select ||
+            q.readingType == FormQuestionType.multiple,
       );
 
   /// The main unit first, then the accepted ones (G23).
@@ -116,6 +123,17 @@ class LabTable {
       : '${d.year.toString().padLeft(4, '0')}-'
             '${d.month.toString().padLeft(2, '0')}-'
             '${d.day.toString().padLeft(2, '0')}';
+
+  /// The same value at the same time. One reading saved in two episodes, or
+  /// once as an old single answer and once in the list, is still one.
+  static bool isSameReading(Observation a, Observation b) =>
+      a.value == b.value &&
+      a.valueText == b.valueText &&
+      a.observedAt == b.observedAt;
+
+  /// "2", not "2.0".
+  static String number(num n) =>
+      n == n.roundToDouble() ? n.toInt().toString() : n.toString();
 
   /// Code of the generic question that holds extra labs (assumed, P2-L13).
   static const extraLabCode = 'additional_lab';
@@ -169,15 +187,7 @@ class LabTable {
       final dk = dayKey(day);
       days[dk] = day;
       final cell = cells['${row.key}|$dk'] ??= [];
-      // One reading saved in two episodes, or once as an old single answer
-      // and once in the list, is still one reading.
-      final twin = cell.any(
-        (x) =>
-            x.value == o.value &&
-            x.valueText == o.valueText &&
-            x.observedAt == o.observedAt,
-      );
-      if (!twin) cell.add(o);
+      if (!cell.any((x) => isSameReading(x, o))) cell.add(o);
     }
     final dates = days.values.whereType<DateTime>().toList()
       ..sort((a, b) => b.compareTo(a));

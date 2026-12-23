@@ -11,6 +11,7 @@ import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/lab_table.dart';
 import 'add_reading_sheet.dart';
 import 'labs_table_cubit.dart';
+import 'readings_sheet.dart';
 
 /// The lab × date table as its own page (spec 2.8).
 class LabsTablePage extends StatelessWidget {
@@ -20,7 +21,11 @@ class LabsTablePage extends StatelessWidget {
     this.api,
     this.canEdit = true,
     this.episodes = const [],
+    this.onChanged,
   });
+
+  /// After a reading was added, corrected or deleted here.
+  final VoidCallback? onChanged;
 
   final String patientId;
   final PatientApiV4? api;
@@ -35,6 +40,7 @@ class LabsTablePage extends StatelessWidget {
       api ?? sl<PatientApiV4>(),
       patientId,
       episodeIds: [for (final e in episodes) e.id],
+      onChanged: onChanged,
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     )..load(),
     child: NLPageScaffold(
@@ -76,6 +82,28 @@ class LabsTableView extends StatelessWidget {
         context,
       ).showSnackBar(SnackBar(content: Text(warning)));
     }
+  }
+
+  /// The readings behind one cell: who entered them, and Edit and Delete
+  /// where this doctor may.
+  void _open(BuildContext context, LabRow row, DateTime? day) {
+    final cubit = context.read<LabsTableCubit>();
+    unawaited(
+      showReadingsSheet(
+        context,
+        api: cubit,
+        lab: row,
+        onChanged: cubit.readingsChanged,
+        where: (o) {
+          if (row.extra != (o.typedName != null)) return false;
+          if (row.extra && 'x${o.typedName!.toLowerCase()}' != row.key) {
+            return false;
+          }
+          return LabTable.dayKey(o.observedAt?.toLocal()) ==
+              LabTable.dayKey(day);
+        },
+      ),
+    );
   }
 
   @override
@@ -244,7 +272,7 @@ class LabsTableView extends StatelessWidget {
           final entered = [
             for (final o in list)
               if (o.originalValue != null && o.originalUnit != null)
-                '${_num(o.originalValue!)} ${o.originalUnit}',
+                '${LabTable.number(o.originalValue!)} ${o.originalUnit}',
           ];
           Widget body = Text(
             list.map((o) => _value(context, r, o)).join('\n'),
@@ -263,7 +291,7 @@ class LabsTableView extends StatelessWidget {
               child: body,
             );
           }
-          return Container(
+          final box = Container(
             key: list.isEmpty
                 ? null
                 : ValueKey('lab-cell-${r.key}-${LabTable.dayKey(day)}'),
@@ -276,6 +304,15 @@ class LabsTableView extends StatelessWidget {
               border: Border(bottom: BorderSide(color: c.hairline)),
             ),
             child: body,
+          );
+          if (list.isEmpty) return box;
+          return Semantics(
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _open(context, r, day),
+              child: MouseRegion(cursor: SystemMouseCursors.click, child: box),
+            ),
           );
         }
 
@@ -336,16 +373,15 @@ class LabsTableView extends StatelessWidget {
     );
   }
 
-  static String _num(num n) =>
-      n == n.roundToDouble() ? n.toInt().toString() : n.toString();
-
   /// Kept in a unit of its own ("60 %"), not the row's main one.
   static bool _inOtherUnit(LabRow r, Observation o) =>
       !r.extra && r.unit != null && o.unit != null && o.unit != r.unit;
 
   /// The number; with its unit when that is not the row's.
   static String _value(BuildContext context, LabRow r, Observation o) {
-    final value = o.value != null ? _num(o.value!) : (o.valueText ?? '—');
+    final value = o.value != null
+        ? LabTable.number(o.value!)
+        : (o.valueText ?? '—');
     if (o.isUnitUnknown) return '$value · ${context.tr('unit unknown')}';
     return _inOtherUnit(r, o) ? '$value ${o.unit}' : value;
   }

@@ -7,6 +7,7 @@ import '../../../../exports.dart';
 import '../../domain/computed_details.dart' show displayNumber;
 import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
+import '../../domain/number_normalizer.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem;
 import 'computed_field.dart';
@@ -42,6 +43,7 @@ class V4QuestionField extends StatelessWidget {
     this.questionOf,
     this.parentAnswer,
     this.onAddReading,
+    this.onManageReadings,
     this.actions = const [],
     this.compactOther = false,
   });
@@ -55,6 +57,9 @@ class V4QuestionField extends StatelessWidget {
   /// Saves one dated number right away with its unit; null adds it to the
   /// list, saved with the section.
   final ReadingAdder? onAddReading;
+
+  /// Opens the saved readings to correct or delete one; null hides it.
+  final VoidCallback? onManageReadings;
 
   /// Small icons beside the question (desktop: History).
   final List<Widget> actions;
@@ -182,7 +187,13 @@ class V4QuestionField extends StatelessWidget {
         : null;
     final canEdit = enabled && q.isKnownType;
     final showOther =
-        canEdit && pickedState == null && q.allowedStates.isNotEmpty;
+        canEdit &&
+        pickedState == null &&
+        q.allowedStates.isNotEmpty &&
+        // "Not done" never removes saved readings: they are deleted one by
+        // one.
+        !(q.type == FormQuestionType.repeatable &&
+            !FormValues.isEmpty(answer?.value));
     final otherButton = _OtherAnswerButton(
       questionId: q.id,
       states: q.allowedStates,
@@ -424,6 +435,7 @@ class V4QuestionField extends StatelessWidget {
           units: answer?.readingUnits,
           enabled: canEdit,
           onAddReading: onAddReading,
+          onManage: onManageReadings,
           onChanged: (list, units) => onChanged(
             FormAnswer(
               value: list,
@@ -1508,7 +1520,10 @@ class _Readings extends StatelessWidget {
     required this.onChanged,
     this.units,
     this.onAddReading,
+    this.onManage,
   });
+
+  final VoidCallback? onManage;
 
   final FormQuestion question;
   final List<dynamic> readings;
@@ -1619,20 +1634,35 @@ class _Readings extends StatelessWidget {
             style: type.small.copyWith(color: c.muted),
           ),
         if (enabled)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: ValueKey('add-reading-${question.id}'),
-              onPressed: () => _add(context),
-              icon: Icon(Icons.add_rounded, size: 18, color: c.primary),
-              label: Text(
-                context.tr('Add reading'),
-                style: type.small.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.primary,
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton.icon(
+                key: ValueKey('add-reading-${question.id}'),
+                onPressed: () => _add(context),
+                icon: Icon(Icons.add_rounded, size: 18, color: c.primary),
+                label: Text(
+                  context.tr('Add reading'),
+                  style: type.small.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: c.primary,
+                  ),
                 ),
               ),
-            ),
+              if (onManage != null && rows.isNotEmpty)
+                TextButton.icon(
+                  key: ValueKey('manage-readings-${question.id}'),
+                  onPressed: onManage,
+                  icon: Icon(Icons.edit_outlined, size: 18, color: c.primary),
+                  label: Text(
+                    context.tr('Correct or delete'),
+                    style: type.small.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: c.primary,
+                    ),
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -1693,9 +1723,16 @@ class _ReadingSheetState extends State<_ReadingSheet> {
     }
   });
 
+  /// A number lab takes a number only; the field says so.
+  bool get _canAdd =>
+      _value.isNotEmpty &&
+      (widget.isChoice ||
+          widget.isText ||
+          NumberNormalizer.isReading(_value));
+
   Future<void> _submit() async {
     final value = _value;
-    if (value.isEmpty || _saving) return;
+    if (!_canAdd || _saving) return;
     final navigator = Navigator.of(context);
     final save = widget.save;
     if (save == null) {
@@ -1812,7 +1849,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
             key: const ValueKey('reading-add'),
             label: context.tr('Add reading'),
             loading: _saving,
-            onPressed: _saving || _value.isEmpty ? null : _submit,
+            onPressed: _saving || !_canAdd ? null : _submit,
           ),
         ],
       ),

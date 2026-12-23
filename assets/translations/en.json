@@ -2354,5 +2354,10 @@
   "Outside the possible range.": "Outside the possible range.",
   "This question is not asked in this file now.": "This question is not asked in this file now.",
   "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.": "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.",
-  "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.": "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file."
+  "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.": "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.",
+  "Enter a number, for example 1.5": "Enter a number, for example 1.5",
+  "Correct or delete": "Correct or delete",
+  "Save this section first.": "Save this section first.",
+  "A reading can be corrected or deleted by the doctor who entered it or the owner of the file.": "A reading can be corrected or deleted by the doctor who entered it or the owner of the file.",
+  "Delete this reading?": "Delete this reading?"
 }

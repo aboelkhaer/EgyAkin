@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_form/domain/form_models.dart' show PatientForm;
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/lab_table.dart';
+import '../domain/readings_api.dart';
 
 class LabsTableState {
   const LabsTableState({
@@ -18,11 +21,12 @@ class LabsTableState {
 }
 
 /// The lab × date table of one patient (spec 2.8).
-class LabsTableCubit extends Cubit<LabsTableState> {
+class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
   LabsTableCubit(
     this._api,
     this.patientId, {
     this.episodeIds = const [],
+    this.onChanged,
     void Function(String event, Map<String, Object> props)? track,
   }) : _track = track ?? ((_, _) {}),
        super(const LabsTableState());
@@ -34,6 +38,9 @@ class LabsTableCubit extends Cubit<LabsTableState> {
   /// none the server picks the form.
   final List<String> episodeIds;
   final void Function(String event, Map<String, Object> props) _track;
+
+  /// After a reading was added, corrected or deleted.
+  final void Function()? onChanged;
 
   Future<List<PatientForm>> _forms() => Future.wait([
     if (episodeIds.length < 2)
@@ -111,14 +118,28 @@ class LabsTableCubit extends Cubit<LabsTableState> {
     }, 'additional_lab');
   }
 
-  Future<void> delete(Observation o) async {
-    await _api.deleteObservation(patientId, o.id);
-    await load();
+  @override
+  Future<List<Observation>> readings(String questionId) =>
+      _api.observations(patientId, questionId: questionId);
+
+  @override
+  Future<String?> update(String id, Map<String, dynamic> changes) async =>
+      (await _api.updateObservation(patientId, id, changes))?.warning;
+
+  @override
+  Future<void> delete(String id) => _api.deleteObservation(patientId, id);
+
+  /// A reading was corrected or deleted: the table and what is around it
+  /// read again.
+  void readingsChanged() {
+    onChanged?.call();
+    if (!isClosed) unawaited(load());
   }
 
   Future<String?> _add(Map<String, dynamic> body, String code) async {
     final saved = await _api.addObservation(patientId, body);
     _track('observation_added', {'code': code});
+    onChanged?.call();
     await load();
     return saved?.warning;
   }
