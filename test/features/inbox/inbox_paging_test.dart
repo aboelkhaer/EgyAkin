@@ -1,0 +1,206 @@
+import 'package:dartz/dartz.dart' hide State;
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
+import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dart';
+import 'package:egy_akin/features/inbox/domain/usecases/get_inbox_usecase.dart';
+import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Realtime extends Fake implements ChatRealtimeService {
+  @override
+  Stream<ChatRealtimeEvent> get events => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      invocation.memberName == #appOnlineUserIds
+      ? <int>{}
+      : invocation.isGetter
+      ? false
+      : invocation.memberName == #isUserAppOnline
+      ? false
+      : Future<void>.value();
+}
+
+class _Rooms extends Fake implements ChatRoomRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<Either<Failure, Never>>.value(Left(Failure(500, 'Not here')));
+}
+
+/// The server's list: chat ids, the most active first.
+class _Inbox extends Fake implements GetInboxUsecase {
+  List<int> main = [];
+  List<int> archived = [];
+  bool broken = false;
+  Completer<void>? hold;
+  final asked = <String>[];
+
+  @override
+  Future<Either<Failure, GetInboxModelResponse>> execute(
+    GetInboxParams input,
+  ) async {
+    asked.add('${input.archived == 1 ? 'archived' : 'main'} ${input.page}');
+    final ids = input.archived == 1 ? archived : main;
+    final start = (input.page - 1) * input.perPage;
+    final page = ids.skip(start).take(input.perPage).toList();
+    await hold?.future;
+    if (broken) return Left(Failure(500, 'No'));
+    return Right(
+      GetInboxModelResponse.fromJson({
+        'value': true,
+        'data': {
+          'items': [
+            for (final id in page)
+              {
+                'source': 'chat',
+                'chat_type': 'private',
+                'context_id': id,
+                'id': id,
+                'title': 'Doctor $id',
+                // Higher id, more active.
+                'last_activity_at': DateTime.utc(
+                  2026,
+                ).add(Duration(minutes: id)).toIso8601String(),
+              },
+          ],
+          'meta': {
+            'current_page': input.page,
+            'per_page': input.perPage,
+            'last_page': (ids.length / input.perPage).ceil().clamp(1, 99),
+            'total': ids.length,
+          },
+        },
+      }),
+    );
+  }
+}
+
+List<int> _down(int from, int to) => [for (var i = from; i >= to; i--) i];
+
+void main() {
+  late _Inbox inbox;
+  late InboxCubit cubit;
+
+  setUpAll(initializeDateFormatting);
+  setUp(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    inbox = _Inbox();
+    cubit = InboxCubit(inbox, _Realtime(), _Rooms());
+  });
+  tearDown(() async {
+    cubit.clearForSignOut();
+    await cubit.close();
+  });
+
+  List<int?> shown() => cubit.state.maybeMap(
+    loaded: (s) => [for (final t in s.threads) t.contextId],
+    orElse: () => const [],
+  );
+  bool loadingMore() => cubit.state.maybeMap(
+    loaded: (s) => s.isLoadingMore,
+    orElse: () => false,
+  );
+  List<int?> archived() => [
+    for (final t in cubit.archivedThreads) t.contextId,
+  ];
+
+  test('a background refresh keeps the pages already scrolled to', () async {
+    inbox.main = _down(150, 101);
+    await cubit.loadInbox(refresh: true);
+    await cubit.loadMore();
+    expect(shown(), _down(150, 111));
+
+    // Chat 105 got a message, and 145 was archived on another phone.
+    inbox.main = [160, ..._down(150, 146), ..._down(144, 101)];
+    await cubit.silentRefresh(bypassThrottle: true);
+    expect(shown(), [160, ..._down(150, 146), ..._down(144, 111)]);
+
+    await cubit.loadMore();
+    expect(inbox.asked.last, 'main 3');
+    expect(shown(), inbox.main);
+  });
+
+  test('a list that fits one page is replaced by the refresh', () async {
+    inbox.main = _down(150, 101);
+    await cubit.loadInbox(refresh: true);
+    await cubit.loadMore();
+    inbox.main = _down(150, 141);
+    await cubit.silentRefresh(bypassThrottle: true);
+    expect(shown(), _down(150, 141));
+  });
+
+  test('a chat that slid to the next page is not shown twice', () async {
+    inbox.main = _down(150, 101);
+    await cubit.loadInbox(refresh: true);
+    inbox.main = [160, ..._down(150, 101)];
+    await cubit.loadMore();
+    expect(shown(), _down(150, 112));
+  });
+
+  test('a refresh while the next page loads does not leave it loading', () async {
+    inbox.main = _down(150, 101);
+    await cubit.loadInbox(refresh: true);
+    inbox.hold = Completer<void>();
+    final more = cubit.loadMore();
+    final refresh = cubit.silentRefresh(bypassThrottle: true);
+    inbox.broken = true;
+    inbox.hold!.complete();
+    await Future.wait([more, refresh]);
+    expect(loadingMore(), isFalse);
+
+    inbox
+      ..broken = false
+      ..hold = null;
+    await cubit.loadMore();
+    expect(inbox.asked.last, 'main 2');
+    expect(shown(), _down(150, 111));
+  });
+
+  test('archived chats are read page by page and stay after a refresh', () async {
+    inbox.archived = _down(150, 101);
+    await cubit.loadArchivedThreads();
+    expect(archived(), hasLength(20));
+    expect(cubit.hasMoreArchived, isTrue);
+
+    await cubit.loadMoreArchivedThreads();
+    await cubit.loadArchivedThreads();
+    expect(archived(), _down(150, 111));
+
+    await cubit.loadMoreArchivedThreads();
+    expect(archived(), _down(150, 101));
+    expect(cubit.hasMoreArchived, isFalse);
+    final asked = inbox.asked.length;
+    await cubit.loadMoreArchivedThreads();
+    expect(inbox.asked, hasLength(asked));
+  });
+
+  test('after chats left the list the next ones are not skipped', () async {
+    inbox.archived = _down(150, 101);
+    await cubit.loadArchivedThreads();
+    // Three were taken out of the archive here, so the rest moved up.
+    for (final id in [150, 149, 148]) {
+      cubit.removeThreadsMatching(contextId: id, chatType: 'private');
+    }
+    inbox.archived = _down(147, 101);
+    await cubit.loadMoreArchivedThreads();
+    await cubit.loadMoreArchivedThreads();
+    await cubit.loadMoreArchivedThreads();
+    expect(archived(), _down(147, 101));
+  });
+
+  test('a page that fails can be asked for again', () async {
+    inbox.archived = _down(150, 101);
+    await cubit.loadArchivedThreads();
+    inbox.broken = true;
+    await cubit.loadMoreArchivedThreads();
+    inbox.broken = false;
+    expect(archived(), hasLength(20));
+    await cubit.loadMoreArchivedThreads();
+    expect(inbox.asked.sublist(1), ['archived 2', 'archived 2']);
+    expect(archived(), hasLength(40));
+  });
+}

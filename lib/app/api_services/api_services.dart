@@ -288,8 +288,9 @@ abstract class ApiServices {
   @PUT('${ApiEndPoint.addConsultationReply}/{consultationId}')
   Future<AddConsultationReplyModelResponse> addConsultationReply(
     @Path('consultationId') String consultationId,
-    @Field('reply') String reply,
-  );
+    @Field('reply') String reply, {
+    @Field('client_id') String? clientId,
+  });
 
   @GET('${ApiEndPoint.updateProfile}/{doctorId}/achievements')
   Future<List<GetAchievementsModelResponse>> getAchievements(
@@ -783,6 +784,7 @@ abstract class ApiServices {
     @Part(name: 'voices[]') List<MultipartFile> voices,
     @Part(name: 'voice_durations[]') List<String> voiceDurations,
     @Part(name: 'files[]') List<MultipartFile> files,
+    @Part(name: 'client_id') String? clientId,
     @CancelRequest() CancelToken? cancelToken,
   );
 
@@ -857,8 +859,9 @@ abstract class ApiServices {
   Future<ChatMessageSearchModelResponse> searchChatMessages(
     @Query('q') String query,
     @Query('page') int page,
-    @Query('per_page') int perPage,
-  );
+    @Query('per_page') int perPage, {
+    @Query('conversation_id') int? conversationId,
+  });
 
   @POST(ApiEndPoint.chatConversations)
   Future<ChatConversationEnvelopeModelResponse> createGroupConversation(

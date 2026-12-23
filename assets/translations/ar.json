@@ -2393,5 +2393,6 @@
   "New stage": "المرحلة الجديدة",
   "Current stage": "المرحلة الحالية",
   "Its answers stay in the file. An ended registry cannot be opened again, only added as a new admission.": "إجاباته تبقى في الملف. السجل المنتهي لا يُفتح مرة أخرى، ويمكن إضافته كدخول جديد فقط.",
-  "Registries updated": "تم تحديث السجلات"
+  "Registries updated": "تم تحديث السجلات",
+  "Do you want to leave this group? You will not get its messages anymore.": "هل تريد مغادرة هذه المجموعة؟ لن تصلك رسائلها بعد ذلك."
 }

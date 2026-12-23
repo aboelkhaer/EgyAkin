@@ -25,6 +25,7 @@ abstract class ChatRoomRepository {
     List<File> voices,
     List<int> voiceDurationsSeconds,
     List<File> files,
+    String? clientId,
     CancelToken? cancelToken,
   });
 
@@ -67,6 +68,7 @@ abstract class ChatRoomRepository {
     required String query,
     int page = 1,
     int perPage = 30,
+    int? conversationId,
   });
 
   Future<Either<Failure, ChatConversationEnvelopeModelResponse>> createGroup({

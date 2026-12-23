@@ -70,6 +70,7 @@ class _FakeDetailsRepo implements ConsultationDetailsRepository {
   addConsultationReply({
     required String consultationId,
     required String reply,
+    String? clientId,
   }) async => const Right(AddConsultationReplyModelResponse(message: 'ok'));
 
   @override

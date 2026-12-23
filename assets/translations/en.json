@@ -2379,5 +2379,6 @@
   "New stage": "New stage",
   "Current stage": "Current stage",
   "Its answers stay in the file. An ended registry cannot be opened again, only added as a new admission.": "Its answers stay in the file. An ended registry cannot be opened again, only added as a new admission.",
-  "Registries updated": "Registries updated"
+  "Registries updated": "Registries updated",
+  "Do you want to leave this group? You will not get its messages anymore.": "Do you want to leave this group? You will not get its messages anymore."
 }

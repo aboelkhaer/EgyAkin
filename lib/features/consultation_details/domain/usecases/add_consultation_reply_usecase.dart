@@ -13,14 +13,17 @@ class AddConsultationReplyUsecase
   Future<Either<Failure, AddConsultationReplyModelResponse>> execute(
       AddConsultationReplyUsecaseInput input) async {
     return await repository.addConsultationReply(
-        consultationId: input.consultationId, reply: input.reply);
+        consultationId: input.consultationId,
+        reply: input.reply,
+        clientId: input.clientId);
   }
 }
 
 class AddConsultationReplyUsecaseInput {
   final String consultationId;
   final String reply;
+  final String? clientId;
 
   AddConsultationReplyUsecaseInput(
-      {required this.consultationId, required this.reply});
+      {required this.consultationId, required this.reply, this.clientId});
 }

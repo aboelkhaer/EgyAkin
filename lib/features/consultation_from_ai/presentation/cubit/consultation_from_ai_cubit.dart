@@ -18,6 +18,7 @@ class ConsultationFromAICubit extends Cubit<ConsultationFromAIState> {
   getAIConsultationHistory(String patientId) async {
     emit(const ConsultationFromAIState.loading());
     _currentPage = 1;
+    isLastPage = false;
 
     final result = await _getAiConsultationHistoryUsecase
         .execute(GetAiConsultationHistoryUsecaseInput(
@@ -40,7 +41,7 @@ class ConsultationFromAICubit extends Cubit<ConsultationFromAIState> {
   bool isLastPage = false;
   int _currentPage = 1;
   void loadMorePatients(String patientId) async {
-    _currentPage++;
+    final page = ++_currentPage;
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => ConsultationFromAIState.loaded(
@@ -54,8 +55,11 @@ class ConsultationFromAICubit extends Cubit<ConsultationFromAIState> {
     final result = await _getAiConsultationHistoryUsecase
         .execute(GetAiConsultationHistoryUsecaseInput(
       patientId: patientId,
-      page: _currentPage,
+      page: page,
     ));
+    isLoadingMoreForScroll = false;
+    // The list was read again from the top in the meantime.
+    if (page != _currentPage) return;
     result.fold(
       (l) {
         _currentPage--;
@@ -83,19 +87,14 @@ class ConsultationFromAICubit extends Cubit<ConsultationFromAIState> {
             isApplyFilterLoaded,
           ) {
             final updatedData = responseData.copyWith(
-              history: responseData.history!.copyWith(
+              history: responseData.history?.copyWith(
                 data: [
-                  ...responseData.history!.data!,
-                  ...loadMorePatients.history!.data!
+                  ...?responseData.history?.data,
+                  ...?loadMorePatients.history?.data,
                 ],
               ),
             );
-            if (_currentPage >= responseData.history!.lastPage!) {
-              isLastPage = true;
-            } else {
-              isLastPage = false;
-            }
-            isLoadingMoreForScroll = false;
+            isLastPage = page >= (responseData.history?.lastPage ?? 1);
             emit(state.maybeMap(
               orElse: () => state,
               loaded: (value) => ConsultationFromAIState.loaded(

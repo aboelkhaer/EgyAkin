@@ -11,6 +11,7 @@ import 'package:egy_akin/features/chat_room/presentation/models/chat_message_ite
 import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/domain/usecases/get_inbox_usecase.dart';
+import 'package:egy_akin/features/inbox/presentation/cubit/inbox_pages.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
 import 'package:get_it/get_it.dart';
 
@@ -38,7 +39,10 @@ class InboxCubit extends Cubit<InboxState> {
   /// Live archived list (same realtime overlays as the main chats list).
   List<InboxThread> _archivedThreads = [];
   final ValueNotifier<int> archivedRevision = ValueNotifier<int>(0);
-  int _currentPage = 1;
+  InboxPages _archivedPages = InboxPages();
+  bool _isLastArchivedPage = true;
+  bool _isLoadingMoreArchived = false;
+  InboxPages _pages = InboxPages();
   bool _isLastPage = false;
   bool _isLoadingMore = false;
   bool _isRefreshing = false;
@@ -114,6 +118,8 @@ class InboxCubit extends Cubit<InboxState> {
 
   /// Archived threads with live presence / typing (for the archived screen).
   List<InboxThread> get archivedThreads => List.unmodifiable(_archivedThreads);
+
+  bool get hasMoreArchived => !_isLastArchivedPage;
 
   int countFor(InboxFilter filter) =>
       ChatMappers.countForFilter(_counts, filter);
@@ -293,7 +299,9 @@ class InboxCubit extends Cubit<InboxState> {
     _threads = [];
     _archivedThreads = [];
     _totalCount = null;
-    _currentPage = 1;
+    _archivedPages = InboxPages();
+    _isLastArchivedPage = true;
+    _pages = InboxPages();
     _isLastPage = false;
     _isLoadingMore = false;
     _isRefreshing = false;
@@ -1608,6 +1616,7 @@ class InboxCubit extends Cubit<InboxState> {
       (failure) {
         debugPrint('loadArchivedThreads failed: ${failure.message}');
         _archivedThreads = _withLivePresence(local);
+        _isLastArchivedPage = true;
         _sortArchivedPinnedFirst();
         _notifyArchived();
         _scheduleAckUnreadDelivered();
@@ -1618,12 +1627,58 @@ class InboxCubit extends Cubit<InboxState> {
         final mapped =
             items.map(ChatMappers.toInboxThread).toList(growable: false);
         final live = _withLivePresence(mapped);
-        _archivedThreads = live;
+        final isWholeList = _resolveIsLastPage(
+          response.data?.meta,
+          fetchedCount: items.length,
+        );
+        if (isWholeList || _archivedPages.read == 1) {
+          _archivedThreads = live;
+          _archivedPages.readUpTo(1, rows: live.length);
+          _isLastArchivedPage = isWholeList;
+        } else {
+          _archivedThreads = [
+            ...live,
+            ...InboxPages.below(live, _archivedThreads),
+          ];
+        }
         _sortArchivedPinnedFirst();
-        unawaited(ChatArchivePrefs.replaceAll(live));
+        unawaited(ChatArchivePrefs.replaceAll(_archivedThreads));
         _notifyArchived();
         _scheduleAckUnreadDelivered();
-        return live;
+        return _archivedThreads;
+      },
+    );
+  }
+
+  /// The next page of the archived chats, when the list is scrolled down.
+  Future<void> loadMoreArchivedThreads() async {
+    if (_isLastArchivedPage || _isLoadingMoreArchived) return;
+    _isLoadingMoreArchived = true;
+    final userId = _currentUserId;
+    final page = _archivedPages.next(rows: _archivedThreads.length);
+    final result = await _getInboxUsecase.execute(
+      GetInboxParams(filter: 'all', page: page, archived: 1),
+    );
+    _isLoadingMoreArchived = false;
+    if (isClosed || userId != _currentUserId) return;
+    result.fold(
+      (failure) => debugPrint(
+        'loadMoreArchivedThreads failed: ${failure.message}',
+      ),
+      (response) {
+        final items = response.data?.items ?? const [];
+        _archivedThreads = InboxPages.append(
+          _archivedThreads,
+          _withLivePresence(items.map(ChatMappers.toInboxThread).toList()),
+        );
+        _archivedPages.readUpTo(page, rows: _archivedThreads.length);
+        _isLastArchivedPage = _resolveIsLastPage(
+          response.data?.meta,
+          fetchedCount: items.length,
+        );
+        _sortArchivedPinnedFirst();
+        unawaited(ChatArchivePrefs.replaceAll(_archivedThreads));
+        _notifyArchived();
       },
     );
   }
@@ -2187,7 +2242,7 @@ class InboxCubit extends Cubit<InboxState> {
         counts: _counts,
         filter: _filter,
         isLastPage: _isLastPage,
-        currentPage: _currentPage,
+        currentPage: _pages.read,
         totalCount: _totalCount,
         isLoadingMore: isLoadingMore,
         isRefreshing: isRefreshing,
@@ -2277,7 +2332,6 @@ class InboxCubit extends Cubit<InboxState> {
     }
 
     if (refresh) {
-      _currentPage = 1;
       // Soft refresh keeps the previous last-page flag so a short list
       // doesn't trigger load-more while the request is in flight.
       if (!soft) {
@@ -2286,13 +2340,10 @@ class InboxCubit extends Cubit<InboxState> {
         _totalCount = null;
       }
     }
-    final isPageOne = _currentPage == 1;
-    final requestId = isPageOne ? ++_inboxRequestEpoch : _inboxRequestEpoch;
+    final requestId = ++_inboxRequestEpoch;
     final requestedFilter = _filter;
-    if (isPageOne) {
-      _inboxPageRequestInFlight = true;
-      _lastRefreshTime = DateTime.now();
-    }
+    _inboxPageRequestInFlight = true;
+    _lastRefreshTime = DateTime.now();
     if (soft) {
       _emitLoaded(isRefreshing: true);
     } else if (refresh || _threads.isEmpty) {
@@ -2304,7 +2355,7 @@ class InboxCubit extends Cubit<InboxState> {
       final result = await _getInboxUsecase.execute(
         GetInboxParams(
           filter: ChatMappers.inboxFilterParam(requestedFilter),
-          page: _currentPage,
+          page: 1,
         ),
       );
 
@@ -2323,11 +2374,10 @@ class InboxCubit extends Cubit<InboxState> {
           final data = response.data;
           _applyInboxMeta(data, filterForTotal: requestedFilter);
           final items = data?.items ?? const [];
-          final mapped = _withLivePresence(
+          _threads = _withLivePresence(
             items.map(ChatMappers.toInboxThread).toList(),
           );
-          _threads =
-              refresh || _currentPage == 1 ? mapped : [..._threads, ...mapped];
+          _pages.readUpTo(1, rows: _threads.length);
           _sortPinnedFirst();
 
           _isLastPage =
@@ -2342,7 +2392,7 @@ class InboxCubit extends Cubit<InboxState> {
         },
       );
     } finally {
-      if (isPageOne && requestId == _inboxRequestEpoch) {
+      if (requestId == _inboxRequestEpoch) {
         _inboxPageRequestInFlight = false;
       }
     }
@@ -2374,7 +2424,6 @@ class InboxCubit extends Cubit<InboxState> {
     _isRefreshing = true;
     _inboxPageRequestInFlight = true;
     _lastRefreshTime = now;
-    _currentPage = 1;
 
     try {
       final result = await _getInboxUsecase.execute(
@@ -2413,6 +2462,9 @@ class InboxCubit extends Cubit<InboxState> {
                   t.conversationId != forceReadConversationId)
                 t.conversationId!: t,
           };
+          final isWholeList =
+              _resolveIsLastPage(data?.meta, fetchedCount: items.length);
+          final before = _threads;
           _threads = _withLivePresence(
             items.map(ChatMappers.toInboxThread).toList(),
           );
@@ -2442,9 +2494,14 @@ class InboxCubit extends Cubit<InboxState> {
                   t,
             ];
           }
+          if (isWholeList || _pages.read == 1) {
+            _pages.readUpTo(1, rows: _threads.length);
+            _isLastPage = isWholeList;
+          } else {
+            // The doctor scrolled further than this page: keep those chats.
+            _threads = [..._threads, ...InboxPages.below(_threads, before)];
+          }
           _sortPinnedFirst();
-          _isLastPage =
-              _resolveIsLastPage(data?.meta, fetchedCount: items.length);
           _totalCount = data?.meta?.total ?? _totalCount;
           _emitLoaded();
           // API wipe must not leave stale Offline — reapply Ably app presence.
@@ -2476,14 +2533,19 @@ class InboxCubit extends Cubit<InboxState> {
         orElse: () => false,
       );
 
+  bool get _showsLoadingMore => state.maybeWhen(
+        loaded: (_, __, ___, ____, _____, ______, isLoadingMore, _______) =>
+            isLoadingMore,
+        orElse: () => false,
+      );
+
   Future<void> loadMore() async {
     if (_isLastPage || _isLoadingMore || _isSoftRefreshing) return;
     _isLoadingMore = true;
     _emitLoaded(isLoadingMore: true);
-    _currentPage += 1;
     final requestId = _inboxRequestEpoch;
     final requestedFilter = _filter;
-    final page = _currentPage;
+    final page = _pages.next(rows: _threads.length);
 
     final result = await _getInboxUsecase.execute(
       GetInboxParams(
@@ -2496,12 +2558,12 @@ class InboxCubit extends Cubit<InboxState> {
 
     // Filter changed (or page-1 refresh) while this page was loading.
     if (requestId != _inboxRequestEpoch || _filter != requestedFilter) {
+      if (_showsLoadingMore) _emitLoaded();
       return;
     }
 
     result.fold(
       (failure) {
-        _currentPage -= 1;
         // Keep existing threads; don't wipe the list on page-2 failure.
         _emitLoaded();
       },
@@ -2509,10 +2571,11 @@ class InboxCubit extends Cubit<InboxState> {
         final data = response.data;
         _applyInboxMeta(data, filterForTotal: requestedFilter);
         final items = data?.items ?? const [];
-        _threads = [
-          ..._threads,
-          ..._withLivePresence(items.map(ChatMappers.toInboxThread).toList()),
-        ];
+        _threads = InboxPages.append(
+          _threads,
+          _withLivePresence(items.map(ChatMappers.toInboxThread).toList()),
+        );
+        _pages.readUpTo(page, rows: _threads.length);
         _sortPinnedFirst();
 
         _isLastPage =

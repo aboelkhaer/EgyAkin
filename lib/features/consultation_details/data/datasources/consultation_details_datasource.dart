@@ -8,6 +8,7 @@ abstract class ConsultationDetailsDataSource {
   Future<AddConsultationReplyModelResponse> addConsultationReply({
     required String consultationId,
     required String reply,
+    String? clientId,
   });
   Future<LockOrUnlockConsultationModelResponse> lockOrUnlockConsultation(
       String consultationId, bool isOpen);
@@ -27,8 +28,11 @@ class ConsultationDetailsDataSourceImpl
 
   @override
   Future<AddConsultationReplyModelResponse> addConsultationReply(
-      {required String consultationId, required String reply}) async {
-    return await _apiServices.addConsultationReply(consultationId, reply);
+      {required String consultationId,
+      required String reply,
+      String? clientId}) async {
+    return await _apiServices.addConsultationReply(consultationId, reply,
+        clientId: clientId);
   }
 
   @override
