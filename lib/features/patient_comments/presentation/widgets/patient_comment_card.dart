@@ -94,7 +94,7 @@ class PatientCommentCard extends StatelessWidget {
             homeDataModel.isSyndicateCardRequired.toString(),
         accountVerification: homeDataModel.verified!,
         currentDoctorRole: currentDoctorRole,
-        currentDoctorPoints: int.parse(homeDataModel.scoreValue!),
+        currentDoctorPoints: wholeNumber(homeDataModel.scoreValue),
         homeDataModel: homeDataModel,
         initialIndex: 0,
         isNavigateToTheButtonOfInformationTab: false,
@@ -246,7 +246,7 @@ class PatientCommentCard extends StatelessWidget {
                             child: Text(
                               timeAgo,
                               style: TextStyle(
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.w600,
                                 color: HomeDashboardColors.subtitle(isDark),
                               ),

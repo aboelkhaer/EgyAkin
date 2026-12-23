@@ -740,7 +740,7 @@ class _ReadingFieldTile extends StatelessWidget {
                             Text(
                               label,
                               style: TextStyle(
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.5,
                                 color: isActive
@@ -754,7 +754,7 @@ class _ReadingFieldTile extends StatelessWidget {
                               Text(
                                 ' *',
                                 style: TextStyle(
-                                  fontSize: 9.sp,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.w700,
                                   color: context.tokens.danger,
                                 ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -29,7 +30,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
+class PatientSectionDetailsCubit extends SafeCubit<PatientSectionDetailsState> {
   PatientSectionDetailsCubit(
       this._getPatientSectionDetailsUsecase,
       this._updatePatientSectionDetailsUsecase,
@@ -1036,7 +1037,7 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
           });
         }
       } catch (_) {
-        Navigator.pop(context);
+        if (context.mounted) Navigator.pop(context);
         rethrow;
       }
 
@@ -1080,13 +1081,17 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
               map: {questionId: mergedFiles}));
       getResponse.fold(
         (l) {
+          // The screen was left: its loading box went with it.
+          if (!context.mounted) return;
           Navigator.pop(context);
           customSnackBar(context: context, message: l.message);
         },
         (response) async {
-          Navigator.pop(context);
-          customSnackBar(
-              context: context, message: response.message.toString());
+          if (context.mounted) {
+            Navigator.pop(context);
+            customSnackBar(
+                context: context, message: response.message.toString());
+          }
           markSectionProgressForBackScreen();
           await _refreshFileQuestionAfterUpload(
             questionIndex: questionIndex,

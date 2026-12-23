@@ -39,7 +39,10 @@ class ProfileImage extends StatelessWidget {
                   builder: (context, state) {
                     return state.maybeWhen(
                       orElse: () {
-                        return GestureDetector(
+                        return Semantics(
+                          button: true,
+                          label: context.tr('Open profile'),
+                          child: GestureDetector(
                           onTap: () {
                             navigatorKey.currentState?.pushNamed(
                               AppRoutes.doctorInfoView,
@@ -53,7 +56,7 @@ class ProfileImage extends StatelessWidget {
                                 currentDoctorRole:
                                     homeDataModel.role.toString(),
                                 currentDoctorPoints:
-                                    int.parse(homeDataModel.scoreValue!),
+                                    wholeNumber(homeDataModel.scoreValue),
                                 homeDataModel: homeDataModel,
                                 initialIndex: 0,
                                 isNavigateToTheButtonOfInformationTab: false,
@@ -64,6 +67,7 @@ class ProfileImage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(80.r),
                             child: cubit.currentDoctor.image != null && cubit.currentDoctor.image!.isNotEmpty
                                 ? CachedNetworkImage(
+                                    memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context, layoutWidth: 200.w),
                                     imageUrl: cubit.currentDoctor.image!,
                                     width: 100.w,
                                     height: 100.h,
@@ -99,6 +103,7 @@ class ProfileImage extends StatelessWidget {
                                     ),
                                   ),
                           ),
+                        ),
                         );
                       },
                       loading: () {
@@ -117,7 +122,10 @@ class ProfileImage extends StatelessWidget {
                                   height: 100.h,
                                 ),
                               )
-                            : GestureDetector(
+                            : Semantics(
+                              button: true,
+                              label: context.tr('Open profile'),
+                              child: GestureDetector(
                                 onTap: () {
                                   navigatorKey.currentState?.pushNamed(
                                     AppRoutes.doctorInfoView,
@@ -135,14 +143,17 @@ class ProfileImage extends StatelessWidget {
                                       currentDoctorRole:
                                           homeDataModel.role.toString(),
                                       currentDoctorPoints:
-                                          int.parse(homeDataModel.scoreValue!),
+                                          wholeNumber(homeDataModel.scoreValue),
                                       homeDataModel: homeDataModel,
                                       isNavigateToTheButtonOfInformationTab:
                                           false,
                                     ),
                                   );
                                 },
-                                child: GestureDetector(
+                                child: Semantics(
+                                  button: true,
+                                  label: context.tr('Open profile'),
+                                  child: GestureDetector(
                                   onTap: () {
                                     navigatorKey.currentState?.pushNamed(
                                       AppRoutes.doctorInfoView,
@@ -159,8 +170,7 @@ class ProfileImage extends StatelessWidget {
                                             homeDataModel.verified!,
                                         currentDoctorRole:
                                             homeDataModel.role.toString(),
-                                        currentDoctorPoints: int.parse(
-                                            homeDataModel.scoreValue!),
+                                        currentDoctorPoints: wholeNumber(homeDataModel.scoreValue),
                                         homeDataModel: homeDataModel,
                                         isNavigateToTheButtonOfInformationTab:
                                             false,
@@ -171,6 +181,7 @@ class ProfileImage extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(80.r),
                                     child: doctorModel.image != null && doctorModel.image!.isNotEmpty
                                         ? CachedNetworkImage(
+                                            memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context, layoutWidth: 200.w),
                                             imageUrl: doctorModel.image!,
                                             width: 100.w,
                                             height: 100.h,
@@ -208,7 +219,9 @@ class ProfileImage extends StatelessWidget {
                                           ),
                                   ),
                                 ),
-                              );
+                                ),
+                              ),
+                            );
                       },
                     );
                   },
@@ -221,7 +234,10 @@ class ProfileImage extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 2.h,
-          child: GestureDetector(
+          child: Semantics(
+            button: true,
+            label: context.tr('Change photo'),
+            child: GestureDetector(
             onTap: () async {
               cubit.uploadProfileImage();
             },
@@ -238,6 +254,7 @@ class ProfileImage extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         ),
       ],

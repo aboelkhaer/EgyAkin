@@ -191,7 +191,10 @@ class _SelectionControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = HomeDashboardColors.primary(isDark);
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: context.tr('Select'),
+      child: GestureDetector(
       onTap: !enabled ? null : () => onChanged?.call(!checked),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -209,6 +212,7 @@ class _SelectionControl extends StatelessWidget {
             ? Icon(Icons.check_rounded, size: 16.sp, color: Colors.white)
             : null,
       ),
+    ),
     );
   }
 }

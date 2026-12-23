@@ -1,9 +1,10 @@
 import '../../../../exports.dart';
 import '../../../../app/shared/functions/country_field_validation.dart';
+import '../../../../app/shared/functions/multiple_question_has_displayable_answer.dart';
 import '../../../../app/shared/functions/parent_dependent_options.dart';
 import '../../../../app/shared/functions/select_question_has_displayable_answer.dart';
 
-class OutcomeCubit extends Cubit<OutcomeState> {
+class OutcomeCubit extends SafeCubit<OutcomeState> {
   OutcomeCubit(this._getOutcomeUsecase, this._submitOutcomeUsecase)
       : super(const OutcomeState.initial());
   final GetOutcomeUsecase _getOutcomeUsecase;
@@ -171,16 +172,18 @@ class OutcomeCubit extends Cubit<OutcomeState> {
 
   dynamic _normalizeVoiceAnswer(QuestionModel question, dynamic value) {
     if (question.type == AppStrings.multipleType) {
-      if (value is Map<String, dynamic>) return value;
-      if (value is List) {
-        return {
-          AppStrings.answers: value,
-          AppStrings.otherField: AppStrings.empty,
+      if (value is Map) {
+        return <String, dynamic>{
+          for (final e in value.entries) '${e.key}': e.value,
+          AppStrings.answers: multipleAnswersOf(
+            value[AppStrings.answers],
+            question.values,
+          ),
         };
       }
-      if (value is String && value.trim().isNotEmpty) {
+      if (value is List || (value is String && value.trim().isNotEmpty)) {
         return {
-          AppStrings.answers: value.split(',').map((e) => e.trim()).toList(),
+          AppStrings.answers: multipleAnswersOf(value, question.values),
           AppStrings.otherField: AppStrings.empty,
         };
       }
@@ -323,7 +326,8 @@ class OutcomeCubit extends Cubit<OutcomeState> {
             dynamic answersValue = myMap['answers'];
 
             if (answersValue == null ||
-                (answersValue is List && answersValue.isEmpty)) {
+                (answersValue is List && answersValue.isEmpty) ||
+                (answersValue is String && answersValue.trim().isEmpty)) {
               _emitFieldError(
                 questionId,
                 '${LocalizationService.instance.translate(AppStrings.youMustSelectAtLeastOneChoice)} \n{${question.question}}',
@@ -343,7 +347,7 @@ class OutcomeCubit extends Cubit<OutcomeState> {
 
           if ((myMap['other_field'] == null ||
                   myMap['other_field'].toString().isEmpty) &&
-              (myMap['answers'] as List).contains('Others')) {
+              hasOthersAnswer(myMap['answers'])) {
             _emitFieldError(
               questionId,
               '${LocalizationService.instance.translate(AppStrings.youMustAddOthersFieldIn)} \n{${question.question}}',

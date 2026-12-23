@@ -7,7 +7,7 @@ import 'package:egy_akin/features/send_consultation/presentation/cubit/send_cons
 import '../../../../exports.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/invite_external_doctor_dialog.dart';
 
-class SendConsultationCubit extends Cubit<SendConsultationState> {
+class SendConsultationCubit extends SafeCubit<SendConsultationState> {
   SendConsultationCubit(
       this._getConsultationSearchUsecase,
       this._sendConsultationUsecase,
@@ -231,10 +231,16 @@ class SendConsultationCubit extends Cubit<SendConsultationState> {
           if (consultationId == null || consultationId.isEmpty) {
             successMessage = AppStrings.emailInvitesCouldNotAutoSend;
           } else {
-            await _flushPendingExternalInvites(
+            final failed = await _flushPendingExternalInvites(
               consultationId: consultationId,
               invites: stagedInvites,
             );
+            if (failed.isNotEmpty) {
+              successMessage = _notInvitedMessage(
+                AppStrings.consultationSentInvitesFailed,
+                failed,
+              );
+            }
           }
         }
 
@@ -259,10 +265,29 @@ class SendConsultationCubit extends Cubit<SendConsultationState> {
     );
   }
 
-  Future<void> _flushPendingExternalInvites({
+  /// [text] with the e-mails that were not invited and why (the first
+  /// reason; it is nearly always the same one).
+  String _notInvitedMessage(
+    String text,
+    List<({PendingExternalInvite invite, Failure failure})> failed,
+  ) {
+    final words = LocalizationService.instance;
+    return words
+        .translate(text)
+        .replaceAll('{emails}', failed.map((f) => f.invite.email).join(', '))
+        .replaceAll(
+          '{reason}',
+          words.translate(_friendlyInviteError(failed.first.failure)),
+        );
+  }
+
+  /// Returns the invites that did not reach their doctor.
+  Future<List<({PendingExternalInvite invite, Failure failure})>>
+      _flushPendingExternalInvites({
     required String consultationId,
     required List<PendingExternalInvite> invites,
   }) async {
+    final failed = <({PendingExternalInvite invite, Failure failure})>[];
     for (final invite in invites) {
       final result = await _inviteExternalConsultationUsecase.execute(
         InviteExternalConsultationUsecaseInput(
@@ -276,18 +301,25 @@ class SendConsultationCubit extends Cubit<SendConsultationState> {
         (l) async {
           final existingUserId = _existingUserIdFromFailure(l);
           if (l.code == 409 && existingUserId != null) {
-            await _addDoctorsForConsultationUsecase.execute(
+            final added = await _addDoctorsForConsultationUsecase.execute(
               AddDoctorsForConsultationUsecaseInput(
                 consultationId: consultationId,
                 message: consultMessage,
                 doctorsIDS: [existingUserId.toString()],
               ),
             );
+            added.fold(
+              (l) => failed.add((invite: invite, failure: l)),
+              (_) {},
+            );
+            return;
           }
+          failed.add((invite: invite, failure: l));
         },
         (_) async {},
       );
     }
+    return failed;
   }
 
   sendGroupInvitation(String groupId) async {
@@ -509,15 +541,22 @@ class SendConsultationCubit extends Cubit<SendConsultationState> {
     pendingExternalInvites.clear();
     clearInputFields();
 
-    if (stagedInvites.isNotEmpty) {
-      await _flushPendingExternalInvites(
-        consultationId: consultationId,
-        invites: stagedInvites,
-      );
-    }
+    final failed = await _flushPendingExternalInvites(
+      consultationId: consultationId,
+      invites: stagedInvites,
+    );
+    // Still in the list, so the doctor can send them again.
+    pendingExternalInvites.addAll(failed.map((f) => f.invite));
 
     // Refresh the members list to show the updated consultation members
-    getMembersForConsultation(consultationId);
+    await getMembersForConsultation(consultationId);
+    if (failed.isEmpty || isClosed) return;
+    emit(state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => value.copyWith(
+        message: _notInvitedMessage(AppStrings.emailInvitesFailed, failed),
+      ),
+    ));
   }
 
   /// Invite a doctor by email. On 409 with `existing_user_id`, falls back to

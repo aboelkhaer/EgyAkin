@@ -168,7 +168,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
             widget.homeDataModel.isSyndicateCardRequired.toString(),
         accountVerification: widget.homeDataModel.verified!,
         currentDoctorRole: widget.homeDataModel.role.toString(),
-        currentDoctorPoints: int.parse(widget.homeDataModel.scoreValue!),
+        currentDoctorPoints: wholeNumber(widget.homeDataModel.scoreValue),
         homeDataModel: widget.homeDataModel,
         isNavigateToTheButtonOfInformationTab: false,
       ),
@@ -311,7 +311,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
               orElse: () => '',
             );
             if (message.isNotEmpty) {
-              customSnackBar(context: context, message: message);
+              customSnackBar(context: context, message: context.tr(message));
             }
           },
           builder: (context, state) => state.maybeWhen(
@@ -454,7 +454,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                     orElse: () {},
                 error: (message) {
                   if (message.isNotEmpty) {
-                    customSnackBar(context: context, message: message);
+                    customSnackBar(context: context, message: context.tr(message));
                   }
                 },
                     loaded: (
@@ -470,7 +470,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
                       isRemoveMemberFromConsultationLoaded,
                     ) {
                   if (message.isNotEmpty) {
-                        customSnackBar(context: context, message: message);
+                        customSnackBar(context: context, message: context.tr(message));
                       }
                     },
                   );

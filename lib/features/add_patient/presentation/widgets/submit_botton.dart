@@ -57,7 +57,7 @@ class SubmitButton extends StatelessWidget {
                                 AppStrings.continueToComplaintSection,
                               ),
                               style: TextStyle(
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white.withOpacity(0.88),
                               ),

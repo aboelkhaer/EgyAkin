@@ -6,7 +6,7 @@ import '../../domain/ai_section_report.dart';
 import '../../domain/usecases/process_section_record_usecase.dart';
 import 'record_state.dart';
 
-class RecordCubit extends Cubit<RecordState> {
+class RecordCubit extends SafeCubit<RecordState> {
   RecordCubit(this._processSectionRecordUsecase) : super(const RecordState());
 
   final ProcessSectionRecordUsecase _processSectionRecordUsecase;
