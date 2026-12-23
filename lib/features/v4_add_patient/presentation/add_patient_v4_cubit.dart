@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../v4_form/domain/number_normalizer.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -58,9 +60,10 @@ abstract class AddPatientApi {
   });
 }
 
-/// A create without an ID that got no answer: it may have worked.
+/// A create without an ID that got no answer: it may have worked. Every try
+/// sends the same `client_id`, so the server keeps one file.
 const maybeCreatedMessage =
-    'The server did not answer. The file may have been created: look in your patients before you try again.';
+    'The server did not answer. The file may have been created. Try again: it will not be made twice.';
 
 class AddPatientV4State {
   const AddPatientV4State({
@@ -99,6 +102,7 @@ class AddPatientV4State {
     this.duplicate,
     this.createdId,
     this.photoNotSaved = false,
+    this.changesMayBeMissing = false,
     this.fromId = const {},
     this.idFills = 0,
   });
@@ -160,6 +164,10 @@ class AddPatientV4State {
 
   /// The file was created, but the consent photo was not uploaded.
   final bool photoNotSaved;
+
+  /// The file may be the one an earlier try made, before the doctor's last
+  /// changes.
+  final bool changesMayBeMissing;
 
   /// `age` and `gender` when read from the national ID and not edited since.
   final Set<String> fromId;
@@ -263,6 +271,7 @@ class AddPatientV4State {
     PatientCard? Function()? duplicate,
     String? Function()? createdId,
     bool? photoNotSaved,
+    bool? changesMayBeMissing,
     Set<String>? fromId,
     int? idFills,
   }) => AddPatientV4State(
@@ -301,6 +310,7 @@ class AddPatientV4State {
     duplicate: duplicate == null ? this.duplicate : duplicate(),
     createdId: createdId == null ? this.createdId : createdId(),
     photoNotSaved: photoNotSaved ?? this.photoNotSaved,
+    changesMayBeMissing: changesMayBeMissing ?? this.changesMayBeMissing,
     fromId: fromId ?? this.fromId,
     idFills: idFills ?? this.idFills,
   );
@@ -337,6 +347,12 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   Timer? _idTimer;
   Timer? _phoneTimer;
   int _lookupSeq = 0;
+
+  /// This file's own id, the same on every try: the server makes one file.
+  String _clientId = const Uuid().v4();
+
+  /// What the first try that may have worked had sent.
+  Map<String, dynamic>? _maybeSaved;
 
   Future<void> load() async {
     await Future.wait([
@@ -757,8 +773,16 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         duplicate: () => null,
       ),
     );
+    final body = requestBody;
+    final earlier = _maybeSaved?['identifier'];
+    final now = body['identifier'];
+    if (earlier is Map && now is Map && earlier['value'] != now['value']) {
+      // Another ID is another patient, not the same create again.
+      _newFile();
+    }
     try {
-      final id = await _api.create(requestBody);
+      final id = await _api.create({...body, 'client_id': _clientId});
+      final before = _maybeSaved;
       // The file exists either way; the doctor is told when the photo failed.
       final photoSaved = await uploadConsentPhoto(id);
       if (!isClosed) {
@@ -767,6 +791,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
             creating: false,
             createdId: () => id,
             photoNotSaved: !photoSaved,
+            changesMayBeMissing:
+                before != null && jsonEncode(before) != jsonEncode(body),
           ),
         );
       }
@@ -795,11 +821,18 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
             ),
           );
         default:
+          switch (e.failure) {
+            case PatientApiFailure.offline || PatientApiFailure.failed:
+              _maybeSaved ??= body;
+            case PatientApiFailure.notFound:
+              // Made by an earlier try and deleted since: the next is new.
+              _newFile();
+            default:
+          }
           emit(
             state.copyWith(
               creating: false,
-              // An ID stops a second file for the same patient; without one
-              // a retry could make it.
+              // Without an ID nothing else tells the doctor about the file.
               message: () => state.noId && e.unanswered
                   ? maybeCreatedMessage
                   : switch (e.failure) {
@@ -816,6 +849,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           }
       }
     } catch (_) {
+      _maybeSaved ??= body;
       if (!isClosed) {
         emit(
           state.copyWith(
@@ -825,6 +859,11 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         );
       }
     }
+  }
+
+  void _newFile() {
+    _clientId = const Uuid().v4();
+    _maybeSaved = null;
   }
 
   /// Uploads the picked consent photo to the file [id]; false when it

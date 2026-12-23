@@ -38,6 +38,9 @@ class _Api implements AddPatientApi {
 
   /// The request left, but no answer came.
   bool createTimesOut = false;
+
+  /// `client_id` of every create, in order.
+  final clientIds = <String>[];
   final uploads = <String>[];
 
   @override
@@ -105,7 +108,8 @@ class _Api implements AddPatientApi {
 
   @override
   Future<String> create(Map<String, dynamic> body) async {
-    created = body;
+    created = {...body}..remove('client_id');
+    clientIds.add(body['client_id'] as String);
     if (createTimesOut) {
       throw PatientApiException.fromDio(
         DioException(
@@ -528,6 +532,80 @@ void main() {
       await c.create();
       expect(c.state.message, maybeCreatedMessage);
       expect(c.state.creating, isFalse);
+      await c.close();
+    });
+
+    test('every try of a form sends one client_id; edits after a lost '
+        'answer are pointed out', () async {
+      final api = _Api()..createTimesOut = true;
+      final c = _cubit(api);
+      await c.load();
+      _fillIdentity(c);
+      c
+        ..setNoId(true)
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal);
+      await c.create();
+      api.createTimesOut = false;
+      api.createStatus = 422;
+      c.setName('Ahmed Aly');
+      await c.create();
+      api.createStatus = 201;
+      await c.create();
+      expect(api.clientIds, hasLength(3));
+      expect(api.clientIds.toSet(), hasLength(1));
+      expect(c.state.createdId, '45');
+      expect(c.state.changesMayBeMissing, isTrue);
+      await c.close();
+
+      // The next form is another file.
+      final next = _cubit(api);
+      await next.load();
+      _fillIdentity(next);
+      next
+        ..setNoId(true)
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal);
+      await next.create();
+      expect(api.clientIds.toSet(), hasLength(2));
+      expect(next.state.changesMayBeMissing, isFalse);
+      await next.close();
+    });
+
+    test('a retry with nothing changed says nothing', () async {
+      final api = _Api()..createTimesOut = true;
+      final c = _cubit(api);
+      await c.load();
+      _fillIdentity(c);
+      c
+        ..setNoId(true)
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal);
+      await c.create();
+      api.createTimesOut = false;
+      await c.create();
+      expect(c.state.createdId, '45');
+      expect(c.state.changesMayBeMissing, isFalse);
+      await c.close();
+    });
+
+    test('another ID after a lost answer is another file', () async {
+      final api = _Api()..createTimesOut = true;
+      final c = _cubit(api);
+      await c.load();
+      c.setId(_id);
+      await _settle();
+      _fillIdentity(c);
+      c
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal);
+      await c.create();
+      c.setId('29001011234575');
+      await _settle();
+      _fillIdentity(c);
+      await c.create();
+      expect(api.clientIds, hasLength(2));
+      expect(api.clientIds.toSet(), hasLength(2));
       await c.close();
     });
 

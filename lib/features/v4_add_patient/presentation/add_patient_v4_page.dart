@@ -163,6 +163,20 @@ class AddPatientV4Page extends StatelessWidget {
             }),
           );
           // Shown over the new file: this page is replaced right away.
+          if (s.changesMayBeMissing) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                key: const ValueKey('changes-may-be-missing'),
+                duration: const Duration(seconds: 10),
+                persist: false,
+                content: Text(
+                  context.tr(
+                    'An earlier try may have created this file. Check that your last changes are in it.',
+                  ),
+                ),
+              ),
+            );
+          }
           if (s.photoNotSaved) _photoNotSaved(context, cubit, id);
           openFile(id);
         },
