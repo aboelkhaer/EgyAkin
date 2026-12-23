@@ -14,7 +14,7 @@ class VerificationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Verified',
+      message: context.tr('Verified'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: FadeIn(

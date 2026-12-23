@@ -628,7 +628,7 @@ class _OverlaySelectFieldState extends State<_OverlaySelectField> {
                         style: desktop
                             ? AppText.caption.copyWith(color: t.danger)
                             : TextStyle(
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 height: 1.2,
                                 color: context.tokens.danger,
                               ),

@@ -39,6 +39,15 @@ bool canManageFeedPost({
       isFeedPostOwner(feed: feed, currentDoctor: currentDoctor);
 }
 
+/// Whether the doctor may delete other doctors' comments on [feed]. The
+/// server allows the post's author since API v4; v3 refuses.
+bool hostsFeedDiscussion({
+  required PostCommunityModel feed,
+  required DoctorModel currentDoctor,
+}) =>
+    ApiEndPoint.versioning != 'v3' &&
+    isFeedPostOwner(feed: feed, currentDoctor: currentDoctor);
+
 /// Show the admin-only badge when an admin manages someone else's post.
 bool showAdminOnlyBadgeOnFeedPost({
   required PostCommunityModel feed,

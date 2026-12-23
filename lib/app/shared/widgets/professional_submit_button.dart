@@ -81,7 +81,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = isDark ? const Color(0xFF41131F) : AppColors.primary;
     final title = label ?? context.tr(AppStrings.submit);
-    final hint = subtitle ?? 'Save your answers and continue';
+    final hint = subtitle ?? context.tr('Save your answers and continue');
     final enabled = !isLoading && onPressed != null;
 
     // Desktop: content-width button at the end of the bar.
@@ -94,7 +94,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
           child: AppButton(
-            label: isLoading ? 'Submitting…' : title,
+            label: isLoading ? context.tr('Submitting…') : title,
             icon: Icons.arrow_forward_rounded,
             isLoading: isLoading,
             onPressed: enabled
@@ -131,7 +131,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
               ),
               SizedBox(width: 10.w),
               Text(
-                'Submitting…',
+                context.tr('Submitting…'),
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class ProfessionalSubmitButton extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w500,
                             color: Colors.white.withOpacity(0.88),
                           ),

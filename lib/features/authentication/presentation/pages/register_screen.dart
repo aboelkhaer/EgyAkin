@@ -103,8 +103,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   context,
                 ).pushReplacementNamed(AppRoutes.home, arguments: 0);
               },
-              error: (message) =>
-                  customSnackBar(message: message, context: context),
+              error: (message) => customSnackBar(
+                message: context.tr(message),
+                context: context,
+              ),
               orElse: () => null,
             );
           },

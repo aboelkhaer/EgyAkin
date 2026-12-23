@@ -288,15 +288,16 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
       final Uri url = Uri.parse(widget.url);
       if (await canLaunchUrl(url)) {
         await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
+      } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open link')),
+          SnackBar(content: Text(context.tr('Could not open link'))),
         );
       }
     } catch (e) {
       // Handle invalid URI format
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Invalid link format: ${widget.url}')),
+        SnackBar(content: Text(context.tr('Could not open link'))),
       );
     }
   }
@@ -438,7 +439,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap to open',
+                  context.tr('Tap to open'),
                   style: TextStyle(
                     color: isDarkMode
                         ? AppColors.darkDescription

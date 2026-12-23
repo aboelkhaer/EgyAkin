@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -130,7 +131,7 @@ class _NLTextFieldState extends State<NLTextField> {
       // Keep the eye out of Tab order so email → password stays one Tab.
       suffix = ExcludeFocus(
         child: IconButton(
-          tooltip: _obscure ? 'Show' : 'Hide',
+          tooltip: context.tr(_obscure ? 'Show password' : 'Hide password'),
           onPressed: widget.onToggleObscure ??
               () => setState(() => _localObscure = !_obscure),
           icon: Icon(

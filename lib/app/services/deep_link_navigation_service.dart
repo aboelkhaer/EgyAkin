@@ -29,6 +29,7 @@ class DeepLinkNavigationService {
       // Get current user data and home data first
       final currentDoctorModel = await _getCurrentDoctorModel();
       final homeDataModel = await _getHomeDataModelFromCubit();
+      if (!context.mounted) return;
       
       debugPrint('Current doctor model: ${currentDoctorModel?.firstName}');
       debugPrint('Home data model: ${homeDataModel?.data != null ? 'loaded' : 'null'}');
@@ -44,6 +45,7 @@ class DeepLinkNavigationService {
       
       // Fetch the post data
       final post = await showSingleFeedCubit.getPostByIdWhenComeFromNotification(postId);
+      if (!context.mounted) return;
       
       // No need to close loading dialog since we removed it
       
@@ -65,6 +67,7 @@ class DeepLinkNavigationService {
       );
     } catch (e) {
       debugPrint('Error navigating to post from deep link: $e');
+      if (!context.mounted) return;
       _showErrorDialog(context);
     }
   }
@@ -105,9 +108,9 @@ class DeepLinkNavigationService {
   void _handleUnauthenticatedUser(BuildContext context) {
     // Navigate to login screen or show a message
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please log in to view this post'),
-        duration: Duration(seconds: 3),
+      SnackBar(
+        content: Text(context.tr('Please log in to view this post')),
+        duration: const Duration(seconds: 3),
       ),
     );
     
@@ -119,12 +122,12 @@ class DeepLinkNavigationService {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Error'),
-        content: const Text('Unable to load the post. Please try again later.'),
+        title: Text(context.tr('Error')),
+        content: Text(context.tr('Unable to load the post. Please try again later.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
+            child: Text(context.tr('OK')),
           ),
         ],
       ),

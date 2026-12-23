@@ -12,6 +12,7 @@ class LoadErrorView extends StatelessWidget {
     this.message,
     required this.onRetry,
     this.showBack = false,
+    this.retryLabel = AppStrings.tryAgain,
   });
 
   /// The error from the server. A generic line is shown when empty.
@@ -21,6 +22,9 @@ class LoadErrorView extends StatelessWidget {
   /// Adds a back button at the top start, for full screen pages whose own
   /// header is part of the content that failed to load.
   final bool showBack;
+
+  /// Where trying again makes no sense, what the button does instead.
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +69,7 @@ class LoadErrorView extends StatelessWidget {
               const SizedBox(height: AppSpace.lg),
               AppButton.secondary(
                 key: const ValueKey('load-error-retry'),
-                label: context.tr(AppStrings.tryAgain),
+                label: context.tr(retryLabel),
                 icon: Icons.refresh_rounded,
                 onPressed: onRetry,
               ),

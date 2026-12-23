@@ -131,7 +131,7 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
         if (widget.showTooltip) {
           badge = Tooltip(
             message: widget.tooltipMessage ??
-                'Admin Only Feature - Exclusive Access',
+                context.tr('Only admins see this'),
             decoration: BoxDecoration(
               color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade700,
               borderRadius: BorderRadius.circular(8.r),
@@ -357,7 +357,7 @@ class _AdminOnlyBadgeState extends State<AdminOnlyBadge>
           SizedBox(width: 3.w),
         ],
         Text(
-          widget.badgeText ?? 'Admin',
+          widget.badgeText ?? context.tr('admin_badge'),
           style: TextStyle(
             color: widget.textColor ?? textColor,
             fontSize: widget.fontSize ?? 8.sp,
@@ -438,7 +438,7 @@ class AdminOnlyBanner extends StatelessWidget {
                     SizedBox(width: 4.w),
                   ],
                   Text(
-                    bannerText ?? 'Admin Only',
+                    bannerText ?? context.tr('Admin Only'),
                     style: TextStyle(
                       color: textColor ?? Colors.white,
                       fontSize: fontSize ?? 11.sp,

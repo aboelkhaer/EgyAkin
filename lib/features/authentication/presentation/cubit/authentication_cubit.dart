@@ -19,7 +19,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../../exports.dart';
 
-class AuthenticationCubit extends Cubit<AuthenticationState> {
+class AuthenticationCubit extends SafeCubit<AuthenticationState> {
   AuthenticationCubit(this._signInUsecase, this._registerUsecase,
       this._signInWithGoogleUsecase, this._signInWithAppleUsecase)
       : super(const AuthenticationState.initial()) {
@@ -434,11 +434,10 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
 
     try {
       if (kIsWeb && !OAuthWebConfig.hasGoogleWebClient) {
-        emit(const AuthenticationState.error(
-          'Google Sign-In on web needs a Web OAuth client ID. '
-          'Pass --dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_ID.apps.googleusercontent.com '
-          'and add this origin under Authorized JavaScript origins in Google Cloud.',
-        ));
+        log('Google Sign-In on web needs a Web OAuth client ID. '
+            'Pass --dart-define=GOOGLE_WEB_CLIENT_ID=YOUR_ID.apps.googleusercontent.com '
+            'and add this origin under Authorized JavaScript origins in Google Cloud.');
+        emit(const AuthenticationState.error(AppStrings.signInNotAvailableNow));
         return;
       }
 
@@ -452,7 +451,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         googleUser = await googleSignIn.signIn();
       } on PlatformException catch (e) {
         log('Google Sign-In PlatformException: ${e.code} - ${e.message}');
-        String errorMessage = 'Google Sign-In failed';
+        String errorMessage = AppStrings.signInDidNotWork;
 
         if (e.code == 'sign_in_canceled') {
           // User cancelled - just return to initial state
@@ -461,23 +460,18 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         } else if (e.code == 'sign_in_failed' ||
             e.code == 'network_error' ||
             e.code == 'channel-error') {
-          errorMessage =
-              'Network error. Please check your connection and try again.';
+          errorMessage = AppStrings.signInNoConnection;
         } else if (e.message?.contains('GIDClientID') == true ||
             e.message?.contains('No active configuration') == true ||
             e.message?.contains('Info.plist') == true) {
-          errorMessage =
-              'Google Sign-In is not configured. Please contact support.';
-        } else if (e.message != null && e.message!.isNotEmpty) {
-          errorMessage = 'Google Sign-In error: ${e.message}';
+          errorMessage = AppStrings.signInNotAvailableNow;
         }
 
         emit(AuthenticationState.error(errorMessage));
         return;
       } catch (e) {
         log('Google Sign-In error: $e');
-        emit(const AuthenticationState.error(
-            'Google Sign-In failed. Please try again.'));
+        emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
         return;
       }
 
@@ -492,16 +486,14 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         googleAuth = await googleUser.authentication;
       } catch (e) {
         log('Error getting authentication: $e');
-        emit(const AuthenticationState.error(
-            'Failed to authenticate with Google. Please try again.'));
+        emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
         return;
       }
 
       final String? accessToken = googleAuth.accessToken;
 
       if (accessToken == null) {
-        emit(const AuthenticationState.error(
-            'Failed to get access token from Google. Please try again.'));
+        emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
         return;
       }
 
@@ -562,25 +554,21 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
       );
     } on PlatformException catch (e) {
       log('PlatformException in signInWithGoogle: ${e.code} - ${e.message}');
-      String errorMessage = 'Google Sign-In failed';
+      String errorMessage = AppStrings.signInDidNotWork;
 
       if (e.code == 'sign_in_canceled') {
         emit(const AuthenticationState.initial());
         return;
       } else if (e.message?.contains('GIDClientID') == true ||
           e.message?.contains('No active configuration') == true) {
-        errorMessage =
-            'Google Sign-In is not configured. Please contact support.';
-      } else if (e.message != null && e.message!.isNotEmpty) {
-        errorMessage = 'Google Sign-In error: ${e.message}';
+        errorMessage = AppStrings.signInNotAvailableNow;
       }
 
       emit(AuthenticationState.error(errorMessage));
     } catch (e, stackTrace) {
       log('Unexpected error in signInWithGoogle: $e');
       log('Stack trace: $stackTrace');
-      emit(const AuthenticationState.error(
-          'An unexpected error occurred. Please try again.'));
+      emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
     }
   }
 
@@ -590,11 +578,10 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
 
     try {
       if (kIsWeb && !OAuthWebConfig.hasAppleWebConfig) {
-        emit(const AuthenticationState.error(
-          'Apple Sign-In on web needs a Services ID. '
-          'Pass --dart-define=APPLE_SERVICE_ID=your.service.id '
-          'and register the redirect URL in Apple Developer.',
-        ));
+        log('Apple Sign-In on web needs a Services ID. '
+            'Pass --dart-define=APPLE_SERVICE_ID=your.service.id '
+            'and register the redirect URL in Apple Developer.');
+        emit(const AuthenticationState.error(AppStrings.signInNotAvailableNow));
         return;
       }
 
@@ -603,9 +590,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
       // Check if Apple Sign-In is available (native / JS SDK).
       final isAvailable = await SignInWithApple.isAvailable();
       if (!isAvailable) {
-        emit(const AuthenticationState.error(
-          'Apple Sign-In is not available on this device.',
-        ));
+        emit(const AuthenticationState.error(AppStrings.signInNotAvailableNow));
         return;
       }
 
@@ -627,8 +612,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
       final String authorizationCode = appleCredential.authorizationCode;
 
       if (identityToken == null) {
-        emit(const AuthenticationState.error(
-            'Failed to get credentials from Apple. Please try again.'));
+        emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
         return;
       }
 
@@ -690,35 +674,27 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
       );
     } on SignInWithAppleAuthorizationException catch (e) {
       log('Apple Sign-In AuthorizationException: ${e.code} - ${e.message}');
-      String errorMessage = 'Apple Sign-In failed';
+      String errorMessage = AppStrings.signInDidNotWork;
 
       if (e.code == AuthorizationErrorCode.canceled) {
         // User cancelled - just return to initial state
         emit(const AuthenticationState.initial());
         return;
       } else if (e.code == AuthorizationErrorCode.unknown) {
-        // Error 1000 - Configuration issue
-        errorMessage =
-            'Apple Sign-In is not properly configured. Please ensure:\n'
-            '1. Sign in with Apple capability is enabled in your Apple Developer account\n'
-            '2. The capability is enabled in Xcode project settings\n'
-            '3. Your app is signed with a valid provisioning profile\n'
-            '4. The bundle identifier matches your Apple Developer account';
+        // Error 1000: Sign in with Apple is not enabled for the app (Apple
+        // Developer account, Xcode capability, profile or bundle id).
+        errorMessage = AppStrings.signInNotAvailableNow;
       } else if (e.code == AuthorizationErrorCode.failed ||
           e.code == AuthorizationErrorCode.invalidResponse ||
           e.code == AuthorizationErrorCode.notHandled) {
-        errorMessage =
-            'Network error. Please check your connection and try again.';
-      } else if (e.message.isNotEmpty) {
-        errorMessage = 'Apple Sign-In error: ${e.message}';
+        errorMessage = AppStrings.signInNoConnection;
       }
 
       emit(AuthenticationState.error(errorMessage));
     } catch (e, stackTrace) {
       log('Unexpected error in signInWithApple: $e');
       log('Stack trace: $stackTrace');
-      emit(const AuthenticationState.error(
-          'An unexpected error occurred. Please try again.'));
+      emit(const AuthenticationState.error(AppStrings.signInDidNotWork));
     }
   }
 }

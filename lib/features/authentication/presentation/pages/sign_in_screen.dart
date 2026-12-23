@@ -223,7 +223,7 @@ class _SignInFormState extends State<_SignInForm> {
           if (error != null && error!.isNotEmpty)
             NLFieldMessage(
               key: const ValueKey('nl-signin-error'),
-              text: error!,
+              text: context.tr(error!),
               icon: Icons.warning_amber_rounded,
             ),
           const SizedBox(height: 18),

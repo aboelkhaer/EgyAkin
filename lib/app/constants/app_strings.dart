@@ -51,7 +51,7 @@ class AppStrings {
   static const String pleaseEnterYourEmail = 'Please enter your email';
   static const String pleaseEnterAVlidEmail = 'Please enter a valid email';
   static const String fullRegisterationNumber =
-      'Registeration Number (رقم القيد الخاص بالنقابة)';
+      'Registration Number (رقم القيد الخاص بالنقابة)';
 
   static const String addComment = 'Add comment';
   static const String ok = 'OK';
@@ -1518,7 +1518,14 @@ class AppStrings {
       'App is currently unavailable. Please try later.';
 
   static const String google = 'Google';
-  static const String apple = 'Apple';
+  static const String signInNotAvailableNow =
+      'Sign-in is not available now. Try again later or use your e-mail and password.';
+  static const String signInDidNotWork =
+      'Sign-in did not work. Please try again.';
+  static const String signInNoConnection =
+      'Sign-in could not connect. Check your connection and try again.';
+  static const String byContinuingYouAgreeToThe =
+      'By creating an account with Google or Apple you agree to the';
 
   // Create post
   static const String groupFeed = 'Group feed';
@@ -1598,6 +1605,10 @@ class AppStrings {
   static const String enterValidEmail = 'Enter a valid email address';
   static const String emailInviteAlreadyAdded =
       'This email is already in your invite list.';
+  static const String consultationSentInvitesFailed =
+      'The consultation was sent, but not the e-mail invite to {emails}. {reason} Open the consultation to invite again.';
+  static const String emailInvitesFailed =
+      'The e-mail invite to {emails} was not sent. {reason}';
   static const String emailInvitesCouldNotAutoSend =
       'Consultation created, but email invites could not be sent automatically. Open the consultation and invite again from search.';
 
