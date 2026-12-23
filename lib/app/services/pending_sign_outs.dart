@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/constants/api_end_point.dart';
@@ -8,7 +9,6 @@ import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/utilities/base_usecase.dart';
 import 'package:egy_akin/features/profile/domain/usecases/sign_out_usecase.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Ends a doctor's session on the server, also when they sign out without a
 /// connection.
@@ -22,13 +22,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// session that belongs to the token and the push token registered with it.
 class PendingSignOuts {
   PendingSignOuts({
-    required this.storage,
     required this.preferences,
     this.connection,
     Future<int?> Function(String token)? send,
   }) : _send = send ?? _postSignOut;
 
-  final SharedPreferences storage;
   final AppPreferences preferences;
 
   /// Reports when the connection is back.
@@ -43,8 +41,16 @@ class PendingSignOuts {
   StreamSubscription<bool>? _online;
   bool _flushing = false;
 
-  List<String> get _tokens =>
-      storage.getStringList(AppLocalStrings.pendingSignOuts) ?? const [];
+  /// Encrypted on phones, like the session itself: these still work.
+  Future<List<String>> _tokens() async {
+    final stored = await preferences.getString(AppLocalStrings.pendingSignOuts);
+    if (stored == null || stored.isEmpty) return const [];
+    try {
+      return [...jsonDecode(stored) as List];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   /// Signs the current session out on the server, or keeps it for [flush].
   /// Call it before the session is removed from the phone.
@@ -61,7 +67,7 @@ class PendingSignOuts {
       debugPrint('Sign-out request failed: ${e.runtimeType}');
     }
     if (reached || token.isEmpty) return;
-    final kept = [..._tokens.where((t) => t != token), token];
+    final kept = [...(await _tokens()).where((t) => t != token), token];
     await _save(
       kept.length > _maxKept ? kept.sublist(kept.length - _maxKept) : kept,
     );
@@ -70,13 +76,15 @@ class PendingSignOuts {
 
   /// Sends the sign-outs that did not reach the server.
   Future<void> flush() async {
-    if (_flushing || _tokens.isEmpty) return;
+    if (_flushing) return;
     _flushing = true;
     try {
-      for (final token in _tokens) {
+      for (final token in await _tokens()) {
         // Any answer below 500 ends it: 401 means it was signed out already.
         if (_answered(await _send(token) ?? 0)) {
-          await _save(_tokens.where((t) => t != token).toList());
+          await _save(
+            (await _tokens()).where((t) => t != token).toList(),
+          );
         }
       }
     } catch (e) {
@@ -84,7 +92,7 @@ class PendingSignOuts {
     } finally {
       _flushing = false;
     }
-    if (_tokens.isEmpty) {
+    if ((await _tokens()).isEmpty) {
       await _online?.cancel();
       _online = null;
     } else {
@@ -95,8 +103,8 @@ class PendingSignOuts {
   static bool _answered(int code) => code > 0 && code < 500;
 
   Future<void> _save(List<String> tokens) => tokens.isEmpty
-      ? storage.remove(AppLocalStrings.pendingSignOuts)
-      : storage.setStringList(AppLocalStrings.pendingSignOuts, tokens);
+      ? preferences.removeData(AppLocalStrings.pendingSignOuts)
+      : preferences.setData(AppLocalStrings.pendingSignOuts, jsonEncode(tokens));
 
   void _waitForConnection() {
     _online ??= connection?.onConnectivityChanged.listen((online) {

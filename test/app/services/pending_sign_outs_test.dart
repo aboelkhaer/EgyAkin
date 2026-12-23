@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart' hide State;
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
 import 'package:egy_akin/exports.dart';
@@ -32,7 +34,6 @@ void main() {
   int? status;
 
   PendingSignOuts build() => PendingSignOuts(
-    storage: storage,
     preferences: prefs,
     connection: connection,
     send: (token) async {
@@ -42,7 +43,10 @@ void main() {
   );
 
   _SignOut fails(int code) => _SignOut(Left(Failure(code, 'x')));
-  List<String>? kept() => storage.getStringList(AppLocalStrings.pendingSignOuts);
+  List<dynamic>? kept() {
+    final stored = storage.getString(AppLocalStrings.pendingSignOuts);
+    return stored == null ? null : jsonDecode(stored) as List;
+  }
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({

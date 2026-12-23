@@ -1,3 +1,4 @@
+import Security
 import UIKit
 import Flutter
 import FirebaseCore
@@ -53,6 +54,7 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let messenger = engineBridge.applicationRegistrar.messenger()
+    SharedSession.moveOldCopy(group: Self.appGroupId)
     setupSharedAuthChannel(messenger: messenger)
     setupNativeThemeChannel(messenger: messenger)
     setupNativePushChannel(messenger: messenger)
@@ -122,14 +124,14 @@ import UserNotifications
       switch call.method {
       case "setSharedAuth":
         let args = call.arguments as? [String: Any]
-        shared?.set(args?["token"] as? String, forKey: "auth_token")
+        SharedSession.save(args?["token"] as? String, group: Self.appGroupId)
         shared?.set(
           args?["chatConversationsUrl"] as? String,
           forKey: "chat_conversations_url"
         )
         result(nil)
       case "clearSharedAuth":
-        shared?.removeObject(forKey: "auth_token")
+        SharedSession.save(nil, group: Self.appGroupId)
         shared?.removeObject(forKey: "chat_conversations_url")
         result(nil)
       default:
@@ -288,5 +290,56 @@ extension AppDelegate: MessagingDelegate {
       object: nil,
       userInfo: dataDict
     )
+  }
+}
+
+/// The copy of the login token for the NotificationService extension, in the
+/// Keychain. An App Group is also a Keychain access group, so this needs no
+/// entitlement of its own. The extension reads it with the same query.
+private enum SharedSession {
+  /// Where versions up to 23 Dec 2026 kept it, as plain text. Still written
+  /// when the Keychain refuses, and still read by the extension.
+  private static let oldKey = "auth_token"
+
+  private static func query(_ group: String) -> [CFString: Any] {
+    [
+      kSecClass: kSecClassGenericPassword,
+      kSecAttrService: "egyakin_shared_session",
+      kSecAttrAccount: "auth_token",
+      kSecAttrAccessGroup: group,
+    ]
+  }
+
+  static func save(_ token: String?, group: String) {
+    let shared = UserDefaults(suiteName: group)
+    guard let token, !token.isEmpty else {
+      SecItemDelete(query(group) as CFDictionary)
+      shared?.removeObject(forKey: oldKey)
+      return
+    }
+    let value: [CFString: Any] = [
+      kSecValueData: Data(token.utf8),
+      // Pushes arrive while the phone is locked.
+      kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock,
+    ]
+    var status = SecItemUpdate(query(group) as CFDictionary, value as CFDictionary)
+    if status == errSecItemNotFound {
+      let item = query(group).merging(value) { _, new in new }
+      status = SecItemAdd(item as CFDictionary, nil)
+    }
+    if status == errSecSuccess {
+      shared?.removeObject(forKey: oldKey)
+    } else {
+      // An older Keychain copy must not win over this one.
+      SecItemDelete(query(group) as CFDictionary)
+      shared?.set(token, forKey: oldKey)
+    }
+  }
+
+  /// First start after the update.
+  static func moveOldCopy(group: String) {
+    if let old = UserDefaults(suiteName: group)?.string(forKey: oldKey) {
+      save(old, group: group)
+    }
   }
 }

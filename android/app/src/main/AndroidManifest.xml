@@ -61,6 +61,9 @@
     <application
         android:label="EgyAkin"
         android:name=".EgyAkinApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/launcher_icon">
         <!-- notification -->
          <service android:name="com.google.firebase.messaging.FirebaseMessagingService"/>

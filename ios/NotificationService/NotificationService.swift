@@ -1,4 +1,5 @@
 import Intents
+import Security
 import UserNotifications
 
 /// Runs for every visible push — even after the user swiped the app away,
@@ -63,7 +64,7 @@ class NotificationService: UNNotificationServiceExtension {
   /// `POST {chat_conversations_url}/{context_id}/receipts/delivered?chat_type=…`
   private func ackDelivered(_ info: [AnyHashable: Any], done: @escaping () -> Void) {
     let shared = UserDefaults(suiteName: Self.appGroupId)
-    guard let token = shared?.string(forKey: "auth_token"), !token.isEmpty,
+    guard let token = Self.sessionToken(shared), !token.isEmpty,
           let conversationsUrl = shared?.string(forKey: "chat_conversations_url"),
           let route = Self.chatRoute(info),
           var components = URLComponents(
@@ -78,6 +79,26 @@ class NotificationService: UNNotificationServiceExtension {
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     request.setValue("application/json", forHTTPHeaderField: "Accept")
     URLSession.shared.dataTask(with: request) { _, _, _ in done() }.resume()
+  }
+
+  /// Written by the app (`SharedSession` in AppDelegate.swift). The plain copy
+  /// is there until the updated app was opened once.
+  private static func sessionToken(_ shared: UserDefaults?) -> String? {
+    let query: [CFString: Any] = [
+      kSecClass: kSecClassGenericPassword,
+      kSecAttrService: "egyakin_shared_session",
+      kSecAttrAccount: "auth_token",
+      kSecAttrAccessGroup: appGroupId,
+      kSecReturnData: true,
+      kSecMatchLimit: kSecMatchLimitOne,
+    ]
+    var found: CFTypeRef?
+    if SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess,
+       let data = found as? Data
+    {
+      return String(data: data, encoding: .utf8)
+    }
+    return shared?.string(forKey: "auth_token")
   }
 
   // MARK: - Banner enrichment

@@ -24,7 +24,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Background isolate has its own binding + prefs.
   WidgetsFlutterBinding.ensureInitialized();
   await _ensureFirebaseInitialized();
-  await ChatPushDeliveryAck.ackFromRemoteMessageData(message.data);
+  await ChatPushDeliveryAck.ackFromRemoteMessageData(
+    message.data,
+    background: true,
+  );
 }
 
 /// AppDelegate already calls `FirebaseApp.configure()` on iOS. Dart may still
