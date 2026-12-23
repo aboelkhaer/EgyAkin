@@ -2340,5 +2340,19 @@
   "No alerts and nothing missing right now.": "No alerts and nothing missing right now.",
   "Couldn't load the alerts.": "Couldn't load the alerts.",
   "Couldn't refresh the alerts. This list may be incomplete.": "Couldn't refresh the alerts. This list may be incomplete.",
-  "Loading the alerts": "Loading the alerts"
+  "Loading the alerts": "Loading the alerts",
+  "Your change was not saved: the case was submitted first.": "Your change was not saved: the case was submitted first.",
+  "The case was not submitted. Submitting needs internet.": "The case was not submitted. Submitting needs internet.",
+  "The case was not submitted. Try again.": "The case was not submitted. Try again.",
+  "Some answers are not saved": "Some answers are not saved",
+  "After the final submit they can no longer be saved. Save them now, then submit?": "After the final submit they can no longer be saved. Save them now, then submit?",
+  "Save and submit": "Save and submit",
+  "Some answers could not be saved, so the case was not submitted. Go back to the Data tab and check them.": "Some answers could not be saved, so the case was not submitted. Go back to the Data tab and check them.",
+  "The file has another answer now, so it was kept.": "The file has another answer now, so it was kept.",
+  "It has no date.": "It has no date.",
+  "It is in a unit this field does not take.": "It is in a unit this field does not take.",
+  "Outside the possible range.": "Outside the possible range.",
+  "This question is not asked in this file now.": "This question is not asked in this file now.",
+  "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.": "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.",
+  "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.": "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file."
 }

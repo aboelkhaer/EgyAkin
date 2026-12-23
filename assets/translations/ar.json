@@ -2354,5 +2354,19 @@
   "No alerts and nothing missing right now.": "لا توجد تنبيهات ولا بيانات ناقصة الآن.",
   "Couldn't load the alerts.": "تعذّر تحميل التنبيهات.",
   "Couldn't refresh the alerts. This list may be incomplete.": "تعذّر تحديث التنبيهات. قد تكون هذه القائمة غير مكتملة.",
-  "Loading the alerts": "جارٍ تحميل التنبيهات"
+  "Loading the alerts": "جارٍ تحميل التنبيهات",
+  "Your change was not saved: the case was submitted first.": "لم يُحفظ تعديلك: تم الإرسال النهائي للحالة قبل حفظه.",
+  "The case was not submitted. Submitting needs internet.": "لم يتم إرسال الحالة. الإرسال يحتاج إلى اتصال بالإنترنت.",
+  "The case was not submitted. Try again.": "لم يتم إرسال الحالة. حاول مرة أخرى.",
+  "Some answers are not saved": "بعض الإجابات غير محفوظة",
+  "After the final submit they can no longer be saved. Save them now, then submit?": "بعد الإرسال النهائي لن يمكن حفظها. هل تريد حفظها الآن ثم الإرسال؟",
+  "Save and submit": "حفظ ثم إرسال",
+  "Some answers could not be saved, so the case was not submitted. Go back to the Data tab and check them.": "تعذّر حفظ بعض الإجابات، لذلك لم يتم إرسال الحالة. ارجع إلى تبويب البيانات وراجعها.",
+  "The file has another answer now, so it was kept.": "يوجد في الملف إجابة أخرى الآن، لذلك بقيت كما هي.",
+  "It has no date.": "ليس لها تاريخ.",
+  "It is in a unit this field does not take.": "مكتوبة بوحدة لا يقبلها هذا الحقل.",
+  "Outside the possible range.": "خارج النطاق الممكن.",
+  "This question is not asked in this file now.": "هذا السؤال غير مطلوب في هذا الملف حالياً.",
+  "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.": "موقوف. لا يوجد تاريخ في النص، لذلك يُحفظ تاريخ أمس. يمكنك تصحيحه من الأدوية.",
+  "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.": "تم حفظ الباقي، لكن {n} مما قبلته لم يُحفظ. أدخله بنفسك في الملف."
 }

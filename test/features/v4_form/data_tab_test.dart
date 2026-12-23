@@ -106,6 +106,7 @@ Future<DataTabCubit> _pump(
   bool failFirst = false,
   List<DataEpisode>? episodes,
   bool canEdit = true,
+  Set<int> serverLeavesOpen = const {},
 }) async {
   final look = _looks.currentValue!;
   final size = Size(look.width, 1600);
@@ -117,7 +118,15 @@ Future<DataTabCubit> _pump(
     loadForm: (id) async {
       calls++;
       if (failFirst && calls == 1) throw Exception('offline');
-      return PatientForm.fromResponse(_form());
+      final raw = _form();
+      // The server locks a submitted episode's own sections.
+      if (episodes?.any((e) => e.id == id && !e.isOpen) ?? id == '3') {
+        for (final s in raw['data']['sections'] as List) {
+          s['locked'] =
+              s['scope_default'] != 'patient' && !serverLeavesOpen.contains(s['id']);
+        }
+      }
+      return PatientForm.fromResponse(raw);
     },
     episodes:
         episodes ??
@@ -239,6 +248,37 @@ void main() {
     await tester.tap(lab);
     await tester.pumpAndSettle();
     expect(canEdit(), isFalse);
+  }, variant: _looks);
+
+  testWidgets('after the submit, a section the server leaves open is '
+      'editable', (tester) async {
+    final cubit = await _pump(
+      tester,
+      episodes: const [DataEpisode(id: '7', name: 'AKI', isOpen: false)],
+      serverLeavesOpen: {50},
+    );
+    expect(cubit.canEditSection('7', '50'), isTrue);
+    expect(cubit.canEditSection('7', '6'), isFalse);
+    expect(cubit.isEpisodeLocked('7'), isTrue);
+    await tester.tap(find.text('AKI'));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('section-row-7-50'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('all-normal-50')), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('an episode ended without a submit is not locked', (
+    tester,
+  ) async {
+    final cubit = await _pump(
+      tester,
+      episodes: const [DataEpisode(id: '7', name: 'CKD', isOpen: false)],
+      serverLeavesOpen: {6, 40, 50},
+    );
+    expect(cubit.isEpisodeLocked('7'), isFalse);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
   }, variant: _looks);
 
   testWidgets('search jumps to the question', (tester) async {

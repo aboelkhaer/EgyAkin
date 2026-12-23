@@ -2,12 +2,17 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../data/browser_leave_warning.dart';
 import 'data_tab_cubit.dart';
 
 /// Asks before the route closes while [cubit] holds unsaved answers: all of
 /// them for the patient file, one section's for a section page. A null
 /// [cubit] (the Data tab was never opened) never asks. The desktop sidebar
 /// asks too before it closes the page.
+///
+/// Around a whole file it also covers leaving the app: the browser asks
+/// before the tab closes or refreshes, and on a phone the answers are saved
+/// when the app goes to the background, where the system may close it.
 class UnsavedChangesGuard extends StatefulWidget {
   const UnsavedChangesGuard({
     super.key,
@@ -31,14 +36,24 @@ class UnsavedChangesGuard extends StatefulWidget {
 }
 
 class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
+  BrowserLeaveWarning? _browser;
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // A section page sits over its file, which covers every section.
+    if (widget.section == null) {
+      _browser = BrowserLeaveWarning(() => mounted && _hasUnsaved);
+      if (!kIsWeb) _lifecycle = AppLifecycleListener(onPause: _saveAll);
+    }
     DesktopShellController.instance.addLeaveGuard(_sidebarGuard);
   }
 
   @override
   void dispose() {
+    _browser?.dispose();
+    _lifecycle?.dispose();
     DesktopShellController.instance.removeLeaveGuard(_sidebarGuard);
     super.dispose();
   }
@@ -47,6 +62,14 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
   /// every section's edits.
   Future<bool>? _sidebarGuard() =>
       mounted && widget.section == null && _hasUnsaved ? _confirm() : null;
+
+  void _saveAll() {
+    final cubit = widget.cubit;
+    if (!mounted || cubit == null || !_hasUnsaved) return;
+    for (final form in {cubit, ...widget.others}) {
+      if (!form.isClosed) unawaited(form.saveAll());
+    }
+  }
 
   bool get _hasUnsaved {
     final cubit = widget.cubit;

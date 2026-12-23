@@ -4,6 +4,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 import '../../../v4_patient_file/domain/patient_summary.dart';
 import '../../../v4_patient_file/presentation/widgets/summary_cards.dart';
+import '../../../v4_patient_api/patient_api_exception.dart';
 import '../../../v4_insights/data/insights_api.dart';
 import '../../../v4_insights/presentation/insights_widgets.dart';
 import '../../domain/completeness.dart';
@@ -55,7 +56,8 @@ class ReviewScreen extends StatefulWidget {
   final Future<CompletenessReport> Function() load;
   final void Function(String sectionId, String questionId) onGoToField;
 
-  /// Final submit; [withMissing] is true when issues were left.
+  /// Final submit; [withMissing] is true when issues were left. What it
+  /// throws is shown above the buttons, and the review stays.
   final Future<void> Function({required bool withMissing}) onSubmit;
 
   @override
@@ -65,6 +67,7 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   late Future<CompletenessReport> _report = _load();
   bool _submitting = false;
+  String? _submitError;
   List<SubmittedSection> _sections = const [];
   bool _sectionsAsked = false;
 
@@ -116,12 +119,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _submit(CompletenessReport report) async {
-    setState(() => _submitting = true);
+    if (_submitting) return;
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
     unawaited(
       AppAnalytics.track('final_submitted', {'with_missing': report.hasIssues}),
     );
     try {
       await widget.onSubmit(withMissing: report.hasIssues);
+    } catch (e) {
+      if (!mounted) return;
+      final offline =
+          e is PatientApiException && e.failure == PatientApiFailure.offline;
+      setState(() {
+        _submitError = offline
+            ? context.tr(
+                'The case was not submitted. Submitting needs internet.',
+              )
+            : (e is PatientApiException ? e.message : null) ??
+                  context.tr('The case was not submitted. Try again.');
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -162,6 +181,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             sections: _sections,
             calculated: widget.calculated,
             submitting: _submitting,
+            submitError: _submitError,
             onGoToField: widget.onGoToField,
             onSubmit: () => _submit(report),
             insights: ReviewWarning.criticalFirst([
@@ -197,6 +217,7 @@ class _ReviewBody extends StatelessWidget {
     required this.sections,
     required this.calculated,
     required this.submitting,
+    this.submitError,
     required this.onGoToField,
     required this.onSubmit,
     required this.insights,
@@ -220,6 +241,9 @@ class _ReviewBody extends StatelessWidget {
   final List<SubmittedSection> sections;
   final List<CalculatedValue> calculated;
   final bool submitting;
+
+  /// Why the last submit did not go through.
+  final String? submitError;
   final void Function(String sectionId, String questionId) onGoToField;
   final VoidCallback onSubmit;
 
@@ -326,6 +350,15 @@ class _ReviewBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 16),
+        if (submitError != null) ...[
+          NLNotice(
+            key: const ValueKey('review-submit-error'),
+            text: submitError!,
+            kind: NLNoticeKind.danger,
+            icon: Icons.error_outline_rounded,
+          ),
+          const SizedBox(height: 12),
+        ],
         if (report.hasIssues && first != null && firstSection != null) ...[
           NLPrimaryButton(
             key: const ValueKey('review-go-to-field'),
