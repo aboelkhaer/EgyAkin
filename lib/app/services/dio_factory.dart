@@ -17,6 +17,21 @@ class DioFactory {
   AppPreferences appPreferences;
   String? token;
 
+  /// A server that cannot be reached is given up on after this long, instead
+  /// of the system's own limit of a minute or more.
+  static const _connectTimeout = Duration(seconds: 20);
+
+  /// The generated client writes its own host in every address (and passes it
+  /// as the base): [ApiEndPoint.baseUrl] decides instead.
+  static void _useOneHost(RequestOptions options) {
+    final generated = options.baseUrl;
+    if (generated.isNotEmpty && options.path.startsWith('$generated/')) {
+      options.path =
+          ApiEndPoint.baseUrl + options.path.substring(generated.length);
+    }
+    options.baseUrl = ApiEndPoint.baseUrl;
+  }
+
   /// Avoid stacking multiple sign-in redirects from parallel `/user/me` 401s.
   static bool _handlingUserMeUnauthorized = false;
 
@@ -40,7 +55,9 @@ class DioFactory {
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
         token = await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
-        options.baseUrl = ApiEndPoint.baseUrl;
+        _useOneHost(options);
+        // The browser counts this limit until the whole answer is in.
+        if (!kIsWeb) options.connectTimeout ??= _connectTimeout;
         options.headers[accept] = applicationJson;
         options.headers[authorization] = 'Bearer $token';
         // Validation messages and `message` follow the app language.

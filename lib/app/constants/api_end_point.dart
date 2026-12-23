@@ -1,9 +1,18 @@
-class ApiEndPoint {
-  //! test url
-  static const baseUrl = 'https://test.egyakin.com';
+import 'package:flutter/foundation.dart';
 
-  //! production url
-  // static const baseUrl = 'https://api.egyakin.com';
+class ApiEndPoint {
+  /// The server every request goes to, and the only place that decides it:
+  /// `DioFactory` also points the generated client's requests here.
+  ///
+  /// Release builds use production and the others the test server, so a store
+  /// build cannot go out half on one and half on the other. To use another
+  /// server, pass for example `--dart-define=API_HOST=http://127.0.0.1:8000`.
+  static const baseUrl = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: kReleaseMode
+        ? 'https://api.egyakin.com'
+        : 'https://test.egyakin.com',
+  );
 
   // versioning
   static const versioning = 'v4';

@@ -18,11 +18,10 @@
 # - The API host is spread over two files (ApiEndPoint.baseUrl and the
 #   hand-maintained retrofit client api_services.g.dart). They are rewritten
 #   to the target host only for the build and restored right after.
-#   Mobile store build: nothing rewrites them for iOS or Android. Before a
-#   store build check by hand that ApiEndPoint.baseUrl
-#   (lib/app/constants/api_end_point.dart) and every URL in
-#   lib/app/api_services/api_services.g.dart point at the same production
-#   host: all v4 screens use ApiEndPoint.baseUrl, the older ones the client.
+#   Mobile builds need nothing: ApiEndPoint.baseUrl decides the host for every
+#   request (DioFactory points the client at it too), production in a release
+#   build and test.egyakin.com in the others. For a release build against
+#   another server pass --dart-define=API_HOST=https://test.egyakin.com
 # - The web build is Wasm (skwasm) plus the JavaScript (CanvasKit) fallback.
 #   main.dart.js, main.dart.mjs and main.dart.wasm are renamed with content
 #   hashes: Hostinger's CDN caches .js for 7 days whatever the origin says,
