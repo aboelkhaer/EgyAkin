@@ -35,11 +35,6 @@
 		</array>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
-		<key>NSAppTransportSecurity</key>
-		<dict>
-			<key>NSAllowsArbitraryLoads</key>
-			<true/>
-		</dict>
 		<key>NSCameraUsageDescription</key>
 		<string>EgyAkin uses the camera when you take a photo to send in a chat, or of a signed consent form, lab report or prescription to add to a patient file.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
@@ -79,7 +74,6 @@
 		<true/>
 		<key>UIBackgroundModes</key>
 		<array>
-			<string>fetch</string>
 			<string>remote-notification</string>
 		</array>
 		<key>UILaunchStoryboardName</key>

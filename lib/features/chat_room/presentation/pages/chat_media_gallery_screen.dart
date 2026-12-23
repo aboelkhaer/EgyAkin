@@ -592,7 +592,13 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
 
     final tapped = _images[index.clamp(0, _images.length - 1)];
     final isLocal = tapped.attachment.localFile != null;
-    final headers = allLocal ? null : await chatProtectedFileHeaders();
+    // A local file's path is not an address: it gets no headers anyway.
+    final headers = allLocal
+        ? null
+        : chatHeadersFor(
+            urls.where((u) => u.startsWith('http')),
+            await chatProtectedFileHeaders(),
+          );
     if (!mounted) return;
 
     Navigator.of(context).push(

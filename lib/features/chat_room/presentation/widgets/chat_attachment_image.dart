@@ -18,7 +18,40 @@ String resolveChatAttachmentUrl(String? raw) {
   return '${ApiEndPoint.baseUrl}/$url';
 }
 
-/// Headers required by `/api/v3/chat/files/{id}` signed URLs.
+/// Whether [url] is our own server, the only place the doctor's session may be
+/// sent to. A picture's address comes from a message, so it can be anything.
+/// [server] is where the app's own requests go.
+bool isOwnChatServer(String url, {String server = ApiEndPoint.baseUrl}) {
+  final target = Uri.tryParse(url);
+  if (target == null || !target.isAbsolute || target.userInfo.isNotEmpty) {
+    return false;
+  }
+  final own = Uri.parse(server);
+  if (target.scheme == own.scheme &&
+      target.host == own.host &&
+      target.port == own.port) {
+    return true;
+  }
+  // Production answers on two names, and a link carries the one its sender
+  // was on.
+  const production = {'api.egyakin.com', 'egyakin.com', 'www.egyakin.com'};
+  return target.scheme == 'https' &&
+      target.port == 443 &&
+      production.contains(own.host) &&
+      production.contains(target.host);
+}
+
+/// The headers of [chatProtectedFileHeaders] for [urls]: without the session
+/// when any of them is not on our own server.
+Map<String, String> chatHeadersFor(
+  Iterable<String> urls,
+  Map<String, String> headers,
+) => urls.every(isOwnChatServer)
+    ? headers
+    : ({...headers}..remove('Authorization'));
+
+/// Headers required by `/api/v3/chat/files/{id}` signed URLs. Send them
+/// through [chatHeadersFor].
 ///
 /// Even with `expires` + `signature` query params, the API expects:
 /// `Authorization: Bearer <token>` and an `Accept` header.
@@ -103,7 +136,9 @@ Future<File> downloadChatProtectedFile({
     if (existing != null) return existing;
   }
 
-  final headers = await chatProtectedFileHeaders(accept: accept);
+  final headers = chatHeadersFor([
+    url,
+  ], await chatProtectedFileHeaders(accept: accept));
   final dio = Dio(
     BaseOptions(
       connectTimeout: kIsWeb ? null : const Duration(seconds: 20),
@@ -396,7 +431,7 @@ class _ChatAttachmentImageState extends State<ChatAttachmentImage> {
       key: ValueKey('$_cacheKey-$_retry'),
       imageUrl: resolved,
       cacheKey: cacheKey,
-      httpHeaders: _headers,
+      httpHeaders: chatHeadersFor([resolved], _headers ?? const {}),
       // An <img> element can't send the Bearer header.
       imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
       width: w,
@@ -576,7 +611,7 @@ class _ChatAuthCachedImageState extends State<ChatAuthCachedImage> {
     return CachedNetworkImage(
       imageUrl: resolved,
       cacheKey: 'chat-auth:${resolved.hashCode}',
-      httpHeaders: _headers,
+      httpHeaders: chatHeadersFor([resolved], _headers ?? const {}),
       // An <img> element can't send the Bearer header.
       imageRenderMethodForWeb: ImageRenderMethodForWeb.HttpGet,
       width: widget.width,
