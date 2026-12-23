@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,7 +52,7 @@ class LocalizationService {
       } else {
         // Use device locale if no saved preference
         final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
-        if (_usedBefore(prefs)) {
+        if (await _usedBefore(prefs)) {
           // Phones report a country too (ar_EG), which never matched, so a
           // doctor who already uses the app has it in English: keep that.
           _currentLocale = supportedLocales.contains(deviceLocale)
@@ -71,9 +72,10 @@ class LocalizationService {
   }
 
   /// Whether someone already passed the welcome screens or signed in here.
-  bool _usedBefore(SharedPreferences prefs) =>
+  Future<bool> _usedBefore(SharedPreferences prefs) async =>
       (prefs.getBool(AppLocalStrings.isWelcomed) ?? false) ||
-      (prefs.getString(AppLocalStrings.keyToken) ?? '').isNotEmpty;
+      (await SessionVault.peek(prefs, AppLocalStrings.keyToken) ?? '')
+          .isNotEmpty;
 
   /// Lets a test start the service again.
   @visibleForTesting

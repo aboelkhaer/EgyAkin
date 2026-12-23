@@ -11,9 +11,7 @@ import '../../../../app/services/deep_link_handler.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
-import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
-import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -406,16 +404,15 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
-    // Center invite (P2-F8): sign up with the center, or join it when
-    // already signed in.
-    final centerToken = await CenterInviteLink.pending();
-    if (!mounted) return;
-    if (centerToken != null) {
-      if (!isAuth) {
+    // Center invite (P2-F8): sign up with the center. Signed in, the home
+    // screen asks whether to join it.
+    if (!isAuth) {
+      final centerToken = await CenterInviteLink.pending();
+      if (!mounted) return;
+      if (centerToken != null) {
         Navigator.pushReplacementNamed(context, AppRoutes.register);
         return;
       }
-      unawaited(_acceptCenterInvite(centerToken));
     }
 
     // A colleague's invite: sign up with it. Signed in, the home screen
@@ -444,21 +441,6 @@ class _SplashScreenState extends State<SplashScreen>
       Navigator.pushReplacementNamed(context, AppRoutes.signIn);
     } else {
       Navigator.pushReplacementNamed(context, AppRoutes.welcome);
-    }
-  }
-
-  Future<void> _acceptCenterInvite(String token) async {
-    if (!sl.isRegistered<CentersApi>()) return;
-    try {
-      await sl<CentersApi>().acceptCenterInvite(token);
-      await CenterInviteLink.clear();
-    } on PatientApiException catch (e) {
-      // Offline: try again on the next start. Anything else is final.
-      if (e.failure != PatientApiFailure.offline) {
-        await CenterInviteLink.clear();
-      }
-    } catch (_) {
-      await CenterInviteLink.clear();
     }
   }
 

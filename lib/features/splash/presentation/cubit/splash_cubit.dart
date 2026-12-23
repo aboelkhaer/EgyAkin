@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:egy_akin/app/services/idle_session.dart';
 import 'package:egy_akin/app/services/native_shared_auth.dart';
 import 'package:egy_akin/app/services/website_session/website_session.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -30,7 +31,10 @@ class SplashCubit extends SafeCubit<SplashState> {
         await sl<AppPreferences>().getBool(AppLocalStrings.isWelcomed) ?? false;
     // Web: one browser, one signed-in member on egyakin.com and /app.
     if (kIsWeb) {
-      final synced = await _syncWithWebsite(token);
+      final synced = await _endIdleSession(token)
+          ? (token: null, adopted: false)
+          : await _syncWithWebsite(token);
+      IdleSession.instance.touch();
       token = synced.token;
       if (synced.adopted && isWelcomed != true) {
         // A site member skips the first-run welcome and lands on home.
@@ -77,6 +81,31 @@ class SplashCubit extends SafeCubit<SplashState> {
       appFreeze,
       forceUpdate,
     ));
+  }
+
+  /// Web: nobody used the app in this browser for 12 hours, so its session
+  /// ends, before the website's own could be brought back with it. A doctor
+  /// who is signed in on the website stays: that session is a recent one.
+  Future<bool> _endIdleSession(String? token) async {
+    if (token == null || token.isEmpty || !IdleSession.instance.isOver) {
+      return false;
+    }
+    try {
+      final site = await fetchWebsiteStatus().timeout(
+        _websiteTimeout,
+        onTimeout: () => null,
+      );
+      if (site?.signedIn ?? false) return false;
+      await signOutOnServer(sl<SignOutUsecase>());
+      await clearChatSessionOnSignOut();
+    } catch (e) {
+      debugPrint('idle sign-out failed: ${e.runtimeType}');
+    }
+    final prefs = sl<AppPreferences>();
+    await prefs.removeDoctorData();
+    await prefs.removeData(AppLocalStrings.permissions);
+    PermissionHelper.clearCache();
+    return true;
   }
 
   /// Lines the app up with the website (see [decideWebSessionSync]): takes

@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
@@ -188,6 +189,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
 
     await signOutOnServer(_signOutUsecase);
     // Always clear local session — logout can 403 for blocked accounts.
+    await DoctorLeftovers.clearDrafts();
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

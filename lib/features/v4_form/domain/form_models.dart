@@ -198,6 +198,33 @@ class FormAnswer {
     );
   }
 
+  /// What the doctor put in, for keeping an unsaved answer: [fromJson] reads
+  /// it back. What only the server says about it is left out.
+  Map<String, dynamic> toJson() => {
+    'value': value,
+    'other': ?other,
+    'state': state,
+    'source': ?source,
+    if (!confirmed) 'confirmed': false,
+    'carried_from_episode_id': ?carriedFromEpisodeId,
+    'unit': ?unit,
+    'unit_status': ?unitStatus,
+    'other_codes': ?otherCodes,
+    if (autoCodes.isNotEmpty)
+      'auto_codes': [
+        for (final c in autoCodes)
+          {
+            'code': c.code,
+            'question_id': ?c.questionId,
+            'option': ?c.option,
+          },
+      ],
+    if (readingUnits case final units?)
+      'reading_units': [
+        for (final u in units) {'unit': u.unit, 'unit_status': u.status},
+      ],
+  };
+
   /// What a save sends for [answer] (null clears it). A choice question
   /// always says what its "Other" text is now, null included: the server
   /// keeps the stored text when the key is left out.

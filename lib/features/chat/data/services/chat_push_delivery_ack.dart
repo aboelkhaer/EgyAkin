@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:egy_akin/app/constants/api_end_point.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -11,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Backend contract:
 /// `POST /api/v3/chat/conversations/{context_id}/receipts/delivered?chat_type=…`
-/// with `Authorization: Bearer <token>` from SharedPreferences.
+/// with `Authorization: Bearer <token>` of the stored session.
 ///
 /// Must stay dependency-light — runs from the FCM background isolate where
 /// GetIt / DioFactory may not exist.
@@ -22,10 +23,14 @@ class ChatPushDeliveryAck {
   static const _dedupeWindow = Duration(seconds: 8);
 
   /// Call from: background handler, foreground push, notification tap, resume.
+  /// [background]: in the isolate a push starts, which lives on between pushes
+  /// and must read the settings again to see a sign-in or a sign-out.
   static Future<void> ackFromRemoteMessageData(
-    Map<String, dynamic> data,
-  ) async {
+    Map<String, dynamic> data, {
+    bool background = false,
+  }) async {
     try {
+      if (background) await (await SharedPreferences.getInstance()).reload();
       final normalized = _normalizeData(data);
 
       final chatType = _resolveChatType(normalized);
@@ -88,9 +93,10 @@ class ChatPushDeliveryAck {
 
       // Background isolate: read token from disk (no in-memory session).
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(AppLocalStrings.keyToken)?.trim() ?? '';
+      final token = (await SessionVault.peek(prefs, AppLocalStrings.keyToken))?.trim() ??
+              '';
       if (token.isEmpty) {
-        debugPrint('ChatPushDeliveryAck: no auth token in SharedPreferences');
+        debugPrint('ChatPushDeliveryAck: no session');
         return;
       }
 
@@ -202,7 +208,7 @@ class ChatPushDeliveryAck {
       final fromKey = int.tryParse(stored?.trim() ?? '');
       if (fromKey != null && fromKey > 0) return fromKey;
 
-      final raw = prefs.getString(AppLocalStrings.doctorData);
+      final raw = await SessionVault.peek(prefs, AppLocalStrings.doctorData);
       if (raw == null || raw.isEmpty) return null;
       final map = jsonDecode(raw);
       if (map is! Map) return null;

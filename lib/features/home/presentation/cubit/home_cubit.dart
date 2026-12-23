@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:carousel_slider/carousel_controller.dart';
+import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/network/api_error_handler.dart';
 import 'package:egy_akin/app/network/failure.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
@@ -1134,7 +1135,9 @@ class HomeCubit extends SafeCubit<HomeState> {
     }
   }
 
-  signOut() async {
+  /// [onPurpose] false: the session ended by itself, so answers the doctor had
+  /// not saved stay on the device for them.
+  Future<void> signOut({bool onPurpose = true}) async {
     final isBlockedAccount = state.maybeWhen(
       loaded: (
         homeData,
@@ -1158,7 +1161,7 @@ class HomeCubit extends SafeCubit<HomeState> {
       await signOutOnServer(_signOutUsecase);
     }
 
-    await _clearSignedInSession();
+    await _clearSignedInSession(onPurpose: onPurpose);
 
     // Drop stale home payload (e.g. isUserBlocked: true) from this singleton
     // cubit so the next login does not reopen the blocked dialog.
@@ -1184,7 +1187,8 @@ class HomeCubit extends SafeCubit<HomeState> {
     );
   }
 
-  Future<void> _clearSignedInSession() async {
+  Future<void> _clearSignedInSession({bool onPurpose = false}) async {
+    if (onPurpose) await DoctorLeftovers.clearDrafts();
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);

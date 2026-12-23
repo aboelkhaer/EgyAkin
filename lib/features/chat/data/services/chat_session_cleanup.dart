@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/features/chat/data/services/chat_archive_prefs.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_mute_prefs.dart';
@@ -52,5 +53,6 @@ Future<void> clearChatSessionOnSignOut() async {
     ChatMutePrefs.clearAll(),
     ChatPendingSendStore.instance.clearAll(),
     ChatVoicePlayedCache.clearAll(),
+    clearTempFilesOnSignOut(),
   ]);
 }

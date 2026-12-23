@@ -11,6 +11,7 @@ import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_notice.dart';
+import 'package:egy_akin/features/v4_centers/presentation/center_invite_question.dart';
 import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
@@ -170,8 +171,8 @@ void main() {
       String? t(String s) => CenterInviteLink.extractToken(Uri.parse(s));
       expect(t('https://egyakin.com/tools/invite/c7Jx2pQe9LmA'), 'c7Jx2pQe9LmA');
       expect(t('https://test.egyakin.com/tools/invite/abc_12'), 'abc_12');
-      expect(t('egyakin://center-invite/c7Jx2pQe9LmA'), 'c7Jx2pQe9LmA');
-      expect(t('egyakin:///center-invite/c7Jx2pQe9LmA'), 'c7Jx2pQe9LmA');
+      expect(t('egyakin://center-invite/c7Jx2pQe9LmA'), isNull);
+      expect(t('egyakin:///center-invite/c7Jx2pQe9LmA'), isNull);
       expect(t('https://evil.example/tools/invite/c7Jx2pQe9LmA'), isNull);
       expect(t('https://egyakin.com/invite/c7Jx2pQe9LmA'), isNull);
       expect(t('egyakin://invite/c7Jx2pQe9LmA'), isNull);
@@ -466,6 +467,55 @@ void main() {
     ) async {
       await pump(tester, AssistantBanner(api: _Api()));
       expect(find.byType(NLNotice), findsNothing);
+    }, variant: looks);
+
+    Future<void> ask(WidgetTester tester, _Api api) async {
+      await CenterInviteLink.store('c7Jx2pQe9LmA');
+      await pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => askToJoinCenter(context, api),
+            child: const Text('go'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an invite joins only when the doctor says so', (tester) async {
+      final api = _Api();
+      await ask(tester, api);
+      expect(find.byKey(const ValueKey('center-invite-question')), findsOne);
+      expect(api.calls.where((c) => c.startsWith('accept')), isEmpty);
+      await tester.tap(find.byKey(const ValueKey('center-invite-not-now')));
+      await tester.pumpAndSettle();
+      expect(api.calls.where((c) => c.startsWith('accept')), isEmpty);
+      expect(await CenterInviteLink.pending(), isNull);
+
+      await ask(tester, api);
+      await tester.tap(find.byKey(const ValueKey('center-invite-join')));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(api.calls.last, 'accept:c7Jx2pQe9LmA');
+      expect(await CenterInviteLink.pending(), isNull);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    }, variant: looks);
+
+    testWidgets('a dead invite asks nothing, no answer keeps it', (
+      tester,
+    ) async {
+      final api = _Api()..inviteStatus = 500;
+      await ask(tester, api);
+      expect(find.byKey(const ValueKey('center-invite-question')), findsNothing);
+      expect(await CenterInviteLink.pending(), isNotNull);
+      api.inviteStatus = 404;
+      await ask(tester, api);
+      expect(find.byKey(const ValueKey('center-invite-question')), findsNothing);
+      expect(await CenterInviteLink.pending(), isNull);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
     }, variant: looks);
 
     testWidgets('invite shows the locked center and who invited', (

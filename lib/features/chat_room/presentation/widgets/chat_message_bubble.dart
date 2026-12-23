@@ -2057,7 +2057,13 @@ class _ImageAttachmentGrid extends StatelessWidget {
 
     final tapped = attachments[index.clamp(0, attachments.length - 1)];
     final isLocal = tapped.localFile != null;
-    final headers = allLocal ? null : await chatProtectedFileHeaders();
+    // A local file's path is not an address: it gets no headers anyway.
+    final headers = allLocal
+        ? null
+        : chatHeadersFor(
+            urls.where((u) => u.startsWith('http')),
+            await chatProtectedFileHeaders(),
+          );
     if (!context.mounted) return;
 
     // Soft-reload on RouteAware didPopNext wipes lagging reactions — mark this

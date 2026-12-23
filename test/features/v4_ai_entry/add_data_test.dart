@@ -260,6 +260,40 @@ void main() {
     expect(api.inputs.single.saveFiles, isTrue);
   });
 
+  testWidgets('picked copies stay for a retry and go with the sheet', (
+    tester,
+  ) async {
+    final api = _Api()..fail = true;
+    final deleted = <String>[];
+    AddDataSheet sheet() => AddDataSheet(
+      api: api,
+      patientId: '45',
+      option: AddDataOption.photos,
+      store: MemoryPendingAiDraftStore(),
+      recorder: _Recorder.new,
+      picker: _Picker(),
+      deleteCopies: (files) async => deleted.addAll(files.map((f) => f.path)),
+    );
+    await _pump(tester, Scaffold(body: sheet()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-send')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-data-retry')), findsOneWidget);
+    expect(deleted, isEmpty);
+
+    // Sent again, and the sheet closed meanwhile: only after the answer.
+    api
+      ..fail = false
+      ..hold = Completer<void>();
+    await tester.tap(find.byKey(const ValueKey('add-data-retry')));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    expect(deleted, isEmpty);
+    api.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(deleted, ['photo0.jpg', 'photo1.jpg']);
+  });
+
   testWidgets('a failed read changes nothing and can be retried', (
     tester,
   ) async {

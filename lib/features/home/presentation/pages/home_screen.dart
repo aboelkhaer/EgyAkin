@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/v4_centers/presentation/center_invite_question.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -303,6 +305,7 @@ class _HomeScreenState extends State<HomeScreen>
           ChatPushNavigation.flushPendingWithRetries();
           _checkPendingInviteConsultation();
           unawaited(_acceptDoctorInvite());
+          unawaited(_askCenterInvite());
         } else if (_deepLinkRetryCount < 5) {
           _deepLinkRetryCount++;
           Future.delayed(const Duration(seconds: 2), () {
@@ -313,6 +316,11 @@ class _HomeScreenState extends State<HomeScreen>
         }
       }
     });
+  }
+
+  Future<void> _askCenterInvite() async {
+    if (!sl.isRegistered<CentersApi>()) return;
+    await askToJoinCenter(context, sl<CentersApi>());
   }
 
   /// A colleague's invite opened before a first Google or Apple sign-in.

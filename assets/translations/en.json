@@ -2523,5 +2523,13 @@
   "Keyboard": "Keyboard",
   "Emoji": "Emoji",
   "Attach": "Attach",
-  "Record a voice message": "Record a voice message"
+  "Record a voice message": "Record a voice message",
+  "Answers you had not saved are back. Check them, then save.": "Answers you had not saved are back. Check them, then save.",
+  "Some of your unsaved answers were left out: they were changed or locked meanwhile.": "Some of your unsaved answers were left out: they were changed or locked meanwhile.",
+  "Remove them": "Remove them",
+  "You were signed out because the app was not used for 12 hours.": "You were signed out because the app was not used for 12 hours.",
+  "Join this center?": "Join this center?",
+  "You were invited to a center.": "You were invited to a center.",
+  "You joined the center.": "You joined the center.",
+  "Could not join the center.": "Could not join the center."
 }

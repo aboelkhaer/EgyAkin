@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/functions/permission_refused.dart';
 import 'dart:io';
 
@@ -96,7 +97,7 @@ class _RecordScreenState extends State<RecordScreen> {
     _playerStateSub?.cancel();
     _recordTimer?.cancel();
     _player.dispose();
-    _recorder.dispose();
+    unawaited(_recorder.dispose().whenComplete(_deleteRecording));
     super.dispose();
   }
 
@@ -158,7 +159,10 @@ class _RecordScreenState extends State<RecordScreen> {
 
     await WakelockPlus.enable();
 
-    if (!mounted) return;
+    if (!mounted) {
+      if (path.isNotEmpty) unawaited(deleteTempCopies([File(path)]));
+      return;
+    }
     setState(() {
       _isRecording = true;
       _isRecordPaused = false;
@@ -234,9 +238,17 @@ class _RecordScreenState extends State<RecordScreen> {
     });
   }
 
+  /// The recording has the patient in it: gone once it was used or given up.
+  Future<void> _deleteRecording() async {
+    final path = _recordFilePath;
+    if (path == null || path.isEmpty) return;
+    await deleteTempCopies([File(path)]);
+  }
+
   Future<void> _reRecord() async {
     await _player.stop();
     await _player.seek(Duration.zero);
+    unawaited(_deleteRecording());
     if (!mounted) return;
     context.read<RecordCubit>().resetAnalysis();
     setState(() {

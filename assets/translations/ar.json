@@ -2537,5 +2537,13 @@
   "Keyboard": "لوحة المفاتيح",
   "Emoji": "رموز تعبيرية",
   "Attach": "إرفاق",
-  "Record a voice message": "تسجيل رسالة صوتية"
+  "Record a voice message": "تسجيل رسالة صوتية",
+  "Answers you had not saved are back. Check them, then save.": "رجعت الإجابات التي لم تحفظها. راجعها ثم احفظ.",
+  "Some of your unsaved answers were left out: they were changed or locked meanwhile.": "لم ترجع بعض إجاباتك غير المحفوظة لأنها تغيّرت أو أُغلقت في هذه الأثناء.",
+  "Remove them": "إزالتها",
+  "You were signed out because the app was not used for 12 hours.": "تم تسجيل خروجك لأن التطبيق لم يُستخدم لمدة 12 ساعة.",
+  "Join this center?": "هل تنضم إلى هذا المركز؟",
+  "You were invited to a center.": "تمت دعوتك إلى مركز.",
+  "You joined the center.": "انضممت إلى المركز.",
+  "Could not join the center.": "تعذّر الانضمام إلى المركز."
 }
