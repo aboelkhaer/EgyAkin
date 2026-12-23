@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -9,13 +10,18 @@ import 'force_update_dialog.dart';
 class StoreVersionLookup {
   StoreVersionLookup._();
 
+  /// For tests: answers in place of the stores.
+  @visibleForTesting
+  static Future<StoreVersionInfo?> Function()? testAnswer;
+
   static Future<StoreVersionInfo?> fetch({required bool isAndroid}) async {
+    if (testAnswer != null) return testAnswer!();
     try {
       final packageInfo = await PackageInfo.fromPlatform();
       if (isAndroid) {
-        return _fetchAndroid(packageInfo.packageName);
+        return await _fetchAndroid(packageInfo.packageName);
       }
-      return _fetchIos(packageInfo.packageName);
+      return await _fetchIos(packageInfo.packageName);
     } catch (e) {
       return null;
     }

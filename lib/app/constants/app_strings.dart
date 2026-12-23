@@ -20,7 +20,6 @@ class AppStrings {
   // static const String initialEmail = '';
   // static const String initialPassword = '';
 
-  static const int splashDelay = 1;
   static const int snackBarDelay = 2;
   /// No wait: requests used to be held back 0.3 seconds. Zero keeps the short
   /// gap in which a screen can show its loading state first.

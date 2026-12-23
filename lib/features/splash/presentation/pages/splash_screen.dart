@@ -38,7 +38,21 @@ class _SplashScreenState extends State<SplashScreen>
   bool _restoringConnectivity = false;
 
   bool _settingsReady = false;
+  bool _connectionChecked = false;
+
+  /// The store check: the first screen waits this long for it. An answer that
+  /// comes later still shows the update dialog, over the screen that is open.
+  static const _updateCheckCap = Duration(seconds: 3);
+  late final Future<void> _updateCheck;
+  Timer? _updateCheckTimer;
   bool _updateCheckDone = false;
+  bool _updateCheckCapReached = false;
+
+  /// An administrator turned the forced update on: wait for the full check.
+  bool _serverForcesUpdate = false;
+
+  /// Completes when this screen is gone.
+  final Completer<void> _left = Completer<void>();
   bool _forceUpdateRequired = false;
   bool _forceUpdateDialogShown = false;
   bool _appFreeze = false;
@@ -85,52 +99,62 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _introController.forward();
-    _bootstrap();
-  }
-
-  Future<void> _bootstrap() async {
-    await _checkConnection();
-    await checkForUpdates();
+    _updateCheckTimer = Timer(_updateCheckCap, () {
+      _updateCheckCapReached = true;
+      unawaited(_tryProceed());
+    });
+    // Side by side with the settings call of [SplashCubit].
+    _updateCheck = checkForUpdates();
+    unawaited(_checkConnection());
   }
 
   @override
   void dispose() {
     _stopConnectivityWatch();
+    _updateCheckTimer?.cancel();
     _introController.dispose();
+    _left.complete();
     super.dispose();
   }
 
   Future<void> checkForUpdates() async {
     await getCurrentVersion();
-    if (currentUserVersion.isNotEmpty) {
-      await sl<AppPreferences>().setData('userAppVersion', currentUserVersion);
-    }
-
-    if (!mounted) return;
 
     try {
+      if (currentUserVersion.isNotEmpty) {
+        await sl<AppPreferences>().setData('userAppVersion', currentUserVersion);
+      }
       // No store builds on web — always the latest deployed version.
       if (kIsWeb) return;
-      if (Theme.of(context).platform == TargetPlatform.android) {
+      if (defaultTargetPlatform == TargetPlatform.android) {
         await _checkForAndroidUpdate();
-      } else if (Theme.of(context).platform == TargetPlatform.iOS) {
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         await _checkForiOSUpdate();
       }
     } finally {
-      if (mounted) {
-        _updateCheckDone = true;
+      _updateCheckDone = true;
+      if (_hasNavigated) {
+        unawaited(_showLateForceUpdate());
+      } else {
         await _tryProceed();
       }
     }
   }
 
+  /// The store answered after the app had moved on.
+  Future<void> _showLateForceUpdate() async {
+    if (!_forceUpdateRequired || _forceUpdateDialogShown) return;
+    await _left.future;
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    await _promptUpdate(context);
+  }
+
   Future<void> getCurrentVersion() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
-      if (!mounted) return;
-      setState(() {
-        currentUserVersion = packageInfo.version;
-      });
+      currentUserVersion = packageInfo.version;
+      if (mounted) setState(() {});
     } catch (e) {
       debugPrint('Failed to get package info: $e');
     }
@@ -197,8 +221,9 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _showForceUpdateIfNeeded() async {
     if (!mounted || _forceUpdateDialogShown) return;
 
-    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
-    await _ensureStoreVersionLoaded(isAndroid: isAndroid);
+    await _ensureStoreVersionLoaded(
+      isAndroid: defaultTargetPlatform == TargetPlatform.android,
+    );
     if (!mounted) return;
 
     // Never block users when their installed version is already >= store.
@@ -208,6 +233,12 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
+    await _promptUpdate(context);
+  }
+
+  Future<void> _promptUpdate(BuildContext context) async {
+    if (_forceUpdateDialogShown) return;
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     _forceUpdateDialogShown = true;
     unawaited(AppAnalytics.track('app_update_prompted'));
     await showForceUpdateDialog(
@@ -229,10 +260,14 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _checkConnection() async {
     final networkInfo = connectionProbe();
     _isConnected = await networkInfo.isConnected;
-    if (mounted) setState(() {});
+    _connectionChecked = true;
+    if (!mounted) return;
+    setState(() {});
     if (!_isConnected) {
       _startConnectivityWatch(networkInfo);
+      return;
     }
+    await _tryProceed();
   }
 
   void _startConnectivityWatch(NetworkInfo networkInfo) {
@@ -282,10 +317,10 @@ class _SplashScreenState extends State<SplashScreen>
 
     // Backend force_update only applies when the store version is actually newer.
     if (isForceUpdate && !kIsWeb) {
-      _storeUrl ??= Theme.of(context).platform == TargetPlatform.android
-          ? kAndroidPlayStoreUrl
-          : kIosAppStoreUrl;
-      final isAndroid = Theme.of(context).platform == TargetPlatform.android;
+      _serverForcesUpdate = true;
+      await _updateCheck;
+      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+      _storeUrl ??= isAndroid ? kAndroidPlayStoreUrl : kIosAppStoreUrl;
       await _ensureStoreVersionLoaded(isAndroid: isAndroid);
       _forceUpdateRequired = _isStoreNewerThanCurrent();
     }
@@ -296,7 +331,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _tryProceed() async {
     if (!mounted || _hasNavigated) return;
-    if (!_settingsReady || !_updateCheckDone) return;
+    if (!_settingsReady || !_connectionChecked) return;
+    if (!_updateCheckDone &&
+        (_serverForcesUpdate || !_updateCheckCapReached)) {
+      return;
+    }
 
     if (_appFreeze) {
       if (!_appFreezeDialogShown) {
@@ -332,6 +371,7 @@ class _SplashScreenState extends State<SplashScreen>
     _hasNavigated = true;
 
     final deepLinkHandler = DeepLinkHandler();
+    await deepLinkHandler.initialLinkRead;
     final hasPendingDeepLink = deepLinkHandler.hasPendingDeepLink();
     final inviteToken =
         await deepLinkHandler.getPendingInviteToken(clear: false);

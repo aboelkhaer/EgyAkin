@@ -614,6 +614,14 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       await getUpdateMessageStatusFromLocal();
 
+      // Side by side with /user/me; its answer is still applied after it.
+      // Normal users have no dashboard.
+      final early = hideClinicalTabs
+          ? null
+          : _getHomeUsecase.execute(NoParams());
+      // Dropped when the account turns out to be signed out or a normal user.
+      early?.ignore();
+
       // Always refresh account state via /user/me (works for normal + clinical,
       // and still works when the account is blocked).
       final meOk = await _fetchAndApplyUserMe();
@@ -634,7 +642,7 @@ class HomeCubit extends Cubit<HomeState> {
         return;
       }
 
-      final result = await _getHomeUsecase.execute(NoParams());
+      final result = await (early ?? _getHomeUsecase.execute(NoParams()));
 
       await result.fold<Future<void>>(
         (l) async {

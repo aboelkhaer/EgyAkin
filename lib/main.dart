@@ -129,10 +129,12 @@ void main() async {
     debugPrint('diInit failed at startup: $e');
   }
 
+  // Not awaited: the first screen does not need it. What happens meanwhile is
+  // kept and sent when it is ready.
+  unawaited(_initAnalytics());
+
   // Load saved language + translations before first frame so splash
   // does not briefly show English keys.
-  await _initAnalytics();
-
   try {
     await LocalizationService.instance.initialize().timeout(
       const Duration(seconds: 5),

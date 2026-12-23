@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -117,5 +120,41 @@ void main() {
     await AppAnalytics.identify(5);
     await AppAnalytics.tab('home');
     await AppAnalytics.reset();
+  });
+
+  // Needs --dart-define=POSTHOG_STAGING=true: other test builds send nothing.
+  testWidgets(
+    'what happens while PostHog starts is sent after it, in order',
+    (tester) async {
+      final calls = <String>[];
+      final setUp = Completer<void>();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('posthog_flutter'),
+        (call) async {
+          if (call.method == 'setup') await setUp.future;
+          calls.add('${call.method} ${call.arguments}');
+          return null;
+        },
+      );
+      final started = AppAnalytics.init(apiBaseUrl: 'https://test.egyakin.com');
+      await AppAnalytics.screen('/');
+      await AppAnalytics.track('app_update_prompted');
+      expect(calls, isEmpty);
+      setUp.complete();
+      await started;
+      expect(calls.first, startsWith('setup'));
+      final sent = calls.where((c) => c.startsWith('buildEvent')).toList();
+      expect(sent, hasLength(2));
+      expect(sent.last, contains('app_update_prompted'));
+    },
+    skip: !const bool.fromEnvironment('POSTHOG_STAGING'),
+  );
+
+  test('a build that sends nothing drops them', () async {
+    if (const bool.fromEnvironment('POSTHOG_STAGING')) return;
+    final started = AppAnalytics.init(apiBaseUrl: 'https://test.egyakin.com');
+    await AppAnalytics.screen('/');
+    await started;
+    expect(AppAnalytics.isEnabled, isFalse);
   });
 }
