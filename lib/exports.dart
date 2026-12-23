@@ -73,7 +73,6 @@ export 'package:egy_akin/features/authentication/presentation/cubit/authenticati
 export 'package:egy_akin/features/authentication/presentation/widgets/auth_image.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/dont_have_an_account_line.dart';
 export 'package:egy_akin/features/authentication/domain/usecases/sign_in_usecase.dart';
-export 'package:flutter_pw_validator/flutter_pw_validator.dart';
 export 'package:egy_akin/features/authentication/presentation/widgets/already_have_an_account_line.dart';
 export 'package:egy_akin/app/shared/widgets/custom_circular_progress_indicator.dart';
 export 'package:egy_akin/app/shared/widgets/load_error_view.dart';

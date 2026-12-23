@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'dart:convert';
 
@@ -109,6 +110,12 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
+  void _openCommunityRules(BuildContext context) =>
+      unawaited(Agreements.show(context, Agreement.communityRules));
+
+  void _openDeleteAccount() =>
+      navigatorKey.currentState?.pushNamed(AppRoutes.deleteAccount);
+
   void _openPrivacyPolicy(BuildContext context) {
     launchURL(
       url: 'https://egyakin.com/policy',
@@ -193,6 +200,8 @@ class _MoreScreenState extends State<MoreScreen> {
         onBlockedUsers: () =>
             navigatorKey.currentState?.pushNamed(AppRoutes.blockedUsers),
         onPrivacyPolicy: () => _openPrivacyPolicy(context),
+        onCommunityRules: () => _openCommunityRules(context),
+        onDeleteAccount: _openDeleteAccount,
         onContactUs: () =>
             navigatorKey.currentState?.pushNamed(AppRoutes.contactUs),
         onAboutUs: () => navigatorKey.currentState?.pushNamed(AppRoutes.aboutUs),
@@ -386,6 +395,24 @@ class _MoreScreenState extends State<MoreScreen> {
                             title: context.tr(AppStrings.privacyPolicy),
                             subtitle: context.tr(AppStrings.legalInformation),
                             onTap: () => _openPrivacyPolicy(context),
+                          ),
+                          _MoreDivider(isDark: isDark),
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFF6A6470),
+                            icon: Icons.gavel_rounded,
+                            title: context.tr(AppStrings.communityRules),
+                            subtitle: context.tr(AppStrings.communityRulesHint),
+                            onTap: () => _openCommunityRules(context),
+                          ),
+                          _MoreDivider(isDark: isDark),
+                          _MoreTile(
+                            isDark: isDark,
+                            iconBg: const Color(0xFFD23A4E),
+                            icon: Icons.delete_outline_rounded,
+                            title: context.tr(AppStrings.deleteAccount),
+                            subtitle: context.tr(AppStrings.deleteAccountRow),
+                            onTap: _openDeleteAccount,
                           ),
                         ],
                       ),

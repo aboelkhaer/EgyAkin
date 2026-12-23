@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -7,6 +8,7 @@ import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../community_moderation/presentation/community_moderation.dart';
 import '../../../v4_centers/data/centers_api.dart';
 import '../../data/doctor_papers_api.dart';
 import '../../data/doctor_profile_api.dart';
@@ -318,6 +320,19 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           icon: Icons.badge_outlined,
           label: context.tr('Contact and account details'),
           onTap: () => unawaited(_links.openDoctor(p.id, accountDetails: true)),
+        ),
+      if (!p.isMe)
+        ProfileMenuAction(
+          key: 'report',
+          icon: Icons.flag_outlined,
+          label: context.tr(AppStrings.reportDoctor),
+          onTap: () => unawaited(
+            onModerationSelected(
+              context,
+              kReportMenuValue,
+              ModerationTarget.ofDoctor(p.id, p.header.fullName),
+            ),
+          ),
         ),
     ];
   }

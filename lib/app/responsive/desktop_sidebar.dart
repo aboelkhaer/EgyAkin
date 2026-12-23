@@ -73,6 +73,7 @@ class DesktopSidebar extends StatelessWidget {
     AppRoutes.aboutUs: DesktopDestination.profile,
     AppRoutes.contactUs: DesktopDestination.profile,
     AppRoutes.blockedUsers: DesktopDestination.profile,
+    AppRoutes.deleteAccount: DesktopDestination.profile,
     AppRoutes.gfrCalculator: DesktopDestination.gfrCalculator,
     AppRoutes.consultation: DesktopDestination.consultations,
     AppRoutes.consultationDetails: DesktopDestination.consultations,

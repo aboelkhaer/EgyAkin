@@ -60,6 +60,7 @@ void main() {
   ) async {
     final cubit = await _pump(tester);
     expect(find.text(AppStrings.researchDetails), findsNothing);
+    expect(find.text(AppStrings.deleteAccount), findsOneWidget);
     expect(_canSave(tester), isFalse);
 
     await tester.enterText(find.byType(TextFormField).first, 'Ahmed');

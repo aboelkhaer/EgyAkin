@@ -26,7 +26,12 @@ class DesktopSettingsView extends StatelessWidget {
     required this.versionLabel,
     this.onCalculators,
     this.onNotifications,
+    this.onCommunityRules,
+    this.onDeleteAccount,
   });
+
+  final VoidCallback? onCommunityRules;
+  final VoidCallback? onDeleteAccount;
 
   /// Settings → Notifications (v4, spec 5.9); null hides it.
   final VoidCallback? onNotifications;
@@ -128,6 +133,24 @@ class DesktopSettingsView extends StatelessWidget {
           subtitle: context.tr(AppStrings.legalInformation),
           onTap: onPrivacyPolicy,
         ),
+        if (onCommunityRules != null)
+          SettingsRow(
+            key: const ValueKey('settings-community-rules'),
+            color: const Color(0xFF6A6470),
+            icon: Icons.gavel_rounded,
+            title: context.tr(AppStrings.communityRules),
+            subtitle: context.tr(AppStrings.communityRulesHint),
+            onTap: onCommunityRules!,
+          ),
+        if (onDeleteAccount != null)
+          SettingsRow(
+            key: const ValueKey('settings-delete-account'),
+            color: const Color(0xFFD23A4E),
+            icon: Icons.delete_outline_rounded,
+            title: context.tr(AppStrings.deleteAccount),
+            subtitle: context.tr(AppStrings.deleteAccountRow),
+            onTap: onDeleteAccount!,
+          ),
       ],
     );
 

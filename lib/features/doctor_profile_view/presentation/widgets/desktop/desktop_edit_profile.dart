@@ -1,7 +1,6 @@
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
-import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
@@ -105,19 +104,11 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
                 const SizedBox(height: AppSpace.xl),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AdminOnlyBadge(
-                    badgeText: context.tr(AppStrings.forMoatzOnly),
-                    fontSize: 10,
-                    badgePadding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    child: AppButton(
-                      label: context.tr(AppStrings.deleteAccount),
-                      icon: Icons.delete_outline_rounded,
-                      variant: AppButtonVariant.danger,
-                      onPressed: widget.onDeleteAccount,
-                    ),
+                  child: AppButton(
+                    label: context.tr(AppStrings.deleteAccount),
+                    icon: Icons.delete_outline_rounded,
+                    variant: AppButtonVariant.danger,
+                    onPressed: widget.onDeleteAccount,
                   ),
                 ),
               ],

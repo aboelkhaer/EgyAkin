@@ -6,7 +6,6 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  let gcmMessageIDKey = "gcm.message_id"
   private static let coldStartPushKey = "egyakin_cold_start_push_userinfo"
   private static let coldStartPushTsKey = "egyakin_cold_start_push_ts"
   /// Readable from Flutter SharedPreferences (keys are prefixed with `flutter.`).
@@ -174,7 +173,6 @@ import UserNotifications
       defaults.set(json, forKey: flutterColdStartJsonKey)
       defaults.set(now, forKey: flutterColdStartTsKey)
       defaults.synchronize()
-      print("EgyAkin stored cold-start push for Dart (\(serializable.keys.count) keys)")
     }
   }
 
@@ -232,11 +230,6 @@ import UserNotifications
     // Required when method swizzling is disabled / for analytics handoff.
     Messaging.messaging().appDidReceiveMessage(userInfo)
 
-    if let messageID = userInfo[gcmMessageIDKey] {
-      print("Message ID: \(messageID)")
-    }
-    print(userInfo)
-
     super.application(
       application,
       didReceiveRemoteNotification: userInfo,
@@ -289,8 +282,6 @@ import UserNotifications
 
 extension AppDelegate: MessagingDelegate {
   func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-    print("Firebase registration token: \(String(describing: fcmToken))")
-
     let dataDict: [String: String] = ["token": fcmToken ?? ""]
     NotificationCenter.default.post(
       name: Notification.Name("FCMToken"),

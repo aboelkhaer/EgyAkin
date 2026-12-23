@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -60,6 +61,7 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
   }
 
   Future<void> _openVoice(OutcomeCubit outcomeCubit) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.voiceRecord,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -152,6 +153,14 @@ class _ShareCasePageState extends State<ShareCasePage> {
   }
 
   final _topKey = GlobalKey();
+
+  Future<void> _post() async {
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
+      return;
+    }
+    await _cubit.post(_text.written.sent);
+  }
 
   Future<void> _leave() async {
     if (_cubit.state.posting) return;
@@ -496,7 +505,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
               loading: state.posting,
               loadingLabel: context.tr('Posting'),
               onPressed: state.canPost && _textFits
-                  ? () => unawaited(_cubit.post(_text.written.sent))
+                  ? () => unawaited(_post())
                   : null,
             ),
           ),

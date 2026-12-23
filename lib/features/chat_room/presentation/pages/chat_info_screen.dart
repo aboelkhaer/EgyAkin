@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'dart:io';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 
@@ -207,6 +208,14 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
     if (t != ChatApiType.private) return null;
     return widget.contextId;
   }
+
+  void _reportPeer() => unawaited(
+        onModerationSelected(
+          context,
+          kReportMenuValue,
+          ModerationTarget.ofDoctor(_peerUserId, widget.displayName),
+        ),
+      );
 
   Future<void> _toggleBlockPeer() async {
     final peerId = _peerUserId;
@@ -1198,6 +1207,45 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                       ),
                     ),
                     if (!widget.isGroup && _peerUserId != null) ...[
+                      SizedBox(height: 12.h),
+                      _Card(
+                        surface: surface,
+                        isDark: isDark,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            key: const ValueKey('chat-info-report'),
+                            onTap: _reportPeer,
+                            borderRadius: BorderRadius.circular(12.r),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14.w,
+                                vertical: 12.h,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.flag_outlined,
+                                    color: sub,
+                                    size: 20.sp,
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: Text(
+                                      context.tr(AppStrings.reportDoctor),
+                                      style: TextStyle(
+                                        color: title,
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       SizedBox(height: 12.h),
                       ValueListenableBuilder<int>(
                         valueListenable:

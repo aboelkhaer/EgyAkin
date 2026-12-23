@@ -429,9 +429,7 @@ class AddDataBanner extends StatelessWidget {
                   style: type.label.copyWith(color: c.text),
                 ),
                 Text(
-                  context.tr(
-                    'Record, take photos or paste notes. Name and IDs are never sent.',
-                  ),
+                  context.tr(AppStrings.aiCardHint),
                   style: type.small.copyWith(fontSize: 12, color: c.muted),
                 ),
               ],

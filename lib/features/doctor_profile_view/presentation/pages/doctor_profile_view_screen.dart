@@ -1,6 +1,5 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
-import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/desktop/desktop_edit_profile.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynamic_profile_edit_fields.dart';
@@ -74,15 +73,8 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
     }
   }
 
-  bool _canDeleteAccount(DoctorModel doctor) =>
-      doctor.email.toString() == 'moatz2163@gmail.com';
-
-  void _showDeleteAccountNotice() {
-    customSnackBar(
-      context: context,
-      message: context.tr(AppStrings.thirtyDaysToDeleteYourAccount),
-    );
-  }
+  void _openDeleteAccount() =>
+      navigatorKey.currentState?.pushNamed(AppRoutes.deleteAccount);
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +160,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         isSaving: isUpdating || isSubmit,
                         onSave: () => _save(cubit),
                         onCancel: _leave,
-                        onDeleteAccount: _canDeleteAccount(currentDoctorModel)
-                            ? _showDeleteAccountNotice
-                            : null,
+                        onDeleteAccount: _openDeleteAccount,
                       );
                     }
                     if (isUpdating) {
@@ -537,27 +527,12 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                   ),
                                 ],
                                 SizedBox(height: 20.h),
-                                if (_canDeleteAccount(currentDoctorModel)) ...[
-                                  AdminOnlyBadge(
-                                    badgeText:
-                                        context.tr(AppStrings.forMoatzOnly),
-                                    style: BadgeStyle.premium,
-                                    glowEffect: true,
-                                    pulseAnimation: true,
-                                    fontSize: 8.sp,
-                                    badgePadding: EdgeInsets.symmetric(
-                                      horizontal: 5.w,
-                                      vertical: 1.h,
-                                    ),
-                                    child: _DangerButton(
-                                      isDark: isDark,
-                                      label:
-                                          context.tr(AppStrings.deleteAccount),
-                                      onTap: _showDeleteAccountNotice,
-                                    ),
-                                  ),
-                                  SizedBox(height: 12.h),
-                                ],
+                                _DangerButton(
+                                  isDark: isDark,
+                                  label: context.tr(AppStrings.deleteAccount),
+                                  onTap: _openDeleteAccount,
+                                ),
+                                SizedBox(height: 12.h),
                                 SizedBox(height: 70.h),
                               ],
                             ),

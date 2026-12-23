@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/presentation/widgets/show_block_user_dialog.dart';
+import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/features/community_moderation/data/community_report_api.dart';
 import 'package:egy_akin/features/community_moderation/presentation/report_sheet.dart';
@@ -13,7 +14,8 @@ import '../../../exports.dart';
 const String kReportMenuValue = 'Report';
 const String kBlockMenuValue = 'Block';
 
-/// Someone else's post, comment or reply: what Report and Block act on.
+/// Someone else's post, comment, message or profile: what Report and Block
+/// act on.
 class ModerationTarget {
   const ModerationTarget({
     required this.type,
@@ -49,6 +51,36 @@ class ModerationTarget {
     currentDoctor,
   );
 
+  /// Null for the doctor's own message, and for one that is deleted, a
+  /// system line, or not on the server yet.
+  static ModerationTarget? ofMessage(ChatMessageItem message) {
+    final id = int.tryParse(message.id);
+    if (id == null ||
+        id <= 0 ||
+        message.isOutgoing ||
+        message.isDeleted ||
+        message.isSystem) {
+      return null;
+    }
+    return ModerationTarget(
+      type: ReportItemType.chatMessage,
+      id: id,
+      authorId: message.senderId,
+      authorName: message.senderName,
+    );
+  }
+
+  /// Another doctor's profile.
+  static ModerationTarget? ofDoctor(int? id, String name) =>
+      id == null || id <= 0
+      ? null
+      : ModerationTarget(
+          type: ReportItemType.doctor,
+          id: id,
+          authorId: id,
+          authorName: name,
+        );
+
   static ModerationTarget? _of(
     ReportItemType type,
     int? id,
@@ -68,12 +100,15 @@ class ModerationTarget {
   }
 }
 
-String _reportLabel(BuildContext context, ModerationTarget target) =>
-    context.tr(
-      target.type == ReportItemType.post
-          ? AppStrings.reportPost
-          : AppStrings.reportComment,
-    );
+/// "Report post", "Report message"…
+String reportLabel(BuildContext context, ReportItemType type) => context.tr(
+  switch (type) {
+    ReportItemType.post => AppStrings.reportPost,
+    ReportItemType.comment => AppStrings.reportComment,
+    ReportItemType.chatMessage => AppStrings.reportMessage,
+    ReportItemType.doctor => AppStrings.reportDoctor,
+  },
+);
 
 /// Report and Block for a phone popup menu.
 List<PopupMenuEntry<String>> moderationMenuItems(
@@ -107,7 +142,7 @@ List<PopupMenuEntry<String>> moderationMenuItems(
   );
 
   return [
-    item(kReportMenuValue, Icons.flag_outlined, _reportLabel(context, target)),
+    item(kReportMenuValue, Icons.flag_outlined, reportLabel(context, target.type)),
     if (target.canBlock)
       item(
         kBlockMenuValue,
@@ -127,7 +162,7 @@ List<AppMenuItem<String>> desktopModerationMenuItems(
   if (target != null) ...[
     AppMenuItem(
       value: kReportMenuValue,
-      label: _reportLabel(context, target),
+      label: reportLabel(context, target.type),
       icon: Icons.flag_outlined,
       dividerBefore: dividerBefore,
     ),

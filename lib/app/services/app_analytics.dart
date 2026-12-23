@@ -250,6 +250,7 @@ class AppAnalytics {
     AppRoutes.inboxGlobalSearch,
     AppRoutes.chatInfo,
     AppRoutes.blockedUsers,
+    AppRoutes.deleteAccount,
     AppRoutes.chatAddMembers,
     AppRoutes.chatForward,
     AppRoutes.chatSearch,

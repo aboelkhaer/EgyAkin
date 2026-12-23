@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
@@ -84,6 +85,14 @@ class _CreatePostInCommunityScreenState
       return hasArabic ? TextDirection.rtl : TextDirection.ltr;
     }
     return context.isRTL ? TextDirection.rtl : TextDirection.ltr;
+  }
+
+  Future<void> _submit(CreatePostInCommunityCubit cubit) async {
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
+      return;
+    }
+    await cubit.submitPost(context, widget.groupId, _poll);
   }
 
   Future<void> _createPoll() async {
@@ -274,7 +283,7 @@ class _CreatePostInCommunityScreenState
             onTextChanged: (value) => _onTextChanged(cubit, value),
             onCreatePoll: _createPoll,
             onDeletePoll: _deletePollOnDesktop,
-            onSubmit: () => cubit.submitPost(context, widget.groupId, _poll),
+            onSubmit: () => _submit(cubit),
             onCancel: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -371,11 +380,7 @@ class _CreatePostInCommunityScreenState
                           isEdit: isEdit,
                           desktop: desktop,
                           onBack: () => Navigator.of(context).maybePop(),
-                          onSubmit: () => cubit.submitPost(
-                            context,
-                            widget.groupId,
-                            _poll,
-                          ),
+                          onSubmit: () => _submit(cubit),
                         ),
                         Expanded(
                           child: FadeTransition(
@@ -641,11 +646,7 @@ class _CreatePostInCommunityScreenState
                             },
                             child: const SizedBox.shrink(),
                           ),
-                          onSubmit: () => cubit.submitPost(
-                            context,
-                            widget.groupId,
-                            _poll,
-                          ),
+                          onSubmit: () => _submit(cubit),
                         ),
                       ],
                     ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/features/ai_form_upload/presentation/pages/ai_form_upload_screen.dart';
@@ -364,6 +365,7 @@ class _PatientSectionDetailsScreenState
   }
 
   Future<void> _openVoice(PatientSectionDetailsCubit cubit) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.voiceRecord,
@@ -396,6 +398,7 @@ class _PatientSectionDetailsScreenState
   }
 
   Future<void> _openImageAi(PatientSectionDetailsCubit cubit) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.aiFormUpload,

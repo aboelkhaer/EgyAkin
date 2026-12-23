@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/poll_voters/presentation/widgets/desktop/desktop_poll_voters.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -86,7 +87,11 @@ class _ViewPollWidgetState extends State<ViewPollWidget>
       AppPermissions.addPollOption,
       AppStrings.youDontHavePermissionToAddPollOptions,
     );
-    if (!allowed) return;
+    if (!allowed || !mounted) return;
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
+      return;
+    }
 
     setState(() => _isAddingOption = true);
 

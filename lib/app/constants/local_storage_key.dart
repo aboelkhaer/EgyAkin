@@ -44,4 +44,8 @@ class AppLocalStrings {
   /// 'google' or 'apple': the social sign-in used last on this device, for
   /// the "Last used" badge. Kept on sign-out.
   static const String lastSocialSignIn = 'last_social_sign_in';
+
+  /// Start of the keys of what a doctor agreed to (Agreements). Kept on
+  /// sign-out: each key carries the doctor's id.
+  static const String agreed = 'agreed';
 }
