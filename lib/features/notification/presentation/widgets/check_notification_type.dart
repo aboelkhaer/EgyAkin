@@ -1,6 +1,8 @@
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
 
@@ -29,6 +31,13 @@ class CheckNotificationType extends StatelessWidget {
     required this.isDarkMode,
     this.showDivider = true,
   });
+
+  /// The patient or doctor behind the row is gone (deleted, or no longer
+  /// visible to this doctor): the server sends it as null.
+  void _showUnavailable(BuildContext context) => customSnackBar(
+        context: context,
+        message: context.tr(AppStrings.notificationFileUnavailable),
+      );
 
   Color get _accent =>
       isDarkMode ? AppColors.darkPrimary : AppColors.primary;
@@ -104,10 +113,15 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
           onTap: () {
+            final patientId = notificationModel.patient?.id;
+            if (patientId == null) {
+              _showUnavailable(context);
+              return;
+            }
             navigatorKey.currentState?.pushNamed(
               AppRoutes.patientSections,
               arguments: AppRoutesArgs.patientSectionsRouteArguments(
-                patientId: notificationModel.patient!.id.toString(),
+                patientId: patientId,
                 currentDoctorRole: currentDoctorRole,
                 currentDoctorPoints: currentDoctorPoints,
                 currentDoctorModel: currentDoctorModel,
@@ -134,6 +148,11 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
           onTap: () {
+            final patient = notificationModel.patient;
+            if (patient == null || notificationModel.typeId == null) {
+              _showUnavailable(context);
+              return;
+            }
             navigatorKey.currentState?.pushNamed(
               AppRoutes.consultation,
               arguments: AppRoutesArgs.consultationRouteArgs(
@@ -147,7 +166,7 @@ class CheckNotificationType extends StatelessWidget {
               arguments: AppRoutesArgs.consultationDetailsRouteArgs(
                 homeDataModel: homeDataModel,
                 currentDoctorModel: currentDoctorModel,
-                patientName: notificationModel.patient!.name.toString(),
+                patientName: patient.name.toString(),
                 consultationId: notificationModel.typeId.toString(),
                 isReceivedConsultation: true,
                 isOpen: notificationModel.isOpen ?? false,
@@ -172,8 +191,12 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
           onTap: () {
-            if (currentDoctorModel.id.toString() ==
-                notificationModel.typeDoctor!.id.toString()) {
+            // Achievements have no patient: the doctor is in type_doctor.
+            if (doctor?.id == null) {
+              _showUnavailable(context);
+              return;
+            }
+            if (currentDoctorModel.id == doctor!.id) {
               if (context.isDesktopLayout) {
                 openDesktopAchievements(
                   doctorId: currentDoctorModel.id.toString(),
@@ -199,15 +222,13 @@ class CheckNotificationType extends StatelessWidget {
                   );
                 },
               );
+              return;
             }
-            if (currentDoctorModel.id.toString() !=
-                notificationModel.patient!.doctor!.id.toString()) {
-              _openDoctorInfo(
-                doctorId: notificationModel.typeDoctor!.id.toString(),
-                initialIndex: 1,
-                isNavigateToTheButtonOfInformationTab: false,
-              );
-            }
+            _openDoctorInfo(
+              doctorId: doctor.id.toString(),
+              initialIndex: 1,
+              isNavigateToTheButtonOfInformationTab: false,
+            );
           },
         );
 
@@ -227,13 +248,18 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
           onTap: () {
+            final patient = notificationModel.patient;
+            if (patient?.id == null) {
+              _showUnavailable(context);
+              return;
+            }
             navigatorKey.currentState?.pushNamed(
               AppRoutes.comments,
               arguments: AppRoutesArgs.patientCommentsRouteArgs(
-                patientId: notificationModel.patient!.id.toString(),
+                patientId: patient!.id.toString(),
                 currentDoctorModel: currentDoctorModel,
                 verified: accountVerification,
-                patientName: notificationModel.patient!.name.toString(),
+                patientName: patient.name.toString(),
                 homeDataModel: homeDataModel,
                 currentDoctorPoints: currentDoctorPoints,
                 isSyndicateCardRequired: isSyndicateCardRequired,
@@ -247,15 +273,23 @@ class CheckNotificationType extends StatelessWidget {
         return _tile(
           fallbackIcon: Icons.flag_rounded,
           onTap: () {
+            final patient = notificationModel.patient;
+            final outcomeStatus = patient?.sections?.outcomeStatus;
+            final doctorId = notificationModel.typeDoctor?.id;
+            if (patient?.id == null ||
+                outcomeStatus == null ||
+                doctorId == null) {
+              _showUnavailable(context);
+              return;
+            }
             navigatorKey.currentState?.pushNamed(
               AppRoutes.outcome,
               arguments: AppRoutesArgs.outcomeRouteArgs(
                 verified: accountVerification,
-                outcomeStatus:
-                    notificationModel.patient!.sections!.outcomeStatus!,
-                patientName: notificationModel.patient!.name.toString(),
-                patientId: notificationModel.patient!.id.toString(),
-                doctorId: notificationModel.typeDoctor!.id.toString(),
+                outcomeStatus: outcomeStatus,
+                patientName: patient!.name.toString(),
+                patientId: patient.id.toString(),
+                doctorId: doctorId.toString(),
                 currentDoctorModel: currentDoctorModel,
                 isSyndicateCardRequired: isSyndicateCardRequired,
                 homeDataModel: homeDataModel,
@@ -284,7 +318,18 @@ class CheckNotificationType extends StatelessWidget {
                     initialIndex: 0,
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
-          onTap: () {},
+          // A row with a type_id is about the doctor's own data (a data
+          // request or question), which My research shows.
+          onTap: () {
+            if (notificationModel.typeId == null || !PatientApiSwitch.useV4) {
+              return;
+            }
+            HomeV4Navigation(
+              homeCubit: sl<HomeCubit>(),
+              doctor: currentDoctorModel,
+              homeData: homeDataModel,
+            ).openMyResearch();
+          },
         );
 
       case 'Syndicate Card':
@@ -302,8 +347,12 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: true,
                   ),
           onTap: () {
+            if (doctor?.id == null) {
+              _showUnavailable(context);
+              return;
+            }
             _openDoctorInfo(
-              doctorId: notificationModel.typeDoctor!.id.toString(),
+              doctorId: doctor!.id.toString(),
               initialIndex: 0,
               isNavigateToTheButtonOfInformationTab: true,
             );

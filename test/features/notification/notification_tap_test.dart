@@ -1,0 +1,154 @@
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
+import 'package:egy_akin/features/notification/presentation/widgets/notification_tile.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
+import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Home extends Fake implements HomeCubit {}
+
+class _Notifications extends Cubit<NotificationState>
+    implements NotificationCubit {
+  _Notifications() : super(const NotificationState.initial());
+
+  @override
+  Future<void> getAllNotifications({bool showLoading = true}) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _Research implements MyResearchApi {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<Never>.error(Exception('offline'));
+}
+
+void main() {
+  final opened = <String?>[];
+
+  setUp(() {
+    opened.clear();
+    sl
+      ..registerSingleton<HomeCubit>(_Home())
+      ..registerSingleton<MyResearchApi>(_Research());
+    PatientApiSwitch.apply(4);
+  });
+  tearDown(() async {
+    PatientApiSwitch.apply(null);
+    await sl.reset();
+  });
+
+  Future<void> tap(WidgetTester tester, NotificationsModel row) async {
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+          BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+          BlocProvider<NotificationCubit>(create: (_) => _Notifications()),
+        ],
+        child: ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, __) => MaterialApp(
+            navigatorKey: navigatorKey,
+            onGenerateRoute: (settings) {
+              opened.add(settings.name);
+              return MaterialPageRoute<void>(builder: (_) => const SizedBox());
+            },
+            home: Scaffold(
+              body: CheckNotificationType(
+                notificationModel: row,
+                currentDoctorModel: const DoctorModel(id: 5),
+                accountVerification: true,
+                isSyndicateCardRequired: 'Verified',
+                currentDoctorRole: 'User',
+                currentDoctorPoints: 0,
+                homeDataModel: const HomeModelResponse(),
+                isDarkMode: false,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(NotificationTile));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  for (final type in [
+    AppStrings.newPatient,
+    'Consultation',
+    AppStrings.comment,
+    AppStrings.outcome,
+    'Achievement',
+    'Syndicate Card',
+  ]) {
+    testWidgets('$type without its patient or doctor opens nothing', (
+      tester,
+    ) async {
+      await tap(tester, NotificationsModel(id: 1, type: type, content: 'row'));
+      expect(opened, isEmpty);
+    });
+  }
+
+  testWidgets('it says why', (tester) async {
+    // The app shows one message in a few seconds at most.
+    await tester.runAsync(
+      () => Future<void>.delayed(
+        const Duration(seconds: AppStrings.snackBarDelay, milliseconds: 100),
+      ),
+    );
+    await tap(
+      tester,
+      const NotificationsModel(id: 1, type: AppStrings.newPatient),
+    );
+    expect(find.text(AppStrings.notificationFileUnavailable), findsOneWidget);
+  });
+
+  testWidgets("a colleague's achievement opens their profile", (tester) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'Achievement',
+        typeDoctor: TypeDoctorForNotificationModel(id: 9),
+      ),
+    );
+    expect(opened, [AppRoutes.doctorInfoView]);
+  });
+
+  testWidgets('a new patient still opens their file', (tester) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: AppStrings.newPatient,
+        patient: PatientNotificationModel(id: '12'),
+      ),
+    );
+    expect(opened, [AppRoutes.patientSections]);
+  });
+
+  testWidgets('a data request opens My research', (tester) async {
+    await tap(
+      tester,
+      const NotificationsModel(id: 1, type: 'Other', typeId: 3),
+    );
+    expect(find.byType(MyResearchPage), findsOneWidget);
+  });
+
+  testWidgets('other rows, and v3 screens, stay where they are', (
+    tester,
+  ) async {
+    await tap(tester, const NotificationsModel(id: 1, type: 'Other'));
+    expect(find.byType(MyResearchPage), findsNothing);
+    PatientApiSwitch.apply(3);
+    await tap(
+      tester,
+      const NotificationsModel(id: 1, type: 'Other', typeId: 3),
+    );
+    expect(find.byType(MyResearchPage), findsNothing);
+  });
+}

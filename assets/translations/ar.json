@@ -2354,5 +2354,7 @@
   "No alerts and nothing missing right now.": "لا توجد تنبيهات ولا بيانات ناقصة الآن.",
   "Couldn't load the alerts.": "تعذّر تحميل التنبيهات.",
   "Couldn't refresh the alerts. This list may be incomplete.": "تعذّر تحديث التنبيهات. قد تكون هذه القائمة غير مكتملة.",
-  "Loading the alerts": "جارٍ تحميل التنبيهات"
+  "Loading the alerts": "جارٍ تحميل التنبيهات",
+  "This file is no longer available.": "هذا الملف لم يعد متاحًا.",
+  "EGYAKIN is being updated. Please try again in a few minutes.": "يجري تحديث EGYAKIN الآن. حاول مرة أخرى بعد بضع دقائق."
 }

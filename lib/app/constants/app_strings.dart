@@ -22,7 +22,9 @@ class AppStrings {
 
   static const int splashDelay = 1;
   static const int snackBarDelay = 2;
-  static const int delayForAPIRequestInMilliseconds = 300;
+  /// No wait: requests used to be held back 0.3 seconds. Zero keeps the short
+  /// gap in which a screen can show its loading state first.
+  static const int delayForAPIRequestInMilliseconds = 0;
 
   static const int apiTimeOut = 300;
   static const int resendTimer = 60;
@@ -31,6 +33,9 @@ class AppStrings {
   static const String accept = 'accept';
   static const String appName = 'EgyAkin';
   static const String somethingWentWrong = 'Something went wrong.';
+  /// The server's role is `admin`, so this never matches and the admin-only
+  /// tools stay out of the app. That is on purpose: admin work is done in the
+  /// admin panel. Do not "fix" the spelling without deciding that first.
   static const String roleAdmin = 'Admin';
   static const String roleUser = 'User';
 
@@ -1838,4 +1843,8 @@ class AppStrings {
       'Doctor blocked. Their posts and comments are hidden, and private chat is off.';
   static const String blockDoctorDescription =
       'Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat.';
+  static const String notificationFileUnavailable =
+      'This file is no longer available.';
+  static const String serverUpdating =
+      'EGYAKIN is being updated. Please try again in a few minutes.';
 }

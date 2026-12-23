@@ -1,3 +1,5 @@
+import 'dart:io' show SocketException;
+
 import 'package:dio/dio.dart';
 import '../../exports.dart';
 
@@ -96,6 +98,25 @@ class ResponseMessage {
   static const String defaultError = AppStrings.defaultError;
 }
 
+/// No name lookup or no network: nothing was sent, so this is "no internet".
+/// A refused or dropped connection is not: the server may have got it.
+bool _neverLeftThePhone(Object? cause) {
+  if (cause is! SocketException) return false;
+  if (cause.message.contains('Failed host lookup')) return true;
+  // Network down, network unreachable and no route, on Android then on iOS.
+  return const {100, 101, 113, 50, 51, 65}.contains(cause.osError?.errorCode);
+}
+
+/// The server's maintenance answer (503): Laravel's own page or its fixed
+/// title. Other 503 answers carry a reason of their own and keep it.
+bool _isServerUpdating(Response<dynamic> response) {
+  if (response.statusCode != 503) return false;
+  final body = response.data;
+  if (body is! Map) return true;
+  final errors = body['errors'];
+  return errors is Map && errors['title'] == 'Service Unavailable';
+}
+
 Failure _handleError(DioException error) {
   switch (error.type) {
     case DioExceptionType.connectionTimeout:
@@ -104,6 +125,11 @@ Failure _handleError(DioException error) {
       return DataSource.sendTimeOut.getFailure();
     case DioExceptionType.receiveTimeout:
       return DataSource.recieveTimeOut.getFailure();
+    case DioExceptionType.connectionError:
+      return (_neverLeftThePhone(error.error)
+              ? DataSource.noInternetConnection
+              : DataSource.defaultError)
+          .getFailure();
     case DioExceptionType.badResponse:
       if (error.response != null && error.response?.statusCode != null) {
         final raw = error.response!.data;
@@ -114,6 +140,9 @@ Failure _handleError(DioException error) {
           message = data['message']?.toString() ?? message;
         } else if (raw != null) {
           message = raw.toString();
+        }
+        if (_isServerUpdating(error.response!)) {
+          message = AppStrings.serverUpdating;
         }
         return Failure(
           error.response?.statusCode ?? 0,

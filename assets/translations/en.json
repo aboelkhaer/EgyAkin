@@ -2340,5 +2340,7 @@
   "No alerts and nothing missing right now.": "No alerts and nothing missing right now.",
   "Couldn't load the alerts.": "Couldn't load the alerts.",
   "Couldn't refresh the alerts. This list may be incomplete.": "Couldn't refresh the alerts. This list may be incomplete.",
-  "Loading the alerts": "Loading the alerts"
+  "Loading the alerts": "Loading the alerts",
+  "This file is no longer available.": "This file is no longer available.",
+  "EGYAKIN is being updated. Please try again in a few minutes.": "EGYAKIN is being updated. Please try again in a few minutes."
 }
