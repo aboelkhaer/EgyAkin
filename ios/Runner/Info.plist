@@ -41,13 +41,13 @@
 			<true/>
 		</dict>
 		<key>NSCameraUsageDescription</key>
-		<string>EgyAkin would like to use your camera.</string>
+		<string>EgyAkin uses the camera when you take a photo to send in a chat, or of a signed consent form, lab report or prescription to add to a patient file.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>EgyAkin needs access to your photos so you can share images in chat and update your profile photo.</string>
+		<string>EgyAkin opens the photos you choose, for example a lab report to add to a patient file, a picture to send in a chat or post, your profile photo or your syndicate card.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>EgyAkin needs permission to save images to your photo library.</string>
+		<string>EgyAkin saves a picture to your photos when you tap Save, for example a photo a colleague sent you in a chat.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>EgyAkin needs microphone access to record your answers and fill form fields.</string>
+		<string>EgyAkin records your voice when you tap Record, for example to dictate a patient’s history into the form or to send a voice message in a chat.</string>
 		<key>GIDClientID</key>
 		<string>520481338319-h83lk4s9rlcn1pp19nd1dj7rgr2n5g3d.apps.googleusercontent.com</string>
 		<key>NSUserActivityTypes</key>

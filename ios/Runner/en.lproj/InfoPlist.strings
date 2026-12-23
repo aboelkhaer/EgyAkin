@@ -1,0 +1,5 @@
+/* Permission texts iOS shows. Keep en and ar in step with Info.plist. */
+"NSCameraUsageDescription" = "EgyAkin uses the camera when you take a photo to send in a chat, or of a signed consent form, lab report or prescription to add to a patient file.";
+"NSPhotoLibraryUsageDescription" = "EgyAkin opens the photos you choose, for example a lab report to add to a patient file, a picture to send in a chat or post, your profile photo or your syndicate card.";
+"NSPhotoLibraryAddUsageDescription" = "EgyAkin saves a picture to your photos when you tap Save, for example a photo a colleague sent you in a chat.";
+"NSMicrophoneUsageDescription" = "EgyAkin records your voice when you tap Record, for example to dictate a patient’s history into the form or to send a voice message in a chat.";

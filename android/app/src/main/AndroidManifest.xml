@@ -28,7 +28,11 @@
 <uses-permission android:name="android.permission.VIBRATE"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 <uses-permission android:name="android.permission.RECORD_AUDIO" />
-<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+<!-- The app shows no ads: strip the advertising ID if a library adds it
+     (Play "Advertising ID" declaration: not used). -->
+<uses-permission
+    android:name="com.google.android.gms.permission.AD_ID"
+    tools:node="remove" />
 
 
 <!-- notification -->
@@ -62,7 +66,7 @@
          <service android:name="com.google.firebase.messaging.FirebaseMessagingService"/>
          <receiver
         android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
-        android:exported="true">
+        android:exported="false">
         <intent-filter>
             <action android:name="android.intent.action.BOOT_COMPLETED"/>
             <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
@@ -70,7 +74,7 @@
     </receiver>
     <receiver
         android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
-        android:exported="true"/>
+        android:exported="false"/>
         <!-- end of notification -->
         <activity
             android:name=".MainActivity"

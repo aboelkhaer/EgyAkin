@@ -1,0 +1,5 @@
+/* Permission texts iOS shows. Keep en and ar in step with Info.plist. */
+"NSCameraUsageDescription" = "يستخدم EgyAkin الكاميرا عندما تلتقط صورة لإرسالها في محادثة، أو صورة إقرار موافقة موقّع أو تقرير تحاليل أو روشتة لإضافتها إلى ملف مريض.";
+"NSPhotoLibraryUsageDescription" = "يفتح EgyAkin الصور التي تختارها أنت، مثل تقرير تحاليل تضيفه إلى ملف مريض، أو صورة ترسلها في محادثة أو منشور، أو صورتك الشخصية، أو كارنيه النقابة.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ EgyAkin الصورة في صورك عندما تضغط حفظ، مثل صورة أرسلها لك زميل في محادثة.";
+"NSMicrophoneUsageDescription" = "يسجّل EgyAkin صوتك عندما تضغط تسجيل، مثل إملاء تاريخ المريض في النموذج أو إرسال رسالة صوتية في محادثة.";
