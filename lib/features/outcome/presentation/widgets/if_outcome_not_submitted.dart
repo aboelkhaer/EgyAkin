@@ -1,4 +1,3 @@
-import 'dart:developer';
 
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
@@ -937,7 +936,6 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
               cubit.updateQuestionAnswer(qidSelect, answerMap);
               cubit.formData[qidSelect] = Map<String, dynamic>.from(answerMap);
             });
-            log(cubit.formData.toString());
           },
           onChangedForOtherField: (value) {
             _clearInvalid(cubit, qidSelect);
@@ -946,7 +944,6 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
               cubit.updateQuestionAnswer(qidSelect, answerMap);
               cubit.formData[qidSelect] = Map<String, dynamic>.from(answerMap);
             });
-            log(cubit.formData.toString());
           },
         );
 
@@ -998,7 +995,6 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
               answerMap[AppStrings.otherField] = val;
               syncMultipleAnswer();
             });
-            log('map ${cubit.formData}');
           },
           validator: (val) {
             if (cubit.questionModelList[index].mandatory == true &&
@@ -1027,7 +1023,6 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                     }
                   }
                   syncMultipleAnswer();
-                  log('map ${cubit.formData}');
                 });
               },
               child: AnimatedContainer(
@@ -1130,7 +1125,6 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                   _clearInvalid(cubit, qidDate);
                   final value = picked.toString();
                   cubit.formData[qidDate] = value;
-                  log(cubit.formData[qidDate].toString());
                   setState(() {});
                 },
                 child: Ink(

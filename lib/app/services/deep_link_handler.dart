@@ -48,7 +48,7 @@ class DeepLinkHandler {
     try {
       final initialLink = await _appLinks.getInitialLink();
       if (initialLink != null) {
-        debugPrint('=== CHECKING INITIAL LINK: $initialLink ===');
+        debugPrint('=== CHECKING INITIAL LINK ===');
         if (initialLink.scheme == 'egyakin') {
           debugPrint('=== APP LAUNCHED FROM CUSTOM SCHEME ===');
           return true;
@@ -90,7 +90,6 @@ class DeepLinkHandler {
       if (_isWebFileOrStorageUrlNotPostDeepLink(uri)) return;
 
       debugPrint('=== DEEP LINK HANDLER: uriLinkStream called ===');
-      debugPrint('URI: $uri');
       debugPrint('Scheme: ${uri.scheme}');
       debugPrint('App initialized: $_isAppInitialized');
 
@@ -137,11 +136,8 @@ class DeepLinkHandler {
 
     _isProcessingDeepLink = true;
     debugPrint('=== STORING DEEP LINK FOR LATER ===');
-    debugPrint('URI: $uri');
     debugPrint('Scheme: ${uri.scheme}');
     debugPrint('Host: ${uri.host}');
-    debugPrint('Path: ${uri.path}');
-    debugPrint('Path segments: ${uri.pathSegments}');
     debugPrint('App initialized: $_isAppInitialized');
 
     final centerToken = CenterInviteLink.extractToken(uri);
@@ -154,7 +150,7 @@ class DeepLinkHandler {
 
     final inviteToken = extractInviteToken(uri);
     if (inviteToken != null && inviteToken.isNotEmpty) {
-      debugPrint('Extracted invite token for later: $inviteToken');
+      debugPrint('Stored invite token for later');
       storePendingInviteToken(inviteToken);
       _isProcessingDeepLink = false;
       debugPrint('=== END STORING INVITE DEEP LINK ===');
@@ -193,7 +189,7 @@ class DeepLinkHandler {
       debugPrint('Deep link stored, will be processed by home screen');
       debugPrint('=== END STORING DEEP LINK ===');
     } else {
-      debugPrint('Invalid deep link format: $uri');
+      debugPrint('Invalid deep link format');
       _isProcessingDeepLink = false;
       debugPrint('=== END STORING DEEP LINK ===');
     }

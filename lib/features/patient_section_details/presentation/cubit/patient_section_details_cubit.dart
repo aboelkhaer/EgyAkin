@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:egy_akin/app/constants/app_strings.dart';
@@ -570,7 +569,6 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
   updatePatientSectionDetails(String sectionId, String patientId) async {
     if (formData.isNotEmpty) {
       bool isValid = true;
-      log(questionModelList.toString());
 
       for (var question in questionModelList) {
         final qid = question.id?.toString() ?? '';
@@ -1048,7 +1046,6 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
       );
       formData[questionId] = mergedFiles;
 
-      log(formData[questionId].toString());
       emit(state.maybeMap(
         orElse: () => state,
         loaded: (value) => PatientSectionDetailsState.loaded(

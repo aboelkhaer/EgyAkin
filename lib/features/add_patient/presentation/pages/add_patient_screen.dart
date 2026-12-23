@@ -1,6 +1,5 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
-import 'dart:developer';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/question_pairs.dart';
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
@@ -1025,7 +1024,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               questionAnswer = null;
               cubit.formData.remove(questionList[index].id.toString());
             }
-            log(questionAnswer.toString());
           },
           validator: (val) {
             return null;
@@ -1109,7 +1107,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 (val ?? '').toString(),
               );
             }
-            debugPrint('onChanged: ${cubit.formData}');
           },
           onChangedForOtherField: (value) {
             setState(() {
@@ -1118,7 +1115,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                 answerMapForSelect,
               );
             });
-            debugPrint('onChangedForOtherField: ${cubit.formData}');
           },
         );
 
@@ -1180,7 +1176,6 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
               AppStrings.answers: List.from(answerMap[AppStrings.answers]),
               AppStrings.otherField: answerMap[AppStrings.otherField],
             };
-            debugPrint('map ${cubit.formData}');
           },
           validator: (val) {
             if (questionList[index].mandatory == true &&

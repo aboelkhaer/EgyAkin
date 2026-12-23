@@ -20,7 +20,7 @@ String formatDateForGroup(String isoDate, BuildContext context) {
     }
   } catch (e) {
     // Handle invalid date strings gracefully
-    print("Error formatting date: $e");
+    debugPrint("Error formatting date: $e");
     return "Invalid Date";
   }
 }

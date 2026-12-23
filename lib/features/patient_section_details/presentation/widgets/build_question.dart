@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
-import 'dart:developer';
 
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
@@ -226,7 +225,6 @@ class _BuildQuestionState extends State<BuildQuestion> {
                   cubit.updateQuestionAnswer(qidSel, answerMap);
                   cubit.formData[qidSel] = Map<String, dynamic>.from(answerMap);
                 });
-                log(cubit.formData.toString());
               },
               onChangedForOtherField: (value) {
                 setState(() {
@@ -234,7 +232,6 @@ class _BuildQuestionState extends State<BuildQuestion> {
                   cubit.updateQuestionAnswer(qidSel, answerMap);
                   cubit.formData[qidSel] = Map<String, dynamic>.from(answerMap);
                 });
-                log(cubit.formData.toString());
               },
             );
 
@@ -289,7 +286,6 @@ class _BuildQuestionState extends State<BuildQuestion> {
                   }
                 }
                 syncMultipleAnswer();
-                log('map ${cubit.formData}');
               });
             }
 
@@ -310,8 +306,6 @@ class _BuildQuestionState extends State<BuildQuestion> {
                   answerMap[AppStrings.otherField] = val;
                   syncMultipleAnswer();
                 });
-
-                log('map ${cubit.formData}');
               },
               validator: (val) {
                 if (cubit.questionModelList[widget.index].mandatory == true &&
@@ -642,7 +636,6 @@ class _SectionDateQuestionFieldState extends State<_SectionDateQuestionField> {
       if (picked == null) return;
       cubit.clearAiFilledMark(qidDate);
       cubit.formData[qidDate] = picked.toString();
-      log(cubit.formData[qidDate].toString());
     } finally {
       if (mounted) setState(() => _isSelected = false);
     }

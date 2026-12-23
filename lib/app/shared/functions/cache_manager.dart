@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
@@ -11,9 +12,9 @@ class CacheManagerHelper {
       if (cacheDir.existsSync()) {
         cacheDir.deleteSync(recursive: true);
       }
-      print("Cache cleared successfully.");
+      debugPrint("Cache cleared successfully.");
     } catch (error) {
-      print("Failed to clear cache: $error");
+      debugPrint("Failed to clear cache: $error");
     }
   }
 
@@ -33,14 +34,14 @@ class CacheManagerHelper {
 
       return totalSize;
     } catch (error) {
-      print("Failed to get cache size: $error");
+      debugPrint("Failed to get cache size: $error");
       return 0;
     }
   }
 
   Future<void> displayCacheSize() async {
     final cacheSize = await CacheManagerHelper._getCacheSize();
-    print('Cache size: ${cacheSize / (1024 * 1024)} MB');
+    debugPrint('Cache size: ${cacheSize / (1024 * 1024)} MB');
   }
 
   /// Helper method to get the cache directory

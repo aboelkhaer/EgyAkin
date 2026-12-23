@@ -385,21 +385,6 @@ class SendConsultationCubit extends Cubit<SendConsultationState> {
         emit(SendConsultationState.error(l.message));
       },
       (r) {
-        // Debug logging to see what we're getting
-        debugPrint('=== DEBUG: Members for consultation response ===');
-        debugPrint('Response: $r');
-        debugPrint('Data: ${r.data}');
-        debugPrint('Data length: ${r.data?.length}');
-        debugPrint('Response toJson: ${r.toJson()}');
-        debugPrint('Response runtimeType: ${r.runtimeType}');
-        debugPrint('Response toString: ${r.toString()}');
-        if (r.data != null) {
-          for (int i = 0; i < r.data!.length; i++) {
-            debugPrint('Member $i: ${r.data![i]}');
-          }
-        }
-        debugPrint('==============================================');
-
         emit(
           SendConsultationState.loaded(
             false,
