@@ -8,11 +8,11 @@ import 'package:egy_akin/app/shared/functions/select_question_has_displayable_an
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_file_utils.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/utils/patient_section_multiple_answer_utils.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
-import 'package:egy_akin/app/utilities/browser_jpeg.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/add_patient/data/models/get_patient_history_for_add_patient.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/patient_recommendation_model.dart';
+import 'package:egy_akin/features/patient_section_details/data/section_photo.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/get_recommendations_model_response.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/search_for_dose_model_response.dart';
 import 'package:egy_akin/features/patient_section_details/domain/usecases/create_new_medicine_usecase.dart';
@@ -26,10 +26,8 @@ import 'package:egy_akin/features/patient_section_details/domain/usecases/update
 import 'package:egy_akin/features/patient_section_details/presentation/cubit/patient_section_details_state.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/models/repeatable_reading_entry.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWasm;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image/image.dart' as img;
 
 class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
   PatientSectionDetailsCubit(
@@ -992,48 +990,54 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
         return;
       }
 
+      // Show dialog with no dismiss while reading and uploading
+      showDialog(
+        context: context,
+        barrierDismissible: false, // Prevent dismissing the dialog
+        builder: (BuildContext context) {
+          return Dialog(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(width: 16),
+                  Text(LocalizationService.instance
+                      .translate(AppStrings.uploadingFiles)),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+
       // Process valid files
-      for (var pickedFile in pickedFiles) {
-        File file = LocalFiles.fromPlatformFile(pickedFile)!;
-        String fileName = pickedFile.name;
-
-        // Check if the file is an image by verifying the extension
-        if (fileName.endsWith('.jpg') ||
-            fileName.endsWith('.jpeg') ||
-            fileName.endsWith('.png') ||
-            fileName.endsWith('.gif') ||
-            fileName.endsWith('.bmp') ||
-            fileName.endsWith('.tiff') ||
-            fileName.endsWith('.webp')) {
-          if (kIsWasm) {
-            // The image package cannot decode here; the browser does it. A
-            // picture it cannot read is sent as it is.
-            final bytes = await LocalFiles.readBytes(file);
-            final jpeg = await browserJpeg(bytes, quality: 40);
-            filesList.add({
-              'file_name': fileName,
-              'file_data': base64Encode(jpeg ?? bytes),
-            });
-            continue;
-          }
-
-          // Read the image from the file
-          img.Image? image = img.decodeImage(await LocalFiles.readBytes(file));
-
-          if (image != null) {
-            // Compress the image by reducing its quality to 50%
-            List<int> compressedImageBytes = img.encodeJpg(image, quality: 40);
-
-            // Base64 encode the compressed image
-            String fileData = base64Encode(compressedImageBytes);
-
-            filesList.add({'file_name': fileName, 'file_data': fileData});
-          }
-        } else {
-          // For non-image files, just read them as normal
-          String fileData = base64Encode(await LocalFiles.readBytes(file));
-          filesList.add({'file_name': fileName, 'file_data': fileData});
+      try {
+        for (final pickedFile in pickedFiles) {
+          final fileName = pickedFile.name;
+          final bytes = await LocalFiles.readBytes(
+            LocalFiles.fromPlatformFile(pickedFile)!,
+          );
+          const pictures = [
+            '.jpg',
+            '.jpeg',
+            '.png',
+            '.gif',
+            '.bmp',
+            '.tiff',
+            '.webp',
+          ];
+          filesList.add({
+            'file_name': fileName,
+            'file_data': pictures.any(fileName.endsWith)
+                ? await sectionPhotoBase64(bytes)
+                : base64Encode(bytes),
+          });
         }
+      } catch (_) {
+        Navigator.pop(context);
+        rethrow;
       }
 
       final questionId = questionModelList[questionIndex].id.toString();
@@ -1066,28 +1070,6 @@ class PatientSectionDetailsCubit extends Cubit<PatientSectionDetailsState> {
           '',
         ),
       ));
-
-      // Show dialog with no dismiss while uploading
-      showDialog(
-        context: context,
-        barrierDismissible: false, // Prevent dismissing the dialog
-        builder: (BuildContext context) {
-          return Dialog(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(width: 16),
-                  Text(LocalizationService.instance
-                      .translate(AppStrings.uploadingFiles)),
-                ],
-              ),
-            ),
-          );
-        },
-      );
 
       // API call to upload files (send only this question so other
       // answers are not wiped while appending files).

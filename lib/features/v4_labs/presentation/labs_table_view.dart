@@ -331,33 +331,36 @@ class LabsTableView extends StatelessWidget {
                       builder: (context, box) {
                         final width = math.max(
                           _dateWidth,
-                          math.min(
-                            _wideDate,
-                            box.maxWidth / t.dates.length,
-                          ),
+                          math.min(_wideDate, box.maxWidth / t.dates.length),
                         );
-                        return SingleChildScrollView(
-                          key: const ValueKey('labs-dates'),
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (final d in t.dates)
-                                Column(
-                                  children: [
-                                    head(
-                                      d == null
-                                          ? context.tr('No date')
-                                          : dates.format(d),
-                                      key: d == null
-                                          ? const ValueKey('labs-no-date')
-                                          : null,
-                                      fill: d == null ? c.warningFill : null,
-                                      width: width,
-                                    ),
-                                    for (final r in rows) cell(r, d, width),
-                                  ],
-                                ),
-                            ],
+                        // Only the dates on screen are built: a long stay
+                        // has thousands of cells.
+                        return SizedBox(
+                          height: _headHeight + rows.length * _rowHeight,
+                          child: ListView.builder(
+                            key: const ValueKey('labs-dates'),
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.zero,
+                            itemExtent: width,
+                            itemCount: t.dates.length,
+                            itemBuilder: (context, i) {
+                              final d = t.dates[i];
+                              return Column(
+                                children: [
+                                  head(
+                                    d == null
+                                        ? context.tr('No date')
+                                        : dates.format(d),
+                                    key: d == null
+                                        ? const ValueKey('labs-no-date')
+                                        : null,
+                                    fill: d == null ? c.warningFill : null,
+                                    width: width,
+                                  ),
+                                  for (final r in rows) cell(r, d, width),
+                                ],
+                              );
+                            },
                           ),
                         );
                       },

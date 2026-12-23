@@ -67,6 +67,10 @@ class AppAnalytics {
   };
 
   static bool _enabled = false;
+
+  /// Calls made while [init] is still running, in order; null at other times.
+  /// The app does not wait for PostHog before its first screen.
+  static List<Future<void> Function()>? _early;
   static String _environment = '';
   static String _idPrefix = '';
   static String? _identifiedId;
@@ -94,6 +98,29 @@ class AppAnalytics {
   /// Starts analytics. Call once from `main()` after the app's own error
   /// handlers are set, so PostHog wraps them instead of being replaced.
   static Future<void> init({required String apiBaseUrl}) async {
+    _early = [];
+    try {
+      await _start(apiBaseUrl);
+    } finally {
+      final early = _early ?? const [];
+      _early = null;
+      if (_enabled) {
+        for (final call in early) {
+          await call();
+        }
+      }
+    }
+  }
+
+  /// Whether [call] has to wait for [init] to finish.
+  static bool _isTooEarly(Future<void> Function() call) {
+    final early = _early;
+    if (early == null) return false;
+    if (early.length < 50) early.add(call);
+    return true;
+  }
+
+  static Future<void> _start(String apiBaseUrl) async {
     try {
       final environment = environmentFor(
         apiBaseUrl: apiBaseUrl,
@@ -151,6 +178,7 @@ class AppAnalytics {
   /// Ties this device to the signed-in account. The id only: the server sets
   /// the doctor's name and type on the same person.
   static Future<void> identify(int? userId) async {
+    if (_isTooEarly(() => identify(userId))) return;
     if (!_enabled || userId == null || userId <= 0) return;
     final distinctId = '$_idPrefix$userId';
     if (_identifiedId == distinctId) return;
@@ -160,6 +188,7 @@ class AppAnalytics {
 
   /// Forgets the account on logout or account deletion.
   static Future<void> reset() async {
+    if (_isTooEarly(reset)) return;
     if (!_enabled) return;
     _identifiedId = null;
     _lastTab = null;
@@ -182,6 +211,7 @@ class AppAnalytics {
   /// A screen view for a page opened outside a named route (desktop side
   /// panels and dialogs).
   static Future<void> screen(String? routeName) async {
+    if (_isTooEarly(() => screen(routeName))) return;
     if (!_enabled) return;
     final name = screenNameFor(routeName);
     if (name == null) return;
@@ -191,6 +221,7 @@ class AppAnalytics {
   /// A bottom-tab (phone) or rail (desktop) change. Sent only when the tab
   /// really changes, since the tab listener fires on every rebuild.
   static Future<void> tab(String tabName) async {
+    if (_isTooEarly(() => tab(tabName))) return;
     if (!_enabled || tabName == _lastTab) return;
     _lastTab = tabName;
     await _guard(() => Posthog().screen(screenName: '/tab/$tabName'));
@@ -298,6 +329,7 @@ class AppAnalytics {
     String event, [
     Map<String, Object> properties = const {},
   ]) async {
+    if (_isTooEarly(() => track(event, properties))) return;
     if (!_enabled) return;
     await _guard(
       () => Posthog().capture(

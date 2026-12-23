@@ -18,6 +18,13 @@ class DeepLinkHandler {
   bool _hasPendingDeepLink = false;
   bool _isProcessingDeepLink = false;
 
+  final Completer<void> _initialLink = Completer<void>();
+
+  /// Completes when the link the app was opened with, if any, is stored. The
+  /// splash screen needs the invite in it; it does not wait longer than this.
+  Future<void> get initialLinkRead => _initialLink.future
+      .timeout(const Duration(seconds: 2), onTimeout: () {});
+
   void initialize(BuildContext context) {
     _context = context;
 
@@ -35,6 +42,8 @@ class DeepLinkHandler {
         _setupDeepLinkHandling();
         _checkForExistingPendingDeepLink();
       }
+    }).whenComplete(() {
+      if (!_initialLink.isCompleted) _initialLink.complete();
     });
 
     // Mark app as initialized after a delay

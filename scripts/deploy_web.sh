@@ -103,7 +103,7 @@ fvm spawn "$FLUTTER_VERSION" pub get
 # --wasm emits skwasm (main.dart.wasm + main.dart.mjs) and the CanvasKit
 # JavaScript fallback (main.dart.js). Chromium picks skwasm. Safari and
 # Firefox stay on the JavaScript build (Flutter's default wasm allow-list).
-fvm spawn "$FLUTTER_VERSION" build web --release --wasm --no-tree-shake-icons \
+fvm spawn "$FLUTTER_VERSION" build web --release --wasm \
   --base-href "$BASE_HREF" \
   --dart-define="GOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}" \
   --dart-define="APPLE_SERVICE_ID=${APPLE_SERVICE_ID}" \
@@ -145,6 +145,36 @@ grep -q "main.dart.${MJS_HASH}.mjs" flutter_bootstrap.js || { echo "flutter_boot
 grep -q "const packedWasm = \"${PACKED_WASM}\";" flutter_bootstrap.js || { echo "flutter_bootstrap.js no longer has the packedWasm line; check web/flutter_bootstrap.js." >&2; exit 1; }
 grep -q "<base href=\"${BASE_HREF}\">" index.html || { echo "index.html has no <base href=\"${BASE_HREF}\">; check web/index.html." >&2; exit 1; }
 
+# What the page may load and run. The part that cannot break anything (no
+# other site may show the app in a frame) always applies. The full list is only
+# reported in the browser's console, until CSP_ENFORCE=1 turns it on for good.
+# Inline scripts of index.html are allowed by their hash.
+INLINE_SCRIPTS="$(perl -MDigest::SHA=sha256_base64 -0777 -ne '
+  while (m{<script>(.*?)</script>}sg) {
+    my $hash = sha256_base64($1);
+    $hash .= "=" while length($hash) % 4;
+    print " \x27sha256-$hash\x27";
+  }' index.html)"
+[ -n "$INLINE_SCRIPTS" ] || { echo "No inline script found in index.html; check the CSP lines of this script." >&2; exit 1; }
+CSP_FRAMES="upgrade-insecure-requests; frame-ancestors 'self'"
+CSP_FULL="default-src 'self'"
+CSP_FULL+="; script-src 'self'${INLINE_SCRIPTS} 'wasm-unsafe-eval' blob: https://www.gstatic.com https://accounts.google.com https://appleid.cdn-apple.com https://eu-assets.i.posthog.com"
+CSP_FULL+="; worker-src 'self' blob:"
+CSP_FULL+="; style-src 'self' 'unsafe-inline' https://accounts.google.com"
+CSP_FULL+="; font-src 'self' data: https://fonts.gstatic.com"
+# Pictures and link previews come from any site, and Flutter fetches them.
+CSP_FULL+="; connect-src 'self' https: wss: data: blob:"
+CSP_FULL+="; img-src 'self' https: data: blob:"
+CSP_FULL+="; media-src 'self' https: data: blob:"
+CSP_FULL+="; frame-src https:"
+CSP_FULL+="; object-src 'none'; base-uri 'self'"
+if [ "${CSP_ENFORCE:-}" = "1" ]; then
+  CSP_HEADERS="Header always set Content-Security-Policy \"${CSP_FRAMES}; ${CSP_FULL}\""
+else
+  CSP_HEADERS="Header always set Content-Security-Policy \"${CSP_FRAMES}\"
+Header always set Content-Security-Policy-Report-Only \"${CSP_FULL}\""
+fi
+
 cat > .htaccess <<HTACCESS
 Options -Indexes
 DirectoryIndex index.html
@@ -161,13 +191,17 @@ DirectoryIndex index.html
 #   Header always set Cross-Origin-Opener-Policy "same-origin"
 #   Header always set Cross-Origin-Embedder-Policy "credentialless"
 # Those headers are not set. Google Sign-In and Sign in with Apple use
-# popups, and COOP same-origin cuts the popup off from this page. Ably,
-# Apple, and PostHog are also loaded from other origins. Without the
+# popups, and COOP same-origin cuts the popup off from this page. Apple and
+# PostHog are also loaded from other origins. Without the
 # headers, Chromium still runs skwasm, in single-threaded mode.
 
 <IfModule mod_headers.c>
 # The app is behind a sign-in: keep it out of search results.
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+${CSP_HEADERS}
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "\.(json|bin)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>

@@ -23,9 +23,11 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: credentialless
 ```
 
-`scripts/deploy_web.sh` does not send them. Google Sign-In and Sign in with Apple open popups, and `Cross-Origin-Opener-Policy: same-origin` severs `window.opener`, which those popups use to return the credential. The page also loads Ably, Apple's JS, and PostHog from other origins. `credentialless` is the more permissive embedder policy, and it still requires the opener policy above for `SharedArrayBuffer`. Until sign-in is checked against those headers (or moved to a redirect), Chromium runs skwasm single-threaded. The engine prints a console warning in that mode; the app still starts.
+`scripts/deploy_web.sh` does not send them. Google Sign-In and Sign in with Apple open popups, and `Cross-Origin-Opener-Policy: same-origin` severs `window.opener`, which those popups use to return the credential. The page also loads Apple's JS and PostHog from other origins. `credentialless` is the more permissive embedder policy, and it still requires the opener policy above for `SharedArrayBuffer`. Until sign-in is checked against those headers (or moved to a redirect), Chromium runs skwasm single-threaded. The engine prints a console warning in that mode; the app still starts.
 
 The server must send the module as `application/wasm` and the loader as JavaScript. The generated `.htaccess` sets both, and the script ends with an error if the module arrives with another type: Chrome and Edge then cannot start the app (Hostinger sends `.wasm` as `text/plain` when nothing sets it).
+
+The generated `.htaccess` also carries the security headers. No other site may show the app in a frame. The full `Content-Security-Policy` is sent as report-only: violations appear in the browser's console and nothing is blocked. When sign-in with Google and Apple, chat, voice notes and pictures show no violation there, deploy with `CSP_ENFORCE=1` to turn it on. A new outside script or font host has to be added to the list in the script.
 
 Hostinger does not compress `application/wasm`, and ignores a compression line in `.htaccess`. So the script also uploads `main.dart.<hash>.wasm.pack`, a gzip copy (about 3.5 MB instead of 10), and `web/flutter_bootstrap.js` unpacks it in the browser. When the copy cannot be used, the browser loads the full module.
 

@@ -8,6 +8,7 @@ import 'package:egy_akin/app/shared/functions/device_info_helper.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
+import 'package:egy_akin/app/utilities/script_loader.dart';
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
@@ -21,7 +22,10 @@ import '../../../../exports.dart';
 class AuthenticationCubit extends Cubit<AuthenticationState> {
   AuthenticationCubit(this._signInUsecase, this._registerUsecase,
       this._signInWithGoogleUsecase, this._signInWithAppleUsecase)
-      : super(const AuthenticationState.initial());
+      : super(const AuthenticationState.initial()) {
+    // Ready before the tap: a browser opens Apple's window only right after it.
+    if (kIsWeb) loadAppleSignInScript().ignore();
+  }
 
   final SignInUsecase _signInUsecase;
   final RegisterUsecase _registerUsecase;
@@ -593,6 +597,8 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         ));
         return;
       }
+
+      if (kIsWeb) await loadAppleSignInScript();
 
       // Check if Apple Sign-In is available (native / JS SDK).
       final isAvailable = await SignInWithApple.isAvailable();

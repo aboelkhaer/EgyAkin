@@ -40,9 +40,6 @@
   <!-- Google Sign-In (web). Must match OAuthWebConfig.googleWebClientId. -->
   <meta name="google-signin-client_id" content="520481338319-vh5rml1r61avhlq5hg8mcdru4g2bihnl.apps.googleusercontent.com">
 
-  <!-- Sign in with Apple (web GIS SDK). -->
-  <script type="text/javascript" src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
-
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,8 +53,11 @@
   <title>EGYAKIN App</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Realtime chat on web (ably_flutter has no web implementation). -->
-  <script src="https://cdn.ably.com/lib/ably.min-2.30.0.js" defer></script>
+  <!--
+    No script here may hold back the page or the app. Apple sign-in and the
+    chat library are loaded by the app when it needs them
+    (lib/app/utilities/script_loader.dart).
+  -->
 
   <!--
     PostHog (product analytics). Starts opted out: the app's Dart code
@@ -218,7 +218,6 @@
   </script>
   <!-- WAV→MP3 for chat voice notes (API returns 500 on wav uploads). -->
   <script src="egyakin_voice_encode.js"></script>
-  <!-- defer, not async: runs after the deferred ably-js above. -->
   <script src="flutter_bootstrap.js" defer></script>
 </body>
 </html>

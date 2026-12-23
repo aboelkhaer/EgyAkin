@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:egy_akin/app/utilities/script_loader.dart';
 import 'package:egy_akin/features/chat/data/services/ably/ably.dart' as ably;
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
@@ -1201,6 +1202,10 @@ class ChatRealtimeService with WidgetsBindingObserver {
         'heartbeatInterval': _heartbeatIntervalMs,
       },
     );
+    if (kIsWeb) {
+      await loadAblyScript().timeout(const Duration(seconds: 20));
+      if (serial != _connectSerial) return;
+    }
     final realtime = ably.Realtime(options: options);
 
     if (serial != _connectSerial) {

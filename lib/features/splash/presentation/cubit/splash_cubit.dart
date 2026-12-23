@@ -17,7 +17,12 @@ class SplashCubit extends Cubit<SplashState> {
   final GetAppSettingsUsecase _getAppSettingsUsecase;
   static SplashCubit get(context) => BlocProvider.of(context);
 
+  /// The app opens without the website when it does not answer in time.
+  static const _websiteTimeout = Duration(seconds: 5);
+
   Future<void> loadData() async {
+    // Public, the same for everyone: no need to wait for the session below.
+    final settings = _getAppSettingsUsecase.execute(NoParams());
     bool isAuthentication = false;
     String? token =
         await sl<AppPreferences>().getString(AppLocalStrings.keyToken);
@@ -43,11 +48,10 @@ class SplashCubit extends Cubit<SplashState> {
         unawaited(sl<ChatRealtimeService>().bootstrapFromLocalSession());
       }
     }
-    await Future.delayed(const Duration(seconds: AppStrings.splashDelay));
     bool appFreeze = false;
     bool forceUpdate = false;
     String? registrationFormVersion;
-    final result = await _getAppSettingsUsecase.execute(NoParams());
+    final result = await settings;
     result.fold(
       (l) {
         appFreeze = false;
@@ -62,7 +66,10 @@ class SplashCubit extends Cubit<SplashState> {
       },
     );
 
-    await _syncRegistrationForm(registrationFormVersion);
+    // Only the sign-up screen opens this form right away.
+    final registrationForm = _syncRegistrationForm(registrationFormVersion);
+    if (!isAuthentication) await registrationForm;
+    if (isClosed) return;
 
     emit(SplashState.loaded(
       isAuthentication,
@@ -84,23 +91,29 @@ class SplashCubit extends Cubit<SplashState> {
       final action = decideWebSessionSync(
         hasAppToken: hasToken,
         appUserId: appUserId,
-        site: await fetchWebsiteStatus(),
+        site: await fetchWebsiteStatus().timeout(
+          _websiteTimeout,
+          onTimeout: () => null,
+        ),
       );
       switch (action) {
         case WebSessionAction.keep:
           return (token: token, adopted: false);
         case WebSessionAction.adopt:
-          final body = await fetchWebsiteSession();
+          final body = await _websiteSession();
           final adopted = body == null ? null : await _saveWebsiteSession(body);
           return (token: adopted ?? token, adopted: adopted != null);
         case WebSessionAction.switchToSite:
-          final body = await fetchWebsiteSession();
+          final body = await _websiteSession();
           if (body == null) return (token: token, adopted: false);
           await _signOutLocally();
           final adopted = await _saveWebsiteSession(body);
           return (token: adopted, adopted: adopted != null);
         case WebSessionAction.resume:
-          final result = await resumeWebsiteSession(token!);
+          final result = await resumeWebsiteSession(token!).timeout(
+            _websiteTimeout,
+            onTimeout: () => WebsiteResume.failed,
+          );
           if (result != WebsiteResume.refused) {
             return (token: token, adopted: false);
           }
@@ -112,6 +125,9 @@ class SplashCubit extends Cubit<SplashState> {
       return (token: token, adopted: false);
     }
   }
+
+  Future<Map<String, dynamic>?> _websiteSession() =>
+      fetchWebsiteSession().timeout(_websiteTimeout, onTimeout: () => null);
 
   /// Ends the app's session in this browser only: the website already did
   /// (or moved on to another account), so it is not signed out again.
