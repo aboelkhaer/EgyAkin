@@ -66,6 +66,8 @@ void main() {
               onEmailVerification: () => calls.add('email'),
               onBlockedUsers: () => calls.add('blocked'),
               onPrivacyPolicy: () => calls.add('policy'),
+              onCommunityRules: () => calls.add('rules'),
+              onDeleteAccount: () => calls.add('delete'),
               onContactUs: () => calls.add('contact'),
               onAboutUs: () => calls.add('about'),
               onClearUpdateFlag: () => calls.add('clear'),
@@ -101,6 +103,8 @@ void main() {
       AppStrings.emailVerification: 'email',
       AppStrings.blockedUsers: 'blocked',
       AppStrings.privacyPolicy: 'policy',
+      AppStrings.communityRules: 'rules',
+      AppStrings.deleteAccount: 'delete',
       AppStrings.contactUs: 'contact',
       AppStrings.aboutUs: 'about',
     }.entries) {

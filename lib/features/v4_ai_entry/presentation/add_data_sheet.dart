@@ -345,9 +345,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
         const SizedBox(height: 8),
         NLNotice(
           kind: NLNoticeKind.info,
-          text: context.tr(
-            'Name and IDs are never sent. Nothing is saved before you review it.',
-          ),
+          text: context.tr(AppStrings.aiMenuNotice),
         ),
       ],
     );

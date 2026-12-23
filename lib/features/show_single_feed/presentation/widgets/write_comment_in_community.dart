@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
@@ -111,6 +112,10 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     final mentions = _controller.mentions;
     final text = written.shown;
     if (text.isEmpty) return;
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
+      return;
+    }
 
     // Clear the field + dismiss keyboard immediately for a calm handoff.
     _controller.clear();

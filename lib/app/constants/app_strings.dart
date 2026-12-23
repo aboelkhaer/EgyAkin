@@ -1548,9 +1548,6 @@ class AppStrings {
   static const String savingProfile = 'Saving profile…';
   static const String loadingProfile = 'Loading profile…';
   static const String deleteAccount = 'Delete Account';
-  static const String forMoatzOnly = 'For Moatz only';
-  static const String thirtyDaysToDeleteYourAccount =
-      '30 days to delete your account.';
   static const String profileUpdatedSuccessfully =
       'Profile updated successfully';
   static const String updateProfilePhoto = 'Update profile photo';
@@ -1847,4 +1844,86 @@ class AppStrings {
       'This file is no longer available.';
   static const String serverUpdating =
       'EGYAKIN is being updated. Please try again in a few minutes.';
+  static const String accountDeleted =
+      'Your account is deleted.';
+  static const String deleteAccountRow =
+      'Delete your account and your data';
+  static const String deleteAccountButton =
+      'Delete my account';
+  static const String deleteAccountWarning =
+      'Your account is deleted at once. This cannot be undone.';
+  static const String deleteAccountGoes =
+      'What is deleted';
+  static const String deleteAccountGoesText =
+      'Your profile, photo, posts, comments, messages, points and files.';
+  static const String deleteAccountStays =
+      'What stays';
+  static const String deleteAccountStaysText =
+      'Patient files stay in the registry, without your name.';
+  static const String deleteAccountApple =
+      'Apple will ask you to sign in once more, so we can end the link with your Apple account.';
+  static const String deleteAccountUnderstood =
+      'I understand that this is permanent.';
+  static const String deleteAccountConfirmMissing =
+      'Tick the box first to confirm.';
+  static const String deleteAccountPasswordMissing =
+      'Enter your password.';
+  static const String deleteAccountTooMany =
+      'Too many tries. Wait 15 minutes and try again.';
+  static const String deletionPosts =
+      'Posts';
+  static const String deletionPostComments =
+      'Comments on posts';
+  static const String deletionChatMessages =
+      'Chat messages';
+  static const String deletionGroups =
+      'Groups you own';
+  static const String deletionPatients =
+      'Patients';
+  static const String deletionAnswers =
+      'Answers in patient files';
+  static const String deletionConsultations =
+      'Consultations';
+  static const String deletionPatientComments =
+      'Comments on patients';
+  static const String agreeAndContinue =
+      'Agree and continue';
+  static const String agreementNotNow =
+      'Not now';
+  static const String aiConsentTitle =
+      'Before you use AI';
+  static const String aiConsentIntro =
+      'EGYAKIN uses the AI service of OpenAI, a company in the United States. What you give to an AI tool is sent to it.';
+  static const String aiConsentSent =
+      'Sent: your recordings, the photos and files you choose, what you type, and the case answers the tool needs.';
+  static const String aiConsentAsTheyAre =
+      'Recordings, photos and files are sent as they are. Leave out the patient’s name, phone and ID, or cover them.';
+  static const String aiConsentAskAi =
+      'When you ask AI about a case, the app leaves out the name, national ID, phone and email fields.';
+  static const String aiConsentAllowed =
+      'Use it only for patients whose data you are allowed to share. AI can be wrong: check every answer.';
+  static const String aiMenuNotice =
+      'Recordings and photos are sent as they are: leave out the name and ID. Nothing is saved before you review it.';
+  static const String aiCardHint =
+      'Record, take photos or paste notes. Leave out the name and ID.';
+  static const String communityRules =
+      'Community rules';
+  static const String communityRulesHint =
+      'What may not be posted';
+  static const String communityRulesIntro =
+      'For posts, comments, groups and messages. Agree to them once before you write.';
+  static const String communityRulePatients =
+      'Never show who a patient is: no name, phone, ID or face.';
+  static const String communityRuleAbuse =
+      'No insults, threats, harassment, hate or sexual content.';
+  static const String communityRuleFalse =
+      'No false medical claims, fake identity, advertising or spam.';
+  static const String communityRuleReports =
+      'Report what breaks the rules. Our team can remove it and close the account behind it.';
+  static const String reportMessage =
+      'Report message';
+  static const String reportDoctor =
+      'Report this doctor';
+  static const String reportMessageHint =
+      'Our team will see this message. The doctor will not know who reported it.';
 }

@@ -1,3 +1,6 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/account_deletion/data/account_deletion_api.dart';
+import 'package:egy_akin/features/account_deletion/presentation/delete_account_page.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
@@ -101,6 +104,7 @@ class AppRoutes {
   static const String inboxGlobalSearch = '/inboxGlobalSearch';
   static const String chatInfo = '/chatInfo';
   static const String blockedUsers = '/blockedUsers';
+  static const String deleteAccount = '/deleteAccount';
   static const String chatAddMembers = '/chatAddMembers';
   static const String chatForward = '/chatForward';
   static const String chatSearch = '/chatSearch';
@@ -1647,6 +1651,14 @@ class RouteGenerator {
         return SlideFromRightPageRoute(
           settings: settings,
           builder: (_) => const BlockedUsersScreen(),
+        );
+
+      case AppRoutes.deleteAccount:
+        return SlideFromRightPageRoute(
+          settings: settings,
+          builder: (_) => NewLookTheme(
+            child: DeleteAccountPage(api: sl<AccountDeletionApi>()),
+          ),
         );
 
       case AppRoutes.chatAddMembers:

@@ -108,6 +108,7 @@ void main() {
     expect(find.text('Nephrology · Kasr Al Ainy'), findsOneWidget);
     expect(find.text('Consultant'), findsWidgets);
     expect(find.byKey(const ValueKey('doctor-message')), findsOneWidget);
+    expect(find.byKey(const ValueKey('doctor-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('doctor-edit')), findsNothing);
     // Patients, score, saved posts and posts for a verified doctor.
     expect(find.byKey(const ValueKey('doctor-metric-3')), findsOneWidget);
@@ -131,5 +132,6 @@ void main() {
     await _pump(tester, doctorId: '7');
     expect(find.byKey(const ValueKey('doctor-edit')), findsOneWidget);
     expect(find.byKey(const ValueKey('doctor-message')), findsNothing);
+    expect(find.byKey(const ValueKey('doctor-report')), findsNothing);
   }, variant: ValueVariant<double>({1440}));
 }

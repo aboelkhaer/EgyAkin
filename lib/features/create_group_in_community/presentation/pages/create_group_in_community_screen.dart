@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/cubit/create_group_in_community_state.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/widgets/desktop/desktop_group_form.dart';
@@ -65,7 +66,11 @@ class _CreateGroupInCommunityScreenState
     super.dispose();
   }
 
-  void _submit(CreateGroupInCommunityCubit cubit) {
+  Future<void> _submit(CreateGroupInCommunityCubit cubit) async {
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
+      return;
+    }
     if (cubit.editableGroupModel == null) {
       cubit.createGroup();
       return;

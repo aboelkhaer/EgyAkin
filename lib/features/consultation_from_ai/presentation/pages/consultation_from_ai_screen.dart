@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/cubit/consultation_from_ai_state.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_bottom_cta.dart';
 import 'package:egy_akin/features/consultation_from_ai/presentation/widgets/ai_consultation_header.dart';
@@ -51,6 +52,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
   }
 
   Future<void> _ask() async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
     final cubit = context.read<ConsultationFromAICubit>();
     final api = _aiApi;
     if (api == null) {

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:ui';
 
@@ -110,6 +111,27 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
     _tabController.dispose();
     _introController.dispose();
     super.dispose();
+  }
+
+  void _reportDoctor() {
+    final peer = context.read<DoctorInfoViewCubit>().state.maybeWhen(
+          loaded: (doctorInfo, _, __, ___, ____, _____) => doctorInfo?.data,
+          orElse: () => null,
+        );
+    unawaited(
+      onModerationSelected(
+        context,
+        kReportMenuValue,
+        ModerationTarget.ofDoctor(
+          int.tryParse(widget.doctorId),
+          doctorName(
+            firstName: peer?.firstName?.trim() ?? '',
+            lastName: peer?.lastName?.trim() ?? '',
+            role: peer?.isSyndicateCardRequired ?? '',
+          ),
+        ),
+      ),
+    );
   }
 
   void _openChatWithDoctor() {
@@ -249,6 +271,7 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                         isOwnProfile: _isOwnProfile,
                         onEdit: _openOwnProfile,
                         onMessage: _openChatWithDoctor,
+                        onReport: _reportDoctor,
                         onOpenImage: _openImage,
                       ),
                       if (metrics.isNotEmpty) ...[
@@ -370,6 +393,7 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                           onBack: () => Navigator.of(context).maybePop(),
                           onEdit: _openOwnProfile,
                           onChat: _openChatWithDoctor,
+                          onReport: _reportDoctor,
                           onOpenImage: _openImage,
                         ),
                       ),
@@ -446,6 +470,7 @@ class _ProfileHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onEdit;
   final VoidCallback onChat;
+  final VoidCallback onReport;
   final ValueChanged<String> onOpenImage;
 
   const _ProfileHeader({
@@ -457,6 +482,7 @@ class _ProfileHeader extends StatelessWidget {
     required this.onBack,
     required this.onEdit,
     required this.onChat,
+    required this.onReport,
     required this.onOpenImage,
   });
 
@@ -505,12 +531,24 @@ class _ProfileHeader extends StatelessWidget {
                         icon: Icons.edit_rounded,
                         onTap: onEdit,
                       )
-                    else
+                    else ...[
+                      Semantics(
+                        button: true,
+                        label: context.tr(AppStrings.reportDoctor),
+                        child: _GlassIconButton(
+                          key: const ValueKey('doctor-report'),
+                          isDark: isDark,
+                          icon: Icons.flag_outlined,
+                          onTap: onReport,
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
                       _GlassIconButton(
                         isDark: isDark,
                         icon: Icons.chat_bubble_outline_rounded,
                         onTap: onChat,
                       ),
+                    ],
                   ],
                 ),
                 SizedBox(height: 14.h),
@@ -753,6 +791,7 @@ class _GlassIconButton extends StatelessWidget {
   final VoidCallback onTap;
 
   const _GlassIconButton({
+    super.key,
     required this.isDark,
     required this.icon,
     required this.onTap,
@@ -1396,6 +1435,7 @@ class _DesktopDoctorHeader extends StatelessWidget {
     required this.isOwnProfile,
     required this.onEdit,
     required this.onMessage,
+    required this.onReport,
     required this.onOpenImage,
   });
 
@@ -1403,6 +1443,7 @@ class _DesktopDoctorHeader extends StatelessWidget {
   final bool isOwnProfile;
   final VoidCallback onEdit;
   final VoidCallback onMessage;
+  final VoidCallback onReport;
   final ValueChanged<String> onOpenImage;
 
   @override
@@ -1533,11 +1574,25 @@ class _DesktopDoctorHeader extends StatelessWidget {
                   onPressed: onEdit,
                 )
               else
-                AppButton(
-                  key: const ValueKey('doctor-message'),
-                  label: context.tr(AppStrings.message),
-                  icon: Icons.chat_bubble_outline_rounded,
-                  onPressed: onMessage,
+                // Under each other: beside the name there is no room for two
+                // in a narrow window.
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    AppButton(
+                      key: const ValueKey('doctor-message'),
+                      label: context.tr(AppStrings.message),
+                      icon: Icons.chat_bubble_outline_rounded,
+                      onPressed: onMessage,
+                    ),
+                    AppIconButton(
+                      key: const ValueKey('doctor-report'),
+                      tooltip: context.tr(AppStrings.reportDoctor),
+                      icon: Icons.flag_outlined,
+                      onPressed: onReport,
+                    ),
+                  ],
                 ),
             ],
           ),

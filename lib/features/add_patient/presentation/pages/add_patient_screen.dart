@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
@@ -195,6 +196,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   }
 
   Future<void> _openVoice(AddPatientCubit cubit) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !mounted) return;
     final result = await pushPageOrDialog<Object?>(
       context,
       name: AppRoutes.voiceRecord,

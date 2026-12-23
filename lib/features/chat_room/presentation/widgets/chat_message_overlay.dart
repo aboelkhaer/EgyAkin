@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/exports.dart';
@@ -5,7 +6,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_message_bubble.dart';
 
-enum ChatMessageAction { reply, forward, copy, edit, info, delete }
+enum ChatMessageAction { reply, forward, copy, edit, info, report, delete }
 
 class ChatMessageOverlay extends StatefulWidget {
   final ChatMessageItem message;
@@ -722,6 +723,14 @@ bool isGroup,
         ChatMessageAction.info,
         AppStrings.messageInfo,
         Icons.info_outline_rounded,
+        false,
+        false,
+      ),
+    if (ModerationTarget.ofMessage(message) != null)
+      (
+        ChatMessageAction.report,
+        AppStrings.reportMessage,
+        Icons.flag_outlined,
         false,
         false,
       ),

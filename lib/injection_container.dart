@@ -61,6 +61,7 @@ import 'features/v4_cases/data/cases_api.dart';
 import 'features/v4_patient_api/patient_api_v4.dart';
 import 'features/v4_medications/data/medications_api.dart';
 import 'features/v4_labs/data/lab_trends_api.dart';
+import 'package:egy_akin/features/account_deletion/data/account_deletion_api.dart';
 import 'package:egy_akin/features/community_moderation/data/community_report_api.dart';
 import 'features/v4_report/data/report_api.dart';
 import 'features/v4_report/data/report_links_api.dart';
@@ -602,6 +603,9 @@ Future<void> diInit() async {
   sl.registerLazySingleton<ReportLinksApi>(() => DioReportLinksApi(sl()));
   sl.registerLazySingleton<CommunityReportApi>(
     () => DioCommunityReportApi(sl()),
+  );
+  sl.registerLazySingleton<AccountDeletionApi>(
+    () => DioAccountDeletionApi(sl()),
   );
   sl.registerLazySingleton<TemplatesApi>(() => DioTemplatesApi(sl()));
   sl.registerLazySingleton<AiDraftApi>(() => DioAiDraftApi(sl()));

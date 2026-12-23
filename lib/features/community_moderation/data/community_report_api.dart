@@ -4,12 +4,18 @@ import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 
-/// What can be reported. A reply is a comment.
+/// What can be reported. A reply is a comment; [doctor] is the profile, by
+/// the doctor's own id.
 enum ReportItemType {
-  post,
-  comment;
+  post('post'),
+  comment('comment'),
+  chatMessage('chat_message'),
+  doctor('doctor');
 
-  String get wire => name;
+  const ReportItemType(this.wire);
+
+  /// The server's word.
+  final String wire;
 }
 
 /// One reason from the server's list, already in the doctor's language.
@@ -39,7 +45,7 @@ class ReportReason {
   }
 }
 
-/// Reports of community posts and comments (v4 only). Throws
+/// Reports of posts, comments, chat messages and doctors (v4 only). Throws
 /// [PatientApiException].
 abstract class CommunityReportApi {
   static const int noteMaxLength = 1000;

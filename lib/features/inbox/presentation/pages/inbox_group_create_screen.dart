@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -192,6 +193,11 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
         message: context.tr(AppStrings.selectAtLeastOneMember),
       );
       _searchFocus.requestFocus();
+      return;
+    }
+
+    if (!await Agreements.ensure(context, Agreement.communityRules) ||
+        !mounted) {
       return;
     }
 

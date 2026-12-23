@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -45,6 +46,9 @@ class AiEntry {
     AddDataOption? option,
     List<String> sectionIds = const [],
   }) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !context.mounted) {
+      return false;
+    }
     var openGuided = false;
     final draft = await showAddDataSheet(
       context,
@@ -71,6 +75,9 @@ class AiEntry {
     BuildContext context, {
     String? sectionId,
   }) async {
+    if (!await Agreements.ensure(context, Agreement.ai) || !context.mounted) {
+      return false;
+    }
     final draft = await Navigator.of(context).push<AiDraft>(
       MaterialPageRoute(
         builder: (_) => NewLookTheme(

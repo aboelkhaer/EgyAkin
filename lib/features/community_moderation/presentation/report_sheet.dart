@@ -190,17 +190,17 @@ class _ReportSheetState extends State<ReportSheet> {
       Semantics(
         header: true,
         child: Text(
-          context.tr(
-            widget.target.type == ReportItemType.post
-                ? AppStrings.reportPost
-                : AppStrings.reportComment,
-          ),
+          reportLabel(context, widget.target.type),
           style: type.heading2.copyWith(color: c.text),
         ),
       ),
       const SizedBox(height: 4),
       Text(
-        context.tr(AppStrings.reportSheetHint),
+        context.tr(
+          widget.target.type == ReportItemType.chatMessage
+              ? AppStrings.reportMessageHint
+              : AppStrings.reportSheetHint,
+        ),
         style: type.small.copyWith(color: c.muted),
       ),
       const SizedBox(height: 12),

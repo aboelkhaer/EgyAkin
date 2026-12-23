@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
+import 'package:egy_akin/features/agreements/agreements.dart';
 import 'dart:io';
 
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
@@ -791,6 +793,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       customSnackBar(context: context, message: rejection);
     }
     if (images.isEmpty && voices.isEmpty && files.isEmpty) return;
+    if (!await _agreedToRules()) return;
 
     final caption = captionOverride ?? _messageController.written;
     _messageController.clear();
@@ -933,7 +936,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
   Future<void> _forwardSelectedMessages(List<ChatMessageItem> all) async {
     final selected = _selectedMessagesFrom(all);
-    if (selected.isEmpty) return;
+    if (selected.isEmpty || !await _agreedToRules()) return;
     final cubit = widget.usesApi ? context.read<ChatRoomCubit>() : null;
     final result = await pushNamedOrOverlay<Object?>(
       context,
@@ -1269,6 +1272,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         _dismissMessageOverlay(restoreKeyboard: false);
         _scheduleKeyboardRestore();
         return;
+      case ChatMessageAction.report:
+        _dismissMessageOverlay(restoreKeyboard: false);
+        unawaited(
+          onModerationSelected(
+            context,
+            kReportMenuValue,
+            ModerationTarget.ofMessage(message),
+          ),
+        );
+        return;
       case ChatMessageAction.info:
         _dismissMessageOverlay(restoreKeyboard: false);
         final cubit =
@@ -1303,10 +1316,24 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     return text.isEmpty ? null : text;
   }
 
+  /// Private messages follow the community rules too.
+  Future<bool> _agreedToRules() async =>
+      await Agreements.ensure(context, Agreement.communityRules) && mounted;
+
+  Future<void> _sendVoice(File file, Duration duration) async {
+    if (!await _agreedToRules()) return;
+    await context.read<ChatRoomCubit>().sendMessage(
+      voices: [file],
+      voiceDurationMs: duration.inMilliseconds,
+    );
+  }
+
   Future<void> _sendMessage() async {
     final written = _messageController.written;
     final text = written.shown;
     final hasPendingImages = _pendingImages.isNotEmpty;
+    if (!hasPendingImages && text.isEmpty) return;
+    if (widget.usesApi && !await _agreedToRules()) return;
 
     if (hasPendingImages) {
       if (!widget.usesApi) {
@@ -2255,19 +2282,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                           .usesApi
                                                       ? (file, duration) {
                                                           _closeAttachmentPanel();
-                                                          unawaited(
-                                                            context
-                                                                .read<
-                                                                    ChatRoomCubit>()
-                                                                .sendMessage(
-                                                              voices: [
-                                                                file
-                                                              ],
-                                                              voiceDurationMs:
-                                                                  duration
-                                                                      .inMilliseconds,
-                                                            ),
-                                                          );
+                                                          unawaited(_sendVoice(
+                                                              file, duration));
                                                         }
                                                       : null,
                                                 );
