@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/add_doctors_for_consultation_usecase.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/get_members_for_consultation_usecase.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/invite_external_consultation_usecase.dart';
@@ -435,7 +436,14 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
     );
   }
 
-  removeMemberFromConsultation(String consultationId, String doctorId) async {
+  /// Members whose removal is still on its way to the server.
+  final Set<int> _removing = {};
+
+  Future<void> removeMemberFromConsultation(
+      String consultationId, String doctorId) async {
+    final id = int.parse(doctorId);
+    final before = _members;
+    _removing.add(id);
     emit(state.maybeMap(
       orElse: () => state,
       loaded: (value) => SendConsultationState.loaded(
@@ -448,7 +456,7 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
         false,
         value.membersForConsultation?.copyWith(
             data: value.membersForConsultation?.data
-                ?.where((element) => element.id != int.parse(doctorId))
+                ?.where((element) => element.id != id)
                 .toList()),
         false,
         false,
@@ -457,29 +465,56 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
     final result = await _removeMemberFromConsultationUsecase.execute(
         RemoveMemberFromConsultationUsecaseInput(
             consultationId: consultationId, doctorId: doctorId));
-    result.fold(
-      (l) {
-        emit(state.maybeMap(
-          orElse: () => state,
-          loaded: (value) => SendConsultationState.loaded(
-            value.isSearching,
-            value.isSearched,
-            l.message,
-            value.response,
-            value.counterChanges,
-            false,
-            false,
-            value.membersForConsultation,
-            false,
-            false,
-          ),
-        ));
-      },
-      (r) {
-        // After successful removal, refresh the members list
-        // getMembersForConsultation(consultationId);
-      },
-    );
+    final failure = result.fold((l) => l, (r) => null);
+    if (failure == null) {
+      _removing.remove(id);
+      return;
+    }
+    // The server decides who is still a member: the answer to a removal that
+    // worked may have been lost. Without it, the doctor is put back.
+    final reread = await _getMembersForConsultationUsecase
+        .execute(consultationId);
+    _removing.remove(id);
+    final onServer = reread.fold((l) => null, (r) => r.data);
+    final members = onServer == null
+        ? _withMemberBack(before, id)
+        : before?.copyWith(data: [
+            for (final member in onServer)
+              if (!_removing.contains(member.id)) member,
+          ]);
+    final isStillMember =
+        members?.data?.any((member) => member.id == id) ?? true;
+    emit(state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => SendConsultationState.loaded(
+        value.isSearching,
+        value.isSearched,
+        isStillMember ? failure.message : '',
+        value.response,
+        value.counterChanges,
+        false,
+        false,
+        members,
+        false,
+        false,
+      ),
+    ));
+  }
+
+  GetMembersForConsultationModelResponse? get _members => state.maybeMap(
+        loaded: (value) => value.membersForConsultation,
+        orElse: () => null,
+      );
+
+  /// The members on screen now, with [doctorId] at the place it had [before].
+  GetMembersForConsultationModelResponse? _withMemberBack(
+      GetMembersForConsultationModelResponse? before, int doctorId) {
+    final shown = _members?.data ?? const [];
+    final kept = {doctorId, for (final member in shown) member.id};
+    return before?.copyWith(data: [
+      for (final member in before.data ?? const [])
+        if (kept.contains(member.id)) member,
+    ]);
   }
 
   addDoctorsForConsultation(
