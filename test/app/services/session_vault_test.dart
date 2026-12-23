@@ -52,12 +52,16 @@ void main() {
   /// What the phone does at every start of the app.
   AppPreferences start() => AppPreferences(
     settings,
-    vault: SessionVault(
-      settings,
-      store,
-      onFreshInstall: () => freshInstalls++,
-    ),
+    vault: SessionVault(settings, store, onFreshInstall: () => freshInstalls++),
   );
+
+  /// The session [app] finds, and then the time to finish what a start does
+  /// beside it.
+  Future<String?> session(AppPreferences app) async {
+    final found = await app.getString(token);
+    await pumpEventQueue();
+    return found;
+  }
 
   Future<void> phoneWith(Map<String, Object> values) async {
     SharedPreferences.setMockInitialValues(values);
@@ -71,28 +75,31 @@ void main() {
     await phoneWith({token: 'session-1', AppLocalStrings.doctorData: profile});
   });
 
-  test('an update keeps the doctor signed in and ends the plain copy', () async {
-    var app = start();
-    expect(await app.getString(token), 'session-1');
-    expect((await app.getDoctorData())!.id, 7);
-    // Not removed yet: this start cannot know the phone kept the copy.
-    expect(settings.getString(token), 'session-1');
+  test(
+    'an update keeps the doctor signed in and ends the plain copy',
+    () async {
+      var app = start();
+      expect(await session(app), 'session-1');
+      expect((await app.getDoctorData())!.id, 7);
+      // Not removed yet: this start cannot know the phone kept the copy.
+      expect(settings.getString(token), 'session-1');
 
-    app = start();
-    expect(await app.getString(token), 'session-1');
-    expect((await app.getDoctorData())!.id, 7);
-    expect(settings.containsKey(token), isFalse);
-    expect(settings.containsKey(AppLocalStrings.doctorData), isFalse);
+      app = start();
+      expect(await session(app), 'session-1');
+      expect((await app.getDoctorData())!.id, 7);
+      expect(settings.containsKey(token), isFalse);
+      expect(settings.containsKey(AppLocalStrings.doctorData), isFalse);
 
-    expect(await start().getString(token), 'session-1');
-    expect(freshInstalls, 0);
-  });
+      expect(await session(start()), 'session-1');
+      expect(freshInstalls, 0);
+    },
+  );
 
   test('a phone that loses what it was given keeps the plain copy', () async {
-    expect(await start().getString(token), 'session-1');
+    expect(await session(start()), 'session-1');
     for (var i = 0; i < 3; i++) {
       store.values.clear();
-      expect(await start().getString(token), 'session-1');
+      expect(await session(start()), 'session-1');
       expect(settings.getString(token), 'session-1');
     }
   });
@@ -101,81 +108,81 @@ void main() {
     store.readsFail = store.writesFail = store.deletesFail = true;
     for (var i = 0; i < 3; i++) {
       final app = start();
-      expect(await app.getString(token), 'session-1');
+      expect(await session(app), 'session-1');
       expect((await app.getDoctorData())!.id, 7);
     }
     final app = start();
     await app.setData(token, 'session-2');
-    expect(await start().getString(token), 'session-2');
+    expect(await session(start()), 'session-2');
     await start().removeDoctorData();
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
   });
 
   test('a new sign-in and a sign-out survive a restart', () async {
-    await start().getString(token);
+    await session(start());
     var app = start();
     await app.setData(token, 'session-2');
     expect(settings.containsKey(token), isFalse);
-    expect(await app.getString(token), 'session-2');
+    expect(await session(app), 'session-2');
     app = start();
-    expect(await app.getString(token), 'session-2');
+    expect(await session(app), 'session-2');
     await app.removeDoctorData();
-    expect(await app.getString(token), '');
-    expect(await start().getString(token), '');
+    expect(await session(app), '');
+    expect(await session(start()), '');
     expect(await start().getDoctorData(), isNull);
   });
 
   test('a sign-in during the first start wins over the old copy', () async {
     final app = start();
     await app.setData(token, 'session-2');
-    expect(await start().getString(token), 'session-2');
-    expect(await start().getString(token), 'session-2');
+    expect(await session(start()), 'session-2');
+    expect(await session(start()), 'session-2');
   });
 
   test('a delete the phone refuses does not bring the session back', () async {
-    await start().getString(token);
+    await session(start());
     final app = start();
-    await app.getString(token);
+    await session(app);
     store.deletesFail = true;
     await app.removeDoctorData();
     expect(store.values[token], 'session-1');
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
     store.deletesFail = false;
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
     expect(store.values.containsKey(token), isFalse);
   });
 
   test('a sign-in after a refused delete is not hidden by it', () async {
-    await start().getString(token);
+    await session(start());
     store.deletesFail = true;
     await start().removeDoctorData();
     store.writesFail = true;
     await start().setData(token, 'session-2');
     store.writesFail = false;
-    expect(await start().getString(token), 'session-2');
-    expect(await start().getString(token), 'session-2');
+    expect(await session(start()), 'session-2');
+    expect(await session(start()), 'session-2');
   });
 
   test('a read that fails is asked again, not taken as signed out', () async {
-    await start().getString(token);
-    await start().getString(token);
+    await session(start());
+    await session(start());
     final app = start();
     store.readsFail = true;
-    expect(await app.getString(token), '');
+    expect(await session(app), '');
     store.readsFail = false;
-    expect(await app.getString(token), 'session-1');
+    expect(await session(app), 'session-1');
   });
 
   test('a lost Android key: the next sign-in works and is encrypted', () async {
-    await start().getString(token);
-    await start().getString(token);
+    await session(start());
+    await session(start());
     store
       ..readsFail = true
       ..writesFail = true
       ..deletesFail = true
       ..resetHelps = true;
     await start().setData(token, 'session-2');
-    expect(await start().getString(token), 'session-2');
+    expect(await session(start()), 'session-2');
     expect(settings.containsKey(token), isFalse);
     expect(store.values[token], 'session-2');
   });
@@ -183,10 +190,10 @@ void main() {
   test('deleting and installing the app again signs out', () async {
     store.values.addAll({token: 'someone-else', 'other': 'x'});
     await phoneWith({});
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
     expect(store.values.containsKey(token), isFalse);
     expect(freshInstalls, 1);
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
     expect(freshInstalls, 1);
   });
 
@@ -201,7 +208,7 @@ void main() {
     final last = app.getString(token);
     await Future.wait(calls);
     expect(await last, '');
-    expect(await start().getString(token), '');
+    expect(await session(start()), '');
   });
 
   test('the background isolate reads, and moves nothing', () async {
@@ -209,10 +216,10 @@ void main() {
     // A push before the updated app was opened for the first time.
     expect(await peek(), 'session-1');
     expect(store.values, isEmpty);
-    await start().getString(token);
+    await session(start());
     expect(await peek(), 'session-1');
     final app = start();
-    await app.getString(token);
+    await session(app);
     expect(await peek(), 'session-1');
     store.readsFail = true;
     expect(await peek(), isNull);

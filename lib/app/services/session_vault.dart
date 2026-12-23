@@ -119,8 +119,15 @@ class SessionVault {
   /// The value of [key], or null. Also null when the store cannot be read now;
   /// that is not remembered, so the next call asks again.
   Future<String?> read(String key) => _inTurn(() async {
-    await _open();
     if (_known.containsKey(key)) return _known[key];
+    // The plain copy wins whatever the store holds, so the first start after
+    // an update does not wait for a store that is slow or never answers.
+    final plain = _prefs.getString(key);
+    if (plain != null) {
+      unawaited(_open());
+      return _known[key] = plain;
+    }
+    await _open();
     for (var left = 2; ; left--) {
       try {
         return _known[key] = await _lookUp(_prefs, _store, key);

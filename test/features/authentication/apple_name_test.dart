@@ -112,13 +112,16 @@ void main() {
     return adapter.bodies.single! as Map<String, dynamic>;
   }
 
-  test('the name Apple gives at the first sign-in goes to the server', () async {
-    final body = await signIn('Sara ', 'Ali');
-    expect(body['identity_token'], 'token');
-    expect(body['user'], {
-      'name': {'firstName': 'Sara', 'lastName': 'Ali'},
-    });
-  });
+  test(
+    'the name Apple gives at the first sign-in goes to the server',
+    () async {
+      final body = await signIn('Sara ', 'Ali');
+      expect(body['identity_token'], 'token');
+      expect(body['user'], {
+        'name': {'firstName': 'Sara', 'lastName': 'Ali'},
+      });
+    },
+  );
 
   test('one part of the name is enough', () async {
     expect((await signIn(null, 'Ali'))['user'], {
