@@ -18,6 +18,10 @@ enum AiReviewPhase {
   expired,
   failed,
   applied,
+
+  /// Applied, but the server left out some accepted items
+  /// ([AiReviewState.notSaved]).
+  partlyApplied,
   discarded,
 }
 
@@ -33,6 +37,8 @@ class AiReviewState {
     this.medications = const {},
     this.applying = false,
     this.problem = AiReviewProblem.none,
+    this.notSaved = const [],
+    this.problemMessage,
   });
 
   final AiReviewPhase phase;
@@ -48,6 +54,12 @@ class AiReviewState {
   final bool applying;
   final AiReviewProblem problem;
 
+  /// The server's own words about [problem].
+  final String? problemMessage;
+
+  /// Accepted items the server did not write.
+  final List<AiNotSaved> notSaved;
+
   int get acceptedCount => accepted.length + medications.length;
 
   AiReviewState copyWith({
@@ -59,6 +71,8 @@ class AiReviewState {
     Set<String>? medications,
     bool? applying,
     AiReviewProblem? problem,
+    String? problemMessage,
+    List<AiNotSaved>? notSaved,
   }) => AiReviewState(
     phase: phase ?? this.phase,
     draft: draft ?? this.draft,
@@ -68,6 +82,9 @@ class AiReviewState {
     medications: medications ?? this.medications,
     applying: applying ?? this.applying,
     problem: problem ?? this.problem,
+    // Belongs to the last problem only.
+    problemMessage: problemMessage,
+    notSaved: notSaved ?? this.notSaved,
   );
 }
 
@@ -267,7 +284,8 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       files: {for (final f in d.files) ?f.id},
     );
     try {
-      await _api.apply(patientId, d.id, decision);
+      final result = await _api.apply(patientId, d.id, decision);
+      final notSaved = result.notSaved(d, decision);
       await _store.clear(patientId);
       final conflicts = d.items
           .where((i) => i.state == AiItemState.conflict)
@@ -277,9 +295,18 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         'accepted': decision.accepted.length + decision.medications.length,
         'edited': decision.edited.length,
         'conflicts_taken': conflicts,
+        if (notSaved.isNotEmpty) 'not_saved': notSaved.length,
       });
       if (!isClosed) {
-        emit(state.copyWith(applying: false, phase: AiReviewPhase.applied));
+        emit(
+          state.copyWith(
+            applying: false,
+            notSaved: notSaved,
+            phase: notSaved.isEmpty
+                ? AiReviewPhase.applied
+                : AiReviewPhase.partlyApplied,
+          ),
+        );
       }
       return true;
     } on PatientApiException catch (e) {
@@ -293,7 +320,13 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
         }
       } else {
         emit(
-          state.copyWith(applying: false, problem: AiReviewProblem.applyFailed),
+          state.copyWith(
+            applying: false,
+            problem: AiReviewProblem.applyFailed,
+            problemMessage: e.failure == PatientApiFailure.invalid
+                ? e.message
+                : null,
+          ),
         );
       }
       return false;

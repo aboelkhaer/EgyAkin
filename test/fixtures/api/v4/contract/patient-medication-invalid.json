@@ -1,0 +1,9 @@
+{
+    "value": false,
+    "message": "Choose a value from the list.",
+    "errors": {
+        "route": [
+            "Choose a value from the list."
+        ]
+    }
+}

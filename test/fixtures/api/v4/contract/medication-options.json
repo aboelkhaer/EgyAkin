@@ -1,0 +1,57 @@
+{
+    "value": true,
+    "data": {
+        "routes": [
+            {
+                "value": "oral",
+                "label_en": "Oral",
+                "label_ar": "بالفم"
+            },
+            {
+                "value": "iv",
+                "label_en": "IV",
+                "label_ar": "وريدي"
+            }
+        ],
+        "frequencies": [
+            {
+                "value": "daily",
+                "label_en": "Daily",
+                "label_ar": "مرة يوميًا"
+            },
+            {
+                "value": "twice_daily",
+                "label_en": "Twice daily",
+                "label_ar": "مرتين يوميًا"
+            }
+        ],
+        "forms": [
+            {
+                "value": "tablet",
+                "label_en": "Tablet",
+                "label_ar": "أقراص"
+            }
+        ],
+        "dose_units": [
+            {
+                "value": "mg",
+                "label_en": "mg",
+                "label_ar": "مجم"
+            }
+        ],
+        "adherence": [
+            {
+                "value": "good",
+                "label_en": "Good",
+                "label_ar": "جيد"
+            }
+        ],
+        "stop_reasons": [
+            {
+                "value": "side_effect",
+                "label_en": "Side effect",
+                "label_ar": "أعراض جانبية"
+            }
+        ]
+    }
+}

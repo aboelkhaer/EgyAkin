@@ -48,11 +48,14 @@ class _Api implements AiDraftApi {
   }
 
   @override
-  Future<void> apply(
+  Future<AiApplyResult> apply(
     String patientId,
     String draftId,
     AiDraftDecision d,
-  ) async => calls.add('apply $draftId');
+  ) async {
+    calls.add('apply $draftId');
+    return AiApplyResult.unknown;
+  }
 
   @override
   Future<void> discard(String patientId, String draftId) async =>

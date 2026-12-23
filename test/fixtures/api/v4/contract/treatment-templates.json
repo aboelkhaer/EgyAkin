@@ -1,0 +1,65 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 3,
+            "name": "Post-transplant discharge",
+            "note_text": "Tacrolimus trough in one week.",
+            "classification_key": "tx_recipient",
+            "registry": null,
+            "shared": true,
+            "is_shared": true,
+            "is_mine": false,
+            "uses_count": 12,
+            "items": [
+                {
+                    "setting": "discharge",
+                    "drug_id": 812,
+                    "generic_id": 77,
+                    "name_text": "Prograf",
+                    "strength": "1 mg",
+                    "form": "capsule",
+                    "route": "oral",
+                    "dose": "2",
+                    "dose_unit": "capsule",
+                    "frequency": "twice_daily",
+                    "duration_text": null,
+                    "ongoing": false,
+                    "indication_icd10": null,
+                    "indication_text": null,
+                    "adherence": null
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "My CKD discharge",
+            "note_text": null,
+            "classification_key": null,
+            "registry": null,
+            "shared": false,
+            "is_shared": false,
+            "is_mine": true,
+            "uses_count": 2,
+            "items": [
+                {
+                    "setting": "discharge",
+                    "drug_id": null,
+                    "generic_id": null,
+                    "name_text": "Furosemide",
+                    "strength": "40 mg",
+                    "form": "tablet",
+                    "route": "oral",
+                    "dose": "1",
+                    "dose_unit": "tablet",
+                    "frequency": "daily",
+                    "duration_text": null,
+                    "ongoing": false,
+                    "indication_icd10": null,
+                    "indication_text": null,
+                    "adherence": null
+                }
+            ]
+        }
+    ]
+}
