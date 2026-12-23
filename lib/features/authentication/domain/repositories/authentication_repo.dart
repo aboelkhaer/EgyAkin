@@ -28,5 +28,6 @@ abstract class AuthenticationRepository {
     required String? authorizationCode,
     required String deviceId,
     required String? fcmToken,
+    Map<String, dynamic>? user,
   });
 }

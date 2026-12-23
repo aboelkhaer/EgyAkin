@@ -629,6 +629,10 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
           authorizationCode: authorizationCode,
           deviceId: deviceId,
           fcmToken: fcmToken == 'No fcmToken' ? null : fcmToken,
+          user: appleUser(
+            appleCredential.givenName,
+            appleCredential.familyName,
+          ),
         ),
       );
       result.fold(

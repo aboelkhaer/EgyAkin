@@ -709,6 +709,7 @@ abstract class ApiServices {
     @Field('authorization_code') String? authorizationCode,
     @Field('device_id') String deviceId,
     @Field('fcmToken') String? fcmToken,
+    @Field('user') Map<String, dynamic>? user,
   );
 
   @GET(ApiEndPoint.getMarkedPatients)

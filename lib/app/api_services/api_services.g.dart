@@ -4245,6 +4245,7 @@ class _ApiServices implements ApiServices {
     String? authorizationCode,
     String deviceId,
     String? fcmToken,
+    Map<String, dynamic>? user,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -4255,6 +4256,7 @@ class _ApiServices implements ApiServices {
       'authorization_code': authorizationCode,
       'device_id': deviceId,
       'fcmToken': fcmToken,
+      'user': user,
     };
     _data.removeWhere((k, v) => v == null);
     final _options =

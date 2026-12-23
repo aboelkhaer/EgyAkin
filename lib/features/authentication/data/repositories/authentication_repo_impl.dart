@@ -102,11 +102,12 @@ class AuthenticationRepositoryImpl extends AuthenticationRepository {
     required String? authorizationCode,
     required String deviceId,
     required String? fcmToken,
+    Map<String, dynamic>? user,
   }) async {
     if (await networkInfo.isConnected) {
       try {
         final response = await authenticationRemoteDataSource.signInWithApple(
-            identityToken: identityToken, authorizationCode: authorizationCode, deviceId: deviceId, fcmToken: fcmToken);
+            identityToken: identityToken, authorizationCode: authorizationCode, deviceId: deviceId, fcmToken: fcmToken, user: user);
         await sl<AppPreferences>()
             .setData(AppLocalStrings.keyToken, response.data!.token ?? '');
         await sl<AppPreferences>().setDoctorData(response.data!.doctorModel!);

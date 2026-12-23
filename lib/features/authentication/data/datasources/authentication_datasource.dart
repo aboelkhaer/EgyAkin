@@ -25,6 +25,7 @@ abstract class AuthenticationDataSource {
     required String? authorizationCode,
     required String deviceId,
     required String? fcmToken,
+    Map<String, dynamic>? user,
   });
 }
 
@@ -80,7 +81,9 @@ class AuthenticationDataSourceImpl implements AuthenticationDataSource {
     required String? authorizationCode,
     required String deviceId,
     required String? fcmToken,
+    Map<String, dynamic>? user,
   }) async {
-    return await _apiServices.signInWithApple(identityToken, authorizationCode, deviceId, fcmToken);
+    return await _apiServices.signInWithApple(
+        identityToken, authorizationCode, deviceId, fcmToken, user);
   }
 }
