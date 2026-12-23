@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
@@ -12,6 +13,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
   final DoctorModel currentDoctorModel;
   final CommentModelInCommunity commentModel;
   final int replyIndex;
+  final PostCommunityModel updatedFeed;
 
   const ReplyWidgetInCommunity({
     super.key,
@@ -20,6 +22,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
     required this.currentDoctorModel,
     required this.commentModel,
     required this.replyIndex,
+    required this.updatedFeed,
   });
 
   int? get _authorDoctorId =>
@@ -62,8 +65,13 @@ class ReplyWidgetInCommunity extends StatelessWidget {
     );
   }
 
-  bool _canManage() {
-    return homeDataModel.role == AppStrings.roleAdmin || _isOwnAuthor();
+  bool _canDelete() {
+    return homeDataModel.role == AppStrings.roleAdmin ||
+        _isOwnAuthor() ||
+        hostsFeedDiscussion(
+          feed: updatedFeed,
+          currentDoctor: currentDoctorModel,
+        );
   }
 
   @override
@@ -190,7 +198,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (_canManage() || moderation != null)
+                          if (_canDelete() || moderation != null)
                             deleting
                                 ? Padding(
                                     padding: EdgeInsetsDirectional.only(
@@ -243,7 +251,7 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       );
                                     },
                                     itemBuilder: (context) => [
-                                      if (_canManage())
+                                      if (_canDelete())
                                         PopupMenuItem(
                                           value: 'Delete',
                                           child: Row(

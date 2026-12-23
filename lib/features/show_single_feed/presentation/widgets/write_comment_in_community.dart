@@ -379,13 +379,17 @@ class _ComposerShell extends StatelessWidget {
                           ),
                         ),
                       ),
-                      GestureDetector(
+                      Semantics(
+                        button: true,
+                        label: context.tr('Close'),
+                        child: GestureDetector(
                         onTap: onClearReply,
                         child: Icon(
                           Icons.close_rounded,
                           size: 16.sp,
                           color: HomeDashboardColors.danger,
                         ),
+                      ),
                       ),
                     ],
                   ),
@@ -566,7 +570,10 @@ class _SendCommentButton extends StatelessWidget {
             color: Colors.transparent,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: Semantics(
+              button: true,
+              label: context.tr('Send'),
+              child: InkWell(
               onTap: canSend ? onSend : null,
               child: Center(
                 child: AnimatedSwitcher(
@@ -591,6 +598,7 @@ class _SendCommentButton extends StatelessWidget {
                         ),
                 ),
               ),
+            ),
             ),
           ),
         );

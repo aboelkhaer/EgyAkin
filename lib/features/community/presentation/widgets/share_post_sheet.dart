@@ -221,7 +221,10 @@ class _SharePostSheetState extends State<_SharePostSheet> {
                               ? Colors.white.withOpacity(0.08)
                               : Colors.black.withOpacity(0.05),
                           shape: const CircleBorder(),
-                          child: InkWell(
+                          child: Semantics(
+                            button: true,
+                            label: context.tr('Close'),
+                            child: InkWell(
                             customBorder: const CircleBorder(),
                             onTap: () => Navigator.of(context).maybePop(),
                             child: Padding(
@@ -232,6 +235,7 @@ class _SharePostSheetState extends State<_SharePostSheet> {
                                 color: subtitle,
                               ),
                             ),
+                          ),
                           ),
                         ),
                       ],

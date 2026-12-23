@@ -811,13 +811,17 @@ class _SelectedChip extends StatelessWidget {
               ),
             ),
             SizedBox(width: 2.w),
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: context.tr('Remove'),
+              child: GestureDetector(
               onTap: onRemove,
               child: Icon(
                 Icons.close_rounded,
                 size: 13.sp,
                 color: primary,
               ),
+            ),
             ),
           ],
         ),
@@ -1301,7 +1305,10 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
                 ),
               ),
               SizedBox(width: 8.w),
-              GestureDetector(
+              Semantics(
+                button: true,
+                label: context.tr('Select'),
+                child: GestureDetector(
                 onTap: widget.onToggle,
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
@@ -1333,6 +1340,7 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
                     ),
                   ),
                 ),
+              ),
               ),
             ],
           ),

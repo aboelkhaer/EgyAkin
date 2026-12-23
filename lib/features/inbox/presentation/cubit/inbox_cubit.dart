@@ -17,7 +17,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
 
-class InboxCubit extends Cubit<InboxState> {
+class InboxCubit extends SafeCubit<InboxState> {
   InboxCubit(this._getInboxUsecase, this._realtime, this._chatRoomRepository)
       : super(const InboxState.initial()) {
     _realtimeSub = _realtime.events.listen(_onRealtimeEvent);

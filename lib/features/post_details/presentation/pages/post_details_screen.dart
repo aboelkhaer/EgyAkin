@@ -57,7 +57,10 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 children: [
-                  GestureDetector(
+                  Semantics(
+                    button: true,
+                    label: context.tr('Open photo'),
+                    child: GestureDetector(
                     onTap: () {
                       Navigator.push(
                         context,
@@ -69,6 +72,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                     child: Hero(
                       tag: 'postImage${widget.postModel.id}',
                       child: CachedNetworkImage(
+                        memCacheWidth: CustomCachedNetworkImage.sharedMemCacheWidth(context),
                         imageUrl: widget.postModel.image.toString(),
                         width: double.infinity,
                         fadeInCurve: Curves.easeIn,
@@ -90,6 +94,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                         },
                       ),
                     ),
+                  ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(20),

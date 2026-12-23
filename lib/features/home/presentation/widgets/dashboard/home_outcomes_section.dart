@@ -68,7 +68,9 @@ class _OutcomeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = item.name?.trim().isNotEmpty == true
         ? item.name!.trim()
-        : 'Patient #${item.id ?? ''}';
+        : context
+            .tr('Patient #{id}')
+            .replaceAll('{id}', '${item.id ?? ''}');
     final contextLabel = [
       if (item.hospital?.trim().isNotEmpty == true) item.hospital!.trim(),
       if (item.doctor != null)
@@ -114,7 +116,7 @@ class _OutcomeCard extends StatelessWidget {
                     Text(
                       context.tr(AppStrings.pendingUpper),
                       style: TextStyle(
-                        fontSize: 9.sp,
+                        fontSize: 10.sp,
                         fontWeight: FontWeight.w800,
                         color: HomeLook.of(context).warning,
                         letterSpacing: 0.2,

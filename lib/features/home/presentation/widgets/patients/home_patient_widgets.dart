@@ -610,7 +610,8 @@ class _OutcomeButton extends StatelessWidget {
 String _patientName(PatientHomeDataModel patient) {
   final name = patient.name?.trim();
   if (name != null && name.isNotEmpty) return name;
-  return 'Patient #${patient.id ?? ''}';
+  return LocalizationService.instance.translate('Patient #{id}')
+      .replaceAll('{id}', '${patient.id ?? ''}');
 }
 
 String _formatCompactNum(num value) {
@@ -657,7 +658,7 @@ class _PatientMetricsRow extends StatelessWidget {
               Text(
                 'BMI',
                 style: TextStyle(
-                  fontSize: 9.sp,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
                   color: muted,
@@ -686,7 +687,7 @@ class _PatientMetricsRow extends StatelessWidget {
                 Text(
                   'EGFR',
                   style: TextStyle(
-                    fontSize: 9.sp,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
                     color: muted,
@@ -707,7 +708,7 @@ class _PatientMetricsRow extends StatelessWidget {
                       TextSpan(
                         text: ' mL/min',
                         style: TextStyle(
-                          fontSize: 9.sp,
+                          fontSize: 10.sp,
                           fontWeight: FontWeight.w600,
                           color: muted,
                         ),

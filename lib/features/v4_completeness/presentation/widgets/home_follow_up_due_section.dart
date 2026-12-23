@@ -128,7 +128,9 @@ class HomeFollowUpDueSection extends StatelessWidget {
   static String _caseLabel(PatientHomeDataModel p) {
     final name = p.name?.trim();
     if (name != null && name.isNotEmpty) return name;
-    return 'Case #${p.id ?? ''}';
+    return LocalizationService.instance
+        .translate('Patient #{id}')
+        .replaceAll('{id}', '${p.id ?? ''}');
   }
 
   static String? _dueLabel(BuildContext context, PatientHomeDataModel p) {

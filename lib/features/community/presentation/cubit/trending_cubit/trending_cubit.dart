@@ -2,7 +2,7 @@ import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/tr
 
 import '../../../../../exports.dart';
 
-class TrendingCubit extends Cubit<TrendingState> {
+class TrendingCubit extends SafeCubit<TrendingState> {
   TrendingCubit(this._getTrendingPostsInCommunityUsecase)
       : super(const TrendingState.initial());
   static TrendingCubit get(context) => BlocProvider.of(context);

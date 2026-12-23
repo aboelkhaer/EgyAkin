@@ -103,7 +103,7 @@ class TopDoctors extends StatelessWidget {
                                       doctorId: doctor.id.toString(),
                                       currentDoctorModel: currentDoctorModel,
                                       currentDoctorPoints:
-                                          int.parse(homeData.scoreValue!),
+                                          wholeNumber(homeData.scoreValue),
                                       accountVerification: homeData.verified!,
                                       initialIndex: 0,
                                       isSyndicateCardRequired: homeData

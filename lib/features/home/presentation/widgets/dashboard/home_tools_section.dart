@@ -157,7 +157,7 @@ class HomeToolsSection extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 9.sp,
+                      fontSize: 10.sp,
                       color: nl?.muted ?? labelColor,
                     ),
                   ),

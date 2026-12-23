@@ -635,7 +635,10 @@ class _PatientsScreenHeader extends StatelessWidget {
               Material(
                 color: isDark ? const Color(0xFF3A3337) : Colors.white,
                 shape: const CircleBorder(),
-                child: InkWell(
+                child: Semantics(
+                  button: true,
+                  label: context.tr('Back'),
+                  child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onBack,
                   child: Container(
@@ -655,6 +658,7 @@ class _PatientsScreenHeader extends StatelessWidget {
                       color: isDark ? Colors.white : const Color(0xFF16131A),
                     ),
                   ),
+                ),
                 ),
               ),
               SizedBox(width: 10.w),
@@ -705,6 +709,7 @@ class _HeaderIconButton extends StatelessWidget {
       button: true,
       label: iconSemanticLabel(context, icon),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
       color: isDark ? const Color(0xFF3A3337) : Colors.white,
       shape: const CircleBorder(),

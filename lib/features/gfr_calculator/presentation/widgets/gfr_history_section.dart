@@ -445,7 +445,7 @@ class _HistoryEntryCard extends StatelessWidget {
                         child: Text(
                           context.tr(AppStrings.today),
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColors.brand(context),
                           ),
@@ -476,7 +476,7 @@ class _HistoryEntryCard extends StatelessWidget {
                 child: Text(
                   equationName,
                   style: TextStyle(
-                    fontSize: 9.sp,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColors.brand(context),
                   ),
@@ -632,7 +632,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
               Text(
                 unit,
                 style: TextStyle(
-                  fontSize: 8.sp,
+                  fontSize: 10.sp,
                   color: theme.subtitle,
                 ),
               ),
@@ -640,7 +640,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
               Text(
                 'CKD $stage',
                 style: TextStyle(
-                  fontSize: 9.sp,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
                   color: stageColor,
                 ),
@@ -690,7 +690,7 @@ class _HistoryResultColumn extends StatelessWidget {
           Text(
             unit,
             style: TextStyle(
-              fontSize: 9.sp,
+              fontSize: 10.sp,
               color: theme.subtitle,
             ),
           ),
@@ -724,7 +724,7 @@ class _HistoryResultColumn extends StatelessWidget {
         Text(
           unit,
           style: TextStyle(
-            fontSize: 9.sp,
+            fontSize: 10.sp,
             color: theme.subtitle,
           ),
         ),

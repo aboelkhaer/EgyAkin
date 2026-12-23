@@ -372,7 +372,10 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                                 child: Material(
                                   color: Colors.transparent,
                                   elevation: 0,
-                                  child: InkWell(
+                                  child: Semantics(
+                                    button: true,
+                                    label: context.tr('Scroll to top'),
+                                    child: InkWell(
                                     onTap: () {
                                       final controller = cubit.scrollController;
                                       if (controller != null) {
@@ -410,6 +413,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                                         size: 22.sp,
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ),
                               ),

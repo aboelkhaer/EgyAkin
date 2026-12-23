@@ -2,7 +2,7 @@ import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state
 
 import '../../../../exports.dart';
 
-class ContactUsCubit extends Cubit<ContactUsState> {
+class ContactUsCubit extends SafeCubit<ContactUsState> {
   ContactUsCubit(this._addContactUsUsecase)
       : super(const ContactUsState.initial());
   final AddContactUsUsecase _addContactUsUsecase;

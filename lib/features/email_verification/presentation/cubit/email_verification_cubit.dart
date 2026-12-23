@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class EmailVerificationCubit extends Cubit<EmailVerificationState>
+class EmailVerificationCubit extends SafeCubit<EmailVerificationState>
     with WidgetsBindingObserver {
   EmailVerificationCubit(
     this._sendEmailForVerificationUsecase,

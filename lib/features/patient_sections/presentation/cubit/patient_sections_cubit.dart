@@ -5,7 +5,7 @@ import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_pati
 
 import '../../../../exports.dart';
 
-class PatientSectionsCubit extends Cubit<PatientSectionsState> {
+class PatientSectionsCubit extends SafeCubit<PatientSectionsState> {
   PatientSectionsCubit(
     this._getPatientSectionsUsecase,
     this._deletePatientUsecase,

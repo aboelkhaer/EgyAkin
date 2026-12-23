@@ -3,7 +3,7 @@ import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
 
 import '../../../../exports.dart';
 
-class MoreCubit extends Cubit<MoreState> {
+class MoreCubit extends SafeCubit<MoreState> {
   MoreCubit(this._changeLanguageUsecase) : super(const MoreState.initial());
   static MoreCubit get(context) => BlocProvider.of(context);
   final NotificationServices notificationServices = sl<NotificationServices>();

@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class OnboardingCubit extends Cubit<OnboardingState> {
+class OnboardingCubit extends SafeCubit<OnboardingState> {
   OnboardingCubit() : super(const OnboardingState.changed(0));
   static OnboardingCubit get(context) => BlocProvider.of(context);
 

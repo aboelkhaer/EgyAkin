@@ -69,24 +69,28 @@ class _ImagesInSinglePostState extends State<ImagesInSinglePost>
                       return const Placeholder();
                     }
 
-                    return GestureDetector(
-                      onTap: () {
-                        navigatorKey.currentState?.push(
-                          FullScreenImage.route(
-                            imageUrls: widget.mediaPaths,
-                            initialIndex: index,
-                            heroTagBase: widget.heroTag,
+                    return Semantics(
+                      button: true,
+                      label: context.tr('Open photo'),
+                      child: GestureDetector(
+                        onTap: () {
+                          navigatorKey.currentState?.push(
+                            FullScreenImage.route(
+                              imageUrls: widget.mediaPaths,
+                              initialIndex: index,
+                              heroTagBase: widget.heroTag,
+                            ),
+                          );
+                        },
+                        child: ColoredBox(
+                          color: Colors.black,
+                          child: CustomCachedNetworkImage(
+                            imageUrl: imageUrl,
+                            width: width,
+                            height: pageHeight,
+                            fit: BoxFit.contain,
+                            showLoaderPlaceholder: false,
                           ),
-                        );
-                      },
-                      child: ColoredBox(
-                        color: Colors.black,
-                        child: CustomCachedNetworkImage(
-                          imageUrl: imageUrl,
-                          width: width,
-                          height: pageHeight,
-                          fit: BoxFit.contain,
-                          showLoaderPlaceholder: false,
                         ),
                       ),
                     );

@@ -87,7 +87,10 @@ class _InboxComposeOverlayState extends State<InboxComposeOverlay>
           child: Stack(
             children: [
               Positioned.fill(
-                child: GestureDetector(
+                child: Semantics(
+                  button: true,
+                  label: context.tr('Close'),
+                  child: GestureDetector(
                   onTap: _dismiss,
                   behavior: HitTestBehavior.opaque,
                   child: FadeTransition(
@@ -99,6 +102,7 @@ class _InboxComposeOverlayState extends State<InboxComposeOverlay>
                       ),
                     ),
                   ),
+                ),
                 ),
               ),
               Positioned(

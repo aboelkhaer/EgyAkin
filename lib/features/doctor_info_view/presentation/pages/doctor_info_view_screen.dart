@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 import 'dart:ui';
@@ -805,7 +806,10 @@ class _GlassIconButton extends StatelessWidget {
           : Colors.white.withValues(alpha: 0.55),
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: Semantics(
+        button: true,
+        label: icon == Icons.flag_outlined ? context.tr('Report this doctor') : iconSemanticLabel(context, icon),
+        child: InkWell(
         onTap: onTap,
         child: SizedBox(
           width: 36.r,
@@ -816,6 +820,7 @@ class _GlassIconButton extends StatelessWidget {
             color: isDark ? Colors.white : const Color(0xFF16131A),
           ),
         ),
+      ),
       ),
     );
   }

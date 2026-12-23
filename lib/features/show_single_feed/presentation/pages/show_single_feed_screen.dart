@@ -215,7 +215,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
         child: AdminOnlyBadge(
           showBadge: showAdminBadge,
           style: BadgeStyle.premium,
-          fontSize: 6.sp,
+          fontSize: 8.sp,
           badgePadding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
           showIcon: false,
           glowEffect: true,
@@ -240,7 +240,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
         child: AdminOnlyBadge(
           showBadge: showAdminBadge,
           style: BadgeStyle.premium,
-          fontSize: 6.sp,
+          fontSize: 8.sp,
           badgePadding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
           showIcon: false,
           glowEffect: true,
@@ -720,7 +720,7 @@ class _FeedHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final doctor = feed.doctor;
-    final name = doctorDisplayName(doctor, fallback: 'Unknown User');
+    final name = doctorDisplayName(doctor, fallback: context.tr('Unknown User'));
     final time = feed.createdAt == null
         ? ''
         : TimeAgoService.instance.formatTimeAgoFromString(

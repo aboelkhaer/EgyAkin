@@ -4,7 +4,7 @@ import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_sta
 
 import '../../../../exports.dart';
 
-class SavedPostsCubit extends Cubit<SavedPostsState>
+class SavedPostsCubit extends SafeCubit<SavedPostsState>
     with BlockedDoctorListener<SavedPostsState> {
   SavedPostsCubit(
       this._getSavedPostsUsecase,

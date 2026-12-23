@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
@@ -16,7 +17,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 
-class CreateGroupInCommunityCubit extends Cubit<CreateGroupInCommunityState> {
+class CreateGroupInCommunityCubit extends SafeCubit<CreateGroupInCommunityState> {
   CreateGroupInCommunityCubit(
       this._createGroupInCommunityUsecase,
       this._updateGroupTextsInCommunityUsecase,

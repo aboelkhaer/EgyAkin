@@ -36,6 +36,7 @@ class AllNormalButton extends StatelessWidget {
     messenger?.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 5),
+        persist: false,
         content: Text(
           context
               .tr('{n} answers set to normal')

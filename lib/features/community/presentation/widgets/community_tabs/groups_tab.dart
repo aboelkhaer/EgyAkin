@@ -578,7 +578,9 @@ class _YourGroupCard extends StatelessWidget {
                   SizedBox(width: 3.w),
                   Expanded(
                     child: Text(
-                      '${group.memberCount ?? 0} members',
+                      context
+                                .tr('{count} members')
+                                .replaceAll('{count}', '${group.memberCount ?? 0}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

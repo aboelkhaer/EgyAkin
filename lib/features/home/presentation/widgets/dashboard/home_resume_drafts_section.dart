@@ -304,7 +304,8 @@ class _SecondaryDraftRow extends StatelessWidget {
 String _patientName(PatientHomeDataModel patient) {
   final name = patient.name?.trim();
   if (name != null && name.isNotEmpty) return name;
-  return 'Patient #${patient.id ?? ''}';
+  return LocalizationService.instance.translate('Patient #{id}')
+      .replaceAll('{id}', '${patient.id ?? ''}');
 }
 
 String _initialsFromName(String name) {
@@ -323,8 +324,16 @@ String? _relativeLabel(BuildContext context, String? raw) {
   if (dt == null) return null;
   final diff = DateTime.now().difference(dt);
   if (diff.inMinutes < 1) return context.tr(AppStrings.lastSavedJustNow);
-  if (diff.inMinutes < 60) return 'Last saved ${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return 'Last saved ${diff.inHours}h ago';
-  if (diff.inDays < 7) return 'Last saved ${diff.inDays}d ago';
-  return 'Last saved ${dt.day}/${dt.month}/${dt.year}';
+  if (diff.inMinutes < 60) return context
+        .tr('Last saved {n}m ago')
+        .replaceAll('{n}', '${diff.inMinutes}');
+  if (diff.inHours < 24) return context
+        .tr('Last saved {n}h ago')
+        .replaceAll('{n}', '${diff.inHours}');
+  if (diff.inDays < 7) return context
+        .tr('Last saved {n}d ago')
+        .replaceAll('{n}', '${diff.inDays}');
+  return context
+      .tr('Last saved {date}')
+      .replaceAll('{date}', '${dt.day}/${dt.month}/${dt.year}');
 }

@@ -312,7 +312,7 @@ class InboxThreadCard extends StatelessWidget {
                               child: Text(
                                 context.tr(AppStrings.urgentUpper),
                                 style: TextStyle(
-                                  fontSize: 8.sp,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.w800,
                                   color: context.tokens.warning,
                                 ),
@@ -336,7 +336,7 @@ class InboxThreadCard extends StatelessWidget {
                               child: Text(
                                 context.tr(AppStrings.blocked),
                                 style: TextStyle(
-                                  fontSize: 8.sp,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.w800,
                                   color: context.tokens.danger,
                                 ),
@@ -432,7 +432,7 @@ class InboxThreadCard extends StatelessWidget {
                         child: Text(
                           '${thread.unreadCount}',
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
@@ -682,7 +682,7 @@ class _AdHocGroupThreadRow extends StatelessWidget {
                         child: Text(
                           '${thread.unreadCount}',
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),

@@ -12,7 +12,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 import '../../../../exports.dart';
 
-class SplashCubit extends Cubit<SplashState> {
+class SplashCubit extends SafeCubit<SplashState> {
   SplashCubit(this._getAppSettingsUsecase) : super(const SplashState.loading());
   final GetAppSettingsUsecase _getAppSettingsUsecase;
   static SplashCubit get(context) => BlocProvider.of(context);

@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class DoctorInfoViewCubit extends Cubit<DoctorInfoViewState> {
+class DoctorInfoViewCubit extends SafeCubit<DoctorInfoViewState> {
   DoctorInfoViewCubit(
     this._getDoctorInfoViewUsecase,
     this._getAchievementsUsecase,

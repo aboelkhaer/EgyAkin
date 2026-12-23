@@ -1679,7 +1679,7 @@ class _PatientsSearchField extends StatelessWidget {
                     isSyndicateCardRequired:
                         homeData.isSyndicateCardRequired ?? 'Required',
                     currentDoctorRole: homeData.role.toString(),
-                    currentDoctorPoints: int.parse(homeData.scoreValue ?? '0'),
+                    currentDoctorPoints: wholeNumber(homeData.scoreValue),
                     homeDataModel: homeData,
                     patientsOnly: true,
                   ),

@@ -167,13 +167,14 @@ class _HomeTabState extends State<HomeTab> {
                 },
                 error: (message) {
                   _pinScrollAfterLoad = false;
-                  customSnackBar(message: message, context: context);
-
                   if (message == 'Unauthenticated.') {
+                    // The sign-in screen says what happened.
                     SchedulerBinding.instance.addPostFrameCallback((_) {
-                      context.read<HomeCubit>().signOutForUnUnauthenticated();
+                      widget.cubit.signOutForUnUnauthenticated(ended: true);
                     });
+                    return;
                   }
+                  customSnackBar(message: message, context: context);
                 },
               );
             },

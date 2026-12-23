@@ -6,7 +6,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
 
-class AllGroupsInCommunityCubit extends Cubit<AllGroupsInCommunityState> {
+class AllGroupsInCommunityCubit extends SafeCubit<AllGroupsInCommunityState> {
   AllGroupsInCommunityCubit(
       this._getAllGroupsUsecase, this._joinGroupInCommunityUsecase)
       : super(const AllGroupsInCommunityState.initial());

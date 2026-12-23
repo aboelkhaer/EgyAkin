@@ -2,7 +2,7 @@ import 'package:egy_akin/features/score_history/presentation/cubit/score_history
 
 import '../../../../exports.dart';
 
-class ScoreHistoryCubit extends Cubit<ScoreHistoryState> {
+class ScoreHistoryCubit extends SafeCubit<ScoreHistoryState> {
   ScoreHistoryCubit(this._getScoreHistoryUsecase)
       : super(const ScoreHistoryState.initial());
   final GetScoreHistoryUsecase _getScoreHistoryUsecase;

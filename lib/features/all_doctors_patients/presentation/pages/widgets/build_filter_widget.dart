@@ -500,7 +500,7 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
                     context.tr(AppStrings.selectDate),
                 onTap: () async {
                   final picked = await _pickDate(context, isDark);
-                  if (picked == null) return;
+                  if (picked == null || !mounted) return;
                   setState(() {
                     final existingTo = _extractDateFromString(
                       widget.cubit.formData['${filter.id}'],
@@ -528,7 +528,7 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
                     context.tr(AppStrings.selectDate),
                 onTap: () async {
                   final picked = await _pickDate(context, isDark);
-                  if (picked == null) return;
+                  if (picked == null || !mounted) return;
                   setState(() {
                     final existingFrom = _extractDateFromString(
                       widget.cubit.formData['${filter.id}'],
@@ -722,8 +722,13 @@ class _FilterHeader extends StatelessWidget {
                     ),
                     Text(
                       activeCount > 0
-                          ? '$activeCount active · $totalCount fields'
-                          : '$totalCount filter fields',
+                          ? context
+                              .tr('{active} active · {total} fields')
+                              .replaceAll('{active}', '$activeCount')
+                              .replaceAll('{total}', '$totalCount')
+                          : context
+                              .tr('{total} filter fields')
+                              .replaceAll('{total}', '$totalCount'),
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w600,
@@ -756,7 +761,10 @@ class _FilterHeader extends StatelessWidget {
                 color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
-                child: InkWell(
+                child: Semantics(
+                  button: true,
+                  label: context.tr('Close'),
+                  child: InkWell(
                   onTap: onClose,
                   child: SizedBox(
                     width: 28.r,
@@ -769,6 +777,7 @@ class _FilterHeader extends StatelessWidget {
                           : HomeDashboardColors.title(false),
                     ),
                   ),
+                ),
                 ),
               ),
             ],

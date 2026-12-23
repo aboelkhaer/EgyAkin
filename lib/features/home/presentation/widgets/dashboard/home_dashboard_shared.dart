@@ -184,7 +184,7 @@ class HomeSectionHeader extends StatelessWidget {
             child: Text(
               badgeText ?? '$badgeCount',
               style: TextStyle(
-                fontSize: 9.sp,
+                fontSize: 10.sp,
                 fontWeight: FontWeight.w700,
                 height: 1.2,
                 color: primary,

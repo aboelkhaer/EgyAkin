@@ -1033,7 +1033,10 @@ class _AddOptionRowState extends State<_AddOptionRow>
           SizedBox(width: 6.w),
           Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: Semantics(
+              button: true,
+              label: context.tr('Send'),
+              child: InkWell(
               onTap: widget.isAdding
                   ? null
                   : () {
@@ -1081,6 +1084,7 @@ class _AddOptionRowState extends State<_AddOptionRow>
                   ),
                 ),
               ),
+            ),
             ),
           ),
           SizedBox(width: 6.w),

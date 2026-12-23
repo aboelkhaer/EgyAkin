@@ -515,7 +515,7 @@ class PostCard extends StatelessWidget {
                                                             showAdminBadge,
                                                         style:
                                                             BadgeStyle.premium,
-                                                        fontSize: 6.sp,
+                                                        fontSize: 8.sp,
                                                         badgePadding: EdgeInsets
                                                             .symmetric(
                                                                 horizontal: 3.w,
@@ -551,7 +551,7 @@ class PostCard extends StatelessWidget {
                                                             showAdminBadge,
                                                         style:
                                                             BadgeStyle.premium,
-                                                        fontSize: 6.sp,
+                                                        fontSize: 8.sp,
                                                         badgePadding: EdgeInsets
                                                             .symmetric(
                                                                 horizontal: 3.w,
@@ -842,7 +842,10 @@ class PostCard extends StatelessWidget {
                       ShareButton(feed: feed),
                       const Spacer(),
                       // Save — fixed size; badge color only when saved
-                      InkWell(
+                      Semantics(
+                        button: true,
+                        label: context.tr('Save post'),
+                        child: InkWell(
                         onTap: () {
                           if (isGroupPosts || isCommunitySearch) {
                             onSaveAndUnSaveAdditional?.call();
@@ -879,6 +882,7 @@ class PostCard extends StatelessWidget {
                             semanticLabel: context.tr(AppStrings.save),
                           ),
                         ),
+                      ),
                       ),
                     ],
                   ),

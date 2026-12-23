@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
 
-class GroupMembersCubit extends Cubit<GroupMembersState> {
+class GroupMembersCubit extends SafeCubit<GroupMembersState> {
   GroupMembersCubit(
       this._getGroupMembersUsecase,
       this._getPostLikesUsecase,

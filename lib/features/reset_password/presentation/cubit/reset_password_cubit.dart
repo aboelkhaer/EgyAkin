@@ -1,6 +1,6 @@
 import '../../../../exports.dart';
 
-class ResetPasswordCubit extends Cubit<ResetPasswordState> {
+class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
   ResetPasswordCubit(
       this._sendEmailForResetPasswordUsecase,
       this._verifyOTPForResetPasswordUsecase,

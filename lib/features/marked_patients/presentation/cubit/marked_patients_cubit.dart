@@ -4,7 +4,7 @@ import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_pati
 
 import '../../../../exports.dart';
 
-class MarkedPatientsCubit extends Cubit<MarkedPatientsState> {
+class MarkedPatientsCubit extends SafeCubit<MarkedPatientsState> {
   MarkedPatientsCubit(this._getMarkedPatientsUsecase)
       : super(const MarkedPatientsState.initial());
   /// Signing out closes this cubit while a request may still be running.

@@ -326,7 +326,10 @@ class _CreateGroupInCommunityScreenState
                                                         : Colors.black
                                                             .withOpacity(0.28),
                                                     shape: const CircleBorder(),
-                                                    child: InkWell(
+                                                    child: Semantics(
+                                                      button: true,
+                                                      label: context.tr('Back'),
+                                                      child: InkWell(
                                                       customBorder:
                                                           const CircleBorder(),
                                                       onTap: () =>
@@ -356,6 +359,7 @@ class _CreateGroupInCommunityScreenState
                                                           color: coverFg,
                                                         ),
                                                       ),
+                                                    ),
                                                     ),
                                                   ),
                                                   SizedBox(width: 10.w),
@@ -456,7 +460,10 @@ class _CreateGroupInCommunityScreenState
                                     Positioned(
                                       left: 16.w,
                                       bottom: 0,
-                                      child: GestureDetector(
+                                      child: Semantics(
+                                        button: true,
+                                        label: context.tr('Choose photo'),
+                                        child: GestureDetector(
                                         onTap: cubit.pickGroupImage,
                                         child: SizedBox(
                                           width: avatar,
@@ -524,6 +531,7 @@ class _CreateGroupInCommunityScreenState
                                             ],
                                           ),
                                         ),
+                                      ),
                                       ),
                                     ),
                                   ],
