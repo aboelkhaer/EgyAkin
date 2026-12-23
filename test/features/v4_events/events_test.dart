@@ -318,6 +318,22 @@ void main() {
       c.delete(c.state.records.first);
       await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(c.state.records.map((r) => r.id), ['4', '3']);
+      expect(c.state.deleteFailure?.record.id, '4');
+      expect(c.state.deleteFailure?.signedOut, isFalse);
+      c.delete(c.state.records.first);
+      expect(c.state.deleteFailure, isNull);
+      await c.close();
+    });
+
+    test('a record the server no longer has counts as deleted', () async {
+      final api = _Api()
+        ..failDelete = const PatientApiException(PatientApiFailure.notFound);
+      final c = _cubit(api);
+      await c.load();
+      c.delete(c.state.records.first);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(c.state.records.map((r) => r.id), ['3']);
+      expect(c.state.deleteFailure, isNull);
       await c.close();
     });
   });
@@ -432,6 +448,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('record-4')), findsOneWidget);
       expect(cubit.state.pendingDelete, isNull);
+    }, variant: looks);
+
+    testWidgets('a delete that fails brings the record back and says so', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..failDelete = const PatientApiException(PatientApiFailure.offline);
+      await pumpCard(tester, api);
+      final failed = find.byKey(const ValueKey('record-delete-failed'));
+      for (final failure in [
+        PatientApiFailure.offline,
+        PatientApiFailure.signedOut,
+      ]) {
+        api.failDelete = PatientApiException(failure);
+        await tap(tester, 'record-4');
+        await tap(tester, 'record-delete');
+        expect(failed, findsNothing);
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('record-4')), findsOneWidget);
+        expect(failed, findsOneWidget);
+        expect(
+          find.text('Your sign-in has ended. Sign in again.'),
+          failure == PatientApiFailure.signedOut
+              ? findsOneWidget
+              : findsNothing,
+        );
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(failed, findsNothing);
+      }
+      expect(tester.takeException(), isNull);
     }, variant: looks);
 
     testWidgets('read-only records have no add or save', (tester) async {

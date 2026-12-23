@@ -23,10 +23,29 @@ class EventRecordsCard extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     return BlocConsumer<EventRecordsCubit, EventRecordsState>(
-      listenWhen: (a, b) => a.pendingDelete == null && b.pendingDelete != null,
+      listenWhen: (a, b) =>
+          (a.pendingDelete == null && b.pendingDelete != null) ||
+          (a.deleteFailure != b.deleteFailure && b.deleteFailure != null),
       listener: (context, state) {
         final cubit = context.read<EventRecordsCubit>();
         final messenger = ScaffoldMessenger.maybeOf(context);
+        final failure = state.deleteFailure;
+        if (failure != null) {
+          // Waits its turn: the Undo of another record may be on screen.
+          messenger?.showSnackBar(
+            SnackBar(
+              key: const ValueKey('record-delete-failed'),
+              content: Text(
+                failure.signedOut
+                    ? context.tr('Your sign-in has ended. Sign in again.')
+                    : context.tr(
+                        'Could not delete the record. It is in the list again.',
+                      ),
+              ),
+            ),
+          );
+          return;
+        }
         messenger?.hideCurrentSnackBar();
         messenger?.showSnackBar(
           SnackBar(

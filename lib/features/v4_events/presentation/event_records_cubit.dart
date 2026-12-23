@@ -16,6 +16,7 @@ class EventRecordsState {
     this.saving = false,
     this.error,
     this.refused = const {},
+    this.deleteFailure,
   });
 
   final RecordsLoad load;
@@ -31,6 +32,9 @@ class EventRecordsState {
   /// Question id → the server's refusal (422).
   final Map<String, String> refused;
 
+  /// The record whose deletion failed, so it is in [records] again.
+  final ({EventRecord record, bool signedOut})? deleteFailure;
+
   EventRecordsState copyWith({
     RecordsLoad? load,
     List<EventRecord>? records,
@@ -38,6 +42,7 @@ class EventRecordsState {
     bool? saving,
     Object? error = _keep,
     Map<String, String>? refused,
+    Object? deleteFailure = _keep,
   }) => EventRecordsState(
     load: load ?? this.load,
     records: records ?? this.records,
@@ -47,6 +52,9 @@ class EventRecordsState {
     saving: saving ?? this.saving,
     error: identical(error, _keep) ? this.error : error as String?,
     refused: refused ?? this.refused,
+    deleteFailure: identical(deleteFailure, _keep)
+        ? this.deleteFailure
+        : deleteFailure as ({EventRecord record, bool signedOut})?,
   );
 }
 
@@ -223,6 +231,7 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
             if (r.id != record.id) r,
         ],
         pendingDelete: record,
+        deleteFailure: null,
       ),
     );
     _deleteTimer = Timer(undoWindow, _commitPendingDelete);
@@ -249,11 +258,28 @@ class EventRecordsCubit extends Cubit<EventRecordsState> {
       await api.deleteRecord(record.id);
       track?.call('event_record_deleted', {});
       onChanged?.call();
-    } catch (_) {
-      // Not deleted on the server: show it again.
-      if (!isClosed) {
-        emit(state.copyWith(records: _sorted([...state.records, record])));
+    } catch (e) {
+      final failure = e is PatientApiException ? e.failure : null;
+      // Gone already, for example when the answer to an earlier try was lost.
+      if (failure == PatientApiFailure.notFound) {
+        onChanged?.call();
+        return;
       }
+      if (isClosed) return;
+      // Not deleted on the server: show it again and say so.
+      emit(
+        state.copyWith(
+          records: _sorted([
+            for (final r in state.records)
+              if (r.id != record.id) r,
+            record,
+          ]),
+          deleteFailure: (
+            record: record,
+            signedOut: failure == PatientApiFailure.signedOut,
+          ),
+        ),
+      );
     }
   }
 
