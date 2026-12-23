@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/fetch_link_metadata.dart';
 import 'package:egy_akin/app/utilities/trim_oldest.dart';
 import 'package:metadata_fetch/metadata_fetch.dart';
 import '../../../exports.dart';
@@ -117,7 +118,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
     }
 
     try {
-      final metadata = await MetadataFetch.extract(widget.url);
+      final metadata = await fetchLinkMetadata(widget.url);
       _metadataCache[widget.url] = metadata;
       trimOldest(_metadataCache, 200);
 
@@ -160,7 +161,7 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
       }
 
       // Get TikTok metadata
-      final metadata = await MetadataFetch.extract(url);
+      final metadata = await fetchLinkMetadata(url);
 
       // TikTok thumbnail URL pattern
       _imageUrl = 'https://www.tiktok.com/api/img/?itemId=$videoId';
@@ -585,6 +586,12 @@ class _LinkPreviewWidgetState extends State<LinkPreviewWidget>
                           width: double.infinity,
                           height: imageHeight,
                           fit: BoxFit.cover,
+                          // Phones: not the full size some sites send.
+                          cacheWidth: kIsWeb
+                              ? null
+                              : (MediaQuery.sizeOf(context).width *
+                                        MediaQuery.devicePixelRatioOf(context))
+                                    .round(),
                           errorBuilder: (context, error, stackTrace) {
                             WidgetsBinding.instance.addPostFrameCallback((_) {
                               if (!mounted || _imageFailed) return;
