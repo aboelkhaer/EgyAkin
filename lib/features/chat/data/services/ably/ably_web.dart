@@ -1,5 +1,5 @@
 /// The part of ably_flutter's API that [ChatRealtimeService] uses, backed by
-/// ably-js (`web/index.html` loads it as the `Ably` global). Names and
+/// ably-js (`loadAblyScript` brings it in as the `Ably` global). Names and
 /// signatures match ably_flutter so the service compiles unchanged.
 library;
 
@@ -272,7 +272,7 @@ class Realtime {
         options = options ?? ClientOptions(key: key) {
     final ably = globalContext['Ably'];
     if (ably == null) {
-      throw StateError('ably-js is not loaded (see web/index.html)');
+      throw StateError('ably-js is not loaded (see loadAblyScript)');
     }
     final constructor = (ably as JSObject)['Realtime'] as JSFunction;
     final js = constructor.callAsConstructor<_JsRealtime>(

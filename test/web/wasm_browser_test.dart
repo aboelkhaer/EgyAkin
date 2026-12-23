@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:egy_akin/app/utilities/browser_jpeg.dart';
+import 'package:egy_akin/app/utilities/script_loader_web.dart';
 import 'package:egy_akin/features/chat/data/services/ably/ably_web.dart';
 
 const _pngBase64 =
@@ -87,5 +88,27 @@ void main() {
   test('bytes that are not a picture give null', () async {
     final notPicture = Uint8List.fromList(utf8.encode('not a picture'));
     expect(await browserJpeg(notPicture, quality: 40), isNull);
+  });
+
+  group('loadScript', () {
+    String address(String code) =>
+        'data:text/javascript,${Uri.encodeComponent(code)}';
+
+    test('runs the script once for calls that overlap', () async {
+      final src = address('window.zzRuns = (window.zzRuns || 0) + 1;');
+      await Future.wait([
+        loadScript(src, global: 'zzRuns'),
+        loadScript(src, global: 'zzRuns'),
+      ]);
+      await loadScript(src, global: 'zzRuns');
+      expect((globalContext['zzRuns']! as JSNumber).toDartInt, 1);
+    });
+
+    test('fails when it cannot be loaded, and can be tried again', () async {
+      Future<void> load() =>
+          loadScript('/no-such-file-zz.js', global: 'zzMissing');
+      await expectLater(load(), throwsStateError);
+      await expectLater(load(), throwsStateError);
+    });
   });
 }

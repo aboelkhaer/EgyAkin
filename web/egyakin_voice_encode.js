@@ -13,8 +13,7 @@
     if (lameLoading) return lameLoading;
     lameLoading = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src =
-        'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+      script.src = 'vendor/lame.min-1.2.1.js';
       script.async = true;
       script.onload = function () {
         resolve();
