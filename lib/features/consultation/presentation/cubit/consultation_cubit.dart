@@ -7,6 +7,13 @@ class ConsultationCubit extends Cubit<ConsultationState> {
   final GetCurrentDoctorConsultationUsecase
       _getCurrentDoctorConsultationUsecase;
   final GetReceivedConsultationUsecase _getReceivedConsultationUsecase;
+
+  /// Signing out closes this cubit while a request may still be running.
+  @override
+  void emit(ConsultationState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   static ConsultationCubit get(context) => BlocProvider.of(context);
 
   List<GetCurrentDoctorConsultationModelResponse> myConsultations = [];

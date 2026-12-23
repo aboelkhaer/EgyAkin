@@ -53,6 +53,8 @@ import 'package:egy_akin/features/send_consultation/domain/usecases/remove_membe
 import 'package:egy_akin/features/show_single_feed/domain/usecases/get_post_by_id_usecase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get_it/get_it.dart';
+import 'package:egy_akin/app/services/pending_sign_outs.dart';
+import 'package:egy_akin/app/services/push_token_sync.dart';
 import 'exports.dart';
 import 'features/v4_completeness/data/completeness_repository.dart';
 import 'features/v4_cases/data/cases_api.dart';
@@ -194,8 +196,9 @@ CommunityCubit _newCommunityCubit() => CommunityCubit(
       followingFeed: (page) => sl<DoctorProfileApi>().followingFeed(page),
     );
 
-/// Clears community / groups singleton cubits so the next login never shows
-/// the previous account's "Your groups", discover list, or feeds.
+/// Clears the singleton cubits that hold one doctor's lists, so the next login
+/// never shows the previous account's groups, feeds, marked patients, saved
+/// posts, consultations or open post.
 ///
 /// Only closes instances that were already created — never constructs a lazy
 /// singleton just to dispose it (that caused noisy onCreate→onClose logs).
@@ -236,6 +239,42 @@ void resetCommunitySessionCubits() {
   reset<CommunitySearchCubit>(
     () => CommunitySearchCubit(sl(), sl(), sl(), sl(), sl()),
   );
+  reset<MarkedPatientsCubit>(() => MarkedPatientsCubit(sl()));
+  reset<SavedPostsCubit>(
+    () => SavedPostsCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+  );
+  reset<ConsultationCubit>(() => ConsultationCubit(sl(), sl()));
+  reset<ShowSingleFeedCubit>(
+    () => ShowSingleFeedCubit(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+  );
+}
+
+const _connectionProbeName = 'connectionProbe';
+
+/// The check that really asks whether there is a connection, for screens that
+/// say so and for the chat queue. Requests use the plain `NetworkInfo`, which
+/// on phones does not check first.
+NetworkInfo connectionProbe() =>
+    sl.isRegistered<NetworkInfo>(instanceName: _connectionProbeName)
+    ? sl<NetworkInfo>(instanceName: _connectionProbeName)
+    : sl<NetworkInfo>();
+
+/// Ends the session on the server, now or once it can be reached.
+Future<void> signOutOnServer(SignOutUsecase usecase) async {
+  if (sl.isRegistered<PendingSignOuts>()) {
+    await sl<PendingSignOuts>().signOut(usecase);
+  } else {
+    await usecase.execute(NoParams());
+  }
+}
+
+Future<void> _sendPushToken(String token) async {
+  try {
+    await sl<ApiServices>().sendFCMToken(token);
+  } on DioException catch (e) {
+    // 409: the server does not accept this token; asking again won't help.
+    if (e.response?.statusCode != 409) rethrow;
+  }
 }
 
 Future<void> diInit() async {
@@ -254,8 +293,28 @@ Future<void> diInit() async {
     sl.registerLazySingleton<NetworkInfo>(() => BrowserNetworkInfo());
   } else {
     sl.registerLazySingleton(() => InternetConnectionChecker());
-    sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+    sl.registerLazySingleton<NetworkInfo>(
+      () => NetworkInfoImpl(sl()),
+      instanceName: _connectionProbeName,
+    );
+    sl.registerLazySingleton<NetworkInfo>(
+      () => UncheckedNetworkInfo(connectionProbe()),
+    );
   }
+  sl.registerLazySingleton<PushTokenSync>(
+    () => PushTokenSync(
+      preferences: sl(),
+      readToken: () => sl<NotificationServices>().getDeviceToken(),
+      send: _sendPushToken,
+    ),
+  );
+  sl.registerLazySingleton<PendingSignOuts>(
+    () => PendingSignOuts(
+      storage: sl(),
+      preferences: sl(),
+      connection: connectionProbe(),
+    ),
+  );
   sl.registerLazySingleton<NotificationServices>(() => NotificationServices());
 
   //! Cubit
@@ -350,7 +409,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton(() => MarkedPatientsCubit(sl()));
   sl.registerLazySingleton(() => InboxCubit(sl(), sl(), sl()));
   sl.registerFactory(() => InboxMemberSearchCubit(sl()));
-  sl.registerFactory(() => ChatRoomCubit(sl(), sl(), sl()));
+  sl.registerFactory(() => ChatRoomCubit(sl(), sl(), connectionProbe()));
 
   //! REMOTE DATASOURCE
   sl.registerLazySingleton<AuthenticationDataSource>(

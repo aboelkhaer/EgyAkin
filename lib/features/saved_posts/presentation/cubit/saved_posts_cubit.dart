@@ -16,6 +16,13 @@ class SavedPostsCubit extends Cubit<SavedPostsState>
       : super(const SavedPostsState.initial()) {
     listenForBlockedDoctors();
   }
+
+  /// Signing out closes this cubit while a request may still be running.
+  @override
+  void emit(SavedPostsState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   static SavedPostsCubit get(context) => BlocProvider.of(context);
 
   final GetSavedPostsUsecase _getSavedPostsUsecase;

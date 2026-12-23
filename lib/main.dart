@@ -7,6 +7,9 @@ import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart'
 import 'package:egy_akin/injection_container.dart' as di;
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/app/services/pending_sign_outs.dart';
+import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
+import 'package:egy_akin/app/utilities/release_log.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -16,6 +19,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 /// *before* [runApp]. Posts delivered receipt per backend contract.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  silenceReleaseLogs();
   // Background isolate has its own binding + prefs.
   WidgetsFlutterBinding.ensureInitialized();
   await _ensureFirebaseInitialized();
@@ -41,17 +45,11 @@ Future<void> _ensureFirebaseInitialized() async {
   }
 }
 
-/// Starts PostHog against the host the API client really calls (the
-/// generated client, not [ApiEndPoint]), then re-attaches a signed-in doctor.
+/// Starts PostHog, then re-attaches a signed-in doctor.
 Future<void> _initAnalytics() async {
   try {
-    String apiBaseUrl = ApiEndPoint.baseUrl;
-    if (di.sl.isRegistered<ApiServices>()) {
-      final generated = (di.sl<ApiServices>() as dynamic).baseUrl;
-      if (generated is String && generated.isNotEmpty) apiBaseUrl = generated;
-    }
     await AppAnalytics.init(
-      apiBaseUrl: apiBaseUrl,
+      apiBaseUrl: ApiEndPoint.baseUrl,
     ).timeout(const Duration(seconds: 5));
     if (di.sl.isRegistered<AppPreferences>()) {
       final doctor = await di.sl<AppPreferences>().getDoctorData();
@@ -63,6 +61,7 @@ Future<void> _initAnalytics() async {
 }
 
 void main() async {
+  silenceReleaseLogs();
   // Web: real paths (egyakin.com/app/post/46) instead of #/ so links can be
   // shared and opened directly. The server's .htaccess sends every unknown
   // path under /app/ to index.html. No effect on mobile.
@@ -117,7 +116,8 @@ void main() async {
 
   try {
     await di.diInit().timeout(const Duration(seconds: 12));
-    Bloc.observer = MyBlocObserver();
+    // It prints every state, with the doctor's session and patients in it.
+    if (kDebugMode) Bloc.observer = MyBlocObserver();
   } catch (e) {
     debugPrint('diInit failed at startup: $e');
   }
@@ -172,6 +172,10 @@ class _MyAppState extends State<MyApp> {
       _initializeDeepLinks();
       // App-wide online for any route (Splash, Home, deep link, etc.).
       _bootstrapChatPresence();
+      if (di.sl.isRegistered<PendingSignOuts>()) {
+        unawaited(di.sl<PendingSignOuts>().flush());
+      }
+      unawaited(cleanOldTempFiles());
     });
     // Locale is already loaded in main(); sync bloc state immediately
     // (don't wait for first frame or English keys flash on splash).

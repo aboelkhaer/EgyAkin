@@ -3,18 +3,16 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
+import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
-import 'package:egy_akin/app/utilities/base_usecase.dart';
 import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/authentication/data/models/authentication_model_response.dart';
-import 'package:egy_akin/features/consultation/presentation/cubit/consultation_cubit.dart';
 import 'package:egy_akin/features/home/presentation/cubit/home_cubit.dart';
 import 'package:egy_akin/features/profile/domain/usecases/sign_out_usecase.dart';
 import 'package:egy_akin/features/profile/domain/usecases/upload_profile_image_usecase.dart';
 import 'package:egy_akin/features/profile/presentation/cubit/profile_state.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import 'package:egy_akin/injection_container.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -180,26 +178,19 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(const ProfileState.signOutLoading());
     // Drop community / groups singleton state (includes My Groups).
     resetCommunitySessionCubits();
-    _resetCubit<ConsultationCubit>(
-        () => ConsultationCubit(sl(), sl()));
     _resetCubit<HomeCubit>(() => HomeCubit(sl(), sl(), sl(), sl(), sl()));
 
-    final result = await _signOutUsecase.execute(NoParams());
+    await signOutOnServer(_signOutUsecase);
     // Always clear local session — logout can 403 for blocked accounts.
     await clearChatSessionOnSignOut();
     await sl<AppPreferences>().removeDoctorData();
     await sl<AppPreferences>().removeData(AppLocalStrings.permissions);
     await LocalProfileImageHelper.clear();
     PermissionHelper.clearCache();
-
-    result.fold(
-      (l) {
-        debugPrint('Logout failed: ${l.message}');
-        emit(const ProfileState.signOutLoaded());
-      },
-      (r) async {
-        emit(const ProfileState.signOutLoaded());
-      },
-    );
+    unawaited(clearNetworkImages());
+    // Again: a screen still open may have loaded the old account's lists
+    // while the sign-out was on its way.
+    resetCommunitySessionCubits();
+    emit(const ProfileState.signOutLoaded());
   }
 }

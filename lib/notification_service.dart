@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:egy_akin/app/services/app_screen_tracker.dart';
+import 'package:egy_akin/app/services/push_token_sync.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -58,7 +59,6 @@ class NotificationServices {
     if (kIsWeb) return 'No fcmToken';
     try {
       String? token = await _messaging.getToken();
-      debugPrint('fcmToken: $token');
       return token;
     } catch (e) {
       // Common on iOS Simulator (no APNs) — not a real app failure.
@@ -67,11 +67,14 @@ class NotificationServices {
     return 'No fcmToken';
   }
 
+  /// The phone got a new push token: the server needs it, or this phone
+  /// stops getting notifications.
   void refreshTokenListener() {
     if (kIsWeb) return;
-    _messaging.onTokenRefresh.listen((event) {
-      debugPrint('Token Refreshed: $event');
-    });
+    _messaging.onTokenRefresh.listen((token) {
+      if (!di.sl.isRegistered<PushTokenSync>()) return;
+      unawaited(di.sl<PushTokenSync>().sync(changedTo: token));
+    }, onError: (_) {});
   }
 
   Future<void> requestNotificationPermissions() async {
@@ -171,7 +174,7 @@ class NotificationServices {
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         try {
           if (response.payload == null) return;
-          debugPrint('Notification tapped with payload: ${response.payload}');
+          debugPrint('Local notification tapped');
           _trackOpenedPayload(response.payload);
           unawaited(
             ChatPushDeliveryAck.ackFromPayloadString(response.payload),
@@ -242,7 +245,7 @@ class NotificationServices {
         return;
       }
       debugPrint(
-        'getInitialMessage: cold-start data=${initialMessage.data}',
+        'getInitialMessage: cold-start keys=${initialMessage.data.keys.toList()}',
       );
       unawaited(AppAnalytics.notificationOpened(initialMessage.data));
       _queueOrOpenFromRemoteMessage(initialMessage);
@@ -358,6 +361,7 @@ class NotificationServices {
     if (kIsWeb || _firebaseHandlersBound) return;
     _firebaseHandlersBound = true;
     _bindNonChatOpener();
+    refreshTokenListener();
 
     // Cold-start capture may already be in flight from [captureColdStartLaunch].
     unawaited(captureColdStartLaunch());
@@ -376,7 +380,7 @@ class NotificationServices {
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
     try {
-      debugPrint('Received FCM message: ${message.data}');
+      debugPrint('Received FCM message: ${message.data.keys.toList()}');
 
       // Ack + inbox refresh first — even when we skip the banner.
       unawaited(ChatPushDeliveryAck.ackFromRemoteMessageData(message.data));
@@ -440,8 +444,7 @@ class NotificationServices {
   Future<void> _handleMessageOpened(RemoteMessage message) async {
     try {
       debugPrint(
-        'In handleMessageOpened function data=${message.data} '
-        'notif=${message.notification?.title}',
+        'In handleMessageOpened function keys=${message.data.keys.toList()}',
       );
       unawaited(AppAnalytics.notificationOpened(message.data));
       // Navigate first — ack must never delay / crash the open path.
@@ -721,8 +724,10 @@ class NotificationServices {
         case 'monthly_report':
         case 'data_query':
         case 'data_access_request':
-          // Monthly report (P5-L7), a question about the doctor's data and
-          // a data access request: all open My research.
+        case 'study_reminder':
+        case 'study_update':
+          // Monthly report (P5-L7), a question about the doctor's data, a
+          // data access request and study news: all open My research.
           if (!PatientApiSwitch.useV4) break;
           HomeV4Navigation(
             homeCubit: home,

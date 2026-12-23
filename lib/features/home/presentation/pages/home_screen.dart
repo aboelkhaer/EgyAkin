@@ -7,6 +7,8 @@ import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/functions/update_dialog.dart';
 import 'package:egy_akin/features/home/presentation/web_start_page_opener.dart';
 import 'package:egy_akin/app/services/app_screen_tracker.dart';
+import 'package:egy_akin/app/services/pending_sign_outs.dart';
+import 'package:egy_akin/app/services/push_token_sync.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -123,6 +125,12 @@ class _HomeScreenState extends State<HomeScreen>
       // for getHome(), or peers only see Online after a chat room opens.
       _ensureChatPresence();
       await cubit!.getHome();
+      if (sl.isRegistered<PushTokenSync>()) {
+        unawaited(sl<PushTokenSync>().sync());
+      }
+      if (sl.isRegistered<PendingSignOuts>()) {
+        unawaited(sl<PendingSignOuts>().flush());
+      }
       if (!mounted) return;
       _onTabChanged();
       // Refresh with profile fields from /home (name/image) if they changed.

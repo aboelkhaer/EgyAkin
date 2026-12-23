@@ -134,6 +134,7 @@ class AppPreferences implements LocalStorageProcess {
     await _sharedPreferences.remove(AppLocalStrings.isExistVerificationBanner);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImageUrl);
     await _sharedPreferences.remove(AppLocalStrings.localProfileImagePath);
+    await _sharedPreferences.remove(AppLocalStrings.lastSentPushToken);
     unawaited(AppAnalytics.reset());
   }
 

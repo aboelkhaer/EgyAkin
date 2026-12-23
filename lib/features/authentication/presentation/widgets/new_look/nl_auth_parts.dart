@@ -8,7 +8,7 @@ import '../../../../../exports.dart';
 class NLOfflineLine extends StatefulWidget {
   const NLOfflineLine({super.key, this.networkInfo});
 
-  /// For tests; defaults to `sl<NetworkInfo>()`.
+  /// For tests; defaults to [connectionProbe].
   final NetworkInfo? networkInfo;
 
   @override
@@ -24,7 +24,7 @@ class _NLOfflineLineState extends State<NLOfflineLine> {
     super.initState();
     final info =
         widget.networkInfo ??
-        (sl.isRegistered<NetworkInfo>() ? sl<NetworkInfo>() : null);
+        (sl.isRegistered<NetworkInfo>() ? connectionProbe() : null);
     if (info == null) return;
     info.isConnected
         .then((online) {

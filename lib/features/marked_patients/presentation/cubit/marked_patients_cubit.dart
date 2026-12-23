@@ -7,6 +7,12 @@ import '../../../../exports.dart';
 class MarkedPatientsCubit extends Cubit<MarkedPatientsState> {
   MarkedPatientsCubit(this._getMarkedPatientsUsecase)
       : super(const MarkedPatientsState.initial());
+  /// Signing out closes this cubit while a request may still be running.
+  @override
+  void emit(MarkedPatientsState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   static MarkedPatientsCubit get(context) => BlocProvider.of(context);
   final GetMarkedPatientsUsecase _getMarkedPatientsUsecase;
   int currentPage = 1;

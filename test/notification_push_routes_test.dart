@@ -99,7 +99,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final type in ['monthly_report', 'data_query', 'data_access_request']) {
+  for (final type in [
+    'monthly_report',
+    'data_query',
+    'data_access_request',
+    'study_reminder',
+    'study_update',
+  ]) {
     testWidgets('a $type push opens My research', (tester) async {
       await open(tester, {'type': type, 'type_id': '12'});
       expect(find.byType(MyResearchPage), findsOneWidget);

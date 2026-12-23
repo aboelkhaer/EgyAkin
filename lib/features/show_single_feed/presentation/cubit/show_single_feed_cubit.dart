@@ -19,6 +19,13 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
       : super(const ShowSingleFeedState.initial()) {
     listenForBlockedDoctors();
   }
+
+  /// Signing out closes this cubit while a request may still be running.
+  @override
+  void emit(ShowSingleFeedState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   static ShowSingleFeedCubit get(context) => BlocProvider.of(context);
 
   final GetCommentsInCommunityUsecase _getCommentsInCommunityUsecase;
@@ -1648,22 +1655,13 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
       state.maybeMap(
         orElse: () => state,
         loaded: (value) {
-          // Debug: Print current poll state
-          print("Current Poll: ${value.feed.poll}");
-
           // Update the poll in the feed
           final updatedPoll = value.feed.poll != null &&
                   value.feed.poll!.id.toString() == pollId
               ? _updatePoll(value.feed.poll!, optionId)
               : value.feed.poll; // No change for other polls
 
-          // Debug: Print updated poll state
-          print("Updated Poll: $updatedPoll");
-
           final updatedFeed = value.feed.copyWith(poll: updatedPoll);
-
-          // Debug: Print updated feed state
-          print("Updated Feed: $updatedFeed");
 
           // Update the post state with the new poll
           // sl<CommunityCubit>().updatePost(updatedFeed);
@@ -1698,14 +1696,14 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
     result.fold(
       (l) {
         // Handle failure (e.g., show an error message)
-        print("Vote update failed: $l");
+        debugPrint("Vote update failed: $l");
       },
       (r) async {
         // Call the like/unlike API
         // sl<CommunityCubit>().addVoteAndUnVote(pollId, optionId);
 
         // Optionally re-fetch data from the server if needed
-        print("Vote update succeeded");
+        debugPrint("Vote update succeeded");
       },
     );
   }
@@ -1725,9 +1723,6 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
           .id;
     }
 
-    // Debug: Print previously voted option ID
-    print("Previously Voted Option ID: $previouslyVotedOptionId");
-
     // Update the poll options
     final updatedOptions = poll.options!.map((option) {
       if (option.id == optionId) {
@@ -1746,9 +1741,6 @@ class ShowSingleFeedCubit extends Cubit<ShowSingleFeedState>
       }
       return option; // No change for other options
     }).toList();
-
-    // Debug: Print updated options
-    print("Updated Options: $updatedOptions");
 
     // Update the poll with the new options
     return poll.copyWith(options: updatedOptions);

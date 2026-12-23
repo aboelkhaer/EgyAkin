@@ -227,7 +227,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkConnection() async {
-    final networkInfo = sl<NetworkInfo>();
+    final networkInfo = connectionProbe();
     _isConnected = await networkInfo.isConnected;
     if (mounted) setState(() {});
     if (!_isConnected) {

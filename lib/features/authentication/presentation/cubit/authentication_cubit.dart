@@ -31,11 +31,22 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   static AuthenticationCubit get(context) => BlocProvider.of(context);
   bool isConfirmationChecked = false;
   String fcmToken = '';
-  getFCMToken() async {
-    sl<NotificationServices>().getDeviceToken().then((value) {
-      fcmToken = value.toString();
-      log('fcmToken: $fcmToken');
-    });
+  Future<void>? _fcmTokenReady;
+
+  Future<void> getFCMToken() =>
+      _fcmTokenReady = sl<NotificationServices>().getDeviceToken().then(
+        (value) => fcmToken = value ?? '',
+      );
+
+  /// Gives a token that is still on its way a moment, so a quick sign-in does
+  /// not go up without it.
+  Future<void> _waitForFCMToken() async {
+    if (fcmToken.isNotEmpty) return;
+    try {
+      await _fcmTokenReady?.timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Sign in without it; it is sent once the home is open.
+    }
   }
 
   int changedCounter = 0;
@@ -63,6 +74,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
   signIn() async {
     if (signInFormKey.currentState!.validate()) {
       emit(const AuthenticationState.loading());
+      await _waitForFCMToken();
       final String deviceId = await DeviceIdService.getPersistentDeviceId();
       await Future.delayed(const Duration(
           milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
@@ -350,6 +362,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
       registerErrorValid = 1;
       if (registerFormKey.currentState!.validate()) {
         emit(const AuthenticationState.loading());
+        await _waitForFCMToken();
         final String deviceId = await DeviceIdService.getPersistentDeviceId();
         await Future.delayed(const Duration(
             milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
@@ -488,6 +501,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         return;
       }
 
+      await _waitForFCMToken();
       final String deviceId = await DeviceIdService.getPersistentDeviceId();
       await Future.delayed(const Duration(
           milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
@@ -508,7 +522,6 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         (response) async {
           // Save token and doctor data (same as signIn function)
           // Ensure token is saved before emitting loaded state
-          log(response.data!.token.toString());
           final token = response.data!.token ?? '';
           if (token.isNotEmpty) {
             await sl<AppPreferences>().setData(AppLocalStrings.keyToken, token);
@@ -613,6 +626,7 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         return;
       }
 
+      await _waitForFCMToken();
       final String deviceId = await DeviceIdService.getPersistentDeviceId();
       await Future.delayed(const Duration(
           milliseconds: AppStrings.delayForAPIRequestInMilliseconds));
@@ -634,7 +648,6 @@ class AuthenticationCubit extends Cubit<AuthenticationState> {
         (response) async {
           // Save token and doctor data (same as signIn function)
           // Ensure token is saved before emitting loaded state
-          log(response.data!.token.toString());
           final token = response.data!.token ?? '';
           if (token.isNotEmpty) {
             await sl<AppPreferences>().setData(AppLocalStrings.keyToken, token);

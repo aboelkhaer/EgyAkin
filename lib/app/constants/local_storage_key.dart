@@ -16,6 +16,13 @@ class AppLocalStrings {
   static const String currentDoctorUpdatedAt = 'currentDoctorUpdatedAt';
   static const String currentDoctorScoreValue = 'currentDoctorScoreValue';
   static const String fcmTokenKey = 'fcmTokenKey';
+
+  /// `doctorId|token|time` of the push token the server has (PushTokenSync).
+  static const String lastSentPushToken = 'last_sent_push_token';
+
+  /// Sessions signed out here that the server was not told about yet
+  /// (PendingSignOuts).
+  static const String pendingSignOuts = 'pending_sign_outs';
   static const String currentDoctorRegistrationNumber =
       'currentDoctorRegistrationNumber';
   static const String isUpdateMessageHidden = 'isUpdateMessageHidden';

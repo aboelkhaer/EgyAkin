@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:carousel_slider/carousel_controller.dart';
@@ -13,6 +11,7 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/app_routes.dart';
 import 'package:egy_akin/app/services/local_storage.dart';
 import 'package:egy_akin/app/shared/functions/app_routes_args.dart';
+import 'package:egy_akin/app/shared/functions/clear_network_images.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/permissions/app_permissions.dart';
@@ -274,7 +273,6 @@ class HomeCubit extends Cubit<HomeState> {
   final GetUserMeUsecase _getUserMeUsecase;
   DoctorModel currentDoctorModel = const DoctorModel();
   int dotsPosition = 0;
-  int _cacheClearCounter = 0;
 
   /// After `/user/me` 401 sign-out, stop leftover [getHome] work / Community push.
   bool _endedByUnauth = false;
@@ -578,25 +576,8 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  clearCacheForNetworkImages() async {
-    try {
-      await CachedNetworkImage.evictFromCache('');
-      await DefaultCacheManager().emptyCache();
-      debugPrint('Cache cleared successfully');
-    } catch (e) {
-      debugPrint('Error clearing cache: $e');
-    }
-  }
-
   Future<void> getHome({bool showLoading = true}) async {
     if (isClosed) return;
-
-    _cacheClearCounter++;
-    if (_cacheClearCounter >= 5) {
-      clearCacheForNetworkImages();
-      _cacheClearCounter = 0;
-      debugPrint('Cache cleared after 5 calls');
-    }
 
     dotsPosition = 0;
 
@@ -1163,11 +1144,7 @@ class HomeCubit extends Cubit<HomeState> {
     // Blocked accounts often get 403 on /logout — skip the call and
     // clear the local session so sign-in does not keep firing auth errors.
     if (!isBlockedAccount) {
-      final result = await _signOutUsecase.execute(NoParams());
-      result.fold(
-        (l) => debugPrint('Logout failed: ${l.message}'),
-        (_) {},
-      );
+      await signOutOnServer(_signOutUsecase);
     }
 
     await _clearSignedInSession();
@@ -1211,6 +1188,7 @@ class HomeCubit extends Cubit<HomeState> {
     } catch (e) {
       debugPrint('resetCommunitySessionCubits failed: $e');
     }
+    unawaited(clearNetworkImages());
   }
 
   signOutForUnUnauthenticated() async {
@@ -1219,9 +1197,6 @@ class HomeCubit extends Cubit<HomeState> {
     _endedByUnauth = true;
     try {
       await _clearSignedInSession();
-      try {
-        await clearCacheForNetworkImages();
-      } catch (_) {}
       currentDoctorModel = const DoctorModel();
       homeDataModel = const HomeModelResponse(
         data: HomeDataModelResponse(
