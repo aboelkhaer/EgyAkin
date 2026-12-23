@@ -18,6 +18,13 @@ String encodeNkfHistoryResult(List<NkfEgfrResultLine> lines) {
   return '$_nkfHistoryPrefix${jsonEncode(payload)}';
 }
 
+/// The saved result as shown: "—" for one an older version saved from a zero
+/// creatinine ("Infinity").
+String gfrHistoryResultText(String? result) {
+  final number = double.tryParse(result?.trim() ?? '');
+  return result == null || (number != null && !number.isFinite) ? '—' : result;
+}
+
 /// Parses NKF history [result]. Returns labeled lines when encoded or legacy
 /// slash-separated values; null if not an NKF multi/single encoded form.
 List<NkfEgfrResultLine>? parseNkfHistoryResult(String? result) {

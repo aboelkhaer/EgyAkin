@@ -393,7 +393,7 @@ class _HistoryEntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resultText = entry.result ?? '—';
+    final resultText = gfrHistoryResultText(entry.result);
     final isNkfEntry =
         entry.equationType == GfrCalculatorCubit.equationNkfEgfr;
     var nkfLines = isNkfEntry ? parseNkfHistoryResult(resultText) : null;
@@ -592,8 +592,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stage = gfrCkdStageLabel(egfr);
-    final stageColor = gfrCkdStageColor(egfr);
+    final stageColor = gfrCkdStageColor(egfr, dark: theme.isDarkMode);
 
     return Container(
       width: double.infinity,
@@ -638,7 +637,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
               ),
               SizedBox(height: 2.h),
               Text(
-                'CKD $stage',
+                gfrCategoryText(context, egfr),
                 style: TextStyle(
                   fontSize: 9.sp,
                   fontWeight: FontWeight.w700,
@@ -712,11 +711,11 @@ class _HistoryResultColumn extends StatelessWidget {
         if (primaryEgfr != null) ...[
           SizedBox(height: 2.h),
           Text(
-            'CKD ${gfrCkdStageLabel(primaryEgfr!)}',
+            gfrCategoryText(context, primaryEgfr!),
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.w600,
-              color: gfrCkdStageColor(primaryEgfr!),
+              color: gfrCkdStageColor(primaryEgfr!, dark: theme.isDarkMode),
             ),
           ),
         ],

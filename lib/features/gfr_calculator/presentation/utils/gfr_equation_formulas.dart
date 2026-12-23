@@ -79,6 +79,27 @@ class GfrEquationFormulas {
   }
 }
 
+/// The papers behind the equation(s) of a result, for its source line.
+String gfrEquationSource(
+  String equationType, {
+  List<NkfEgfrResultLine> nkfResults = const [],
+}) {
+  if (equationType == 'MDRD') {
+    return 'Levey AS et al. Ann Intern Med 2006;145:247–54.';
+  }
+  if (equationType == 'Sobh Equation') {
+    return 'Sobh M et al. Int Urol Nephrol 2005;37:403–8.';
+  }
+  final keys = nkfResults.map((line) => line.labelKey).toSet();
+  return [
+    if (keys.contains(AppStrings.ckdEpiCreatinine2021) ||
+        keys.contains(AppStrings.ckdEpiCreatinineCystatin2021))
+      'Inker LA et al. N Engl J Med 2021;385:1737–49.',
+    if (keys.contains(AppStrings.ckdEpiCystatinC2012))
+      'Inker LA et al. N Engl J Med 2012;367:20–9.',
+  ].join(' ');
+}
+
 /// One line in the NKF multi-equation result panel.
 class NkfEgfrResultLine {
   /// Translation key (AppStrings).

@@ -2413,5 +2413,8 @@
   "Report message": "Report message",
   "Report this doctor": "Report this doctor",
   "Our team will see this message. The doctor will not know who reported it.": "Our team will see this message. The doctor will not know who reported it.",
-  "Do you want to leave this group? You will not get its messages anymore.": "Do you want to leave this group? You will not get its messages anymore."
+  "Do you want to leave this group? You will not get its messages anymore.": "Do you want to leave this group? You will not get its messages anymore.",
+  "GFR category": "GFR category",
+  "These equations are for adults: enter an age from 18 to 120.": "These equations are for adults: enter an age from 18 to 120.",
+  "Enter a number from {min} to {max}.": "Enter a number from {min} to {max}."
 }

@@ -3,8 +3,10 @@ import 'package:egy_akin/features/gfr_calculator/data/datasources/gfr_calculator
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_input.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result_dialog.dart';
 import 'dart:math';
+import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
 import '../../../../exports.dart';
 
 class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
@@ -45,6 +47,16 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
   List<GFRCalculatorHistoryModelResponse> gfrHistory = [];
 
   bool get isCreatinineUmol => creatinineUnit == unitUmolL;
+
+  /// Why the typed value of a box cannot be used, or null when it can.
+  String? inputProblem(BuildContext context, GfrInput input, String? text) =>
+      input.problem(
+        text,
+        (key) => context.tr(key),
+        perUnit: input == GfrInput.creatinine && isCreatinineUmol
+            ? creatinineUmolPerMgDl
+            : 1,
+      );
 
   String creatinineFieldTitle(BuildContext context) => context.tr(
         isCreatinineUmol
@@ -187,16 +199,11 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
   }
 
   double parseDouble(String value) {
-    try {
-      value = value.trim();
-      if (value.contains(',')) {
-        value = value.replaceAll(',', '.');
-      }
-      return double.parse(value);
-    } catch (e) {
-      debugPrint('Error parsing input: $e');
-      throw FormatException('Invalid double: $value');
+    final parsed = NumberNormalizer.parse(value);
+    if (parsed == null) {
+      throw const FormatException('Not one plain number');
     }
+    return parsed;
   }
 
   String _equationLabel(BuildContext context) {
@@ -233,6 +240,12 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
                 ? rawCreatinine / creatinineUmolPerMgDl
                 : rawCreatinine);
         final cystatin = _parseOptionalDouble(cystatinForm);
+
+        // The form stops these; a zero from a box no longer on the screen would
+        // print "Infinity".
+        if ((creatinine ?? 1) <= 0 || (cystatin ?? 1) <= 0) {
+          throw const FormatException('A marker must be above zero');
+        }
 
         if (equationType == equationNkfEgfr) {
           if (creatinine == null && cystatin == null) {
@@ -271,6 +284,7 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
             context: context,
             equationLabel: _equationLabel(context),
             nkfResults: results,
+            source: gfrEquationSource(equationType, nkfResults: results),
           );
           return;
         }
@@ -328,6 +342,7 @@ class GfrCalculatorCubit extends Cubit<GfrCalculatorState> {
           context: context,
           equationLabel: _equationLabel(context),
           singleEgfr: gfr,
+          source: gfrEquationSource(equationType),
         );
       } catch (e) {
         debugPrint('Error parsing input: $e');

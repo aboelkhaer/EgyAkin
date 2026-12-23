@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
 
 /// Digits + one optional decimal. Length covers mg/dL (~99.99) and µmol/L (~9999.9).
 const int kGfrCreatinineMaxLength = 7;
@@ -13,21 +14,43 @@ final List<TextInputFormatter> gfrCreatinineInputFormatters = [
 const int kGfrAgeMaxLength = 3;
 
 final List<TextInputFormatter> gfrAgeInputFormatters = [
+  // Arabic and Persian digits first: digitsOnly would drop them.
+  TextInputFormatter.withFunction(
+    (_, value) =>
+        value.copyWith(text: NumberNormalizer.latinDigits(value.text)),
+  ),
   FilteringTextInputFormatter.digitsOnly,
   LengthLimitingTextInputFormatter(kGfrAgeMaxLength),
 ];
 
-/// Allows only `123`, `123.`, or `123.45` — no letters or second dots.
+/// Cystatin C, height and weight.
+final List<TextInputFormatter> gfrDecimalInputFormatters = [
+  _GfrDecimalInputFormatter(),
+];
+
+/// Allows only `123`, `123.`, or `123.45` — no letters or second dots. Arabic
+/// and Persian digits become 0–9 and a decimal comma a dot, as typed; a pasted
+/// "1,200" may be 1.2 or 1200, so it is refused.
 class _GfrDecimalInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = newValue.text;
-    if (text.isEmpty) return newValue;
-    if (RegExp(r'^\d*\.?\d*$').hasMatch(text)) return newValue;
-    return oldValue;
+    if (newValue.text.isEmpty) return newValue;
+    final latin = NumberNormalizer.latinDigits(newValue.text);
+    if (RegExp(r'^[1-9]\d{0,2},\d{3}$').hasMatch(latin)) return oldValue;
+    final text = NumberNormalizer.normalize(newValue.text);
+    if (!RegExp(r'^\d*\.?\d*$').hasMatch(text)) return oldValue;
+    if (text == newValue.text) return newValue;
+    // Only spaces are removed: keep the caret's distance from the end.
+    final fromEnd = newValue.text.length - newValue.selection.extentOffset;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(
+        offset: (text.length - fromEnd).clamp(0, text.length),
+      ),
+    );
   }
 }
 
