@@ -30,6 +30,12 @@ PatientApiException _http(int status, String fixture) =>
 const _id = '29001011234567';
 
 class _Api implements AddPatientApi {
+  _Api({this.dialysis = false});
+
+  /// The registries as the server has them: HD and PD open CKD at G5D, a
+  /// transplant opens CKD.
+  final bool dialysis;
+
   String lookupFixture = 'patients-lookup-none.json';
   int lookupStatus = 200;
   final lookups = <String>[];
@@ -69,6 +75,36 @@ class _Api implements AddPatientApi {
         'kind': 'control',
         'children': [],
       });
+    }
+    if (dialysis) {
+      final data = body['data'] as List;
+      final ckd = data.firstWhere((n) => n['key'] == 'ckd') as Map;
+      (ckd['children'] as List).add({
+        'id': 27,
+        'key': 'ckd_g5d',
+        'name': 'G5D',
+        'kind': 'registry',
+      });
+      (data.firstWhere((n) => n['key'] == 'hd') as Map)['implies'] = [
+        'ckd',
+        'ckd_g5d',
+      ];
+      data.addAll([
+        {
+          'id': 91,
+          'key': 'pd',
+          'name': 'Peritoneal dialysis',
+          'kind': 'registry',
+          'implies': ['ckd', 'ckd_g5d'],
+        },
+        {
+          'id': 92,
+          'key': 'tx_recipient',
+          'name': 'Kidney transplant recipient',
+          'kind': 'registry',
+          'implies': ['ckd'],
+        },
+      ]);
     }
     return v4.ClassificationNode.listFromResponse(body);
   }
@@ -350,11 +386,72 @@ void main() {
         c.toggleClassification('ckd_g3a');
         c.toggleClassification('ckd_g3b');
         expect(c.state.selected, {'hd', 'ckd', 'ckd_g3b'});
+        // The server opens CKD with HD, so it can't be taken off alone.
         c.toggleClassification('ckd');
-        expect(c.state.selected, {'hd'});
+        expect(c.state.selected, {'hd', 'ckd'});
         await c.close();
       },
     );
+
+    group('dialysis brings CKD and G5D', () {
+      Future<AddPatientV4Cubit> open() async {
+        final c = _cubit(_Api(dialysis: true));
+        await c.load();
+        return c;
+      }
+
+      test('and takes both back when it is taken off', () async {
+        final c = await open();
+        c.toggleClassification('hd');
+        expect(c.state.selected, {'hd', 'ckd', 'ckd_g5d'});
+        expect(c.state.implied, {'ckd', 'ckd_g5d'});
+        c.toggleClassification('hd');
+        expect(c.state.selected, isEmpty);
+        expect(c.state.implied, isEmpty);
+        expect(c.state.registriesValid, isFalse);
+        await c.close();
+      });
+
+      test('one stage at a time; the earlier stage is back after it', () async {
+        final c = await open();
+        c
+          ..toggleClassification('ckd')
+          ..toggleClassification('ckd_g3b')
+          ..toggleClassification('hd');
+        expect(c.state.selected, {'ckd', 'hd', 'ckd_g5d'});
+        // No second stage beside G5D.
+        c.toggleClassification('ckd_g3b');
+        expect(c.state.selected, {'ckd', 'hd', 'ckd_g5d'});
+        c.toggleClassification('hd');
+        expect(c.state.selected, {'ckd', 'ckd_g3b'});
+        await c.close();
+      });
+
+      test('stays while another registry still needs it', () async {
+        final c = await open();
+        c
+          ..toggleClassification('hd')
+          ..toggleClassification('pd')
+          ..toggleClassification('tx_recipient')
+          ..toggleClassification('hd');
+        expect(c.state.selected, {'pd', 'tx_recipient', 'ckd', 'ckd_g5d'});
+        c.toggleClassification('pd');
+        expect(c.state.selected, {'tx_recipient', 'ckd'});
+        c.toggleClassification('tx_recipient');
+        expect(c.state.selected, isEmpty);
+        await c.close();
+      });
+
+      test('CKD ticked by hand stays', () async {
+        final c = await open();
+        c
+          ..toggleClassification('ckd')
+          ..toggleClassification('hd')
+          ..toggleClassification('hd');
+        expect(c.state.selected, {'ckd'});
+        await c.close();
+      });
+    });
 
     test('under 18 needs the guardian; create sends the body', () async {
       final api = _Api();
@@ -937,6 +1034,43 @@ void main() {
       expect(find.byKey(const ValueKey('add-control-heading')), findsOneWidget);
       await tap(tester, 'registry-option-control_healthy');
       expect(cubit.state.selected, contains('control_healthy'));
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('stages are one row of buttons; dialysis sets G5D itself', (
+      tester,
+    ) async {
+      final (cubit, _, _) = await pump(tester, _Api(dialysis: true));
+      cubit
+        ..setNoId(true)
+        ..setName('Ahmed Ali')
+        ..setAge('54')
+        ..setGender('male')
+        ..goTo(AddPatientV4Step.registries);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('registry-option-ckd_g3a')), findsNothing);
+
+      await tap(tester, 'registry-option-ckd');
+      expect(find.text('Stage (optional)'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('registry-option-ckd_g3a'))).dy,
+        tester.getTopLeft(find.byKey(const ValueKey('registry-option-ckd_g3b'))).dy,
+      );
+      await tap(tester, 'registry-option-ckd_g3a');
+      await tap(tester, 'registry-option-ckd_g3b');
+      expect(cubit.state.selected, {'ckd', 'ckd_g3b'});
+
+      await tap(tester, 'registry-option-hd');
+      expect(find.text('Stage added with Haemodialysis'), findsOneWidget);
+      await tap(tester, 'registry-option-ckd_g3a');
+      expect(cubit.state.selected, {'ckd', 'hd', 'ckd_g5d'});
+
+      await tap(tester, 'registry-option-hd');
+      expect(find.text('Stage added with Haemodialysis'), findsNothing);
+      expect(cubit.state.selected, {'ckd', 'ckd_g3b'});
+      // A second tap takes the stage off: it is optional.
+      await tap(tester, 'registry-option-ckd_g3b');
+      expect(cubit.state.selected, {'ckd'});
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

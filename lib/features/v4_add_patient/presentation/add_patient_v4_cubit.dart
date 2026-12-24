@@ -206,6 +206,16 @@ class AddPatientV4State {
 
   bool get registriesValid => selected.isNotEmpty;
 
+  /// The ticked registry that sets the stage of [registry] itself (HD and PD
+  /// make CKD G5D); null when the doctor picks the stage.
+  ClassificationNode? stageSetBy(ClassificationNode registry) => tree
+      .where(
+        (n) =>
+            selected.contains(n.key) &&
+            registry.children.any((stage) => n.implies.contains(stage.key)),
+      )
+      .firstOrNull;
+
   bool get consentValid =>
       consent != null &&
       (!isMinor ||
@@ -684,33 +694,48 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     return [...keys.where((k) => !isStage(k)), ...keys.where(isStage)];
   }
 
+  /// What the doctor ticked. The rest of `selected` is worked out from it,
+  /// so a registry taken off takes back all it had added.
+  final Set<String> _picked = {};
+
+  /// What the server opens with the ticked registries by itself.
+  Set<String> _impliedByPicked() => {
+    for (final k in _picked) ...?_find(k)?.$1.implies,
+  };
+
   void toggleClassification(String key) {
     final hit = _find(key);
     if (hit == null) return;
     final (node, parent) = hit;
-    final selected = {...state.selected};
-    final implied = {...state.implied};
-    if (selected.contains(key)) {
-      selected.remove(key);
-      implied.remove(key);
-      for (final c in node.children) {
-        selected.remove(c.key);
-      }
-    } else {
-      selected.add(key);
-      implied.remove(key);
+    // Dialysis sets the stage: no other one beside it.
+    if (parent != null && state.stageSetBy(parent) != null) return;
+    if (_picked.remove(key)) {
+      _picked.removeAll(node.children.map((c) => c.key));
+    } else if (!state.selected.contains(key)) {
       if (parent != null) {
         // One stage per registry: picking a stage picks its registry too.
-        for (final sibling in parent.children) {
-          if (sibling.key != key) selected.remove(sibling.key);
-        }
-        if (selected.add(parent.key)) implied.add(parent.key);
+        _picked
+          ..removeAll(parent.children.map((c) => c.key))
+          ..add(parent.key);
       }
-      for (final k in node.implies) {
-        if (selected.add(k)) implied.add(k);
-      }
+      _picked.add(key);
     }
-    emit(state.copyWith(selected: selected, implied: implied));
+    final implied = _impliedByPicked();
+    // A stage picked before dialysis was ticked waits behind G5D, and is back
+    // when dialysis is taken off.
+    final selected = {
+      for (final k in _picked)
+        if (!(_find(k)?.$2?.children ?? const []).any(
+          (s) => s.key != k && implied.contains(s.key),
+        ))
+          k,
+    };
+    emit(
+      state.copyWith(
+        selected: {...selected, ...implied},
+        implied: implied.difference(selected),
+      ),
+    );
   }
 
   // Step 3

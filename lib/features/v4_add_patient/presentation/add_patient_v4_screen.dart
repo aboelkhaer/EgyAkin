@@ -1051,7 +1051,7 @@ class _RegistriesStep extends StatelessWidget {
       },
     };
 
-    Widget card(v4.ClassificationNode n, {bool child = false}) {
+    Widget card(v4.ClassificationNode n) {
       final selected = s.selected.contains(n.key);
       final impliedBy = s.implied.contains(n.key)
           ? s.tree
@@ -1063,7 +1063,7 @@ class _RegistriesStep extends StatelessWidget {
                 .firstOrNull
           : null;
       return Padding(
-        padding: EdgeInsetsDirectional.only(start: child ? 24 : 0, bottom: 8),
+        padding: const EdgeInsets.only(bottom: 8),
         child: Semantics(
           button: true,
           selected: selected,
@@ -1112,7 +1112,7 @@ class _RegistriesStep extends StatelessWidget {
                               color: c.muted,
                             ),
                           ),
-                        if (!child && n.implies.isNotEmpty)
+                        if (n.implies.isNotEmpty)
                           Text(
                             context
                                 .tr('Also adds {names}')
@@ -1143,8 +1143,16 @@ class _RegistriesStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         card(n),
-        if (s.selected.contains(n.key))
-          for (final ch in n.children) card(ch, child: true),
+        if (s.selected.contains(n.key) && n.children.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 24, bottom: 12),
+            child: _StageButtons(
+              registry: n,
+              selected: s.selected,
+              setBy: s.stageSetBy(n)?.nameFor(lang),
+              onTap: cubit.toggleClassification,
+            ),
+          ),
       ],
     );
 
@@ -1210,6 +1218,106 @@ class _RegistriesStep extends StatelessWidget {
           group(s.tree.where((n) => n.kind == 'control')),
         ],
       ],
+    );
+  }
+}
+
+/// The stages (or types) of a registry in one row of buttons: one at a time, and none
+/// is fine too. With [setBy] the stage comes with another registry.
+class _StageButtons extends StatelessWidget {
+  const _StageButtons({
+    required this.registry,
+    required this.selected,
+    required this.setBy,
+    required this.onTap,
+  });
+
+  final v4.ClassificationNode registry;
+  final Set<String> selected;
+  final String? setBy;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr(
+            registry.key == 'ckd' ? 'Stage (optional)' : 'Type (optional)',
+          ),
+          style: type.small.copyWith(color: c.muted),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final stage in registry.children)
+              _button(
+                context,
+                stage.key,
+                stage.nameFor(lang),
+                on: selected.contains(stage.key),
+              ),
+          ],
+        ),
+        if (setBy != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context
+                  .tr('Stage added with {name}')
+                  .replaceAll('{name}', setBy!),
+              key: ValueKey('registry-stage-set-by-${registry.key}'),
+              style: type.small.copyWith(fontSize: 12, color: c.muted),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _button(
+    BuildContext context,
+    String key,
+    String label, {
+    required bool on,
+  }) {
+    final c = context.nl;
+    final locked = setBy != null;
+    return Semantics(
+      button: true,
+      enabled: !locked,
+      selected: on,
+      inMutuallyExclusiveGroup: true,
+      child: InkWell(
+        key: ValueKey('registry-option-$key'),
+        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        onTap: locked ? null : () => onTap(key),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? context.nlSelected.fill : c.surface,
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            border: Border.all(color: on ? context.nlSelected.line : c.border),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              style: context.nlType.label.copyWith(
+                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                color: locked && !on ? c.muted : c.text,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
