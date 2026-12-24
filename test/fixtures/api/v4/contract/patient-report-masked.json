@@ -2,7 +2,7 @@
     "value": true,
     "data": {
         "masked": true,
-        "can_share": false,
+        "can_share": true,
         "patient": {
             "name": "Z**** T**** M******",
             "age": 60,

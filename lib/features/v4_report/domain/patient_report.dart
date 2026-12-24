@@ -8,8 +8,8 @@
 // `POST …/report-note {note, episode_id?}` → `data: {note: {text,
 // updated_at}}`; `POST …/report/share {episode_id?}` → `data: {url,
 // expires_at, text}`; `POST …/report/email {to, episode_id?}` →
-// `data: {expires_at}`. Share, email and the PDF are the owner's only
-// (403 for anyone else, G18).
+// `data: {expires_at}`. The report is for the case owner and administrators
+// (403 for anyone else); an administrator gets it masked (G18).
 
 import 'report_document.dart';
 
@@ -93,10 +93,12 @@ class PatientReport {
     this.document,
   });
 
-  /// Identity hidden (not the owner).
+  /// Identity hidden (an administrator who is not the owner).
   final bool masked;
 
-  /// Share, email and PDF allowed (the owner).
+  /// The report is this doctor's to see and export: the case owner or an
+  /// administrator. The server decides; an older one still sends the report
+  /// of a case to its whole team, with this off.
   final bool canShare;
   final String? diagnosis;
   final String? episodeName;
@@ -136,11 +138,9 @@ class PatientReport {
     final episode = d['episode'];
     final note = d['note'];
     final doctor = d['doctor'];
-    final masked = d['masked'] == true;
     return PatientReport(
-      masked: masked,
-      // Never offer sharing on a masked report, whatever the flag says.
-      canShare: !masked && d['can_share'] == true,
+      masked: d['masked'] == true,
+      canShare: d['can_share'] == true,
       diagnosis: _str(d['diagnosis']),
       episodeName: episode is Map ? _str(episode['name']) : null,
       admittedAt: episode is Map ? _date(episode['admitted_at']) : null,

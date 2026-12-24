@@ -4,15 +4,13 @@ import 'package:share_plus/share_plus.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
-import '../../v4_labs/domain/lab_trends.dart';
-import '../../v4_labs/presentation/lab_trend_chart.dart';
 import '../data/report_links_api.dart';
 import '../domain/patient_report.dart';
 import '../domain/report_document.dart';
 import 'report_cubit.dart';
-import 'report_document_view.dart';
 import 'report_links_card.dart';
 import 'report_links_cubit.dart';
+import 'report_summary_view.dart';
 
 /// The server's own reason (owner only, too many e-mails, mail refused),
 /// or null for a generic failure.
@@ -24,15 +22,15 @@ String? reportErrorMessage(Object e) {
 /// Shares a report link through the system share sheet.
 typedef ShareReportText = Future<void> Function(String text, Rect? origin);
 
-/// The Report tab of the patient file (spec 4.9). Needs a [ReportCubit]
-/// above it. Share, email and PDF show only when the report allows it
-/// (the owner); everyone else sees the masked preview (G18).
+/// The Report tab of the patient file (spec 4.9), for the case owner and
+/// administrators (who see it masked, G18). Needs a [ReportCubit] above it.
+/// A small preview, then the language, the note and Save, then the PDF, the
+/// link and the email.
 class ReportTab extends StatefulWidget {
   const ReportTab({
     super.key,
     this.canEdit = true,
     this.wide = false,
-    this.loadTrend,
     this.linksApi,
     this.shareText,
     this.openUrl,
@@ -42,9 +40,6 @@ class ReportTab extends StatefulWidget {
   /// The note can be written.
   final bool canEdit;
   final bool wide;
-
-  /// The preview's lab chart; null leaves it out.
-  final Future<LabSeries> Function(String code)? loadTrend;
 
   /// The links made before, to see and stop them; null leaves them out.
   final ReportLinksApi? linksApi;
@@ -68,9 +63,8 @@ class _ReportTabState extends State<ReportTab> {
   final _shareKey = GlobalKey();
   bool _noteFilled = false;
   bool _busy = false;
+  bool _saving = false;
   DateTime? _sentExpiry;
-  Future<LabSeries>? _trend;
-  String? _trendCode;
   ReportLinksCubit? _links;
 
   @override
@@ -83,9 +77,21 @@ class _ReportTabState extends State<ReportTab> {
     });
   }
 
-  Future<void> _saveNote() async {
+  Future<void> _saveNote() => _keep(context.read<ReportCubit>().saveNote);
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await _keep(context.read<ReportCubit>().save);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _keep(Future<String?> Function(String text) send) async {
     final sent = _note.text;
-    final saved = await context.read<ReportCubit>().saveNote(sent);
+    final saved = await send(sent);
     // A name typed by someone who may not see it comes back hidden.
     if (saved != null &&
         mounted &&
@@ -101,16 +107,6 @@ class _ReportTabState extends State<ReportTab> {
     _note.dispose();
     _noteFocus.dispose();
     super.dispose();
-  }
-
-  Future<LabSeries>? _trendFor(String? code) {
-    final load = widget.loadTrend;
-    if (code == null || load == null) return null;
-    if (code != _trendCode) {
-      _trendCode = code;
-      _trend = load(code);
-    }
-    return _trend;
   }
 
   /// Made once the report says its doctor can share it.
@@ -199,43 +195,60 @@ class _ReportTabState extends State<ReportTab> {
   Widget build(BuildContext context) {
     return BlocBuilder<ReportCubit, ReportState>(
       builder: (context, s) {
+        final cubit = context.read<ReportCubit>();
         final report = s.report;
+        if (s.forbidden || (report != null && !report.canShare)) {
+          return NLNotice(
+            key: const ValueKey('report-owner-only'),
+            text: context.tr(
+              'Only the case owner and administrators can see or export this report.',
+            ),
+            kind: NLNoticeKind.info,
+            icon: Icons.lock_outline_rounded,
+          );
+        }
         if (report == null) {
-          if (s.failed) {
-            return _Problem(onRetry: context.read<ReportCubit>().load);
-          }
-          return const _Skeleton();
+          return s.failed ? _Problem(onRetry: cubit.load) : const _Skeleton();
         }
         if (!_noteFilled) {
           _noteFilled = true;
           _note.text = report.note ?? '';
         }
-        final doc = report.document;
-        final preview = doc == null
-            ? _Preview(report: report, trend: _trendFor(report.trendCode))
-            : _DocumentPreview(
-                document: doc,
-                note: report.note,
-                scope: s.scope,
-                lang: s.lang,
-                loading: s.loading,
-                onScope: (v) => context.read<ReportCubit>().choose(scope: v),
-                onLang: (v) => context.read<ReportCubit>().choose(lang: v),
-              );
+        final preview = _Preview(
+          report: report,
+          loading: s.loading,
+          failed: s.failed,
+          onRetry: cubit.load,
+        );
         final side = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (widget.canEdit) ...[
-              _NoteCard(
-                controller: _note,
-                focusNode: _noteFocus,
-                status: s.note,
-                error: s.noteError,
-                onSave: () => unawaited(_saveNote()),
-              ),
+            _CreateCard(
+              lang: s.lang,
+              onLang: cubit.choose,
+              note: widget.canEdit ? _note : null,
+              noteFocus: _noteFocus,
+              onNoteEdited: cubit.noteEdited,
+              status: s.note,
+              error: s.noteError,
+              ready: s.ready,
+              saving: _saving,
+              onSave: () => unawaited(_save()),
+            ),
+            if (s.ready) ...[
               const SizedBox(height: 12),
+              _ReadyCard(
+                lang: s.lang,
+                shareKey: _shareKey,
+                busy: _busy,
+                onShare: _share,
+                onCopy: _copy,
+                onEmail: _email,
+                onPdf: _pdf,
+              ),
             ],
             if (_sentExpiry != null) ...[
+              const SizedBox(height: 12),
               NLNotice(
                 key: const ValueKey('report-email-sent'),
                 text: context
@@ -247,31 +260,9 @@ class _ReportTabState extends State<ReportTab> {
                 kind: NLNoticeKind.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
-              const SizedBox(height: 12),
             ],
-            if (report.canShare) ...[
-              _Actions(
-                shareKey: _shareKey,
-                busy: _busy,
-                onShare: _share,
-                onCopy: _copy,
-                onEmail: _email,
-                onPdf: _pdf,
-              ),
-              if (_linksCubit() case final links?)
-                BlocProvider.value(
-                  value: links,
-                  child: const ReportLinksCard(),
-                ),
-            ] else
-              NLNotice(
-                key: const ValueKey('report-owner-only'),
-                text: context.tr(
-                  "Only the patient's doctor can share or download this report.",
-                ),
-                kind: NLNoticeKind.info,
-                icon: Icons.lock_outline_rounded,
-              ),
+            if (_linksCubit() case final links?)
+              BlocProvider.value(value: links, child: const ReportLinksCard()),
           ],
         );
         if (widget.wide) {
@@ -295,264 +286,162 @@ class _ReportTabState extends State<ReportTab> {
 
 String _day(BuildContext context, DateTime d) => context.nlDates().format(d);
 
+String _langName(ReportLang lang) => switch (lang) {
+  ReportLang.en => 'English',
+  ReportLang.ar => 'العربية',
+};
+
+/// A card's title with its icon.
+class _CardTitle extends StatelessWidget {
+  const _CardTitle(this.icon, this.text, {this.color});
+
+  final IconData icon;
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 20, color: color ?? context.nl.accent),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            text,
+            style: context.nlType.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: context.nl.text,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Whose report it is and its summary; the rest is in the PDF.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.report, this.trend});
+  const _Preview({
+    required this.report,
+    required this.loading,
+    required this.failed,
+    required this.onRetry,
+  });
 
   final PatientReport report;
-  final Future<LabSeries>? trend;
+  final bool loading;
+
+  /// The last read failed: what shows is the one before it.
+  final bool failed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final document = report.document;
+    return NLCard(
+      key: const ValueKey('report-preview'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CardTitle(Icons.description_outlined, context.tr('Report preview')),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 2,
+            child: loading ? const LinearProgressIndicator() : null,
+          ),
+          const SizedBox(height: 8),
+          if (failed) ...[
+            _Problem(onRetry: onRetry),
+            const SizedBox(height: 12),
+          ],
+          if (document != null)
+            ReportSummaryView(document: document)
+          else
+            _ShortSummary(report),
+          const SizedBox(height: 12),
+          Text(
+            context.tr(
+              'This is only the start. The full report is in the PDF.',
+            ),
+            style: context.nlType.small.copyWith(color: context.nl.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The summary from a server that sends no report document.
+class _ShortSummary extends StatelessWidget {
+  const _ShortSummary(this.report);
+
+  final PatientReport report;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 6),
-      child: Text(
-        text,
-        style: type.small.copyWith(fontWeight: FontWeight.w700, color: c.muted),
-      ),
-    );
     final dates = [
       if (report.admittedAt != null) _day(context, report.admittedAt!),
       if (report.dischargedAt != null) _day(context, report.dischargedAt!),
     ].join(' – ');
-    return NLCard(
-      key: const ValueKey('report-preview'),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.tr('Report preview'),
-                  style: type.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
-              ),
-              if (report.masked)
-                Container(
-                  key: const ValueKey('report-masked'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.segmentTrack,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    context.tr('Identity hidden'),
-                    style: type.small.copyWith(fontSize: 12, color: c.muted),
-                  ),
-                ),
-            ],
-          ),
-          if (report.diagnosis != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              report.diagnosis!,
-              key: const ValueKey('report-diagnosis'),
-              style: type.body.copyWith(
-                fontWeight: FontWeight.w700,
-                color: c.text,
-              ),
-            ),
-          ],
-          if (report.episodeName != null || dates.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                [?report.episodeName, if (dates.isNotEmpty) dates].join(' · '),
-                style: type.small.copyWith(color: c.muted),
-              ),
-            ),
-          if (trend != null)
-            FutureBuilder<LabSeries>(
-              future: trend,
-              builder: (context, snap) {
-                final series = snap.data;
-                if (series == null || series.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    heading(
-                      series.unit == null
-                          ? series.label
-                          : '${series.label} (${series.unit})',
-                    ),
-                    LabTrendChart(series: series, height: 160),
-                  ],
-                );
-              },
-            ),
-          heading(context.tr('Discharge medicines')),
-          if (report.medications.isEmpty)
-            Text(
-              context.tr('None recorded'),
-              style: type.small.copyWith(color: c.muted),
-            )
-          else
-            for (final (i, m) in report.medications.indexed)
-              Padding(
-                key: ValueKey('report-med-$i'),
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      [m.name, ?m.strength].join(' '),
-                      style: type.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                    ),
-                    if (m.detail.isNotEmpty)
-                      Text(
-                        m.detail,
-                        style: type.small.copyWith(color: c.muted),
-                      ),
-                    if (m.startDate != null || m.endDate != null)
-                      Text(
-                        [
-                          if (m.startDate != null) _day(context, m.startDate!),
-                          if (m.endDate != null) _day(context, m.endDate!),
-                        ].join(' → '),
-                        style: type.small.copyWith(color: c.muted),
-                      ),
-                  ],
-                ),
-              ),
-          if (report.followUpDate != null) ...[
-            heading(context.tr('Follow-up')),
-            Text(
-              _day(context, report.followUpDate!),
-              key: const ValueKey('report-follow-up'),
-              style: type.body.copyWith(color: c.text),
-            ),
-          ],
-          if (report.note != null) ...[
-            heading(context.tr("Doctor's note")),
-            Text(
-              report.note!,
-              key: const ValueKey('report-note-preview'),
-              style: type.body.copyWith(color: c.text),
-            ),
-          ],
-          if (report.doctorName != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                report.doctorName!,
-                style: type.small.copyWith(color: c.muted),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The report document in a card, with the choice of what it covers and
-/// in which language; the PDF, link and e-mail use the same choice.
-class _DocumentPreview extends StatelessWidget {
-  const _DocumentPreview({
-    required this.document,
-    required this.scope,
-    required this.lang,
-    required this.loading,
-    required this.onScope,
-    required this.onLang,
-    this.note,
-  });
-
-  final ReportDocument document;
-  final String? note;
-  final ReportScope scope;
-  final ReportLang lang;
-  final bool loading;
-  final ValueChanged<ReportScope> onScope;
-  final ValueChanged<ReportLang> onLang;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    Widget choice<T>(String label, T value, T current, ValueChanged<T> on) =>
-        ChoiceChip(
-          key: ValueKey('report-choice-${value.toString().split('.').last}'),
-          label: Text(label),
-          selected: value == current,
-          onSelected: loading ? null : (_) => on(value),
-          labelStyle: type.small.copyWith(
-            color: value == current ? c.onPrimary : c.text,
-          ),
-          selectedColor: c.primary,
-          backgroundColor: c.surface,
-          side: BorderSide(color: c.border),
-          showCheckmark: false,
-        );
-    return NLCard(
-      key: const ValueKey('report-preview'),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final lines = [
+      [?report.episodeName, if (dates.isNotEmpty) dates].join(' · '),
+      ?report.doctorName,
+      if (report.masked) context.tr('Identity hidden'),
+    ].where((line) => line.isNotEmpty);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (report.diagnosis != null)
           Text(
-            context.tr('Report preview'),
-            style: type.label.copyWith(
+            report.diagnosis!,
+            key: const ValueKey('report-diagnosis'),
+            style: type.body.copyWith(
               fontWeight: FontWeight.w700,
               color: c.text,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              choice(
-                context.tr('Whole file'),
-                ReportScope.file,
-                scope,
-                onScope,
-              ),
-              choice(
-                context.tr('This episode'),
-                ReportScope.episode,
-                scope,
-                onScope,
-              ),
-              const SizedBox(width: 8),
-              choice('English', ReportLang.en, lang, onLang),
-              choice('العربية', ReportLang.ar, lang, onLang),
-            ],
+        for (final line in lines)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(line, style: type.small.copyWith(color: c.muted)),
           ),
-          const SizedBox(height: 4),
-          if (loading) const LinearProgressIndicator(minHeight: 2),
-          ReportDocumentView(document: document, note: note),
-        ],
-      ),
+      ],
     );
   }
 }
 
-class _NoteCard extends StatelessWidget {
-  const _NoteCard({
-    required this.controller,
-    required this.focusNode,
+/// The report's language and note, and Save.
+class _CreateCard extends StatelessWidget {
+  const _CreateCard({
+    required this.lang,
+    required this.onLang,
+    required this.note,
+    required this.noteFocus,
+    required this.onNoteEdited,
     required this.status,
+    required this.ready,
+    required this.saving,
     required this.onSave,
     this.error,
   });
 
-  final TextEditingController controller;
-  final FocusNode focusNode;
+  final ReportLang lang;
+  final ValueChanged<ReportLang> onLang;
+
+  /// Null when the note can't be written.
+  final TextEditingController? note;
+  final FocusNode noteFocus;
+  final VoidCallback onNoteEdited;
   final NoteSave status;
+  final bool ready;
+
+  /// Save was pressed. Not the note's own save when its field is left: a tap
+  /// on Save is what leaves it, and must still find the button on.
+  final bool saving;
   final VoidCallback onSave;
 
   /// The server's words for a refused note.
@@ -562,78 +451,100 @@ class _NoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    // Under the button, so that nothing moves it while it is being pressed.
     final line = switch (status) {
-      NoteSave.idle => null,
-      NoteSave.saving => context.tr('Saving…'),
-      NoteSave.saved => context.tr('Saved'),
       NoteSave.failed => error ?? context.tr("Couldn't save. Try again."),
+      NoteSave.saving => context.tr('Saving…'),
+      NoteSave.saved => context.tr('Note saved'),
+      NoteSave.idle => null,
     };
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      child: Text(
+        text,
+        style: type.small.copyWith(fontWeight: FontWeight.w600, color: c.text),
+      ),
+    );
     return NLCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            context.tr('Note for report'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
+          _CardTitle(Icons.edit_note_rounded, context.tr('Create the report')),
+          label(context.tr('Report language')),
+          NLSegmented(
+            key: const ValueKey('report-lang'),
+            options: [for (final l in ReportLang.values) _langName(l)],
+            selected: lang.index,
+            onSelect: (i) => onLang(ReportLang.values[i]),
           ),
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('report-note'),
-            controller: controller,
-            focusNode: focusNode,
-            minLines: 3,
-            maxLines: 8,
-            maxLength: 2000,
-            style: type.body.copyWith(color: c.text),
-            decoration: InputDecoration(
-              hintText: context.tr('Shown in the report under your name.'),
-              hintStyle: type.body.copyWith(color: c.muted),
-              filled: true,
-              fillColor: c.field,
-              counterText: '',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                borderSide: BorderSide(color: c.fieldBorder),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                borderSide: BorderSide(color: c.fieldBorder),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                borderSide: BorderSide(color: c.text, width: 1.5),
+          if (note != null) ...[
+            label(context.tr('Note for report')),
+            TextField(
+              key: const ValueKey('report-note'),
+              controller: note,
+              focusNode: noteFocus,
+              onChanged: (_) => onNoteEdited(),
+              minLines: 3,
+              maxLines: 8,
+              maxLength: 2000,
+              style: type.body.copyWith(color: c.text),
+              decoration: InputDecoration(
+                hintText: context.tr('Shown in the report under your name.'),
+                hintStyle: type.body.copyWith(color: c.muted),
+                filled: true,
+                fillColor: c.field,
+                counterText: '',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                  borderSide: BorderSide(color: c.fieldBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                  borderSide: BorderSide(color: c.fieldBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+                  borderSide: BorderSide(color: c.text, width: 1.5),
+                ),
               ),
             ),
-          ),
-          if (line != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
+          ],
+          // Saved as it stands: the card under this one has the next steps.
+          if (!ready) ...[
+            const SizedBox(height: 16),
+            NLPrimaryButton(
+              key: const ValueKey('report-save'),
+              label: context.tr('Save report'),
+              icon: Icons.save_outlined,
+              arrow: false,
+              loading: saving,
+              onPressed: onSave,
+            ),
+            const SizedBox(height: 8),
+            if (line != null)
+              Text(
                 line,
                 key: ValueKey('report-note-${status.name}'),
                 style: type.small.copyWith(
                   color: status == NoteSave.failed ? c.danger : c.muted,
                 ),
               ),
+            Text(
+              context.tr('Then download it as a PDF or share a link.'),
+              style: type.small.copyWith(color: c.muted),
             ),
-          const SizedBox(height: 10),
-          NLSecondaryButton(
-            key: const ValueKey('report-note-save'),
-            label: context.tr('Save'),
-            onPressed: status == NoteSave.saving ? null : onSave,
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Actions extends StatelessWidget {
-  const _Actions({
+/// What to do with the saved report: the PDF, a link, an email.
+class _ReadyCard extends StatelessWidget {
+  const _ReadyCard({
+    required this.lang,
     required this.shareKey,
     required this.busy,
     required this.onShare,
@@ -642,6 +553,7 @@ class _Actions extends StatelessWidget {
     required this.onPdf,
   });
 
+  final ReportLang lang;
   final GlobalKey shareKey;
   final bool busy;
   final VoidCallback onShare;
@@ -650,50 +562,67 @@ class _Actions extends StatelessWidget {
   final VoidCallback onPdf;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      KeyedSubtree(
-        key: shareKey,
-        child: NLPrimaryButton(
-          key: const ValueKey('report-share'),
-          label: context.tr('Share link'),
-          onPressed: busy ? null : onShare,
-        ),
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    Widget second(
+      String key,
+      IconData icon,
+      String label,
+      VoidCallback onPressed,
+    ) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: NLSecondaryButton(
+        key: ValueKey(key),
+        leading: Icon(icon, size: 20, color: c.accent),
+        label: context.tr(label),
+        onPressed: busy ? null : onPressed,
       ),
-      const SizedBox(height: 8),
-      Row(
+    );
+    return NLCard(
+      key: const ValueKey('report-ready'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: NLSecondaryButton(
-              key: const ValueKey('report-copy'),
-              label: context.tr('Copy link'),
-              onPressed: busy ? null : onCopy,
+          _CardTitle(
+            Icons.check_circle_outline_rounded,
+            '${context.tr('Report ready')} · ${_langName(lang)}',
+            color: c.success,
+          ),
+          const SizedBox(height: 12),
+          NLPrimaryButton(
+            key: const ValueKey('report-pdf'),
+            label: context.tr('Download PDF'),
+            icon: Icons.download_rounded,
+            arrow: false,
+            loading: busy,
+            onPressed: onPdf,
+          ),
+          KeyedSubtree(
+            key: shareKey,
+            child: second(
+              'report-share',
+              Icons.share_outlined,
+              'Share link',
+              onShare,
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: NLSecondaryButton(
-              key: const ValueKey('report-pdf'),
-              label: context.tr('Download PDF'),
-              onPressed: busy ? null : onPdf,
-            ),
+          second('report-copy', Icons.link_rounded, 'Copy link', onCopy),
+          second(
+            'report-email',
+            Icons.mail_outline_rounded,
+            'Email to patient',
+            onEmail,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.tr('Links expire. Every share is logged.'),
+            style: context.nlType.small.copyWith(color: c.muted),
           ),
         ],
       ),
-      const SizedBox(height: 8),
-      NLSecondaryButton(
-        key: const ValueKey('report-email'),
-        label: context.tr('Email to patient'),
-        onPressed: busy ? null : onEmail,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        context.tr('Links expire. Every share is logged.'),
-        style: context.nlType.small.copyWith(color: context.nl.muted),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 class _EmailSheet extends StatefulWidget {
@@ -792,6 +721,8 @@ class _EmailSheetState extends State<_EmailSheet> {
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('report-email-send'),
               label: context.tr('Send'),
+              icon: Icons.send_rounded,
+              arrow: false,
               loading: _sending,
               missing: [if (_to.text.trim().isEmpty) context.tr('Email')],
               onPressed: _send,
@@ -841,6 +772,11 @@ class _Problem extends StatelessWidget {
       const SizedBox(height: 12),
       NLSecondaryButton(
         key: const ValueKey('report-retry'),
+        leading: Icon(
+          Icons.refresh_rounded,
+          size: 20,
+          color: context.nl.accent,
+        ),
         label: context.tr('Retry'),
         onPressed: onRetry,
       ),

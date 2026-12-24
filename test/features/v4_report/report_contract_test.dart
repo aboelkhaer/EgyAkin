@@ -27,10 +27,10 @@ void main() {
     expect(r.doctorName, 'Mona Fathy');
   });
 
-  test('masked report never offers sharing', () {
+  test("an administrator's report: masked, and theirs to export", () {
     final r = PatientReport.fromResponse(_c('patient-report-masked.json'));
     expect(r.masked, isTrue);
-    expect(r.canShare, isFalse);
+    expect(r.canShare, isTrue);
   });
 
   test('share and email answers', () {

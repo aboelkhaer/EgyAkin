@@ -1,47 +1,44 @@
 import 'package:egy_akin/exports.dart';
-import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/domain/patient_report.dart';
 import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../own_order.dart';
 
 Map<String, dynamic> _report({bool masked = false, bool canShare = true}) => {
-      'value': true,
-      'data': {
-        'masked': masked,
-        'can_share': canShare,
-        'diagnosis': 'Lupus nephritis class IV',
-        'episode': {
-          'name': 'AKI',
-          'admitted_at': '2026-12-03',
-          'discharged_at': '2026-12-10',
-        },
-        'trend_code': 'creatinine',
-        'medications': [
-          {
-            'name': 'Tacrolimus',
-            'strength': '1 mg',
-            'dose': 1,
-            'dose_unit': 'capsule',
-            'route': 'Oral',
-            'frequency': 'Twice daily',
-            'start_date': '2026-12-03',
-            'end_date': '2026-12-10',
-          },
-          {'strength': 'no name'},
-        ],
-        'follow_up_date': '2026-12-24',
-        'note': {
-          'text': 'Check potassium.',
-          'updated_at': '2026-12-10T09:00:00Z'
-        },
-        'doctor': {'name': 'Dr. Sara'},
+  'value': true,
+  'data': {
+    'masked': masked,
+    'can_share': canShare,
+    'diagnosis': 'Lupus nephritis class IV',
+    'episode': {
+      'name': 'AKI',
+      'admitted_at': '2026-12-03',
+      'discharged_at': '2026-12-10',
+    },
+    'trend_code': 'creatinine',
+    'medications': [
+      {
+        'name': 'Tacrolimus',
+        'strength': '1 mg',
+        'dose': 1,
+        'dose_unit': 'capsule',
+        'route': 'Oral',
+        'frequency': 'Twice daily',
+        'start_date': '2026-12-03',
+        'end_date': '2026-12-10',
       },
-    };
+      {'strength': 'no name'},
+    ],
+    'follow_up_date': '2026-12-24',
+    'note': {'text': 'Check potassium.', 'updated_at': '2026-12-10T09:00:00Z'},
+    'doctor': {'name': 'Dr. Sara'},
+  },
+};
 
 class _Api implements ReportApi {
   final calls = <String>[];
@@ -50,6 +47,10 @@ class _Api implements ReportApi {
   bool failEmail = false;
   bool failNote = false;
   bool refuseNote = false;
+  PatientApiException? reportError;
+
+  /// Holds the note's answer.
+  Completer<void>? holdNote;
 
   @override
   Future<PatientReport> report(
@@ -59,6 +60,7 @@ class _Api implements ReportApi {
     ReportLang? lang,
   }) async {
     calls.add('report $episodeId ${scope?.wire} ${lang?.wire}');
+    if (reportError case final error?) throw error;
     return PatientReport.fromResponse(body);
   }
 
@@ -69,6 +71,7 @@ class _Api implements ReportApi {
     String? episodeId,
   }) async {
     calls.add('note $note');
+    await holdNote?.future;
     if (failNote) throw const PatientApiException(PatientApiFailure.offline);
     if (refuseNote) {
       throw const PatientApiException(
@@ -129,10 +132,14 @@ void main() {
       expect(() => PatientReport.fromResponse({}), throwsFormatException);
     });
 
-    test('a masked report never offers sharing', () {
-      final r = PatientReport.fromResponse(_report(masked: true));
-      expect(r.masked, true);
-      expect(r.canShare, false);
+    test('the server says who may export, masked or not', () {
+      final admin = PatientReport.fromResponse(_report(masked: true));
+      expect(admin.masked, true);
+      expect(admin.canShare, true);
+      final team = PatientReport.fromResponse(
+        _report(masked: true, canShare: false),
+      );
+      expect(team.canShare, false);
     });
 
     test('share link and email expiry', () {
@@ -161,7 +168,8 @@ void main() {
       );
       addTearDown(cubit.close);
       await cubit.load();
-      expect(api.calls, ['report 7 episode en']);
+      // The whole file, with the note of the episode.
+      expect(api.calls, ['report 7 file en']);
       await cubit.saveNote(' Check potassium. ');
       expect(api.calls.length, 1);
       await cubit.saveNote('Stop NSAIDs');
@@ -179,6 +187,73 @@ void main() {
       api.failNote = true;
       await cubit.saveNote('Again');
       expect(cubit.state.note, NoteSave.failed);
+    });
+
+    test('ready only once saved as it stands', () async {
+      final api = _Api();
+      final cubit = ReportCubit(api, '45');
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.ready, false);
+
+      // An unchanged note is not sent again.
+      await cubit.save('Check potassium.');
+      expect(cubit.state.ready, true);
+      expect(api.calls.where((c) => c.startsWith('note')), isEmpty);
+
+      cubit.noteEdited();
+      expect(cubit.state.ready, false);
+      api.failNote = true;
+      await cubit.save('Stop NSAIDs');
+      expect(cubit.state.ready, false);
+      expect(cubit.state.note, NoteSave.failed);
+
+      // Back to the saved text: there is nothing left to fail.
+      await cubit.save('Check potassium.');
+      expect(cubit.state.ready, true);
+      expect(cubit.state.note, NoteSave.idle);
+
+      await cubit.choose(ReportLang.ar);
+      expect(cubit.state.ready, false);
+    });
+
+    test(
+      'Save waits for the note the blur sent, and for a later edit',
+      () async {
+        final api = _Api()..holdNote = Completer();
+        final cubit = ReportCubit(api, '45');
+        addTearDown(cubit.close);
+        await cubit.load();
+        unawaited(cubit.saveNote('Stop NSAIDs'));
+        final saving = cubit.save('Stop NSAIDs');
+        await pumpEventQueue();
+        expect(cubit.state.ready, false);
+        api.holdNote!.complete();
+        await saving;
+        expect(cubit.state.ready, true);
+        expect(api.calls.where((c) => c.startsWith('note')), hasLength(1));
+
+        api.holdNote = Completer();
+        final second = cubit.save('Stop NSAIDs now');
+        await pumpEventQueue();
+        cubit.noteEdited();
+        api.holdNote!.complete();
+        await second;
+        expect(cubit.state.ready, false, reason: 'the text moved on');
+      },
+    );
+
+    test('a refused report is told from one that failed to load', () async {
+      final api = _Api()
+        ..reportError = const PatientApiException(PatientApiFailure.forbidden);
+      final cubit = ReportCubit(api, '45');
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.forbidden, true);
+      api.reportError = const PatientApiException(PatientApiFailure.offline);
+      await cubit.load();
+      expect(cubit.state.forbidden, false);
+      expect(cubit.state.failed, true);
     });
   });
 
@@ -229,16 +304,6 @@ void main() {
                     child: ReportTab(
                       canEdit: canEdit,
                       wide: width >= 900,
-                      loadTrend: (code) async => LabSeries.fromResponse({
-                        'data': {
-                          'code': code,
-                          'label': 'Creatinine',
-                          'points': [
-                            {'value': 2.1, 'date': '2026-12-03'},
-                            {'value': 1.2, 'date': '2026-12-10'},
-                          ],
-                        },
-                      }, code: code),
                       shareText: (t, _) async => shared?.add(t),
                       openUrl: (u) => opened?.add(u),
                       copyText: (t) => copied?.add(t),
@@ -262,7 +327,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('owner: preview, chart, share, copy, PDF', (tester) async {
+    testWidgets('owner: a short preview, Save, then PDF, share and copy', (
+      tester,
+    ) async {
       final shared = <String>[], opened = <String>[], copied = <String>[];
       await pump(
         tester,
@@ -273,13 +340,14 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Lupus nephritis class IV'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('lab-chart-creatinine')),
-        findsOneWidget,
-      );
-      expect(find.byKey(const ValueKey('report-med-0')), findsOneWidget);
-      expect(find.byKey(const ValueKey('report-follow-up')), findsOneWidget);
+      expect(find.text('Tacrolimus 1 mg'), findsNothing);
       expect(find.byKey(const ValueKey('report-owner-only')), findsNothing);
+      for (final k in ['report-pdf', 'report-share', 'report-email']) {
+        expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
+      }
+      await tap(tester, 'report-save');
+      expect(find.byKey(const ValueKey('report-ready')), findsOneWidget);
+      expect(find.byKey(const ValueKey('report-save')), findsNothing);
       await tap(tester, 'report-share');
       expect(shared, ['Medical report: https://egyakin.test/r/abc']);
       await tap(tester, 'report-copy');
@@ -294,6 +362,7 @@ void main() {
     ) async {
       final api = _Api();
       await pump(tester, api);
+      await tap(tester, 'report-save');
       await tap(tester, 'report-email');
       expect(find.byKey(const ValueKey('report-email-sheet')), findsOneWidget);
       await tester.enterText(
@@ -332,19 +401,38 @@ void main() {
       expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
     }, variant: looks);
 
-    testWidgets('Save sends the note once, without leaving the field', (
-      tester,
-    ) async {
+    testWidgets('one click on Save leaves the field, sends the note once and '
+        'makes the report ready', (tester) async {
       final api = _Api();
       await pump(tester, api);
       final field = find.byKey(const ValueKey('report-note'));
       await tester.ensureVisible(field);
+      await tester.tap(field);
       await tester.enterText(field, 'Stop NSAIDs');
-      await tap(tester, 'report-note-save');
+      final save = find.byKey(const ValueKey('report-save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      // A mouse takes the focus from the field as it goes down.
+      api.holdNote = Completer();
+      final mouse = await tester.startGesture(
+        tester.getCenter(save),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await mouse.up();
+      await tester.pump();
+      api.holdNote!.complete();
+      await tester.pumpAndSettle();
       expect(api.calls.where((c) => c.startsWith('note')), [
         'note Stop NSAIDs',
       ]);
-      expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
+      expect(find.byKey(const ValueKey('report-ready')), findsOneWidget);
+
+      // Typing again: what is on screen is not saved any more.
+      await tester.enterText(field, 'Stop NSAIDs now');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('report-ready')), findsNothing);
+      expect(save, findsOneWidget);
     }, variant: looks);
 
     testWidgets('a masked report: its note saves, a refusal says why', (
@@ -357,38 +445,58 @@ void main() {
       final field = find.byKey(const ValueKey('report-note'));
       await tester.ensureVisible(field);
       await tester.enterText(field, 'Ahmed is stable');
-      await tap(tester, 'report-note-save');
+      await tap(tester, 'report-save');
       expect(find.text('Write the hidden name again.'), findsOneWidget);
       expect(find.text('Ahmed is stable'), findsOneWidget);
+      expect(find.byKey(const ValueKey('report-ready')), findsNothing);
 
       api.refuseNote = false;
-      await tap(tester, 'report-note-save');
-      expect(find.byKey(const ValueKey('report-note-saved')), findsOneWidget);
+      await tap(tester, 'report-save');
+      expect(find.byKey(const ValueKey('report-ready')), findsOneWidget);
       final text = tester.widget<TextField>(field).controller!.text;
       expect(text, 'A**** is stable');
-      // Not sent again: it is what is saved.
-      final sent = api.calls.length;
-      await tap(tester, 'report-note-save');
-      expect(api.calls.length, sent);
     }, variant: looks);
 
-    testWidgets('not the owner: masked preview, no share, no email', (
+    testWidgets('an administrator: identity hidden, and every way to export', (
       tester,
     ) async {
-      final api = _Api()..body = _report(masked: true, canShare: true);
-      await pump(tester, api, canEdit: false);
-      expect(find.byKey(const ValueKey('report-masked')), findsOneWidget);
-      expect(find.byKey(const ValueKey('report-owner-only')), findsOneWidget);
-      expect(find.byKey(const ValueKey('report-share')), findsNothing);
-      expect(find.byKey(const ValueKey('report-email')), findsNothing);
-      expect(find.byKey(const ValueKey('report-pdf')), findsNothing);
-      expect(find.byKey(const ValueKey('report-note')), findsNothing);
+      await pump(tester, _Api()..body = _report(masked: true));
+      expect(find.text('Identity hidden'), findsOneWidget);
+      await tap(tester, 'report-save');
+      for (final k in [
+        'report-pdf',
+        'report-share',
+        'report-copy',
+        'report-email',
+      ]) {
+        expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+      }
+    }, variant: looks);
+
+    testWidgets('anyone else sees no report, from an older server too', (
+      tester,
+    ) async {
+      for (final api in [
+        _Api()..body = _report(masked: true, canShare: false),
+        _Api()
+          ..reportError = const PatientApiException(
+            PatientApiFailure.forbidden,
+          ),
+      ]) {
+        await pump(tester, api);
+        expect(find.byKey(const ValueKey('report-owner-only')), findsOneWidget);
+        for (final k in ['report-preview', 'report-note', 'report-save']) {
+          expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
     }, variant: looks);
 
     testWidgets('a refused link shows a message', (tester) async {
       final api = _Api()..failShare = true;
       final shared = <String>[];
       await pump(tester, api, shared: shared);
+      await tap(tester, 'report-save');
       await tap(tester, 'report-share');
       expect(shared, isEmpty);
       expect(find.text("Couldn't create the link. Try again."), findsOneWidget);

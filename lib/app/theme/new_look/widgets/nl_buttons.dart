@@ -12,6 +12,7 @@ class NLPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.loading = false,
+    this.icon,
     this.loadingLabel,
     this.arrow = true,
     this.height = NewLookMetrics.buttonHeight,
@@ -24,6 +25,9 @@ class NLPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
+
+  /// Before the label; pass `arrow: false` with it.
+  final IconData? icon;
 
   /// Required fields still empty, as the form labels them. The button stays
   /// off and names them above itself until the list is empty.
@@ -62,6 +66,9 @@ class NLPrimaryButton extends StatelessWidget {
               backgroundColor: c.onPrimary.withValues(alpha: .25),
             ),
           ),
+          const SizedBox(width: 10),
+        ] else if (icon != null) ...[
+          Icon(icon, size: 20, color: ink),
           const SizedBox(width: 10),
         ],
         Flexible(

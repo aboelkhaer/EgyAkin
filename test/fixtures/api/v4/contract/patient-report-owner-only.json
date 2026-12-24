@@ -1,4 +1,4 @@
 {
     "value": false,
-    "message": "Only the doctor who added this patient can share, e-mail or download the report."
+    "message": "Only the doctor who added this patient and administrators can see or export the report."
 }

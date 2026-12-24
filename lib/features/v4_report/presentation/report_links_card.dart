@@ -228,13 +228,8 @@ class _LinkRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  [
-                    link.episodeName ?? context.tr('Whole file'),
-                    ?_until(context),
-                  ].join(' · '),
-                  style: small,
-                ),
+                if (_until(context) case final until?)
+                  Text(until, style: small),
                 if (code != null)
                   Text(
                     // The code reads left to right in Arabic too.

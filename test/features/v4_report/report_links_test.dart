@@ -9,6 +9,7 @@ import 'package:egy_akin/features/v4_report/domain/report_link.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_links_card.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_links_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../own_order.dart';
 
 Object? _data(String name) =>
     (jsonDecode(
@@ -124,7 +125,7 @@ void main() {
       expect(find.text('Stop'), findsOneWidget);
       expect(key('report-link-stop-142'), findsOneWidget);
       expect(find.textContaining('142-7F3KQ9ZD'), findsOneWidget);
-      expect(find.textContaining('AKI'), findsOneWidget);
+      expect(findDated('Open until 25 Dec'), findsOneWidget);
     });
 
     testWidgets('stopping asks first and says what it can not take back', (
