@@ -3,6 +3,7 @@ import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 
 import '../../../../../exports.dart';
 
@@ -677,7 +678,10 @@ class NLRegisterStep2 extends StatelessWidget {
                 cubit.registerPhone = value;
               },
               validator: (value) => null,
-              inputFormatters: [LengthLimitingTextInputFormatter(11)],
+              inputFormatters: [
+                const LatinDigitsFormatter(),
+                LengthLimitingTextInputFormatter(11),
+              ],
             ),
             NLTextField(
               label: context.tr(AppStrings.age),
@@ -868,6 +872,7 @@ class NLDynamicField extends StatelessWidget {
           : (value) => cubit.setRegisterValue(key, value),
       keyboardType: keyboard,
       inputFormatters: [
+        if (keyboard == TextInputType.phone) const LatinDigitsFormatter(),
         if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
       ],
       validator: (value) {

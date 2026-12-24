@@ -2540,5 +2540,9 @@
   "{field} (at least {count} letters)": "{field} (at least {count} letters)",
   "Your confirmation": "Your confirmation",
   "Note": "Note",
-  "Text or a photo": "Text or a photo"
+  "Text or a photo": "Text or a photo",
+  "Enter the full number ({count} digits). You typed {typed}.": "Enter the full number ({count} digits). You typed {typed}.",
+  "This number is too short. It has at least {count} digits.": "This number is too short. It has at least {count} digits.",
+  "This number is not correct. Check it.": "This number is not correct. Check it.",
+  "A correct phone": "A correct phone"
 }

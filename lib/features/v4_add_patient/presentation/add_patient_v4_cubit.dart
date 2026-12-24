@@ -21,6 +21,7 @@ enum AddPatientMissing {
   name,
   age,
   sex,
+  phone,
   registry,
   consent,
   guardian,
@@ -186,8 +187,18 @@ class AddPatientV4State {
     return a != null && a < 18;
   }
 
+  /// The rules of a phone, whichever ID type is picked.
+  IdentifierType get phoneType => types.firstWhere(
+    (t) => t.key == IdentifierType.phoneKey,
+    orElse: () => IdentifierType.fallback.last,
+  );
+
+  /// The phone may stay empty, but the server refuses a wrong one.
+  bool get phoneValid => phone.isEmpty || phoneType.isComplete(phone);
+
   bool get identityValid =>
       (noId || type.isComplete(idValue)) &&
+      phoneValid &&
       lookup != LookupStatus.found &&
       name.trim().isNotEmpty &&
       (ageYears != null && ageYears! >= 0 && ageYears! < 130) &&
@@ -222,6 +233,7 @@ class AddPatientV4State {
     if (ageYears == null || ageYears! < 0 || ageYears! >= 130)
       AddPatientMissing.age,
     if (gender == null) AddPatientMissing.sex,
+    if (!phoneValid) AddPatientMissing.phone,
     if (!registriesValid) AddPatientMissing.registry,
     if (consent == null) AddPatientMissing.consent,
     if (consent != null && !consentValid) AddPatientMissing.guardian,
@@ -546,6 +558,8 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         state.copyWith(
           lookup: result.exists ? LookupStatus.found : LookupStatus.none,
           card: () => result.card,
+          // This phone is on no file, whatever the one before it was.
+          phoneShared: type.unique ? null : false,
         ),
       );
     } on PatientApiException catch (e) {
@@ -567,11 +581,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
   void setPhone(String value) {
     final v = NumberNormalizer.latinDigits(value).trim();
     _phoneTimer?.cancel();
-    emit(state.copyWith(phone: v, phoneShared: false));
-    final phoneType = state.types.firstWhere(
-      (t) => t.key == IdentifierType.phoneKey,
-      orElse: () => IdentifierType.fallback.last,
+    emit(
+      state.copyWith(phone: v, phoneShared: false, errors: _without('phone')),
     );
+    final phoneType = state.phoneType;
     if (!phoneType.isComplete(v)) return;
     _phoneTimer = Timer(debounce, () async {
       try {

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_form/presentation/widgets/id_number_field.dart';
 import 'add_patient_v4_cubit.dart';
 import 'add_patient_v4_screen.dart';
 
@@ -26,7 +27,6 @@ class FindPatientScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     return BlocBuilder<AddPatientV4Cubit, AddPatientV4State>(
       builder: (context, s) {
@@ -37,14 +37,11 @@ class FindPatientScreen extends StatelessWidget {
           selected: s.types.indexWhere((t) => t.key == s.typeKey),
           onSelect: (i) => cubit.setType(s.types[i].key),
         );
-        final field = NLTextField(
+        final field = IdNumberField.of(
+          s.type,
           key: ValueKey('find-id-${s.typeKey}'),
           label: s.type.nameFor(lang),
           initialValue: s.idValue,
-          ltr: true,
-          keyboardType: s.typeKey == 'passport'
-              ? TextInputType.text
-              : TextInputType.number,
           onChanged: cubit.setId,
         );
         final Widget? result = switch (s.lookup) {
@@ -64,12 +61,22 @@ class FindPatientScreen extends StatelessWidget {
           LookupStatus.none => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                context.tr('No file has this ID.'),
-                key: const ValueKey('find-none'),
-                style: type.label.copyWith(color: c.text),
-              ),
-              const SizedBox(height: 10),
+              if (s.phoneShared)
+                NLNotice(
+                  key: const ValueKey('find-phone-shared'),
+                  text: context.tr(
+                    'Another file has this phone. Check it is not the same patient.',
+                  ),
+                  icon: Icons.warning_amber_rounded,
+                )
+              else
+                _Line(
+                  key: const ValueKey('find-none'),
+                  icon: Icons.person_search_outlined,
+                  text: context.tr('No file has this ID.'),
+                  strong: true,
+                ),
+              const SizedBox(height: 14),
               NLPrimaryButton(
                 key: const ValueKey('find-new'),
                 label: context.tr('New patient with this ID'),
@@ -89,10 +96,31 @@ class FindPatientScreen extends StatelessWidget {
           ),
           _ => null,
         };
-        final logged = NLNotice(
-          text: context.tr('ID searches are logged.'),
-          kind: NLNoticeKind.info,
+        final idle = _Line(
+          key: const ValueKey('find-idle'),
+          icon: Icons.search_rounded,
+          text: context.tr(
+            'Type the full ID. The search starts by itself and the file shows here.',
+          ),
+        );
+        final logged = _Line(
           icon: Icons.lock_outline_rounded,
+          text: context.tr('ID searches are logged.'),
+        );
+        final search = NLCard(
+          padding: EdgeInsets.all(context.isDesktopLayout ? 24 : 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              segmented,
+              const SizedBox(height: 16),
+              field,
+              const SizedBox(height: 14),
+              Divider(height: 1, color: c.hairline),
+              const SizedBox(height: 14),
+              logged,
+            ],
+          ),
         );
 
         if (context.isDesktopLayout) {
@@ -107,45 +135,12 @@ class FindPatientScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: NLCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            segmented,
-                            const SizedBox(height: 16),
-                            field,
-                            const SizedBox(height: 16),
-                            logged,
-                          ],
-                        ),
-                      ),
-                    ),
+                    Expanded(child: search),
                     const SizedBox(width: 24),
                     Expanded(
                       child: NLCard(
                         key: const ValueKey('find-result-panel'),
-                        child:
-                            result ??
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.search_rounded,
-                                  color: c.muted,
-                                  size: 22,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    context.tr(
-                                      'Type the full ID. The search starts by itself and the file shows here.',
-                                    ),
-                                    key: const ValueKey('find-idle'),
-                                    style: type.small.copyWith(color: c.muted),
-                                  ),
-                                ),
-                              ],
-                            ),
+                        child: result ?? idle,
                       ),
                     ),
                   ],
@@ -161,17 +156,59 @@ class FindPatientScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (notice != null) ...[notice!, const SizedBox(height: 14)],
-              segmented,
+              search,
               const SizedBox(height: 14),
-              field,
-              const SizedBox(height: 14),
-              result ?? const SizedBox.shrink(),
-              const SizedBox(height: 14),
-              logged,
+              // Found files and notices have their own panel.
+              switch (s.lookup) {
+                LookupStatus.none => NLCard(
+                  padding: const EdgeInsets.all(16),
+                  child: result!,
+                ),
+                _ =>
+                  result ??
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: idle,
+                      ),
+              },
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// A quiet line of the page: an icon and a sentence.
+class _Line extends StatelessWidget {
+  const _Line({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.strong = false,
+  });
+
+  final IconData icon;
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: strong ? c.text : c.muted),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: strong
+                ? context.nlType.label.copyWith(color: c.text)
+                : context.nlType.small.copyWith(color: c.muted),
+          ),
+        ),
+      ],
     );
   }
 }

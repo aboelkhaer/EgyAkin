@@ -9,6 +9,7 @@ import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_ai/data/ai_api.dart';
 import 'package:egy_akin/features/v4_ai/presentation/ai_credits_widgets.dart';
 import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
@@ -327,6 +328,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         enableSuggestions: true,
         textInputAction: TextInputAction.next,
         inputFormatters: [
+          if (keyboard == TextInputType.phone) const LatinDigitsFormatter(),
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
         validator: validator ?? (_) => null,
@@ -532,6 +534,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
       },
       textInputAction: TextInputAction.next,
       inputFormatters: [
+        if (kind == 'phone') const LatinDigitsFormatter(),
         if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
       ],
       onChanged: (value) => _cubit.setProfileValue(key, value),

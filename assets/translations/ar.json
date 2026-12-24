@@ -2554,5 +2554,9 @@
   "{field} (at least {count} letters)": "{field} (على الأقل {count} أحرف)",
   "Your confirmation": "تأكيدك",
   "Note": "الملاحظة",
-  "Text or a photo": "نص أو صورة"
+  "Text or a photo": "نص أو صورة",
+  "Enter the full number ({count} digits). You typed {typed}.": "اكتب الرقم كاملًا ({count} خانة). المكتوب {typed}.",
+  "This number is too short. It has at least {count} digits.": "الرقم قصير. الحد الأدنى لعدد الخانات: {count}.",
+  "This number is not correct. Check it.": "الرقم غير صحيح. راجعه.",
+  "A correct phone": "رقم هاتف صحيح"
 }

@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
+import '../../v4_form/presentation/widgets/id_number_field.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import 'add_patient_v4_cubit.dart';
@@ -288,6 +289,7 @@ class _MissingLine extends StatelessWidget {
             AddPatientMissing.name => context.tr('Full name'),
             AddPatientMissing.age => context.tr('Age'),
             AddPatientMissing.sex => context.tr('Sex'),
+            AddPatientMissing.phone => context.tr('A correct phone'),
             AddPatientMissing.registry => context.tr('Registry'),
             AddPatientMissing.consent => context.tr('Consent'),
             AddPatientMissing.guardian => context.tr('Guardian'),
@@ -686,16 +688,14 @@ class _IdentityStep extends StatelessWidget {
       ],
       onChanged: s.noId ? null : (k) => k == null ? null : cubit.setType(k),
     );
-    final idField = NLTextField(
+    final idField = IdNumberField.of(
+      s.type,
       key: ValueKey('add-id-${s.typeKey}'),
       label: s.type.nameFor(lang),
       required: true,
       initialValue: s.idValue,
-      ltr: true,
-      keyboardType: s.typeKey == 'passport'
-          ? TextInputType.text
-          : TextInputType.number,
       onChanged: cubit.setId,
+      error: s.errors['identifier.value'],
       suffixIcon: s.lookup == LookupStatus.checking
           ? const Padding(
               padding: EdgeInsets.all(12),
@@ -707,9 +707,6 @@ class _IdentityStep extends StatelessWidget {
             )
           : null,
     );
-    final idError = s.errors['identifier.value'] == null
-        ? null
-        : NLFieldMessage(text: s.errors['identifier.value']!);
     final noIdBox = NLCheckbox(
       key: const ValueKey('add-no-id'),
       value: s.noId,
@@ -802,13 +799,13 @@ class _IdentityStep extends StatelessWidget {
             key: const ValueKey('add-from-id'),
             style: type.small.copyWith(fontSize: 12, color: c.muted),
           );
-    final phone = NLTextField(
+    final phone = IdNumberField.of(
+      s.phoneType,
       key: const ValueKey('add-phone'),
       label: context.tr('Phone (optional)'),
       initialValue: s.phone,
-      ltr: true,
-      keyboardType: TextInputType.phone,
       onChanged: cubit.setPhone,
+      error: s.errors['phone'],
     );
     final phoneShared = !s.phoneShared
         ? null
@@ -864,10 +861,7 @@ class _IdentityStep extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 26),
                     child: noIdBox,
                   )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [idField, ?idError],
-                  ),
+                : idField,
           ),
           if (!s.noId) ...[gap(8), noIdBox],
           ...found,
@@ -907,7 +901,6 @@ class _IdentityStep extends StatelessWidget {
         idType,
         gap(),
         if (!s.noId) idField,
-        ?idError,
         gap(8),
         noIdBox,
         ...found,

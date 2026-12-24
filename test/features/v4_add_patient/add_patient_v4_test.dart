@@ -305,6 +305,28 @@ void main() {
       await c.close();
     });
 
+    test('the phone may stay empty, but a wrong one holds the form', () async {
+      final c = _cubit(_Api());
+      await c.load();
+      c.setId(_id);
+      _fillIdentity(c);
+      expect(c.state.identityValid, isTrue);
+      c.setPhone('0100');
+      expect(c.state.identityValid, isFalse);
+      expect(
+        c.state.missingFor(AddPatientV4Step.identity),
+        [AddPatientMissing.phone],
+      );
+      c.setPhone('01001234567');
+      expect(c.state.identityValid, isTrue);
+      // With the country code, as a pasted number comes.
+      c.setPhone('201001234567');
+      expect(c.state.identityValid, isTrue);
+      c.setPhone('');
+      expect(c.state.identityValid, isTrue);
+      await c.close();
+    });
+
     test('a shared phone only warns', () async {
       final api = _Api()..lookupFixture = 'patients-lookup-found.json';
       final c = _cubit(api);
@@ -967,10 +989,32 @@ void main() {
         find.byKey(const ValueKey('find-result-panel')),
         desktop ? findsOneWidget : findsNothing,
       );
-      expect(
-        find.byKey(const ValueKey('find-idle')),
-        desktop ? findsOneWidget : findsNothing,
+      expect(find.byKey(const ValueKey('find-idle')), findsOneWidget);
+      // Digits only, 14 at most; a short number is named on leaving.
+      final id = find.descendant(
+        of: find.byKey(const ValueKey('find-id-eg_national_id')),
+        matching: find.byType(TextField),
       );
+      await tester.enterText(id, '2900-1x0112');
+      await tester.pumpAndSettle();
+      expect(find.text('290010112'), findsOneWidget);
+      expect(find.text('9 / 14'), findsOneWidget);
+      expect(find.byKey(const ValueKey('id-number-message')), findsNothing);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter the full number (14 digits). You typed 9.'),
+        findsOneWidget,
+      );
+      expect(api.lookups, isEmpty);
+      await tester.enterText(id, '${_id}999');
+      await tester.pumpAndSettle();
+      expect(find.text(_id), findsOneWidget);
+      expect(find.text('14 / 14'), findsOneWidget);
+      expect(find.byKey(const ValueKey('id-number-message')), findsNothing);
+      await tester.enterText(id, '9' * 14);
+      await tester.pumpAndSettle();
+      expect(find.text('This national ID is not valid.'), findsOneWidget);
       await type(tester, 'find-id-eg_national_id', _id);
       await tap(tester, 'find-new');
       expect(fresh, ['eg_national_id:$_id']);

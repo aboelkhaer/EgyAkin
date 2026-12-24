@@ -617,6 +617,7 @@ class IdentifierType {
 
   static const nationalIdKey = 'eg_national_id';
   static const phoneKey = 'phone';
+  static const passportKey = 'passport';
 
   /// The ID kinds offered for now: Egyptian national ID and phone. The server
   /// also lists passport and Saudi ID, which no file here uses yet; add the
@@ -648,8 +649,9 @@ class IdentifierType {
       name: 'Phone',
       nameAr: 'رقم الهاتف',
       countryCode: 'EG',
-      minLength: 11,
-      maxLength: 11,
+      regex: r'^[0-9]{7,15}$',
+      minLength: 7,
+      maxLength: 15,
       unique: false,
     ),
   ];

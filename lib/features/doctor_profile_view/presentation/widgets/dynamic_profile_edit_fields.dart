@@ -4,6 +4,7 @@ import 'package:egy_akin/app/shared/functions/registration_field_validation.dart
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_cubit.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 
 import '../../../../exports.dart';
 
@@ -192,6 +193,8 @@ class DynamicProfileEditFields extends StatelessWidget {
           obscureText: obscure,
           textInputType: _keyboard(field),
           inputFormatters: [
+            if (_keyboard(field) == TextInputType.phone)
+              const LatinDigitsFormatter(),
             if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
           ],
           onChanged: (v) => cubit.setProfileValue(key, v),
@@ -453,7 +456,10 @@ class _LegacyResearchFallback extends StatelessWidget {
             onChanged: (v) => cubit.setProfileValue('phone', v),
             validator: (_) => null,
             textInputAction: TextInputAction.next,
-            inputFormatters: [LengthLimitingTextInputFormatter(11)],
+            inputFormatters: [
+              const LatinDigitsFormatter(),
+              LengthLimitingTextInputFormatter(11),
+            ],
           ),
         ),
         card(

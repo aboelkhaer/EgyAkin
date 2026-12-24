@@ -4,6 +4,7 @@ import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/desktop/desktop_edit_profile.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/dynamic_profile_edit_fields.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 
 import '../../../../exports.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -318,6 +319,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                             textInputAction:
                                                 TextInputAction.next,
                                             inputFormatters: [
+                                              const LatinDigitsFormatter(),
                                               LengthLimitingTextInputFormatter(
                                                   11)
                                             ],

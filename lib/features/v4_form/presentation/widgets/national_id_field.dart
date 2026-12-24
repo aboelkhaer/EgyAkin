@@ -1,10 +1,9 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
 import '../../data/national_id_repository.dart';
 import '../../domain/national_id.dart';
-import '../../domain/number_normalizer.dart';
+import 'id_number_field.dart';
 
 /// National ID question (spec 1.5): at 14 digits asks the server and hands
 /// back the values to fill (only empty questions). An invalid ID shows the
@@ -74,41 +73,13 @@ class _NationalIdFieldState extends State<NationalIdField> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NLTextField(
-          key: const ValueKey('national-id-field'),
-          label: widget.label,
-          controller: _controller,
-          ltr: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [
-            _DigitsOnly(),
-            LengthLimitingTextInputFormatter(14),
-          ],
-          onChanged: _onChanged,
-        ),
-        if (_error != null) NLFieldMessage(text: _error!),
-      ],
-    );
-  }
-}
-
-/// Arabic/Persian digits become 0–9; anything else is dropped.
-class _DigitsOnly extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits =
-        NumberNormalizer.normalize(newValue.text).replaceAll(RegExp(r'\D'), '');
-    if (digits == newValue.text) return newValue;
-    return TextEditingValue(
-      text: digits,
-      selection: TextSelection.collapsed(offset: digits.length),
-    );
-  }
+  Widget build(BuildContext context) => IdNumberField(
+    key: const ValueKey('national-id-field'),
+    label: widget.label,
+    controller: _controller,
+    minLength: NationalIdFill.length,
+    maxLength: NationalIdFill.length,
+    error: _error,
+    onChanged: _onChanged,
+  );
 }
