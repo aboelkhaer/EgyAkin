@@ -249,29 +249,37 @@ class _ShareCasePageState extends State<ShareCasePage> {
         const SizedBox(height: 20),
         ValueListenableBuilder(
           valueListenable: _text,
-          builder: (context, _, _) => _Dimmed(
-            dim: !_textFits,
-            child: NLPrimaryButton(
-              key: const ValueKey('share-case-next'),
-              label: context.tr('Read the post before sending'),
-              loading: state.busy,
-              onPressed: _textFits && !state.busy
-                  ? () => _step(reviewing: true)
-                  : null,
-            ),
+          builder: (context, _, _) => NLPrimaryButton(
+            key: const ValueKey('share-case-next'),
+            label: context.tr('Read the post before sending'),
+            loading: state.busy,
+            missing: _missingText(context),
+            onPressed: _textFits && !state.busy
+                ? () => _step(reviewing: true)
+                : null,
           ),
         ),
       ],
     );
   }
 
-  Widget _title(BuildContext context, String text) => Semantics(
-    header: true,
-    child: Text(
-      context.tr(text),
-      style: context.nlType.label.copyWith(color: context.nl.text),
-    ),
-  );
+  /// A text over the limit shows in its counter instead.
+  List<String> _missingText(BuildContext context) => [
+    if (_content.isEmpty)
+      context.tr('Your question to colleagues')
+    else if (_content.runes.length < ShareCasePage.minText)
+      nlAtLeast(
+        context,
+        context.tr('Your question to colleagues'),
+        ShareCasePage.minText,
+      ),
+  ];
+
+  Widget _title(BuildContext context, String text, {bool required = false}) =>
+      Semantics(
+        header: true,
+        child: NLFieldLabel(context.tr(text), required: required),
+      );
 
   Widget _form(BuildContext context, ShareCaseState state) {
     final c = context.nl;
@@ -301,7 +309,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
           ),
           const SizedBox(height: 20),
         ],
-        _title(context, 'Your question to colleagues'),
+        _title(context, 'Your question to colleagues', required: true),
         const SizedBox(height: 8),
         _TextBox(
           controller: _text,
@@ -482,10 +490,11 @@ class _ShareCasePageState extends State<ShareCasePage> {
                 key: const ValueKey('share-confirm'),
                 value: state.confirmed,
                 onChanged: _cubit.setConfirmed,
-                label: Text(
+                label: NLFieldLabel(
                   context.tr(
                     'I read the post above, and nothing in it identifies the patient.',
                   ),
+                  required: true,
                   style: type.small.copyWith(color: c.text),
                 ),
               ),
@@ -496,18 +505,19 @@ class _ShareCasePageState extends State<ShareCasePage> {
             CaseProblem(problem: problem),
           ],
           const SizedBox(height: 16),
-          _Dimmed(
-            dim: !state.posting && !(state.canPost && _textFits),
-            child: NLPrimaryButton(
-              key: const ValueKey('share-post'),
-              label: context.tr('Post to the community'),
-              arrow: false,
-              loading: state.posting,
-              loadingLabel: context.tr('Posting'),
-              onPressed: state.canPost && _textFits
-                  ? () => unawaited(_post())
-                  : null,
-            ),
+          NLPrimaryButton(
+            key: const ValueKey('share-post'),
+            label: context.tr('Post to the community'),
+            arrow: false,
+            loading: state.posting,
+            loadingLabel: context.tr('Posting'),
+            missing: [
+              ..._missingText(context),
+              if (!state.confirmed) context.tr('Your confirmation'),
+            ],
+            onPressed: state.canPost && _textFits
+                ? () => unawaited(_post())
+                : null,
           ),
           if (!_wide) ...[
             const SizedBox(height: 10),
@@ -521,18 +531,6 @@ class _ShareCasePageState extends State<ShareCasePage> {
       ),
     );
   }
-}
-
-/// The main button has no look of its own for "not yet".
-class _Dimmed extends StatelessWidget {
-  const _Dimmed({required this.dim, required this.child});
-
-  final bool dim;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Opacity(opacity: dim ? .45 : 1, child: child);
 }
 
 /// Dims what is about to be replaced.

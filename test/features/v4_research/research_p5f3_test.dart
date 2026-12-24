@@ -332,12 +332,12 @@ void main() {
       NLPrimaryButton button() => tester.widget<NLPrimaryButton>(
         find.byKey(const ValueKey('enrol-confirm')),
       );
-      expect(button().onPressed, isNull);
+      expect(button().enabled, isFalse);
 
       await tester.tap(find.text('Intervention'));
       await tester.tap(find.byKey(const ValueKey('enrol-consent')));
       await tester.pumpAndSettle();
-      expect(button().onPressed, isNotNull);
+      expect(button().enabled, isTrue);
 
       // Unknown result: first press asks "Enrol anyway?".
       await tester.tap(find.byKey(const ValueKey('enrol-confirm')));
@@ -510,7 +510,7 @@ void main() {
       NLPrimaryButton button() => tester.widget<NLPrimaryButton>(
         find.byKey(const ValueKey('withdraw-confirm')),
       );
-      expect(button().onPressed, isNull);
+      expect(button().enabled, isFalse);
       await tester.enterText(
         find.byKey(const ValueKey('withdraw-reason')),
         'Moved away',

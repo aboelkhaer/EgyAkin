@@ -205,7 +205,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add-data-paste')));
     await tester.pumpAndSettle();
     final send = find.byKey(const ValueKey('add-data-send'));
-    expect(tester.widget<NLPrimaryButton>(send).onPressed, isNull);
+    expect(tester.widget<NLPrimaryButton>(send).enabled, isFalse);
     await tester.enterText(
       find.byKey(const ValueKey('add-data-text')),
       'Admitted with AKI.',

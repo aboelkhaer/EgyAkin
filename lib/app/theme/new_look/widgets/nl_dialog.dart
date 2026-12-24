@@ -21,6 +21,7 @@ class NLDialog extends StatelessWidget {
     this.primaryLabel,
     this.onPrimary,
     this.primaryLoading = false,
+    this.missing = const [],
     this.primaryKey,
     this.primaryLeading,
     this.primaryDestructive = false,
@@ -41,6 +42,9 @@ class NLDialog extends StatelessWidget {
   final String? primaryLabel;
   final VoidCallback? onPrimary;
   final bool primaryLoading;
+
+  /// See [NLPrimaryButton.missing].
+  final List<String> missing;
   final Key? primaryKey;
 
   /// Icon in front of the main button's label.
@@ -132,6 +136,7 @@ class NLDialog extends StatelessWidget {
                               key: primaryKey,
                               label: primaryLabel!,
                               loading: primaryLoading,
+                              missing: missing,
                               arrow: false,
                               height: 50,
                               destructive: primaryDestructive,

@@ -211,8 +211,9 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
       _reading = '';
     });
     return [
-      Text(
+      NLFieldLabel(
         context.tr('Which reading do you want to fix?'),
+        required: true,
         style: type.small.copyWith(color: c.muted),
       ),
       for (final (i, r) in _readings.indexed)
@@ -236,6 +237,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
             key: ValueKey('fix-value-$_picked'),
             questionId: 'fix-${q.id}',
             label: context.tr('New value'),
+            required: true,
             range: q.range,
             onChanged: (t) => setState(() => _reading = t),
           )
@@ -243,6 +245,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
           NLTextField(
             key: ValueKey('fix-value-$_picked'),
             label: context.tr('New value'),
+            required: true,
             onChanged: (t) => setState(() => _reading = t),
           ),
       ],
@@ -358,7 +361,12 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
               label: context.tr('Save'),
               arrow: false,
               loading: _sending,
-              onPressed: _sending || _value == null ? null : _send,
+              // "Others" is written from the case, as the notice says.
+              missing: [
+                if (_value == null && !_needsOtherText)
+                  context.tr('New value'),
+              ],
+              onPressed: _value == null ? null : _send,
             ),
           ],
         ],

@@ -1817,12 +1817,14 @@ class _ReadingSheetState extends State<_ReadingSheet> {
             NLTextField(
               key: ValueKey('text-${_q.id}-new'),
               label: context.tr('Value'),
+              required: true,
               onChanged: (t) => setState(() => _text = t),
             )
           else
             SmartNumberField(
               questionId: '${_q.id}-new',
               label: context.tr('Value'),
+              required: true,
               range: _q.range,
               units: _q.units,
               onChanged: (t) => setState(() => _text = t),
@@ -1853,7 +1855,8 @@ class _ReadingSheetState extends State<_ReadingSheet> {
             key: const ValueKey('reading-add'),
             label: context.tr('Add reading'),
             loading: _saving,
-            onPressed: _saving || !_canAdd ? null : _submit,
+            missing: [if (!_canAdd) context.tr('Value')],
+            onPressed: _submit,
           ),
         ],
       ),

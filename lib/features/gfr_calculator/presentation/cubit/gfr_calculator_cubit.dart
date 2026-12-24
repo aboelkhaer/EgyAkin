@@ -32,13 +32,60 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
   static const String unitUmolL = 'umol/L';
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  String ageForm = '';
-  String creatinineForm = '';
-  String cystatinForm = '';
+
+  /// Goes up with every typed value; Calculate listens to it.
+  final ValueNotifier<int> typed = ValueNotifier(0);
+  final Map<GfrInput, String> _values = {};
+
+  String _value(GfrInput input) => _values[input] ?? '';
+  void _setValue(GfrInput input, String value) {
+    _values[input] = value;
+    typed.value++;
+  }
+
+  String get ageForm => _value(GfrInput.age);
+  set ageForm(String value) => _setValue(GfrInput.age, value);
+  String get creatinineForm => _value(GfrInput.creatinine);
+  set creatinineForm(String value) => _setValue(GfrInput.creatinine, value);
+  String get cystatinForm => _value(GfrInput.cystatin);
+  set cystatinForm(String value) => _setValue(GfrInput.cystatin, value);
+  String get heightForm => _value(GfrInput.height);
+  set heightForm(String value) => _setValue(GfrInput.height, value);
+  String get weightForm => _value(GfrInput.weight);
+  set weightForm(String value) => _setValue(GfrInput.weight, value);
+
+  /// The boxes on the screen that are still empty, in their order.
+  List<String> missingInputs(BuildContext context) {
+    final nkf = equationType == equationNkfEgfr;
+    final sobh = equationType == 'Sobh Equation';
+    return [
+      for (final (input, shown, label) in [
+        (
+          GfrInput.creatinine,
+          !nkf || showNkfCreatinineField,
+          creatinineFieldTitle(context),
+        ),
+        (
+          GfrInput.cystatin,
+          nkf && showNkfCystatinField,
+          context.tr(AppStrings.cystatinCMgL),
+        ),
+        (GfrInput.height, sobh, context.tr(AppStrings.heightCm)),
+        (GfrInput.weight, sobh, context.tr(AppStrings.weightKg)),
+        (GfrInput.age, true, context.tr(AppStrings.age)),
+      ])
+        if (shown && _value(input).trim().isEmpty) label,
+    ];
+  }
+
+  @override
+  Future<void> close() {
+    typed.dispose();
+    return super.close();
+  }
+
   String genderForm = 'Male';
   String equationType = equationNkfEgfr;
-  String weightForm = '';
-  String heightForm = '';
   int changesCounter = 0;
   String isBlackForm = 'No';
   String nkfBiomarkerMode = nkfBiomarkerCreatinine;

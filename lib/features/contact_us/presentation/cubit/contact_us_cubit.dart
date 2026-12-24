@@ -9,7 +9,17 @@ class ContactUsCubit extends SafeCubit<ContactUsState> {
   static ContactUsCubit get(context) => BlocProvider.of(context);
   GlobalKey<FormState> feedbackFormKey = GlobalKey<FormState>();
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  String feedback = '';
+
+  /// The typed message; Send listens to it.
+  final ValueNotifier<String> feedbackText = ValueNotifier('');
+  String get feedback => feedbackText.value;
+  set feedback(String value) => feedbackText.value = value;
+
+  @override
+  Future<void> close() {
+    feedbackText.dispose();
+    return super.close();
+  }
 
   addContactUs() async {
     if (formKey.currentState!.validate()) {

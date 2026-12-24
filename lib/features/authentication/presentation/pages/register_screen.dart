@@ -253,6 +253,7 @@ class _RegisterForm extends StatelessWidget {
               key: const ValueKey('nl-register-next'),
               label: context.tr(AppStrings.nlNext),
               arrow: true,
+              missing: nlRegisterMissing(context, cubit, step1: true),
               onPressed: onNext,
             ),
           ],
@@ -317,6 +318,11 @@ class _RegisterForm extends StatelessWidget {
                       ),
                     ),
                   ),
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(color: c.danger),
+                    semanticsLabel: ', ${context.tr('required')}',
+                  ),
                 ],
               ),
             ),
@@ -327,6 +333,11 @@ class _RegisterForm extends StatelessWidget {
             label: context.tr(AppStrings.nlCreateAccountButton),
             loading: loading,
             loadingLabel: context.tr(AppStrings.nlCreatingAccount),
+            missing: [
+              ...nlRegisterMissing(context, cubit, step1: false),
+              if (!cubit.isConfirmationChecked)
+                context.tr(AppStrings.privacyPolicy),
+            ],
             onPressed: () async => await cubit.register(context),
           ),
         ],

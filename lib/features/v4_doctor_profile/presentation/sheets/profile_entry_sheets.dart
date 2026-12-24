@@ -179,6 +179,11 @@ class _PositionSheetState extends State<PositionSheet> {
       title: context.tr(position == null ? 'Add a job' : 'Edit job'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,
+      fields: Listenable.merge([_title, _place]),
+      missing: () => [
+        if (_title.text.trim().isEmpty) context.tr('Job title'),
+        if (_place.text.trim().isEmpty) context.tr('Workplace'),
+      ],
       onDelete: position == null
           ? null
           : () => widget.api.deletePosition(position.id),
@@ -191,6 +196,7 @@ class _PositionSheetState extends State<PositionSheet> {
             NLTextField(
               key: const ValueKey('position-title'),
               label: context.tr('Job title'),
+              required: true,
               hint: context.tr('For example: Consultant nephrologist'),
               controller: _title,
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
@@ -200,6 +206,7 @@ class _PositionSheetState extends State<PositionSheet> {
             NLTextField(
               key: const ValueKey('position-place'),
               label: context.tr('Workplace'),
+              required: true,
               hint: context.tr('Hospital, university or clinic'),
               controller: _place,
               inputFormatters: [LengthLimitingTextInputFormatter(200)],
@@ -343,6 +350,12 @@ class _EducationSheetState extends State<EducationSheet> {
       title: context.tr(education == null ? 'Add education' : 'Edit education'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,
+      fields: Listenable.merge([_degree, _place]),
+      missing: () => [
+        if (_degree.text.trim().isEmpty) context.tr('Degree'),
+        if (_place.text.trim().isEmpty)
+          context.tr('University or institution'),
+      ],
       onDelete: education == null
           ? null
           : () => widget.api.deleteEducation(education.id),
@@ -355,6 +368,7 @@ class _EducationSheetState extends State<EducationSheet> {
             NLTextField(
               key: const ValueKey('education-degree'),
               label: context.tr('Degree'),
+              required: true,
               hint: context.tr('For example: MD Nephrology'),
               controller: _degree,
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
@@ -364,6 +378,7 @@ class _EducationSheetState extends State<EducationSheet> {
             NLTextField(
               key: const ValueKey('education-place'),
               label: context.tr('University or institution'),
+              required: true,
               controller: _place,
               inputFormatters: [LengthLimitingTextInputFormatter(200)],
               validator: (v) => filledProblem(context, v),

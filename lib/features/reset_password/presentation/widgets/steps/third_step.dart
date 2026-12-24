@@ -22,6 +22,7 @@ class ThirdStep extends StatelessWidget {
           NLTextField(
             key: const ValueKey('nl-reset-new-password'),
             label: context.tr(AppStrings.nlNewPassword),
+            required: true,
             controller: cubit.newPasswordController,
             keyboardType: TextInputType.visiblePassword,
             obscureText: true,

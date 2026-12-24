@@ -226,6 +226,8 @@ void main() {
 
     await _tap(tester, 'reading-edit-1');
     final field = _key('smart-number-reading-1');
+    await _type(tester, field, '');
+    expect(find.text('Still needed: Value'), findsOneWidget);
     await _type(tester, field, 'abc');
     expect(
       tester.widget<NLPrimaryButton>(_key('reading-save')).onPressed,

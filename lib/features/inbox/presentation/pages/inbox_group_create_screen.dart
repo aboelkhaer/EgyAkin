@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
@@ -317,7 +318,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
                                   primary: primary,
                                   focused: _nameFocused,
                                   icon: Icons.groups_rounded,
-                                  hint: context.tr(AppStrings.groupNameHint),
+                                  hint: '${context.tr(AppStrings.groupNameHint)} *',
                                   textInputAction: TextInputAction.next,
                                   onSubmitted: (_) =>
                                       _searchFocus.requestFocus(),
@@ -334,7 +335,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
                                   focused: _searchFocused,
                                   icon: Icons.search_rounded,
                                   hint:
-                                      context.tr(AppStrings.searchMemberToChat),
+                                      '${context.tr(AppStrings.searchMemberToChat)} *',
                                   textInputAction: TextInputAction.search,
                                   hasClear: _searchController.text.isNotEmpty,
                                   onClear: () => _clearSearch(context),
@@ -456,6 +457,12 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
                                 isDark: isDark,
                                 primary: primary,
                                 enabled: canCreate,
+                                missing: [
+                                  if (_nameController.text.trim().isEmpty)
+                                    context.tr(AppStrings.groupNameHint),
+                                  if (_selected.isEmpty)
+                                    context.tr(AppStrings.members),
+                                ],
                                 creating: _creating,
                                 selectedCount: _selected.length,
                                 onPressed: _createGroup,
@@ -1354,6 +1361,9 @@ class _CreateButton extends StatelessWidget {
   final bool isDark;
   final Color primary;
   final bool enabled;
+
+  /// Names of what is still missing, drawn over the button.
+  final List<String> missing;
   final bool creating;
   final int selectedCount;
   final VoidCallback onPressed;
@@ -1362,6 +1372,7 @@ class _CreateButton extends StatelessWidget {
     required this.isDark,
     required this.primary,
     required this.enabled,
+    required this.missing,
     required this.creating,
     required this.selectedCount,
     required this.onPressed,
@@ -1369,26 +1380,33 @@ class _CreateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final off = !enabled && !creating;
+    final ink = off ? context.nl.muted : Colors.white;
     return SafeArea(
       top: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 10.h),
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 220),
-          opacity: enabled || creating ? 1 : 0.55,
-          child: Material(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NLMissingLine(missing, padding: EdgeInsets.only(bottom: 8.h)),
+            Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: creating ? null : onPressed,
+              onTap: enabled ? onPressed : null,
               borderRadius: BorderRadius.circular(14.r),
               child: Ink(
                 height: 44.h,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14.r),
-                  gradient: LinearGradient(
-                    colors: AppColors.brandGradientColors(context),
-                  ),
-                  boxShadow: [
+                  color: off ? context.nl.segmentTrack : null,
+                  gradient: off
+                      ? null
+                      : LinearGradient(
+                          colors: AppColors.brandGradientColors(context),
+                        ),
+                  boxShadow: off ? null : [
                     BoxShadow(
                       color: primary.withOpacity(isDark ? 0.28 : 0.2),
                       blurRadius: 12,
@@ -1412,7 +1430,7 @@ class _CreateButton extends StatelessWidget {
                             Icon(
                               Icons.group_add_rounded,
                               size: 16.sp,
-                              color: Colors.white,
+                              color: ink,
                             ),
                             SizedBox(width: 6.w),
                             Text(
@@ -1422,7 +1440,7 @@ class _CreateButton extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                                color: ink,
                               ),
                             ),
                           ],
@@ -1431,6 +1449,7 @@ class _CreateButton extends StatelessWidget {
               ),
             ),
           ),
+          ],
         ),
       ),
     );

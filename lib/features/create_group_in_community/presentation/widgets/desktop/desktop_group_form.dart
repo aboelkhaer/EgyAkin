@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Desktop create/update group form: details on one side, the two images on
@@ -15,6 +16,7 @@ class DesktopGroupForm extends StatefulWidget {
     required this.isPickingCover,
     required this.isPickingImage,
     required this.isSubmitting,
+    this.missing = const [],
     required this.onTitleChanged,
     required this.onDescriptionChanged,
     required this.onPrivacyChanged,
@@ -34,6 +36,9 @@ class DesktopGroupForm extends StatefulWidget {
   final bool isPickingCover;
   final bool isPickingImage;
   final bool isSubmitting;
+
+  /// Required things still empty; the button waits for them.
+  final List<String> missing;
   final ValueChanged<String> onTitleChanged;
   final ValueChanged<String> onDescriptionChanged;
   final ValueChanged<GroupPrivacy> onPrivacyChanged;
@@ -93,9 +98,11 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
               const SizedBox(height: AppSpace.lg),
               Wrap(
                 alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 10,
                 runSpacing: AppSpace.sm,
                 children: [
+                  if (!widget.isSubmitting) NLMissingLine(widget.missing),
                   AppButton.secondary(
                     label: context.tr(AppStrings.cancel),
                     onPressed: widget.onCancel,
@@ -110,7 +117,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                           : (_isNew ? AppStrings.create : AppStrings.update),
                     ),
                     isLoading: widget.isSubmitting,
-                    onPressed: widget.onSubmit,
+                    onPressed: widget.missing.isEmpty ? widget.onSubmit : null,
                   ),
                 ],
               ),
@@ -132,6 +139,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
           children: [
             AppFieldLabel(
               label: context.tr(AppStrings.title),
+              isRequired: true,
               child: CustomTextFormField(
                 key: const ValueKey('group-title'),
                 title: context.tr(AppStrings.title),

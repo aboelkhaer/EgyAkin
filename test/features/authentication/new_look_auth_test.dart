@@ -317,6 +317,85 @@ void main() {
 
     tearDown(() => cubit.close());
 
+    // The server decides the fields. One type read wrong would lock everyone
+    // out of the form.
+    testWidgets('every type of required field turns the button on', (
+      tester,
+    ) async {
+      cubit.registrationFields = [
+        _field('name'),
+        const RegistrationFieldModel(
+          key: 'country',
+          type: 'select',
+          required: true,
+          labels: {'en': 'country'},
+          values: ['Egypt', 'Sudan'],
+        ),
+        const RegistrationFieldModel(
+          key: 'governorate',
+          type: 'select',
+          required: true,
+          labels: {'en': 'governorate'},
+          dependsOnKey: 'country',
+          valuesByParent: {
+            'Egypt': ['Cairo'],
+            'Sudan': ['Khartoum'],
+          },
+        ),
+        const RegistrationFieldModel(
+          key: 'topics',
+          type: 'multiple',
+          required: true,
+          labels: {'en': 'topics'},
+          values: ['AKI', 'CKD'],
+        ),
+        _field('birth', type: 'date'),
+        _field('age', type: 'number'),
+        _field('phone', type: 'phone'),
+        // Not drawn by the app: must not hold the button.
+        _field('card', type: 'file'),
+        const RegistrationFieldModel(
+          key: 'gender',
+          type: 'select',
+          labels: {'en': 'gender'},
+          values: ['Male', 'Female'],
+        ),
+      ];
+      late BuildContext context;
+      await _pump(
+        tester,
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+        cubit: cubit,
+      );
+      List<String> missing() =>
+          nlRegisterMissing(context, cubit, step1: false);
+      expect(missing(), [
+        'country',
+        'governorate',
+        'topics',
+        'birth',
+        'age',
+        'phone',
+      ]);
+      // The same call each kind of field makes.
+      cubit
+        ..setRegisterValue('country', 'Egypt')
+        ..setRegisterValue('governorate', 'Cairo')
+        ..setRegisterValue('topics', ['AKI'])
+        ..setRegisterValue('birth', '1990-01-01')
+        ..setRegisterValue('age', '36')
+        ..setRegisterValue('phone', '01000000000');
+      expect(missing(), isEmpty);
+      // The last topic taken off is no answer.
+      cubit.setRegisterValue('topics', <String>[]);
+      expect(missing(), ['topics']);
+    });
+
     testWidgets('next validates step 1; values survive and go in one call', (
       tester,
     ) async {
@@ -347,10 +426,20 @@ void main() {
       await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('nl-step-2')), findsNothing);
-      expect(find.text('Required'), findsNWidgets(3));
+      expect(
+        find.text('Still needed: name, lname, email'),
+        findsOneWidget,
+      );
 
       await tester.enterText(_input('nl-field-name'), 'Mona');
       await tester.enterText(_input('nl-field-lname'), 'Adel');
+      // A wrong format is told on the tap, not by a button that stays off.
+      await tester.enterText(_input('nl-field-email'), 'mona');
+      await tester.pump();
+      expect(find.textContaining('Still needed'), findsNothing);
+      await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Invalid email'), findsOneWidget);
       await tester.enterText(_input('nl-field-email'), 'mona@example.com');
       await tester.pump();
 
@@ -367,6 +456,10 @@ void main() {
       await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
       await tester.pumpAndSettle();
 
+      expect(
+        find.text('Still needed: specialty, Privacy Policy'),
+        findsOneWidget,
+      );
       await tester.enterText(_input('nl-field-specialty'), 'Nephrology');
       await _tapVisible(
         tester,

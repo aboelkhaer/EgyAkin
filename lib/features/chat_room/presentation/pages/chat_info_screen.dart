@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'dart:io';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
@@ -1980,6 +1981,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
     final title = isDark ? Colors.white : const Color(0xFF16131A);
     final sub = isDark ? Colors.white60 : const Color(0xFF6A6470);
     final primary = HomeDashboardColors.primary(isDark);
+    final empty = _controller.text.trim().isEmpty;
     // Keyboard inset is applied by the parent bottom sheet — reading
     // viewInsets here caused rebuild thrash / panic while animating.
 
@@ -2080,7 +2082,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                         horizontal: 12.w,
                         vertical: 11.h,
                       ),
-                      hintText: context.tr(AppStrings.groupNameHint),
+                      hintText: '${context.tr(AppStrings.groupNameHint)} *',
                       hintStyle: TextStyle(
                         color: sub,
                         fontSize: 12.5.sp,
@@ -2114,9 +2116,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                         ),
                       ),
                     ),
-                    onChanged: (_) {
-                      if (_error != null) setState(() => _error = null);
-                    },
+                    onChanged: (_) => setState(() => _error = null),
                     onSubmitted: (_) => _submit(),
                   ),
                   AnimatedSize(
@@ -2139,6 +2139,14 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                             ),
                           ),
                   ),
+                  if (_error == null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: NLMissingLine(
+                        [if (empty) context.tr(AppStrings.groupNameHint)],
+                        padding: EdgeInsets.only(top: 8.h),
+                      ),
+                    ),
                   SizedBox(height: 14.h),
                   Row(
                     children: [
@@ -2171,11 +2179,15 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                         child: SizedBox(
                           height: 40.h,
                           child: ElevatedButton(
-                            onPressed: _saving ? null : _submit,
+                            onPressed: _saving || empty ? null : _submit,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primary,
-                              disabledBackgroundColor:
-                                  primary.withOpacity(0.55),
+                              disabledBackgroundColor: _saving
+                                  ? primary.withOpacity(0.55)
+                                  : context.nl.segmentTrack,
+                              disabledForegroundColor: _saving
+                                  ? Colors.white
+                                  : context.nl.muted,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(

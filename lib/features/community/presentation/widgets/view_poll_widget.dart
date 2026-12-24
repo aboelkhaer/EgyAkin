@@ -1036,7 +1036,18 @@ class _AddOptionRowState extends State<_AddOptionRow>
             child: Semantics(
               button: true,
               label: context.tr('Send'),
-              child: InkWell(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: widget.controller,
+                builder: (context, value, button) => Opacity(
+                  opacity: value.text.trim().isEmpty && !widget.isAdding
+                      ? 0.35
+                      : 1,
+                  child: IgnorePointer(
+                    ignoring: value.text.trim().isEmpty,
+                    child: button,
+                  ),
+                ),
+                child: InkWell(
               onTap: widget.isAdding
                   ? null
                   : () {
@@ -1084,7 +1095,8 @@ class _AddOptionRowState extends State<_AddOptionRow>
                   ),
                 ),
               ),
-            ),
+                ),
+              ),
             ),
           ),
           SizedBox(width: 6.w),

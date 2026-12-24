@@ -101,6 +101,9 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
 
   backToSetEmail() {
     currentStep = 0;
+    // The code boxes start empty the next time.
+    pin1 = pin2 = pin3 = pin4 = null;
+    isOTPDone = false;
     emit(const ResetPasswordState.initial());
   }
 

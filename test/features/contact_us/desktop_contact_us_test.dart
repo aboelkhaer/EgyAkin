@@ -77,6 +77,8 @@ void main() {
       ),
       'The GFR chart is great',
     );
+    await tester.pump();
+    expect(find.textContaining('Still needed'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('contact-send')));
     await tester.pumpAndSettle();
     expect(usecase.sent, ['The GFR chart is great']);

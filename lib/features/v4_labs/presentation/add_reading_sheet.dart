@@ -227,6 +227,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
             NLTextField(
               key: const ValueKey('extra-name'),
               label: context.tr('Lab name'),
+              required: true,
               initialValue: _name,
               onChanged: (v) => setState(() => _name = v),
             ),
@@ -269,6 +270,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
             label: units.length == 1
                 ? '${context.tr('Value')} (${units.first})'
                 : context.tr('Value'),
+            required: true,
             ltr: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             // ١٫٥ and 1,5 become 1.5 while typing.
@@ -303,8 +305,9 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
           ),
           if (_asksEpisode) ...[
             const SizedBox(height: 10),
-            Text(
+            NLFieldLabel(
               context.tr('Which episode is this reading for?'),
+              required: true,
               style: type.small.copyWith(color: c.muted),
             ),
             for (final e in _episodes)
@@ -328,6 +331,11 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
             key: const ValueKey('add-save'),
             label: context.tr('Save'),
             loading: _saving,
+            missing: [
+              if (_extra && _name.trim().length < 2) context.tr('Lab name'),
+              if (_value.trim().isEmpty || !_isValueValid) context.tr('Value'),
+              if (_asksEpisode && _episodeId == null) context.tr('Episode'),
+            ],
             onPressed: _canSave ? _save : null,
           ),
         ],

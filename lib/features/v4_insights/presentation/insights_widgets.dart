@@ -450,8 +450,9 @@ class _DismissSheetState extends State<_DismissSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            NLFieldLabel(
               context.tr('Why dismiss it?'),
+              required: true,
               style: type.heading2.copyWith(color: c.text),
             ),
             if (widget.explainReason) ...[
@@ -496,6 +497,7 @@ class _DismissSheetState extends State<_DismissSheet> {
               key: const ValueKey('insight-dismiss-send'),
               label: context.tr('Dismiss'),
               arrow: false,
+              missing: [if (_reason == null) context.tr('Reason')],
               onPressed: _reason == null
                   ? null
                   : () => Navigator.of(context).pop((_reason!, _note.text)),

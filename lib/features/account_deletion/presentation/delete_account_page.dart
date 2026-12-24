@@ -107,18 +107,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     final preview = _preview;
     if (preview == null || _deleting) return;
     final password = _password.text;
-    if (preview.needsPassword && password.isEmpty) {
-      setState(
-        () => _error = context.tr(AppStrings.deleteAccountPasswordMissing),
-      );
-      return;
-    }
-    if (!_understood) {
-      setState(
-        () => _error = context.tr(AppStrings.deleteAccountConfirmMissing),
-      );
-      return;
-    }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _deleting = true;
@@ -219,6 +207,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           NLTextField(
             key: const ValueKey('delete-account-password'),
             label: context.tr(AppStrings.password),
+            required: true,
             controller: _password,
             enabled: !_deleting,
             ltr: true,
@@ -247,8 +236,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               _error = null;
             });
           },
-          label: Text(
+          label: NLFieldLabel(
             context.tr(AppStrings.deleteAccountUnderstood),
+            required: true,
             style: type.small.copyWith(color: c.text),
           ),
         ),
@@ -260,13 +250,21 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           ),
         ],
         const SizedBox(height: 16),
-        NLPrimaryButton(
-          key: const ValueKey('delete-account-button'),
-          label: context.tr(AppStrings.deleteAccountButton),
-          arrow: false,
-          destructive: true,
-          loading: _deleting,
-          onPressed: _delete,
+        ListenableBuilder(
+          listenable: _password,
+          builder: (context, _) => NLPrimaryButton(
+            key: const ValueKey('delete-account-button'),
+            label: context.tr(AppStrings.deleteAccountButton),
+            arrow: false,
+            destructive: true,
+            loading: _deleting,
+            missing: [
+              if (preview.needsPassword && _password.text.isEmpty)
+                context.tr(AppStrings.password),
+              if (!_understood) context.tr('Your confirmation'),
+            ],
+            onPressed: _delete,
+          ),
         ),
       ],
     );

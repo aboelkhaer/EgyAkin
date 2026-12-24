@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../new_look_theme.dart';
+import 'nl_required.dart';
 
 /// Labelled text field of the new look: 50 tall, 10 corners, accent ring
 /// on focus, danger border and an error line with an icon.
@@ -13,6 +14,7 @@ class NLTextField extends StatefulWidget {
   const NLTextField({
     super.key,
     required this.label,
+    this.required = false,
     this.trailing,
     this.controller,
     this.initialValue,
@@ -40,6 +42,10 @@ class NLTextField extends StatefulWidget {
   });
 
   final String label;
+
+  /// Draws a red star after the label. Only a mark: the form decides what
+  /// it needs.
+  final bool required;
 
   /// Widget at the end of the label row (e.g. "Forgot it?").
   final Widget? trailing;
@@ -202,10 +208,7 @@ class _NLTextFieldState extends State<NLTextField> {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  widget.label,
-                  style: type.label.copyWith(color: c.text),
-                ),
+                child: NLFieldLabel(widget.label, required: widget.required),
               ),
               if (widget.trailing != null) widget.trailing!,
             ],

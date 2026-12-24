@@ -62,6 +62,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               formattedTime: cubit.getFormattedTime(remainingSeconds),
               error: _error,
               clearError: _clearError,
+              onEdited: () => setState(() {}),
             ),
           );
         },
@@ -78,6 +79,7 @@ class _ResetForm extends StatelessWidget {
     required this.formattedTime,
     required this.error,
     required this.clearError,
+    required this.onEdited,
   });
 
   final ResetPasswordCubit cubit;
@@ -86,6 +88,9 @@ class _ResetForm extends StatelessWidget {
   final String formattedTime;
   final String? error;
   final VoidCallback clearError;
+
+  /// A step's field changed, so the button is checked again.
+  final VoidCallback onEdited;
 
   void _submit(BuildContext context) {
     if (loading) return;
@@ -151,9 +156,9 @@ class _ResetForm extends StatelessWidget {
           );
 
     final Widget stepBody = switch (step) {
-      1 => const SecondStep(),
+      1 => SecondStep(onEdited: onEdited),
       2 => ThirdStep(onSubmit: () => _submit(context)),
-      _ => FirstStep(onSubmit: () => _submit(context)),
+      _ => FirstStep(onSubmit: () => _submit(context), onEdited: onEdited),
     };
 
     return Column(
@@ -202,12 +207,22 @@ class _ResetForm extends StatelessWidget {
             icon: Icons.warning_amber_rounded,
           ),
         const SizedBox(height: 24),
-        NLPrimaryButton(
-          key: const ValueKey('nl-reset-button'),
-          label: context.tr(button),
-          loadingLabel: context.tr(loadingLabel),
-          loading: loading,
-          onPressed: () => _submit(context),
+        ListenableBuilder(
+          listenable: cubit.newPasswordController,
+          builder: (context, _) => NLPrimaryButton(
+            key: const ValueKey('nl-reset-button'),
+            label: context.tr(button),
+            loadingLabel: context.tr(loadingLabel),
+            loading: loading,
+            missing: [
+              if (step == 0 && cubit.email.trim().isEmpty)
+                context.tr(AppStrings.email),
+              if (step == 1 && !cubit.isOTPDone) context.tr('Code'),
+              if (step == 2 && cubit.newPasswordController.text.isEmpty)
+                context.tr(AppStrings.nlNewPassword),
+            ],
+            onPressed: () => _submit(context),
+          ),
         ),
         if (step == 1) ...[
           const SizedBox(height: 8),

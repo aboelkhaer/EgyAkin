@@ -60,6 +60,7 @@ Future<void> _calculate(WidgetTester tester, List<String> values) async {
   for (var i = 0; i < values.length; i++) {
     await tester.enterText(boxes.at(i), values[i]);
   }
+  await tester.pump();
   await tester.tap(find.text(AppStrings.calculate));
   await tester.pumpAndSettle();
 }
@@ -203,6 +204,11 @@ void main() {
   testWidgets('phone: Arabic digits give the result, with a category that does '
       'not say CKD, and its source', (tester) async {
     final cubit = await _pumpPhone(tester);
+    // Off until both boxes are filled, and it names them.
+    expect(find.textContaining('Still needed'), findsOneWidget);
+    await tester.tap(find.text(AppStrings.calculate));
+    await tester.pumpAndSettle();
+    expect(cubit.gfrHistory, isEmpty);
     await _calculate(tester, ['٠٫٩', '٣٠']);
 
     final expected = GfrEquationFormulas.ckdEpiCreatinine2021(
@@ -235,6 +241,71 @@ void main() {
     expect(find.byType(Dialog), findsOneWidget);
     expect(cubit.gfrHistory.single.creatinine, '1.5');
     expect(find.textContaining('Infinity'), findsNothing);
+  });
+
+  testWidgets('phone: Calculate waits for exactly the boxes on the screen, in '
+      'every equation', (tester) async {
+    final cubit = await _pumpPhone(tester);
+    final modes = <(String, void Function(), List<String>)>[
+      (
+        'NKF creatinine',
+        () => cubit.changeNkfBiomarkerMode(
+          GfrCalculatorCubit.nkfBiomarkerCreatinine,
+        ),
+        ['Creatinine', 'Age'],
+      ),
+      (
+        'NKF cystatin C',
+        () => cubit.changeNkfBiomarkerMode(
+          GfrCalculatorCubit.nkfBiomarkerCystatin,
+        ),
+        ['Cystatin C', 'Age'],
+      ),
+      (
+        'NKF both',
+        () =>
+            cubit.changeNkfBiomarkerMode(GfrCalculatorCubit.nkfBiomarkerBoth),
+        ['Creatinine', 'Cystatin C', 'Age'],
+      ),
+      (
+        'Sobh',
+        () => cubit.changeEquationTypeValue('Sobh Equation'),
+        ['Creatinine', 'Height', 'Weight', 'Age'],
+      ),
+      (
+        'MDRD',
+        () => cubit.changeEquationTypeValue('MDRD'),
+        ['Creatinine', 'Age'],
+      ),
+    ];
+    CustomElevatedButton button() => tester.widget<CustomElevatedButton>(
+      find.byKey(const ValueKey('gfr-calculate')),
+    );
+    for (final (name, choose, needed) in modes) {
+      choose();
+      await tester.pumpAndSettle();
+      final boxes = find.byType(TextFormField);
+      expect(boxes, findsNWidgets(needed.length), reason: name);
+      for (var i = 0; i < needed.length; i++) {
+        await tester.enterText(boxes.at(i), '');
+      }
+      await tester.pump();
+      final line = tester
+          .widget<Text>(find.textContaining('Still needed'))
+          .data!;
+      for (final label in needed) {
+        expect(line, contains(label), reason: name);
+      }
+      expect(line.split(', '), hasLength(needed.length), reason: name);
+      expect(button().isDisable, isTrue, reason: name);
+
+      for (var i = 0; i < needed.length; i++) {
+        await tester.enterText(boxes.at(i), '60');
+      }
+      await tester.pump();
+      expect(find.textContaining('Still needed'), findsNothing, reason: name);
+      expect(button().isDisable, isFalse, reason: name);
+    }
   });
 
   testWidgets('phone: an old "Infinity" in the history has no category', (

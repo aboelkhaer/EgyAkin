@@ -279,13 +279,22 @@ class _FindPapersPageState extends State<FindPapersPage> {
           else
             ..._nameFields(context),
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('papers-search'),
-            label: context.tr('Search PubMed'),
-            loadingLabel: context.tr('Searching…'),
-            arrow: false,
-            loading: _searching,
-            onPressed: _search,
+          ListenableBuilder(
+            listenable: Listenable.merge([_orcid, _name]),
+            builder: (context, _) => NLPrimaryButton(
+              key: const ValueKey('papers-search'),
+              label: context.tr('Search PubMed'),
+              loadingLabel: context.tr('Searching…'),
+              arrow: false,
+              loading: _searching,
+              missing: [
+                if (_by == PaperSearchBy.orcid && _orcid.text.trim().isEmpty)
+                  'ORCID',
+                if (_by == PaperSearchBy.name && _name.text.trim().isEmpty)
+                  context.tr('Your name as it is on your papers'),
+              ],
+              onPressed: _search,
+            ),
           ),
         ],
       ),
@@ -296,6 +305,7 @@ class _FindPapersPageState extends State<FindPapersPage> {
     NLTextField(
       key: const ValueKey('papers-orcid'),
       label: 'ORCID',
+      required: true,
       hint: '0000-0000-0000-0000',
       controller: _orcid,
       ltr: true,
@@ -317,6 +327,7 @@ class _FindPapersPageState extends State<FindPapersPage> {
     NLTextField(
       key: const ValueKey('papers-name'),
       label: context.tr('Your name as it is on your papers'),
+      required: true,
       hint: 'Mona Fathy',
       controller: _name,
       ltr: true,

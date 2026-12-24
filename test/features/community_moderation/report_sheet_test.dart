@@ -52,13 +52,13 @@ void main() {
         tester.getTopLeft(find.text(r.label)).dy,
     ];
     expect(tops, [...tops]..sort());
+    expect(find.text('Still needed: Reason'), findsOneWidget);
     await tester.tap(_send);
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportReasonMissing), findsOneWidget);
     expect(reports.sent, isEmpty);
     await tester.tap(find.text('Spam or advertising'));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportReasonMissing), findsNothing);
+    expect(find.textContaining('Still needed'), findsNothing);
   });
 
   testWidgets('a report shows the server message and closes', (tester) async {
@@ -83,12 +83,12 @@ void main() {
     await tester.ensureVisible(_send);
     await tester.tap(_send);
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.reportNoteMissing), findsOneWidget);
+    expect(find.text('Still needed: Details'), findsOneWidget);
     expect(reports.sent, isEmpty);
 
     await tester.enterText(find.byKey(const ValueKey('report-note')), 'why');
     await tester.pump();
-    expect(find.text(AppStrings.reportNoteMissing), findsNothing);
+    expect(find.textContaining('Still needed'), findsNothing);
     await tester.ensureVisible(_send);
     await tester.tap(_send);
     await tester.pumpAndSettle();

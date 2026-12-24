@@ -70,6 +70,7 @@ void main() {
       ),
       'New@pass34',
     );
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('change-password-save')));
     await tester.pumpAndSettle();
     expect(usecase.sent, [('Old@pass12', 'New@pass34')]);

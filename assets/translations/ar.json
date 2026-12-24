@@ -2550,5 +2550,9 @@
   "GFR category": "تصنيف GFR",
   "These equations are for adults: enter an age from 18 to 120.": "هذه المعادلات للبالغين: أدخل عمرًا من 18 إلى 120.",
   "Enter a number from {min} to {max}.": "أدخل رقمًا من {min} إلى {max}.",
-  "Could not delete the record. It is in the list again.": "تعذر حذف السجل، وعاد إلى القائمة."
+  "Could not delete the record. It is in the list again.": "تعذر حذف السجل، وعاد إلى القائمة.",
+  "{field} (at least {count} letters)": "{field} (على الأقل {count} أحرف)",
+  "Your confirmation": "تأكيدك",
+  "Note": "الملاحظة",
+  "Text or a photo": "نص أو صورة"
 }

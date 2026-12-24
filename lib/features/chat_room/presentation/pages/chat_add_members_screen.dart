@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -482,6 +483,10 @@ class _ChatAddMembersScreenState extends State<ChatAddMembersScreen>
                                 isDark: isDark,
                                 primary: primary,
                                 enabled: canSubmit,
+                                missing: [
+                                  if (_selected.isEmpty)
+                                    context.tr(AppStrings.members),
+                                ],
                                 submitting: _submitting,
                                 selectedCount: _selected.length,
                                 onPressed: _submit,
@@ -1374,6 +1379,9 @@ class _SubmitButton extends StatelessWidget {
   final bool isDark;
   final Color primary;
   final bool enabled;
+
+  /// Names of what is still missing, drawn over the button.
+  final List<String> missing;
   final bool submitting;
   final int selectedCount;
   final VoidCallback onPressed;
@@ -1382,6 +1390,7 @@ class _SubmitButton extends StatelessWidget {
     required this.isDark,
     required this.primary,
     required this.enabled,
+    required this.missing,
     required this.submitting,
     required this.selectedCount,
     required this.onPressed,
@@ -1389,26 +1398,33 @@ class _SubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final off = !enabled && !submitting;
+    final ink = off ? context.nl.muted : Colors.white;
     return SafeArea(
       top: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 10.h),
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 220),
-          opacity: enabled || submitting ? 1 : 0.55,
-          child: Material(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NLMissingLine(missing, padding: EdgeInsets.only(bottom: 8.h)),
+            Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: submitting ? null : onPressed,
+              onTap: enabled ? onPressed : null,
               borderRadius: BorderRadius.circular(14.r),
               child: Ink(
                 height: 44.h,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14.r),
-                  gradient: LinearGradient(
-                    colors: AppColors.brandGradientColors(context),
-                  ),
-                  boxShadow: [
+                  color: off ? context.nl.segmentTrack : null,
+                  gradient: off
+                      ? null
+                      : LinearGradient(
+                          colors: AppColors.brandGradientColors(context),
+                        ),
+                  boxShadow: off ? null : [
                     BoxShadow(
                       color: primary.withOpacity(isDark ? 0.28 : 0.2),
                       blurRadius: 12,
@@ -1432,7 +1448,7 @@ class _SubmitButton extends StatelessWidget {
                             Icon(
                               Icons.person_add_alt_1_rounded,
                               size: 16.sp,
-                              color: Colors.white,
+                              color: ink,
                             ),
                             SizedBox(width: 6.w),
                             Text(
@@ -1442,7 +1458,7 @@ class _SubmitButton extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                                color: ink,
                               ),
                             ),
                           ],
@@ -1451,6 +1467,7 @@ class _SubmitButton extends StatelessWidget {
               ),
             ),
           ),
+          ],
         ),
       ),
     );

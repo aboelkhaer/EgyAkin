@@ -430,6 +430,8 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       ),
       onRemoveEmail: cubit.removePendingExternalInvite,
       onOpenDoctor: _openDoctorProfile,
+      canSubmit: cubit.doctorsChecked.isNotEmpty ||
+          cubit.pendingExternalInvites.isNotEmpty,
       submitLabel: _ctaLabel(context),
       onSubmit: () => _showSendDialog(context, cubit),
       onCancel: () => Navigator.of(context).maybePop(),

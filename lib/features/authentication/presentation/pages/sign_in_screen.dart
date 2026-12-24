@@ -173,13 +173,14 @@ class _SignInFormState extends State<_SignInForm> {
                 NLTextField(
                   key: const ValueKey('nl-signin-email'),
                   label: context.tr(AppStrings.email),
+                  required: true,
                   initialValue: cubit.signInEmail,
                   focusNode: _emailFocus,
                   keyboardType: TextInputType.emailAddress,
                   ltr: true,
                   autofillHints: const [AutofillHints.email],
                   onChanged: (value) {
-                    cubit.signInEmail = value;
+                    setState(() => cubit.signInEmail = value);
                     onEdited();
                   },
                   validator: (value) => AppValidators.emailValidator(value),
@@ -190,6 +191,7 @@ class _SignInFormState extends State<_SignInForm> {
                 NLTextField(
                   key: const ValueKey('nl-signin-password'),
                   label: context.tr(AppStrings.password),
+                  required: true,
                   // Keep "Forgot it?" out of Tab order (email → password).
                   trailing: ExcludeFocus(
                     child: NLLink(
@@ -208,7 +210,7 @@ class _SignInFormState extends State<_SignInForm> {
                   enableSuggestions: false,
                   autofillHints: const [AutofillHints.password],
                   onChanged: (value) {
-                    cubit.signInPassword = value;
+                    setState(() => cubit.signInPassword = value);
                     onEdited();
                   },
                   validator: (value) => AppValidators.passwordValidator(value),
@@ -232,6 +234,12 @@ class _SignInFormState extends State<_SignInForm> {
             label: context.tr(AppStrings.nlSignInTab),
             loadingLabel: context.tr(AppStrings.nlSigningIn),
             loading: loading,
+            missing: [
+              if (cubit.signInEmail.trim().isEmpty)
+                context.tr(AppStrings.email),
+              if (cubit.signInPassword.isEmpty)
+                context.tr(AppStrings.password),
+            ],
             onPressed: submit,
           ),
           const SizedBox(height: 18),

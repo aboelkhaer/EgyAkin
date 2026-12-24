@@ -60,17 +60,20 @@ void main() {
     expect(cubit.privacy, GroupPrivacy.private);
     expect(find.text('12 / 500'), findsOneWidget);
 
-    // No cover yet: the cubit refuses and nothing is sent.
+    // No pictures yet: the button is off and says so.
+    expect(
+      find.text('Still needed: Cover image, Group image'),
+      findsOneWidget,
+    );
     final submit = find.byKey(const ValueKey('group-submit'));
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pump();
-    expect(cubit.state.toString(), contains('Cover image is required.'));
-    await tester.pump(const Duration(seconds: 10));
+    expect(cubit.state.toString(), isNot(contains('required')));
   }, variant: desktopWidths);
 
   testWidgets('update group starts from the saved values', (tester) async {
-    await pump(
+    final cubit = await pump(
       tester,
       group: const GroupModel(id: 3, name: 'AKI team', privacy: 'private'),
     );
@@ -81,5 +84,16 @@ void main() {
           .label,
       AppStrings.update,
     );
+
+    // The saved title counts, and it is what is sent when nobody touches it.
+    AppButton submit() => tester.widget<AppButton>(
+      find.byKey(const ValueKey('group-submit')),
+    );
+    expect(cubit.groupHeaderText, 'AKI team');
+    expect(submit().onPressed, isNotNull);
+    await tester.enterText(find.byKey(const ValueKey('group-title')), '');
+    await tester.pump();
+    expect(submit().onPressed, isNull);
+    expect(find.text('Still needed: Title'), findsOneWidget);
   }, variant: desktopWidths);
 }

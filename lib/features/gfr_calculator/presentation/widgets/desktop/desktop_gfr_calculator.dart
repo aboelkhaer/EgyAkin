@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
@@ -248,6 +249,16 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
             child: Form(key: cubit.formKey, child: _fields(context)),
           ),
           Padding(
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+            child: ListenableBuilder(
+              listenable: cubit.typed,
+              builder: (context, _) => NLMissingLine(
+                cubit.missingInputs(context),
+                padding: const EdgeInsets.only(bottom: 4),
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
             child: Row(
               children: [
@@ -261,13 +272,16 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: Builder(
-                    builder: (context) => AppButton(
+                  child: ListenableBuilder(
+                    listenable: cubit.typed,
+                    builder: (context, _) => AppButton(
                       key: const ValueKey('gfr-calculate'),
                       label: context.tr(AppStrings.calculate),
                       icon: Icons.calculate_outlined,
                       expand: true,
-                      onPressed: () => cubit.calculateGFR(context),
+                      onPressed: cubit.missingInputs(context).isEmpty
+                          ? () => cubit.calculateGFR(context)
+                          : null,
                     ),
                   ),
                 ),

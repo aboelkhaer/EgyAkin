@@ -83,9 +83,16 @@ void main() {
     tester,
   ) async {
     final usecase = await _pump(tester);
+    expect(
+      find.text('Still needed: Current password, New password'),
+      findsOneWidget,
+    );
     await tester.enterText(_input('old-password'), 'Old@pass12');
+    await tester.pump();
+    expect(find.text('Still needed: New password'), findsOneWidget);
     await tester.enterText(_input('new-password'), 'New@pass34');
     await tester.pump();
+    expect(find.textContaining('Still needed'), findsNothing);
     expect(find.byIcon(Icons.check_rounded), findsNWidgets(4));
     await tester.ensureVisible(
       find.byKey(const ValueKey('change-password-save')),
@@ -100,6 +107,7 @@ void main() {
     usecase.fail = 'The current password is wrong';
     await tester.enterText(_input('old-password'), 'Old@pass12');
     await tester.enterText(_input('new-password'), 'New@pass34');
+    await tester.pump();
     await tester.ensureVisible(
       find.byKey(const ValueKey('change-password-save')),
     );

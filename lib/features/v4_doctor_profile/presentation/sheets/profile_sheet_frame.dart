@@ -64,6 +64,8 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
     required this.child,
     required this.onSave,
     required this.isDirty,
+    this.fields,
+    this.missing,
     this.onDelete,
     this.deleteQuestion,
   });
@@ -74,6 +76,11 @@ class ProfileSheetFrame<T extends Object> extends StatefulWidget {
   /// Null stops the save: a field is not valid yet and says so itself.
   final Future<T>? Function() onSave;
   final bool Function() isDirty;
+
+  /// The required fields still empty. Save stays off and names them; read
+  /// again whenever [fields] change.
+  final List<String> Function()? missing;
+  final Listenable? fields;
 
   /// Shows a Delete button under Save.
   final Future<T> Function()? onDelete;
@@ -179,12 +186,16 @@ class _ProfileSheetFrameState<T extends Object>
                   text: _error!,
                 ),
               const SizedBox(height: 16),
-              NLPrimaryButton(
-                key: const ValueKey('profile-save'),
-                label: context.tr('Save'),
-                arrow: false,
-                loading: _saving,
-                onPressed: () => _run(widget.onSave),
+              ListenableBuilder(
+                listenable: widget.fields ?? const AlwaysStoppedAnimation(0),
+                builder: (context, _) => NLPrimaryButton(
+                  key: const ValueKey('profile-save'),
+                  label: context.tr('Save'),
+                  arrow: false,
+                  loading: _saving,
+                  missing: widget.missing?.call() ?? const [],
+                  onPressed: () => _run(widget.onSave),
+                ),
               ),
               if (widget.onDelete != null) ...[
                 const SizedBox(height: 8),

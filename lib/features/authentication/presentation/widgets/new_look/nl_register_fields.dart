@@ -15,6 +15,82 @@ const nlRegisterStep1Keys = {
   'password_confirmation',
 };
 
+const _fieldTypes = {
+  'select',
+  'multiple',
+  'date',
+  'string',
+  'text',
+  'number',
+  'email',
+  'phone',
+  'password',
+};
+
+/// Names of the required fields still empty in step 1 or 2, for the button
+/// under it. Only fields the step draws count, so nothing can keep the
+/// button off without a place to fill it. Formats are checked on the tap.
+List<String> nlRegisterMissing(
+  BuildContext context,
+  AuthenticationCubit cubit, {
+  required bool step1,
+}) {
+  final password = cubit.registerPasswordController.text;
+  if (!cubit.hasDynamicRegistrationForm) {
+    return [
+      for (final (label, value) in [
+        if (step1) ...[
+          (AppStrings.firstName, cubit.registerFirstName),
+          (AppStrings.lastName, cubit.registerLastName),
+          (AppStrings.email, cubit.registerEmail),
+          (AppStrings.password, password),
+          (AppStrings.confirmPassword, cubit.registerPasswordConformation),
+        ] else if (cubit.isMedicalStatistics) ...[
+          (AppStrings.job, cubit.registerJop),
+          (AppStrings.workplace, cubit.registerWorkplace),
+          (
+            AppStrings.fullRegisterationNumber,
+            cubit.registerRegistrationNumber,
+          ),
+          (AppStrings.specialty, cubit.registerSpecialty),
+          (AppStrings.chooseDegree, cubit.registerHighestDegree),
+        ],
+      ])
+        if (value.trim().isEmpty) context.tr(label),
+    ];
+  }
+
+  bool empty(String key) {
+    final value = cubit.registerValues[key];
+    if (value is List) return value.isEmpty;
+    final text = value?.toString().trim() ?? '';
+    if (text.isNotEmpty) return false;
+    return switch (key) {
+      'email' => cubit.registerEmail.trim().isEmpty,
+      'password' => password.isEmpty,
+      _ => true,
+    };
+  }
+
+  final lang = LocalizationService.instance.currentLanguageCode;
+  final fields = cubit.visibleRegistrationFields().where(
+    (f) => f.key != 'user_type' && nlRegisterStep1Keys.contains(f.key) == step1,
+  );
+  final hasPassword = fields.any((f) => f.key == 'password');
+  final hasConfirm = fields.any((f) => f.key == 'password_confirmation');
+  return [
+    for (final f in fields)
+      if (f.isRequired &&
+          _fieldTypes.contains((f.type ?? 'string').toLowerCase()) &&
+          // The confirmation is drawn with the password.
+          (f.key != 'password_confirmation' || hasPassword) &&
+          empty(f.key!))
+        f.labelFor(lang),
+    if (hasPassword && !hasConfirm && empty('password_confirmation'))
+      context.tr(AppStrings.confirmPassword),
+  ];
+}
+
 /// Live rules for a new password outside register (reset and change
 /// password), where the dynamic form is not loaded: the server's rules,
 /// 8+ characters, an uppercase letter, a number and a special character.
@@ -154,6 +230,8 @@ class _PasswordPair extends StatefulWidget {
     required this.onConfirmChanged,
     required this.initialConfirm,
     this.passwordField,
+    this.passwordRequired = true,
+    this.confirmRequired = true,
   });
 
   final AuthenticationCubit cubit;
@@ -164,6 +242,9 @@ class _PasswordPair extends StatefulWidget {
   final ValueChanged<String> onPasswordChanged;
   final ValueChanged<String> onConfirmChanged;
   final String initialConfirm;
+
+  final bool passwordRequired;
+  final bool confirmRequired;
 
   /// Schema field of the password, when the form is dynamic.
   final RegistrationFieldModel? passwordField;
@@ -219,6 +300,7 @@ class _PasswordPairState extends State<_PasswordPair> {
         NLTextField(
           key: const ValueKey('nl-register-password'),
           label: widget.passwordLabel,
+          required: widget.passwordRequired,
           controller: _password,
           obscureText: true,
           showObscureToggle: true,
@@ -241,6 +323,7 @@ class _PasswordPairState extends State<_PasswordPair> {
           key: const ValueKey('nl-register-confirm'),
           fieldKey: _confirmKey,
           label: widget.confirmLabel,
+          required: widget.confirmRequired,
           initialValue: _confirm.isEmpty ? null : _confirm,
           obscureText: true,
           showObscureToggle: true,
@@ -338,11 +421,12 @@ class NLRegisterStep1 extends StatelessWidget {
           const SizedBox(height: 16),
           _PasswordPair(
             cubit: cubit,
-            passwordLabel:
-                '${password.labelFor(lang)}${password.isRequired ? ' *' : ''}',
-            confirmLabel: confirm != null
-                ? '${confirm.labelFor(lang)}${confirm.isRequired ? ' *' : ''}'
-                : '${context.tr(AppStrings.confirmPassword)} *',
+            passwordLabel: password.labelFor(lang),
+            passwordRequired: password.isRequired,
+            confirmLabel:
+                confirm?.labelFor(lang) ??
+                context.tr(AppStrings.confirmPassword),
+            confirmRequired: confirm?.isRequired ?? true,
             initialConfirm: cubit.registerPasswordConformation,
             passwordField: password,
             onPasswordChanged: (value) =>
@@ -353,6 +437,7 @@ class NLRegisterStep1 extends StatelessWidget {
                 : (value) {
                     cubit.registerPasswordConformation = value;
                     cubit.registerValues['password_confirmation'] = value;
+                    cubit.refreshScreen();
                   },
             validatePassword: (value) {
               final serverError = cubit.registerFieldErrors['password'];
@@ -394,24 +479,28 @@ class NLRegisterStep1 extends StatelessWidget {
         _Pairs(
           children: [
             NLTextField(
-              label: '${context.tr(AppStrings.firstName)} *',
+              label: context.tr(AppStrings.firstName),
+              required: true,
               initialValue: cubit.registerFirstName.isEmpty
                   ? null
                   : cubit.registerFirstName,
               onChanged: (value) {
                 cubit.registerFirstName = value;
+                cubit.refreshScreen();
               },
               autofillHints: const [AutofillHints.givenName],
               validator: (value) =>
                   AppValidators.firstAndLastNameValidation(value!, context),
             ),
             NLTextField(
-              label: '${context.tr(AppStrings.lastName)} *',
+              label: context.tr(AppStrings.lastName),
+              required: true,
               initialValue: cubit.registerLastName.isEmpty
                   ? null
                   : cubit.registerLastName,
               onChanged: (value) {
                 cubit.registerLastName = value;
+                cubit.refreshScreen();
               },
               autofillHints: const [AutofillHints.familyName],
               validator: (value) =>
@@ -421,7 +510,8 @@ class NLRegisterStep1 extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         NLTextField(
-          label: '${context.tr(AppStrings.email)} *',
+          label: context.tr(AppStrings.email),
+          required: true,
           initialValue: cubit.registerEmail.isEmpty
               ? null
               : cubit.registerEmail,
@@ -433,6 +523,7 @@ class NLRegisterStep1 extends StatelessWidget {
               ? null
               : (value) {
                   cubit.registerEmail = value;
+                  cubit.refreshScreen();
                 },
           keyboardType: TextInputType.emailAddress,
           validator: (value) => AppValidators.emailValidator(
@@ -444,12 +535,13 @@ class NLRegisterStep1 extends StatelessWidget {
         const SizedBox(height: 16),
         _PasswordPair(
           cubit: cubit,
-          passwordLabel: '${context.tr(AppStrings.password)} *',
-          confirmLabel: '${context.tr(AppStrings.confirmPassword)} *',
+          passwordLabel: context.tr(AppStrings.password),
+          confirmLabel: context.tr(AppStrings.confirmPassword),
           initialConfirm: cubit.registerPasswordConformation,
-          onPasswordChanged: (_) {},
+          onPasswordChanged: (_) => cubit.refreshScreen(),
           onConfirmChanged: (value) {
             cubit.registerPasswordConformation = value;
+            cubit.refreshScreen();
           },
           validatePassword: (value) =>
               AppValidators.passwordValidateForRegister(value!, context),
@@ -601,23 +693,27 @@ class NLRegisterStep2 extends StatelessWidget {
               inputFormatters: [LengthLimitingTextInputFormatter(2)],
             ),
             NLTextField(
-              label: '${context.tr(AppStrings.job)} *',
+              label: context.tr(AppStrings.job),
+              required: true,
               initialValue: cubit.registerJop.isEmpty
                   ? null
                   : cubit.registerJop,
               onChanged: (value) {
                 cubit.registerJop = value;
+                cubit.refreshScreen();
               },
               validator: (value) =>
                   AppValidators.fieldsIsEmptyValidation(value ?? ''),
             ),
             NLTextField(
-              label: '${context.tr(AppStrings.workplace)} *',
+              label: context.tr(AppStrings.workplace),
+              required: true,
               initialValue: cubit.registerWorkplace.isEmpty
                   ? null
                   : cubit.registerWorkplace,
               onChanged: (value) {
                 cubit.registerWorkplace = value;
+                cubit.refreshScreen();
               },
               validator: (value) =>
                   AppValidators.fieldsIsEmptyValidation(value ?? ''),
@@ -626,7 +722,8 @@ class NLRegisterStep2 extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         NLTextField(
-          label: '${context.tr(AppStrings.fullRegisterationNumber)} *',
+          label: context.tr(AppStrings.fullRegisterationNumber),
+          required: true,
           initialValue: cubit.registerRegistrationNumber.isEmpty
               ? null
               : cubit.registerRegistrationNumber,
@@ -634,6 +731,7 @@ class NLRegisterStep2 extends StatelessWidget {
           ltr: true,
           onChanged: (value) {
             cubit.registerRegistrationNumber = value;
+            cubit.refreshScreen();
           },
           validator: (value) =>
               AppValidators.fieldsIsEmptyValidation(value ?? ''),
@@ -642,18 +740,21 @@ class NLRegisterStep2 extends StatelessWidget {
         _Pairs(
           children: [
             NLTextField(
-              label: '${context.tr(AppStrings.specialty)} *',
+              label: context.tr(AppStrings.specialty),
+              required: true,
               initialValue: cubit.registerSpecialty.isEmpty
                   ? null
                   : cubit.registerSpecialty,
               onChanged: (value) {
                 cubit.registerSpecialty = value;
+                cubit.refreshScreen();
               },
               validator: (value) =>
                   AppValidators.fieldsIsEmptyValidation(value ?? ''),
             ),
             NLSelectField(
-              label: '${context.tr(AppStrings.chooseDegree)} *',
+              label: context.tr(AppStrings.chooseDegree),
+              required: true,
               value: cubit.registerHighestDegree,
               displayValue: cubit.registerHighestDegree,
               options: highestDegreeList,
@@ -709,7 +810,7 @@ class NLDynamicField extends StatelessWidget {
     }
   }
 
-  String get _label => '${field.labelFor(lang)}${field.isRequired ? ' *' : ''}';
+  String get _label => field.labelFor(lang);
 
   TextInputType _keyboard() {
     final kb = (field.keyboardType ?? field.type ?? 'text').toLowerCase();
@@ -747,6 +848,7 @@ class NLDynamicField extends StatelessWidget {
     return NLTextField(
       key: ValueKey('nl-field-$key'),
       label: _label,
+      required: field.isRequired,
       initialValue: initial.isEmpty ? null : initial,
       readOnly: lockedEmail,
       enabled: !lockedEmail,
@@ -809,6 +911,7 @@ class NLDynamicField extends StatelessWidget {
     return NLSelectField(
       key: ValueKey('nl-field-$key'),
       label: _label,
+      required: field.isRequired,
       value: current,
       displayValue: current.isEmpty
           ? ''
@@ -857,7 +960,7 @@ class NLDynamicField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_label, style: type.label.copyWith(color: c.text)),
+            NLFieldLabel(_label, required: field.isRequired),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -910,6 +1013,7 @@ class NLDynamicField extends StatelessWidget {
     return _NLDateField(
       key: ValueKey('nl-field-$key'),
       label: _label,
+      required: field.isRequired,
       value: cubit.registerValues[key]?.toString() ?? '',
       onPicked: (formatted) => cubit.setRegisterValue(key, formatted),
       validator: (_) {
@@ -928,9 +1032,11 @@ class _NLDateField extends StatefulWidget {
     required this.value,
     required this.onPicked,
     required this.validator,
+    this.required = false,
   });
 
   final String label;
+  final bool required;
   final String value;
   final ValueChanged<String> onPicked;
   final FormFieldValidator<String> validator;
@@ -960,6 +1066,7 @@ class _NLDateFieldState extends State<_NLDateField> {
   Widget build(BuildContext context) {
     return NLTextField(
       label: widget.label,
+      required: widget.required,
       controller: _controller,
       readOnly: true,
       ltr: true,
@@ -999,9 +1106,11 @@ class NLSelectField extends StatefulWidget {
     required this.optionLabels,
     required this.onSelected,
     required this.validator,
+    this.required = false,
   });
 
   final String label;
+  final bool required;
   final String value;
   final String displayValue;
   final List<String> options;
@@ -1093,6 +1202,7 @@ class _NLSelectFieldState extends State<NLSelectField> {
       key: _fieldKey,
       child: NLTextField(
         label: widget.label,
+        required: widget.required,
         controller: _controller,
         readOnly: true,
         hint: context.tr(AppStrings.choose),

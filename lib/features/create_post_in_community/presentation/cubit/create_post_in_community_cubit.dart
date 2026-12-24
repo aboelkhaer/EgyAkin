@@ -88,7 +88,8 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         orElse: () => state,
         loaded: (value) => CreatePostInCommunityState.loaded(
           postLengthValue,
-          value.changeCounter,
+          // Two texts of one length can differ in being blank.
+          value.changeCounter + 1,
           false,
           false,
           false,
@@ -122,6 +123,16 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
 
   editFeedPollForEditableFeed(PollModelResponse? editableFeedPoll) {
     editableFeed = editableFeed!.copyWith(poll: editableFeedPoll);
+  }
+
+  /// A post needs words or a picture, the same rule as [submitPost]. A poll
+  /// goes with words.
+  bool get hasSomethingToPost {
+    final feed = editableFeed;
+    if (imagesPicked.isNotEmpty) return true;
+    if (feed == null) return postContent.trim().isNotEmpty;
+    return (feed.content ?? '').trim().isNotEmpty ||
+        (feed.mediaPath?.isNotEmpty ?? false);
   }
 
   int changeCounter = 0;

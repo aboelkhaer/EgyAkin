@@ -174,6 +174,12 @@ class AddPatientV4Screen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: _MissingLine(state: state, step: state.step),
+                          ),
+                        ),
                         if (message != null)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -244,25 +250,38 @@ class AddPatientV4Screen extends StatelessWidget {
   }
 }
 
-/// Desktop: under "Create file", what the doctor still has to give.
+/// What the doctor still has to give: over the button on the phone, beside
+/// the cards on the desktop.
 class _MissingLine extends StatelessWidget {
-  const _MissingLine({required this.state});
+  const _MissingLine({required this.state, this.step});
 
   final AddPatientV4State state;
+
+  /// The phone's step: only what holds its button. Null names everything.
+  final AddPatientV4Step? step;
 
   @override
   Widget build(BuildContext context) {
     if (state.creating) return const SizedBox.shrink();
-    final c = context.nl;
     final lang = context.currentLocale?.languageCode ?? 'en';
-    final missing = state.missing;
-    final String text;
+    final step = this.step;
+    final padding = EdgeInsets.only(bottom: step == null ? 0 : 8);
     if (state.lookup == LookupStatus.found) {
-      text = context.tr('This patient already has a file');
-    } else if (missing.isEmpty) {
-      return const SizedBox.shrink();
-    } else {
-      final names = [
+      return Padding(
+        padding: padding,
+        child: Text(
+          context.tr('This patient already has a file'),
+          key: const ValueKey('add-missing'),
+          style: context.nlType.small.copyWith(color: context.nl.muted),
+        ),
+      );
+    }
+    final missing = step == null ? state.missing : state.missingFor(step);
+    if (missing.isEmpty) return const SizedBox.shrink();
+    return NLMissingLine(
+      key: const ValueKey('add-missing'),
+      padding: padding,
+      [
         for (final m in missing)
           switch (m) {
             AddPatientMissing.id => state.type.nameFor(lang),
@@ -274,15 +293,7 @@ class _MissingLine extends StatelessWidget {
             AddPatientMissing.guardian => context.tr('Guardian'),
             AddPatientMissing.center => context.tr('Case center'),
           },
-      ];
-      text = context
-          .tr('Still needed: {items}')
-          .replaceAll('{items}', names.join(lang == 'ar' ? '، ' : ', '));
-    }
-    return Text(
-      text,
-      key: const ValueKey('add-missing'),
-      style: context.nlType.small.copyWith(color: c.muted),
+      ],
     );
   }
 }
@@ -335,14 +346,11 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
     const gutter = NLDesktopPageHeader.gutter;
     final create = SizedBox(
       width: 220,
-      child: Opacity(
-        opacity: state.canCreate || state.creating ? 1 : .45,
-        child: NLPrimaryButton(
-          key: const ValueKey('add-create'),
-          label: context.tr('Create file'),
-          loading: state.creating,
-          onPressed: state.canCreate ? widget.onCreate : null,
-        ),
+      child: NLPrimaryButton(
+        key: const ValueKey('add-create'),
+        label: context.tr('Create file'),
+        loading: state.creating,
+        onPressed: state.canCreate ? widget.onCreate : null,
       ),
     );
     return Scaffold(
@@ -681,6 +689,7 @@ class _IdentityStep extends StatelessWidget {
     final idField = NLTextField(
       key: ValueKey('add-id-${s.typeKey}'),
       label: s.type.nameFor(lang),
+      required: true,
       initialValue: s.idValue,
       ltr: true,
       keyboardType: s.typeKey == 'passport'
@@ -748,6 +757,7 @@ class _IdentityStep extends StatelessWidget {
     final name = NLTextField(
       key: const ValueKey('add-name'),
       label: context.tr('Full name'),
+      required: true,
       initialValue: s.name,
       onChanged: cubit.setName,
     );
@@ -761,6 +771,7 @@ class _IdentityStep extends StatelessWidget {
       child: NLTextField(
         key: const ValueKey('add-age'),
         label: context.tr('Age (years)'),
+        required: true,
         initialValue: s.age,
         ltr: true,
         keyboardType: TextInputType.number,
@@ -770,7 +781,7 @@ class _IdentityStep extends StatelessWidget {
     final sex = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.tr('Sex'), style: type.label.copyWith(color: c.text)),
+        NLFieldLabel(context.tr('Sex'), required: true),
         gap(6),
         NLSegmented(
           key: const ValueKey('add-gender'),
@@ -1187,8 +1198,9 @@ class _RegistriesStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        NLFieldLabel(
           context.tr('Which registries is this patient in?'),
+          required: true,
           style: type.small.copyWith(color: c.muted),
         ),
         const SizedBox(height: 12),
@@ -1286,10 +1298,7 @@ class _ConsentStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          context.tr('How did the patient agree?'),
-          style: type.label.copyWith(color: c.text),
-        ),
+        NLFieldLabel(context.tr('How did the patient agree?'), required: true),
         const SizedBox(height: 8),
         radio(
           ConsentMethod.verbal,
@@ -1355,6 +1364,7 @@ class _ConsentStep extends StatelessWidget {
           NLTextField(
             key: const ValueKey('guardian-name'),
             label: context.tr('Guardian name'),
+            required: true,
             initialValue: s.guardianName,
             onChanged: cubit.setGuardianName,
           ),
@@ -1362,16 +1372,14 @@ class _ConsentStep extends StatelessWidget {
           NLTextField(
             key: const ValueKey('guardian-relation'),
             label: context.tr('Relation to the patient'),
+            required: true,
             hint: context.tr('e.g. father'),
             initialValue: s.guardianRelation,
             onChanged: cubit.setGuardianRelation,
           ),
         ],
         const SizedBox(height: 20),
-        Text(
-          context.tr('Case center'),
-          style: type.label.copyWith(color: c.text),
-        ),
+        NLFieldLabel(context.tr('Case center'), required: true),
         const SizedBox(height: 8),
         if (s.centerId == null)
           Text(

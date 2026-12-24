@@ -505,7 +505,8 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
       ..._buttons(
         context,
         label: 'Save',
-        onSave: _stage == null ? null : () => _save(_changeStage),
+        missing: _stage == null ? 'New stage' : null,
+        onSave: () => _save(_changeStage),
         back: _Step.list,
       ),
     ];
@@ -535,8 +536,9 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
     if (stages.isEmpty) return const [];
     return [
       const SizedBox(height: 12),
-      Text(
+      NLFieldLabel(
         context.tr(optional ? 'Stage (optional)' : 'New stage'),
+        required: !optional,
         style: context.nlType.small.copyWith(color: context.nl.muted),
       ),
       for (final s in stages)
@@ -558,6 +560,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
     NLTextField(
       key: const ValueKey('registries-reason'),
       label: context.tr('Reason'),
+      required: true,
       initialValue: '',
       onChanged: (v) => setState(() => _reason = v),
     ),
@@ -571,7 +574,8 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
     ..._buttons(
       context,
       label: 'End',
-      onSave: _reason.trim().isEmpty ? null : () => _save(_end),
+      missing: _reason.trim().isEmpty ? 'Reason' : null,
+      onSave: () => _save(_end),
       back: _Step.list,
     ),
   ];
@@ -594,10 +598,15 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
   List<Widget> _buttons(
     BuildContext context, {
     required String label,
-    required VoidCallback? onSave,
+    required VoidCallback onSave,
     required _Step back,
+    String? missing,
   }) => [
     const SizedBox(height: 16),
+    NLMissingLine(
+      padding: const EdgeInsets.only(bottom: 8),
+      [if (missing != null) context.tr(missing)],
+    ),
     Row(
       children: [
         Expanded(child: _backButton(context, back)),
@@ -608,7 +617,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
             label: context.tr(label),
             arrow: false,
             loading: _busy,
-            onPressed: _busy ? null : onSave,
+            onPressed: _busy || missing != null ? null : onSave,
           ),
         ),
       ],

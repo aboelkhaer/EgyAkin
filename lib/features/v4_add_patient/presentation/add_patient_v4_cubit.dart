@@ -228,6 +228,18 @@ class AddPatientV4State {
     if (!centerValid) AddPatientMissing.center,
   ];
 
+  /// What holds the button of [step] on the phone. The last step creates the
+  /// file, so it names everything.
+  List<AddPatientMissing> missingFor(AddPatientV4Step step) => [
+    for (final m in missing)
+      if (switch (step) {
+        AddPatientV4Step.identity => m.index < AddPatientMissing.registry.index,
+        AddPatientV4Step.registries => m == AddPatientMissing.registry,
+        AddPatientV4Step.consent => true,
+      })
+        m,
+  ];
+
   bool get canCreate =>
       identityValid &&
       registriesValid &&

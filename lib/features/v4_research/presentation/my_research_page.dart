@@ -535,7 +535,7 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
             minLines: 2,
             maxLines: 4,
             decoration: InputDecoration(
-              hintText: context.tr('Your reply'),
+              hintText: '${context.tr('Your reply')} *',
             ),
           ),
           if (_error != null) ...[
@@ -547,12 +547,18 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
             ),
           ],
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('query-answer-send'),
-            label: context.tr('Send'),
-            arrow: false,
-            loading: _sending,
-            onPressed: _sending ? null : _send,
+          ListenableBuilder(
+            listenable: _text,
+            builder: (context, _) => NLPrimaryButton(
+              key: const ValueKey('query-answer-send'),
+              label: context.tr('Send'),
+              arrow: false,
+              loading: _sending,
+              missing: [
+                if (_text.text.trim().isEmpty) context.tr('Your reply'),
+              ],
+              onPressed: _send,
+            ),
           ),
         ],
       ),

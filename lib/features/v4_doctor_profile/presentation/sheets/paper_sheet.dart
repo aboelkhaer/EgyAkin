@@ -122,6 +122,10 @@ class _PaperSheetState extends State<PaperSheet> {
       title: context.tr(id == null ? 'Add a paper by hand' : 'Edit paper'),
       isDirty: () => !sameValues(_before, _now),
       onSave: _save,
+      fields: _title,
+      missing: () => [
+        if (_title.text.trim().isEmpty) context.tr('Title'),
+      ],
       onDelete: id == null ? null : () => widget.api.delete(id),
       deleteQuestion: context.tr('Delete this paper?'),
       child: Form(
@@ -136,6 +140,7 @@ class _PaperSheetState extends State<PaperSheet> {
             NLTextField(
               key: const ValueKey('paper-title'),
               label: context.tr('Title'),
+              required: true,
               controller: _title,
               inputFormatters: [LengthLimitingTextInputFormatter(500)],
               validator: (v) => filledProblem(context, v),

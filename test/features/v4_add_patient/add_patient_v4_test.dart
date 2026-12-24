@@ -755,7 +755,25 @@ void main() {
       await pump(tester, _Api());
       final wide = looks.currentValue!.$1 >= 900;
       final missing = find.byKey(const ValueKey('add-missing'));
-      expect(missing, wide ? findsOneWidget : findsNothing);
+      String text() => tester
+          .widget<Text>(
+            find.descendant(of: missing, matching: find.byType(Text)),
+          )
+          .data!;
+      bool next() =>
+          tester
+              .widget<NLPrimaryButton>(
+                find.byKey(ValueKey(wide ? 'add-create' : 'add-next')),
+              )
+              .enabled;
+      // The phone names only what its own step needs.
+      expect(
+        text(),
+        wide
+            ? 'Still needed: Egyptian national ID, Full name, Age, Sex, Registry, Consent'
+            : 'Still needed: Egyptian national ID, Full name, Age, Sex',
+      );
+      expect(next(), isFalse);
       await type(tester, 'add-id-eg_national_id', _id);
       expect(
         find.descendant(
@@ -765,11 +783,18 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('add-from-id')), findsOneWidget);
-      if (wide) {
-        expect(
-          tester.widget<Text>(missing).data,
-          'Still needed: Full name, Registry, Consent',
-        );
+      expect(
+        text(),
+        wide
+            ? 'Still needed: Full name, Registry, Consent'
+            : 'Still needed: Full name',
+      );
+      await type(tester, 'add-name', 'Ahmed Ali');
+      if (!wide) {
+        expect(missing, findsNothing);
+        expect(next(), isTrue);
+        await type(tester, 'add-name', ' ');
+        expect(next(), isFalse);
       }
       expect(tester.takeException(), isNull);
     }, variant: looks);

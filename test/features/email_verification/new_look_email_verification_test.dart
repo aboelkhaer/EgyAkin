@@ -88,9 +88,19 @@ void main() {
           expect(find.byType(OTPRow), findsOneWidget);
           expect(find.text('doctor@example.com'), findsOneWidget);
           expect(cubit.sends, 1);
-          await tester.tap(
-            find.byKey(const ValueKey('email-verification-confirm')),
+          final confirm = find.byKey(const ValueKey('email-verification-confirm'));
+          await tester.tap(confirm);
+          expect(cubit.confirms, 0);
+          expect(find.text('Still needed: Code'), findsOneWidget);
+          final boxes = find.descendant(
+            of: find.byType(OTPRow),
+            matching: find.byType(EditableText),
           );
+          for (var i = 0; i < 4; i++) {
+            await tester.enterText(boxes.at(i), '\u200b${i + 1}');
+            await tester.pump();
+          }
+          await tester.tap(confirm);
           expect(cubit.confirms, 1);
           expect(tester.takeException(), isNull);
         },

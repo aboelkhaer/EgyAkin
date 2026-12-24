@@ -19,6 +19,7 @@ class NLEmailVerificationForm extends StatelessWidget {
     required this.onConfirm,
     required this.onResend,
     this.error,
+    this.codeComplete = true,
   });
 
   final String email;
@@ -31,6 +32,9 @@ class NLEmailVerificationForm extends StatelessWidget {
   final VoidCallback onChangeEmail;
   final VoidCallback onConfirm;
   final VoidCallback onResend;
+
+  /// All four digits are in; Confirm waits for them.
+  final bool codeComplete;
 
   /// Last server error, shown above Confirm.
   final String? error;
@@ -61,10 +65,7 @@ class NLEmailVerificationForm extends StatelessWidget {
           onChange: onChangeEmail,
         ),
         const SizedBox(height: 24),
-        Text(
-          context.tr(AppStrings.nlEnterTheCode),
-          style: type.label.copyWith(color: c.text),
-        ),
+        NLFieldLabel(context.tr(AppStrings.nlEnterTheCode), required: true),
         const SizedBox(height: 10),
         codeField,
         if (error != null && error!.isNotEmpty)
@@ -79,6 +80,7 @@ class NLEmailVerificationForm extends StatelessWidget {
           label: context.tr(AppStrings.confirm),
           loadingLabel: context.tr(AppStrings.nlCheckingCode),
           loading: isConfirming,
+          missing: [if (!codeComplete) context.tr('Code')],
           onPressed: onConfirm,
         ),
         const SizedBox(height: 8),

@@ -231,9 +231,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
     final o = widget.options;
     final dates = context.nlDates();
 
-    Widget title(String t) => Padding(
+    Widget title(String t, {bool required = false}) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(t, style: type.small.copyWith(color: c.muted)),
+      child: NLFieldLabel(
+        t,
+        required: required,
+        style: type.small.copyWith(color: c.muted),
+      ),
     );
 
     Widget options(
@@ -317,7 +321,6 @@ class _MedicineEditorState extends State<MedicineEditor> {
       );
     }
 
-    final canSave = (_name ?? '').isNotEmpty && !_saving;
     return SingleChildScrollView(
       key: const ValueKey('medicine-editor'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -348,7 +351,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                 ),
             ],
           ),
-          title(context.tr('Drug')),
+          title(context.tr('Drug'), required: true),
           InkWell(
             key: const ValueKey('med-drug'),
             onTap: _pickDrug,
@@ -581,7 +584,8 @@ class _MedicineEditorState extends State<MedicineEditor> {
             key: const ValueKey('med-save'),
             label: context.tr('Save'),
             loading: _saving,
-            onPressed: canSave ? _save : null,
+            missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],
+            onPressed: _save,
           ),
         ],
       ),

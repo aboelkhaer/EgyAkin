@@ -386,7 +386,8 @@ void main() {
       await pumpProfile(tester, _page(api, links, mine: true));
       await tapKey(tester, 'edit-positions');
       await tapKey(tester, 'profile-save');
-      expect(find.text('Write this first'), findsNWidgets(2));
+      expect(find.text('Still needed: Job title, Workplace'), findsOneWidget);
+      expect(api.calls, ['mine']);
       expect(byKey('profile-delete'), findsNothing);
       await tester.enterText(byKey('position-title'), 'Resident');
       await tester.enterText(byKey('position-place'), 'Kasr Al Ainy');

@@ -136,12 +136,14 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
             NLTextField(
               key: const ValueKey('guardian-name'),
               label: context.tr('Guardian name'),
+              required: true,
               onChanged: (v) => setState(() => _name = v),
             ),
             const SizedBox(height: 12),
             NLTextField(
               key: const ValueKey('guardian-relation'),
               label: context.tr('Relation to the patient'),
+              required: true,
               hint: context.tr('e.g. father'),
               onChanged: (v) => setState(() => _relation = v),
             ),
@@ -186,14 +188,18 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
             ),
           ],
           const SizedBox(height: 12),
-          Opacity(
-            opacity: _canSave || _saving ? 1 : .45,
-            child: NLPrimaryButton(
-              key: const ValueKey('consent-photo-save'),
-              label: context.tr('Save'),
-              loading: _saving,
-              onPressed: _canSave ? _save : null,
-            ),
+          NLPrimaryButton(
+            key: const ValueKey('consent-photo-save'),
+            label: context.tr('Save'),
+            loading: _saving,
+            missing: [
+              if (_guardian && _name.trim().isEmpty)
+                context.tr('Guardian name'),
+              if (_guardian && _relation.trim().isEmpty)
+                context.tr('Relation to the patient'),
+              if (_photo == null) context.tr('Photo'),
+            ],
+            onPressed: _canSave ? _save : null,
           ),
         ],
       ),

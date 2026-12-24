@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state.dart';
 
@@ -98,7 +99,7 @@ class _FeedbackCard extends StatelessWidget {
             const SizedBox(height: AppSpace.lg),
             CustomTextFormField(
               key: const ValueKey('contact-feedback'),
-              title: context.tr(AppStrings.content),
+              title: '${context.tr(AppStrings.content)} *',
               textInputType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
               minLines: 6,
@@ -120,18 +121,32 @@ class _FeedbackCard extends StatelessWidget {
                       customSnackBar(context: context, message: message),
                 );
               },
-              builder: (context, state) => Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: AppButton(
-                  key: const ValueKey('contact-send'),
-                  label: context.tr(AppStrings.send),
-                  icon: Icons.send_rounded,
-                  isLoading: state.maybeWhen(
-                    loading: () => true,
-                    orElse: () => false,
-                  ),
-                  onPressed: cubit.addContactUs,
-                ),
+              builder: (context, state) => ValueListenableBuilder<String>(
+                valueListenable: cubit.feedbackText,
+                builder: (context, text, _) {
+                  final empty = text.trim().isEmpty;
+                  return Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpace.md,
+                    runSpacing: AppSpace.sm,
+                    children: [
+                      NLMissingLine([
+                        if (empty) context.tr(AppStrings.content),
+                      ]),
+                      AppButton(
+                        key: const ValueKey('contact-send'),
+                        label: context.tr(AppStrings.send),
+                        icon: Icons.send_rounded,
+                        isLoading: state.maybeWhen(
+                          loading: () => true,
+                          orElse: () => false,
+                        ),
+                        onPressed: empty ? null : cubit.addContactUs,
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],

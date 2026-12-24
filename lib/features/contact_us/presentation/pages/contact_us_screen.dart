@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state.dart';
 import 'package:egy_akin/features/contact_us/presentation/widgets/contact_us_ui.dart';
 import 'package:egy_akin/features/contact_us/presentation/widgets/desktop/desktop_contact_us.dart';
@@ -103,7 +104,7 @@ class ContactUsScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 14.h),
                           CustomTextFormField(
-                            title: context.tr(AppStrings.content),
+                            title: '${context.tr(AppStrings.content)} *',
                             textInputType: TextInputType.multiline,
                             textInputAction: TextInputAction.newline,
                             minLines: 5,
@@ -142,9 +143,31 @@ class ContactUsScreen extends StatelessWidget {
                                     child: const CircularProgressIndicator(),
                                   ),
                                 ),
-                                orElse: () => CustomElevatedButton(
-                                  onPressed: cubit.addContactUs,
-                                  title: context.tr(AppStrings.send),
+                                orElse: () => ValueListenableBuilder<String>(
+                                  valueListenable: cubit.feedbackText,
+                                  builder: (context, text, _) {
+                                    final empty = text.trim().isEmpty;
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        NLMissingLine(
+                                          [
+                                            if (empty)
+                                              context.tr(AppStrings.content),
+                                          ],
+                                          padding: EdgeInsets.only(
+                                            bottom: 8.h,
+                                          ),
+                                        ),
+                                        CustomElevatedButton(
+                                          isDisable: empty,
+                                          onPressed: cubit.addContactUs,
+                                          title: context.tr(AppStrings.send),
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
                               );
                             },

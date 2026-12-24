@@ -337,6 +337,7 @@ void main() {
         find.byKey(const ValueKey('query-answer-text')),
         'It is 2.1, fixed.',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('query-answer-send')));
       await tester.pumpAndSettle();
       expect(api.replies, ['31=It is 2.1, fixed.']);

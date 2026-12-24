@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_poll_screen.dart';
@@ -1849,6 +1850,7 @@ class _StudioDock extends StatelessWidget {
 
             // A case keeps its words only: no pictures, no poll of its own.
             final isCase = feed?.casePost?.isCase ?? false;
+            final ready = cubit.hasSomethingToPost;
             if (feed != null && feed!.poll != null && !isCase) {
               if (isKeyboardVisible) {
                 return Column(
@@ -2022,15 +2024,33 @@ class _StudioDock extends StatelessWidget {
                                   ],
                                 ),
                                 SizedBox(height: 12.h),
+                                if (!ready && !isUploadPostLoading)
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: NLMissingLine(
+                                      [
+                                        context.tr(
+                                          isCase || hasPoll
+                                              ? AppStrings.content
+                                              : 'Text or a photo',
+                                        ),
+                                      ],
+                                      padding: EdgeInsets.only(bottom: 8.h),
+                                    ),
+                                  ),
                                 SizedBox(
                                   width: double.infinity,
                                   height: 40.h,
                                   child: Material(
-                                    color: palette.cta,
+                                    color: ready || isUploadPostLoading
+                                        ? palette.cta
+                                        : context.nl.segmentTrack,
                                     borderRadius: BorderRadius.circular(12.r),
                                     child: InkWell(
-                                      onTap:
-                                          isUploadPostLoading ? null : onSubmit,
+                                      key: const ValueKey('composer-submit'),
+                                      onTap: isUploadPostLoading || !ready
+                                          ? null
+                                          : onSubmit,
                                       borderRadius: BorderRadius.circular(12.r),
                                       child: Center(
                                         child: isUploadPostLoading
@@ -2074,7 +2094,9 @@ class _StudioDock extends StatelessWidget {
                                                   Icon(
                                                     Icons.send_rounded,
                                                     size: 15.sp,
-                                                    color: Colors.white,
+                                                    color: ready
+                                                        ? Colors.white
+                                                        : context.nl.muted,
                                                   ),
                                                   SizedBox(width: 6.w),
                                                   Text(
@@ -2087,7 +2109,9 @@ class _StudioDock extends StatelessWidget {
                                                       fontSize: 12.sp,
                                                       fontWeight:
                                                           FontWeight.w700,
-                                                      color: Colors.white,
+                                                      color: ready
+                                                        ? Colors.white
+                                                        : context.nl.muted,
                                                       letterSpacing: -0.2,
                                             ),
                                           ),

@@ -97,14 +97,20 @@ void main() {
     expect(find.text(AppStrings.deletionPostComments), findsNothing);
     expect(find.text('9'), findsNothing);
 
+    // Off until both are given, and it says which one is left.
+    expect(
+      find.text('Still needed: Password, Your confirmation'),
+      findsOneWidget,
+    );
     await tap(tester, _button);
-    expect(find.text(AppStrings.deleteAccountPasswordMissing), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'secret');
+    await tester.pump();
+    expect(find.text('Still needed: Your confirmation'), findsOneWidget);
     await tap(tester, _button);
-    expect(find.text(AppStrings.deleteAccountConfirmMissing), findsOneWidget);
     expect(api.sent, isEmpty);
 
     await tap(tester, _box);
+    expect(find.textContaining('Still needed'), findsNothing);
     await tap(tester, _button);
     expect(api.sent, [('secret', null)]);
     expect(left, [true]);

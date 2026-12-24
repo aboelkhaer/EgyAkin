@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 
+import '../../../../app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 import '../widgets/desktop/desktop_poll_form.dart';
 
@@ -87,6 +88,13 @@ class _CreatePollScreenState extends State<CreatePollScreen>
       _optionControllers.removeAt(index).dispose();
     });
   }
+
+  /// The options still without text; the question is optional.
+  List<String> _missing(BuildContext context) => [
+        for (final (i, option) in _optionControllers.indexed)
+          if (option.text.trim().isEmpty)
+            '${context.tr(AppStrings.option)} ${i + 1}',
+      ];
 
   void _submitPoll() {
     if (!_formKey.currentState!.validate()) return;
@@ -350,10 +358,14 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                           ),
                         ),
                         if (!isKeyboardVisible)
-                          _PollDock(
-                            palette: palette,
-                            isEditing: _isEditing,
-                            onSubmit: _submitPoll,
+                          ListenableBuilder(
+                            listenable: Listenable.merge(_optionControllers),
+                            builder: (context, _) => _PollDock(
+                              palette: palette,
+                              isEditing: _isEditing,
+                              missing: _missing(context),
+                              onSubmit: _submitPoll,
+                            ),
                           ),
                       ],
                     ),
@@ -716,7 +728,7 @@ class _OptionRow extends StatelessWidget {
                 height: 1.2,
               ),
               decoration: InputDecoration(
-                hintText: optionLabel,
+                hintText: '$optionLabel *',
                 hintStyle: TextStyle(
                   fontSize: 12.sp,
                   color: palette.muted,
@@ -940,16 +952,19 @@ class _SettingToggle extends StatelessWidget {
 class _PollDock extends StatelessWidget {
   final _PollPalette palette;
   final bool isEditing;
+  final List<String> missing;
   final VoidCallback onSubmit;
 
   const _PollDock({
     required this.palette,
     required this.isEditing,
+    required this.missing,
     required this.onSubmit,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ink = missing.isEmpty ? Colors.white : context.nl.muted;
     return Container(
       decoration: BoxDecoration(
         color: palette.sheet.withOpacity(0.96),
@@ -972,14 +987,21 @@ class _PollDock extends StatelessWidget {
         minimum: EdgeInsets.only(bottom: 10.h),
         child: Padding(
           padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
-          child: SizedBox(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLMissingLine(missing, padding: EdgeInsets.only(bottom: 8.h)),
+              SizedBox(
             width: double.infinity,
             height: 40.h,
             child: Material(
-              color: palette.cta,
+              color:
+                  missing.isEmpty ? palette.cta : context.nl.segmentTrack,
               borderRadius: BorderRadius.circular(12.r),
               child: InkWell(
-                onTap: onSubmit,
+                key: const ValueKey('poll-submit'),
+                onTap: missing.isEmpty ? onSubmit : null,
                 borderRadius: BorderRadius.circular(12.r),
                 child: Center(
                   child: Row(
@@ -988,7 +1010,7 @@ class _PollDock extends StatelessWidget {
                       Icon(
                         Icons.check_rounded,
                         size: 16.sp,
-                        color: Colors.white,
+                        color: ink,
                       ),
                       SizedBox(width: 6.w),
                       Text(
@@ -998,7 +1020,7 @@ class _PollDock extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: ink,
                         ),
                       ),
                     ],
@@ -1006,6 +1028,8 @@ class _PollDock extends StatelessWidget {
                 ),
               ),
             ),
+              ),
+            ],
           ),
         ),
       ),

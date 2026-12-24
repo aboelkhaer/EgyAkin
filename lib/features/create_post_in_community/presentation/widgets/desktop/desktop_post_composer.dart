@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
@@ -255,6 +256,14 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                   style: AppText.secondary.copyWith(color: t.muted),
                 ),
               ),
+              if (!publishing && !cubit.hasSomethingToPost)
+                NLMissingLine([
+                  context.tr(
+                    widget.textOnly || hasPoll
+                        ? AppStrings.content
+                        : 'Text or a photo',
+                  ),
+                ]),
               AppButton.secondary(
                 label: context.tr(AppStrings.cancel),
                 onPressed: widget.onCancel,
@@ -269,7 +278,9 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                       : (widget.isEdit ? AppStrings.save : AppStrings.addPost),
                 ),
                 isLoading: publishing,
-                onPressed: picking ? null : widget.onSubmit,
+                onPressed: picking || !cubit.hasSomethingToPost
+                    ? null
+                    : widget.onSubmit,
               ),
             ],
           ),

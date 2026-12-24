@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
+import 'nl_required.dart';
 
 /// Main action. Shows a spinner and [loadingLabel] while [loading]; taps are
-/// ignored then.
+/// ignored then. Off (no [onPressed], or something is [missing]) it is flat
+/// and grey, so it never looks ready when it is not.
 class NLPrimaryButton extends StatelessWidget {
   const NLPrimaryButton({
     super.key,
@@ -16,11 +18,18 @@ class NLPrimaryButton extends StatelessWidget {
     this.expand = true,
     this.fontSize = 17,
     this.destructive = false,
+    this.missing = const [],
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
+
+  /// Required fields still empty, as the form labels them. The button stays
+  /// off and names them above itself until the list is empty.
+  final List<String> missing;
+
+  bool get enabled => onPressed != null && !loading && missing.isEmpty;
 
   /// Delete, block, remove: solid darker red instead of the wine gradient.
   final bool destructive;
@@ -37,6 +46,8 @@ class NLPrimaryButton extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final text = loading ? (loadingLabel ?? label) : label;
+    final off = !enabled && !loading;
+    final ink = off ? c.muted : c.onPrimary;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -58,19 +69,19 @@ class NLPrimaryButton extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: type.button.copyWith(fontSize: fontSize, color: c.onPrimary),
+            style: type.button.copyWith(fontSize: fontSize, color: ink),
           ),
         ),
         if (arrow && !loading) ...[
           const SizedBox(width: 10),
-          Icon(Icons.arrow_forward_rounded, size: 20, color: c.onPrimary),
+          Icon(Icons.arrow_forward_rounded, size: 20, color: ink),
         ],
       ],
     );
 
-    return Semantics(
+    final button = Semantics(
       button: true,
-      enabled: onPressed != null && !loading,
+      enabled: enabled,
       label: text,
       excludeSemantics: true,
       child: SizedBox(
@@ -85,11 +96,13 @@ class NLPrimaryButton extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Ink(
               // Wine black shaded towards the brand red.
-              decoration: destructive
+              decoration: off
+                  ? BoxDecoration(color: c.segmentTrack)
+                  : destructive
                   ? BoxDecoration(color: c.destructive)
                   : BoxDecoration(gradient: c.primaryGradient),
               child: InkWell(
-                onTap: loading ? null : onPressed,
+                onTap: enabled ? onPressed : null,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Center(child: content),
@@ -99,6 +112,17 @@ class NLPrimaryButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (loading || missing.isEmpty) return button;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: expand
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
+      children: [
+        NLMissingLine(missing, padding: const EdgeInsets.only(bottom: 8)),
+        button,
+      ],
     );
   }
 }

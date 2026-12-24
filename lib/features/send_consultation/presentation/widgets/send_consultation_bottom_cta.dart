@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -95,16 +96,19 @@ class SendConsultationBottomCta extends StatelessWidget {
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: onPressed,
+                    onTap: hasSelection ? onPressed : null,
                     borderRadius: BorderRadius.circular(14.r),
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14.r),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: AppColors.brandGradientColors(context),
-                        ),
+                        color: hasSelection ? null : context.nl.segmentTrack,
+                        gradient: hasSelection
+                            ? LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: AppColors.brandGradientColors(context),
+                              )
+                            : null,
                       ),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -119,7 +123,7 @@ class SendConsultationBottomCta extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: hasSelection ? Colors.white : context.nl.muted,
                               ),
                             ),
                             SizedBox(width: 6.w),
@@ -133,7 +137,7 @@ class SendConsultationBottomCta extends StatelessWidget {
                               child: Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 14.sp,
-                                color: Colors.white,
+                                color: hasSelection ? Colors.white : context.nl.muted,
                                 textDirection: Directionality.of(context),
                               ),
                             ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_input.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
@@ -87,9 +88,28 @@ class GfrCalculatorScreen extends StatelessWidget {
                     SizedBox(height: 12.h),
                     _PatientInputsSection(cubit: cubit),
                     SizedBox(height: 20.h),
-                    CustomElevatedButton(
-                      onPressed: () => cubit.calculateGFR(context),
-                      title: context.tr(AppStrings.calculate),
+                    BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
+                      builder: (context, _) => ListenableBuilder(
+                        listenable: cubit.typed,
+                        builder: (context, _) {
+                          final missing = cubit.missingInputs(context);
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              NLMissingLine(
+                                missing,
+                                padding: EdgeInsets.only(bottom: 8.h),
+                              ),
+                              CustomElevatedButton(
+                                key: const ValueKey('gfr-calculate'),
+                                isDisable: missing.isNotEmpty,
+                                onPressed: () => cubit.calculateGFR(context),
+                                title: context.tr(AppStrings.calculate),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                     SizedBox(height: 24.h),
                     BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
@@ -229,7 +249,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                       Expanded(
                         child: CustomTextFormField(
                           fillColor: GfrCalculatorTheme.of(context).inputFill,
-                          title: cubit.creatinineFieldTitle(context),
+                          title: '${cubit.creatinineFieldTitle(context)} *',
+                          initialValue: cubit.creatinineForm,
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -243,7 +264,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                       Expanded(
                         child: CustomTextFormField(
                           fillColor: GfrCalculatorTheme.of(context).inputFill,
-                          title: context.tr(AppStrings.cystatinCMgL),
+                          title: '${context.tr(AppStrings.cystatinCMgL)} *',
+                          initialValue: cubit.cystatinForm,
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
@@ -258,7 +280,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                 else if (cubit.showNkfCreatinineField)
                   CustomTextFormField(
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
-                    title: cubit.creatinineFieldTitle(context),
+                    title: '${cubit.creatinineFieldTitle(context)} *',
+                    initialValue: cubit.creatinineForm,
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -270,7 +293,8 @@ class _NkfBiomarkerSection extends StatelessWidget {
                 else
                   CustomTextFormField(
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
-                    title: context.tr(AppStrings.cystatinCMgL),
+                    title: '${context.tr(AppStrings.cystatinCMgL)} *',
+                    initialValue: cubit.cystatinForm,
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -311,7 +335,8 @@ class _SobhFieldsSection extends StatelessWidget {
               Expanded(
                 child: CustomTextFormField(
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
-                  title: context.tr(AppStrings.heightCm),
+                  title: '${context.tr(AppStrings.heightCm)} *',
+                  initialValue: cubit.heightForm,
                   textInputType: TextInputType.number,
                   inputFormatters: gfrDecimalInputFormatters,
                   validator: (value) =>
@@ -323,7 +348,8 @@ class _SobhFieldsSection extends StatelessWidget {
               Expanded(
                 child: CustomTextFormField(
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
-                  title: context.tr(AppStrings.weightKg),
+                  title: '${context.tr(AppStrings.weightKg)} *',
+                  initialValue: cubit.weightForm,
                   textInputType: TextInputType.number,
                   inputFormatters: gfrDecimalInputFormatters,
                   validator: (value) =>
@@ -431,7 +457,8 @@ class _PatientInputsSection extends StatelessWidget {
                   SizedBox(height: 14.h),
                   CustomTextFormField(
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
-                    title: context.tr(AppStrings.age),
+                    title: '${context.tr(AppStrings.age)} *',
+                    initialValue: cubit.ageForm,
                     textInputType: TextInputType.number,
                     inputFormatters: gfrAgeInputFormatters,
                     validator: (value) =>
@@ -456,7 +483,8 @@ class _PatientInputsSection extends StatelessWidget {
                     SizedBox(height: 10.h),
                     CustomTextFormField(
                       fillColor: GfrCalculatorTheme.of(context).inputFill,
-                      title: cubit.creatinineFieldTitle(context),
+                      title: '${cubit.creatinineFieldTitle(context)} *',
+                      initialValue: cubit.creatinineForm,
                       textInputType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),

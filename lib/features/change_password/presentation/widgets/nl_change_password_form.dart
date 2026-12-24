@@ -64,6 +64,7 @@ class _NLChangePasswordFormState extends State<NLChangePasswordForm> {
                 NLTextField(
                   key: const ValueKey('old-password'),
                   label: context.tr(AppStrings.nlCurrentPassword),
+                  required: true,
                   keyboardType: TextInputType.visiblePassword,
                   obscureText: true,
                   showObscureToggle: true,
@@ -74,12 +75,14 @@ class _NLChangePasswordFormState extends State<NLChangePasswordForm> {
                         value!,
                         context,
                       ),
-                  onChanged: (value) => cubit.oldPassword = value,
+                  onChanged: (value) =>
+                      setState(() => cubit.oldPassword = value),
                 ),
                 const SizedBox(height: 16),
                 NLTextField(
                   key: const ValueKey('new-password'),
                   label: context.tr(AppStrings.nlNewPassword),
+                  required: true,
                   controller: cubit.newPasswordController,
                   keyboardType: TextInputType.visiblePassword,
                   obscureText: true,
@@ -117,12 +120,21 @@ class _NLChangePasswordFormState extends State<NLChangePasswordForm> {
                     icon: Icons.warning_amber_rounded,
                   ),
                 const SizedBox(height: 24),
-                NLPrimaryButton(
-                  key: const ValueKey('change-password-save'),
-                  label: context.tr(AppStrings.save),
-                  loadingLabel: context.tr(AppStrings.nlSaving),
-                  loading: loading,
-                  onPressed: submit,
+                ListenableBuilder(
+                  listenable: cubit.newPasswordController,
+                  builder: (context, _) => NLPrimaryButton(
+                    key: const ValueKey('change-password-save'),
+                    label: context.tr(AppStrings.save),
+                    loadingLabel: context.tr(AppStrings.nlSaving),
+                    loading: loading,
+                    missing: [
+                      if (cubit.oldPassword.isEmpty)
+                        context.tr(AppStrings.nlCurrentPassword),
+                      if (cubit.newPasswordController.text.isEmpty)
+                        context.tr(AppStrings.nlNewPassword),
+                    ],
+                    onPressed: submit,
+                  ),
                 ),
               ],
             ),

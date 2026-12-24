@@ -58,7 +58,11 @@ void main() {
     await tester.tap(find.text('MDRD (2006)'));
     await tester.pump();
     await tester.enterText(find.byKey(const ValueKey('gfr-creatinine')), '1.9');
+    await tester.pump();
+    expect(find.text('Still needed: Age'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('gfr-age')), '54');
+    await tester.pump();
+    expect(find.textContaining('Still needed'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('gfr-calculate')));
     await tester.pumpAndSettle();
 

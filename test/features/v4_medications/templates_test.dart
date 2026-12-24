@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('template-save')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('template-error')), findsOneWidget);
+    expect(find.textContaining('Still needed'), findsOneWidget);
     expect(api.lastCreate, isNull);
     await tester.enterText(
       find.descendant(

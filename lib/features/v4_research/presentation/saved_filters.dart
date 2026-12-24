@@ -35,7 +35,12 @@ class _FilterNameDialogState extends State<_FilterNameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => NLDialog(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _name,
+    builder: (context, _) => _dialog(context),
+  );
+
+  Widget _dialog(BuildContext context) => NLDialog(
     title: context.tr(
       widget.initial == null ? 'Save this filter' : 'Rename filter',
     ),
@@ -43,6 +48,7 @@ class _FilterNameDialogState extends State<_FilterNameDialog> {
     primaryLabel: context.tr('Save'),
     primaryKey: const ValueKey('filter-name-save'),
     onPrimary: _done,
+    missing: [if (_name.text.trim().isEmpty) context.tr('Name')],
     secondaryLabel: context.tr('Cancel'),
     onSecondary: () => Navigator.of(context).pop(),
     child: TextField(
@@ -52,7 +58,7 @@ class _FilterNameDialogState extends State<_FilterNameDialog> {
       maxLength: 60,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _done(),
-      decoration: InputDecoration(hintText: context.tr('Name')),
+      decoration: InputDecoration(hintText: '${context.tr('Name')} *'),
     ),
   );
 }

@@ -49,6 +49,7 @@ class DesktopDoctorPicker extends StatelessWidget {
     required this.onRemove,
     required this.onRemoveEmail,
     required this.onOpenDoctor,
+    this.canSubmit = true,
     required this.submitLabel,
     required this.onSubmit,
     required this.onCancel,
@@ -76,6 +77,9 @@ class DesktopDoctorPicker extends StatelessWidget {
   final ValueChanged<DoctorModelInConsultationModelResponse> onRemove;
   final ValueChanged<String> onRemoveEmail;
   final ValueChanged<DoctorModelInConsultationModelResponse> onOpenDoctor;
+
+  /// A doctor or an email is picked; the button waits for one.
+  final bool canSubmit;
   final String submitLabel;
   final VoidCallback onSubmit;
   final VoidCallback onCancel;
@@ -312,9 +316,15 @@ class DesktopDoctorPicker extends StatelessWidget {
             ),
             child: Wrap(
               alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 10,
               runSpacing: AppSpace.sm,
               children: [
+                if (!canSubmit && !isSending)
+                  Text(
+                    context.tr(AppStrings.chooseAtLeastOneDoctor),
+                    style: AppText.secondary.copyWith(color: t.muted),
+                  ),
                 AppButton.secondary(
                   label: context.tr(AppStrings.cancel),
                   onPressed: onCancel,
@@ -323,7 +333,7 @@ class DesktopDoctorPicker extends StatelessWidget {
                   key: const ValueKey('picker-submit'),
                   label: submitLabel,
                   isLoading: isSending,
-                  onPressed: onSubmit,
+                  onPressed: canSubmit ? onSubmit : null,
                 ),
               ],
             ),

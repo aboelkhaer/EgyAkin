@@ -460,9 +460,13 @@ class _EnrolSheetState extends State<EnrolSheet> {
     final type = context.nlType;
     final s = _study;
     final e = _eligibility;
-    Widget title(String t) => Padding(
+    Widget title(String t, {bool required = false}) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(t, style: type.small.copyWith(color: c.muted)),
+      child: NLFieldLabel(
+        t,
+        required: required,
+        style: type.small.copyWith(color: c.muted),
+      ),
     );
     return SingleChildScrollView(
       key: const ValueKey('enrol-sheet'),
@@ -478,7 +482,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
               color: c.text,
             ),
           ),
-          title(context.tr('Study')),
+          title(context.tr('Study'), required: true),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -530,8 +534,9 @@ class _EnrolSheetState extends State<EnrolSheet> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               onChanged: (v) => setState(() => _consent = v ?? false),
-              title: Text(
+              title: NLFieldLabel(
                 context.tr('The patient consented to this study.'),
+                required: s.consentRequired,
                 style: type.body.copyWith(color: c.text),
               ),
             ),
@@ -560,12 +565,15 @@ class _EnrolSheetState extends State<EnrolSheet> {
             label: context.tr(_confirmAnyway ? 'Enrol anyway' : 'Enrol'),
             arrow: false,
             loading: _sending,
-            onPressed:
-                s == null ||
-                    e?.alreadyEnrolled == true ||
-                    (s.consentRequired && !_consent) ||
-                    _checking ||
-                    _sending
+            missing: [
+              if (s == null)
+                context.tr('Study')
+              else if (s.consentRequired &&
+                  !_consent &&
+                  e?.alreadyEnrolled != true)
+                context.tr('Consent'),
+            ],
+            onPressed: e?.alreadyEnrolled == true || _checking || _sending
                 ? null
                 : _enrol,
           ),
@@ -736,7 +744,9 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             onChanged: (_) => setState(() {}),
             minLines: 2,
             maxLines: 4,
-            decoration: InputDecoration(hintText: context.tr('Reason')),
+            decoration: InputDecoration(
+              hintText: '${context.tr('Reason')} *',
+            ),
           ),
           SwitchListTile.adaptive(
             key: const ValueKey('withdraw-keep-data'),
@@ -769,7 +779,10 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
             arrow: false,
             destructive: true,
             loading: _sending,
-            onPressed: _sending || _reason.text.trim().isEmpty ? null : _send,
+            missing: [
+              if (_reason.text.trim().isEmpty) context.tr('Reason'),
+            ],
+            onPressed: _send,
           ),
         ],
       ),

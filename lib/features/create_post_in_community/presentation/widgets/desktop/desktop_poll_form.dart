@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Create or edit a poll, as a dialog over the post composer.
@@ -30,6 +31,13 @@ class DesktopPollForm extends StatelessWidget {
   final ValueChanged<bool> onAllowMultipleChoices;
   final VoidCallback onSubmit;
 
+  /// The options still without text; the question is optional.
+  List<String> _missing(BuildContext context) => [
+    for (final (i, option) in options.indexed)
+      if (option.text.trim().isEmpty)
+        '${context.tr(AppStrings.option)} ${i + 1}',
+  ];
+
   static const double width = 560;
   static const int maxOptions = 6;
   static const int maxOptionLength = 60;
@@ -46,12 +54,15 @@ class DesktopPollForm extends StatelessWidget {
             label: context.tr(AppStrings.cancel),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
-          AppButton(
-            key: const ValueKey('poll-submit'),
-            label: context.tr(
-              isEditing ? AppStrings.save : AppStrings.createPoll,
+          ListenableBuilder(
+            listenable: Listenable.merge(options),
+            builder: (context, _) => AppButton(
+              key: const ValueKey('poll-submit'),
+              label: context.tr(
+                isEditing ? AppStrings.save : AppStrings.createPoll,
+              ),
+              onPressed: _missing(context).isEmpty ? onSubmit : null,
             ),
-            onPressed: onSubmit,
           ),
         ],
         child: Column(
@@ -120,6 +131,13 @@ class DesktopPollForm extends StatelessWidget {
               allowMultipleChoices,
               onAllowMultipleChoices,
             ),
+            ListenableBuilder(
+              listenable: Listenable.merge(options),
+              builder: (context, _) => NLMissingLine(
+                _missing(context),
+                padding: const EdgeInsets.only(top: AppSpace.md),
+              ),
+            ),
           ],
         ),
       ),
@@ -152,7 +170,7 @@ class DesktopPollForm extends StatelessWidget {
         Expanded(
           child: CustomTextFormField(
             key: ValueKey('poll-option-$i'),
-            title: '${context.tr(AppStrings.option)} ${i + 1}',
+            title: '${context.tr(AppStrings.option)} ${i + 1} *',
             textFormFieldController: options[i],
             textInputType: TextInputType.text,
             maxLength: maxOptionLength,

@@ -415,6 +415,7 @@ class _CenterPickerState extends State<CenterPicker> {
             NLTextField(
               key: const ValueKey('center-request-name'),
               label: context.tr('Center name'),
+              required: true,
               initialValue: _name,
               onChanged: (v) => setState(() => _name = v),
             ),
@@ -465,7 +466,13 @@ class _CenterPickerState extends State<CenterPicker> {
               label: context.tr('Send request'),
               arrow: false,
               loading: _saving,
-              onPressed: _name.trim().length < 3 || _saving ? null : _request,
+              missing: [
+                if (_name.trim().isEmpty)
+                  context.tr('Center name')
+                else if (_name.trim().length < 3)
+                  nlAtLeast(context, context.tr('Center name'), 3),
+              ],
+              onPressed: _request,
             ),
           ],
         ],

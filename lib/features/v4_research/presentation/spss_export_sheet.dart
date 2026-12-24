@@ -281,9 +281,10 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
               label: context.tr('Build'),
               loading: _building,
               loadingLabel: context.tr('Building…'),
-              onPressed: _building || (_pickSections && _picked.isEmpty)
-                  ? null
-                  : _build,
+              missing: [
+                if (_pickSections && _picked.isEmpty) context.tr('Sections'),
+              ],
+              onPressed: _build,
             ),
           ],
         ],

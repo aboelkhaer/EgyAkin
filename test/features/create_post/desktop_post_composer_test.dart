@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -59,6 +60,21 @@ void main() {
     await tester.pump();
     expect(cubit.postContent, 'AKI case');
     expect(find.text('8 / 3000'), findsOneWidget);
+
+    // Publish follows the words, a blank of the same length included.
+    AppButton publish() => tester.widget<AppButton>(
+      find.byKey(const ValueKey('composer-submit')),
+    );
+    expect(publish().onPressed, isNotNull);
+    await tester.enterText(find.byKey(const ValueKey('composer-text')), 'a');
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('composer-text')), ' ');
+    await tester.pump();
+    expect(publish().onPressed, isNull);
+    expect(find.text('Still needed: Text or a photo'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('composer-text')), 'b');
+    await tester.pump();
+    expect(publish().onPressed, isNotNull);
   }, variant: _widths);
 
   testWidgets('a poll is made in a dialog and replaces the photo tools', (
@@ -75,10 +91,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('poll-option-2')), findsOneWidget);
 
-    // Empty options don't submit.
+    // Empty options don't submit; the question is optional.
+    expect(
+      find.text('Still needed: Option 1, Option 2, Option 3'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('poll-submit')));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.pleaseEnterAnOption), findsNWidgets(3));
+    expect(find.byKey(const ValueKey('poll-submit')), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('poll-question')),
@@ -90,6 +110,8 @@ void main() {
         'Choice $i',
       );
     }
+    await tester.pump();
+    expect(find.textContaining('Still needed: Option'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('poll-submit')));
     await tester.pumpAndSettle();
 

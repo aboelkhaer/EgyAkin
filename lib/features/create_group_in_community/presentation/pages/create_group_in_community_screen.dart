@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/cubit/create_group_in_community_state.dart';
@@ -35,9 +36,11 @@ class _CreateGroupInCommunityScreenState
   void initState() {
     super.initState();
     if (widget.isCreateNewGroup == false) {
-      context
-          .read<CreateGroupInCommunityCubit>()
-          .addEditableGroupModel(widget.groupModel!);
+      // What the form shows is what is sent, touched or not.
+      context.read<CreateGroupInCommunityCubit>()
+        ..groupHeaderText = widget.groupModel!.name ?? ''
+        ..groupDescriptionText = widget.groupModel!.description ?? ''
+        ..addEditableGroupModel(widget.groupModel!);
       _parseGroupPrivacy(widget.groupModel!.privacy, context);
     }
     _intro = AnimationController(
@@ -65,6 +68,17 @@ class _CreateGroupInCommunityScreenState
     _intro.dispose();
     super.dispose();
   }
+
+  /// What the group still needs: a title, and both images for a new one.
+  List<String> _missing(CreateGroupInCommunityCubit cubit) => [
+        if (cubit.groupHeaderText.trim().isEmpty) context.tr(AppStrings.title),
+        if (widget.isCreateNewGroup) ...[
+          if (cubit.imagePickedForGroupHeader == null)
+            context.tr(AppStrings.coverImage),
+          if (cubit.imagePickedForGroupImage == null)
+            context.tr(AppStrings.groupImage),
+        ],
+      ];
 
   Future<void> _submit(CreateGroupInCommunityCubit cubit) async {
     if (!await Agreements.ensure(context, Agreement.communityRules) ||
@@ -174,7 +188,9 @@ class _CreateGroupInCommunityScreenState
               isPickingCover: pickingCover,
               isPickingImage: pickingImage,
               isSubmitting: submitting,
-              onTitleChanged: (value) => cubit.groupHeaderText = value,
+              missing: _missing(cubit),
+              onTitleChanged: (value) =>
+                  setState(() => cubit.groupHeaderText = value),
               onDescriptionChanged: (value) =>
                   cubit.groupDescriptionText = value,
               onPrivacyChanged: cubit.setPrivacy,
@@ -549,6 +565,34 @@ class _CreateGroupInCommunityScreenState
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      // The two pictures above carry no label.
+                                      if (widget.isCreateNewGroup)
+                                        Padding(
+                                          padding:
+                                              EdgeInsets.only(bottom: 12.h),
+                                          child: Wrap(
+                                            spacing: 14.w,
+                                            runSpacing: 4.h,
+                                            children: [
+                                              for (final label in const [
+                                                AppStrings.coverImage,
+                                                AppStrings.groupImage,
+                                              ])
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Flexible(
+                                                      child: NLFieldLabel(
+                                                        context.tr(label),
+                                                        required: true,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                            ],
+                                          ),
+                                        ),
                                       FadeInUp(
                                         from: 10,
                                         duration:
@@ -561,7 +605,7 @@ class _CreateGroupInCommunityScreenState
                                               HomeDashboardDecor.card(isDark),
                                           child: CustomTextFormField(
                                             title:
-                                                context.tr(AppStrings.title),
+                                                '${context.tr(AppStrings.title)} *',
                                             textInputType: TextInputType.text,
                                             fillColor: HomeDashboardColors
                                                 .surfaceBg(isDark),
@@ -571,7 +615,10 @@ class _CreateGroupInCommunityScreenState
                                                     : widget.groupModel!.name,
                                             validator: (_) => null,
                                             onChanged: (value) {
-                                              cubit.groupHeaderText = value;
+                                              setState(
+                                                () => cubit.groupHeaderText =
+                                                    value,
+                                              );
                                             },
                                           ),
                                         ),
@@ -699,18 +746,33 @@ class _CreateGroupInCommunityScreenState
                         top: false,
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-                          child: SizedBox(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (!submitting)
+                                NLMissingLine(
+                                  _missing(cubit),
+                                  padding: EdgeInsets.only(bottom: 8.h),
+                                ),
+                              SizedBox(
                             width: double.infinity,
                             height: 38.h,
                             child: ElevatedButton(
+                              key: const ValueKey('group-submit'),
                               onPressed:
-                                  submitting ? null : () => _submit(cubit),
+                                  submitting || _missing(cubit).isNotEmpty
+                                      ? null
+                                      : () => _submit(cubit),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primary,
-                                disabledBackgroundColor:
-                                    primary.withOpacity(0.7),
+                                disabledBackgroundColor: submitting
+                                    ? primary.withOpacity(0.7)
+                                    : context.nl.segmentTrack,
                                 foregroundColor: Colors.white,
-                                disabledForegroundColor: Colors.white,
+                                disabledForegroundColor: submitting
+                                    ? Colors.white
+                                    : context.nl.muted,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14.r),
@@ -754,6 +816,8 @@ class _CreateGroupInCommunityScreenState
                                       ),
                                     ),
                             ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

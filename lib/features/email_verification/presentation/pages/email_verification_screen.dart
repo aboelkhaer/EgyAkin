@@ -102,8 +102,9 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
       email: widget.currentDoctorModel.email ?? '',
       codeField: _CodeFields(
         cubit: cubit,
-        onPinChanged: (i, v) => _updatePin(cubit, i, v),
+        onPinChanged: (i, v) => setState(() => _updatePin(cubit, i, v)),
       ),
+      codeComplete: cubit.isOTPDone,
       isSendingCode: isLoading && !cubit.isConfirmingOtp && !cubit.isOTPDone,
       isConfirming: cubit.isConfirmingOtp || (isLoading && cubit.isOTPDone),
       canResend: state.maybeWhen(

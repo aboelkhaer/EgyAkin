@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart' show Either, Right;
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/add_doctors_for_consultation_usecase.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/get_members_for_consultation_usecase.dart';
@@ -101,10 +102,15 @@ void main() {
     expect(search.groupId, '3');
     expect(find.text('Internal Medicine · a.fouad@example.com'), findsOneWidget);
 
+    AppButton submit() => tester.widget<AppButton>(
+      find.byKey(const ValueKey('picker-submit')),
+    );
+    expect(submit().onPressed, isNull);
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
     expect(cubit.doctorsChecked.single.id, 1);
     expect(find.byKey(const ValueKey('chip-1')), findsOneWidget);
+    expect(submit().onPressed, isNotNull);
 
     await tester.tap(find.byKey(const ValueKey('picker-submit')));
     await tester.pumpAndSettle();

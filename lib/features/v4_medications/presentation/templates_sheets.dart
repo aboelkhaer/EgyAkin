@@ -388,6 +388,7 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
           NLTextField(
             key: const ValueKey('template-name'),
             label: context.tr('Template name'),
+            required: true,
             controller: _name,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _save(),
@@ -410,11 +411,17 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
               style: type.small.copyWith(color: c.danger),
             ),
           const SizedBox(height: 12),
-          NLPrimaryButton(
-            key: const ValueKey('template-save'),
-            label: context.tr('Save'),
-            loading: _saving,
-            onPressed: _saving ? null : _save,
+          ListenableBuilder(
+            listenable: _name,
+            builder: (context, _) => NLPrimaryButton(
+              key: const ValueKey('template-save'),
+              label: context.tr('Save'),
+              loading: _saving,
+              missing: [
+                if (_name.text.trim().isEmpty) context.tr('Template name'),
+              ],
+              onPressed: _save,
+            ),
           ),
         ],
       ),

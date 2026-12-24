@@ -770,6 +770,7 @@ class _EmailSheetState extends State<_EmailSheet> {
           NLTextField(
             key: const ValueKey('report-email-to'),
             label: context.tr('Email'),
+            required: true,
             controller: _to,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.send,
@@ -786,10 +787,15 @@ class _EmailSheetState extends State<_EmailSheet> {
               ),
             ),
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('report-email-send'),
-            label: context.tr('Send'),
-            onPressed: _sending ? null : _send,
+          ListenableBuilder(
+            listenable: _to,
+            builder: (context, _) => NLPrimaryButton(
+              key: const ValueKey('report-email-send'),
+              label: context.tr('Send'),
+              loading: _sending,
+              missing: [if (_to.text.trim().isEmpty) context.tr('Email')],
+              onPressed: _send,
+            ),
           ),
         ],
       ),

@@ -32,7 +32,6 @@ class _ReportSheetState extends State<ReportSheet> {
   List<ReportReason>? _reasons;
   ReportReason? _chosen;
   bool _sending = false;
-  bool _noteMissing = false;
   String? _error;
 
   /// The server's thank-you message, once the report is in.
@@ -103,15 +102,7 @@ class _ReportSheetState extends State<ReportSheet> {
 
   Future<void> _send() async {
     final reason = _chosen;
-    if (_sending) return;
-    if (reason == null) {
-      setState(() => _error = context.tr(AppStrings.reportReasonMissing));
-      return;
-    }
-    if (reason.noteRequired && _note.text.trim().isEmpty) {
-      setState(() => _noteMissing = true);
-      return;
-    }
+    if (_sending || reason == null) return;
     setState(() {
       _sending = true;
       _error = null;
@@ -205,6 +196,7 @@ class _ReportSheetState extends State<ReportSheet> {
       ),
       const SizedBox(height: 12),
       if (ready) ...[
+        NLFieldLabel(context.tr('Reason'), required: true),
         for (final reason in reasons)
           ChoiceRow(
             key: ValueKey('report-reason-${reason.key}'),
@@ -214,7 +206,6 @@ class _ReportSheetState extends State<ReportSheet> {
                 ? null
                 : () => setState(() {
                     _chosen = reason;
-                    _noteMissing = false;
                     _error = null;
                   }),
           ),
@@ -227,19 +218,11 @@ class _ReportSheetState extends State<ReportSheet> {
           maxLines: 4,
           maxLength: CommunityReportApi.noteMaxLength,
           style: type.small.copyWith(color: c.text),
-          onChanged: (_) {
-            if (_noteMissing) setState(() => _noteMissing = false);
-          },
           decoration: InputDecoration(
-            labelText: context.tr(
-              _chosen?.noteRequired == true
-                  ? AppStrings.reportNoteRequired
-                  : AppStrings.reportNoteOptional,
-            ),
+            labelText: _chosen?.noteRequired == true
+                ? '${context.tr(AppStrings.reportNoteRequired)} *'
+                : context.tr(AppStrings.reportNoteOptional),
             labelStyle: type.small.copyWith(color: c.muted),
-            errorText: _noteMissing
-                ? context.tr(AppStrings.reportNoteMissing)
-                : null,
             filled: true,
             fillColor: c.field,
             alignLabelWithHint: true,
@@ -266,13 +249,21 @@ class _ReportSheetState extends State<ReportSheet> {
       ],
       const SizedBox(height: 16),
       if (ready)
-        NLPrimaryButton(
-          key: const ValueKey('report-send'),
-          label: context.tr(AppStrings.sendReport),
-          arrow: false,
-          height: 50,
-          loading: _sending,
-          onPressed: _send,
+        ListenableBuilder(
+          listenable: _note,
+          builder: (context, _) => NLPrimaryButton(
+            key: const ValueKey('report-send'),
+            label: context.tr(AppStrings.sendReport),
+            arrow: false,
+            height: 50,
+            loading: _sending,
+            missing: [
+              if (_chosen == null) context.tr('Reason'),
+              if (_chosen?.noteRequired == true && _note.text.trim().isEmpty)
+                context.tr('Details'),
+            ],
+            onPressed: _send,
+          ),
         )
       else if (_error != null)
         NLSecondaryButton(

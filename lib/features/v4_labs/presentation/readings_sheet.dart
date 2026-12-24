@@ -439,6 +439,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
           SmartNumberField(
             questionId: 'reading-${o.id}',
             label: context.tr('Value'),
+            required: true,
             range: _lab.range,
             units: _lab.units,
             initialValue: _typedValue(o),
@@ -454,6 +455,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
           NLTextField(
             key: const ValueKey('reading-text'),
             label: context.tr('Value'),
+            required: true,
             initialValue: _typedValue(o),
             onChanged: (t) => setState(() => _value = t),
           ),
@@ -471,6 +473,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
           context,
           confirmKey: 'reading-save',
           label: context.tr('Save'),
+          missing: [if (_value.trim().isEmpty) context.tr('Value')],
           onConfirm: _valueIsValid ? () => _save(r) : null,
           onCancel: () => setState(() {
             _editing = null;
@@ -487,7 +490,10 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     required String label,
     required VoidCallback? onConfirm,
     required VoidCallback onCancel,
+    List<String> missing = const [],
   }) => Row(
+    // The buttons stay level under a "still needed" line.
+    crossAxisAlignment: CrossAxisAlignment.end,
     children: [
       Expanded(
         child: NLSecondaryButton(
@@ -503,6 +509,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
           label: label,
           arrow: false,
           loading: _busy,
+          missing: missing,
           onPressed: _busy ? null : onConfirm,
         ),
       ),

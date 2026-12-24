@@ -455,7 +455,13 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('filter-save')));
       await tester.tap(find.byKey(const ValueKey('filter-save')));
       await tester.pumpAndSettle();
+      // Save waits for a name.
+      expect(find.text('Still needed: Name'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('filter-name-save')));
+      await tester.pumpAndSettle();
+      expect(api.saved, isEmpty);
       await tester.enterText(find.byKey(const ValueKey('filter-name')), 'AKI');
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('filter-name-save')));
       await tester.pumpAndSettle();
       expect(api.saved, [
@@ -473,6 +479,7 @@ void main() {
         find.byKey(const ValueKey('filter-name')),
         'CKD late',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('filter-name-save')));
       await tester.pumpAndSettle();
       expect(api.renamed, ['5=CKD late']);

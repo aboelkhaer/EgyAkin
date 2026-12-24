@@ -37,6 +37,7 @@ class SmartNumberField extends StatefulWidget {
     required this.questionId,
     required this.label,
     required this.range,
+    this.required = false,
     this.onChanged,
     this.initialValue,
     this.serverMessage,
@@ -64,6 +65,9 @@ class SmartNumberField extends StatefulWidget {
 
   final String questionId;
   final String label;
+
+  /// Draws the red star after the label.
+  final bool required;
   final NumberRange range;
   final String? initialValue;
 
@@ -250,6 +254,7 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
         NLTextField(
           key: ValueKey('smart-number-${widget.questionId}'),
           label: widget.label,
+          required: widget.required,
           controller: _controller,
           enabled: widget.enabled,
           ltr: true,

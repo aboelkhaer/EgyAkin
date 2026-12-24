@@ -189,6 +189,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
               NLTextField(
                 key: const ValueKey('study-name'),
                 label: context.tr('Study title'),
+                required: true,
                 hint: context.tr('e.g. AKI outcomes thesis 2026'),
                 onChanged: (v) => setState(() => _name = v),
               ),
@@ -228,6 +229,16 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
             label: context.tr('Add to study'),
             loading: _saving,
             arrow: false,
+            missing: [
+              // While the list loads there is nothing to choose from.
+              if (studies != null)
+                if (!_creating && _selectedId == null)
+                  context.tr('Study')
+                else if (_creating && _name.trim().isEmpty)
+                  context.tr('Study title')
+                else if (_creating && _name.trim().length < 3)
+                  nlAtLeast(context, context.tr('Study title'), 3),
+            ],
             onPressed: _canSave ? _save : null,
           ),
         ],

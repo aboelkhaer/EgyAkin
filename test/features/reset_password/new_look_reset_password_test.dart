@@ -124,7 +124,11 @@ void main() {
 
   testWidgets('a bad email is not sent', (tester) async {
     final (cubit, send, _) = await _pump(tester);
+    // Empty: off, and it names what it waits for.
+    expect(find.text('Still needed: Email'), findsOneWidget);
     await tester.enterText(_input('nl-reset-email'), 'not-an-email');
+    await tester.pump();
+    expect(find.textContaining('Still needed'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
     await tester.pump();
     expect(send.sent, isEmpty);
@@ -137,6 +141,7 @@ void main() {
   ) async {
     final (cubit, send, verify) = await _pump(tester);
     await tester.enterText(_input('nl-reset-email'), 'doc@example.com');
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -145,11 +150,10 @@ void main() {
     expect(find.text('doc@example.com'), findsOneWidget);
     expect(find.textContaining(AppStrings.nlResendCodeIn), findsOneWidget);
 
-    // Empty code: one message under the boxes, nothing sent.
+    // Until the four digits are in, Confirm is off.
+    expect(find.text('Still needed: Code'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
     await tester.pump();
-    await tester.pump();
-    expect(find.byKey(const ValueKey('nl-otp-error')), findsOneWidget);
     expect(verify.otps, isEmpty);
 
     final boxes = find.descendant(
@@ -166,16 +170,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(verify.otps, ['1234']);
     expect(find.text(AppStrings.nlStep3Of3Password), findsOneWidget);
+    expect(find.text('Still needed: New password'), findsOneWidget);
 
     await tester.enterText(_input('nl-reset-new-password'), 'Abcdefg1!');
     await tester.pump();
     expect(find.byIcon(Icons.check_rounded), findsNWidgets(4));
+    expect(find.textContaining('Still needed'), findsNothing);
     await _close(tester, cubit);
   });
 
   testWidgets('change email goes back to step 1', (tester) async {
     final (cubit, _, _) = await _pump(tester);
     await tester.enterText(_input('nl-reset-email'), 'doc@example.com');
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -193,6 +200,7 @@ void main() {
     final (cubit, send, _) = await _pump(tester);
     send.fail = 'No account with this email';
     await tester.enterText(_input('nl-reset-email'), 'doc@example.com');
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
     await tester.pump();
     expect(find.byKey(const ValueKey('nl-reset-error')), findsOneWidget);

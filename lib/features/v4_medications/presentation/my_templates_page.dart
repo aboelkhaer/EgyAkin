@@ -511,6 +511,7 @@ class _RenameSheetState extends State<_RenameSheet> {
           NLTextField(
             key: const ValueKey('template-rename-name'),
             label: context.tr('Template name'),
+            required: true,
             controller: _name,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _done(),
@@ -520,10 +521,16 @@ class _RenameSheetState extends State<_RenameSheet> {
             NLNotice(kind: NLNoticeKind.danger, text: _error!),
           ],
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('template-rename-save'),
-            label: context.tr('Save'),
-            onPressed: _done,
+          ListenableBuilder(
+            listenable: _name,
+            builder: (context, _) => NLPrimaryButton(
+              key: const ValueKey('template-rename-save'),
+              label: context.tr('Save'),
+              missing: [
+                if (_name.text.trim().isEmpty) context.tr('Template name'),
+              ],
+              onPressed: _done,
+            ),
           ),
         ],
       ),

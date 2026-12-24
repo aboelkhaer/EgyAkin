@@ -407,7 +407,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
           style: type.body.copyWith(color: c.text),
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            hintText: context.tr('Paste the note here'),
+            hintText: '${context.tr('Paste the note here')} *',
             hintStyle: type.body.copyWith(color: c.muted),
             filled: true,
             fillColor: c.field,
@@ -421,9 +421,8 @@ class _AddDataSheetState extends State<AddDataSheet> {
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
           label: context.tr('Read with AI'),
-          onPressed: _text.text.trim().isEmpty
-              ? null
-              : () => _send(_input(text: _text.text)),
+          missing: [if (_text.text.trim().isEmpty) context.tr('Note')],
+          onPressed: () => _send(_input(text: _text.text)),
         ),
       ],
     );
