@@ -155,44 +155,52 @@ class HomeSectionHeader extends StatelessWidget {
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (leadingIcon != null) ...[
-          Icon(leadingIcon, size: 15.sp, color: primary),
-          SizedBox(width: 6.w),
-        ],
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w700,
-            height: 1.2,
-            color: HomeLook.of(context).title,
+        // A long title wraps instead of pushing the action out.
+        Expanded(
+          child: Row(
+            children: [
+              if (leadingIcon != null) ...[
+                Icon(leadingIcon, size: 15.sp, color: primary),
+                SizedBox(width: 6.w),
+              ],
+              Flexible(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                    color: HomeLook.of(context).title,
+                ),
+                ),
+              ),
+              if (badgeCount != null || badgeText != null) ...[
+                SizedBox(width: 6.w),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: badgeText != null ? 8.w : 6.w,
+                    vertical: 2.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: HomeLook.of(context).soft(
+                      primary.withValues(alpha: isDark ? 0.25 : 0.12),
+                    ),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    badgeText ?? '$badgeCount',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      color: primary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-        if (badgeCount != null || badgeText != null) ...[
-          SizedBox(width: 6.w),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: badgeText != null ? 8.w : 6.w,
-              vertical: 2.h,
-            ),
-            decoration: BoxDecoration(
-              color: HomeLook.of(context).soft(
-                primary.withValues(alpha: isDark ? 0.25 : 0.12),
-              ),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Text(
-              badgeText ?? '$badgeCount',
-              style: TextStyle(
-                fontSize: 10.sp,
-                fontWeight: FontWeight.w700,
-                height: 1.2,
-                color: primary,
-              ),
-            ),
-          ),
-        ],
-        const Spacer(),
         if (showAction)
           actionIconOnly
               ? SizedBox(

@@ -6,6 +6,7 @@ import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widget
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patients_loading.dart';
+import 'package:egy_akin/features/home/presentation/widgets/patients/patients_list_header.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
@@ -958,156 +959,64 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                   showAllPatientsTab: _canViewAllPatients,
                                   onChanged: _onToggleChanged,
                                 ),
-                                SizedBox(height: 12.h),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        showClearFilters
-                                            ? (isPendingOutcomeFilter
-                                                ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
-                                                : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
-                                            : '$selectedLabel$selectedCountLabel',
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.w700,
-                                          color:
-                                              HomeDashboardColors.title(isDark),
+                                SizedBox(height: 6.h),
+                                PatientsListHeader(
+                                  isDark: isDark,
+                                  title: showClearFilters
+                                      ? (isPendingOutcomeFilter
+                                          ? '${context.tr(AppStrings.pendingOutcomesLabel)} · $selectedLabel$selectedCountLabel'
+                                          : '${context.tr(AppStrings.filteredLabel)} · $selectedLabel$selectedCountLabel')
+                                      : '$selectedLabel$selectedCountLabel',
+                                  actions: [
+                                    if (showClearFilters)
+                                      PatientsListAction(
+                                        label: context.tr(AppStrings.clear),
+                                        color: HomeDashboardColors.subtitle(
+                                          isDark,
                                         ),
-                                      ),
-                                    ),
-                                    if (showClearFilters) ...[
-                                      GestureDetector(
                                         onTap: _clearFilters,
-                                        child: Text(
-                                          context.tr(AppStrings.clear),
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: HomeDashboardColors.subtitle(
-                                                isDark),
-                                          ),
-                                        ),
                                       ),
-                                      SizedBox(width: 12.w),
-                                    ],
-                                    if (showDownloadButton) ...[
-                                      GestureDetector(
+                                    if (showDownloadButton)
+                                      PatientsListAction(
+                                        label: context.tr(AppStrings.download),
+                                        icon: Icons.download_rounded,
+                                        busy: isExportLoading,
+                                        color: primary,
                                         onTap: (isExportLoading ||
                                                 isApplyFilterLoading ||
                                                 isLoadingAllPatients ||
                                                 patients.isEmpty)
                                             ? null
                                             : _downloadPatients,
-                                        child: Row(
-                                          children: [
-                                            if (isExportLoading)
-                                              SizedBox(
-                                                width: 14.sp,
-                                                height: 14.sp,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: primary,
-                                                ),
-                                              )
-                                            else
-                                              Icon(
-                                                Icons.download_rounded,
-                                                size: 16.sp,
-                                                color: primary,
-                                              ),
-                                            SizedBox(width: 4.w),
-                                            Text(
-                                              context.tr(AppStrings.download),
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: primary,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
                                       ),
-                                      SizedBox(width: 12.w),
-                                    ],
-                                    if (_showMyOnly &&
-                                        _spssExport != null) ...[
-                                      GestureDetector(
+                                    if (_showMyOnly && _spssExport != null)
+                                      PatientsListAction(
                                         key: const ValueKey(
                                           'patients-export-spss',
                                         ),
+                                        label: 'SPSS',
+                                        color: primary,
                                         onTap: _spssExport,
-                                        child: Text(
-                                          'SPSS',
-                                          style: TextStyle(
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: primary,
-                                          ),
-                                        ),
                                       ),
-                                      SizedBox(width: 12.w),
-                                    ],
-                                    GestureDetector(
+                                    PatientsListAction(
+                                      label: context.tr(AppStrings.sort),
+                                      icon: Icons.sort_rounded,
+                                      color: primary,
                                       onTap: (_preparingFilters ||
                                               isApplyFilterLoading)
                                           ? null
                                           : _openSort,
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.sort_rounded,
-                                            size: 16.sp,
-                                            color: primary,
-                                          ),
-                                          SizedBox(width: 4.w),
-                                          Text(
-                                            context.tr(AppStrings.sort),
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: primary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
                                     ),
-                                    SizedBox(width: 12.w),
-                                    GestureDetector(
+                                    PatientsListAction(
+                                      label: context.tr(AppStrings.filter),
+                                      icon: Icons.tune_rounded,
+                                      busy: _preparingFilters ||
+                                          isApplyFilterLoading,
+                                      color: primary,
                                       onTap: (_preparingFilters ||
                                               isApplyFilterLoading)
                                           ? null
                                           : _openFilter,
-                                      child: Row(
-                                        children: [
-                                          if (_preparingFilters ||
-                                              isApplyFilterLoading)
-                                            SizedBox(
-                                              width: 14.sp,
-                                              height: 14.sp,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: primary,
-                                              ),
-                                            )
-                                          else
-                                            Icon(
-                                              Icons.tune_rounded,
-                                              size: 16.sp,
-                                              color: primary,
-                                            ),
-                                          SizedBox(width: 4.w),
-                                          Text(
-                                            context.tr(AppStrings.filter),
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: primary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
                                     ),
                                   ],
                                 ),
@@ -1118,7 +1027,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                     primary: primary,
                                   ),
                                 ],
-                                SizedBox(height: 12.h),
+                                SizedBox(height: 6.h),
                               ],
                             ),
                           ),
