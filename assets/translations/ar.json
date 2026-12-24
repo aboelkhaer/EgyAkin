@@ -2579,5 +2579,8 @@
   "Write your question": "اكتب سؤالك",
   "Read it, then post": "راجع المنشور ثم انشره",
   "Write at least {min} letters.": "اكتب {min} أحرف على الأقل.",
-  "Try another spelling, or request it as a new center.": "جرّب كتابة الاسم بطريقة أخرى، أو اطلب إضافته مركزًا جديدًا."
+  "Try another spelling, or request it as a new center.": "جرّب كتابة الاسم بطريقة أخرى، أو اطلب إضافته مركزًا جديدًا.",
+  "Kidney failure risk, 5 years (KFRE)": "خطر الفشل الكلوي خلال 5 سنوات (KFRE)",
+  "CKD stage (G)": "مرحلة CKD (G)",
+  "Not calculable yet": "لا يمكن حسابها بعد"
 }

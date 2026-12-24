@@ -17,6 +17,8 @@ String calculatedLabel(BuildContext context, String key) => switch (key) {
   'map' => context.tr('MAP'),
   'aki_stage' => context.tr('AKI stage'),
   'albuminuria' => context.tr('Albuminuria'),
+  'ckd_g_stage' => context.tr('CKD stage (G)'),
+  'kfre' => context.tr('Kidney failure risk, 5 years (KFRE)'),
   // Children (P6-L2); bp_percentile is a text such as "Stage 1
   // hypertension".
   'egfr_pediatric' => context.tr('eGFR, child (CKiD)'),
@@ -111,8 +113,9 @@ class CalculatedRow extends StatelessWidget {
 }
 
 /// Kidney function (spec 2.5): CKD-EPI and Sobh, CrCl, BMI, MAP, AKI
-/// stage, albuminuria. Values that can't be worked out yet say so.
-class KidneyFunctionCard extends StatelessWidget {
+/// stage, albuminuria. The values that can't be worked out yet share one
+/// line, which opens to say what each of them needs.
+class KidneyFunctionCard extends StatefulWidget {
   const KidneyFunctionCard({
     super.key,
     required this.summary,
@@ -125,18 +128,84 @@ class KidneyFunctionCard extends StatelessWidget {
   final VoidCallback? onCalculators;
 
   @override
+  State<KidneyFunctionCard> createState() => _KidneyFunctionCardState();
+}
+
+class _KidneyFunctionCardState extends State<KidneyFunctionCard> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
+    final values = widget.summary.kidneyFunction;
+    final known = values.where((v) => v.hasValue);
+    final waiting = values.where((v) => !v.hasValue).toList();
+    // One value alone says more than a line that hides it.
+    final folds = waiting.length > 1;
     return OverviewCard(
       key: const ValueKey('overview-kidney-function'),
       title: context.tr('Kidney function'),
       actionLabel: context.tr('Calculators'),
-      onAction: onCalculators,
+      onAction: widget.onCalculators,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final v in summary.kidneyFunction)
+          for (final v in known)
             CalculatedRow(key: ValueKey('kidney-${v.key}'), value: v),
+          if (folds)
+            _WaitingLine(
+              count: waiting.length,
+              open: _open,
+              onTap: () => setState(() => _open = !_open),
+            ),
+          if (_open || !folds)
+            for (final v in waiting)
+              CalculatedRow(key: ValueKey('kidney-${v.key}'), value: v),
         ],
+      ),
+    );
+  }
+}
+
+/// "Not calculable yet · 5", with an arrow that opens the values under it.
+class _WaitingLine extends StatelessWidget {
+  const _WaitingLine({
+    required this.count,
+    required this.open,
+    required this.onTap,
+  });
+
+  final int count;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: InkWell(
+        key: const ValueKey('kidney-waiting'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: NewLookMetrics.minTap),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${context.tr('Not calculable yet')} · $count',
+                  style: context.nlType.small.copyWith(color: c.muted),
+                ),
+              ),
+              Icon(
+                open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                size: 20,
+                color: c.muted,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

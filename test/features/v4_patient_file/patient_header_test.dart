@@ -92,6 +92,12 @@ Future<void> _pump(
                   label: 'Data',
                   builder: (_) => const SizedBox(height: 40),
                 ),
+                PatientFileTab(
+                  key: 'labs',
+                  label: 'Labs & trends',
+                  shortLabel: 'Labs',
+                  builder: (_) => const Text('labs tab body'),
+                ),
               ],
             ),
           ),
@@ -223,6 +229,15 @@ void main() {
     expect(_key('patient-file-bar'), findsNothing);
     expect(tester.getRect(_key('patient-file-header')).top, _wide ? 16 : 0);
     expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('a phone has the short tab names', (tester) async {
+    await _pump(tester, _overview());
+    final phone = _widths.currentValue! < 600;
+    expect(find.text('Labs & trends'), phone ? findsNothing : findsOneWidget);
+    await tester.tap(find.text(phone ? 'Labs' : 'Labs & trends'));
+    await tester.pumpAndSettle();
+    expect(find.text('labs tab body'), findsOneWidget);
   }, variant: _widths);
 
   testWidgets('an empty banner takes no room above the tabs', (tester) async {

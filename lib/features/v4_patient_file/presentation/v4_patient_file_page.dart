@@ -833,6 +833,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               PatientFileTab(
                 key: 'labs',
                 label: context.tr('Labs & trends'),
+                shortLabel: context.tr('Labs'),
                 builder: (context) {
                   final state = context.read<PatientFileCubit>().state;
                   if (state is! PatientFileReady) {

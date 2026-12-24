@@ -182,7 +182,7 @@ void main() {
       find.text('Creatinine rose 2.1× from baseline: AKI stage 2.'),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('overview-completeness')), findsOneWidget);
+    expect(find.byKey(const ValueKey('attention-minimum')), findsOneWidget);
     expect(find.byKey(const ValueKey('todo-follow-up')), findsOneWidget);
     expect(find.text('Dr. Mona'), findsOneWidget);
     expect(find.text('AKI outcomes 2027'), findsOneWidget);
@@ -211,7 +211,7 @@ void main() {
     expect(_inFact('summary-egfr', 'No eGFR yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('summary-completeness')), findsNothing);
     expect(find.text('No registry yet.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('overview-completeness')), findsNothing);
+    expect(find.byKey(const ValueKey('attention-minimum')), findsNothing);
     expect(find.byKey(const ValueKey('overview-attention')), findsNothing);
     expect(find.byKey(const ValueKey('patient-file-review')), findsNothing);
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
@@ -252,7 +252,16 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey('overview-kidney-function')), findsOneWidget);
+    // The values that can't be worked out share one line until it is opened.
+    expect(find.text('Not calculable'), findsNothing);
+    final waiting = find.byKey(const ValueKey('kidney-waiting'));
+    await tester.ensureVisible(waiting);
+    await tester.pumpAndSettle();
+    await tester.tap(waiting);
+    await tester.pumpAndSettle();
     expect(find.text('Not calculable'), findsWidgets);
+    expect(find.text('Kidney failure risk, 5 years (KFRE)'), findsOneWidget);
+    expect(find.text('kfre'), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('kidney-egfr_ckd_epi_current')),
@@ -267,6 +276,7 @@ void main() {
     expect(find.byKey(const ValueKey('todo-follow-up')), findsOneWidget);
     expect(find.text('Add: Basal creatinine'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('todo-item-0')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('todo-item-0')));
     expect(openedToDo?.sectionId, '6');
   }, variant: _looks);
@@ -313,7 +323,7 @@ void main() {
     expect(find.byKey(const ValueKey('overview-kidney-function')), findsNothing);
     expect(find.byKey(const ValueKey('overview-trends')), findsNothing);
     expect(find.byKey(const ValueKey('overview-discussion')), findsNothing);
-    expect(find.byKey(const ValueKey('overview-completeness')), findsOneWidget);
+    expect(find.byKey(const ValueKey('attention-minimum')), findsOneWidget);
   }, variant: _looks);
 
   testWidgets('Add data banner only after create with AI entry on', (

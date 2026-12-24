@@ -3,14 +3,19 @@ import 'dart:math' as math;
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
+    show AddDataOption;
 import '../../../v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
+import '../../../v4_completeness/presentation/widgets/completeness_ring.dart'
+    show StatusPill;
 import '../../../v4_insights/data/insights_api.dart';
 import '../../../v4_insights/presentation/insights_widgets.dart';
 import '../../domain/patient_attention.dart';
 import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import '../attention_cubit.dart';
+import 'overview_cards.dart' show QuickAddButtons;
 
 /// What the card's rows do. A null callback leaves its row without a tap.
 class AttentionActions {
@@ -38,7 +43,8 @@ class AttentionActions {
 }
 
 /// The one place for what needs the doctor on this file: rule alerts, values
-/// to check, missing answers and a due follow-up. Critical alerts come first
+/// to check, missing answers (with whether the minimum is reached, and the
+/// quick ways to add data) and a due follow-up. Critical alerts come first
 /// and a long list stays behind "Show all".
 class AttentionCard extends StatefulWidget {
   const AttentionCard({
@@ -51,7 +57,11 @@ class AttentionCard extends StatefulWidget {
     this.wide = false,
     this.toDo = const [],
     this.onOpenToDo,
+    this.onQuickAdd,
   });
+
+  /// Record / Photo / Paste / Files; null hides them.
+  final ValueChanged<AddDataOption?>? onQuickAdd;
 
   final PatientOverview overview;
   final AttentionState state;
@@ -71,17 +81,11 @@ class AttentionCard extends StatefulWidget {
   static const shownChecks = 2;
   static const shownMissing = 3;
 
-  /// Whether the card says what is missing, so Completeness need not.
-  static bool showsMissing(
-    PatientOverview o,
-    AttentionState s,
-    List<SummaryToDo> toDo,
-  ) =>
-      (s.data?.missingCount ?? 0) > 0 ||
-      (s.data == null && !s.loading && _fallbackMissing(o, toDo));
-
-  static bool _fallbackMissing(PatientOverview o, List<SummaryToDo> toDo) =>
-      o.missingCount > 0 || toDo.any((t) => !_isFollowUp(t));
+  /// How complete the main registry is; null once it is closed.
+  static EpisodeCompleteness? _completeness(PatientOverview o) {
+    final main = o.mainEpisode;
+    return main != null && main.isOpen ? main.completeness : null;
+  }
 
   /// False only without a review to read and with nothing known to do.
   static bool hasItems(
@@ -94,6 +98,7 @@ class AttentionCard extends StatefulWidget {
       s.data != null ||
       o.followUpDue ||
       o.missingCount > 0 ||
+      _completeness(o) != null ||
       toDo.isNotEmpty;
 
   @override
@@ -224,6 +229,54 @@ class _AttentionCardState extends State<AttentionCard> {
     );
   }
 
+  /// "Minimum reached" or "Below minimum case", with the registry's name when
+  /// the patient has more than one.
+  Widget? _minimum() {
+    final o = widget.overview;
+    final reached = AttentionCard._completeness(o)?.minimumComplete;
+    if (reached == null) return null;
+    final label = context.tr(
+      reached ? 'Minimum reached' : 'Below minimum case',
+    );
+    return StatusPill(
+      key: const ValueKey('attention-minimum'),
+      label: o.episodes.length > 1 ? '${o.mainEpisode!.name} · $label' : label,
+      success: reached,
+    );
+  }
+
+  /// The state of the data when no answer is listed as missing.
+  Widget? _complete() {
+    final c = context.nl;
+    final comp = AttentionCard._completeness(widget.overview);
+    if (comp == null) return null;
+    final minimum = _minimum();
+    final full = comp.missingCount == 0;
+    if (!full && minimum == null) return null;
+    return Wrap(
+      key: const ValueKey('attention-complete'),
+      spacing: 10,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (full) ...[
+          Icon(Icons.check_circle_outline_rounded, size: 18, color: c.success),
+          Text(
+            context.tr('All required answers are filled in.'),
+            style: context.nlType.small.copyWith(color: c.text),
+          ),
+        ],
+        ?minimum,
+      ],
+    );
+  }
+
+  Widget? get _quickAdd => switch (widget.onQuickAdd) {
+    final add? when AttentionCard._completeness(widget.overview) != null =>
+      QuickAddButtons(onAdd: add),
+    _ => null,
+  };
+
   Widget _missing(PatientAttention data) {
     final open = widget.actions.openQuestion;
     final shown = data.missing.take(AttentionCard.shownMissing).toList();
@@ -232,6 +285,7 @@ class _AttentionCardState extends State<AttentionCard> {
       icon: Icons.checklist_rounded,
       title: context.tr('Missing data'),
       count: data.missingCount,
+      badge: _minimum(),
       moreLabel: context.tr(
         widget.overview.canEdit ? 'Fill missing' : 'Show all',
       ),
@@ -262,6 +316,7 @@ class _AttentionCardState extends State<AttentionCard> {
           icon: Icons.checklist_rounded,
           title: context.tr('Missing data'),
           count: o.missingCount > 0 ? o.missingCount : null,
+          badge: _minimum(),
           moreLabel: context.tr(o.canEdit ? 'Fill missing' : 'Show all'),
           moreKey: const ValueKey('attention-fill-missing'),
           onMore: widget.onFillMissing,
@@ -308,33 +363,46 @@ class _AttentionCardState extends State<AttentionCard> {
     final followUp = _followUp();
 
     if (data != null && data.isEmpty && !s.failed && followUp == null) {
+      final minimum = _minimum();
+      final quickAdd = _quickAdd;
+      final line = Row(
+        children: [
+          Icon(Icons.check_circle_outline_rounded, size: 20, color: c.success),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  context.tr('No alerts and nothing missing right now.'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+                ?minimum,
+              ],
+            ),
+          ),
+        ],
+      );
       return NLCard(
         key: const ValueKey('attention-quiet'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(
-              Icons.check_circle_outline_rounded,
-              size: 20,
-              color: c.success,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.tr('No alerts and nothing missing right now.'),
-                style: type.small.copyWith(color: c.muted),
-              ),
-            ),
-          ],
-        ),
+        child: quickAdd == null ? line : _stack([line, quickAdd], gap: 12),
       );
     }
 
     final alerts = data == null || data.alerts.isEmpty ? null : _alerts(data);
+    final fallback = _fallback();
+    final listsMissing = data == null
+        ? !s.loading && fallback.isNotEmpty
+        : data.missingCount > 0;
     final rest = <Widget>[
       if (data != null && data.checks.isNotEmpty) _checks(data),
       if (data != null && data.missingCount > 0) _missing(data),
-      if (data == null && !s.loading) ..._fallback(),
+      if (data == null && !s.loading) ...fallback,
+      if (!listsMissing && !(data == null && s.loading)) ?_complete(),
+      ?_quickAdd,
       ?followUp,
     ];
     final split = widget.wide && alerts != null && rest.isNotEmpty;
@@ -378,11 +446,11 @@ class _AttentionCardState extends State<AttentionCard> {
     );
   }
 
-  Widget _stack(List<Widget> children) => Column(
+  Widget _stack(List<Widget> children, {double gap = 16}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (i, child) in children.indexed) ...[
-        if (i > 0) const SizedBox(height: 16),
+        if (i > 0) SizedBox(height: gap),
         child,
       ],
     ],
@@ -398,6 +466,7 @@ class _Group extends StatelessWidget {
     required this.children,
     this.count,
     this.critical = 0,
+    this.badge,
     this.moreLabel,
     this.moreKey,
     this.onMore,
@@ -407,6 +476,9 @@ class _Group extends StatelessWidget {
   final String title;
   final int? count;
   final int critical;
+
+  /// After the title, e.g. "Minimum reached".
+  final Widget? badge;
   final String? moreLabel;
   final Key? moreKey;
   final VoidCallback? onMore;
@@ -458,6 +530,7 @@ class _Group extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ?badge,
                   ],
                 ),
               ),

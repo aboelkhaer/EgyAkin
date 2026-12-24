@@ -11,8 +11,11 @@ class NLTabs extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.height = 52,
+    this.dense = false,
   });
 
+  /// Smaller labels, closer together: many tabs on a phone.
+  final bool dense;
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -39,7 +42,7 @@ class NLTabs extends StatelessWidget {
                       selected: selected,
                       children: [
                         for (var i = 0; i < labels.length; i++)
-                          _tab(context, i, padding: 14),
+                          _tab(context, i, padding: dense ? 8 : 14),
                       ],
                     ),
             ),
@@ -58,7 +61,7 @@ class NLTabs extends StatelessWidget {
   TextStyle _style(BuildContext context, int i) {
     final c = context.nl;
     return context.nlType.label.copyWith(
-      fontSize: 17,
+      fontSize: dense ? 15 : 17,
       fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
       color: i == selected ? c.text : c.muted,
     );

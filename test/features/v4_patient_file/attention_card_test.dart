@@ -1,5 +1,6 @@
-
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart'
+    show AddDataOption;
 import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_attention.dart';
@@ -223,6 +224,7 @@ void main() {
       PatientOverview? overview,
       AttentionActions actions = const AttentionActions(),
       VoidCallback? onFillMissing,
+      ValueChanged<AddDataOption?>? onQuickAdd,
       bool rtl = false,
       bool dark = false,
     }) => pumpDesktop(
@@ -236,6 +238,7 @@ void main() {
             actions: actions,
             onFillMissing: onFillMissing ?? () {},
             onFollowUp: () {},
+            onQuickAdd: onQuickAdd,
           ),
         ),
       ),
@@ -384,6 +387,91 @@ void main() {
       );
       expect(find.byKey(const ValueKey('todo-follow-up')), findsOneWidget);
       expect(find.byKey(const ValueKey('attention-quiet')), findsNothing);
+    }, variant: desktopWidths);
+
+    PatientOverview withCompleteness({
+      int missing = 0,
+      bool? minimum = true,
+      EpisodeStatus status = EpisodeStatus.open,
+      bool second = false,
+    }) => PatientOverview(
+      id: '45',
+      isOwner: true,
+      episodes: [
+        PatientEpisode(
+          id: '7',
+          name: 'AKI',
+          status: status,
+          completeness: EpisodeCompleteness(
+            percent: 80,
+            missingCount: missing,
+            minimumComplete: minimum,
+          ),
+        ),
+        if (second)
+          const PatientEpisode(id: '9', name: 'Pregnancy', isPopulation: true),
+      ],
+    );
+
+    testWidgets('missing data says if the minimum is reached, and offers the '
+        'quick ways to add', (tester) async {
+      AddDataOption? added;
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            const CompletenessReport(percent: 80, sections: [_missing]),
+          ),
+        ),
+        overview: withCompleteness(missing: 2, minimum: false, second: true),
+        onQuickAdd: (o) => added = o,
+      );
+      expect(find.text('Missing data · 2'), findsOneWidget);
+      expect(find.text('AKI · Below minimum case'), findsOneWidget);
+      expect(find.byKey(const ValueKey('attention-complete')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('overview-quick-paste')));
+      expect(added, AddDataOption.paste);
+    }, variant: desktopWidths);
+
+    testWidgets('nothing missing: it says so, next to the minimum', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(percent: 100, insights: [_rule('k')]),
+          ),
+        ),
+        overview: withCompleteness(),
+      );
+      expect(find.text('All required answers are filled in.'), findsOneWidget);
+      expect(find.text('Minimum reached'), findsOneWidget);
+      expect(find.byKey(const ValueKey('overview-quick-paste')), findsNothing);
+
+      await pump(
+        tester,
+        const AttentionState(data: PatientAttention()),
+        overview: withCompleteness(),
+        onQuickAdd: (_) {},
+      );
+      expect(find.byKey(const ValueKey('attention-quiet')), findsOneWidget);
+      expect(find.text('Minimum reached'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('overview-quick-paste')),
+        findsOneWidget,
+      );
+    }, variant: desktopWidths);
+
+    testWidgets('a closed file: no minimum and no quick add', (tester) async {
+      await pump(
+        tester,
+        const AttentionState(data: PatientAttention()),
+        overview: withCompleteness(status: EpisodeStatus.submitted),
+        onQuickAdd: (_) {},
+      );
+      expect(find.byKey(const ValueKey('attention-minimum')), findsNothing);
+      expect(find.byKey(const ValueKey('overview-quick-paste')), findsNothing);
     }, variant: desktopWidths);
   });
 }

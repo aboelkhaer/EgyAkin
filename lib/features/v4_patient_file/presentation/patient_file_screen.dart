@@ -21,11 +21,15 @@ class PatientFileTab {
     required this.key,
     required this.label,
     required this.builder,
+    this.shortLabel,
   });
 
   /// Analytics value, e.g. `data`.
   final String key;
   final String label;
+
+  /// For a phone, where all the tabs have to fit; null keeps [label].
+  final String? shortLabel;
   final WidgetBuilder builder;
 }
 
@@ -309,9 +313,10 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   }) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final main = o.mainEpisode;
+    final phone = MediaQuery.sizeOf(context).width < 600;
     final labels = [
       context.tr('Overview'),
-      for (final t in widget.tabs) t.label,
+      for (final t in widget.tabs) phone ? t.shortLabel ?? t.label : t.label,
     ];
     final headerActions = PatientHeaderActions(
       file: widget.actions?.call(o),
@@ -344,7 +349,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
         ),
     ];
     final tabs = labels.length > 1
-        ? NLTabs(labels: labels, selected: _tab, onSelect: _selectTab)
+        ? NLTabs(
+            labels: labels,
+            selected: _tab,
+            onSelect: _selectTab,
+            dense: phone,
+          )
         : null;
     final content = _tab == 0
         ? _Overview(
@@ -548,13 +558,6 @@ class _Overview extends StatelessWidget {
     final sum = summary;
     final todo = sum?.todo ?? const <SummaryToDo>[];
     final left = <Widget>[
-      if (main != null && main.isOpen && main.completeness != null)
-        CompletenessCard(
-          episode: main,
-          onFillMissing: fillMissing,
-          onQuickAdd: o.aiEntry && o.canEdit ? screen.onAddDataWith : null,
-          missingElsewhere: AttentionCard.showsMissing(o, attention, todo),
-        ),
       RegistriesCard(
         episodes: o.episodes,
         onOpenEpisode: (e) => openEpisode(e.id),
@@ -609,6 +612,7 @@ class _Overview extends StatelessWidget {
             onFillMissing: fillMissing,
             toDo: todo,
             onOpenToDo: screen.onOpenToDo == null ? null : openToDo,
+            onQuickAdd: o.aiEntry && o.canEdit ? screen.onAddDataWith : null,
           ),
           const SizedBox(height: 12),
         ],

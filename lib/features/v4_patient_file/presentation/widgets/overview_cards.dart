@@ -1,5 +1,4 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/v4_completeness/presentation/widgets/completeness_ring.dart';
 
 import '../../../../exports.dart';
 import '../../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
@@ -155,113 +154,75 @@ class SuggestionsCard extends StatelessWidget {
   }
 }
 
-/// Completeness of the main episode: ring, missing count, "Fill missing".
-class CompletenessCard extends StatelessWidget {
-  const CompletenessCard({
-    super.key,
-    required this.episode,
-    required this.onFillMissing,
-    this.onQuickAdd,
-    this.missingElsewhere = false,
-  });
+/// Record / Photo / Paste / Files: open Add data on that option (4.1). On a
+/// phone the icon sits over the label, so all four share one row.
+class QuickAddButtons extends StatelessWidget {
+  const QuickAddButtons({super.key, required this.onAdd});
 
-  final PatientEpisode episode;
+  final ValueChanged<AddDataOption?> onAdd;
 
-  /// The attention card lists what is missing, so this card keeps to the
-  /// ring and the minimum.
-  final bool missingElsewhere;
-  final VoidCallback onFillMissing;
-
-  /// Record / Photo / Paste / Files: open Add data on that option (4.1).
-  final ValueChanged<AddDataOption?>? onQuickAdd;
+  static const _options = [
+    (AddDataOption.record, Icons.mic_none_rounded, 'Record'),
+    (AddDataOption.photos, Icons.photo_camera_outlined, 'Photo'),
+    (AddDataOption.paste, Icons.content_paste_rounded, 'Paste'),
+    (AddDataOption.files, Icons.attach_file_rounded, 'Files'),
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    final comp = episode.completeness;
-    final missing = comp?.missingCount ?? 0;
-    final quick = onQuickAdd;
-    final ring = Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth >= 460) {
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final o in _options) _button(context, o)],
+        );
+      }
+      return Row(
         children: [
-          CompletenessRing(percent: comp?.percent ?? 0),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  missing == 0
-                      ? context.tr('All required answers are filled in.')
-                      : missingElsewhere
-                      ? episode.name
-                      : context.tr('{n} missing').replaceAll('{n}', '$missing'),
-                  style: type.label.copyWith(color: c.text),
-                ),
-                if (comp?.minimumComplete != null) ...[
-                  const SizedBox(height: 6),
-                  StatusPill(
-                    label: comp!.minimumComplete!
-                        ? context.tr('Minimum reached')
-                        : context.tr('Below minimum case'),
-                    success: comp.minimumComplete!,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (missing > 0 && !missingElsewhere)
-            IntrinsicWidth(
-              child: NLSecondaryButton(
-                key: const ValueKey('overview-fill-missing'),
-                label: context.tr('Fill missing'),
-                height: NewLookMetrics.denseButtonHeight,
-                fontSize: 14,
-                onPressed: onFillMissing,
-              ),
-            ),
+          for (final (i, o) in _options.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(child: _button(context, o, stacked: true)),
+          ],
         ],
       );
-    return OverviewCard(
-      key: const ValueKey('overview-completeness'),
-      title: context.tr('Completeness'),
-      child: quick == null
-          ? ring
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ring,
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final (o, icon, label) in [
-                      (AddDataOption.record, Icons.mic_none_rounded, 'Record'),
-                      (AddDataOption.photos, Icons.photo_camera_outlined, 'Photo'),
-                      (AddDataOption.paste, Icons.content_paste_rounded, 'Paste'),
-                      (AddDataOption.files, Icons.attach_file_rounded, 'Files'),
-                    ])
-                      OutlinedButton.icon(
-                        key: ValueKey('overview-quick-${o.name}'),
-                        onPressed: () => quick(o),
-                        icon: Icon(icon, size: 16, color: c.accent),
-                        label: Text(
-                          context.tr(label),
-                          style: type.small.copyWith(color: c.text),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: c.hairline),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              NewLookMetrics.radius,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+    },
+  );
+
+  Widget _button(
+    BuildContext context,
+    (AddDataOption, IconData, String) option, {
+    bool stacked = false,
+  }) {
+    final c = context.nl;
+    final (o, icon, name) = option;
+    final glyph = Icon(icon, size: stacked ? 18 : 16, color: c.accent);
+    final label = Text(
+      context.tr(name),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: context.nlType.small.copyWith(
+        fontSize: stacked ? 13 : null,
+        color: c.text,
+      ),
+    );
+    return OutlinedButton(
+      key: ValueKey('overview-quick-${o.name}'),
+      onPressed: () => onAdd(o),
+      style: OutlinedButton.styleFrom(
+        padding: stacked
+            ? const EdgeInsets.symmetric(horizontal: 4, vertical: 6)
+            : null,
+        side: BorderSide(color: c.hairline),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        ),
+      ),
+      child: stacked
+          ? Column(children: [glyph, const SizedBox(height: 2), label])
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [glyph, const SizedBox(width: 8), label],
             ),
     );
   }
