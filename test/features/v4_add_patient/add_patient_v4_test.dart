@@ -842,6 +842,22 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: looks);
 
+    test('the page lists a few centers, and always the chosen one', () {
+      final centers = [
+        for (var i = 0; i < 9; i++) v4.Center(id: '$i', name: 'Center $i'),
+      ];
+      List<String> ids(String? chosen) => [
+        for (final c in AddPatientV4State(
+          centers: centers,
+          centerId: chosen,
+        ).shortCenters)
+          c.id,
+      ];
+      expect(ids(null), ['0', '1', '2', '3']);
+      expect(ids('2'), ['0', '1', '2', '3']);
+      expect(ids('7'), ['0', '1', '2', '3', '7']);
+    });
+
     testWidgets('a refused center shows its error under the center block', (
       tester,
     ) async {

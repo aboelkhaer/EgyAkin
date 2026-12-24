@@ -2209,7 +2209,6 @@
   "What you wrote here is lost.": "What you wrote here is lost.",
   "Read your post": "Read your post",
   "What will be posted": "What will be posted",
-  "Read the post before sending": "Read the post before sending",
   "Which episode?": "Which episode?",
   "Your question to colleagues": "Your question to colleagues",
   "Do not write names, places, exact dates or file numbers. Write the day of the illness instead, such as day 3.": "Do not write names, places, exact dates or file numbers. Write the day of the illness instead, such as day 3.",
@@ -2554,5 +2553,11 @@
   "yesterday": "yesterday",
   "Ask doctor": "Ask doctor",
   "Ask AI (short)": "Ask AI",
-  "Discuss": "Discuss"
+  "Discuss": "Discuss",
+  "Next: read and post": "Next: read and post",
+  "Step {step} of 2: {name}": "Step {step} of 2: {name}",
+  "Write your question": "Write your question",
+  "Read it, then post": "Read it, then post",
+  "Write at least {min} letters.": "Write at least {min} letters.",
+  "Try another spelling, or request it as a new center.": "Try another spelling, or request it as a new center."
 }

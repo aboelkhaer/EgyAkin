@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../v4_centers/data/centers_api.dart';
-import '../../../v4_centers/presentation/profile_center_card.dart';
+import '../../../v4_centers/presentation/center_picker.dart';
 import '../../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../../v4_patient_api/patient_api_models.dart' as v4;
 import '../../data/doctor_profile_api.dart';

@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../exports.dart';
 import '../../v4_centers/data/centers_api.dart';
 import '../../v4_centers/presentation/assistant_banner.dart';
-import '../../v4_centers/presentation/profile_center_card.dart';
+import '../../v4_centers/presentation/center_picker.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/data/remembered_answers.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
@@ -200,11 +200,12 @@ class AddPatientV4Page extends StatelessWidget {
         },
         // The server requires the case center: search or request one.
         pickCenter: centersApi != null || sl.isRegistered<CentersApi>()
-            ? () => showCentersSheet<v4.Center>(
+            ? (currentId) => showCentersSheet<v4.Center>(
                 context,
                 builder: (_) =>
                     CenterPicker(
                   api: centersApi ?? sl<CentersApi>(),
+                  currentId: currentId,
                   title: 'Case center',
                 ),
               )

@@ -40,6 +40,7 @@ const _supervisor = {'id': 12, 'name': 'Mona Adel'};
 class _Api implements CentersApi {
   final calls = <String>[];
   bool centersFail = false;
+  bool noCenters = false;
   bool myCentersFail = false;
   Map<String, dynamic>? main;
   Map<String, dynamic> assistant = const {'is_assistant': false};
@@ -55,6 +56,7 @@ class _Api implements CentersApi {
   Future<List<v4.Center>> centers({String? search}) async {
     calls.add('centers:${search ?? ''}');
     if (centersFail) throw _http(500);
+    if (noCenters) return const [];
     return v4.Center.listFromResponse(_c('centers.json'));
   }
 
@@ -406,6 +408,27 @@ void main() {
       expect(api.calls, contains('request:Talkha Dialysis Unit::Talkha'));
       expect(api.calls.last, 'main:77');
       expect(find.text('Waiting for review'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }, variant: looks);
+
+    testWidgets('center picker: nothing found, then a request and back', (
+      tester,
+    ) async {
+      final api = _Api();
+      await pump(
+        tester,
+        ProfileCenterCard(api: api, debounce: Duration.zero),
+      );
+      await tap(tester, 'profile-center');
+      expect(find.text('Mansoura · Dakahlia'), findsNWidgets(2));
+      api.noCenters = true;
+      await type(tester, 'center-search', 'Talkha');
+      expect(find.byKey(const ValueKey('center-none')), findsOneWidget);
+      await tap(tester, 'center-request');
+      expect(find.text('Talkha'), findsOneWidget);
+      await tap(tester, 'center-request-back');
+      expect(find.byKey(const ValueKey('center-search')), findsOneWidget);
+      expect(find.byKey(const ValueKey('center-none')), findsOneWidget);
       expect(tester.takeException(), isNull);
     }, variant: looks);
 

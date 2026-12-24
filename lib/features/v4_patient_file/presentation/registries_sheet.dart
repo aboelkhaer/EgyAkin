@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_centers/presentation/widgets/center_tiles.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
@@ -474,11 +475,13 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
       _dateField(context, 'Start date'),
       if (center != null || widget.pickCenter != null) ...[
         const SizedBox(height: 10),
-        NLTextField(
+        NLFieldLabel(context.tr('Case center')),
+        const SizedBox(height: 8),
+        PickBox.center(
           key: ValueKey('registries-center-${center?.id}'),
-          label: context.tr('Case center'),
-          initialValue: center?.nameFor(_lang) ?? '',
-          readOnly: true,
+          center: center,
+          language: _lang,
+          empty: context.tr('Choose a center'),
           onTap: widget.pickCenter == null ? null : _pickCenter,
         ),
       ],

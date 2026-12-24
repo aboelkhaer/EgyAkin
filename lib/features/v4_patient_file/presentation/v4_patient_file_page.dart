@@ -13,8 +13,7 @@ import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_form/presentation/unsaved_changes_guard.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
-import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart'
-    show CenterPicker;
+import 'package:egy_akin/features/v4_centers/presentation/center_picker.dart';
 import 'package:egy_akin/features/v4_centers/presentation/study_tag_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4

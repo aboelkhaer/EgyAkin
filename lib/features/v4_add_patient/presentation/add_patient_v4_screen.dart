@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_centers/presentation/widgets/center_tiles.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
 import '../../v4_form/presentation/widgets/id_number_field.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
@@ -36,7 +37,7 @@ class AddPatientV4Screen extends StatelessWidget {
   final Future<String?> Function()? pickConsentPhoto;
 
   /// Search or request a center (the case center is required).
-  final Future<v4.Center?> Function()? pickCenter;
+  final Future<v4.Center?> Function(String? currentId)? pickCenter;
 
   static const wideWidth = 900.0;
 
@@ -1222,7 +1223,7 @@ class _ConsentStep extends StatelessWidget {
 
   final VoidCallback? onPrintConsent;
   final Future<String?> Function()? pickConsentPhoto;
-  final Future<v4.Center?> Function()? pickCenter;
+  final Future<v4.Center?> Function(String? currentId)? pickCenter;
 
   @override
   Widget build(BuildContext context) {
@@ -1231,6 +1232,11 @@ class _ConsentStep extends StatelessWidget {
     final cubit = context.read<AddPatientV4Cubit>();
     final s = context.watch<AddPatientV4Cubit>().state;
     final lang = context.currentLocale?.languageCode ?? 'en';
+
+    Future<void> pick() async {
+      final center = await pickCenter!(s.centerId);
+      if (center != null) cubit.pickCenter(center);
+    }
 
     Widget radio(ConsentMethod m, String title, String hint) {
       final on = s.consent == m;
@@ -1364,68 +1370,50 @@ class _ConsentStep extends StatelessWidget {
         const SizedBox(height: 20),
         NLFieldLabel(context.tr('Case center'), required: true),
         const SizedBox(height: 8),
-        if (s.centerId == null)
-          Text(
-            context.tr('Choose the hospital or center of this case.'),
-            key: const ValueKey('add-center-required'),
-            style: type.small.copyWith(color: c.muted),
-          ),
-        for (final center in s.centers)
-          InkWell(
-            key: ValueKey('center-${center.id}'),
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            onTap: () => cubit.setCenter(center.id),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  NLRadioMark(selected: s.centerId == center.id),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          center.nameFor(lang),
-                          style: type.label.copyWith(color: c.text),
-                        ),
-                        if (center.city != null)
-                          Text(
-                            center.city!,
-                            style: type.small.copyWith(color: c.muted),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+        if (s.centers.isEmpty)
+          PickBox(
+            key: const ValueKey('add-pick-center'),
+            text: context.tr('Choose a center'),
+            detail: context.tr('Choose the hospital or center of this case.'),
+            placeholder: true,
+            onTap: pickCenter == null ? null : pick,
+          )
+        else ...[
+          if (s.centerId == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                context.tr('Choose the hospital or center of this case.'),
+                key: const ValueKey('add-center-required'),
+                style: type.small.copyWith(color: c.muted),
               ),
             ),
-          ),
+          for (final center 
+              in pickCenter == null ? s.centers : s.shortCenters)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: CenterTile(
+                key: ValueKey('center-${center.id}'),
+                center: center,
+                language: lang,
+                selected: s.centerId == center.id,
+                onTap: () => cubit.setCenter(center.id),
+              ),
+            ),
+          if (pickCenter != null)
+            NLSecondaryButton(
+              key: const ValueKey('add-pick-center'),
+              label: context.tr('Another center'),
+              leading: const Icon(Icons.search_rounded),
+              height: NewLookMetrics.denseButtonHeight,
+              fontSize: 14,
+              onPressed: pick,
+            ),
+        ],
         if (s.errors['center_id'] != null)
           NLFieldMessage(
             key: const ValueKey('add-center-error'),
             text: s.errors['center_id']!,
-          ),
-        if (pickCenter != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const ValueKey('add-pick-center'),
-              onPressed: () async {
-                final center = await pickCenter!();
-                if (center != null) cubit.pickCenter(center);
-              },
-              icon: Icon(Icons.search_rounded, size: 18, color: c.primary),
-              label: Text(
-                context.tr(
-                  s.centers.isEmpty ? 'Choose a center' : 'Another center',
-                ),
-                style: type.small.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.primary,
-                ),
-              ),
-            ),
           ),
       ],
     );
