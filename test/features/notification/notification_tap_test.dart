@@ -131,6 +131,19 @@ void main() {
     expect(opened, [AppRoutes.patientSections]);
   });
 
+  testWidgets('a reminder about a patient opens their file', (tester) async {
+    await tap(
+      tester,
+      const NotificationsModel(
+        id: 1,
+        type: 'Other',
+        patient: PatientNotificationModel(id: '12'),
+      ),
+    );
+    expect(opened, [AppRoutes.patientSections]);
+    expect(find.byType(MyResearchPage), findsNothing);
+  });
+
   testWidgets('a data request opens My research', (tester) async {
     await tap(
       tester,

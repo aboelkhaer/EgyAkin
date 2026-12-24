@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/phone_notifications.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -5,26 +6,58 @@ import '../data/research_me_api.dart';
 
 /// Settings → Notifications (spec 5.9): one row per category with a Push
 /// and an Email switch. Saves on toggle; a failed save puts the switch
-/// back.
+/// back. When the phone itself blocks the app's notifications, a notice says
+/// so first: these switches change nothing then.
 class NotificationSettingsPage extends StatefulWidget {
-  const NotificationSettingsPage({super.key, required this.api});
+  const NotificationSettingsPage({
+    super.key,
+    required this.api,
+    this.phone = const PhoneNotifications(),
+  });
 
   final ResearchMeApi api;
+  final PhoneNotifications phone;
 
   @override
   State<NotificationSettingsPage> createState() =>
       _NotificationSettingsPageState();
 }
 
-class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
+class _NotificationSettingsPageState extends State<NotificationSettingsPage>
+    with WidgetsBindingObserver {
   NotificationPreferences? _prefs;
   bool _failed = false;
+  bool _offOnPhone = false;
   final Set<String> _saving = {};
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_checkPhone());
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the phone's settings.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_checkPhone());
+  }
+
+  Future<void> _checkPhone() async {
+    final off = await widget.phone.areOff();
+    if (mounted && off != _offOnPhone) setState(() => _offOnPhone = off);
+  }
+
+  Future<void> _turnOn() async {
+    await widget.phone.turnOn();
+    await _checkPhone();
   }
 
   Future<void> _load() async {
@@ -118,6 +151,24 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_offOnPhone) ...[
+          NLNotice(
+            key: const ValueKey('notifications-off-on-phone'),
+            text: context.tr(
+              'Notifications are off on this phone, so nothing reaches you '
+              'here, whatever you choose below.',
+            ),
+            icon: Icons.notifications_off_outlined,
+          ),
+          const SizedBox(height: 12),
+          NLSecondaryButton(
+            key: const ValueKey('notifications-turn-on'),
+            label: context.tr('Turn on notifications'),
+            icon: Icons.notifications_active_outlined,
+            onPressed: _turnOn,
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(
           context.tr('Choose what EgyAkin sends you.'),
           style: type.body.copyWith(color: c.muted),
