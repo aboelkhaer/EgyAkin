@@ -474,7 +474,10 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
           ),
         ],
       ),
-      floatingActionButton: PermissionGuard(
+      // Everyone's patients: administrators only, as on the server.
+      floatingActionButton: !isAdmin(widget.currentDoctorRole)
+          ? null
+          : PermissionGuard(
         permission:
             AppPermissions.viewExportPatientsButtonInAllPatientsForAdmin,
         child: Column(

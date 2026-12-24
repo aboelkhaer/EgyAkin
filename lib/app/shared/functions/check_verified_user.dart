@@ -1,5 +1,3 @@
-import 'package:egy_akin/exports.dart';
-
 bool isVerifiedUser(String? isSyndicateCardRequired) {
   switch (isSyndicateCardRequired) {
     case 'Verified':
@@ -14,12 +12,18 @@ bool isVerifiedUser(String? isSyndicateCardRequired) {
   }
 }
 
-bool isAdmin(String? role) {
-  switch (role) {
-    case AppStrings.roleAdmin:
-      return true;
+/// An administrator as the server counts them. It sends the role in small
+/// letters.
+bool isAdmin(String? role) =>
+    const {'admin', 'super-admin'}.contains(role?.trim().toLowerCase());
 
-    default:
-      return false;
-  }
-}
+/// Whether the patients list offers its download. All patients: to
+/// administrators only, since nobody else may export other doctors' patients.
+/// A doctor's own list: once it is filtered.
+bool showsPatientsDownload({
+  required bool canExport,
+  required bool myPatients,
+  required bool filtered,
+  required String? role,
+}) =>
+    canExport && (myPatients ? filtered : isAdmin(role));

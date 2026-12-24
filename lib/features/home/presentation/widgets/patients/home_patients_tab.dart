@@ -865,9 +865,13 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                       : context.tr(AppStrings.allPatients);
 
                   final showClearFilters = _usingFilteredResults;
-                  final showDownloadButton = _canExport &&
-                      patients.isNotEmpty &&
-                      (_usingFilteredResults || !_showMyOnly);
+                  final showDownloadButton = patients.isNotEmpty &&
+                      showsPatientsDownload(
+                        canExport: _canExport,
+                        myPatients: _showMyOnly,
+                        filtered: _usingFilteredResults,
+                        role: widget.cubit.homeDataModel.role,
+                      );
                   final isPendingOutcomeFilter = _usingFilteredResults &&
                       _filterCubit.formData[_finalSubmitFilterId] == 'Yes' &&
                       _filterCubit.formData[_outcomeFilterId] == 'No';
