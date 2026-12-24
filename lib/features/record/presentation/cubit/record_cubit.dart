@@ -52,7 +52,7 @@ class RecordCubit extends SafeCubit<RecordState> {
             analysisPhase: RecordAnalysisPhase.idle,
             analysisProgress: 0,
             clearAnalysisStepLabel: true,
-            errorMessage: 'Invalid response format',
+            errorMessage: 'The AI answer could not be read. Try again.',
           ));
           return;
         }

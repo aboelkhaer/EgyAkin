@@ -1,17 +1,17 @@
 class AppStrings {
   //! api strings
   static const String success = 'Success';
-  static const String badRequestError = 'Bad request. try again later';
+  static const String badRequestError = 'This could not be done. Check what you entered and try again.';
   static const String noContentError = 'Success with not content';
-  static const String unAuthorizedError = 'User unauthorized, try again later';
-  static const String forbiddenError = 'Forbidden request. try again later';
+  static const String unAuthorizedError = 'You need to sign in again.';
+  static const String forbiddenError = 'You are not allowed to do this.';
   static const String internalServerError =
       'Some thing went wrong, try again later';
-  static const String notFoundError = 'Url not found, try again later';
+  static const String notFoundError = 'This is not available any more.';
   static const String conflictError = 'Conflict found, try again later';
   static const String timeoutError = 'Time out, try again late';
   static const String defaultError = 'Some thing went wrong, try again later';
-  static const String cacheError = 'Cache error, try again later';
+  static const String cacheError = 'The saved data could not be read. Try again.';
   static const String noInternetError = 'Please check your internet connection';
   static const String unknownError = 'Some thing went wrong, try again later';
 
@@ -910,7 +910,7 @@ class AppStrings {
   static const String clear = 'Clear';
   static const String download = 'Download';
   static const String searchPatients = 'Search patients';
-  static const String cannotOpenUrl = 'Cannot open URL';
+  static const String cannotOpenUrl = 'Could not open the file';
   // Desktop home
   static const String needsYourAttention = 'Needs your attention';
   static const String nothingNeedsYourAttention = 'Nothing needs your attention';
@@ -1349,7 +1349,6 @@ class AppStrings {
   static const String preparingPhotos = 'Preparing photos';
   static const String publishingEllipsis = 'Publishing…';
   static const String savingEllipsis = 'Saving…';
-  static const String copyUrl = 'Copy URL';
   static const String shareFirstClinicalUpdateWithGroup =
       'Share the first clinical update with this group.';
   static const String joinGroupToReadMemberPosts =
@@ -1909,7 +1908,9 @@ class AppStrings {
   static const String aiConsentTitle =
       'Before you use AI';
   static const String aiConsentIntro =
-      'EGYAKIN uses the AI service of OpenAI, a company in the United States. What you give to an AI tool is sent to it.';
+      'EGYAKIN uses an outside AI service. What you give to an AI tool leaves EGYAKIN and is sent to that service.';
+  static const String aiConsentWho =
+      'The Privacy Policy says who receives it';
   static const String aiConsentSent =
       'Sent: your recordings, the photos and files you choose, what you type, and the case answers the tool needs.';
   static const String aiConsentAsTheyAre =

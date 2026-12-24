@@ -151,10 +151,11 @@ class _SharePostSheetState extends State<_SharePostSheet> {
       }
       if (mounted) Navigator.of(context).maybePop();
     } catch (e) {
+      debugPrint('share failed: $e');
       if (!mounted) return;
       customSnackBar(
         context: context,
-        message: '${context.tr(AppStrings.failedToShare)}: $e',
+        message: context.tr(AppStrings.failedToShare),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);

@@ -175,7 +175,7 @@ class AiFormUploadCubit extends SafeCubit<AiFormUploadState> {
             state.copyWith(
               isSubmitting: false,
               loadingStep: '',
-              errorMessage: 'Invalid response format',
+              errorMessage: 'The AI answer could not be read. Try again.',
             ),
           );
           return;

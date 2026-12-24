@@ -14,6 +14,13 @@ import '../community_moderation/moderation_harness.dart';
 final _agree = find.byKey(const ValueKey('agreement-agree'));
 final _notNow = find.byKey(const ValueKey('agreement-not-now'));
 
+/// Services behind the app. Only the Privacy Policy page names them.
+final _serviceNames = RegExp(
+  'openai|gpt|whisper|firebase|posthog|sentry|brevo|hostinger|'
+  'laravel|united states|الولايات المتحدة',
+  caseSensitive: false,
+);
+
 class _NoCalls implements AiDraftApi {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -59,12 +66,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('AI: names OpenAI, asks once per doctor, "Not now" is a no', (
+  testWidgets('AI: names no company, says who receives it is in the policy, asks once per doctor, "Not now" is a no', (
     tester,
   ) async {
     await pump(tester, Agreement.ai);
     await open(tester);
-    expect(find.textContaining('OpenAI'), findsOneWidget);
+    expect(find.text(AppStrings.aiConsentIntro), findsOneWidget);
+    expect(find.text(AppStrings.aiConsentWho), findsOneWidget);
+    expect(find.textContaining(_serviceNames), findsNothing);
     expect(find.text(AppStrings.aiConsentAsTheyAre), findsOneWidget);
     await tester.ensureVisible(_notNow);
     await tester.tap(_notNow);
@@ -129,6 +138,17 @@ void main() {
     expect(find.text(AppStrings.aiMenuNotice), findsOneWidget);
   });
 
+  test('no text of the app names a service behind it', () {
+    for (final lang in const ['en', 'ar']) {
+      final texts =
+          jsonDecode(File('assets/translations/$lang.json').readAsStringSync())
+              as Map<String, dynamic>;
+      for (final MapEntry(:key, :value) in texts.entries) {
+        expect('$key $value', isNot(contains(_serviceNames)), reason: lang);
+      }
+    }
+  });
+
   test('every text of the sheets has an Arabic translation', () {
     final ar =
         jsonDecode(File('assets/translations/ar.json').readAsStringSync())
@@ -136,6 +156,7 @@ void main() {
     for (final key in const [
       AppStrings.aiConsentTitle,
       AppStrings.aiConsentIntro,
+      AppStrings.aiConsentWho,
       AppStrings.aiConsentSent,
       AppStrings.aiConsentAsTheyAre,
       AppStrings.aiConsentAskAi,

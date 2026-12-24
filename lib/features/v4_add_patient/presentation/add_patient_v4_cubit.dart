@@ -64,7 +64,7 @@ abstract class AddPatientApi {
 /// A create without an ID that got no answer: it may have worked. Every try
 /// sends the same `client_id`, so the server keeps one file.
 const maybeCreatedMessage =
-    'The server did not answer. The file may have been created. Try again: it will not be made twice.';
+    'No answer came back. The file may have been created. Try again: it will not be made twice.';
 
 class AddPatientV4State {
   const AddPatientV4State({

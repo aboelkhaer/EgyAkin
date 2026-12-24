@@ -67,4 +67,23 @@ void main() {
     expect(answered(503, {'message': 'AI is busy'}).message, 'AI is busy');
     expect(answered(500, {'message': 'Server error'}).message, 'Server error');
   });
+
+  test('a web page or a technical message is never shown', () {
+    for (final body in [
+      '<html><h1>502 Bad Gateway</h1></html>',
+      null,
+      {'message': 'Internal server error'},
+      {'message': 'خطأ في الخادم الداخلي'},
+      {'message': 'Failed to store FCM token.'},
+      {'message': 'SQLSTATE[42S02]: Base table not found'},
+    ]) {
+      expect(answered(500, body).message, AppStrings.defaultError);
+    }
+  });
+
+  test('a 401 without a message is still read as signed out', () {
+    expect(answered(401, {'message': 'Unauthenticated.'}).message,
+        'Unauthenticated.');
+    expect(answered(401, null).code, ResponseCode.unauthorized);
+  });
 }

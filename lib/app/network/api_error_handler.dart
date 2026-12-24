@@ -2,6 +2,7 @@ import 'dart:io' show SocketException;
 
 import 'package:dio/dio.dart';
 import '../../exports.dart';
+import 'plain_server_message.dart';
 
 enum DataSource {
   success,
@@ -134,13 +135,17 @@ Failure _handleError(DioException error) {
       if (error.response != null && error.response?.statusCode != null) {
         final raw = error.response!.data;
         Map<String, dynamic>? data;
-        String message = error.response?.statusMessage ?? '';
+        Object? said = raw;
         if (raw is Map) {
           data = Map<String, dynamic>.from(raw);
-          message = data['message']?.toString() ?? message;
-        } else if (raw != null) {
-          message = raw.toString();
+          said = data['message'];
         }
+        String message = plainServerMessage(said) ??
+            switch (error.response!.statusCode) {
+              // Read by the sign-out and "too many requests" checks.
+              401 || 429 => error.response!.statusMessage ?? '',
+              _ => AppStrings.defaultError,
+            };
         if (_isServerUpdating(error.response!)) {
           message = AppStrings.serverUpdating;
         }

@@ -628,7 +628,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       } else if (mounted) {
         customSnackBar(
           context: context,
-          message: '${context.tr(AppStrings.cannotOpenUrl)}: $fileUrl',
+          message: context.tr(AppStrings.cannotOpenUrl),
         );
       }
     } catch (_) {

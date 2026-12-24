@@ -199,7 +199,7 @@ Future<void> launchURL({
         if (await _tryLaunchUrl(uri, LaunchMode.externalApplication)) return;
         if (await _tryLaunchUrl(uri, LaunchMode.platformDefault)) return;
       }
-      onError('Could not launch $trimmed');
+      onError('Could not open link');
       return;
     }
 
@@ -249,7 +249,7 @@ Future<void> launchURL({
           return;
         }
       }
-      onError('Could not launch $trimmed');
+      onError('Could not open link');
       return;
     }
 
@@ -258,10 +258,11 @@ Future<void> launchURL({
       ok = await _tryLaunchUrl(uri, LaunchMode.platformDefault);
     }
     if (!ok) {
-      onError('Could not launch $trimmed');
+      onError('Could not open link');
     }
   } catch (e) {
-    onError(e.toString());
+    debugPrint('launchURL failed: $e');
+    onError('Could not open link');
   }
 }
 

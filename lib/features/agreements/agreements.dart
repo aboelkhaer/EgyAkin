@@ -7,7 +7,8 @@ import '../../exports.dart';
 /// What a doctor agrees to once, on this device, before using a part of the
 /// app. Raise [version] when the text changes in a way they must see again.
 enum Agreement {
-  /// What is sent to the AI company, and who that is.
+  /// What is sent to the outside AI service. The sheet does not name the
+  /// company (Mohamed, 24 Dec 2026); the Privacy Policy does.
   ai(1),
 
   /// What may not be posted or sent to other doctors.
@@ -140,7 +141,11 @@ class AgreementSheet extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: NLLink(
-              label: context.tr(AppStrings.privacyPolicy),
+              label: context.tr(
+                agreement == Agreement.ai
+                    ? AppStrings.aiConsentWho
+                    : AppStrings.privacyPolicy,
+              ),
               onTap: () => launchURL(
                 url: 'https://egyakin.com/policy',
                 onError: (error) => showErrorDialog(context, error),

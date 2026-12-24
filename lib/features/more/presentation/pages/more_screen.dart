@@ -135,11 +135,12 @@ class _MoreScreenState extends State<MoreScreen> {
         );
       }
     } catch (e) {
+      debugPrint('clear update flag failed: $e');
       if (context.mounted) {
         customSnackBar(
           context: context,
           message:
-              '${context.tr(AppStrings.failedToClearUpdateMessageFlag)}: $e',
+              context.tr(AppStrings.failedToClearUpdateMessageFlag),
         );
       }
     }
@@ -166,11 +167,12 @@ class _MoreScreenState extends State<MoreScreen> {
         );
       }
     } catch (e) {
+      debugPrint('show permissions failed: $e');
       if (context.mounted) {
         customSnackBar(
           context: context,
           message:
-              '${context.tr('Failed to show current user permissions')}: $e',
+              context.tr('Failed to show current user permissions'),
         );
       }
     }

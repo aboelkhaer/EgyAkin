@@ -586,6 +586,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         },
       );
     } catch (e) {
+      debugPrint('create post failed: $e');
       emit(
         state.maybeMap(
           orElse: () => state,
@@ -595,7 +596,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
             false,
             false,
             false,
-            'An error occurred: $e',
+            'Something went wrong. Try again.',
           ),
         ),
       );

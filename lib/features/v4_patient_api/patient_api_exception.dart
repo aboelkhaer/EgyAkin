@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../app/network/plain_server_message.dart';
 import 'patient_api_models.dart';
 
 enum PatientApiFailure {
@@ -52,7 +53,7 @@ class PatientApiException implements Exception {
     final status = e.response?.statusCode;
     final body = e.response?.data;
     final map = body is Map ? body : const {};
-    final message = map['message']?.toString();
+    final message = plainServerMessage(map['message']);
     if (status == null) {
       return PatientApiException(
         switch (e.type) {

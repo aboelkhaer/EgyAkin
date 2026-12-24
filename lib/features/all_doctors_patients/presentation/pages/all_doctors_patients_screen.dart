@@ -539,10 +539,10 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    '${context.tr(AppStrings.cannotOpenUrl)}: $fileUrl',
+                                    context.tr(AppStrings.cannotOpenUrl),
                                   ),
                                   action: SnackBarAction(
-                                    label: context.tr(AppStrings.copyUrl),
+                                    label: context.tr('Copy link'),
                                     onPressed: () {
                                       // Copy URL to clipboard
                                       Clipboard.setData(
@@ -554,15 +554,15 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                             }
                           }
                         } catch (e) {
-                          // Handle any errors
+                          debugPrint('Opening the export failed: $e');
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  '${context.tr(AppStrings.errorOpeningFile)}: $e',
+                                  context.tr(AppStrings.errorOpeningFile),
                                 ),
                                 action: SnackBarAction(
-                                  label: context.tr(AppStrings.copyUrl),
+                                  label: context.tr('Copy link'),
                                   onPressed: () {
                                     // Copy URL to clipboard
                                     Clipboard.setData(

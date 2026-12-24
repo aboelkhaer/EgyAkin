@@ -749,7 +749,7 @@ class HomeCubit extends SafeCubit<HomeState> {
       if (alreadyLoaded) {
         _emitLoaded(homeData: homeDataModel);
       } else {
-        emit(HomeState.error(e.toString()));
+        emit(const HomeState.error('Could not load account'));
       }
     }
 
@@ -990,6 +990,7 @@ class HomeCubit extends SafeCubit<HomeState> {
           File optimizedImage = await optimizeImage(imagePicked!);
           imagePicked = optimizedImage; // Update with the optimized image
         } catch (e) {
+          debugPrint('optimizeImage failed: $e');
           emit(
             state.maybeMap(
               orElse: () => state,
@@ -1000,7 +1001,7 @@ class HomeCubit extends SafeCubit<HomeState> {
                 tabsController.index,
                 false,
                 false,
-                'Failed to optimize image: $e',
+                'Failed to pick images',
                 checkUpdateMessageCounter,
                 false,
                 value.changesCounter,
@@ -1075,6 +1076,7 @@ class HomeCubit extends SafeCubit<HomeState> {
         );
       }
     } on PlatformException catch (e) {
+      debugPrint('image pick failed: $e');
       if (e.code == 'photo_access_denied') {
         emit(
           state.maybeMap(
@@ -1106,7 +1108,7 @@ class HomeCubit extends SafeCubit<HomeState> {
               tabsController.index,
               false,
               false,
-              'An unexpected error occurred: ${e.message}',
+              'Something went wrong. Try again.',
               checkUpdateMessageCounter,
               false,
               value.changesCounter,
@@ -1125,7 +1127,7 @@ class HomeCubit extends SafeCubit<HomeState> {
             tabsController.index,
             false,
             false,
-            'An unexpected error occurred: $e',
+            'Something went wrong. Try again.',
             checkUpdateMessageCounter,
             false,
             value.changesCounter,
