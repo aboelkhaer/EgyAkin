@@ -272,8 +272,10 @@ class AppRoutesArgs {
     required bool isForAddNewDoctors,
     required String consultationId,
     required String ownerOfConsultationId,
+    String? patientLine,
   }) {
     return {
+      'patientLine': patientLine,
       'homeDataModel': homeDataModel,
       'currentDoctorModel': currentDoctorModel,
       'patientId': patientId,
@@ -385,9 +387,11 @@ class AppRoutesArgs {
 
   static Map<String, dynamic> consultationFromAiRouteArgs({
     required String patientId,
+    String? patientLine,
   }) {
     return {
       'patientId': patientId,
+      'patientLine': patientLine,
     };
   }
 

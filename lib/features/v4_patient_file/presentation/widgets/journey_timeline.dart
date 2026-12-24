@@ -13,7 +13,14 @@ class JourneyTimeline extends StatelessWidget {
     super.key,
     required this.items,
     required this.onOpenEpisode,
+    this.onFollowUp,
+    this.now,
   });
+
+  /// The follow-up that is still to do opens its own section; null opens
+  /// its episode.
+  final VoidCallback? onFollowUp;
+  final DateTime? now;
 
   final List<JourneyItem> items;
   final ValueChanged<String> onOpenEpisode;
@@ -29,10 +36,18 @@ class JourneyTimeline extends StatelessWidget {
             item: items[i],
             first: i == 0,
             last: i == items.length - 1,
-            onOpenEpisode: onOpenEpisode,
+            now: now ?? DateTime.now(),
+            onTap: _tapOf(items[i]),
           ),
       ],
     );
+  }
+
+  VoidCallback? _tapOf(JourneyItem j) {
+    final followUp = onFollowUp;
+    if (j.state == JourneyState.due && followUp != null) return followUp;
+    final id = j.episodeId;
+    return id == null ? null : () => onOpenEpisode(id);
   }
 }
 
@@ -42,24 +57,44 @@ class _Step extends StatelessWidget {
     required this.item,
     required this.first,
     required this.last,
-    required this.onOpenEpisode,
+    required this.now,
+    this.onTap,
   });
 
   final JourneyItem item;
   final bool first;
   final bool last;
-  final ValueChanged<String> onOpenEpisode;
+  final DateTime now;
+  final VoidCallback? onTap;
+
+  /// "In 3 months"; near dates are said in days.
+  static String _ahead(BuildContext context, int days) {
+    if (days < 60) {
+      return context.tr('In {n} days').replaceAll('{n}', '$days');
+    }
+    return context
+        .tr('In {n} months')
+        .replaceAll('{n}', '${(days / 30.4).round()}');
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
     final j = item;
-    final color = j.state == JourneyState.due ? c.warning : c.accent;
+    // A follow-up months away is a plan, not something to do now.
+    final ahead = j.daysAhead(now);
+    final due = j.state == JourneyState.due && ahead == null;
+    final color = due
+        ? c.warning
+        : ahead != null
+        ? c.muted
+        : c.accent;
     final status = switch (j.state) {
       JourneyState.done => null,
       JourneyState.suggested => context.tr('Suggested'),
-      JourneyState.due => context.tr('Due'),
+      JourneyState.due =>
+        ahead == null ? context.tr('Due') : _ahead(context, ahead),
     };
     final detail = [
       if (j.date != null) context.nlDates().format(j.date!),
@@ -102,9 +137,7 @@ class _Step extends StatelessWidget {
                       color: j.state == JourneyState.suggested
                           ? c.muted
                           : c.text,
-                      fontWeight: j.state == JourneyState.due
-                          ? FontWeight.w600
-                          : null,
+                      fontWeight: due ? FontWeight.w600 : null,
                     ),
                   ),
                   if (detail.isNotEmpty)
@@ -112,16 +145,14 @@ class _Step extends StatelessWidget {
                       detail,
                       style: type.small.copyWith(
                         fontSize: 12,
-                        color: j.state == JourneyState.due
-                            ? c.warning
-                            : c.muted,
+                        color: due ? c.warning : c.muted,
                       ),
                     ),
                 ],
               ),
             ),
           ),
-          if (j.episodeId != null)
+          if (onTap != null)
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? Icons.chevron_left_rounded
@@ -133,10 +164,10 @@ class _Step extends StatelessWidget {
     );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
-      child: j.episodeId == null
+      child: onTap == null
           ? row
           : InkWell(
-              onTap: () => onOpenEpisode(j.episodeId!),
+              onTap: onTap,
               borderRadius: BorderRadius.circular(NewLookMetrics.radius),
               child: row,
             ),

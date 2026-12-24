@@ -1,0 +1,61 @@
+import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+
+import '../../../exports.dart';
+import '../domain/patient_overview.dart';
+
+/// A registry's name among the patient's [all] episodes: "CKD · G3b", and
+/// "AKI · Dec 2026" for one that ends with its submit, so a second admission
+/// never reads the same. Two in one month have the day too.
+String registryName(
+  BuildContext context,
+  Iterable<PatientEpisode> all,
+  PatientEpisode e, {
+  bool stage = true,
+  bool badge = false,
+}) => [
+  e.name,
+  ?_startOf(context, all, e),
+  if (stage) ?e.stageLabel,
+  if (badge) ?e.badge,
+].join(' · ');
+
+String? _startOf(
+  BuildContext context,
+  Iterable<PatientEpisode> all,
+  PatientEpisode e,
+) {
+  final start = e.startedAt;
+  if (start == null || e.isPopulation) return null;
+  final same = [
+    for (final o in all)
+      if (o.id != e.id && o.name == e.name && !o.isPopulation) o.startedAt,
+  ];
+  if (e.endsOn != 'submit' && same.isEmpty) return null;
+  final sameMonth = same.any(
+    (d) => d != null && d.year == start.year && d.month == start.month,
+  );
+  return context.nlDates(sameMonth ? 'd MMM yyyy' : 'MMM yyyy').format(start);
+}
+
+/// Whose case a page is about: "Ahmed Ali · 58 y · AKI · Dec 2026". In Arabic
+/// each part is isolated, else a Latin name pulls the age away from "سنة".
+String patientLine(
+  BuildContext context, {
+  required String name,
+  int? age,
+  String? registry,
+}) {
+  final parts = [
+    name,
+    if (age != null) context.tr('{n} y').replaceAll('{n}', '$age'),
+    ?registry,
+  ];
+  return Directionality.of(context) == TextDirection.rtl
+      ? parts.map(ChatTextDirection.isolate).join(' · ')
+      : parts.join(' · ');
+}
+
+/// The patient's name, or "Patient #45" where the server hides it.
+String patientNameOf(BuildContext context, PatientOverview o) =>
+    o.name ?? context.tr('Patient #{id}').replaceAll('{id}', o.id);

@@ -5,13 +5,14 @@ import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
     show AddDataOption;
 import '../../domain/patient_overview.dart';
 import '../patient_file_actions.dart';
+import '../registry_names.dart';
 import 'patient_panel_parts.dart';
 
 /// What the file's header can do; a null callback hides its button.
 class PatientHeaderActions {
   const PatientHeaderActions({
     this.file,
-    this.review,
+    this.reviewLabel,
     this.onReview,
     this.onAddData,
   });
@@ -19,9 +20,10 @@ class PatientHeaderActions {
   /// Ask a doctor, Ask AI, case chat, mark and delete.
   final PatientFileActions? file;
 
-  /// The open episode the Review button checks.
-  final PatientEpisode? review;
-  final ValueChanged<PatientEpisode>? onReview;
+  /// "Review AKI", or "Review" when more than one registry is open; null
+  /// without one.
+  final String? reviewLabel;
+  final VoidCallback? onReview;
   final ValueChanged<AddDataOption?>? onAddData;
 }
 
@@ -46,7 +48,7 @@ class PatientFileHeader extends StatelessWidget {
   final bool covered;
 
   static String nameOf(BuildContext context, PatientOverview o) =>
-      o.name ?? context.tr('Patient #{id}').replaceAll('{id}', o.id);
+      patientNameOf(context, o);
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +188,7 @@ class PatientFileBar extends StatelessWidget {
                   if (wide && box.maxWidth >= 480) ...[
                     if (main != null) ...[
                       const SizedBox(width: 14),
-                      PanelChip.episode(context, main),
+                      PanelChip.episode(context, overview.episodes, main),
                     ],
                     if (overview.lastEgfr != null) ...[
                       const SizedBox(width: 8),
@@ -274,7 +276,7 @@ class _TopRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final file = actions.file;
-    final review = actions.review;
+    final reviewLabel = actions.reviewLabel;
     final onAddData = actions.onAddData;
     final onReview = actions.onReview;
     return ConstrainedBox(
@@ -301,19 +303,14 @@ class _TopRow extends StatelessWidget {
                 onPressed: () => onAddData(null),
               ),
             ],
-            if (wide &&
-                review != null &&
-                review.isOpen &&
-                onReview != null) ...[
+            if (wide && reviewLabel != null && onReview != null) ...[
               const SizedBox(width: 8),
               PanelButton(
                 key: _key('patient-file-review'),
                 icon: Icons.fact_check_outlined,
-                label: context
-                    .tr('Review {episode}')
-                    .replaceAll('{episode}', review.name),
+                label: reviewLabel,
                 paper: true,
-                onPressed: () => onReview(review),
+                onPressed: onReview,
               ),
             ],
             SizedBox(width: wide ? 8 : 4),
@@ -457,10 +454,13 @@ class _Facts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = overview;
-    final main = o.mainEpisode;
-    final completeness = main != null && main.isOpen ? main.completeness : null;
-    final percent = completeness?.percent;
-    final missing = completeness?.missingCount;
+    final known = [
+      for (final e in o.openRegistries)
+        if (e.completeness?.percent != null) e,
+    ];
+    final only = known.length == 1 ? known.first.completeness : null;
+    final percent = only?.percent;
+    final missing = only?.missingCount;
     final owner = o.careTeam.where((m) => m.isOwner).firstOrNull;
     final numbers = <Widget>[
       PanelFact(
@@ -485,6 +485,17 @@ class _Facts extends StatelessWidget {
               ? context.tr('Nothing missing')
               : context.tr('{n} missing').replaceAll('{n}', '$missing'),
           ltr: true,
+        )
+      else if (known.length > 1)
+        // Each open registry has its own; one number would hide the others.
+        PanelFact(
+          key: const ValueKey('summary-completeness'),
+          label: context.tr('Data complete'),
+          value: [
+            for (final e in known)
+              '${e.name} ${e.completeness!.percent}%'.replaceAll(' ', '\u00A0'),
+          ].join(' · '),
+          maxLines: 3,
         ),
       if (wide && !o.isOwner && owner != null)
         PanelFact(
@@ -560,7 +571,9 @@ class _Facts extends StatelessWidget {
     final chips = Wrap(
       spacing: 6,
       runSpacing: 6,
-      children: [for (final e in episodes) PanelChip.episode(context, e)],
+      children: [
+        for (final e in episodes) PanelChip.episode(context, episodes, e),
+      ],
     );
     final label = context.tr('Registries');
     if (!wide) {

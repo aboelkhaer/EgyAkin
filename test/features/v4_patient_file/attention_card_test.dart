@@ -138,6 +138,31 @@ void main() {
       expect(a.checks.single.rule, 'units');
     });
 
+    test('each open registry has its own missing answers', () {
+      final a = PatientAttention.fromReports([
+        (
+          episodeId: '7',
+          report: const CompletenessReport(percent: 100),
+        ),
+        (
+          episodeId: '9',
+          report: CompletenessReport(
+            percent: 50,
+            sections: const [_missing],
+            insights: [
+              _rule('acr', kind: 'missing_data', severity: 'info', questions: [
+                '11',
+              ]),
+            ],
+          ),
+        ),
+      ]);
+      expect(a.registries.single.episodeId, '9');
+      expect(a.registries.single.count, 2);
+      expect(a.missing.first.note?.rule, 'acr');
+      expect(a.alerts, isEmpty);
+    });
+
     test('a dismissed rule leaves every list; the answer stays missing', () {
       final a = _attention(
         CompletenessReport(
@@ -175,6 +200,43 @@ void main() {
       await cubit.reload();
       expect(cubit.state.data?.alerts.single.rule, 'k');
       expect(cubit.state.failed, isTrue);
+    });
+
+    test('a submitted case lists only what is not locked', () async {
+      Future<AttentionState> read(
+        EpisodeStatus status,
+        Future<Set<String>> Function(String) open,
+      ) async {
+        final cubit = AttentionCubit(
+          (_) async =>
+              const CompletenessReport(percent: 50, sections: [_missing]),
+          openQuestions: open,
+        );
+        await cubit.load(
+          PatientOverview(
+            id: '45',
+            isOwner: true,
+            episodes: [PatientEpisode(id: '7', name: 'AKI', status: status)],
+          ),
+        );
+        addTearDown(cubit.close);
+        return cubit.state;
+      }
+
+      final closed = await read(EpisodeStatus.submitted, (_) async => {'11', '20'});
+      expect(closed.data!.missing.single.questionId, '11');
+      expect(closed.data!.missingCount, 1);
+      // Which ones are locked could not be read: none is offered.
+      final unknown = await read(
+        EpisodeStatus.submitted,
+        (_) async => throw Exception('offline'),
+      );
+      expect(unknown.data!.missingCount, 0);
+      final running = await read(
+        EpisodeStatus.open,
+        (_) async => fail('not asked for an open case'),
+      );
+      expect(running.data!.missingCount, 2);
     });
 
     test('an older answer never replaces a newer one', () async {
@@ -223,7 +285,7 @@ void main() {
       AttentionState state, {
       PatientOverview? overview,
       AttentionActions actions = const AttentionActions(),
-      VoidCallback? onFillMissing,
+      ValueChanged<String?>? onFillMissing,
       ValueChanged<AddDataOption?>? onQuickAdd,
       bool rtl = false,
       bool dark = false,
@@ -236,7 +298,7 @@ void main() {
             state: state,
             wide: desktopWidths.currentValue! >= 900,
             actions: actions,
-            onFillMissing: onFillMissing ?? () {},
+            onFillMissing: onFillMissing ?? (_) {},
             onFollowUp: () {},
             onQuickAdd: onQuickAdd,
           ),

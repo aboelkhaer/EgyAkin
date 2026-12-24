@@ -55,6 +55,20 @@ class AttentionMissing {
   );
 }
 
+/// What one registry still misses. [count] is the server's, the same as the
+/// Completeness card's.
+class RegistryMissing {
+  const RegistryMissing({
+    required this.episodeId,
+    required this.missing,
+    required this.count,
+  });
+
+  final String? episodeId;
+  final List<AttentionMissing> missing;
+  final int count;
+}
+
 /// What needs the doctor's attention on one file, put together from
 /// `GET v4/patients/{id}/review`. Nothing is worked out here beyond sorting
 /// and leaving out repeats: every text is the server's.
@@ -62,8 +76,7 @@ class PatientAttention {
   const PatientAttention({
     this.alerts = const [],
     this.checks = const [],
-    this.missing = const [],
-    this.missingCount = 0,
+    this.registries = const [],
   });
 
   /// Clinical rules, the most severe first.
@@ -73,32 +86,37 @@ class PatientAttention {
   /// data-quality rules.
   final List<AttentionFinding> checks;
 
-  final List<AttentionMissing> missing;
+  /// Every registry that misses an answer, the main one first.
+  final List<RegistryMissing> registries;
 
-  /// The server's count, the same as the Completeness card's.
-  final int missingCount;
+  List<AttentionMissing> get missing => [
+    for (final r in registries) ...r.missing,
+  ];
+
+  int get missingCount => registries.fold(0, (sum, r) => sum + r.count);
 
   int get criticalCount => alerts.where((a) => a.finding.isCritical).length;
 
   bool get isEmpty => alerts.isEmpty && checks.isEmpty && missingCount == 0;
 
-  /// [reports] by episode, the main episode first: what is missing is read
-  /// from it alone, as the Completeness card does.
+  /// [reports] by episode, the main episode first.
   factory PatientAttention.fromReports(
     List<({String? episodeId, CompletenessReport report})> reports,
   ) {
     if (reports.isEmpty) return const PatientAttention();
-    final main = reports.first;
-    final missing = [
-      for (final s in main.report.sections)
-        for (final q in s.missing)
-          AttentionMissing(
-            questionId: q.questionId,
-            question: q.question,
-            sectionId: s.sectionId,
-            episodeId: main.episodeId,
-          ),
-    ];
+    final missing = {
+      for (final (:episodeId, :report) in reports)
+        episodeId: [
+          for (final s in report.sections)
+            for (final q in s.missing)
+              AttentionMissing(
+                questionId: q.questionId,
+                question: q.question,
+                sectionId: s.sectionId,
+                episodeId: episodeId,
+              ),
+        ],
+    };
     final alerts = <String, AttentionFinding>{};
     final checks = <String, AttentionFinding>{};
 
@@ -121,7 +139,7 @@ class PatientAttention {
       for (final i in report.insights) {
         if (i.isDataQuality && !i.isCritical) {
           add(checks, i, episodeId, isInsight: true);
-        } else if (!_foldIntoMissing(missing, i)) {
+        } else if (!_foldIntoMissing(missing[episodeId]!, i)) {
           add(alerts, i, episodeId, isInsight: true);
         }
       }
@@ -143,11 +161,18 @@ class PatientAttention {
     return PatientAttention(
       alerts: _bySeverity(alerts.values),
       checks: _bySeverity(checks.values),
-      missing: [
-        ...missing.where((m) => m.note != null),
-        ...missing.where((m) => m.note == null),
+      registries: [
+        for (final (:episodeId, :report) in reports)
+          if (report.missingCount > 0)
+            RegistryMissing(
+              episodeId: episodeId,
+              count: report.missingCount,
+              missing: [
+                ...missing[episodeId]!.where((m) => m.note != null),
+                ...missing[episodeId]!.where((m) => m.note == null),
+              ],
+            ),
       ],
-      missingCount: main.report.missingCount,
     );
   }
 
@@ -189,9 +214,16 @@ class PatientAttention {
       for (final c in checks)
         if (!c.isInsight || c.rule != rule) c,
     ],
-    missing: [
-      for (final m in missing) m.note?.rule == rule ? m.withNote(null) : m,
+    registries: [
+      for (final r in registries)
+        RegistryMissing(
+          episodeId: r.episodeId,
+          count: r.count,
+          missing: [
+            for (final m in r.missing)
+              m.note?.rule == rule ? m.withNote(null) : m,
+          ],
+        ),
     ],
-    missingCount: missingCount,
   );
 }

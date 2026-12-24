@@ -4,6 +4,8 @@ import '../../../../exports.dart';
 import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
     show AddDataOption;
 import '../../domain/patient_overview.dart';
+import '../registry_names.dart';
+import '../reopen_request.dart';
 import 'journey_timeline.dart';
 import '../../../v4_registries/presentation/registry_badge.dart';
 
@@ -264,7 +266,15 @@ class RegistriesCard extends StatelessWidget {
     required this.episodes,
     required this.onOpenEpisode,
     this.onManage,
+    this.onReview,
+    this.onAskReopen,
   });
+
+  /// Reviews one open registry; null hides the button (view only).
+  final ValueChanged<PatientEpisode>? onReview;
+
+  /// Asks the administrator to open a submitted registry again.
+  final ValueChanged<PatientEpisode>? onAskReopen;
 
   final List<PatientEpisode> episodes;
   final ValueChanged<PatientEpisode> onOpenEpisode;
@@ -296,33 +306,80 @@ class RegistriesCard extends StatelessWidget {
                           ? 24
                           : 0,
                     ),
-                    child: _Row(
-                      key: ValueKey('registry-${e.id}'),
-                      leading: Icon(
-                        e.status == EpisodeStatus.open
-                            ? Icons.folder_open_rounded
-                            : Icons.lock_outline_rounded,
-                        color: e.isPopulation ? c.muted : c.accent,
+                    child: _withActions(
+                      context,
+                      e,
+                      _Row(
+                        key: ValueKey('registry-${e.id}'),
+                        leading: Icon(
+                          e.status == EpisodeStatus.open
+                              ? Icons.folder_open_rounded
+                              : Icons.lock_outline_rounded,
+                          color: e.isPopulation ? c.muted : c.accent,
+                        ),
+                        label: registryName(context, episodes, e),
+                        badge: e.badge,
+                        detail: [
+                          switch (e.status) {
+                            EpisodeStatus.open => context.tr('Open'),
+                            EpisodeStatus.submitted => context.tr('Submitted'),
+                            EpisodeStatus.ended => context.tr('Ended'),
+                          },
+                          if (e.registryNo != null) e.registryNo!,
+                          if (e.completeness?.percent != null)
+                            '${e.completeness!.percent}%',
+                        ].join(' · '),
+                        onTap: () => onOpenEpisode(e),
                       ),
-                      label: e.stageLabel == null
-                          ? e.name
-                          : '${e.name} · ${e.stageLabel}',
-                      badge: e.badge,
-                      detail: [
-                        switch (e.status) {
-                          EpisodeStatus.open => context.tr('Open'),
-                          EpisodeStatus.submitted => context.tr('Submitted'),
-                          EpisodeStatus.ended => context.tr('Ended'),
-                        },
-                        if (e.registryNo != null) e.registryNo!,
-                        if (e.completeness?.percent != null)
-                          '${e.completeness!.percent}%',
-                      ].join(' · '),
-                      onTap: () => onOpenEpisode(e),
                     ),
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _withActions(BuildContext context, PatientEpisode e, Widget row) {
+    final review = onReview;
+    final ask = onAskReopen;
+    final reviews =
+        review != null &&
+        e.isOpen &&
+        !e.isPopulation &&
+        e.parentEpisodeId == null;
+    final asks = ReopenRequestLine.hasContent(
+      canRequest: e.canRequestReopen,
+      requestedAt: e.reopenRequestedAt,
+      onAsk: ask == null ? null : () => ask(e),
+    );
+    if (!reviews && !asks) return row;
+    if (reviews) {
+      return Row(
+        children: [
+          Expanded(child: row),
+          const SizedBox(width: 8),
+          NLLink(
+            key: ValueKey('registry-review-${e.id}'),
+            icon: Icons.fact_check_outlined,
+            label: context.tr('Review'),
+            onTap: () => review(e),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 34),
+          child: ReopenRequestLine(
+            episodeId: e.id,
+            canRequest: e.canRequestReopen,
+            requestedAt: e.reopenRequestedAt,
+            onAsk: ask == null ? null : () => ask(e),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -349,10 +406,14 @@ class JourneyCard extends StatefulWidget {
     super.key,
     required this.items,
     required this.onOpenEpisode,
+    this.onFollowUp,
   });
 
   final List<JourneyItem> items;
   final ValueChanged<String> onOpenEpisode;
+
+  /// The follow-up that is still to do opens its own section.
+  final VoidCallback? onFollowUp;
 
   static const shown = 5;
 
@@ -379,6 +440,7 @@ class _JourneyCardState extends State<JourneyCard> {
       child: JourneyTimeline(
         items: _all || !more ? items : items.take(JourneyCard.shown).toList(),
         onOpenEpisode: widget.onOpenEpisode,
+        onFollowUp: widget.onFollowUp,
       ),
     );
   }

@@ -8,6 +8,10 @@ import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
 import '../../v4_labs/domain/lab_table.dart' show LabRow;
 import '../../v4_labs/presentation/readings_sheet.dart';
+import '../../v4_patient_file/presentation/registry_names.dart'
+    show patientLine;
+import '../../v4_patient_file/presentation/reopen_request.dart'
+    show ReopenRequestLine;
 import '../../v4_research/presentation/answer_history_sheet.dart';
 import '../data/national_id_repository.dart';
 import '../domain/form_models.dart';
@@ -135,6 +139,16 @@ class _SectionFormViewState extends State<SectionFormView> {
                   icon: Icons.lock_outline_rounded,
                 ),
               ),
+            if (section.locked)
+              if (cubit.episodeOf(widget.episodeId) case final e?)
+                ReopenRequestLine(
+                  episodeId: e.id,
+                  canRequest: e.canRequestReopen,
+                  requestedAt: e.reopenRequestedAt,
+                  onAsk: cubit.askReopen == null
+                      ? null
+                      : () => cubit.askReopen!(context, e.id),
+                ),
             if (editable && section.allowAllNormal)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -847,6 +861,20 @@ class SectionFormPage extends StatelessWidget {
   final bool canEdit;
   final String? focusQuestionId;
 
+  /// The patient and, for a section of one registry, which registry.
+  String? _patientLine(BuildContext context) {
+    final patient = cubit.patient;
+    if (patient == null) return null;
+    final shared =
+        cubit.sectionOf(episodeId, sectionId)?.isPatientLevel ?? false;
+    return patientLine(
+      context,
+      name: patient.name,
+      age: patient.age,
+      registry: shared ? null : cubit.episodeOf(episodeId)?.name,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final showsStatus = canEdit && cubit.canSave;
@@ -857,6 +885,8 @@ class SectionFormPage extends StatelessWidget {
         section: (episodeId: episodeId, sectionId: sectionId),
         child: NLPageScaffold(
           title: title,
+          subtitle: _patientLine(context),
+          subtitleOnPhone: true,
           pinned: !showsStatus
               ? null
               : BlocBuilder<DataTabCubit, DataTabState>(

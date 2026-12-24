@@ -234,6 +234,19 @@ class PatientApiV4 {
     await _send('POST', '/patients/$patientId/episodes/$episodeId/submit'),
   );
 
+  /// Asks the administrator to open a submitted episode again.
+  Future<PatientEpisode?> requestReopen(
+    String patientId,
+    String episodeId,
+    String reason,
+  ) async => episodeFromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/episodes/$episodeId/reopen-request',
+      body: {'reason': reason},
+    ),
+  );
+
   // Labs
 
   Future<List<Observation>> observations(

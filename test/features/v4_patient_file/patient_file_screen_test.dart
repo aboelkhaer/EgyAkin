@@ -366,7 +366,8 @@ void main() {
     await tester.ensureVisible(card);
     expect(find.text('AKI started'), findsOneWidget);
     expect(find.textContaining('Suggested'), findsOneWidget);
-    expect(find.textContaining('Due'), findsWidgets);
+    // Due, or how far away it still is (`JourneyTimeline` test).
+    expect(find.textContaining(RegExp(r'Due|In \d+')), findsWidgets);
     expect(find.text('Show all'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('journey-2')));
     expect(opened, '7');

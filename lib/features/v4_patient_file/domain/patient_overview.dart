@@ -61,6 +61,8 @@ class PatientEpisode {
     this.badge,
     this.endsOn,
     this.endedAt,
+    this.canRequestReopen = false,
+    this.reopenRequestedAt,
   });
 
   final String id;
@@ -90,6 +92,13 @@ class PatientEpisode {
   final String? endsOn;
   final DateTime? endedAt;
 
+  /// `reopen`: this doctor may ask the administrator to open it again after
+  /// the final submit.
+  final bool canRequestReopen;
+
+  /// Asked, and not answered yet.
+  final DateTime? reopenRequestedAt;
+
   bool get isOpen => status == EpisodeStatus.open;
 
   bool get endsByHand => endsOn == 'manual';
@@ -106,6 +115,7 @@ class PatientEpisode {
     final name = _str(raw['name']);
     if (id == null || name == null) return null;
     final stage = raw['stage'];
+    final reopen = raw['reopen'];
     return PatientEpisode(
       id: id,
       name: name,
@@ -126,6 +136,8 @@ class PatientEpisode {
       badge: _str(raw['badge']),
       endsOn: _str(raw['ends_on']),
       endedAt: _date(raw['ended_at']),
+      canRequestReopen: reopen is Map && reopen['can_request'] == true,
+      reopenRequestedAt: reopen is Map ? _date(reopen['requested_at']) : null,
     );
   }
 }
@@ -298,6 +310,22 @@ class PatientOverview {
     return best ?? episodes.firstOrNull;
   }
 
+  /// The open registries, each reviewed and submitted on its own. A stage or
+  /// a population goes with the one it sits in.
+  List<PatientEpisode> get openRegistries => [
+    for (final e in episodes)
+      if (e.isOpen && !e.isPopulation && e.parentEpisodeId == null) e,
+  ];
+
+  /// The registry [episodeId] belongs to: itself, or the one a stage or a
+  /// population sits in.
+  PatientEpisode? registryOf(String episodeId) {
+    PatientEpisode? find(String? id) =>
+        episodes.where((e) => e.id == id).firstOrNull;
+    final e = find(episodeId);
+    return find(e?.parentEpisodeId) ?? e;
+  }
+
   /// Not ended first, then the later start; the list is oldest first, so an
   /// equal start goes to the later one.
   static bool _isNewer(PatientEpisode a, PatientEpisode b) {
@@ -312,12 +340,11 @@ class PatientOverview {
   /// The open episodes a new lab reading can belong to (a stage or a
   /// population sits inside one of them).
   List<({String id, String name})> get readingEpisodes => [
-    for (final e in episodes)
-      if (e.isOpen && !e.isPopulation && e.parentEpisodeId == null)
-        (
-          id: e.id,
-          name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
-        ),
+    for (final e in openRegistries)
+      (
+        id: e.id,
+        name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+      ),
   ];
 
   int get missingCount => episodes.fold(
@@ -406,6 +433,19 @@ class JourneyItem {
   final DateTime? date;
   final String? episodeId;
   final JourneyState state;
+
+  /// Days from [now] to a follow-up that is not due yet: the server calls it
+  /// due from 7 days before its date. Null for everything else.
+  int? daysAhead(DateTime now) {
+    final at = date;
+    if (state != JourneyState.due || at == null) return null;
+    final days = DateTime.utc(
+      at.year,
+      at.month,
+      at.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    return days > 7 ? days : null;
+  }
 
   static JourneyItem? fromJson(dynamic raw) {
     if (raw is! Map) return null;

@@ -22,6 +22,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
     show ConsentRecord;
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
@@ -271,7 +272,42 @@ class _Api implements PatientApiV4 {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+/// The form's Labs section stands in for the AKI follow-up.
+class _FollowUpApi extends _Api {
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async {
+    final body = _c('patient-form.json') as Map;
+    final sections = ((body['data'] as Map)['sections'] as List).cast<Map>();
+    sections[1]['name'] = 'AKI follow-up';
+    return PatientForm.fromResponse(body);
+  }
+}
+
 void main() {
+  testWidgets('the follow-up of the journey opens its own section', (
+    tester,
+  ) async {
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(),
+        api: _FollowUpApi(),
+        openSections: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final followUp = find.byKey(const ValueKey('journey-4'));
+    await tester.ensureVisible(followUp);
+    await tester.pumpAndSettle();
+    await tester.tap(followUp);
+    await tester.pumpAndSettle();
+    // The section's page, not the list of what is missing.
+    expect(find.text('AKI follow-up'), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-save')), findsOneWidget);
+  }, variant: desktopWidths);
+
   testWidgets('an episode opens the Data tab; review submits the episode', (
     tester,
   ) async {
@@ -306,6 +342,9 @@ void main() {
       find.byKey(const ValueKey('review-submit-anyway')),
     );
     await tester.tap(find.byKey(const ValueKey('review-submit-anyway')));
+    await tester.pumpAndSettle();
+    expect(api.submitted, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('submit-confirm')));
     await tester.pumpAndSettle();
     expect(api.submitted, ['7']);
     expect(find.text('Final submit done.'), findsOneWidget);

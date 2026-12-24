@@ -25,6 +25,7 @@ class NLPageScaffold extends StatelessWidget {
     this.pinned,
     this.actions = const [],
     this.subtitle,
+    this.subtitleOnPhone = false,
     this.dragClosesKeyboard = false,
   });
 
@@ -39,8 +40,10 @@ class NLPageScaffold extends StatelessWidget {
   /// Desktop only: buttons at the end of the header row.
   final List<Widget> actions;
 
-  /// Desktop only: muted line under the title.
+  /// Muted line under the title; on phones and tablets only with
+  /// [subtitleOnPhone].
   final String? subtitle;
+  final bool subtitleOnPhone;
 
   /// Stays under the title while the page scrolls.
   final Widget? pinned;
@@ -58,6 +61,7 @@ class NLPageScaffold extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final line = subtitleOnPhone ? subtitle : null;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: c.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -68,7 +72,7 @@ class NLPageScaffold extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                height: 56,
+                constraints: const BoxConstraints(minHeight: 56),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.hairline)),
@@ -86,18 +90,35 @@ class NLPageScaffold extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.label.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: c.text,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.label.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: c.text,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (line != null && line.isNotEmpty)
+                            Text(
+                              line,
+                              key: const ValueKey('nl-page-subtitle'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.small.copyWith(
+                                fontSize: 13,
+                                color: c.muted,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],

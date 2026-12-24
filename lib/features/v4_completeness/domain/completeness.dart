@@ -161,6 +161,31 @@ class CompletenessReport {
   int get missingCount =>
       _missingCount ?? sections.fold(0, (sum, s) => sum + s.missing.length);
 
+  /// After the submit: only what can still be answered, [open] being the
+  /// questions the form still takes.
+  CompletenessReport onlyOpen(Set<String> open) {
+    final left = [
+      for (final s in sections)
+        SectionMissing(
+          sectionId: s.sectionId,
+          name: s.name,
+          missing: [
+            for (final q in s.missing)
+              if (open.contains(q.questionId)) q,
+          ],
+        ),
+    ].where((s) => s.missing.isNotEmpty).toList();
+    return CompletenessReport(
+      percent: percent,
+      minimumComplete: minimumComplete,
+      followUpDate: followUpDate,
+      followUpDue: followUpDue,
+      sections: left,
+      warnings: warnings,
+      insights: insights,
+    );
+  }
+
   bool get hasIssues => missingCount > 0 || warnings.isNotEmpty;
 
   MissingQuestion? get firstMissing {

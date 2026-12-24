@@ -15,6 +15,7 @@ import '../../domain/patient_attention.dart';
 import '../../domain/patient_overview.dart';
 import '../../domain/patient_summary.dart';
 import '../attention_cubit.dart';
+import '../registry_names.dart';
 import 'overview_cards.dart' show QuickAddButtons;
 
 /// What the card's rows do. A null callback leaves its row without a tap.
@@ -65,7 +66,9 @@ class AttentionCard extends StatefulWidget {
 
   final PatientOverview overview;
   final AttentionState state;
-  final VoidCallback onFillMissing;
+
+  /// Shows what the registry misses; null is the main one.
+  final ValueChanged<String?> onFillMissing;
   final VoidCallback onFollowUp;
   final AttentionActions actions;
   final bool wide;
@@ -81,11 +84,12 @@ class AttentionCard extends StatefulWidget {
   static const shownChecks = 2;
   static const shownMissing = 3;
 
-  /// How complete the main registry is; null once it is closed.
-  static EpisodeCompleteness? _completeness(PatientOverview o) {
-    final main = o.mainEpisode;
-    return main != null && main.isOpen ? main.completeness : null;
-  }
+  /// The open registries whose completeness is known: none once the case is
+  /// closed.
+  static List<PatientEpisode> _known(PatientOverview o) => [
+    for (final e in o.openRegistries)
+      if (e.completeness != null) e,
+  ];
 
   /// False only without a review to read and with nothing known to do.
   static bool hasItems(
@@ -98,7 +102,7 @@ class AttentionCard extends StatefulWidget {
       s.data != null ||
       o.followUpDue ||
       o.missingCount > 0 ||
-      _completeness(o) != null ||
+      _known(o).isNotEmpty ||
       toDo.isNotEmpty;
 
   @override
@@ -229,30 +233,42 @@ class _AttentionCardState extends State<AttentionCard> {
     );
   }
 
-  /// "Minimum reached" or "Below minimum case", with the registry's name when
-  /// the patient has more than one.
-  Widget? _minimum() {
+  /// "Minimum reached" or "Below minimum case" of one open registry, with its
+  /// name when the patient has more than one.
+  Widget? _minimum(PatientEpisode? e, {bool named = true}) {
     final o = widget.overview;
-    final reached = AttentionCard._completeness(o)?.minimumComplete;
+    final reached = e != null && e.isOpen
+        ? e.completeness?.minimumComplete
+        : null;
     if (reached == null) return null;
     final label = context.tr(
       reached ? 'Minimum reached' : 'Below minimum case',
     );
+    final main = e!.id == o.mainEpisode?.id;
     return StatusPill(
-      key: const ValueKey('attention-minimum'),
-      label: o.episodes.length > 1 ? '${o.mainEpisode!.name} · $label' : label,
+      key: ValueKey(main ? 'attention-minimum' : 'attention-minimum-${e.id}'),
+      label: named && o.episodes.length > 1
+          ? '${registryName(context, o.episodes, e, stage: false)} · $label'
+          : label,
       success: reached,
     );
   }
 
+  PatientEpisode? _episode(String? id) =>
+      widget.overview.episodes.where((e) => e.id == id).firstOrNull;
+
+  List<Widget> _minimums() => [
+    for (final e in AttentionCard._known(widget.overview)) ?_minimum(e),
+  ];
+
   /// The state of the data when no answer is listed as missing.
   Widget? _complete() {
     final c = context.nl;
-    final comp = AttentionCard._completeness(widget.overview);
-    if (comp == null) return null;
-    final minimum = _minimum();
-    final full = comp.missingCount == 0;
-    if (!full && minimum == null) return null;
+    final known = AttentionCard._known(widget.overview);
+    if (known.isEmpty) return null;
+    final minimums = _minimums();
+    final full = known.every((e) => e.completeness!.missingCount == 0);
+    if (!full && minimums.isEmpty) return null;
     return Wrap(
       key: const ValueKey('attention-complete'),
       spacing: 10,
@@ -266,34 +282,42 @@ class _AttentionCardState extends State<AttentionCard> {
             style: context.nlType.small.copyWith(color: c.text),
           ),
         ],
-        ?minimum,
+        ...minimums,
       ],
     );
   }
 
   Widget? get _quickAdd => switch (widget.onQuickAdd) {
-    final add? when AttentionCard._completeness(widget.overview) != null =>
+    final add? when AttentionCard._known(widget.overview).isNotEmpty =>
       QuickAddButtons(onAdd: add),
     _ => null,
   };
 
-  Widget _missing(PatientAttention data) {
+  /// One group per registry, so nothing of the second one stays unsaid.
+  Widget _missing(RegistryMissing r, {required bool first}) {
+    final o = widget.overview;
     final open = widget.actions.openQuestion;
-    final shown = data.missing.take(AttentionCard.shownMissing).toList();
+    final shown = r.missing.take(AttentionCard.shownMissing).toList();
+    final e = _episode(r.episodeId);
+    final several = o.openRegistries.length > 1 && e != null;
+    final title = context.tr('Missing data');
+    String key(String name) => first ? name : '$name-${r.episodeId}';
     return _Group(
-      key: const ValueKey('attention-missing'),
+      key: ValueKey(key('attention-missing')),
       icon: Icons.checklist_rounded,
-      title: context.tr('Missing data'),
-      count: data.missingCount,
-      badge: _minimum(),
+      title: several
+          ? '$title · ${registryName(context, o.episodes, e, stage: false)}'
+          : title,
+      count: r.count,
+      badge: _minimum(e, named: !several),
       moreLabel: context.tr(
         widget.overview.canEdit ? 'Fill missing' : 'Show all',
       ),
-      moreKey: const ValueKey('attention-fill-missing'),
+      moreKey: ValueKey(key('attention-fill-missing')),
       moreIcon: widget.overview.canEdit
           ? Icons.edit_note_rounded
           : Icons.list_rounded,
-      onMore: widget.onFillMissing,
+      onMore: () => widget.onFillMissing(r.episodeId),
       children: [
         for (final m in shown)
           _Line(
@@ -319,11 +343,11 @@ class _AttentionCardState extends State<AttentionCard> {
           icon: Icons.checklist_rounded,
           title: context.tr('Missing data'),
           count: o.missingCount > 0 ? o.missingCount : null,
-          badge: _minimum(),
+          badge: _minimum(o.mainEpisode),
           moreLabel: context.tr(o.canEdit ? 'Fill missing' : 'Show all'),
           moreKey: const ValueKey('attention-fill-missing'),
           moreIcon: o.canEdit ? Icons.edit_note_rounded : Icons.list_rounded,
-          onMore: widget.onFillMissing,
+          onMore: () => widget.onFillMissing(null),
           children: [
             for (final (i, t) in rows.indexed)
               _Line(
@@ -367,7 +391,6 @@ class _AttentionCardState extends State<AttentionCard> {
     final followUp = _followUp();
 
     if (data != null && data.isEmpty && !s.failed && followUp == null) {
-      final minimum = _minimum();
       final quickAdd = _quickAdd;
       final line = Row(
         children: [
@@ -383,7 +406,7 @@ class _AttentionCardState extends State<AttentionCard> {
                   context.tr('No alerts and nothing missing right now.'),
                   style: type.small.copyWith(color: c.muted),
                 ),
-                ?minimum,
+                ..._minimums(),
               ],
             ),
           ),
@@ -403,7 +426,9 @@ class _AttentionCardState extends State<AttentionCard> {
         : data.missingCount > 0;
     final rest = <Widget>[
       if (data != null && data.checks.isNotEmpty) _checks(data),
-      if (data != null && data.missingCount > 0) _missing(data),
+      if (data != null)
+        for (final (i, r) in data.registries.indexed)
+          _missing(r, first: i == 0),
       if (data == null && !s.loading) ...fallback,
       if (!listsMissing && !(data == null && s.loading)) ?_complete(),
       ?_quickAdd,

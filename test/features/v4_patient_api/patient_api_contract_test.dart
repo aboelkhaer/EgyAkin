@@ -47,6 +47,7 @@ void main() {
       'patient-classification-ended.json',
       'patient-classification-end-invalid.json',
       'patient-episode-submitted.json', 'patient-completeness.json',
+      'patient-episode-reopen-requested.json',
       'patient-consent.json', 'patient-care-team.json',
       'classifications.json', 'centers.json', 'center-invite.json',
       // P2-L6. center-counts.json: lead/admin only, no app screen yet.
@@ -203,6 +204,20 @@ void main() {
     expect(ended?.status, EpisodeStatus.ended);
     final submitted = episodeFromResponse(_c('patient-episode-submitted.json'));
     expect(submitted?.status, EpisodeStatus.submitted);
+    expect(submitted?.reopenRequestedAt, isNull);
+    expect(
+      PatientEpisode.fromJson({
+        'id': 9,
+        'name': 'AKI',
+        'reopen': {'can_request': true, 'requested_at': null},
+      })?.canRequestReopen,
+      isTrue,
+    );
+    final asked = episodeFromResponse(
+      _c('patient-episode-reopen-requested.json'),
+    );
+    expect(asked?.status, EpisodeStatus.submitted);
+    expect(asked?.reopenRequestedAt, isNotNull);
     final invalid = _error('patient-classification-end-invalid.json', 422);
     expect(invalid.errors.keys, containsAll(['ended_at', 'end_reason']));
   });

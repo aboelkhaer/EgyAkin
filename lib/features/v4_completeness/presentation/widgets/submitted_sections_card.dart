@@ -56,8 +56,11 @@ class SubmittedSectionsCard extends StatelessWidget {
   final List<SubmittedSection> sections;
 
   /// Sections with a required answer missing. The others are ticked, even
-  /// with optional questions left empty, so the ticks agree with the ring.
+  /// with optional questions left empty, so the ticks agree with the ring;
+  /// one with no answer at all is not.
   final Set<String> missingIn;
+
+  bool _done(SubmittedSection s) => s.answered > 0 && !missingIn.contains(s.id);
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +73,9 @@ class SubmittedSectionsCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            !missingIn.contains(s.id)
-                ? Icons.check_circle_rounded
-                : Icons.circle_outlined,
+            _done(s) ? Icons.check_circle_rounded : Icons.circle_outlined,
             size: 18,
-            color: !missingIn.contains(s.id) ? c.success : c.muted,
+            color: _done(s) ? c.success : c.muted,
           ),
           const SizedBox(width: 8),
           Expanded(

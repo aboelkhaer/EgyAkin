@@ -25,6 +25,9 @@ class SendConsultationScreen extends StatefulWidget {
   final String consultationId;
   final String ownerOfConsultationId;
 
+  /// Whose case it is: name · age · registry.
+  final String? patientLine;
+
   const SendConsultationScreen({
     super.key,
     required this.homeDataModel,
@@ -35,6 +38,7 @@ class SendConsultationScreen extends StatefulWidget {
     required this.isForAddNewDoctors,
     required this.consultationId,
     required this.ownerOfConsultationId,
+    this.patientLine,
   });
 
   @override
@@ -100,7 +104,10 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     return context.tr(AppStrings.inviteMembers);
   }
 
-  String _subtitle(BuildContext context) {
+  String _subtitle(BuildContext context) =>
+      [?widget.patientLine, _hint(context)].join('\n');
+
+  String _hint(BuildContext context) {
     if (_isInviteeViewOnly) {
       return context.tr(AppStrings.doctorsAlreadyInvitedToThisConsultation);
     }

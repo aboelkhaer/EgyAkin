@@ -17,9 +17,13 @@ import '../../../v4_patient_api/patient_api_switch.dart';
 
 class ConsultationFromAiScreen extends StatefulWidget {
   final String patientId;
+
+  /// Whose case it is: name · age · registry.
+  final String? patientLine;
   const ConsultationFromAiScreen({
     super.key,
     required this.patientId,
+    this.patientLine,
   });
 
   @override
@@ -186,6 +190,7 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
         );
         final response = loaded?.$1;
         return DesktopAiOpinions(
+          patientLine: widget.patientLine,
           isLoading: state.maybeWhen(
             initial: () => true,
             loading: () => true,
@@ -260,9 +265,10 @@ class _ConsultationFromAiScreenState extends State<ConsultationFromAiScreen> {
                   AiConsultationHeader(
                     isDark: isDark,
                     title: context.tr(AppStrings.aiOpinions),
-                    subtitle: context.tr(
-                      AppStrings.clinicalInsightsFromPatientRecord,
-                    ),
+                    subtitle: [
+                      ?widget.patientLine,
+                      context.tr(AppStrings.clinicalInsightsFromPatientRecord),
+                    ].join('\n'),
                     trialCount: trialCount,
                     onBack: () => Navigator.of(context).maybePop(),
                   ),

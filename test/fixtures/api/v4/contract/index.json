@@ -274,6 +274,14 @@
             "provisional": false
         },
         {
+            "file": "patient-episode-reopen-requested.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/episodes/{episode}/reopen-request",
+            "status": 201,
+            "built_by": "UX-1",
+            "provisional": false
+        },
+        {
             "file": "patient-completeness.json",
             "method": "GET",
             "path": "/api/v4/patients/{id}/completeness?episode={episode}",

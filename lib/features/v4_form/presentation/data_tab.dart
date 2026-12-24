@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_patient_file/presentation/reopen_request.dart'
+    show ReopenRequestLine;
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 import 'data_tab_cubit.dart';
@@ -41,6 +43,32 @@ class DataTab extends StatefulWidget {
 
 class _DataTabState extends State<DataTab> {
   final Set<String> _expanded = {};
+
+  /// On the card of the registry to scroll to.
+  final _focusKey = GlobalKey();
+
+  void _showFocused(DataTabState state) {
+    final id = state.focusEpisodeId;
+    if (id == null) return;
+    // A submitted episode's card starts closed.
+    _expanded.add(id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<DataTabCubit>();
+      if (cubit.isClosed || cubit.state.focusEpisodeId != id) return;
+      cubit.episodeShown();
+      final card = _focusKey.currentContext;
+      if (card == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          card,
+          duration: NewLookMetrics.reduceMotion(context)
+              ? Duration.zero
+              : NewLookMetrics.tap,
+        ),
+      );
+    });
+  }
   ({String episodeId, String sectionId, String? questionId})? _open;
 
   void _openSection(
@@ -95,6 +123,7 @@ class _DataTabState extends State<DataTab> {
             onRetry: () => context.read<DataTabCubit>().load(),
           );
         }
+        _showFocused(state);
         final list = _list(context, state);
         final open = _open;
         if (!widget.wide || open == null) return list;
@@ -142,15 +171,16 @@ class _DataTabState extends State<DataTab> {
         if (s.isPatientLevel && e.id != patientEpisode) continue;
         final sum = reader.summaryOf(s);
         if (!sum.visible) continue;
-        missing += sum.missing;
+        // Nothing can be added to a section the submit closed.
+        if (!s.locked) missing += sum.missing;
         toConfirm += sum.toConfirm;
         ai += sum.aiFilled;
       }
     }
 
-    bool passes(SectionSummary sum) => switch (state.filter) {
+    bool passes(FormSection s, SectionSummary sum) => switch (state.filter) {
       DataFilter.all => true,
-      DataFilter.missing => sum.missing > 0,
+      DataFilter.missing => sum.missing > 0 && !s.locked,
       DataFilter.toConfirm => sum.toConfirm > 0,
       DataFilter.aiFilled => sum.aiFilled > 0,
     };
@@ -220,7 +250,7 @@ class _DataTabState extends State<DataTab> {
         for (final s in patientReader.form.sections)
           if (s.isPatientLevel)
             (s, patientReader.summaryOf(s)),
-      ].where((r) => passes(r.$2)).toList();
+      ].where((r) => passes(r.$1, r.$2)).toList();
       if (rows.isNotEmpty) {
         children.add(
           _GroupCard(
@@ -232,6 +262,7 @@ class _DataTabState extends State<DataTab> {
                 _SectionRow(
                   key: ValueKey('section-row-$patientEpisode-${s.id}'),
                   title: s.nameFor(lang),
+                  section: s,
                   summary: sum,
                   onTap: () => _openSection(context, patientEpisode!, s),
                 ),
@@ -251,13 +282,30 @@ class _DataTabState extends State<DataTab> {
           : [
               for (final s in reader.form.sections)
                 if (!s.isPatientLevel) (s, reader.summaryOf(s)),
-            ].where((r) => passes(r.$2)).toList();
+            ].where((r) => passes(r.$1, r.$2)).toList();
       if (reader != null && rows.isEmpty && state.filter != DataFilter.all) {
         continue;
       }
+      final askReopen = widget.canEdit ? cubit.askReopen : null;
+      final asks = ReopenRequestLine.hasContent(
+        canRequest: e.canRequestReopen,
+        requestedAt: e.reopenRequestedAt,
+        onAsk: askReopen == null ? null : () {},
+      );
       children.add(
         _GroupCard(
           key: ValueKey('data-episode-${e.id}'),
+          titleKey: state.focusEpisodeId == e.id ? _focusKey : null,
+          notice: !asks
+              ? null
+              : ReopenRequestLine(
+                  episodeId: e.id,
+                  canRequest: e.canRequestReopen,
+                  requestedAt: e.reopenRequestedAt,
+                  onAsk: askReopen == null
+                      ? null
+                      : () => askReopen(context, e.id),
+                ),
           title: e.name,
           icon: Icons.folder_open_rounded,
           // Until its form is read, a submitted episode counts as locked.
@@ -278,6 +326,7 @@ class _DataTabState extends State<DataTab> {
                 _SectionRow(
                   key: ValueKey('section-row-${e.id}-${s.id}'),
                   title: s.nameFor(lang),
+                  section: s,
                   summary: sum,
                   onTap: () => _openSection(context, e.id, s),
                 ),
@@ -427,7 +476,15 @@ class _GroupCard extends StatelessWidget {
     this.locked = false,
     this.collapsed = false,
     this.onToggle,
+    this.titleKey,
+    this.notice,
   });
+
+  /// Where the page scrolls to.
+  final Key? titleKey;
+
+  /// Under the title, also while collapsed.
+  final Widget? notice;
 
   final String title;
 
@@ -447,6 +504,7 @@ class _GroupCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
+            key: titleKey,
             onTap: onToggle,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -469,6 +527,7 @@ class _GroupCard extends StatelessWidget {
               ),
             ),
           ),
+          ?notice,
           if (!collapsed) ...children,
         ],
       ),
@@ -481,11 +540,18 @@ class _SectionRow extends StatelessWidget {
   const _SectionRow({
     super.key,
     required this.title,
+    required this.section,
     required this.summary,
     required this.onTap,
   });
 
   final String title;
+  final FormSection section;
+
+  /// Dated records (labs, sessions) count too; their answers are not in the
+  /// summary.
+  static bool _hasRecords(FormSection s) =>
+      s.instances.isNotEmpty || s.children.any(_hasRecords);
   final SectionSummary summary;
   final VoidCallback onTap;
 
@@ -499,6 +565,11 @@ class _SectionRow extends StatelessWidget {
         c.muted,
         Icons.remove_circle_outline_rounded,
       ),
+      _ when s.missing > 0 && section.locked => (
+        context.tr('{n} left empty').replaceAll('{n}', '${s.missing}'),
+        c.muted,
+        Icons.lock_outline_rounded,
+      ),
       _ when s.missing > 0 => (
         context.tr('{n} missing').replaceAll('{n}', '${s.missing}'),
         c.danger,
@@ -508,6 +579,11 @@ class _SectionRow extends StatelessWidget {
         context.tr('{n} to confirm').replaceAll('{n}', '${s.toConfirm}'),
         c.warning,
         Icons.adjust_rounded,
+      ),
+      _ when s.answered == 0 && !_hasRecords(section) => (
+        context.tr('Nothing entered yet'),
+        c.muted,
+        Icons.radio_button_unchecked_rounded,
       ),
       _ => (
         context.tr('Complete'),

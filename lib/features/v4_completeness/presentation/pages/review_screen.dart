@@ -28,7 +28,17 @@ class ReviewScreen extends StatefulWidget {
     this.insightsFooter,
     this.loadSections,
     this.loadUnlinkedMedicines,
+    this.patientLine,
+    this.patientName,
+    this.registryName,
   });
+
+  /// Under the title: name · age · registry.
+  final String? patientLine;
+
+  /// Who and what is about to be locked, for the question before it.
+  final String? patientName;
+  final String? registryName;
 
   /// Desktop: the sections being submitted. When it fails the review shows
   /// without them.
@@ -118,8 +128,74 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return report;
   }
 
+  /// The submit locks the case for the doctor, so it is always asked first.
+  Future<bool> _confirm(CompletenessReport report) async {
+    final registry = widget.registryName;
+    final missing = report.missingCount;
+    final confirmed = await showGeneralDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black54,
+      transitionBuilder: nlDialogTransition,
+      pageBuilder: (_, _, _) => NewLookTheme(
+        child: Builder(
+          builder: (dialogContext) {
+            final c = dialogContext.nl;
+            final type = dialogContext.nlType;
+            return NLDialog(
+              key: const ValueKey('submit-confirm-dialog'),
+              icon: Icons.lock_outline_rounded,
+              tone: missing > 0 ? NLDialogTone.warning : NLDialogTone.info,
+              title: registry == null
+                  ? dialogContext.tr('Submit this case?')
+                  : dialogContext
+                        .tr('Submit {name}?')
+                        .replaceAll('{name}', registry),
+              message: dialogContext.tr(
+                "After this you can't change the answers. Only the administrator can open the case again.",
+              ),
+              primaryKey: const ValueKey('submit-confirm'),
+              primaryLeading: Icons.lock_outline_rounded,
+              primaryLabel: dialogContext.tr('Submit and lock'),
+              onPrimary: () => Navigator.of(dialogContext).pop(true),
+              secondaryKey: const ValueKey('submit-back'),
+              secondaryLabel: dialogContext.tr('Go back'),
+              onSecondary: () => Navigator.of(dialogContext).pop(false),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.patientName case final name?)
+                    NLOwnText(name, style: type.label.copyWith(color: c.text)),
+                  Text(
+                    missing == 0
+                        ? dialogContext.tr('Nothing missing')
+                        : dialogContext
+                              .tr('Missing answers: {n}')
+                              .replaceAll('{n}', '$missing'),
+                    key: const ValueKey('submit-confirm-missing'),
+                    style: type.label.copyWith(
+                      color: missing == 0 ? c.success : c.warning,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    return confirmed == true;
+  }
+
+  bool _asking = false;
+
   Future<void> _submit(CompletenessReport report) async {
-    if (_submitting) return;
+    if (_submitting || _asking) return;
+    _asking = true;
+    final confirmed = await _confirm(report);
+    _asking = false;
+    if (!confirmed || !mounted) return;
     setState(() {
       _submitting = true;
       _submitError = null;
@@ -150,6 +226,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget build(BuildContext context) {
     return NLPageScaffold(
       title: context.tr('Review before final submit'),
+      subtitle: widget.patientLine,
+      subtitleOnPhone: true,
       maxWidth: 640,
       desktopMaxWidth: ContentWidth.reading,
       child: FutureBuilder<CompletenessReport>(
@@ -274,13 +352,6 @@ class _ReviewBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        if (sections.isNotEmpty && context.isDesktopLayout) ...[
-          SubmittedSectionsCard(
-            sections: sections,
-            missingIn: {for (final s in report.sections) s.sectionId},
-          ),
-          const SizedBox(height: 16),
-        ],
         for (final w in ReviewWarning.criticalFirst(report.warnings))
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -301,16 +372,8 @@ class _ReviewBody extends StatelessWidget {
               ),
             ),
           ),
-        if (report.sections.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          MissingList(sections: report.sections, onGoToField: onGoToField),
-        ],
-        if (calculated.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          CalculatedForYouCard(values: calculated),
-        ],
         if (insights.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Text(
             context.tr('Open insights · you decide'),
             style: type.label.copyWith(
@@ -343,6 +406,21 @@ class _ReviewBody extends StatelessWidget {
             style: type.small.copyWith(color: c.muted),
           ),
         ],
+        if (report.sections.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          MissingList(sections: report.sections, onGoToField: onGoToField),
+        ],
+        if (calculated.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          CalculatedForYouCard(values: calculated),
+        ],
+        if (sections.isNotEmpty && context.isDesktopLayout) ...[
+          const SizedBox(height: 16),
+          SubmittedSectionsCard(
+            sections: sections,
+            missingIn: {for (final s in report.sections) s.sectionId},
+          ),
+        ],
         if (unlinkedMedicines != null) ...[
           const SizedBox(height: 16),
           UnlinkedMedicinesLine(
@@ -364,7 +442,7 @@ class _ReviewBody extends StatelessWidget {
           NLPrimaryButton(
             key: const ValueKey('review-go-to-field'),
             icon: Icons.edit_outlined,
-            label: context.tr('Go to field'),
+            label: goToQuestionLabel(context, first.question),
             onPressed: () =>
                 onGoToField(firstSection.sectionId, first.questionId),
           ),
@@ -395,6 +473,14 @@ class _ReviewBody extends StatelessWidget {
   }
 }
 
+/// "Go to Weight"; a question too long for a button is not named.
+String goToQuestionLabel(BuildContext context, String question) {
+  final q = question.trim();
+  return q.isEmpty || q.length > 32
+      ? context.tr('Go to the first missing answer')
+      : context.tr('Go to {question}').replaceAll('{question}', q);
+}
+
 class _ReviewSkeleton extends StatelessWidget {
   const _ReviewSkeleton({super.key});
 
@@ -421,9 +507,18 @@ class SubmitSummaryScreen extends StatefulWidget {
     required this.report,
     required this.onAddMissing,
     required this.onDone,
+    this.lockedMissing = 0,
+    this.patientLine,
   });
 
+  /// What can still be answered: the submit closed the rest.
   final CompletenessReport report;
+
+  /// Answers left empty in the sections the submit closed.
+  final int lockedMissing;
+
+  /// Under the title: name · age · registry.
+  final String? patientLine;
   final void Function(String sectionId, String questionId) onAddMissing;
   final VoidCallback onDone;
 
@@ -449,8 +544,11 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
     final report = widget.report;
     final first = report.firstMissing;
     final followUp = report.followUpDate;
+    final missing = report.missingCount + widget.lockedMissing;
     return NLPageScaffold(
       title: context.tr('Case submitted'),
+      subtitle: widget.patientLine,
+      subtitleOnPhone: true,
       maxWidth: 640,
       desktopMaxWidth: ContentWidth.reading,
       onBack: widget.onDone,
@@ -468,16 +566,27 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  report.missingCount == 0
+                  missing == 0
                       ? context.tr('All required answers are filled in.')
-                      : context
-                            .tr('{n} missing')
-                            .replaceAll('{n}', '${report.missingCount}'),
+                      : context.tr('{n} missing').replaceAll('{n}', '$missing'),
                   style: type.label.copyWith(color: c.text),
                 ),
               ),
             ],
           ),
+          if (widget.lockedMissing > 0) ...[
+            const SizedBox(height: 16),
+            NLNotice(
+              key: const ValueKey('summary-locked-missing'),
+              text: context
+                  .tr(
+                    'Locked without an answer: {n}. To add them, ask the administrator from the patient file to reopen the case.',
+                  )
+                  .replaceAll('{n}', '${widget.lockedMissing}'),
+              kind: NLNoticeKind.info,
+              icon: Icons.lock_outline_rounded,
+            ),
+          ],
           if (followUp != null) ...[
             const SizedBox(height: 16),
             NLCard(
@@ -504,6 +613,14 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
           ],
           if (report.sections.isNotEmpty) ...[
             const SizedBox(height: 16),
+            Text(
+              context.tr('You can still add'),
+              style: type.label.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+            const SizedBox(height: 8),
             MissingList(
               sections: report.sections,
               onGoToField: widget.onAddMissing,

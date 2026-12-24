@@ -915,6 +915,7 @@ class RouteGenerator {
               builder: (_) => BlocProvider<SendConsultationCubit>(
                 create: (context) => di.sl<SendConsultationCubit>(),
                 child: SendConsultationScreen(
+                  patientLine: args['patientLine'] as String?,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   patientId: args['patientId'] as String,
@@ -1197,6 +1198,7 @@ class RouteGenerator {
                 create: (context) => di.sl<ConsultationFromAICubit>(),
                 child: ConsultationFromAiScreen(
                   patientId: args['patientId'] as String,
+                  patientLine: args['patientLine'] as String?,
                 ),
               ),
             );

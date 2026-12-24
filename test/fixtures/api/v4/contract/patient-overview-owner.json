@@ -68,6 +68,10 @@
                 "ended_at": null,
                 "end_reason": null,
                 "ends_on": "manual",
+                "reopen": {
+                    "can_request": false,
+                    "requested_at": null
+                },
                 "completeness": {
                     "percent": 62,
                     "missing_count": 9,
@@ -100,6 +104,10 @@
                 "ended_at": "2026-10-20",
                 "end_reason": null,
                 "ends_on": "submit",
+                "reopen": {
+                    "can_request": false,
+                    "requested_at": null
+                },
                 "completeness": {
                     "percent": 100,
                     "missing_count": 0,
@@ -122,6 +130,10 @@
                 "ended_at": null,
                 "end_reason": null,
                 "ends_on": "manual",
+                "reopen": {
+                    "can_request": false,
+                    "requested_at": null
+                },
                 "completeness": {
                     "percent": 50,
                     "missing_count": 2,

@@ -18,10 +18,15 @@ class AttentionState {
 
 /// Reads the review of every open episode for the overview's attention card.
 class AttentionCubit extends Cubit<AttentionState> {
-  AttentionCubit(this._review) : super(const AttentionState(loading: true));
+  AttentionCubit(this._review, {this.openQuestions})
+    : super(const AttentionState(loading: true));
 
   /// `GET v4/patients/{id}/review`, null for a file without an episode.
   final Future<CompletenessReport> Function(String? episodeId) _review;
+
+  /// The questions one submitted episode still takes: the others are not
+  /// listed as missing, since nothing can be added there. Null lists all.
+  final Future<Set<String>> Function(String episodeId)? openQuestions;
 
   PatientOverview? _overview;
   int _turn = 0;
@@ -29,6 +34,21 @@ class AttentionCubit extends Cubit<AttentionState> {
   /// The main episode first, then the other open ones.
   static List<String?> episodesOf(PatientOverview o) =>
       {o.mainEpisode?.id, for (final e in o.readingEpisodes) e.id}.toList();
+
+  Future<CompletenessReport> _read(PatientOverview o, String? id) async {
+    final report = await _review(id);
+    final openOf = openQuestions;
+    final closed = o.episodes.any((e) => e.id == id && !e.isOpen);
+    if (id == null || openOf == null || !closed || report.missingCount == 0) {
+      return report;
+    }
+    try {
+      return report.onlyOpen(await openOf(id));
+    } catch (_) {
+      // The case is closed: rather nothing to add than a locked answer.
+      return report.onlyOpen(const {});
+    }
+  }
 
   Future<void> load(PatientOverview overview) async {
     _overview = overview;
@@ -39,7 +59,7 @@ class AttentionCubit extends Cubit<AttentionState> {
       for (final id in episodesOf(overview))
         () async {
           try {
-            return (episodeId: id, report: await _review(id));
+            return (episodeId: id, report: await _read(overview, id));
           } catch (_) {
             failed = true;
             return null;

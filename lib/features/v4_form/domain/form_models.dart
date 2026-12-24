@@ -909,6 +909,20 @@ class PatientForm {
     }
   }
 
+  /// Questions that still take an answer: those of the sections the final
+  /// submit left open.
+  Set<String> get openQuestionIds {
+    final ids = <String>{};
+    void walk(FormSection s) {
+      if (s.locked) return;
+      ids.addAll([for (final q in s.questions) q.id]);
+      s.children.forEach(walk);
+    }
+
+    sections.forEach(walk);
+    return ids;
+  }
+
   /// The form with these answers in place of the loaded ones (saved, but the
   /// form could not be read again).
   PatientForm withAnswers(Map<String, FormAnswer?> answers) => PatientForm(

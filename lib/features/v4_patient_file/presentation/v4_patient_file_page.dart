@@ -63,6 +63,8 @@ import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'patient_file_screen.dart';
+import 'registry_names.dart';
+import 'reopen_request.dart';
 import 'consent_photo_sheet.dart';
 import 'registries_sheet.dart';
 import '../../v4_research/data/my_research_api.dart';
@@ -282,9 +284,22 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     if (viewer == null) return const PatientFileActions();
     final consult = viewer.canConsult(o);
     final marked = _marked ?? o.isMarked;
+    final registries = [
+      for (final e in o.openRegistries) registryName(context, o.episodes, e),
+    ];
+    final line = patientLine(
+      context,
+      name: patientNameOf(context, o),
+      age: o.age,
+      registry: registries.isEmpty ? null : registries.join(' · '),
+    );
     return PatientFileActions(
-      onAskDoctor: consult ? () => viewer.askDoctor(patientId) : null,
-      onAskAi: consult ? () => viewer.askAi(patientId) : null,
+      onAskDoctor: consult
+          ? () => viewer.askDoctor(patientId, patientLine: line)
+          : null,
+      onAskAi: consult
+          ? () => viewer.askAi(patientId, patientLine: line)
+          : null,
       onCaseChat: () => viewer.caseChat(context, o),
       onDiscussCase: viewer.discussCase(o),
       marked: marked,
@@ -348,6 +363,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   late final AttentionCubit _attention = AttentionCubit(
     (episodeId) => _client.review(patientId, episodeId: episodeId),
+    openQuestions: (episodeId) async => (await _client.form(
+      patientId,
+      episodeId: episodeId,
+    )).openQuestionIds,
   );
 
   AttentionActions _attentionActions(BuildContext context, PatientOverview o) {
@@ -523,14 +542,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     super.dispose();
   }
 
-  List<DataEpisode> _episodesOf(PatientOverview o) => [
+  List<DataEpisode> _episodesOf(BuildContext context, PatientOverview o) => [
     for (final e in o.episodes)
       if (!e.isPopulation)
         DataEpisode(
           id: e.id,
-          name: e.stageLabel == null ? e.name : '${e.name} · ${e.stageLabel}',
+          name: registryName(context, o.episodes, e),
           isOpen: e.isOpen,
           classificationKey: e.classificationKey,
+          canRequestReopen: o.canEdit && e.canRequestReopen,
+          reopenRequestedAt: e.reopenRequestedAt,
         ),
   ];
 
@@ -563,7 +584,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               canEdit: o.canEdit,
               canSeeIdentity: o.isOwner,
               activeClassifications: _activeKeys(o),
-              episodes: _episodesOf(o),
+              episodes: _episodesOf(context, o),
               // P5-L6: study_id and study_visit_id go with the batch.
               saveAnswers: (items) => _client.saveAnswers(
                 patientId,
@@ -618,17 +639,45 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
       recordsApi: _RecordsApi(client, patientId),
+      askReopen: (at, episodeId) =>
+          unawaited(_askReopen(at, file, episodeId)),
       answerHistory: sl.isRegistered<MyResearchApi>()
           ? (questionId) =>
                 sl<MyResearchApi>().answerHistory(patientId, questionId)
           : null,
-      episodes: _episodesOf(o),
+      episodes: _episodesOf(context, o),
       activeClassifications: _activeKeys(o),
-    );
+    )..patient = _patientOf(o);
     if (o.canEdit && sl.isRegistered<KeptDrafts>()) {
       _keeper = DraftKeeper(cubit: data, slot: _keptSlot());
     }
     return data..load();
+  }
+
+  ({String name, int? age}) _patientOf(PatientOverview o) =>
+      (name: patientNameOf(context, o), age: o.age);
+
+  /// The doctor of a submitted case asks the administrator to open it again.
+  Future<void> _askReopen(
+    BuildContext context,
+    PatientFileCubit file,
+    String episodeId,
+  ) async {
+    final state = file.state;
+    if (state is! PatientFileReady) return;
+    final o = state.overview;
+    final episode = o.episodes.where((e) => e.id == episodeId).firstOrNull;
+    if (episode == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final sent = context.tr('Your request was sent to the administrator.');
+    final asked = await showReopenRequestSheet(
+      context,
+      registry: registryName(context, o.episodes, episode),
+      send: (reason) => _client.requestReopen(patientId, episodeId, reason),
+    );
+    if (!asked) return;
+    messenger?.showSnackBar(SnackBar(content: Text(sent)));
+    if (!file.isClosed) await file.refresh();
   }
 
   Future<KeptDraftSlot?> _keptSlot() =>
@@ -693,9 +742,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             );
             _followEpisodes(state.overview);
             unawaited(_attention.load(state.overview));
+            _data?.patient = _patientOf(state.overview);
             unawaited(
               _data?.updateEpisodes(
-                _episodesOf(state.overview),
+                _episodesOf(context, state.overview),
                 activeClassifications: _activeKeys(state.overview),
               ),
             );
@@ -761,9 +811,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           ),
           episodeTabKey: 'data',
           labsTabKey: 'labs',
-          onOpenEpisode: (_) => _dataOf(context)?.setFilter(DataFilter.all),
-          onFillMissing: (_) => _dataOf(context)?.setFilter(DataFilter.missing),
-          onFollowUp: () => _dataOf(context)?.setFilter(DataFilter.missing),
+          onOpenEpisode: (id) => _showEpisode(context, id),
+          onFillMissing: (e) =>
+              _showEpisode(context, e.id, filter: DataFilter.missing),
+          onFollowUp: () => unawaited(_openFollowUp(context)),
+          onAskReopen: (e) => unawaited(
+            _askReopen(context, context.read<PatientFileCubit>(), e.id),
+          ),
           onReview: (episode) => _review(context, episode),
           onOpenToDo: (t) => _openToDo(context, t),
           onAllLabs: () => _openLabs(context),
@@ -1088,6 +1142,63 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  /// One registry's card in the Data tab; a stage or a population is shown
+  /// with the registry it sits in.
+  void _showEpisode(
+    BuildContext context,
+    String episodeId, {
+    DataFilter filter = DataFilter.all,
+  }) {
+    final data = _dataOf(context);
+    final file = context.read<PatientFileCubit>().state;
+    if (data == null || file is! PatientFileReady) return;
+    data.showEpisode(
+      file.overview.registryOf(episodeId)?.id ?? episodeId,
+      filter: filter,
+    );
+  }
+
+  /// "Follow up Data" of the old form, renamed "AKI follow-up" in the new one.
+  static final _followUpName = RegExp(
+    r'^(aki )?follow[ -]?up( data)?$',
+    caseSensitive: false,
+  );
+
+  /// The 3-month follow-up of an AKI: its own section of the form, else what
+  /// is missing.
+  Future<void> _openFollowUp(BuildContext context) async {
+    final data = _dataOf(context);
+    if (data == null) return;
+    if (!await _formsReady(context, data)) return;
+    if (!mounted || !context.mounted) return;
+    final episodes = [
+      ...data.state.episodes.where((e) => e.classificationKey == 'aki'),
+      ...data.state.episodes.where((e) => e.classificationKey != 'aki'),
+    ];
+    for (final e in episodes) {
+      final reader = data.readerFor(e.id);
+      final section = reader?.form.sections
+          .where(
+            (s) =>
+                _followUpName.hasMatch(s.name.trim()) &&
+                !s.locked &&
+                reader.sectionVisible(s),
+          )
+          .firstOrNull;
+      if (section == null) continue;
+      return _openToDo(
+        context,
+        SummaryToDo(
+          label: section.name,
+          key: 'follow_up',
+          sectionId: section.id,
+          episodeId: e.id,
+        ),
+      );
+    }
+    data.setFilter(DataFilter.missing);
+  }
+
   DataTabCubit? _dataOf(BuildContext context) {
     final file = context.read<PatientFileCubit>();
     final state = file.state;
@@ -1334,6 +1445,16 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     throw PatientApiException(PatientApiFailure.invalid, message: notSaved);
   }
 
+  /// The questions the final submit left open; none when that can't be read.
+  Future<Set<String>> _openQuestions(String episodeId) async {
+    try {
+      final form = await _client.form(patientId, episodeId: episodeId);
+      return form.openQuestionIds;
+    } catch (_) {
+      return const {};
+    }
+  }
+
   Future<void> _review(BuildContext context, PatientEpisode episode) async {
     final client = _client;
     final cubit = context.read<PatientFileCubit>();
@@ -1343,9 +1464,27 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     final insights = fileState is PatientFileReady
         ? _insightsFor(fileState.overview)
         : null;
+    final overview = fileState is PatientFileReady ? fileState.overview : null;
+    final registry = registryName(
+      context,
+      overview?.episodes ?? [episode],
+      episode,
+    );
+    final name = overview == null ? null : patientNameOf(context, overview);
+    final line = name == null
+        ? registry
+        : patientLine(
+            context,
+            name: name,
+            age: overview!.age,
+            registry: registry,
+          );
     await navigator.push(
       MaterialPageRoute<void>(
         builder: (reviewContext) => ReviewScreen(
+          patientLine: line,
+          patientName: name,
+          registryName: registry,
           insightsFooter: insights?.state.footer,
           loadUnlinkedMedicines: insights == null
               ? null
@@ -1376,15 +1515,21 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             await client.submitEpisode(patientId, episode.id);
             // The locks of the forms already read.
             await _data?.refreshForms();
-            final CompletenessReport report = await client
-                .completeness(patientId, episodeId: episode.id)
-                .catchError(
-                  (Object _) => const CompletenessReport(percent: 100),
-                );
+            final (CompletenessReport all, Set<String> open) = await (
+              client
+                  .completeness(patientId, episodeId: episode.id)
+                  .catchError(
+                    (Object _) => const CompletenessReport(percent: 100),
+                  ),
+              _openQuestions(episode.id),
+            ).wait;
+            final report = all.onlyOpen(open);
             await navigator.pushReplacement(
               MaterialPageRoute<void>(
                 builder: (_) => SubmitSummaryScreen(
+                  patientLine: line,
                   report: report,
+                  lockedMissing: all.missingCount - report.missingCount,
                   onAddMissing: (sectionId, questionId) => _goToField(
                     context,
                     navigator,

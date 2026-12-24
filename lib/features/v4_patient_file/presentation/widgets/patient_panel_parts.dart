@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
 import '../../domain/patient_overview.dart';
+import '../registry_names.dart';
 
 /// Parts drawn on the dark panel of the patient file's header. The panel is
 /// dark in light and dark mode, so they use the `panel…` colours only.
@@ -270,16 +271,19 @@ class PanelChip extends StatelessWidget {
 
   /// A registry: dashed for a population (pregnancy, cardiac surgery), with
   /// a tick and its state once it is closed.
-  factory PanelChip.episode(BuildContext context, PatientEpisode e) =>
-      PanelChip(
-        label: [
-          episodeLabel(e),
-          if (e.status == EpisodeStatus.submitted) context.tr('Submitted'),
-          if (e.status == EpisodeStatus.ended) context.tr('Ended'),
-        ].join(' · '),
-        icon: e.isOpen ? null : Icons.check_rounded,
-        dashed: e.isPopulation,
-      );
+  factory PanelChip.episode(
+    BuildContext context,
+    List<PatientEpisode> all,
+    PatientEpisode e,
+  ) => PanelChip(
+    label: [
+      registryName(context, all, e, badge: true),
+      if (e.status == EpisodeStatus.submitted) context.tr('Submitted'),
+      if (e.status == EpisodeStatus.ended) context.tr('Ended'),
+    ].join(' · '),
+    icon: e.isOpen ? null : Icons.check_rounded,
+    dashed: e.isPopulation,
+  );
 
   final String label;
   final IconData? icon;

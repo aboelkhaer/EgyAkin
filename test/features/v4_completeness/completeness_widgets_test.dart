@@ -103,6 +103,9 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('review-submit-anyway')));
     await tester.pumpAndSettle();
+    expect(submittedWithMissing, isNull);
+    await tester.tap(find.byKey(const ValueKey('submit-confirm')));
+    await tester.pumpAndSettle();
     expect(submittedWithMissing, isTrue);
   }, variant: _widths);
 
@@ -193,7 +196,134 @@ void main() {
     expect(find.byKey(const ValueKey('review-submit-anyway')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('review-final-submit')));
     await tester.pumpAndSettle();
+    expect(submittedWithMissing, isNull);
+    expect(find.text('Nothing missing'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('submit-confirm')));
+    await tester.pumpAndSettle();
     expect(submittedWithMissing, isFalse);
+  }, variant: _widths);
+
+  testWidgets('the submit asks first: who, which registry, how many missing', (
+    tester,
+  ) async {
+    var submits = 0;
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        patientLine: 'Ahmed Ali · 58 y · AKI · Dec 2026',
+        patientName: 'Ahmed Ali',
+        registryName: 'AKI · Dec 2026',
+        load: () async => _withIssues,
+        onGoToField: (_, __) {},
+        onSubmit: ({required withMissing}) async => submits++,
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Under the title on the phone too.
+    expect(find.text('Ahmed Ali · 58 y · AKI · Dec 2026'), findsOneWidget);
+    expect(find.text('Go to Serum potassium'), findsOneWidget);
+
+    final submit = find.byKey(const ValueKey('review-submit-anyway'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Submit AKI · Dec 2026?'), findsOneWidget);
+    expect(find.text('Ahmed Ali'), findsOneWidget);
+    expect(find.text('Missing answers: 1'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('submit-back')));
+    await tester.pumpAndSettle();
+    expect(submits, 0);
+
+    // Outside the question is "no" as well.
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(submits, 0);
+
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('submit-confirm')));
+    await tester.pumpAndSettle();
+    expect(submits, 1);
+    expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('alerts come before the missing answers, which start folded', (
+    tester,
+  ) async {
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        load: () async => CompletenessReport(
+          percent: 40,
+          sections: [
+            for (final s in ['4', '6'])
+              SectionMissing(
+                sectionId: s,
+                name: 'Section $s',
+                missing: [
+                  for (var i = 0; i < 4; i++)
+                    MissingQuestion(questionId: '$s$i', question: 'Q$s$i'),
+                ],
+              ),
+          ],
+          insights: const [ReviewWarning(message: 'Potassium is high')],
+        ),
+        onGoToField: (_, __) {},
+        onSubmit: ({required withMissing}) async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    final section = find.byKey(const ValueKey('missing-section-4'));
+    expect(
+      tester.getTopLeft(find.text('Potassium is high')).dy,
+      lessThan(tester.getTopLeft(section).dy),
+    );
+    expect(find.text('Q40'), findsNothing);
+    await tester.ensureVisible(section);
+    await tester.tap(section);
+    await tester.pumpAndSettle();
+    expect(find.text('Q40'), findsOneWidget);
+    expect(find.text('Q60'), findsNothing);
+  }, variant: _widths);
+
+  testWidgets('a long question is not squeezed into the button', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await pumpDesktop(
+      tester,
+      Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    expect(goToQuestionLabel(context, 'Weight'), 'Go to Weight');
+    expect(
+      goToQuestionLabel(context, 'Did the patient take any of these drugs?'),
+      'Go to the first missing answer',
+    );
+  }, variant: _widths);
+
+  testWidgets('after the submit nothing locked is offered', (tester) async {
+    await pumpDesktop(
+      tester,
+      SubmitSummaryScreen(
+        report: _withIssues.onlyOpen({'99'}),
+        lockedMissing: 1,
+        onAddMissing: (_, __) {},
+        onDone: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Serum potassium'), findsNothing);
+    expect(find.text('Add missing now'), findsNothing);
+    expect(find.byKey(const ValueKey('summary-locked-missing')), findsOneWidget);
+    expect(find.text('1 missing'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
   }, variant: _widths);
 
   testWidgets('submit summary shows the follow-up date', (tester) async {

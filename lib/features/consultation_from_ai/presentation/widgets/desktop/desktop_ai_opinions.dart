@@ -26,7 +26,11 @@ class DesktopAiOpinions extends StatelessWidget {
     required this.scrollController,
     this.v4Panel,
     this.cachedId,
+    this.patientLine,
   });
+
+  /// Whose case it is, under the title.
+  final String? patientLine;
 
   final bool isLoading;
 
@@ -63,6 +67,7 @@ class DesktopAiOpinions extends StatelessWidget {
     final title = context.tr(AppStrings.aiOpinions);
     return AppPageBody(
       title: title,
+      subtitle: patientLine == null ? null : Text(patientLine!),
       breadcrumbs: [
         AppBreadcrumb(
           context.tr(AppStrings.back),

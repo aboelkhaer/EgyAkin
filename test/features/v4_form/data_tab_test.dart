@@ -107,6 +107,8 @@ Future<DataTabCubit> _pump(
   List<DataEpisode>? episodes,
   bool canEdit = true,
   Set<int> serverLeavesOpen = const {},
+  PatientForm? form,
+  void Function(BuildContext context, String episodeId)? askReopen,
 }) async {
   final look = _looks.currentValue!;
   final size = Size(look.width, 1600);
@@ -115,8 +117,10 @@ Future<DataTabCubit> _pump(
   addTearDown(tester.view.reset);
   var calls = 0;
   final cubit = DataTabCubit(
+    askReopen: askReopen,
     loadForm: (id) async {
       calls++;
+      if (form != null) return form;
       if (failFirst && calls == 1) throw Exception('offline');
       final raw = _form();
       // The server locks a submitted episode's own sections.
@@ -181,6 +185,12 @@ Future<void> _openHistory(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The patient line, without the marks that keep its order in Arabic.
+Finder _line(String text) => find.byWidgetPredicate(
+  (w) =>
+      w is Text && w.data?.replaceAll(RegExp('[\u2068\u2069]'), '') == text,
+);
+
 void main() {
   testWidgets('sections once, episodes, counts and filters', (tester) async {
     final cubit = await _pump(tester);
@@ -199,11 +209,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('section-row-3-6')), findsOneWidget);
 
-    // History: DM to confirm; Examination: edema missing (×2 episodes);
-    // smoking AI-filled once.
+    // History: DM to confirm; Examination: edema missing, counted in the open
+    // episode only; smoking AI-filled once.
     expect(find.text('1 to confirm'), findsOneWidget);
     expect(find.text('To confirm (1)'), findsOneWidget);
-    expect(find.text('Missing (2)'), findsOneWidget);
+    expect(find.text('Missing (1)'), findsOneWidget);
     expect(find.text('AI-filled (1)'), findsOneWidget);
 
     final chip = find.byKey(const ValueKey('data-filter-toConfirm'));
@@ -214,6 +224,123 @@ void main() {
     expect(find.byKey(const ValueKey('section-row-7-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('section-row-7-50')), findsNothing);
     expect(cubit.state.filter, DataFilter.toConfirm);
+  }, variant: _looks);
+
+  testWidgets('a section with no answer is never "Complete"', (tester) async {
+    final empty = PatientForm.fromResponse({
+      'data': {
+        'patient_id': 45,
+        'episode_id': 7,
+        'sections': [
+          for (final (id, answer) in [(1, null), (2, 'No')])
+            {
+              'id': id,
+              'name': 'Section $id',
+              'scope_default': 'episode',
+              'questions': [
+                {
+                  'id': id * 10,
+                  'question': 'Optional $id',
+                  'type': 'string',
+                  'mandatory': false,
+                  'conditions': <Object>[],
+                  'answer': answer == null ? null : {'value': answer},
+                },
+              ],
+            },
+        ],
+      },
+    });
+    await _pump(tester, form: empty, episodes: const [
+      DataEpisode(id: '7', name: 'CKD'),
+    ]);
+    Finder inRow(String id, String text) => find.descendant(
+      of: find.byKey(ValueKey('section-row-7-$id')),
+      matching: find.text(text),
+    );
+    expect(inRow('1', 'Nothing entered yet'), findsOneWidget);
+    expect(inRow('1', 'Complete'), findsNothing);
+    expect(inRow('2', 'Complete'), findsOneWidget);
+  }, variant: _looks);
+
+  testWidgets('locked answers are not "missing", and the doctor can ask to '
+      'reopen', (tester) async {
+    String? asked;
+    final cubit = await _pump(
+      tester,
+      askReopen: (_, id) => asked = id,
+      episodes: const [
+        DataEpisode(
+          id: '7',
+          name: 'AKI',
+          isOpen: false,
+          canRequestReopen: true,
+        ),
+      ],
+    );
+    expect(find.text('Missing (0)'), findsOneWidget);
+    cubit.showEpisode('7');
+    await tester.pumpAndSettle();
+    expect(find.text('1 left empty'), findsOneWidget);
+    expect(find.text('1 missing'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('reopen-ask-7')));
+    expect(asked, '7');
+
+    // Inside a locked section too.
+    asked = null;
+    final row = find.byKey(const ValueKey('section-row-7-6'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reopen-ask-7')).last);
+    expect(asked, '7');
+    if (_looks.currentValue!.width < 900) {
+      await tester.tap(find.byKey(const ValueKey('nl-page-back')));
+      await tester.pumpAndSettle();
+    }
+
+    await cubit.updateEpisodes([
+      DataEpisode(
+        id: '7',
+        name: 'AKI',
+        isOpen: false,
+        reopenRequestedAt: DateTime(2026, 12, 24),
+      ),
+    ], activeClassifications: const {'aki'});
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reopen-ask-7')), findsNothing);
+    expect(find.byKey(const ValueKey('reopen-waiting-7')), findsWidgets);
+  }, variant: _looks);
+
+  testWidgets('coming for one registry opens its card and scrolls to it', (
+    tester,
+  ) async {
+    final cubit = await _pump(tester);
+    cubit.setFilter(DataFilter.toConfirm);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('section-row-3-6')), findsNothing);
+    cubit.showEpisode('3');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('section-row-3-6')), findsOneWidget);
+    expect(cubit.state.focusEpisodeId, isNull);
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
+
+  testWidgets('a section page says whose answers these are', (tester) async {
+    final cubit = await _pump(tester);
+    cubit.patient = (name: 'Ahmed Ali', age: 58);
+    if (_looks.currentValue!.width >= 900) return;
+    await _openHistory(tester);
+    // Asked once per patient: no registry in the line.
+    expect(_line('Ahmed Ali · 58 y'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nl-page-back')));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('section-row-7-6'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(_line('Ahmed Ali · 58 y · AKI · Stage 2'), findsOneWidget);
   }, variant: _looks);
 
   testWidgets('a submitted episode leaves patient-level sections editable', (

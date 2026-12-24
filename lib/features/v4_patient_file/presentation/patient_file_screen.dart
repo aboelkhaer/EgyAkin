@@ -8,6 +8,7 @@ import '../domain/patient_summary.dart';
 import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
+import 'review_picker_sheet.dart';
 import 'widgets/attention_card.dart';
 import 'widgets/header_layout.dart';
 import 'widgets/overview_cards.dart';
@@ -47,6 +48,7 @@ class PatientFileScreen extends StatefulWidget {
     required this.onOpenEpisode,
     this.onFollowUp,
     this.onManageRegistries,
+    this.onAskReopen,
     this.onAddStudy,
     this.onAddConsentPhoto,
     this.initialTab,
@@ -122,6 +124,9 @@ class PatientFileScreen extends StatefulWidget {
   final ValueChanged<String> onOpenEpisode;
   final VoidCallback? onFollowUp;
   final VoidCallback? onManageRegistries;
+
+  /// Asks the administrator to open a submitted registry again.
+  final ValueChanged<PatientEpisode>? onAskReopen;
 
   /// Opens the study / thesis tag sheet (P2-F8). Null hides the action.
   final ValueChanged<PatientOverview>? onAddStudy;
@@ -207,6 +212,25 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     _showEpisodeTab();
     widget.onOpenEpisode(id);
   }
+
+  /// One open registry is reviewed at once; with more, the doctor picks.
+  Future<void> _review(PatientOverview o) async {
+    final open = o.openRegistries;
+    if (open.isEmpty) return;
+    final picked = open.length == 1
+        ? open.first
+        : await showReviewPicker(context, o);
+    if (picked != null && mounted) widget.onReview(picked);
+  }
+
+  String? _reviewLabel(BuildContext context, PatientOverview o) => !o.canEdit
+      ? null
+      : switch (o.openRegistries) {
+          [] => null,
+          [final only] =>
+            context.tr('Review {episode}').replaceAll('{episode}', only.name),
+          _ => context.tr('Review'),
+        };
 
   void _fillMissing(PatientEpisode e) {
     _showEpisodeTab();
@@ -315,7 +339,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     required bool wide,
   }) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final main = o.mainEpisode;
+    final reviewLabel = _reviewLabel(context, o);
     final phone = MediaQuery.sizeOf(context).width < 600;
     final labels = [
       context.tr('Overview'),
@@ -323,8 +347,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     ];
     final headerActions = PatientHeaderActions(
       file: widget.actions?.call(o),
-      review: o.canEdit ? main : null,
-      onReview: widget.onReview,
+      reviewLabel: reviewLabel,
+      onReview: () => unawaited(_review(o)),
       onAddData: _addDataFor(o),
     );
     final header = PatientFileHeader(
@@ -464,7 +488,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
             ],
           ),
         ),
-        if (!wide && o.canEdit && main != null && main.isOpen && _tab == 0)
+        if (!wide && reviewLabel != null && _hasReviewBar)
           Container(
             padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
             decoration: BoxDecoration(
@@ -491,10 +515,8 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                     key: const ValueKey('patient-file-review'),
                     icon: Icons.fact_check_outlined,
                     fontSize: 15,
-                    label: context
-                        .tr('Review {episode}')
-                        .replaceAll('{episode}', main.name),
-                    onPressed: () => widget.onReview(main),
+                    label: reviewLabel,
+                    onPressed: () => unawaited(_review(o)),
                   ),
                 ),
               ],
@@ -503,6 +525,12 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
       ],
     );
   }
+
+  /// Phones and tablets: where answers are read and written.
+  bool get _hasReviewBar =>
+      _tab == 0 ||
+      (widget.episodeTabKey != null &&
+          widget.tabs[_tab - 1].key == widget.episodeTabKey);
 
   Widget _bar(
     BuildContext context,
@@ -563,8 +591,9 @@ class _Overview extends StatelessWidget {
   Widget _cards(BuildContext context, AttentionState attention) {
     final o = overview;
     final main = o.mainEpisode;
-    void fillMissing() {
-      if (main != null) fillMissingOf(main);
+    void fillMissing([String? episodeId]) {
+      final e = o.episodes.where((e) => e.id == episodeId).firstOrNull ?? main;
+      if (e != null) fillMissingOf(e);
     }
 
     final sum = summary;
@@ -574,9 +603,15 @@ class _Overview extends StatelessWidget {
         episodes: o.episodes,
         onOpenEpisode: (e) => openEpisode(e.id),
         onManage: screen.onManageRegistries,
+        onReview: o.canEdit ? screen.onReview : null,
+        onAskReopen: o.canEdit ? screen.onAskReopen : null,
       ),
       if (journey.isNotEmpty)
-        JourneyCard(items: journey, onOpenEpisode: openEpisode),
+        JourneyCard(
+          items: journey,
+          onOpenEpisode: openEpisode,
+          onFollowUp: screen.onFollowUp == null ? null : followUp,
+        ),
     ];
     final right = <Widget>[
       if (sum != null && sum.hasKidneyFunction)

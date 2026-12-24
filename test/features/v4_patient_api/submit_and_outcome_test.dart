@@ -172,6 +172,8 @@ Future<void> _submit(WidgetTester tester) async {
   await tester.ensureVisible(_key('review-submit-anyway'));
   await tester.tap(_key('review-submit-anyway'));
   await tester.pumpAndSettle();
+  await tester.tap(_key('submit-confirm'));
+  await tester.pumpAndSettle();
 }
 
 void main() {

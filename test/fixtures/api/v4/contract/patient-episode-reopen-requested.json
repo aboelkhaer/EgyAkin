@@ -1,0 +1,39 @@
+{
+    "value": true,
+    "data": {
+        "id": 9,
+        "classification_key": "aki",
+        "name": "AKI",
+        "badge": null,
+        "stage": null,
+        "status": "submitted",
+        "is_population": false,
+        "parent_episode_id": null,
+        "center": {
+            "id": 3,
+            "name": "Mansoura University Hospital",
+            "name_ar": "مستشفى جامعة المنصورة",
+            "country_code": "EG",
+            "governorate": "Dakahlia",
+            "city": "Mansoura",
+            "type": "university",
+            "parent_id": null,
+            "verified": true
+        },
+        "registry_no": null,
+        "started_at": "2026-10-01",
+        "submitted_at": "2026-10-20T09:00:00.000000Z",
+        "ended_at": "2026-10-20",
+        "end_reason": null,
+        "ends_on": "submit",
+        "reopen": {
+            "can_request": false,
+            "requested_at": "2026-10-21T06:30:00.000000Z"
+        },
+        "completeness": {
+            "percent": 100,
+            "missing_count": 0,
+            "minimum_complete": true
+        }
+    }
+}

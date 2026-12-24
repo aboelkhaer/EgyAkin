@@ -78,7 +78,7 @@ class PatientFileViewer {
         );
   }
 
-  void askDoctor(String patientId) {
+  void askDoctor(String patientId, {String? patientLine}) {
     _track('ask_doctor');
     navigatorKey.currentState?.pushNamed(
       AppRoutes.sendConsultation,
@@ -91,16 +91,18 @@ class PatientFileViewer {
         isForAddNewDoctors: false,
         consultationId: '',
         ownerOfConsultationId: '',
+        patientLine: patientLine,
       ),
     );
   }
 
-  void askAi(String patientId) {
+  void askAi(String patientId, {String? patientLine}) {
     _track('ask_ai');
     navigatorKey.currentState?.pushNamed(
       AppRoutes.consultationFromAi,
       arguments: AppRoutesArgs.consultationFromAiRouteArgs(
         patientId: patientId,
+        patientLine: patientLine,
       ),
     );
   }

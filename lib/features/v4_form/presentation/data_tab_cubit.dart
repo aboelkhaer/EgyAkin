@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
@@ -19,12 +20,19 @@ class DataEpisode {
     required this.name,
     this.isOpen = true,
     this.classificationKey,
+    this.canRequestReopen = false,
+    this.reopenRequestedAt,
   });
 
   final String id;
   final String name;
   final bool isOpen;
   final String? classificationKey;
+
+  /// After the final submit: the doctor may ask the administrator to open it
+  /// again, or already did.
+  final bool canRequestReopen;
+  final DateTime? reopenRequestedAt;
 }
 
 enum DataFilter { all, missing, toConfirm, aiFilled }
@@ -72,6 +80,7 @@ class DataTabState {
     this.messages = const {},
     this.saveErrors = const {},
     this.patientEpisodeId,
+    this.focusEpisodeId,
   });
 
   /// Open episodes first, then submitted ones.
@@ -99,6 +108,9 @@ class DataTabState {
     EpisodeFormReady(:final form) => form,
     _ => null,
   };
+
+  /// The registry the doctor came for: its card is opened and scrolled to.
+  final String? focusEpisodeId;
 
   /// Whose form keeps showing the patient-level sections after the episodes
   /// changed, so edits in them stay in place.
@@ -132,6 +144,7 @@ class DataTabState {
     Map<String, Map<String, FieldMessage>>? messages,
     Map<String, SectionSaveError>? saveErrors,
     String? Function()? patientEpisodeId,
+    String? Function()? focusEpisodeId,
   }) => DataTabState(
     episodes: episodes ?? this.episodes,
     forms: forms ?? this.forms,
@@ -144,6 +157,9 @@ class DataTabState {
     patientEpisodeId: patientEpisodeId == null
         ? this.patientEpisodeId
         : patientEpisodeId(),
+    focusEpisodeId: focusEpisodeId == null
+        ? this.focusEpisodeId
+        : focusEpisodeId(),
   );
 }
 
@@ -184,6 +200,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.answerHistory,
     this.saveReading,
     this.readingsApi,
+    this.askReopen,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -217,6 +234,16 @@ class DataTabCubit extends Cubit<DataTabState> {
     await _refreshForms();
   }
 
+  /// Asks the administrator to open a submitted episode again; null hides it.
+  final void Function(BuildContext context, String episodeId)? askReopen;
+
+  /// Whose answers these are, for the pages of single sections. The page
+  /// that owns the file keeps it up to date.
+  ({String name, int? age})? patient;
+
+  DataEpisode? episodeOf(String id) =>
+      state.episodes.where((e) => e.id == id).firstOrNull;
+
   /// An answer's changes (spec 5.3); null hides History.
   final Future<List<AnswerRevision>> Function(String questionId)? answerHistory;
 
@@ -245,7 +272,8 @@ class DataTabCubit extends Cubit<DataTabState> {
     final next = _openFirst(episodes);
     String signature(List<DataEpisode> list) => [
       for (final e in list)
-        '${e.id}|${e.name}|${e.isOpen}|${e.classificationKey}',
+        '${e.id}|${e.name}|${e.isOpen}|${e.classificationKey}'
+            '|${e.canRequestReopen}|${e.reopenRequestedAt}',
     ].join('\n');
     final sameKeys =
         activeClassifications.length == _activeClassifications.length &&
@@ -329,6 +357,13 @@ class DataTabCubit extends Cubit<DataTabState> {
   }
 
   void setFilter(DataFilter filter) => emit(state.copyWith(filter: filter));
+
+  /// Shows one registry's card, with [filter]; a search would hide it.
+  void showEpisode(String id, {DataFilter filter = DataFilter.all}) => emit(
+    state.copyWith(filter: filter, query: '', focusEpisodeId: () => id),
+  );
+
+  void episodeShown() => emit(state.copyWith(focusEpisodeId: () => null));
 
   void setQuery(String query) => emit(state.copyWith(query: query));
 
