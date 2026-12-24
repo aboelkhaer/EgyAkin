@@ -19,6 +19,7 @@ class PatientCalculation {
     this.nameAr,
     this.questionId,
     this.sectionId,
+    this.applies = true,
   });
 
   /// `egfr_cr_2021`, `kfre_4v`, `aki_stage_kdigo_cr` …
@@ -30,6 +31,10 @@ class PatientCalculation {
   final String? questionId;
   final String? sectionId;
   final ComputedValue value;
+
+  /// False when it has no place in this file (a dialysis dose for a patient
+  /// who is not on dialysis). An older server does not say.
+  final bool applies;
 
   String nameFor(String? language) =>
       language == 'ar' && nameAr != null ? nameAr! : name;
@@ -56,16 +61,20 @@ class PatientCalculation {
       questionId: _str(raw['question_id']),
       sectionId: _str(raw['section_id']),
       value: value,
+      applies: raw['applies'] != false,
     );
   }
 
-  /// Leaves out formulas still in medical review: nothing to show yet.
+  /// Leaves out formulas still in medical review, and those that have no
+  /// place in this file: nothing to show.
   static List<PatientCalculation> listFromResponse(dynamic body) {
     final data = body is Map ? body['data'] : body;
     if (data is! List) return const [];
     return [
       for (final raw in data)
-        if (fromJson(raw) case final c? when !c.value.pendingReview) c,
+        if (fromJson(raw) case final c?
+            when c.applies && !c.value.pendingReview)
+          c,
     ];
   }
 }

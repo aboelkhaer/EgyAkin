@@ -32,6 +32,20 @@ Map<String, dynamic> _block({
 };
 
 void main() {
+  test('leaves out what has no place in the file', () {
+    Map<String, dynamic> row(String key, [Map<String, Object?> more = const {}]) =>
+        {..._block(status: 'missing', reason: 'missing_inputs'), 'key': key, 'name': key, ...more};
+    final list = PatientCalculation.listFromResponse({
+      'data': [
+        row('ktv', {'applies': false}),
+        row('aki_stage', {'applies': true}),
+        // An older server does not say.
+        row('egfr'),
+      ],
+    });
+    expect([for (final c in list) c.key], ['aki_stage', 'egfr']);
+  });
+
   group('details', () {
     test('KFRE 2- and 5-year risk in percent', () {
       expect(computedDetails({'risk_2y': 3.14, 'risk_5y': 9.8}), const [
