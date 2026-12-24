@@ -118,9 +118,13 @@ Future<void> _pump(
 final _skeleton = find.byKey(const ValueKey('web-tool-skeleton'));
 
 void main() {
-  testWidgets('openWebTool: phones over the bottom bar, desktop beside the '
-      'sidebar', (tester) async {
-    for (final (width, over) in [(390.0, true), (1300.0, false)]) {
+  testWidgets('openWebTool: phones over the bottom bar, wider windows '
+      'beside the rail or the sidebar', (tester) async {
+    for (final (width, over) in [
+      (390.0, true),
+      (700.0, false),
+      (1300.0, false),
+    ]) {
       final root = GlobalKey<NavigatorState>();
       final tab = GlobalKey<NavigatorState>();
       tester.view.physicalSize = Size(width, 900);
@@ -133,7 +137,7 @@ void main() {
       await tester.pumpWidget(
         DesktopShellScope(
           key: ValueKey(width),
-          active: !over,
+          active: width >= 900,
           child: MultiBlocProvider(
             providers: [
               BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),

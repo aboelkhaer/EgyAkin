@@ -32,12 +32,7 @@ Future<void> openWebTool(
       'tool': tool ?? path?.split('/').where((s) => s.isNotEmpty).last ?? '',
     }),
   );
-  // Phones: over the home's bottom bar, which would cover the page's end. On
-  // desktop the page stays where it was opened, beside the sidebar.
-  return Navigator.of(
-    context,
-    rootNavigator: !context.isDesktopLayout,
-  ).push<void>(
+  return context.pageNavigator.push<void>(
     WebAddress.tag(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: AppRoutes.webTool),

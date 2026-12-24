@@ -79,6 +79,15 @@ extension ResponsiveContext on BuildContext {
   bool get isDesktopLayout =>
       DesktopShellScope.isActive(this) ||
       MediaQuery.sizeOf(this).width >= Breakpoints.desktop;
+
+  /// Where a full page opened from a home tab goes. Phones: over the home's
+  /// floating bottom bar, which would cover the page's end. Wider windows
+  /// have a rail or a sidebar instead, and the page stays beside it.
+  NavigatorState get pageNavigator {
+    final root = Navigator.of(this, rootNavigator: true);
+    // The root sees the whole window; a tab only sees its part of it.
+    return root.context.isWideWindow ? Navigator.of(this) : root;
+  }
 }
 
 /// Marks pages shown inside the desktop shell (window ≥ 900px with the

@@ -171,7 +171,7 @@ class HomeSectionHeader extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     height: 1.2,
                     color: HomeLook.of(context).title,
-                ),
+                  ),
                 ),
               ),
               if (badgeCount != null || badgeText != null) ...[
