@@ -6,6 +6,7 @@ import '../../v4_centers/presentation/widgets/center_tiles.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
 import '../../v4_form/presentation/widgets/id_number_field.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
+import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
 import 'add_patient_v4_cubit.dart';
 
@@ -839,6 +840,24 @@ class _IdentityStep extends StatelessWidget {
       onType: cubit.setDepartment,
     );
 
+    final country = !s.asksCountry
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLFieldLabel(context.tr('Country')),
+              gap(6),
+              DictionaryLookupField(
+                key: const ValueKey('add-country'),
+                dictionaryKey: 'countries',
+                label: '',
+                hint: context.tr('Search countries'),
+                values: [?s.country],
+                onChanged: (v) => cubit.setCountry(v.firstOrNull),
+              ),
+            ],
+          );
+
     if (wide) {
       // Desktop: two fields a row, notices last.
       Widget pair(Widget start, Widget end) => Row(
@@ -885,6 +904,7 @@ class _IdentityStep extends StatelessWidget {
           if (fromId != null) ...[gap(6), fromId],
           gap(),
           pair(hospital, department),
+          if (country != null) ...[gap(), pair(country, const SizedBox())],
           gap(20),
           pair(
             s.noId ? noIdNotice : logged,
@@ -928,6 +948,7 @@ class _IdentityStep extends StatelessWidget {
         hospital,
         gap(),
         department,
+        if (country != null) ...[gap(), country],
       ],
     );
   }

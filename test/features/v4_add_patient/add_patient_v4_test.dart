@@ -783,6 +783,25 @@ void main() {
       expect(c.requestBody.containsKey('identifier'), isFalse);
       await c.close();
     });
+
+    test('asks for the country only where the ID says none', () async {
+      final c = _cubit(_Api());
+      await c.load();
+      expect(c.state.asksCountry, isFalse);
+      expect(c.requestBody.containsKey('country'), isFalse);
+
+      c.setNoId(true);
+      expect(c.requestBody['country'], 'EG');
+      c.setCountry(const v4.DictionaryItem(code: 'SD', label: 'Sudan'));
+      expect(c.requestBody['country'], 'SD');
+      c.setCountry(null);
+      expect(c.requestBody.containsKey('country'), isFalse);
+
+      c.setNoId(false);
+      c.setType('phone');
+      expect(c.state.asksCountry, isTrue);
+      await c.close();
+    });
   });
 
   group('screen', () {
@@ -991,6 +1010,25 @@ void main() {
       expect(find.byKey(const ValueKey('add-center-error')), findsOneWidget);
       await tap(tester, 'center-18');
       expect(find.byKey(const ValueKey('add-center-error')), findsNothing);
+    }, variant: looks);
+
+    testWidgets('no ID: the country shows, with Egypt chosen', (tester) async {
+      final (cubit, _, _) = await pump(tester, _Api());
+      final country = find.byKey(const ValueKey('add-country'));
+      expect(country, findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-no-id')),
+          matching: find.byType(InkWell),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: country, matching: find.text('Egypt')),
+        findsOneWidget,
+      );
+      expect(cubit.requestBody['country'], 'EG');
+      expect(tester.takeException(), isNull);
     }, variant: looks);
 
     testWidgets('hospital and department are pick lists', (tester) async {

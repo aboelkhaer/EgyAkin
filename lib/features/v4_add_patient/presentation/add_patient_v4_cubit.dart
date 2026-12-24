@@ -106,7 +106,14 @@ class AddPatientV4State {
     this.alreadyCreated = false,
     this.fromId = const {},
     this.idFills = 0,
+    this.country = egypt,
   });
+
+  static const egypt = DictionaryItem(
+    code: 'EG',
+    label: 'Egypt',
+    labelAr: 'مصر',
+  );
 
   final AddPatientV4Step step;
   final List<IdentifierType> types;
@@ -175,6 +182,13 @@ class AddPatientV4State {
 
   /// Grows each time the ID fills the age, so its text field shows it.
   final int idFills;
+
+  /// The patient's country, where the ID says none ([asksCountry]).
+  final DictionaryItem? country;
+
+  /// A national ID says its country; a passport, a phone and no ID do not.
+  bool get asksCountry =>
+      noId || type.key == IdentifierType.phoneKey || type.countryCode == null;
 
   IdentifierType get type =>
       types.firstWhere((t) => t.key == typeKey, orElse: () => types.first);
@@ -315,6 +329,7 @@ class AddPatientV4State {
     bool? alreadyCreated,
     Set<String>? fromId,
     int? idFills,
+    DictionaryItem? Function()? country,
   }) => AddPatientV4State(
     step: step ?? this.step,
     types: types ?? this.types,
@@ -354,6 +369,7 @@ class AddPatientV4State {
     alreadyCreated: alreadyCreated ?? this.alreadyCreated,
     fromId: fromId ?? this.fromId,
     idFills: idFills ?? this.idFills,
+    country: country == null ? this.country : country(),
   );
 }
 
@@ -517,6 +533,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       ),
     );
   }
+
+  void setCountry(DictionaryItem? country) =>
+      emit(state.copyWith(country: () => country));
 
   void setId(String value) {
     // An Arabic keyboard types ٠–٩: the ID is looked up and saved in 0–9.
@@ -804,6 +823,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       'age': s.ageYears,
       'gender': s.gender,
       if (s.phone.isNotEmpty) 'phone': s.phone,
+      if (s.asksCountry && s.country != null) 'country': s.country!.code,
       if (s.hospital.trim().isNotEmpty) 'hospital': s.hospital.trim(),
       if (s.department.trim().isNotEmpty) 'department': s.department.trim(),
       'center_id': s.centerId,
