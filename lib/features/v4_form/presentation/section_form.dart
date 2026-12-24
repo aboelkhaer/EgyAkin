@@ -60,9 +60,14 @@ class SectionFormView extends StatefulWidget {
 }
 
 class _SectionFormViewState extends State<SectionFormView> {
-  /// Bumped when answers change from outside a field (All normal, Undo,
-  /// state cleared) so fields rebuild with the new values.
-  int _revision = 0;
+  /// By question, bumped when its answer changes from outside its field (All
+  /// normal, Undo, state cleared) so the field starts again with the new
+  /// value. The other fields stay: the doctor may be typing in one.
+  final Map<String, int> _revisions = {};
+
+  /// One place per question, so a field keeps its cursor when another
+  /// question shows or hides beside it.
+  final Map<String, GlobalKey> _places = {};
   final _focusKey = GlobalKey();
   late String? _focus = widget.focusQuestionId;
 
@@ -71,6 +76,12 @@ class _SectionFormViewState extends State<SectionFormView> {
     super.initState();
     if (_focus != null) _scrollToFocus();
   }
+
+  void _renew(Iterable<String> questionIds) => setState(() {
+    for (final id in questionIds) {
+      _revisions[id] = (_revisions[id] ?? 0) + 1;
+    }
+  });
 
   void _scrollToFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -152,11 +163,11 @@ class _SectionFormViewState extends State<SectionFormView> {
                               source: allNormalSource,
                             ),
                         });
-                        setState(() => _revision++);
+                        _renew(fills.keys);
                       },
                       onUndo: (ids) {
                         cubit.discard(widget.episodeId, ids);
-                        setState(() => _revision++);
+                        _renew(ids);
                       },
                     ),
                   ),
@@ -277,8 +288,9 @@ class _SectionFormViewState extends State<SectionFormView> {
             );
       final parentId = q.dependsOnQuestionId;
       final parent = parentId == null ? null : _question(reader, parentId);
+      final fieldKey = ValueKey('field-${q.id}-${_revisions[q.id] ?? 0}');
       Widget field = V4QuestionField(
-        key: ValueKey('field-${q.id}-$_revision'),
+        key: fieldKey,
         question: q,
         answer: answer,
         status: status,
@@ -333,20 +345,19 @@ class _SectionFormViewState extends State<SectionFormView> {
             ? null
             : () {
                 cubit.confirmOne(widget.episodeId, q.id, answer);
-                setState(() => _revision++);
+                _renew([q.id]);
               },
         onGoToField: (m) => _goTo(context, m),
         onChanged: (a) {
           final wasState = answer?.isPickedState == true;
-          final parentChanged =
-              reader.form.allQuestions.any(
-                (x) => x.dependsOnQuestionId == q.id,
-              ) &&
-              '${answer?.value}' != '${a?.value}';
+          final renewed = [
+            if (wasState || (a?.isPickedState ?? false)) q.id,
+            if ('${answer?.value}' != '${a?.value}')
+              for (final x in reader.form.allQuestions)
+                if (x.dependsOnQuestionId == q.id) x.id,
+          ];
           cubit.setAnswer(widget.episodeId, q.id, a);
-          if (wasState || parentChanged || (a?.isPickedState ?? false)) {
-            setState(() => _revision++);
-          }
+          if (renewed.isNotEmpty) _renew(renewed);
         },
       );
       // National ID (question 4): Age, Gender and Governorate fill in as
@@ -358,7 +369,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           sl.isRegistered<NationalIdRepository>()) {
         final episodeId = widget.episodeId;
         field = NationalIdField(
-          key: ValueKey('field-${q.id}-$_revision'),
+          key: fieldKey,
           label: q.question,
           repository: sl<NationalIdRepository>(),
           initialValue: FormValues.texts(answer?.value).firstOrNull,
@@ -375,47 +386,40 @@ class _SectionFormViewState extends State<SectionFormView> {
             cubit.setAnswers(episodeId, {
               for (final e in fills.entries) e.key: FormAnswer(value: e.value),
             });
-            setState(() => _revision++);
+            _renew(fills.keys);
           },
         );
       }
-      if (answer?.source == allNormalSource) {
-        field = Column(
+      // The same widgets around the field with and without an answer: a new
+      // one is built from nothing, and the field loses its cursor after the
+      // first character. So what comes and goes is a parameter or a sibling.
+      field = GestureDetector(
+        key: _places[q.id] ??= GlobalKey(debugLabel: 'answer-${q.id}'),
+        behavior: HitTestBehavior.translucent,
+        onLongPress: openHistory,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             field,
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AutoFilledPill(label: 'Set by All normal', muted: true),
-            ),
+            if (answer?.source == allNormalSource)
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AutoFilledPill(label: 'Set by All normal', muted: true),
+              ),
+            // The National ID field has no icon row of its own.
+            if (desktop && openHistory != null && field is NationalIdField)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: QuestionIconButton(
+                  key: ValueKey('answer-history-open-${q.id}'),
+                  icon: Icons.history_rounded,
+                  tooltip: context.tr('History'),
+                  onTap: openHistory,
+                ),
+              ),
           ],
-        );
-      }
-      if (openHistory != null) {
-        field = GestureDetector(
-          key: ValueKey('answer-history-${q.id}'),
-          behavior: HitTestBehavior.translucent,
-          onLongPress: openHistory,
-          // The National ID field has no icon row of its own.
-          child: desktop && field is NationalIdField
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    field,
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: QuestionIconButton(
-                        key: ValueKey('answer-history-open-${q.id}'),
-                        icon: Icons.history_rounded,
-                        tooltip: context.tr('History'),
-                        onTap: openHistory,
-                      ),
-                    ),
-                  ],
-                )
-              : field,
-        );
-      }
+        ),
+      );
       if (q.id == _focus) {
         field = KeyedSubtree(key: _focusKey, child: field);
       }

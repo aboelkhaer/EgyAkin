@@ -283,7 +283,9 @@ class V4QuestionField extends StatelessWidget {
             header,
             SizedBox(height: ownLabel ? 4 : 8),
           ],
-          field,
+          // What stands around the field changes with the first character
+          // (AI tag, "To confirm", icons): the key keeps the field itself.
+          KeyedSubtree(key: ValueKey('question-field-${q.id}'), child: field),
           if (status == QuestionStatus.toConfirm &&
               canEdit &&
               onConfirm != null &&

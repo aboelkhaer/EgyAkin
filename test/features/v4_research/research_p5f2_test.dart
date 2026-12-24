@@ -453,7 +453,7 @@ void main() {
           ),
         ),
       );
-      final target = find.byKey(const ValueKey('answer-history-320'));
+      final target = find.byKey(const ValueKey('v4-question-320'));
       expect(target, findsOneWidget);
       await tester.ensureVisible(target);
       await tester.longPress(target);
@@ -484,7 +484,11 @@ void main() {
           ),
         ),
       );
-      expect(find.byKey(const ValueKey('answer-history-320')), findsNothing);
+      final target = find.byKey(const ValueKey('v4-question-320'));
+      await tester.ensureVisible(target);
+      await tester.longPress(target);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('answer-history-sheet')), findsNothing);
       await cubit.close();
     });
   });
