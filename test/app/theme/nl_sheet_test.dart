@@ -61,6 +61,55 @@ void main() {
     expect(find.text('Add medicine'), findsNothing);
   });
 
+  for (final rtl in [false, true]) {
+    testWidgets('desktop: long titles and scrolled text stay clear of the '
+        'close button, rtl: $rtl', (tester) async {
+      tester.view.physicalSize = const Size(1300, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, child) => Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child!,
+          ),
+          home: NewLookTheme(
+            child: Scaffold(
+              body: Builder(
+                builder: (page) => TextButton(
+                  onPressed: () => showNLSheet<void>(
+                    page,
+                    builder: (_) => SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Text('Outcomes of kidney disease ' * 6),
+                          const SizedBox(height: 1500),
+                        ],
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final close = tester.getRect(
+        find.byKey(const ValueKey('nl-window-close')),
+      );
+      // Everything the sheet draws is inside this view, scrolled or not.
+      final view = tester.getRect(find.byType(SingleChildScrollView));
+      expect(view.top, greaterThanOrEqualTo(close.bottom));
+      expect(
+        tester.getRect(find.textContaining('Outcomes')).top,
+        greaterThanOrEqualTo(close.bottom),
+      );
+    });
+  }
+
   testWidgets('desktop: a choice opens under its field', (tester) async {
     await pump(tester, const Size(1300, 900));
     final field = tester.getRect(find.byType(TextButton).last);

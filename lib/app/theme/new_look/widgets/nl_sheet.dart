@@ -15,7 +15,7 @@ import '../new_look_theme.dart';
 ///
 /// [titleBesideClose]: the builder starts with its title and leaves
 /// [NLSheetSpace.close] free at the end of that line, so the desktop window
-/// has no empty row above it.
+/// has no empty row above it. What scrolls must start under that title.
 ///
 /// Escape closes only the one on top, also when two are open.
 Future<T?> showNLSheet<T>(
@@ -109,25 +109,25 @@ class _Window extends StatelessWidget {
               ),
               child: Stack(
                 children: [
-                  // The button is in the corner; the sheet's own top padding
-                  // keeps its text clear of it.
+                  // Under the button, so a long title or scrolled content
+                  // never runs behind it.
                   Padding(
-                    padding: EdgeInsets.only(top: titleBesideClose ? 4 : 28),
+                    padding: EdgeInsets.only(top: titleBesideClose ? 4 : 40),
                     child: SizedBox(
                       width: double.infinity,
                       child: Builder(builder: builder),
                     ),
                   ),
                   PositionedDirectional(
-                    top: 6,
-                    end: 6,
+                    top: 4,
+                    end: 4,
                     child: IconButton(
                       key: const ValueKey('nl-window-close'),
                       tooltip: MaterialLocalizations.of(
                         context,
                       ).closeButtonTooltip,
                       style: IconButton.styleFrom(
-                        minimumSize: const Size.square(40),
+                        minimumSize: const Size.square(36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () => Navigator.of(context).maybePop(),

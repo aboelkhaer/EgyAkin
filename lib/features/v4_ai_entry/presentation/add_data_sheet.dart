@@ -257,6 +257,13 @@ class _AddDataSheetState extends State<AddDataSheet> {
         ],
       ),
     };
+    // The window's close button is beside the heading, so the heading stays
+    // there; a phone keeps the room for the keyboard and scrolls it all.
+    final pinned = context.isDesktopLayout;
+    final heading = Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: _Heading(back: _back),
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -264,17 +271,22 @@ class _AddDataSheetState extends State<AddDataSheet> {
         16,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          key: const ValueKey('add-data-sheet'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Heading(back: _back),
-            const SizedBox(height: 16),
-            body,
-          ],
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (pinned) heading,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                key: const ValueKey('add-data-sheet'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [if (!pinned) heading, body],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
