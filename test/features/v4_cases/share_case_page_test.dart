@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_cases/data/case_models.dart';
@@ -123,6 +124,72 @@ void main() {
       'post 9 {"episode_id":3,"include_outcome":false,"exclude":[]} $_question',
     );
   });
+
+  testWidgets('phone: too short a question says so, and the button goes to it', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Step 1 of 2: Write your question'), findsOneWidget);
+    await write(tester, 'test');
+    expect(byKey('share-too-short'), findsOneWidget);
+
+    // Down to the button: the drag closes the keyboard, the box is above.
+    await tester.dragFrom(const Offset(200, 600), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.ensureVisible(byKey('share-case-next'));
+    await tester.pumpAndSettle();
+    await tester.tap(byKey('share-case-next'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(byKey('share-text').hitTestable(), findsOneWidget);
+    expect(byKey('share-preview'), findsNothing);
+
+    await write(tester, _question);
+    expect(byKey('share-too-short'), findsNothing);
+    await tapKey(tester, 'share-case-next');
+    expect(find.text('Step 2 of 2: Read it, then post'), findsOneWidget);
+  });
+
+  testWidgets('phone: a tap on the text of the page closes the keyboard', (
+    tester,
+  ) async {
+    await pumpCases(
+      tester,
+      KeyboardDismisser(
+        child: NewLookTheme(
+          child: ShareCasePage(
+            api: api,
+            doctor: doctor,
+            home: home,
+            patientId: '9',
+          ),
+        ),
+      ),
+    );
+    for (final text in [
+      find.textContaining('Do not write names'),
+      find.text('Case without patient identity'),
+      find.descendant(
+        of: find.byType(CaseCardView),
+        matching: find.textContaining('Main complaint', findRichText: true),
+      ),
+      find.text('Show the outcome too'),
+    ]) {
+      await tester.ensureVisible(byKey('share-text'));
+      await tester.tap(byKey('share-text'));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.ensureVisible(text.first);
+      await tester.pumpAndSettle();
+      await tester.tap(text.first);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse, reason: '$text');
+    }
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  }));
 
   testWidgets('a doctor picked in the question is sent as a mention', (
     tester,

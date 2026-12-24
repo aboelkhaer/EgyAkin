@@ -20,6 +20,7 @@ class NLPrimaryButton extends StatelessWidget {
     this.fontSize = 17,
     this.destructive = false,
     this.missing = const [],
+    this.onMissing,
   });
 
   final String label;
@@ -32,6 +33,10 @@ class NLPrimaryButton extends StatelessWidget {
   /// Required fields still empty, as the form labels them. The button stays
   /// off and names them above itself until the list is empty.
   final List<String> missing;
+
+  /// Takes the doctor to the first missing field when it may be off the
+  /// screen: from the line that names it, and from the button while it is off.
+  final VoidCallback? onMissing;
 
   bool get enabled => onPressed != null && !loading && missing.isEmpty;
 
@@ -51,6 +56,7 @@ class NLPrimaryButton extends StatelessWidget {
     final type = context.nlType;
     final text = loading ? (loadingLabel ?? label) : label;
     final off = !enabled && !loading;
+    final help = off && missing.isNotEmpty ? onMissing : null;
     final ink = off ? c.muted : c.onPrimary;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -88,7 +94,7 @@ class NLPrimaryButton extends StatelessWidget {
 
     final button = Semantics(
       button: true,
-      enabled: enabled,
+      enabled: enabled || help != null,
       label: text,
       excludeSemantics: true,
       child: SizedBox(
@@ -109,7 +115,7 @@ class NLPrimaryButton extends StatelessWidget {
                   ? BoxDecoration(color: c.destructive)
                   : BoxDecoration(gradient: c.primaryGradient),
               child: InkWell(
-                onTap: enabled ? onPressed : null,
+                onTap: enabled ? onPressed : help,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Center(child: content),
@@ -127,7 +133,17 @@ class NLPrimaryButton extends StatelessWidget {
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.start,
       children: [
-        NLMissingLine(missing, padding: const EdgeInsets.only(bottom: 8)),
+        if (help == null)
+          NLMissingLine(missing, padding: const EdgeInsets.only(bottom: 8))
+        else
+          InkWell(
+            onTap: help,
+            child: NLMissingLine(
+              missing,
+              link: true,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+            ),
+          ),
         button,
       ],
     );

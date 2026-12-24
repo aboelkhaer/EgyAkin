@@ -212,6 +212,13 @@ class AddPatientV4State {
           (guardianName.trim().isNotEmpty &&
               guardianRelation.trim().isNotEmpty));
 
+  /// The first few for the page itself; the rest are in the picker's search.
+  /// The chosen one is always there.
+  List<Center> get shortCenters => [
+    for (final (i, c) in centers.indexed)
+      if (i < 4 || c.id == centerId) c,
+  ];
+
   /// The server refuses a file without a case center.
   bool get centerValid => centerId != null;
 

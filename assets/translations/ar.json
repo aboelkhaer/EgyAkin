@@ -2228,7 +2228,6 @@
   "What you wrote here is lost.": "ستفقد ما كتبته هنا.",
   "Read your post": "اقرأ منشورك",
   "What will be posted": "ما سيتم نشره",
-  "Read the post before sending": "اقرأ المنشور قبل النشر",
   "Which episode?": "أي نوبة؟",
   "Your question to colleagues": "سؤالك لزملائك",
   "Do not write names, places, exact dates or file numbers. Write the day of the illness instead, such as day 3.": "لا تكتب أسماء أو أماكن أو تواريخ محددة أو أرقام ملفات. اكتب يوم المرض بدلًا منها، مثل اليوم الثالث.",
@@ -2574,5 +2573,11 @@
   "yesterday": "أمس",
   "Ask doctor": "اسأل طبيبًا",
   "Ask AI (short)": "اسأل AI",
-  "Discuss": "ناقش"
+  "Discuss": "ناقش",
+  "Next: read and post": "التالي: راجع المنشور وانشره",
+  "Step {step} of 2: {name}": "الخطوة {step} من 2: {name}",
+  "Write your question": "اكتب سؤالك",
+  "Read it, then post": "راجع المنشور ثم انشره",
+  "Write at least {min} letters.": "اكتب {min} أحرف على الأقل.",
+  "Try another spelling, or request it as a new center.": "جرّب كتابة الاسم بطريقة أخرى، أو اطلب إضافته مركزًا جديدًا."
 }

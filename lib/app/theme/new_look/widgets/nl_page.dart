@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../responsive/breakpoints.dart';
+import '../../../shared/widgets/keyboard_dismisser.dart';
 import '../new_look_theme.dart';
 
 /// Frame for a signed-in page (v4 screens, change password, email
@@ -23,7 +24,12 @@ class NLPageScaffold extends StatelessWidget {
     this.pinned,
     this.actions = const [],
     this.subtitle,
+    this.dragClosesKeyboard = false,
   });
+
+  /// Phones: dragging the page closes the keyboard, for a page with one long
+  /// text and more to do under it.
+  final bool dragClosesKeyboard;
 
   /// Content width on desktop; defaults to [maxWidth]. Lists and tables
   /// pass [ContentWidth.dashboard] to use the whole page.
@@ -98,12 +104,23 @@ class NLPageScaffold extends StatelessWidget {
               ),
               ?pinned,
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(20, 24, 20, 32 + bottom),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxWidth),
-                      child: child,
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: (scroll) {
+                    // Depth 0: the page, not a list or a text field in it.
+                    if (dragClosesKeyboard &&
+                        scroll.depth == 0 &&
+                        scroll.dragDetails != null) {
+                      dismissKeyboard();
+                    }
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(20, 24, 20, 32 + bottom),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxWidth),
+                        child: child,
+                      ),
                     ),
                   ),
                 ),
