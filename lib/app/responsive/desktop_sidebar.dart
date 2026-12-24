@@ -264,12 +264,12 @@ class _SidebarContent extends StatelessWidget {
       right: false,
       left: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 20, 14, 14),
+        padding: const EdgeInsets.only(top: 20, bottom: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: _side + 8),
               child: Row(
                 children: [
                   Image.asset(AppImages.appIcon, width: 34, height: 34),
@@ -285,22 +285,27 @@ class _SidebarContent extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             if (clinical) ...[
-              AppButton(
-                label: context.tr(AppStrings.newPatient),
-                icon: Icons.add_rounded,
-                expand: true,
-                onPressed: () => HomeActions.openAddPatient(
-                  context: _navigatorContext,
-                  homeCubit: homeCubit,
-                  currentDoctorModel: doctor,
-                  homeData: home,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _side),
+                child: AppButton(
+                  label: context.tr(AppStrings.newPatient),
+                  icon: Icons.add_rounded,
+                  expand: true,
+                  onPressed: () => HomeActions.openAddPatient(
+                    context: _navigatorContext,
+                    homeCubit: homeCubit,
+                    currentDoctorModel: doctor,
+                    homeData: home,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
             ],
             Expanded(
+              // Up to the edge, so the scroll bar runs in the side space and
+              // not over the counts.
               child: ListView(
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: _side),
                 children: [
                   if (clinical) ...[
                     item(
@@ -414,17 +419,23 @@ class _SidebarContent extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            _DoctorCard(
-              name: _doctorName(context, doctor),
-              detail: _doctorDetail(context, doctor, home),
-              selected: selected == DesktopDestination.profile,
-              onTap: () => _open(DesktopDestination.profile, context),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _side),
+              child: _DoctorCard(
+                name: _doctorName(context, doctor),
+                detail: _doctorDetail(context, doctor, home),
+                selected: selected == DesktopDestination.profile,
+                onTap: () => _open(DesktopDestination.profile, context),
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+  /// Space on both sides of the menu.
+  static const double _side = 14;
 
   static int _unreadChats(InboxState state) => state.maybeWhen(
     loaded: (threads, _, __, ___, ____, _____, ______, _______) =>

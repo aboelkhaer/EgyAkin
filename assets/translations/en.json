@@ -2568,5 +2568,11 @@
   "Try another spelling, or request it as a new center.": "Try another spelling, or request it as a new center.",
   "Kidney failure risk, 5 years (KFRE)": "Kidney failure risk, 5 years (KFRE)",
   "CKD stage (G)": "CKD stage (G)",
-  "Not calculable yet": "Not calculable yet"
+  "Not calculable yet": "Not calculable yet",
+  "Opening the form…": "Opening the form…",
+  "Answer \"{question}\" first. The field opens after it.": "Answer \"{question}\" first. The field opens after it.",
+  "Add with AI": "Add with AI",
+  "Let AI fill it for you": "Let AI fill it for you",
+  "Give it the case and AI fills the form.": "Give it the case and AI fills the form.",
+  "A list of points to cover while you record": "A list of points to cover while you record"
 }

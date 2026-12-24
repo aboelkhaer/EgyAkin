@@ -130,6 +130,7 @@ class _RecordingPanelState extends State<RecordingPanel> {
           const SizedBox(height: 12),
           NLSecondaryButton(
             key: const ValueKey('recording-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Try again'),
             onPressed: _start,
           ),

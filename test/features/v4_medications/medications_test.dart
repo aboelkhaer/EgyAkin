@@ -290,6 +290,10 @@ void main() {
       expect(a.routes.single.value, 'oral');
       expect(a.label('routes', 'oral', 'ar'), 'بالفم');
       expect(a.label('routes', 'iv', 'en'), 'iv');
+      expect(
+        a.label('stop_reasons', 'course_completed', 'en'),
+        'Course completed',
+      );
       expect(b.routes, hasLength(1));
       expect(b.stopReasons.single.label, 'Cost');
     });

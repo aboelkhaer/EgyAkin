@@ -408,6 +408,32 @@ class DataTabCubit extends Cubit<DataTabState> {
         (sectionId == null ? null : find((id) => sectionOf(id, sectionId)));
   }
 
+  /// Where to answer a question: in [episodeId]'s form (or its patient-level
+  /// section), else in another episode's. A question that another answer
+  /// still hides gives the place of that other one, as `answerFirst`.
+  ({
+    String episodeId,
+    FormSection section,
+    String questionId,
+    FormQuestion? answerFirst,
+  })?
+  fieldFor(String? episodeId, String questionId) {
+    final episodes = {?episodeId, for (final e in state.episodes) e.id};
+    for (final id in episodes) {
+      final place = placeOf(id, questionId);
+      if (place == null) continue;
+      final first = readerFor(place.episodeId)?.hiddenBy(questionId);
+      final at = first == null ? null : placeOf(place.episodeId, first.id);
+      return (
+        episodeId: at?.episodeId ?? place.episodeId,
+        section: at?.section ?? place.section,
+        questionId: at == null ? questionId : first!.id,
+        answerFirst: at == null ? null : first,
+      );
+    }
+    return null;
+  }
+
   /// The top section of this episode's form with the question in it or in
   /// one of its sub-sections.
   FormSection? sectionWithQuestion(String episodeId, String questionId) => state

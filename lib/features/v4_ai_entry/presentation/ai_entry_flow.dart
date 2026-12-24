@@ -183,13 +183,14 @@ class _PendingAiDraftBannerState extends State<PendingAiDraftBanner> {
               style: type.body.copyWith(color: c.text),
             ),
           ),
-          TextButton(
+          TextButton.icon(
             key: const ValueKey('ai-pending-review'),
             onPressed: () async {
               await widget.onReview(id);
               await _read();
             },
-            child: Text(
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: Text(
               context.tr('Review'),
               style: type.body.copyWith(
                 color: c.accent,

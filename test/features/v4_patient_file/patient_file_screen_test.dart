@@ -150,6 +150,7 @@ void main() {
       tabs: [
         PatientFileTab(
           key: 'data',
+          icon: Icons.assignment_outlined,
           label: 'Data',
           builder: (_) => const Text('data tab body'),
         ),
@@ -287,6 +288,7 @@ void main() {
     var pushed = 0;
     final labsTab = PatientFileTab(
       key: 'labs',
+      icon: Icons.science_outlined,
       label: 'Labs & trends',
       builder: (_) => const Text('labs tab body'),
     );

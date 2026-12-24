@@ -9,6 +9,7 @@ export 'widgets/nl_choice.dart';
 export 'widgets/nl_code_parts.dart';
 export 'widgets/nl_dialog.dart';
 export 'widgets/nl_illustrations.dart';
+export 'widgets/nl_menu.dart';
 export 'widgets/nl_own_text.dart';
 export 'widgets/nl_page.dart';
 export 'widgets/nl_panel.dart';

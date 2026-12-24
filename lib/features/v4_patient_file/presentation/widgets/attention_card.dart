@@ -290,6 +290,9 @@ class _AttentionCardState extends State<AttentionCard> {
         widget.overview.canEdit ? 'Fill missing' : 'Show all',
       ),
       moreKey: const ValueKey('attention-fill-missing'),
+      moreIcon: widget.overview.canEdit
+          ? Icons.edit_note_rounded
+          : Icons.list_rounded,
       onMore: widget.onFillMissing,
       children: [
         for (final m in shown)
@@ -319,6 +322,7 @@ class _AttentionCardState extends State<AttentionCard> {
           badge: _minimum(),
           moreLabel: context.tr(o.canEdit ? 'Fill missing' : 'Show all'),
           moreKey: const ValueKey('attention-fill-missing'),
+          moreIcon: o.canEdit ? Icons.edit_note_rounded : Icons.list_rounded,
           onMore: widget.onFillMissing,
           children: [
             for (final (i, t) in rows.indexed)
@@ -415,12 +419,9 @@ class _AttentionCardState extends State<AttentionCard> {
         children: [
           Semantics(
             header: true,
-            child: Text(
+            child: NLCardTitle(
               context.tr('Needs your attention'),
-              style: type.label.copyWith(
-                fontWeight: FontWeight.w700,
-                color: c.text,
-              ),
+              icon: Icons.notifications_active_outlined,
             ),
           ),
           const SizedBox(height: 12),
@@ -469,6 +470,7 @@ class _Group extends StatelessWidget {
     this.badge,
     this.moreLabel,
     this.moreKey,
+    this.moreIcon,
     this.onMore,
   });
 
@@ -481,6 +483,7 @@ class _Group extends StatelessWidget {
   final Widget? badge;
   final String? moreLabel;
   final Key? moreKey;
+  final IconData? moreIcon;
   final VoidCallback? onMore;
   final List<Widget> children;
 
@@ -535,7 +538,7 @@ class _Group extends StatelessWidget {
                 ),
               ),
               if (moreLabel != null && onMore != null)
-                TextButton(
+                TextButton.icon(
                   key: moreKey,
                   onPressed: onMore,
                   style: TextButton.styleFrom(
@@ -543,7 +546,8 @@ class _Group extends StatelessWidget {
                     minimumSize: const Size(44, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: Text(
+                  icon: moreIcon == null ? null : Icon(moreIcon, size: 18),
+                  label: Text(
                     moreLabel!,
                     style: context.nlType.small.copyWith(
                       color: context.nl.accent,
@@ -713,14 +717,15 @@ class _LoadProblem extends StatelessWidget {
         icon: Icons.warning_amber_rounded,
       ),
       if (onRetry != null)
-        TextButton(
+        TextButton.icon(
           key: const ValueKey('attention-retry'),
           onPressed: onRetry,
           style: TextButton.styleFrom(
             foregroundColor: context.nl.accent,
             minimumSize: const Size(44, 36),
           ),
-          child: Text(
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(
             context.tr('Retry'),
             style: context.nlType.small.copyWith(
               color: context.nl.accent,

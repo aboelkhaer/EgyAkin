@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 import '../../domain/patient_summary.dart';
 import 'overview_cards.dart';
+import 'waiting_line.dart';
 
 /// Label of a `/summary` kidney-function key.
 String calculatedLabel(BuildContext context, String key) => switch (key) {
@@ -143,8 +144,10 @@ class _KidneyFunctionCardState extends State<KidneyFunctionCard> {
     final folds = waiting.length > 1;
     return OverviewCard(
       key: const ValueKey('overview-kidney-function'),
+      icon: Icons.water_drop_outlined,
       title: context.tr('Kidney function'),
       actionLabel: context.tr('Calculators'),
+      actionIcon: Icons.calculate_outlined,
       onAction: widget.onCalculators,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,7 +155,8 @@ class _KidneyFunctionCardState extends State<KidneyFunctionCard> {
           for (final v in known)
             CalculatedRow(key: ValueKey('kidney-${v.key}'), value: v),
           if (folds)
-            _WaitingLine(
+            WaitingLine(
+              key: const ValueKey('kidney-waiting'),
               count: waiting.length,
               open: _open,
               onTap: () => setState(() => _open = !_open),
@@ -161,51 +165,6 @@ class _KidneyFunctionCardState extends State<KidneyFunctionCard> {
             for (final v in waiting)
               CalculatedRow(key: ValueKey('kidney-${v.key}'), value: v),
         ],
-      ),
-    );
-  }
-}
-
-/// "Not calculable yet · 5", with an arrow that opens the values under it.
-class _WaitingLine extends StatelessWidget {
-  const _WaitingLine({
-    required this.count,
-    required this.open,
-    required this.onTap,
-  });
-
-  final int count;
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    return Semantics(
-      button: true,
-      expanded: open,
-      child: InkWell(
-        key: const ValueKey('kidney-waiting'),
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: NewLookMetrics.minTap),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${context.tr('Not calculable yet')} · $count',
-                  style: context.nlType.small.copyWith(color: c.muted),
-                ),
-              ),
-              Icon(
-                open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                size: 20,
-                color: c.muted,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -227,8 +186,10 @@ class TrendsCard extends StatelessWidget {
     final type = context.nlType;
     return OverviewCard(
       key: const ValueKey('overview-trends'),
+      icon: Icons.ssid_chart_rounded,
       title: context.tr('Trends'),
       actionLabel: context.tr('All labs'),
+      actionIcon: Icons.science_outlined,
       onAction: onAllLabs,
       child: Column(
         children: [
@@ -310,8 +271,10 @@ class DiscussionCard extends StatelessWidget {
     final d = discussion;
     return OverviewCard(
       key: const ValueKey('overview-discussion'),
+      icon: Icons.forum_outlined,
       title: context.tr('Discussion ({n})').replaceAll('{n}', '${d.count}'),
       actionLabel: context.tr(d.count == 0 ? 'Add comment' : 'Open'),
+      actionIcon: Icons.add_comment_outlined,
       onAction: onOpen,
       child: InkWell(
         onTap: onOpen,
@@ -370,6 +333,7 @@ class FilesCard extends StatelessWidget {
       );
     return OverviewCard(
       key: const ValueKey('data-files'),
+      icon: Icons.folder_open_rounded,
       title: context.tr('Reports & files'),
       child: Column(
         children: [
@@ -452,6 +416,7 @@ class CalculatedForYouCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return OverviewCard(
       key: const ValueKey('review-calculated'),
+      icon: Icons.functions_rounded,
       title: context.tr('Calculated for you'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -504,11 +469,12 @@ class AddDataBanner extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(
+          TextButton.icon(
             key: const ValueKey('add-data-banner-open'),
             onPressed: onAddData,
             style: TextButton.styleFrom(foregroundColor: c.accent),
-            child: Text(context.tr('Add data')),
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: Text(context.tr('Add with AI')),
           ),
           IconButton(
             key: const ValueKey('add-data-banner-close'),

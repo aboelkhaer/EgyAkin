@@ -21,8 +21,11 @@ class PatientFileTab {
     required this.key,
     required this.label,
     required this.builder,
+    required this.icon,
     this.shortLabel,
   });
+
+  final IconData icon;
 
   /// Analytics value, e.g. `data`.
   final String key;
@@ -351,9 +354,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     final tabs = labels.length > 1
         ? NLTabs(
             labels: labels,
+            icons: [
+              Icons.space_dashboard_outlined,
+              for (final t in widget.tabs) t.icon,
+            ],
             selected: _tab,
             onSelect: _selectTab,
             dense: phone,
+            height: phone ? 60 : 52,
           )
         : null;
     final content = _tab == 0
@@ -469,16 +477,20 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   Expanded(
                     child: NLSecondaryButton(
                       key: const ValueKey('patient-file-add-data'),
-                      label: context.tr('Add data'),
+                      icon: Icons.auto_awesome_rounded,
+                      fontSize: 15,
+                      height: NewLookMetrics.buttonHeight,
+                      label: context.tr('Add with AI'),
                       onPressed: () => add(null),
                     ),
                   ),
                   const SizedBox(width: 12),
                 ],
                 Expanded(
-                  flex: 2,
                   child: NLPrimaryButton(
                     key: const ValueKey('patient-file-review'),
+                    icon: Icons.fact_check_outlined,
+                    fontSize: 15,
                     label: context
                         .tr('Review {episode}')
                         .replaceAll('{episode}', main.name),
@@ -681,6 +693,7 @@ class _Problem extends StatelessWidget {
             const SizedBox(height: 12),
             NLSecondaryButton(
               key: const ValueKey('patient-file-retry'),
+              icon: Icons.refresh_rounded,
               label: context.tr('Retry'),
               onPressed: onRetry,
             ),

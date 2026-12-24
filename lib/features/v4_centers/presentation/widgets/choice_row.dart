@@ -54,8 +54,10 @@ class ChoiceRow extends StatelessWidget {
 Future<T?> showCentersSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool titleBesideClose = false,
 }) => showNLSheet<T>(
   context,
+  titleBesideClose: titleBesideClose,
   builder: (sheetContext) => Padding(
     padding: EdgeInsets.only(
       bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,

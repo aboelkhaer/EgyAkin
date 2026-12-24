@@ -38,10 +38,14 @@ class PutBackNotice extends StatelessWidget {
             ),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
+              child: TextButton.icon(
                 key: const ValueKey('put-back-action'),
                 onPressed: back ? keeper.undoPutBack : keeper.dismiss,
-                child: Text(context.tr(back ? 'Remove them' : 'OK')),
+                icon: Icon(
+                  back ? Icons.undo_rounded : Icons.check_rounded,
+                  size: 18,
+                ),
+                label: Text(context.tr(back ? 'Remove them' : 'OK')),
               ),
             ),
           ],

@@ -190,6 +190,7 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
           const SizedBox(height: 12),
           NLPrimaryButton(
             key: const ValueKey('consent-photo-save'),
+            icon: Icons.check_rounded,
             label: context.tr('Save'),
             loading: _saving,
             missing: [

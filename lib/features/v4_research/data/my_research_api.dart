@@ -42,9 +42,9 @@ class AnswerPlace {
   final String? sectionId;
   final String? questionId;
 
-  /// Enough to open the section at the question.
-  bool get isExact =>
-      episodeId != null && sectionId != null && questionId != null;
+  /// Enough to open the form at the question; its section is looked up when
+  /// the server does not name it.
+  bool get isExact => episodeId != null && questionId != null;
 
   static AnswerPlace? fromJson(dynamic raw) {
     if (raw is! Map) return null;

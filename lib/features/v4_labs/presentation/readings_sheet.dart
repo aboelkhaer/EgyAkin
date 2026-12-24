@@ -307,6 +307,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
             const SizedBox(height: 8),
             NLSecondaryButton(
               key: const ValueKey('readings-retry'),
+              icon: Icons.refresh_rounded,
               label: context.tr('Retry'),
               onPressed: _load,
             ),
@@ -498,6 +499,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
       Expanded(
         child: NLSecondaryButton(
           key: const ValueKey('reading-cancel'),
+          icon: Icons.close_rounded,
           label: context.tr('Cancel'),
           onPressed: _busy ? null : onCancel,
         ),
@@ -506,6 +508,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
       Expanded(
         child: NLPrimaryButton(
           key: ValueKey(confirmKey),
+          icon: Icons.check_rounded,
           label: label,
           arrow: false,
           loading: _busy,

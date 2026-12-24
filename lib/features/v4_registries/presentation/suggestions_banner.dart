@@ -220,7 +220,7 @@ class SuggestionsBanner extends StatelessWidget {
                         runSpacing: 8,
                         alignment: WrapAlignment.end,
                         children: [
-                          TextButton(
+                          TextButton.icon(
                             key: ValueKey(
                               'suggestion-dismiss-${group.first.id}',
                             ),
@@ -231,10 +231,11 @@ class SuggestionsBanner extends StatelessWidget {
                             style: TextButton.styleFrom(
                               foregroundColor: c.muted,
                             ),
-                            child: Text(context.tr('Dismiss')),
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            label: Text(context.tr('Dismiss')),
                           ),
                           if (group.length > 1)
-                            TextButton(
+                            TextButton.icon(
                               key: ValueKey(
                                 'suggestion-choose-${group.first.id}',
                               ),
@@ -244,7 +245,11 @@ class SuggestionsBanner extends StatelessWidget {
                               style: TextButton.styleFrom(
                                 foregroundColor: c.accent,
                               ),
-                              child: Text(context.tr('Choose…')),
+                              icon: const Icon(
+                                Icons.checklist_rounded,
+                                size: 18,
+                              ),
+                              label: Text(context.tr('Choose…')),
                             ),
                           IntrinsicWidth(
                             child: NLPrimaryButton(

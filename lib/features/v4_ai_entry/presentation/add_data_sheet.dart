@@ -36,6 +36,7 @@ Future<AiDraft?> showAddDataSheet(
   VoidCallback? onGuided,
 }) => showCentersSheet<AiDraft>(
   context,
+  titleBesideClose: true,
   builder: (_) => AddDataSheet(
     api: api,
     patientId: patientId,
@@ -249,6 +250,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('add-data-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Try again'),
             onPressed: _last == null ? null : () => _send(_last!),
           ),
@@ -268,11 +270,8 @@ class _AddDataSheetState extends State<AddDataSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.tr('Add data'),
-              style: type.heading2.copyWith(color: c.text),
-            ),
-            const SizedBox(height: 12),
+            _Heading(back: _back),
+            const SizedBox(height: 16),
             body,
           ],
         ),
@@ -308,79 +307,101 @@ class _AddDataSheetState extends State<AddDataSheet> {
           ),
           const SizedBox(height: 12),
         ],
-        _OptionRow(
-          key: const ValueKey('add-data-paste'),
-          icon: Icons.content_paste_rounded,
-          title: context.tr('Paste text'),
-          hint: context.tr('A discharge note or a summary'),
-          onTap: () => _choose(AddDataOption.paste),
+        _OptionGrid(
+          children: [
+            _OptionCard(
+              key: const ValueKey('add-data-record-option'),
+              icon: Icons.mic_none_rounded,
+              title: context.tr('Record'),
+              hint: context.tr('Say the case in your own words'),
+              onTap: () => _choose(AddDataOption.record),
+            ),
+            _OptionCard(
+              key: const ValueKey('add-data-photos'),
+              icon: Icons.add_photo_alternate_outlined,
+              title: context.tr('Photos'),
+              hint: context.tr('Lab reports, sonography, prescriptions'),
+              onTap: () => _addFiles(() => widget.picker.photos()),
+              trailing: camera
+                  ? IconButton.outlined(
+                      key: const ValueKey('add-data-camera'),
+                      tooltip: context.tr('Take a photo'),
+                      icon: Icon(Icons.photo_camera_outlined, color: c.accent),
+                      onPressed: () =>
+                          _addFiles(() => widget.picker.photos(camera: true)),
+                    )
+                  : null,
+            ),
+            _OptionCard(
+              key: const ValueKey('add-data-paste'),
+              icon: Icons.content_paste_rounded,
+              title: context.tr('Paste text'),
+              hint: context.tr('A discharge note or a summary'),
+              onTap: () => _choose(AddDataOption.paste),
+            ),
+            _OptionCard(
+              key: const ValueKey('add-data-files'),
+              icon: Icons.attach_file_rounded,
+              title: context.tr('Files'),
+              hint: context.tr('PDF or images, up to 10'),
+              onTap: () => _addFiles(widget.picker.files),
+            ),
+          ],
         ),
-        _OptionRow(
-          key: const ValueKey('add-data-record-option'),
-          icon: Icons.mic_none_rounded,
-          title: context.tr('Record'),
-          hint: context.tr('Say the case in your own words'),
-          onTap: () => _choose(AddDataOption.record),
-        ),
-        _OptionRow(
-          key: const ValueKey('add-data-photos'),
-          icon: Icons.photo_camera_outlined,
-          title: context.tr('Photos'),
-          hint: context.tr('Lab reports, sonography, prescriptions'),
-          onTap: () => _addFiles(() => widget.picker.photos()),
-          trailing: camera
-              ? IconButton(
-                  key: const ValueKey('add-data-camera'),
-                  tooltip: context.tr('Take a photo'),
-                  icon: Icon(Icons.camera_alt_outlined, color: c.accent),
-                  onPressed: () =>
-                      _addFiles(() => widget.picker.photos(camera: true)),
-                )
-              : null,
-        ),
-        _OptionRow(
-          key: const ValueKey('add-data-files'),
-          icon: Icons.attach_file_rounded,
-          title: context.tr('Files'),
-          hint: context.tr('PDF or images, up to 10'),
-          onTap: () => _addFiles(widget.picker.files),
-        ),
-        if (widget.onGuided != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const ValueKey('add-data-guided'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                widget.onGuided!();
-              },
-              icon: Icon(Icons.checklist_rounded, color: c.accent, size: 18),
-              label: Text(
-                context.tr('Guided discharge'),
-                style: type.body.copyWith(color: c.accent),
+        if (widget.onGuided != null) ...[
+          const SizedBox(height: 10),
+          _OptionCard(
+            key: const ValueKey('add-data-guided'),
+            wide: true,
+            icon: Icons.checklist_rounded,
+            title: context.tr('Guided discharge'),
+            hint: context.tr('A list of points to cover while you record'),
+            onTap: () {
+              Navigator.of(context).pop();
+              widget.onGuided!();
+            },
+          ),
+        ],
+        const SizedBox(height: 12),
+        _saveSwitch(context),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.shield_outlined, size: 18, color: c.muted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                context.tr(AppStrings.aiMenuNotice),
+                style: type.small.copyWith(fontSize: 13, color: c.muted),
               ),
             ),
-          ),
-        const SizedBox(height: 8),
-        _saveSwitch(context),
-        const SizedBox(height: 8),
-        NLNotice(
-          kind: NLNoticeKind.info,
-          text: context.tr(AppStrings.aiMenuNotice),
+          ],
         ),
       ],
     );
   }
 
+  /// Back to the options from one that has not been sent; null hides it.
+  VoidCallback? get _back => switch (_step) {
+    _Step.paste || _Step.files || _Step.failed => () => setState(() {
+      _files.clear();
+      _tooMany = false;
+      _step = _Step.menu;
+    }),
+    _ => null,
+  };
+
   Widget _saveSwitch(BuildContext context) {
     final c = context.nl;
-    final type = context.nlType;
     return Row(
       children: [
+        Icon(Icons.inventory_2_outlined, size: 20, color: c.muted),
+        const SizedBox(width: 10),
         Expanded(
           child: Text(
             context.tr('Keep photos and files on the patient'),
-            style: type.body.copyWith(color: c.text),
+            style: context.nlType.small.copyWith(color: c.text),
           ),
         ),
         Switch.adaptive(
@@ -420,6 +441,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
         const SizedBox(height: 16),
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
+          icon: Icons.auto_awesome_rounded,
           label: context.tr('Read with AI'),
           missing: [if (_text.text.trim().isEmpty) context.tr('Note')],
           onPressed: () => _send(_input(text: _text.text)),
@@ -486,6 +508,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
         const SizedBox(height: 12),
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
+          icon: Icons.auto_awesome_rounded,
           label: context.tr('Read with AI'),
           onPressed: () => _send(_input(files: List.of(_files))),
         ),
@@ -528,14 +551,116 @@ class _AddDataSheetState extends State<AddDataSheet> {
   }
 }
 
-class _OptionRow extends StatelessWidget {
-  const _OptionRow({
+/// "Add with AI" and what it does; a back arrow inside one of the options.
+class _Heading extends StatelessWidget {
+  const _Heading({this.back});
+
+  final VoidCallback? back;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        top: context.isDesktopLayout ? 8 : 0,
+        end: NLSheetSpace.close(context),
+      ),
+      child: Row(
+        children: [
+          if (back case final back?)
+            IconButton(
+              key: const ValueKey('add-data-back'),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: back,
+              icon: Icon(Icons.arrow_back_rounded, color: c.text),
+            )
+          else
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: c.primaryGradient,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: c.onPrimary,
+                size: 22,
+              ),
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr('Add with AI'),
+                  style: type.heading2.copyWith(fontSize: 20, color: c.text),
+                ),
+                Text(
+                  context.tr('Give it the case and AI fills the form.'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two by two; one under the other where the text is large.
+class _OptionGrid extends StatelessWidget {
+  const _OptionGrid({required this.children});
+
+  final List<Widget> children;
+
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(16) > 21) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0) const SizedBox(height: _gap),
+            child,
+          ],
+        ],
+      );
+    }
+    return Column(
+      children: [
+        for (var i = 0; i < children.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: _gap),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: children[i]),
+                const SizedBox(width: _gap),
+                Expanded(child: children[i + 1]),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _OptionCard extends StatelessWidget {
+  const _OptionCard({
     super.key,
     required this.icon,
     required this.title,
     required this.hint,
     required this.onTap,
     this.trailing,
+    this.wide = false,
   });
 
   final IconData icon;
@@ -544,45 +669,59 @@ class _OptionRow extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
 
+  /// The whole row, with the icon beside the text.
+  final bool wide;
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: c.infoFill,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: c.accent, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: type.body.copyWith(
-                      color: c.text,
-                      fontWeight: FontWeight.w600,
+    final mark = Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: c.accent.withValues(alpha: c.isDark ? .18 : .08),
+        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      ),
+      child: Icon(icon, color: c.accent, size: 22),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: type.label.copyWith(color: c.text)),
+        Text(hint, style: type.small.copyWith(fontSize: 13, color: c.muted)),
+      ],
+    );
+    return Material(
+      color: c.field,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: c.hairline),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: wide
+              ? Row(
+                  children: [
+                    mark,
+                    const SizedBox(width: 12),
+                    Expanded(child: text),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [mark, ?trailing],
                     ),
-                  ),
-                  Text(hint, style: type.small.copyWith(color: c.muted)),
-                ],
-              ),
-            ),
-            ?trailing,
-            Icon(Icons.chevron_right_rounded, color: c.muted, size: 20),
-          ],
+                    const SizedBox(height: 10),
+                    text,
+                  ],
+                ),
         ),
       ),
     );

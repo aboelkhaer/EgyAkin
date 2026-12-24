@@ -397,6 +397,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                     const Spacer(),
                   NLLink(
                     key: const ValueKey('med-drug-card'),
+                    icon: Icons.medication_outlined,
                     label: context.tr('Drug card'),
                     onTap: () => showDrugCard(
                       context,
@@ -505,6 +506,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               Expanded(
                 child: NLSecondaryButton(
                   key: const ValueKey('med-start'),
+                  icon: Icons.event_rounded,
                   label: _start == null
                       ? context.tr('Start date')
                       : dates.format(_start!),
@@ -524,6 +526,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                       )
                     : NLSecondaryButton(
                         key: const ValueKey('med-end'),
+                        icon: Icons.event_rounded,
                         label: _end == null
                             ? context.tr('End date')
                             : dates.format(_end!),
@@ -537,10 +540,11 @@ class _MedicineEditorState extends State<MedicineEditor> {
           if (!_ongoing)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
+              child: TextButton.icon(
                 key: const ValueKey('med-make-ongoing'),
                 onPressed: () => setState(() => _ongoing = true),
-                child: Text(context.tr('Ongoing')),
+                icon: const Icon(Icons.all_inclusive_rounded, size: 18),
+                label: Text(context.tr('Ongoing')),
               ),
             ),
           title(context.tr('Indication')),
@@ -582,6 +586,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('med-save'),
+            icon: Icons.check_rounded,
             label: context.tr('Save'),
             loading: _saving,
             missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],

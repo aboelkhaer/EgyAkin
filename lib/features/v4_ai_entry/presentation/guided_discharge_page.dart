@@ -182,6 +182,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
           const SizedBox(height: 12),
           NLSecondaryButton(
             key: const ValueKey('guided-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Try again'),
             onPressed: _load,
           ),
@@ -194,6 +195,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('guided-start'),
+            icon: Icons.mic_none_rounded,
             label: context.tr('Start recording'),
             arrow: false,
             onPressed: () => setState(() => _state = _G.recording),
@@ -238,6 +240,7 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
           const SizedBox(height: 12),
           NLPrimaryButton(
             key: const ValueKey('guided-send-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Try again'),
             onPressed: _audio == null ? null : () => _send(_audio!),
           ),

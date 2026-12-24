@@ -3,20 +3,26 @@ import 'package:flutter/material.dart';
 import '../new_look_theme.dart';
 import 'nl_choice.dart';
 
-/// Two tabs with an accent underline ("Sign in" / "Create account").
+/// Tabs with an accent underline ("Sign in" / "Create account"), with an
+/// icon each where there are many (the patient file).
 class NLTabs extends StatelessWidget {
   const NLTabs({
     super.key,
     required this.labels,
     required this.selected,
     required this.onSelect,
+    this.icons,
     this.height = 52,
     this.dense = false,
   });
 
-  /// Smaller labels, closer together: many tabs on a phone.
-  final bool dense;
   final List<String> labels;
+
+  /// One per label, before it; over it when [dense].
+  final List<IconData>? icons;
+
+  /// For many tabs on a phone: smaller labels, closer together.
+  final bool dense;
   final int selected;
   final ValueChanged<int> onSelect;
   final double height;
@@ -24,6 +30,9 @@ class NLTabs extends StatelessWidget {
   /// More tabs than this scroll sideways when they do not fit, so every
   /// label keeps the same size; fewer share the width.
   static const _maxShared = 3;
+
+  static const _iconSize = 20.0;
+  static const _iconGap = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -35,56 +44,99 @@ class NLTabs extends StatelessWidget {
       child: labels.length <= _maxShared
           ? _shared(context)
           : LayoutBuilder(
-              builder: (context, constraints) =>
-                  _fits(context, constraints.maxWidth)
-                  ? _shared(context)
-                  : _ScrollingTabs(
-                      selected: selected,
-                      children: [
-                        for (var i = 0; i < labels.length; i++)
-                          _tab(context, i, padding: dense ? 8 : 14),
-                      ],
-                    ),
+              builder: (context, box) => _placed(context, box.maxWidth),
             ),
     );
   }
 
-  Widget _shared(BuildContext context) => Row(
+  /// Equal shares when every label fits one, else shares as wide as the
+  /// labels need, else a row that scrolls sideways.
+  Widget _placed(BuildContext context, double width) {
+    final widths = _widths(context);
+    final share = width / labels.length;
+    if (widths.every((w) => w + 8 <= share)) return _shared(context);
+    final total = widths.fold(0.0, (sum, w) => sum + w + 8);
+    if (total <= width) {
+      final extra = (width - total) / labels.length;
+      return _shared(
+        context,
+        flex: [for (final w in widths) ((w + 8 + extra) * 10).round()],
+      );
+    }
+    return _ScrollingTabs(
+      selected: selected,
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          _tab(context, i, padding: dense ? 8 : 14),
+      ],
+    );
+  }
+
+  Widget _shared(BuildContext context, {List<int>? flex}) => Row(
     children: [
       for (var i = 0; i < labels.length; i++)
         // A label that does not fit shrinks a little instead of being cut
         // with "…".
-        Expanded(child: _tab(context, i, padding: 4, shrink: true)),
+        Expanded(
+          flex: flex?[i] ?? 1,
+          child: _tab(context, i, padding: 4, shrink: true),
+        ),
     ],
   );
 
-  TextStyle _style(BuildContext context, int i) {
+  TextStyle _style(BuildContext context, {required bool selected}) {
     final c = context.nl;
     return context.nlType.label.copyWith(
-      fontSize: dense ? 15 : 17,
-      fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
-      color: i == selected ? c.text : c.muted,
+      fontSize: switch ((dense, icons != null)) {
+        (true, true) => 13,
+        (true, false) => 15,
+        (false, true) => 16,
+        (false, false) => 17,
+      },
+      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      color: selected ? c.text : c.muted,
     );
   }
 
-  /// Whether every label fits an equal share of [width] at full size.
-  bool _fits(BuildContext context, double width) {
-    final share = width / labels.length - 8;
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: _style(context, selected).copyWith(fontWeight: FontWeight.w700),
-        ),
-        maxLines: 1,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      final fits = painter.width <= share;
-      painter.dispose();
-      if (!fits) return false;
-    }
-    return true;
+  /// What each tab needs, bold, with its icon.
+  List<double> _widths(BuildContext context) => [
+    for (final label in labels)
+      () {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: _style(context, selected: true),
+          ),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final width = painter.width;
+        painter.dispose();
+        return icons == null || dense ? width : width + _iconSize + _iconGap;
+      }(),
+  ];
+
+  Widget _content(BuildContext context, int i) {
+    final on = i == selected;
+    final text = Text(
+      labels[i],
+      maxLines: 1,
+      style: _style(context, selected: on),
+    );
+    final icon = icons?[i];
+    if (icon == null) return text;
+    final c = context.nl;
+    final mark = Icon(icon, size: _iconSize, color: on ? c.accent : c.muted);
+    return dense
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [mark, const SizedBox(height: 3), text],
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [mark, const SizedBox(width: _iconGap), text],
+          );
   }
 
   Widget _tab(
@@ -93,12 +145,14 @@ class NLTabs extends StatelessWidget {
     required double padding,
     bool shrink = false,
   }) {
-    final text = Text(labels[i], maxLines: 1, style: _style(context, i));
+    final c = context.nl;
+    final on = i == selected;
+    final content = _content(context, i);
     return Semantics(
-      selected: i == selected,
+      selected: on,
       button: true,
       child: InkWell(
-        onTap: i == selected ? null : () => onSelect(i),
+        onTap: on ? null : () => onSelect(i),
         child: AnimatedContainer(
           duration: NewLookMetrics.reduceMotion(context)
               ? Duration.zero
@@ -106,18 +160,21 @@ class NLTabs extends StatelessWidget {
           height: height,
           alignment: Alignment.center,
           decoration: BoxDecoration(
+            color: on && icons != null
+                ? c.accent.withValues(alpha: c.isDark ? .12 : .06)
+                : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 width: 3,
-                color: i == selected ? context.nl.accent : Colors.transparent,
+                color: on ? c.accent : Colors.transparent,
               ),
             ),
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: padding),
             child: shrink
-                ? FittedBox(fit: BoxFit.scaleDown, child: text)
-                : text,
+                ? FittedBox(fit: BoxFit.scaleDown, child: content)
+                : content,
           ),
         ),
       ),

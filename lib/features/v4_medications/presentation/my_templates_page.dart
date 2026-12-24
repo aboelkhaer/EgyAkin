@@ -305,6 +305,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
           const SizedBox(height: 12),
           NLSecondaryButton(
             key: const ValueKey('my-templates-retry'),
+            icon: Icons.refresh_rounded,
             label: context.tr('Try again'),
             onPressed: _load,
           ),
@@ -525,6 +526,7 @@ class _RenameSheetState extends State<_RenameSheet> {
             listenable: _name,
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('template-rename-save'),
+              icon: Icons.check_rounded,
               label: context.tr('Save'),
               missing: [
                 if (_name.text.trim().isEmpty) context.tr('Template name'),

@@ -117,6 +117,7 @@ class _DrugPickerState extends State<DrugPicker> {
             const SizedBox(height: 8),
             NLSecondaryButton(
               key: const ValueKey('drug-retry'),
+              icon: Icons.refresh_rounded,
               label: context.tr('Retry'),
               onPressed: cubit.retry,
             ),
@@ -230,6 +231,7 @@ class _DrugPickerState extends State<DrugPicker> {
                   alignment: AlignmentDirectional.centerStart,
                   child: NLLink(
                     key: const ValueKey('drug-add-open'),
+                    icon: Icons.add_rounded,
                     label: context.tr('Not found? Add it'),
                     onTap: () => setState(() => _adding = true),
                   ),
@@ -282,6 +284,7 @@ class _DrugPickerState extends State<DrugPicker> {
                       const SizedBox(height: 10),
                       NLPrimaryButton(
                         key: const ValueKey('drug-add-save'),
+                        icon: Icons.add_rounded,
                         label: context.tr('Add drug'),
                         loading: s.adding,
                         onPressed: s.adding ? null : () => _add(cubit, name),
@@ -341,11 +344,12 @@ class _GenericHeader extends StatelessWidget {
                 ],
               ),
             ),
-            TextButton(
+            TextButton.icon(
               key: ValueKey('drug-card-${generic.id}'),
               onPressed: onCard,
               style: TextButton.styleFrom(foregroundColor: c.accent),
-              child: Text(context.tr('Drug card')),
+              icon: const Icon(Icons.menu_book_outlined, size: 18),
+              label: Text(context.tr('Drug card')),
             ),
           ],
         ),

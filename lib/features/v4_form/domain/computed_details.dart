@@ -47,6 +47,34 @@ String formatComputedNumber(num v, {int digits = 2}) {
   return s;
 }
 
+/// The published name of a formula ("CKD-EPI 2021") from the server's key,
+/// or null when it has none to show: a doctor never reads the key itself.
+String? calculationMethod(String? formula) {
+  if (formula == null) return null;
+  final known = _methods[formula];
+  if (known != null) return known;
+  // Already words: an older server sends the name itself.
+  return RegExp(r'^[a-z0-9]+(_[a-z0-9]+)*$').hasMatch(formula) ? null : formula;
+}
+
+const _methods = {
+  'aki_stage_kdigo_cr': 'KDIGO',
+  'albuminuria_a': 'KDIGO',
+  'bmi_for_age_z': 'WHO',
+  'bp_percentile': 'AAP 2017',
+  'ckd_g_stage': 'KDIGO',
+  'crcl_cg': 'Cockcroft–Gault',
+  'egfr_cr_2021': 'CKD-EPI 2021',
+  'egfr_crcys_2021': 'CKD-EPI 2021',
+  'egfr_cys_2012': 'CKD-EPI 2012',
+  'egfr_pediatric': 'Bedside Schwartz',
+  'height_for_age_z': 'WHO',
+  'kfre_4v': 'KFRE',
+  'ktv_daugirdas2': 'Daugirdas',
+  'mayo_class': 'Mayo',
+  'tls_cairo_bishop': 'Cairo–Bishop',
+};
+
 /// A stored number as text for display only: at most 2 decimals. Text that
 /// is not a plain number stays as it is. The stored value is never changed.
 String displayNumber(Object? raw) {

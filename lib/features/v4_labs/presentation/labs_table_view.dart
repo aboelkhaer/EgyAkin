@@ -143,6 +143,7 @@ class LabsTableView extends StatelessWidget {
               const SizedBox(height: 12),
               NLSecondaryButton(
                 key: const ValueKey('labs-retry'),
+                icon: Icons.refresh_rounded,
                 label: context.tr('Retry'),
                 onPressed: cubit.load,
               ),
@@ -153,6 +154,7 @@ class LabsTableView extends StatelessWidget {
         final addButton = canEdit
             ? NLPrimaryButton(
                 key: const ValueKey('labs-add'),
+                icon: Icons.add_rounded,
                 label: context.tr('Add reading'),
                 onPressed: () => _add(context),
               )

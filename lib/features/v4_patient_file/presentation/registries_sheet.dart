@@ -277,6 +277,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
       const SizedBox(height: 8),
       NLSecondaryButton(
         key: const ValueKey('registries-retry'),
+        icon: Icons.refresh_rounded,
         label: context.tr('Retry'),
         onPressed: _loadTree,
       ),
@@ -338,20 +339,22 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
                 children: [
                   if (_stagesOf(_nodeOf(e.classificationKey)).isNotEmpty &&
                       !_dialysisHoldsStage(e))
-                    TextButton(
+                    TextButton.icon(
                       key: ValueKey('episode-stage-${e.id}'),
                       onPressed: can ? () => _go(_Step.stage, on: e) : null,
-                      child: Text(
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(
                         context.tr(
                           e.stageKey == null ? 'Set the stage' : 'Change stage',
                         ),
                       ),
                     ),
                   if (e.endsByHand)
-                    TextButton(
+                    TextButton.icon(
                       key: ValueKey('episode-end-${e.id}'),
                       onPressed: can ? () => _go(_Step.end, on: e) : null,
-                      child: Text(context.tr('End')),
+                      icon: const Icon(Icons.event_busy_outlined, size: 18),
+                      label: Text(context.tr('End')),
                     ),
                 ],
               ),
@@ -364,6 +367,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
       if (_tree != null)
         NLPrimaryButton(
           key: const ValueKey('registries-add'),
+          icon: Icons.add_rounded,
           label: context.tr('Add a registry or admission'),
           arrow: false,
           onPressed: can ? () => _go(_Step.pick) : null,
@@ -594,6 +598,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
 
   Widget _backButton(BuildContext context, _Step to) => NLSecondaryButton(
     key: const ValueKey('registries-back'),
+    icon: Icons.arrow_back_rounded,
     label: context.tr('Back'),
     onPressed: _busy ? null : () => _go(to),
   );
@@ -617,6 +622,7 @@ class _RegistriesSheetState extends State<RegistriesSheet> {
         Expanded(
           child: NLPrimaryButton(
             key: const ValueKey('registries-save'),
+            icon: Icons.check_rounded,
             label: context.tr(label),
             arrow: false,
             loading: _busy,

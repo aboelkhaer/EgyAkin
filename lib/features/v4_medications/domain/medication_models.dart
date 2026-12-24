@@ -304,7 +304,10 @@ class MedicationOptions {
     for (final o in of(type)) {
       if (o.value == value) return o.labelFor(lang);
     }
-    return value;
+    // A code the list doesn't have ("course_completed") is still words.
+    if (!value.contains('_')) return value;
+    final words = value.replaceAll('_', ' ').trim();
+    return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
   }
 
   static const _plural = {

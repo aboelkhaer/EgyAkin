@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../responsive/breakpoints.dart';
 import 'new_look_colors.dart';
+import 'widgets/nl_menu.dart';
 
 export 'new_look_colors.dart';
 
@@ -195,6 +196,14 @@ class NewLookTheme extends StatelessWidget {
           selectionColor: colors.accent.withValues(alpha: 0.25),
           selectionHandleColor: colors.accent,
         ),
+        popupMenuTheme: NLMenuButton.themeFor(colors),
+        switchTheme: _switches(colors),
+        adaptations: [
+          ...base.adaptationMap.values.where(
+            (a) => a is! Adaptation<SwitchThemeData>,
+          ),
+          _AppSwitch(_switches(colors)),
+        ],
         extensions: [
           ...base.extensions.values.where((e) => e is! NewLookColors),
           colors,
@@ -210,4 +219,29 @@ class NewLookTheme extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Switches in the app's own colour, not the system green or pink.
+SwitchThemeData _switches(NewLookColors c) => SwitchThemeData(
+  thumbColor: WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? Colors.white : null,
+  ),
+  trackColor: WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) &&
+            !states.contains(WidgetState.disabled)
+        ? (c.isDark ? c.accent : c.primary)
+        : null,
+  ),
+);
+
+/// `Switch.adaptive` ignores the theme on Apple's systems (a Mac's browser
+/// too) unless it is handed over here.
+class _AppSwitch extends Adaptation<SwitchThemeData> {
+  const _AppSwitch(this.data);
+
+  final SwitchThemeData data;
+
+  @override
+  SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) => data;
 }

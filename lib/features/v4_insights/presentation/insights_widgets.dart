@@ -115,18 +115,21 @@ class InsightTile extends StatelessWidget {
       if (onGoToField != null)
         _Action(
           key: ValueKey('insight-go-${insight.rule}'),
+          icon: Icons.edit_outlined,
           label: context.tr('Go to field'),
           onTap: onGoToField!,
         ),
       if (insight.hasReference)
         _Action(
           key: ValueKey('insight-reference-${insight.rule}'),
+          icon: Icons.menu_book_outlined,
           label: context.tr('Reference'),
           onTap: () => showInsightReference(context, insight, openUrl: openUrl),
         ),
       if (onDismiss != null && insight.rule != null)
         _Action(
           key: ValueKey('insight-dismiss-${insight.rule}'),
+          icon: Icons.close_rounded,
           label: context.tr('Dismiss'),
           muted: true,
           onTap: () => _dismiss(context),
@@ -256,11 +259,13 @@ class _NeutralNotice extends StatelessWidget {
 class _Action extends StatelessWidget {
   const _Action({
     super.key,
+    required this.icon,
     required this.label,
     required this.onTap,
     this.muted = false,
   });
 
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool muted;
@@ -268,16 +273,18 @@ class _Action extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
-    return TextButton(
+    final color = muted ? c.muted : c.accent;
+    return TextButton.icon(
       onPressed: onTap,
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         minimumSize: const Size(44, 36),
       ),
-      child: Text(
+      icon: Icon(icon, size: 16, color: color),
+      label: Text(
         label,
         style: context.nlType.small.copyWith(
-          color: muted ? c.muted : c.accent,
+          color: color,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -487,6 +494,7 @@ class _DismissSheetState extends State<_DismissSheet> {
             ],
             NLPrimaryButton(
               key: const ValueKey('insight-dismiss-send'),
+              icon: Icons.visibility_off_outlined,
               label: context.tr('Dismiss'),
               arrow: false,
               missing: [if (_reason == null) context.tr('Reason')],

@@ -179,11 +179,12 @@ class _StudiesTileState extends State<StudiesTile> {
                 ),
               ),
               if (canEnrol)
-                TextButton(
+                TextButton.icon(
                   key: const ValueKey('study-enrol'),
                   onPressed: _enrol,
                   style: TextButton.styleFrom(foregroundColor: c.accent),
-                  child: Text(context.tr('Enrol')),
+                  icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                  label: Text(context.tr('Enrol')),
                 ),
             ],
           ),
@@ -248,7 +249,7 @@ class _StudiesTileState extends State<StudiesTile> {
               spacing: 4,
               children: [
                 if (e.canOpenForm)
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('study-form-${e.studyId}'),
                     // With every visit done, the last one: without a visit
                     // the server does not keep the visit's answers.
@@ -258,7 +259,8 @@ class _StudiesTileState extends State<StudiesTile> {
                           e.visits.lastOrNull,
                     ),
                     style: TextButton.styleFrom(foregroundColor: c.accent),
-                    child: Text(
+                    icon: const Icon(Icons.assignment_outlined, size: 18),
+                    label: Text(
                       context.tr(
                         e.isActive ? 'Open study form' : 'View study form',
                       ),
@@ -267,19 +269,21 @@ class _StudiesTileState extends State<StudiesTile> {
                 if (e.isActive &&
                     e.visits.isNotEmpty &&
                     e.visits.every((v) => v.doneAt != null))
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('study-complete-${e.studyId}'),
                     onPressed: () => _complete(e),
                     style: TextButton.styleFrom(foregroundColor: c.accent),
-                    child: Text(context.tr('Mark complete')),
+                    icon: const Icon(Icons.task_alt_rounded, size: 18),
+                    label: Text(context.tr('Mark complete')),
                   ),
                 // A completed patient may still withdraw consent.
                 if (!e.isWithdrawn)
-                  TextButton(
+                  TextButton.icon(
                     key: ValueKey('study-withdraw-${e.studyId}'),
                     onPressed: () => _withdraw(e),
                     style: TextButton.styleFrom(foregroundColor: c.muted),
-                    child: Text(context.tr('Withdraw')),
+                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    label: Text(context.tr('Withdraw')),
                   ),
               ],
             ),
@@ -638,7 +642,7 @@ class _EnrolSheetState extends State<EnrolSheet> {
                             r.place != null &&
                             r.place!.isExact &&
                             widget.onGoToAnswer != null)
-                          TextButton(
+                          TextButton.icon(
                             key: ValueKey('enrol-go-${r.place!.questionId}'),
                             onPressed: () {
                               Navigator.of(context).pop();
@@ -649,7 +653,8 @@ class _EnrolSheetState extends State<EnrolSheet> {
                               padding: EdgeInsets.zero,
                               visualDensity: VisualDensity.compact,
                             ),
-                            child: Text(context.tr('Go to the missing answer')),
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: Text(context.tr('Go to the missing answer')),
                           ),
                       ],
                     ),

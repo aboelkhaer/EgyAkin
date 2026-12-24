@@ -89,11 +89,13 @@ Future<void> _pump(
               tabs: [
                 PatientFileTab(
                   key: 'data',
+                  icon: Icons.assignment_outlined,
                   label: 'Data',
                   builder: (_) => const SizedBox(height: 40),
                 ),
                 PatientFileTab(
                   key: 'labs',
+                  icon: Icons.science_outlined,
                   label: 'Labs & trends',
                   shortLabel: 'Labs',
                   builder: (_) => const Text('labs tab body'),

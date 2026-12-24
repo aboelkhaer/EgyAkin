@@ -91,6 +91,7 @@ class EventRecordsCard extends StatelessWidget {
                   ),
                   NLLink(
                     key: ValueKey('records-retry-${section.id}'),
+                    icon: Icons.refresh_rounded,
                     label: context.tr('Try again'),
                     onTap: cubit.load,
                   ),
@@ -444,6 +445,7 @@ class _RecordSheetState extends State<RecordSheet> {
                     flex: 2,
                     child: NLPrimaryButton(
                       key: const ValueKey('record-save'),
+                      icon: Icons.check_rounded,
                       label: context.tr('Save record'),
                       arrow: false,
                       loading: state.saving,

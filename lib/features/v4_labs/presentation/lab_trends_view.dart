@@ -107,12 +107,20 @@ class LabTrendsView extends StatelessWidget {
             else
               _Chips(state: s),
             const SizedBox(height: 12),
-            NLSegmented(
-              key: const ValueKey('lab-range'),
-              options: [context.tr('1 year'), context.tr('All')],
-              selected: s.range == LabRange.year ? 0 : 1,
-              onSelect: (i) =>
-                  cubit.setRange(i == 0 ? LabRange.year : LabRange.all),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: wide ? 320 : double.infinity,
+                ),
+                child: NLSegmented(
+                  key: const ValueKey('lab-range'),
+                  options: [context.tr('1 year'), context.tr('All')],
+                  selected: s.range == LabRange.year ? 0 : 1,
+                  onSelect: (i) =>
+                      cubit.setRange(i == 0 ? LabRange.year : LabRange.all),
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             if (wide)
@@ -162,12 +170,10 @@ class _OutOfRangeStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          NLCardTitle(
             context.tr('Out of range now'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.danger,
-            ),
+            icon: Icons.warning_amber_rounded,
+            color: c.danger,
           ),
           Text(
             context.tr(
@@ -434,12 +440,9 @@ class _ChartCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NLCardTitle(
                   unit == null ? title : '$title ($unit)',
-                  style: type.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
+                  icon: Icons.ssid_chart_rounded,
                 ),
               ),
               if (state.seriesLoading && s != null)
@@ -535,12 +538,9 @@ class _ValuesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          NLCardTitle(
             context.tr('Values'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
+            icon: Icons.format_list_numbered_rounded,
           ),
           const SizedBox(height: 4),
           for (final (i, p) in s.points.reversed.indexed) ...[
@@ -560,7 +560,7 @@ class _ValuesCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Flexible(
+                  Expanded(
                     flex: 2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -622,21 +622,23 @@ class _Buttons extends StatelessWidget {
         ? null
         : NLPrimaryButton(
             key: const ValueKey('lab-add-reading'),
+            icon: Icons.add_rounded,
             label: context.tr('Add reading'),
             onPressed: onAddReading,
             expand: !compact,
             arrow: !compact,
             height: compact ? 40 : NewLookMetrics.buttonHeight,
-            fontSize: compact ? 14 : 17,
+            fontSize: compact ? 14 : 15,
           );
     final table = onTableView == null
         ? null
         : NLSecondaryButton(
             key: const ValueKey('lab-table-view'),
+            icon: Icons.table_chart_outlined,
             label: context.tr('Table view'),
             onPressed: onTableView,
             height: compact ? 40 : 52,
-            fontSize: compact ? 14 : 16,
+            fontSize: compact ? 14 : 15,
           );
     if (compact) {
       return Row(
@@ -700,6 +702,7 @@ class _Problem extends StatelessWidget {
       SizedBox(height: compact ? 8 : 12),
       NLSecondaryButton(
         key: const ValueKey('lab-trends-retry'),
+        icon: Icons.refresh_rounded,
         label: context.tr('Retry'),
         onPressed: onRetry,
       ),

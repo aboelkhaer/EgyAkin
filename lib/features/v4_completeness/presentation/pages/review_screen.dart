@@ -54,7 +54,7 @@ class ReviewScreen extends StatefulWidget {
 
   /// `GET v4/patients/{id}/review`.
   final Future<CompletenessReport> Function() load;
-  final void Function(String sectionId, String questionId) onGoToField;
+  final void Function(String? sectionId, String questionId) onGoToField;
 
   /// Final submit; [withMissing] is true when issues were left. What it
   /// throws is shown above the buttons, and the review stays.
@@ -166,6 +166,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ),
                 const SizedBox(height: 12),
                 NLSecondaryButton(
+                  icon: Icons.refresh_rounded,
                   label: context.tr('Retry'),
                   onPressed: () => setState(() => _report = _load()),
                 ),
@@ -244,7 +245,7 @@ class _ReviewBody extends StatelessWidget {
 
   /// Why the last submit did not go through.
   final String? submitError;
-  final void Function(String sectionId, String questionId) onGoToField;
+  final void Function(String? sectionId, String questionId) onGoToField;
   final VoidCallback onSubmit;
 
   @override
@@ -284,9 +285,9 @@ class _ReviewBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: InkWell(
-              onTap: w.questionIds.isEmpty || w.sectionId == null
+              onTap: w.questionIds.isEmpty
                   ? null
-                  : () => onGoToField(w.sectionId!, w.questionIds.first),
+                  : () => onGoToField(w.sectionId, w.questionIds.first),
               child: NLNotice(
                 text: w.message,
                 kind: w.isCritical
@@ -324,11 +325,11 @@ class _ReviewBody extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: InsightTile(
                 insight: w,
-                onGoToField: w.questionIds.isEmpty || w.sectionId == null
+                onGoToField: w.questionIds.isEmpty
                     ? null
                     : () {
                         onInsightGoToField?.call(w);
-                        onGoToField(w.sectionId!, w.questionIds.first);
+                        onGoToField(w.sectionId, w.questionIds.first);
                       },
                 onDismiss: onDismissInsight == null
                     ? null
@@ -362,6 +363,7 @@ class _ReviewBody extends StatelessWidget {
         if (report.hasIssues && first != null && firstSection != null) ...[
           NLPrimaryButton(
             key: const ValueKey('review-go-to-field'),
+            icon: Icons.edit_outlined,
             label: context.tr('Go to field'),
             onPressed: () =>
                 onGoToField(firstSection.sectionId, first.questionId),
@@ -369,18 +371,21 @@ class _ReviewBody extends StatelessWidget {
           const SizedBox(height: 12),
           NLSecondaryButton(
             key: const ValueKey('review-submit-anyway'),
+            icon: Icons.send_outlined,
             label: context.tr('Submit anyway'),
             onPressed: submitting ? null : onSubmit,
           ),
         ] else if (report.hasIssues)
           NLSecondaryButton(
             key: const ValueKey('review-submit-anyway'),
+            icon: Icons.send_outlined,
             label: context.tr('Submit anyway'),
             onPressed: submitting ? null : onSubmit,
           )
         else
           NLPrimaryButton(
             key: const ValueKey('review-final-submit'),
+            icon: Icons.task_alt_rounded,
             label: context.tr('Final submit'),
             loading: submitting,
             onPressed: submitting ? null : onSubmit,
@@ -507,6 +512,7 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
           const SizedBox(height: 16),
           if (first != null) ...[
             NLPrimaryButton(
+              icon: Icons.edit_note_rounded,
               label: context.tr('Add missing now'),
               onPressed: () {
                 final section = report.sections.firstWhere(
@@ -517,11 +523,13 @@ class _SubmitSummaryScreenState extends State<SubmitSummaryScreen> {
             ),
             const SizedBox(height: 12),
             NLSecondaryButton(
+              icon: Icons.check_rounded,
               label: context.tr('Done'),
               onPressed: widget.onDone,
             ),
           ] else
             NLPrimaryButton(
+              icon: Icons.check_rounded,
               label: context.tr('Done'),
               onPressed: widget.onDone,
             ),

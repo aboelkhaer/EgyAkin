@@ -67,6 +67,14 @@ void main() {
       );
     });
 
+    test('the method by its published name, never the server key', () {
+      expect(calculationMethod('aki_stage_kdigo_cr'), 'KDIGO');
+      expect(calculationMethod('egfr_cr_2021'), 'CKD-EPI 2021');
+      expect(calculationMethod('CKD-EPI 2021'), 'CKD-EPI 2021');
+      expect(calculationMethod('some_new_key'), isNull);
+      expect(calculationMethod(null), isNull);
+    });
+
     test('nothing known, nothing shown', () {
       expect(computedDetails(null), isEmpty);
       expect(computedDetails({'other': 1}), isEmpty);
@@ -360,6 +368,47 @@ void main() {
 
       await pump(tester, const CalculationsCard(calculations: []));
       expect(find.byKey(const ValueKey('calculations-card')), findsNothing);
+    }, variant: looks);
+
+    testWidgets('what cannot be calculated yet folds under the values', (
+      tester,
+    ) async {
+      final list = PatientCalculation.listFromResponse({
+        'data': [
+          {
+            'key': 'aki_stage_kdigo_cr',
+            'name': 'AKI stage',
+            ..._block(value: 2, formula: 'aki_stage_kdigo_cr'),
+          },
+          for (final (key, id) in [('tsat', 12), ('fena', 13)])
+            {
+              'key': key,
+              'name': key,
+              ..._block(
+                status: 'not_calculable',
+                reason: 'missing_inputs',
+                missing: [
+                  {'question_id': id, 'label': 'Field $id', 'section_id': null},
+                ],
+              ),
+            },
+        ],
+      });
+      MissingInput? went;
+      await pump(
+        tester,
+        CalculationsCard(calculations: list, onGoToField: (m) => went = m),
+      );
+      expect(find.text('AKI stage'), findsOneWidget);
+      expect(find.textContaining('aki_stage'), findsNothing);
+      expect(find.byKey(const ValueKey('calculation-tsat')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('calculations-waiting')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('computed-go-fena-13')));
+      // The server leaves the section out: the question is enough.
+      expect(went?.questionId, '13');
+      expect(went?.sectionId, isNull);
     }, variant: looks);
   });
 }

@@ -95,6 +95,22 @@ class ConditionEvaluator {
         matches(section.conditions);
   }
 
+  /// The conditions that do not hold for this question now: its own, its
+  /// section's and the parent sections'.
+  List<FormCondition> conditionsOf(String questionId) {
+    final own = _questions[questionId]?.conditions ?? const <FormCondition>[];
+    final out = <FormCondition>[if (!matches(own)) ...own];
+    var section = _sectionOf[questionId];
+    while (section != null) {
+      if (!matches(section.conditions)) out.addAll(section.conditions);
+      section = _parentOf[section.id];
+    }
+    return [
+      for (final c in out)
+        if (!_holds(c)) c,
+    ];
+  }
+
   /// The rows' groups: any group whose rows all hold.
   bool matches(List<FormCondition> conditions) {
     if (conditions.isEmpty) return true;

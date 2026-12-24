@@ -1,7 +1,8 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
-import '../../../v4_ai_entry/presentation/add_data_sheet.dart' show AddDataOption;
+import '../../../v4_ai_entry/presentation/add_data_sheet.dart'
+    show AddDataOption;
 import '../../domain/patient_overview.dart';
 import 'journey_timeline.dart';
 import '../../../v4_registries/presentation/registry_badge.dart';
@@ -12,46 +13,50 @@ class OverviewCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
+    this.icon,
     this.actionLabel,
+    this.actionIcon,
     this.onAction,
   });
 
   final String title;
+
+  /// Before the title.
+  final IconData? icon;
   final Widget child;
   final String? actionLabel;
+  final IconData? actionIcon;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final hasAction = actionLabel != null && onAction != null;
     return NLCard(
-      padding: const EdgeInsets.all(16),
+      // The link is taller than the title: titles of cards beside each other
+      // stay on one line with and without it.
+      padding: EdgeInsets.fromLTRB(16, hasAction ? 6 : 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: context.nlType.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
-                ),
-              ),
-              if (actionLabel != null && onAction != null)
-                TextButton(
+              Expanded(child: NLCardTitle(title, icon: icon)),
+              if (hasAction)
+                TextButton.icon(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
                     foregroundColor: c.accent,
-                    minimumSize: const Size(44, 36),
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsetsDirectional.only(start: 12),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(actionLabel!),
+                  icon: actionIcon == null ? null : Icon(actionIcon, size: 18),
+                  label: Text(actionLabel!),
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: hasAction ? 0 : 10),
           child,
         ],
       ),
@@ -100,7 +105,10 @@ class _Row extends StatelessWidget {
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(label, style: type.small.copyWith(color: c.text)),
+                          Text(
+                            label,
+                            style: type.small.copyWith(color: c.text),
+                          ),
                           RegistryBadge(label: badge!),
                         ],
                       ),
@@ -169,25 +177,46 @@ class QuickAddButtons extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      if (box.maxWidth >= 460) {
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final o in _options) _button(context, o)],
-        );
-      }
-      return Row(
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
         children: [
-          for (final (i, o) in _options.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _button(context, o, stacked: true)),
-          ],
+          Icon(Icons.auto_awesome_rounded, size: 18, color: context.nl.accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              context.tr('Let AI fill it for you'),
+              style: context.nlType.small.copyWith(
+                fontWeight: FontWeight.w700,
+                color: context.nl.text,
+              ),
+            ),
+          ),
         ],
-      );
-    },
+      ),
+      const SizedBox(height: 8),
+      LayoutBuilder(builder: _row),
+    ],
   );
+
+  Widget _row(BuildContext context, BoxConstraints box) {
+    if (box.maxWidth >= 460) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final o in _options) _button(context, o)],
+      );
+    }
+    return Row(
+      children: [
+        for (final (i, o) in _options.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: _button(context, o, stacked: true)),
+        ],
+      ],
+    );
+  }
 
   Widget _button(
     BuildContext context,
@@ -246,8 +275,10 @@ class RegistriesCard extends StatelessWidget {
     final c = context.nl;
     return OverviewCard(
       key: const ValueKey('overview-registries'),
+      icon: Icons.folder_copy_outlined,
       title: context.tr('Registries'),
       actionLabel: context.tr('Manage'),
+      actionIcon: Icons.tune_rounded,
       onAction: onManage,
       child: episodes.isEmpty
           ? Text(
@@ -338,10 +369,12 @@ class _JourneyCardState extends State<JourneyCard> {
     final more = items.length > JourneyCard.shown;
     return OverviewCard(
       key: const ValueKey('overview-journey'),
+      icon: Icons.timeline_rounded,
       title: context.tr('Journey'),
       actionLabel: more
           ? (_all ? context.tr('Show less') : context.tr('Show all'))
           : null,
+      actionIcon: _all ? Icons.unfold_less_rounded : Icons.unfold_more_rounded,
       onAction: more ? () => setState(() => _all = !_all) : null,
       child: JourneyTimeline(
         items: _all || !more ? items : items.take(JourneyCard.shown).toList(),
@@ -375,6 +408,7 @@ class CareTeamCard extends StatelessWidget {
     final o = overview;
     return OverviewCard(
       key: const ValueKey('overview-care-team'),
+      icon: Icons.groups_outlined,
       title: context.tr('Care team'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -411,6 +445,7 @@ class CareTeamCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: NLLink(
                 key: const ValueKey('overview-add-consent'),
+                icon: Icons.add_a_photo_outlined,
                 label: context.tr('Add signed consent photo'),
                 onTap: onAddConsentPhoto!,
               ),
@@ -425,6 +460,7 @@ class CareTeamCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: NLLink(
                 key: const ValueKey('overview-add-study'),
+                icon: Icons.add_rounded,
                 label: context.tr('Add to a study'),
                 onTap: onAddStudy!,
               ),

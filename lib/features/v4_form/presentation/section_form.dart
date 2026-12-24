@@ -477,18 +477,18 @@ class _SectionFormViewState extends State<SectionFormView> {
   void _goTo(BuildContext context, MissingInput m) {
     if (!m.canGoTo) return;
     final cubit = context.read<DataTabCubit>();
-    final place = cubit.placeOf(
-      widget.episodeId,
-      m.questionId,
-      sectionId: m.sectionId,
-    );
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final place = cubit.fieldFor(widget.episodeId, m.questionId!);
     if (place == null) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      messenger?.showSnackBar(
         SnackBar(
           content: Text(context.tr('This question is not in this form.')),
         ),
       );
       return;
+    }
+    if (place.answerFirst case final first?) {
+      messenger?.showSnackBar(answerFirstMessage(context, first));
     }
     final lang = context.currentLocale?.languageCode ?? 'en';
     Navigator.of(context).push(
@@ -499,7 +499,7 @@ class _SectionFormViewState extends State<SectionFormView> {
           sectionId: place.section.id,
           title: place.section.nameFor(lang),
           canEdit: widget.canEdit,
-          focusQuestionId: m.questionId,
+          focusQuestionId: place.questionId,
         ),
       ),
     );
@@ -555,6 +555,16 @@ class _SectionFormViewState extends State<SectionFormView> {
     return null;
   }
 }
+
+/// "Go to field" landed on [question], which decides whether the field shows.
+SnackBar answerFirstMessage(BuildContext context, FormQuestion question) =>
+    SnackBar(
+      content: Text(
+        context
+            .tr('Answer "{question}" first. The field opens after it.')
+            .replaceAll('{question}', question.question),
+      ),
+    );
 
 Future<void> _saveSection(
   BuildContext context,
@@ -639,7 +649,7 @@ class _SaveStatus extends StatelessWidget {
             ),
           ),
           if (context.isDesktopLayout && pending > 0 && !saving)
-            FilledButton(
+            FilledButton.icon(
               key: const ValueKey('section-save-top'),
               onPressed: () => _saveSection(context, episodeId, section.id),
               style: FilledButton.styleFrom(
@@ -647,7 +657,8 @@ class _SaveStatus extends StatelessWidget {
                 foregroundColor: c.onPrimary,
                 visualDensity: VisualDensity.compact,
               ),
-              child: Text(context.tr('Save')),
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: Text(context.tr('Save')),
             ),
         ],
       ),
@@ -769,6 +780,7 @@ class _SaveBar extends StatelessWidget {
               const SizedBox(height: 10),
               NLSecondaryButton(
                 key: const ValueKey('section-sign-in-again'),
+                icon: Icons.login_rounded,
                 label: context.tr('Sign in again'),
                 onPressed: () =>
                     sl<HomeCubit>().signOutForUnUnauthenticated(),
@@ -791,6 +803,7 @@ class _SaveBar extends StatelessWidget {
           ],
           NLPrimaryButton(
             key: const ValueKey('section-save'),
+            icon: Icons.check_rounded,
             label: pending == 0
                 ? context.tr('Save')
                 : pending == 1

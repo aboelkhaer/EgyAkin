@@ -7,3 +7,10 @@ String settingLabel(BuildContext context, MedicationSetting s) => switch (s) {
   MedicationSetting.icu => context.tr('ICU'),
   MedicationSetting.discharge => context.tr('Discharge'),
 };
+
+IconData settingIcon(MedicationSetting s) => switch (s) {
+  MedicationSetting.current => Icons.home_outlined,
+  MedicationSetting.inHospital => Icons.local_hospital_outlined,
+  MedicationSetting.icu => Icons.monitor_heart_outlined,
+  MedicationSetting.discharge => Icons.logout_rounded,
+};

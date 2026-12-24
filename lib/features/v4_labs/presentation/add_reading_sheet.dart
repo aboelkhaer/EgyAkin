@@ -202,6 +202,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                 alignment: AlignmentDirectional.centerStart,
                 child: NLLink(
                   key: const ValueKey('add-lab-extra-open'),
+                  icon: Icons.add_rounded,
                   label: context.tr('Not in the list? Add it'),
                   onTap: () => setState(() {
                     _extra = true;
@@ -329,6 +330,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
           const SizedBox(height: 12),
           NLPrimaryButton(
             key: const ValueKey('add-save'),
+            icon: Icons.check_rounded,
             label: context.tr('Save'),
             loading: _saving,
             missing: [

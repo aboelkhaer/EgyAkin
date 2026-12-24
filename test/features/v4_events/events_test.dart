@@ -560,7 +560,7 @@ void main() {
       await pump(tester, ComputedField(question: q));
       expect(find.text('Calculated'), findsOneWidget);
       expect(find.text('38.2 mL/min/1.73m²'), findsOneWidget);
-      expect(findDated('CKD-EPI 2021 · v1 · 28 Nov 2026'), findsOneWidget);
+      expect(findDated('CKD-EPI 2021 · 28 Nov 2026'), findsOneWidget);
       await tap(tester, 'computed-value-500');
       expect(find.byKey(const ValueKey('computed-info-500')), findsOneWidget);
       expect(find.text('Inker 2021'), findsOneWidget);

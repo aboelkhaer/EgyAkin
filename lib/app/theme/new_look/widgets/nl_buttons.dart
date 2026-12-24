@@ -12,8 +12,8 @@ class NLPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.loading = false,
-    this.icon,
     this.loadingLabel,
+    this.icon,
     this.arrow = true,
     this.height = NewLookMetrics.buttonHeight,
     this.expand = true,
@@ -26,9 +26,6 @@ class NLPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
-
-  /// Before the label; pass `arrow: false` with it.
-  final IconData? icon;
 
   /// Required fields still empty, as the form labels them. The button stays
   /// off and names them above itself until the list is empty.
@@ -43,6 +40,9 @@ class NLPrimaryButton extends StatelessWidget {
   /// Delete, block, remove: solid darker red instead of the wine gradient.
   final bool destructive;
   final String? loadingLabel;
+
+  /// What the button does, before the label; takes the arrow's place.
+  final IconData? icon;
 
   /// Accent arrow after the label (mirrors in RTL).
   final bool arrow;
@@ -74,8 +74,8 @@ class NLPrimaryButton extends StatelessWidget {
           ),
           const SizedBox(width: 10),
         ] else if (icon != null) ...[
-          Icon(icon, size: 20, color: ink),
-          const SizedBox(width: 10),
+          Icon(icon, size: fontSize + 3, color: ink),
+          const SizedBox(width: 8),
         ],
         Flexible(
           child: Text(
@@ -85,7 +85,7 @@ class NLPrimaryButton extends StatelessWidget {
             style: type.button.copyWith(fontSize: fontSize, color: ink),
           ),
         ),
-        if (arrow && !loading) ...[
+        if (arrow && icon == null && !loading) ...[
           const SizedBox(width: 10),
           Icon(Icons.arrow_forward_rounded, size: 20, color: ink),
         ],
@@ -117,7 +117,8 @@ class NLPrimaryButton extends StatelessWidget {
               child: InkWell(
                 onTap: enabled ? onPressed : help,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  // A full-width button has its space already.
+                  padding: EdgeInsets.symmetric(horizontal: expand ? 12 : 28),
                   child: Center(child: content),
                 ),
               ),
@@ -157,6 +158,7 @@ class NLSecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.height = 52,
+    this.icon,
     this.leading,
     this.fontSize = 16,
     this.weight = FontWeight.w700,
@@ -167,6 +169,11 @@ class NLSecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final double height;
+
+  /// What the button does, before the label.
+  final IconData? icon;
+
+  /// Any other mark in the icon's place (a logo).
   final Widget? leading;
   final double fontSize;
   final FontWeight weight;
@@ -200,7 +207,17 @@ class NLSecondaryButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: 10),
+                ] else if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: fontSize + 3,
+                    color: onPressed == null ? c.muted : c.accent,
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Flexible(
                   child: Text(
                     label,
@@ -265,6 +282,7 @@ class NLLink extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.icon,
     this.fontSize = 15,
     this.weight = FontWeight.w500,
     this.color,
@@ -273,6 +291,9 @@ class NLLink extends StatelessWidget {
 
   final String label;
   final VoidCallback onTap;
+
+  /// What the link does, before the label.
+  final IconData? icon;
   final double fontSize;
   final FontWeight weight;
   final Color? color;
@@ -280,6 +301,16 @@ class NLLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = color ?? context.nl.accent;
+    final text = Text(
+      label,
+      style: TextStyle(
+        fontFamily: context.nlType.family,
+        fontSize: fontSize,
+        fontWeight: weight,
+        color: ink,
+      ),
+    );
     return Semantics(
       link: true,
       child: InkWell(
@@ -289,15 +320,16 @@ class NLLink extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight),
           child: Align(
             widthFactor: 1,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: context.nlType.family,
-                fontSize: fontSize,
-                fontWeight: weight,
-                color: color ?? context.nl.accent,
-              ),
-            ),
+            child: icon == null
+                ? text
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: fontSize + 3, color: ink),
+                      const SizedBox(width: 6),
+                      Flexible(child: text),
+                    ],
+                  ),
           ),
         ),
       ),

@@ -357,8 +357,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         _goToField(
           context,
           Navigator.of(context),
-          episodeId ?? '',
-          sectionId ?? '',
+          episodeId,
+          sectionId,
           questionId,
         ),
       ),
@@ -586,8 +586,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           _goToField(
             context,
             Navigator.of(context),
-            place.episodeId!,
-            place.sectionId!,
+            place.episodeId,
+            place.sectionId,
             place.questionId!,
           ),
         );
@@ -610,7 +610,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       saveReading: (reading) => client.addObservation(patientId, reading),
       readingsApi: _ReadingsApi(client, patientId),
-      onSaved: (_) => unawaited(file.refresh()),
+      onSaved: (_) {
+        unawaited(file.refresh());
+        // The calculated values read the new answers.
+        unawaited(_trends?.load());
+      },
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
       recordsApi: _RecordsApi(client, patientId),
@@ -705,9 +709,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             });
             return;
           }
-          if (at == null || at.sectionId == null || at.questionId == null) {
-            return;
-          }
+          if (at == null || at.questionId == null) return;
           final navigator = Navigator.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
@@ -719,7 +721,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                       context,
                       navigator,
                       episode,
-                      at.sectionId!,
+                      at.sectionId,
                       at.questionId!,
                     ),
             );
@@ -796,6 +798,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           tabs: [
             PatientFileTab(
               key: 'data',
+              icon: Icons.assignment_outlined,
               label: context.tr('Data'),
               builder: (context) {
                 final state = context.read<PatientFileCubit>().state;
@@ -832,6 +835,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             if (_trendsOn(fileState) && _trendsApi != null)
               PatientFileTab(
                 key: 'labs',
+                icon: Icons.science_outlined,
                 label: context.tr('Labs & trends'),
                 shortLabel: context.tr('Labs'),
                 builder: (context) {
@@ -851,22 +855,21 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                             : null,
                         onTableView: () => _openLabs(context),
                         onCalculators: () => _calculators(context),
-                        onGoToField: episodeId == null
-                            ? null
-                            : (m) {
-                                final sectionId = m.sectionId;
-                                final questionId = m.questionId;
-                                if (sectionId == null || questionId == null) {
-                                  return;
-                                }
-                                _goToField(
-                                  context,
-                                  Navigator.of(context),
-                                  episodeId,
-                                  sectionId,
-                                  questionId,
-                                );
-                              },
+                        // The server names the question only, not its
+                        // section.
+                        onGoToField: (m) {
+                          final questionId = m.questionId;
+                          if (questionId == null) return;
+                          unawaited(
+                            _goToField(
+                              context,
+                              Navigator.of(context),
+                              episodeId,
+                              m.sectionId,
+                              questionId,
+                            ),
+                          );
+                        },
                       ),
                     ),
                   );
@@ -875,6 +878,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             if (_medsOn(fileState) && _medsApi != null)
               PatientFileTab(
                 key: 'medications',
+                icon: Icons.medication_outlined,
                 label: context.tr('Medications'),
                 builder: (context) {
                   final state = context.read<PatientFileCubit>().state;
@@ -902,6 +906,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             if (_reportOn(fileState) && _reportApi != null)
               PatientFileTab(
                 key: 'report',
+                icon: Icons.description_outlined,
                 label: context.tr('Report'),
                 builder: (context) {
                   final state = context.read<PatientFileCubit>().state;
@@ -1049,6 +1054,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       data.setFilter(DataFilter.missing);
       return;
     }
+    if (!await _formsReady(context, data)) return;
+    if (!mounted || !context.mounted) return;
     final section =
         data.sectionOf(episodeId, sectionId) ??
         (data.state.patientLevelEpisodeId == null
@@ -1100,7 +1107,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     if (data == null) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final notHere = context.tr('This question is not in this form.');
-    await _formsLoaded(data);
+    if (!await _formsReady(context, data)) return;
     if (!mounted || !context.mounted) return;
     final places = [
       for (final e in data.state.episodes)
@@ -1132,38 +1139,67 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       context,
       navigator,
       place.episodeId,
-      at.sectionId!,
+      at.sectionId,
       at.questionId!,
     );
   }
 
-  static Future<void> _formsLoaded(DataTabCubit data) async {
+  /// Waits for the forms, saying so while they load: from the overview or
+  /// the labs they are often not read yet. False when none could be read.
+  Future<bool> _formsReady(BuildContext context, DataTabCubit data) async {
     bool loading(DataTabState s) =>
         s.forms.values.any((f) => f is EpisodeFormLoading);
-    if (!loading(data.state)) return;
-    await data.stream.firstWhere((s) => !loading(s), orElse: () => data.state);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final opening = context.tr('Opening the form…');
+    final failed = context.tr("Couldn't load. Try again.");
+    if (data.state.allFailed) unawaited(data.load());
+    if (loading(data.state)) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(opening),
+          duration: const Duration(minutes: 1),
+        ),
+      );
+      await data.stream.firstWhere(
+        (s) => !loading(s),
+        orElse: () => data.state,
+      );
+      messenger?.removeCurrentSnackBar();
+    }
+    if (!mounted) return false;
+    if (!data.state.allFailed) return true;
+    messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    return false;
   }
 
-  /// Opens one section of the Data tab at a question (Review "Go to field",
-  /// "Add missing" after submit); read-only where the server locked it or
-  /// the doctor may not edit the file.
+  /// Opens one section of the Data tab at a question (Review, Labs & trends
+  /// "Go to field", "Add missing" after submit); read-only where the server
+  /// locked it or the doctor may not edit the file. The question is looked
+  /// up in [episodeId]'s form first, then in the other episodes'; a question
+  /// that another answer still hides opens at that other answer.
   Future<void> _goToField(
     BuildContext context,
     NavigatorState navigator,
-    String episodeId,
-    String sectionId,
+    String? episodeId,
+    String? sectionId,
     String questionId,
   ) async {
     final data = _dataOf(context);
     if (data == null) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final notHere = context.tr('This question is not in this form.');
-    await _formsLoaded(data);
+    if (!await _formsReady(context, data)) return;
     if (!mounted || !context.mounted) return;
-    final place = data.placeOf(episodeId, questionId, sectionId: sectionId);
+    final field = data.fieldFor(episodeId, questionId);
+    final place = field == null
+        ? data.placeOf(episodeId ?? '', null, sectionId: sectionId)
+        : (episodeId: field.episodeId, section: field.section);
     if (place == null) {
       messenger?.showSnackBar(SnackBar(content: Text(notHere)));
       return;
+    }
+    if (field?.answerFirst case final first?) {
+      messenger?.showSnackBar(answerFirstMessage(context, first));
     }
     final (episodeId: owner, :section) = place;
     final file = context.read<PatientFileCubit>().state;
@@ -1178,7 +1214,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           episodeId: owner,
           sectionId: section.id,
           title: section.nameFor(lang),
-          focusQuestionId: questionId,
+          focusQuestionId: field?.questionId ?? questionId,
           canEdit: editable,
           header: _insightsHeader(
             context,

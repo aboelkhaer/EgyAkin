@@ -54,6 +54,7 @@ class AllNormalButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return NLSecondaryButton(
       key: ValueKey('all-normal-$sectionId'),
+      icon: Icons.done_all_rounded,
       label: context.tr('All normal / none'),
       height: NewLookMetrics.denseButtonHeight,
       onPressed: () => _apply(context),

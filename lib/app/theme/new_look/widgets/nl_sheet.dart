@@ -13,6 +13,10 @@ import '../new_look_theme.dart';
 /// desktop it opens right under the field that [context] belongs to, like
 /// a normal dropdown.
 ///
+/// [titleBesideClose]: the builder starts with its title and leaves
+/// [NLSheetSpace.close] free at the end of that line, so the desktop window
+/// has no empty row above it.
+///
 /// Escape closes only the one on top, also when two are open.
 Future<T?> showNLSheet<T>(
   BuildContext context, {
@@ -20,6 +24,7 @@ Future<T?> showNLSheet<T>(
   bool isScrollControlled = true,
   bool anchored = false,
   double desktopWidth = 560,
+  bool titleBesideClose = false,
 }) {
   if (!context.isDesktopLayout) {
     return showModalBottomSheet<T>(
@@ -45,7 +50,11 @@ Future<T?> showNLSheet<T>(
       pageBuilder: (_, _, _) => themes.wrap(
         _EscapeCloses(
           child: anchor == null
-              ? _Window(width: desktopWidth, builder: builder)
+              ? _Window(
+                  width: desktopWidth,
+                  titleBesideClose: titleBesideClose,
+                  builder: builder,
+                )
               : _Dropdown(anchor: anchor, builder: builder),
         ),
       ),
@@ -62,9 +71,20 @@ Rect? _rectOf(BuildContext context, NavigatorState navigator) {
   return box.localToGlobal(Offset.zero, ancestor: host) & box.size;
 }
 
-class _Window extends StatelessWidget {
-  const _Window({required this.width, required this.builder});
+abstract final class NLSheetSpace {
+  /// Room for the window's close button at the end of the title's line;
+  /// nothing on a phone, which has none.
+  static double close(BuildContext context) => context.isDesktopLayout ? 44 : 0;
+}
 
+class _Window extends StatelessWidget {
+  const _Window({
+    required this.width,
+    required this.builder,
+    this.titleBesideClose = false,
+  });
+
+  final bool titleBesideClose;
   final double width;
   final WidgetBuilder builder;
 
@@ -87,32 +107,33 @@ class _Window extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(color: c.border),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Stack(
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: 4,
-                        end: 4,
-                      ),
-                      child: IconButton(
-                        key: const ValueKey('nl-window-close'),
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).closeButtonTooltip,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: c.muted,
-                        ),
-                      ),
+                  // The button is in the corner; the sheet's own top padding
+                  // keeps its text clear of it.
+                  Padding(
+                    padding: EdgeInsets.only(top: titleBesideClose ? 4 : 28),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Builder(builder: builder),
                     ),
                   ),
-                  Flexible(child: Builder(builder: builder)),
+                  PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: IconButton(
+                      key: const ValueKey('nl-window-close'),
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(40),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
+                    ),
+                  ),
                 ],
               ),
             ),

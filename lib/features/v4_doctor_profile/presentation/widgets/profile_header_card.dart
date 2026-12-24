@@ -366,43 +366,21 @@ class ProfileMoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
     return SizedBox(
       width: NewLookMetrics.minTap,
       height: NewLookMetrics.minTap,
-      child: PopupMenuButton<ProfileMenuAction>(
+      child: NLMenuButton(
         key: const ValueKey('profile-more'),
         tooltip: context.tr('More'),
-        padding: EdgeInsets.zero,
-        color: c.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: c.border),
-        ),
-        icon: Icon(Icons.more_horiz_rounded, color: c.text),
-        onSelected: (action) => action.onTap(),
-        itemBuilder: (_) => [
+        icon: Icons.more_horiz_rounded,
+        color: context.nl.text,
+        items: [
           for (final action in actions)
-            PopupMenuItem(
+            NLMenuItem(
               key: ValueKey('profile-menu-${action.key}'),
-              value: action,
-              child: Row(
-                children: [
-                  Icon(action.icon, size: 20, color: c.muted),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      action.label,
-                      style: type.label.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: c.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              icon: action.icon,
+              label: action.label,
+              onTap: action.onTap,
             ),
         ],
       ),

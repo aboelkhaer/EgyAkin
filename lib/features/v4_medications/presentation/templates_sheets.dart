@@ -148,6 +148,7 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
             const SizedBox(height: 16),
             NLPrimaryButton(
               key: const ValueKey('template-add'),
+              icon: Icons.add_rounded,
               label: context
                   .tr('Add {count} medicines')
                   .replaceAll('{count}', '${picked.items.length}'),
@@ -190,6 +191,7 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
             const SizedBox(height: 8),
             NLSecondaryButton(
               key: const ValueKey('templates-retry'),
+              icon: Icons.refresh_rounded,
               label: context.tr('Retry'),
               onPressed: _load,
             ),
@@ -415,6 +417,7 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
             listenable: _name,
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('template-save'),
+              icon: Icons.check_rounded,
               label: context.tr('Save'),
               loading: _saving,
               missing: [

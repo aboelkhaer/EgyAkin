@@ -92,6 +92,7 @@ class Themes {
           ),
         ),
         dialogTheme: _dialogTheme,
+        popupMenuTheme: NLMenuButton.themeFor(NewLookColors.light),
         pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(
           textColor: AppColors.title,
@@ -169,6 +170,7 @@ class Themes {
           ),
         ),
         dialogTheme: _dialogTheme,
+        popupMenuTheme: NLMenuButton.themeFor(NewLookColors.dark),
         pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(
           textColor: AppColors.darkTitle,

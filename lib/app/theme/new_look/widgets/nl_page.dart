@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../responsive/breakpoints.dart';
 import '../../../shared/widgets/keyboard_dismisser.dart';
 import '../new_look_theme.dart';
+import 'nl_own_text.dart';
 
 /// Frame for a signed-in page (v4 screens, change password, email
 /// verification).
@@ -333,6 +334,39 @@ class NLCardGrid extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The title line of a card: what it is about, as an icon and a name.
+class NLCardTitle extends StatelessWidget {
+  const NLCardTitle(this.title, {super.key, this.icon, this.color});
+
+  final String title;
+  final IconData? icon;
+
+  /// The name's color; the text color when null.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 20, color: color ?? c.accent),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: NLOwnText(
+            title,
+            style: context.nlType.label.copyWith(
+              fontWeight: FontWeight.w700,
+              color: color ?? c.text,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

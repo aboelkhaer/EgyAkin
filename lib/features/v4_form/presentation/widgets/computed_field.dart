@@ -2,6 +2,7 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
+import '../../domain/computed_details.dart';
 import '../../domain/form_models.dart';
 
 /// A calculated value (spec 3.3): label with a muted "Calculated" pill, the
@@ -24,10 +25,8 @@ class ComputedField extends StatelessWidget {
     final v = q.computed;
     final calculable = v?.calculable ?? false;
     final method = [
-      ?v?.formula,
-      if (v?.version != null) 'v${v!.version}',
-      if (v?.inputDate != null)
-        context.nlDates().format(v!.inputDate!),
+      ?calculationMethod(v?.formula),
+      if (v?.inputDate != null) context.nlDates().format(v!.inputDate!),
     ].join(' · ');
 
     return Container(
@@ -55,7 +54,7 @@ class ComputedField extends StatelessWidget {
               child: InkWell(
                 key: ValueKey('computed-value-${q.id}'),
                 borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-                onTap: () => _showInfo(context, v),
+                onTap: () => showComputedInfo(context, q),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -114,7 +113,7 @@ class ComputedField extends StatelessWidget {
                   style: type.small.copyWith(color: c.muted),
                 ),
               )
-            else if (_reasonLine(context, v) case final line?)
+            else if (computedReason(context, v) case final line?)
               Padding(
                 padding: EdgeInsets.only(
                   top: (v?.pendingReview ?? false) ? 0 : 4,
@@ -141,6 +140,7 @@ class ComputedField extends StatelessWidget {
                     if (onGoToField != null && m.canGoTo)
                       NLLink(
                         key: ValueKey('computed-go-${q.id}-${m.questionId}'),
+                        icon: Icons.edit_outlined,
                         label: context.tr('Go to field'),
                         fontSize: 14,
                         onTap: () => onGoToField!(m),
@@ -178,122 +178,116 @@ class ComputedField extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// Why it can't be calculated, for reasons other than missing or
-  /// invalid inputs: the server's message, else the app's own line.
-  static String? _reasonLine(BuildContext context, ComputedValue? v) {
-    if (v == null || v.reason == 'missing_inputs') return null;
-    if (v.message != null) return v.message;
-    if (v.pendingReview) return context.tr('Waiting for medical review.');
-    return null;
-  }
+/// Why it can't be calculated, for reasons other than missing or
+/// invalid inputs: the server's message, else the app's own line.
+String? computedReason(BuildContext context, ComputedValue? v) {
+  if (v == null || v.reason == 'missing_inputs') return null;
+  if (v.message != null) return v.message;
+  if (v.pendingReview) return context.tr('Waiting for medical review.');
+  return null;
+}
 
-  void _showInfo(BuildContext context, ComputedValue v) {
-    unawaited(
-      AppAnalytics.track('calculation_info_opened', {
-        'formula': v.formula ?? question.code ?? question.id,
-      }),
-    );
-    showNLSheet<void>(
-      context,
-      isScrollControlled: false,
-      builder: (sheet) {
-        final c = sheet.nl;
-        final type = sheet.nlType;
-        return SafeArea(
-          child: Padding(
-            key: ValueKey('computed-info-${question.id}'),
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NLOwnText(
-                  question.question,
-                  style: type.heading2.copyWith(fontSize: 18, color: c.text),
-                ),
-                if (v.formula != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    [
-                      v.formula!,
-                      if (v.version != null) 'v${v.version}',
-                    ].join(' · '),
-                    style: type.label.copyWith(color: c.text),
-                  ),
-                ],
-                if (v.inputs.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    sheet.tr('Inputs'),
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                  for (final i in v.inputs)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: NLOwnText(
-                              i.label,
-                              style: type.body.copyWith(color: c.text),
-                            ),
-                          ),
-                          Text(
-                            [
-                              ?i.value,
-                              if (i.date != null)
-                                context.nlDates('d MMM').format(i.date!),
-                            ].join(' · '),
-                            textDirection: TextDirection.ltr,
-                            style: type.body.copyWith(color: c.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-                if (v.detailLines.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    sheet.tr('Details'),
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                  for (final d in v.detailLines)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              sheet.tr(d.label),
-                              style: type.body.copyWith(color: c.text),
-                            ),
-                          ),
-                          Text(
-                            d.translate ? sheet.tr(d.value) : d.value,
-                            textDirection: d.translate
-                                ? null
-                                : TextDirection.ltr,
-                            style: type.body.copyWith(color: c.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-                if (v.reference != null) ...[
-                  const SizedBox(height: 12),
-                  NLOwnText(
-                    v.reference!,
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                ],
+/// How a value was calculated: the method, its inputs and the reference.
+void showComputedInfo(BuildContext context, FormQuestion question) {
+  final v = question.computed;
+  if (v == null) return;
+  unawaited(
+    AppAnalytics.track('calculation_info_opened', {
+      'formula': v.formula ?? question.code ?? question.id,
+    }),
+  );
+  showNLSheet<void>(
+    context,
+    builder: (sheet) {
+      final c = sheet.nl;
+      final type = sheet.nlType;
+      return SafeArea(
+        child: SingleChildScrollView(
+          key: ValueKey('computed-info-${question.id}'),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLOwnText(
+                question.question,
+                style: type.heading2.copyWith(fontSize: 18, color: c.text),
+              ),
+              if (calculationMethod(v.formula) case final method?) ...[
+                const SizedBox(height: 8),
+                Text(method, style: type.label.copyWith(color: c.text)),
               ],
-            ),
+              if (v.inputs.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  sheet.tr('Inputs'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+                for (final i in v.inputs)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: NLOwnText(
+                            i.label,
+                            style: type.body.copyWith(color: c.text),
+                          ),
+                        ),
+                        Text(
+                          [
+                            ?i.value,
+                            if (i.date != null)
+                              context.nlDates('d MMM').format(i.date!),
+                          ].join(' · '),
+                          textDirection: TextDirection.ltr,
+                          style: type.body.copyWith(color: c.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              if (v.detailLines.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  sheet.tr('Details'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+                for (final d in v.detailLines)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            sheet.tr(d.label),
+                            style: type.body.copyWith(color: c.text),
+                          ),
+                        ),
+                        Text(
+                          d.translate ? sheet.tr(d.value) : d.value,
+                          textDirection: d.translate ? null : TextDirection.ltr,
+                          style: type.body.copyWith(color: c.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+              if (v.reference != null) ...[
+                const SizedBox(height: 12),
+                NLOwnText(
+                  v.reference!,
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              ],
+            ],
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 }
 
 class _MutedPill extends StatelessWidget {

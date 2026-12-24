@@ -300,6 +300,7 @@ class V4QuestionField extends StatelessWidget {
                   ),
                   NLLink(
                     key: ValueKey('confirm-${q.id}'),
+                    icon: Icons.check_rounded,
                     label: context.tr('Confirm'),
                     onTap: onConfirm!,
                     fontSize: 14,
@@ -1434,10 +1435,11 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    child: FilledButton.icon(
                       key: ValueKey('picker-done-${widget.questionId}'),
                       onPressed: () => Navigator.of(context).pop(),
-                      child: Text(context.tr('Done')),
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: Text(context.tr('Done')),
                     ),
                   ),
                 ),
@@ -1853,6 +1855,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('reading-add'),
+            icon: Icons.add_rounded,
             label: context.tr('Add reading'),
             loading: _saving,
             missing: [if (!_canAdd) context.tr('Value')],

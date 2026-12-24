@@ -2582,5 +2582,11 @@
   "Try another spelling, or request it as a new center.": "جرّب كتابة الاسم بطريقة أخرى، أو اطلب إضافته مركزًا جديدًا.",
   "Kidney failure risk, 5 years (KFRE)": "خطر الفشل الكلوي خلال 5 سنوات (KFRE)",
   "CKD stage (G)": "مرحلة CKD (G)",
-  "Not calculable yet": "لا يمكن حسابها بعد"
+  "Not calculable yet": "لا يمكن حسابها بعد",
+  "Opening the form…": "جاري فتح النموذج…",
+  "Answer \"{question}\" first. The field opens after it.": "أجب عن \"{question}\" أولًا، وبعدها يظهر الحقل.",
+  "Add with AI": "إضافة بالـ AI",
+  "Let AI fill it for you": "دع الـ AI يملأها لك",
+  "Give it the case and AI fills the form.": "أعطه الحالة والـ AI يملأ النموذج.",
+  "A list of points to cover while you record": "قائمة بالنقاط المطلوبة وأنت تسجّل"
 }

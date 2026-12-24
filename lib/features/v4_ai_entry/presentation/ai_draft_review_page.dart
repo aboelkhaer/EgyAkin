@@ -228,12 +228,14 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                 if (!expired && s.draft == null)
                   NLSecondaryButton(
                     key: const ValueKey('ai-review-retry'),
+                    icon: Icons.refresh_rounded,
                     label: context.tr('Try again'),
                     onPressed: cubit.retry,
                   )
                 else if (widget.onStartAgain != null)
                   NLPrimaryButton(
                     key: const ValueKey('ai-review-start-again'),
+                    icon: Icons.restart_alt_rounded,
                     label: context.tr('Start again'),
                     onPressed: widget.onStartAgain,
                   ),
@@ -315,10 +317,11 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                         style: type.label.copyWith(color: c.text),
                       ),
                     ),
-                    TextButton(
+                    TextButton.icon(
                       key: ValueKey('ai-accept-section-${section.id}'),
                       onPressed: () => cubit.acceptSection(section.id),
-                      child: Text(
+                      icon: const Icon(Icons.done_all_rounded, size: 18),
+                      label: Text(
                         context.tr('Accept section'),
                         style: type.body.copyWith(color: c.accent),
                       ),
@@ -415,6 +418,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
               Expanded(
                 child: NLSecondaryButton(
                   key: const ValueKey('ai-discard'),
+                  icon: Icons.delete_outline_rounded,
                   label: context.tr('Discard'),
                   onPressed: s.applying ? null : cubit.discard,
                 ),
@@ -424,6 +428,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                 flex: 2,
                 child: NLPrimaryButton(
                   key: const ValueKey('ai-apply'),
+                  icon: Icons.check_rounded,
                   arrow: false,
                   loading: s.applying,
                   label: context
@@ -542,6 +547,7 @@ class _NotSavedList extends StatelessWidget {
           child: NLPrimaryButton(
             key: const ValueKey('ai-not-saved-done'),
             arrow: false,
+            icon: Icons.check_rounded,
             label: context.tr('Done'),
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -690,10 +696,11 @@ class _ItemRow extends StatelessWidget {
               ),
             ),
             if (item.suggestedDate != null && state.dates[item.id] == null)
-              TextButton(
+              TextButton.icon(
                 key: ValueKey('ai-suggest-${item.id}'),
                 onPressed: () => cubit.setDate(item.id, item.suggestedDate!),
-                child: Text(
+                icon: const Icon(Icons.event_available_outlined, size: 18),
+                label: Text(
                   context
                       .tr('Use {date}')
                       .replaceAll(
@@ -705,10 +712,11 @@ class _ItemRow extends StatelessWidget {
                   style: type.small.copyWith(color: c.accent),
                 ),
               ),
-            TextButton(
+            TextButton.icon(
               key: ValueKey('ai-skip-${item.id}'),
               onPressed: () => cubit.skipDate(item.id),
-              child: Text(
+              icon: const Icon(Icons.skip_next_rounded, size: 18),
+              label: Text(
                 context.tr('Skip'),
                 style: type.small.copyWith(color: c.muted),
               ),
@@ -991,6 +999,7 @@ class _EditSheetState extends State<_EditSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('ai-edit-save'),
+            icon: Icons.check_rounded,
             label: context.tr('Save'),
             onPressed: _done,
           ),

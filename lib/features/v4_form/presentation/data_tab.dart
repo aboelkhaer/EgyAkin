@@ -170,23 +170,27 @@ class _DataTabState extends State<DataTab> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final (f, label) in [
-              (DataFilter.all, context.tr('All')),
+            for (final (f, icon, label) in [
+              (DataFilter.all, null, context.tr('All')),
               (
                 DataFilter.missing,
+                Icons.radio_button_unchecked_rounded,
                 context.tr('Missing ({n})').replaceAll('{n}', '$missing'),
               ),
               (
                 DataFilter.toConfirm,
+                Icons.adjust_rounded,
                 context.tr('To confirm ({n})').replaceAll('{n}', '$toConfirm'),
               ),
               (
                 DataFilter.aiFilled,
+                Icons.auto_awesome_rounded,
                 context.tr('AI-filled ({n})').replaceAll('{n}', '$ai'),
               ),
             ]) ...[
               _FilterChip(
                 key: ValueKey('data-filter-${f.name}'),
+                icon: icon,
                 label: label,
                 selected: state.filter == f,
                 onTap: () => cubit.setFilter(f),
@@ -222,6 +226,7 @@ class _DataTabState extends State<DataTab> {
           _GroupCard(
             key: const ValueKey('data-patient-sections'),
             title: context.tr('Patient'),
+            icon: Icons.person_outline_rounded,
             children: [
               for (final (s, sum) in rows)
                 _SectionRow(
@@ -254,6 +259,7 @@ class _DataTabState extends State<DataTab> {
         _GroupCard(
           key: ValueKey('data-episode-${e.id}'),
           title: e.name,
+          icon: Icons.folder_open_rounded,
           // Until its form is read, a submitted episode counts as locked.
           locked: reader == null ? !e.isOpen : cubit.isEpisodeLocked(e.id),
           collapsed: collapsed,
@@ -366,8 +372,10 @@ class _FilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.icon,
   });
 
+  final IconData? icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -375,6 +383,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final ink = selected ? c.onPrimary : c.text;
     return Semantics(
       button: true,
       selected: selected,
@@ -388,12 +397,20 @@ class _FilterChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: selected ? c.primary : c.border),
           ),
-          child: Text(
-            label,
-            style: context.nlType.small.copyWith(
-              fontWeight: FontWeight.w600,
-              color: selected ? c.onPrimary : c.text,
-            ),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: ink),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: context.nlType.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -405,6 +422,7 @@ class _GroupCard extends StatelessWidget {
   const _GroupCard({
     super.key,
     required this.title,
+    required this.icon,
     required this.children,
     this.locked = false,
     this.collapsed = false,
@@ -412,6 +430,9 @@ class _GroupCard extends StatelessWidget {
   });
 
   final String title;
+
+  /// A lock takes its place once the case is submitted.
+  final IconData icon;
   final List<Widget> children;
   final bool locked;
   final bool collapsed;
@@ -431,17 +452,10 @@ class _GroupCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
                 children: [
-                  if (locked) ...[
-                    Icon(Icons.lock_outline_rounded, size: 18, color: c.muted),
-                    const SizedBox(width: 6),
-                  ],
                   Expanded(
-                    child: NLOwnText(
+                    child: NLCardTitle(
                       title,
-                      style: context.nlType.label.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: c.text,
-                      ),
+                      icon: locked ? Icons.lock_outline_rounded : icon,
                     ),
                   ),
                   if (onToggle != null)
@@ -559,7 +573,11 @@ class _InlineRetry extends StatelessWidget {
             style: context.nlType.small.copyWith(color: context.nl.warning),
           ),
         ),
-        TextButton(onPressed: onRetry, child: Text(context.tr('Retry'))),
+        TextButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(context.tr('Retry')),
+        ),
       ],
     ),
   );
@@ -622,6 +640,7 @@ class _Problem extends StatelessWidget {
       const SizedBox(height: 12),
       NLSecondaryButton(
         key: const ValueKey('data-retry'),
+        icon: Icons.refresh_rounded,
         label: context.tr('Retry'),
         onPressed: onRetry,
       ),

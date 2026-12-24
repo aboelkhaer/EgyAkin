@@ -92,7 +92,11 @@ class PanelButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 18, color: c.panelAccent),
+                    Icon(
+                      icon,
+                      size: 18,
+                      color: paper ? NewLookColors.light.accent : c.panelAccent,
+                    ),
                     const SizedBox(width: 8),
                   ],
                   Flexible(

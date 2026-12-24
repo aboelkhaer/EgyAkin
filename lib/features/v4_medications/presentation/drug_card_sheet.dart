@@ -76,6 +76,7 @@ class _DrugCardViewState extends State<DrugCardView> {
                 const SizedBox(height: 12),
                 NLSecondaryButton(
                   key: const ValueKey('drug-card-retry'),
+                  icon: Icons.refresh_rounded,
                   label: context.tr('Retry'),
                   onPressed: () => setState(() => _card = _load()),
                 ),
@@ -223,6 +224,7 @@ class _Body extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: NLLink(
                   key: const ValueKey('drug-card-source'),
+                  icon: Icons.open_in_new_rounded,
                   label: context.tr('Source'),
                   onTap: () => onOpenLink(card.referenceUrl!),
                 ),

@@ -132,6 +132,7 @@ class MedicationsTab extends StatelessWidget {
               const SizedBox(height: 12),
               NLSecondaryButton(
                 key: const ValueKey('meds-retry'),
+                icon: Icons.refresh_rounded,
                 label: context.tr('Retry'),
                 onPressed: cubit.load,
               ),
@@ -174,6 +175,7 @@ class MedicationsTab extends StatelessWidget {
                   IntrinsicWidth(
                     child: NLPrimaryButton(
                       key: const ValueKey('meds-add'),
+                      icon: Icons.add_rounded,
                       label: context.tr('Add medicine'),
                       height: NewLookMetrics.denseButtonHeight,
                       fontSize: 14,
@@ -213,6 +215,7 @@ class MedicationsTab extends StatelessWidget {
             if (canEdit && !wide)
               NLPrimaryButton(
                 key: const ValueKey('meds-add'),
+                icon: Icons.add_rounded,
                 label: context.tr('Add medicine'),
                 onPressed: () => _edit(context, MedicationSetting.current),
               ),
@@ -259,58 +262,51 @@ class _SettingCard extends StatelessWidget {
     final type = context.nlType;
     return NLCard(
       key: ValueKey('meds-setting-${setting.value}'),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, canEdit ? 6 : 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: NLCardTitle(
                   items.isEmpty
                       ? settingLabel(context, setting)
                       : '${settingLabel(context, setting)} (${items.length})',
-                  style: type.label.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.text,
-                  ),
+                  icon: settingIcon(setting),
                 ),
               ),
               if (canEdit)
                 TextButton.icon(
                   key: ValueKey('meds-add-${setting.value}'),
                   onPressed: onAdd,
-                  style: TextButton.styleFrom(foregroundColor: c.accent),
+                  style: TextButton.styleFrom(
+                    foregroundColor: c.accent,
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsetsDirectional.only(start: 12),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: Text(context.tr('Add')),
                 ),
               if (onApplyTemplate != null || onSaveTemplate != null)
-                PopupMenuButton<String>(
+                NLMenuButton(
                   key: ValueKey('meds-templates-${setting.value}'),
                   tooltip: context.tr('Templates'),
-                  icon: Icon(Icons.more_vert_rounded, color: c.muted),
-                  color: c.surface,
-                  onSelected: (v) => v == 'apply'
-                      ? onApplyTemplate?.call()
-                      : onSaveTemplate?.call(),
-                  itemBuilder: (_) => [
-                    if (onApplyTemplate != null)
-                      PopupMenuItem(
+                  items: [
+                    if (onApplyTemplate case final apply?)
+                      NLMenuItem(
                         key: const ValueKey('meds-apply-template'),
-                        value: 'apply',
-                        child: Text(
-                          context.tr('Apply template'),
-                          style: type.body.copyWith(color: c.text),
-                        ),
+                        icon: Icons.playlist_add_rounded,
+                        label: context.tr('Apply template'),
+                        onTap: apply,
                       ),
-                    if (onSaveTemplate != null)
-                      PopupMenuItem(
+                    if (onSaveTemplate case final save?)
+                      NLMenuItem(
                         key: const ValueKey('meds-save-template'),
-                        value: 'save',
-                        child: Text(
-                          context.tr('Save as template'),
-                          style: type.body.copyWith(color: c.text),
-                        ),
+                        icon: Icons.bookmark_add_outlined,
+                        label: context.tr('Save as template'),
+                        onTap: save,
                       ),
                   ],
                 ),
@@ -432,14 +428,15 @@ class _Row extends StatelessWidget {
               ),
             ),
             if (canEdit && m.isActive)
-              TextButton(
+              TextButton.icon(
                 key: ValueKey('med-stop-${m.id}'),
                 onPressed: onStop,
+                icon: const Icon(Icons.stop_circle_outlined, size: 18),
                 style: TextButton.styleFrom(
                   foregroundColor: c.danger,
                   minimumSize: const Size(44, 36),
                 ),
-                child: Text(context.tr('Stop')),
+                label: Text(context.tr('Stop')),
               ),
           ],
         ),
@@ -553,11 +550,12 @@ class _Table extends StatelessWidget {
                 ),
               ),
               canEdit && m.isActive
-                  ? TextButton(
+                  ? TextButton.icon(
                       key: ValueKey('med-stop-${m.id}'),
                       onPressed: () => onStop(m),
+                      icon: const Icon(Icons.stop_circle_outlined, size: 18),
                       style: TextButton.styleFrom(foregroundColor: c.danger),
-                      child: Text(context.tr('Stop')),
+                      label: Text(context.tr('Stop')),
                     )
                   : const SizedBox.shrink(),
             ],
@@ -633,6 +631,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
           const SizedBox(height: 14),
           NLSecondaryButton(
             key: const ValueKey('stop-date'),
+            icon: Icons.event_rounded,
             label: context.nlDates().format(_date),
             onPressed: () async {
               final now = DateTime.now();
@@ -693,6 +692,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
           const SizedBox(height: 16),
           NLPrimaryButton(
             key: const ValueKey('stop-save'),
+            icon: Icons.stop_circle_outlined,
             label: context.tr('Stop medicine'),
             loading: _saving,
             onPressed: _saving ? null : _save,

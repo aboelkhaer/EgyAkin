@@ -296,7 +296,8 @@ class _TopRow extends StatelessWidget {
               const SizedBox(width: 12),
               PanelButton(
                 key: _key('patient-file-add-data'),
-                label: context.tr('Add data'),
+                icon: Icons.auto_awesome_rounded,
+                label: context.tr('Add with AI'),
                 onPressed: () => onAddData(null),
               ),
             ],
@@ -307,6 +308,7 @@ class _TopRow extends StatelessWidget {
               const SizedBox(width: 8),
               PanelButton(
                 key: _key('patient-file-review'),
+                icon: Icons.fact_check_outlined,
                 label: context
                     .tr('Review {episode}')
                     .replaceAll('{episode}', review.name),
@@ -336,32 +338,20 @@ class _TopRow extends StatelessWidget {
     );
   }
 
-  Widget _more(BuildContext context, VoidCallback delete) {
-    final c = context.nl;
-    return PopupMenuButton<String>(
-      key: _key('patient-action-more'),
-      tooltip: context.tr(AppStrings.moreActions),
-      color: c.surface,
-      icon: Icon(Icons.more_vert_rounded, color: c.panelText),
-      onSelected: (_) => delete(),
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          key: const ValueKey('patient-action-delete'),
-          value: 'delete',
-          child: Row(
-            children: [
-              Icon(Icons.delete_outline_rounded, size: 18, color: c.danger),
-              const SizedBox(width: 8),
-              Text(
-                context.tr(AppStrings.delete),
-                style: context.nlType.body.copyWith(color: c.danger),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _more(BuildContext context, VoidCallback delete) => NLMenuButton(
+    key: _key('patient-action-more'),
+    tooltip: context.tr(AppStrings.moreActions),
+    color: context.nl.panelText,
+    items: [
+      NLMenuItem(
+        key: const ValueKey('patient-action-delete'),
+        icon: Icons.delete_outline_rounded,
+        label: context.tr('Delete patient'),
+        destructive: true,
+        onTap: delete,
+      ),
+    ],
+  );
 }
 
 /// The patient's name, with a lock when the file is another doctor's.
