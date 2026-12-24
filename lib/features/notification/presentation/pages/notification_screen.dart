@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/desktop/desktop_notifications_view.dart';
@@ -568,7 +569,11 @@ class _NotificationHeader extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               Text(
-                context.tr(AppStrings.stayOnTopOfActivity),
+                context.tr(
+                  signedInIsCommunityOnly()
+                      ? AppStrings.stayOnTopOfCommunity
+                      : AppStrings.stayOnTopOfActivity,
+                ),
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
@@ -679,7 +684,11 @@ class _EmptyNotifications extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Text(
-            context.tr(AppStrings.newActivityWillShowHere),
+            context.tr(
+              signedInIsCommunityOnly()
+                  ? AppStrings.newCommunityActivityWillShowHere
+                  : AppStrings.newActivityWillShowHere,
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.sp,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/services/phone_notifications.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -187,7 +188,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
                   head('Email'),
                 ],
               ),
-              for (final (i, (key, label)) in kNotificationCategories.indexed)
+              for (final (i, (key, label)) in notificationCategoriesFor(
+                communityOnly: signedInIsCommunityOnly(),
+              ).indexed)
                 Container(
                   key: ValueKey('notifications-$key'),
                   constraints: const BoxConstraints(minHeight: 52),

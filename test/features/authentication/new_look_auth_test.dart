@@ -372,8 +372,10 @@ void main() {
         ),
         cubit: cubit,
       );
-      List<String> missing() =>
-          nlRegisterMissing(context, cubit, step1: false);
+      List<String> missing() => nlRegisterMissing(context, cubit, step1: false);
+      // Nothing is chosen for the person: the type is asked first.
+      expect(missing(), [AppStrings.nlJoiningAs]);
+      cubit.toggleMedicalStatistics(false);
       expect(missing(), [
         'country',
         'governorate',
@@ -426,10 +428,7 @@ void main() {
       await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('nl-step-2')), findsNothing);
-      expect(
-        find.text('Still needed: name, lname, email'),
-        findsOneWidget,
-      );
+      expect(find.text('Still needed: name, lname, email'), findsOneWidget);
 
       await tester.enterText(_input('nl-field-name'), 'Mona');
       await tester.enterText(_input('nl-field-lname'), 'Adel');
@@ -456,6 +455,21 @@ void main() {
       await _tapVisible(tester, find.byKey(const ValueKey('nl-register-next')));
       await tester.pumpAndSettle();
 
+      // Neither type is chosen, and the rest of the form waits for it.
+      expect(
+        find.text('Still needed: ${AppStrings.nlJoiningAs}, Privacy Policy'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('nl-field-specialty')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('nl-account-type-doctor')),
+        findsOneWidget,
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('nl-account-type-member')),
+      );
+      await tester.pumpAndSettle();
       expect(
         find.text('Still needed: specialty, Privacy Policy'),
         findsOneWidget,

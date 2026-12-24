@@ -164,9 +164,8 @@ class _ProfileCenterCardState extends State<ProfileCenterCard> {
               icon: Icons.person_outline_rounded,
               text: _assistant.supervisor == null
                   ? context.tr('Pick the doctor you enter data for')
-                  : context
-                        .tr('Dr. {name}')
-                        .replaceAll('{name}', _assistant.supervisor!.name),
+                  // The server's name already carries "Dr.".
+                  : _assistant.supervisor!.name,
               placeholder: _assistant.supervisor == null,
               onTap: _pickSupervisor,
             ),

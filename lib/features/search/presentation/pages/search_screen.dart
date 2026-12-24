@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -129,7 +130,12 @@ class _SearchScreenState extends State<SearchScreen>
   bool get _canSearchPatients =>
       PermissionHelper.canPermission(
           AppPermissions.viewPatientOptionInHomeSearch) &&
-      isVerifiedUser(widget.isSyndicateCardRequired);
+      _patientsOpen;
+
+  /// Patients are for a doctor with an approved card.
+  bool get _patientsOpen =>
+      isVerifiedUser(widget.isSyndicateCardRequired) &&
+      !signedInIsCommunityOnly();
 
   Future<void> _runSearch(SearchCubit cubit, {bool typing = false}) async {
     if (!widget.patientsOnly &&
@@ -158,12 +164,12 @@ class _SearchScreenState extends State<SearchScreen>
       }
     }
 
-    cubit.getSearchHome(isVerifiedUser(widget.isSyndicateCardRequired));
+    cubit.getSearchHome(_patientsOpen);
   }
 
   String _hint(BuildContext context) => widget.patientsOnly
       ? context.tr(AppStrings.searchPatientsEllipsis)
-      : '${isVerifiedUser(widget.isSyndicateCardRequired) ? context.tr(AppStrings.search) : context.tr(AppStrings.searchForDoses)}...';
+      : '${_patientsOpen ? context.tr(AppStrings.search) : context.tr(AppStrings.searchForDoses)}...';
 
   void _openOutcome(PatientHomeDataModel patient) {
     navigatorKey.currentState?.pushNamed(

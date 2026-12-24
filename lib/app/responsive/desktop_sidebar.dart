@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
@@ -422,7 +423,7 @@ class _SidebarContent extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: _side),
               child: _DoctorCard(
-                name: _doctorName(context, doctor),
+                name: _accountName(doctor, home),
                 detail: _doctorDetail(context, doctor, home),
                 selected: selected == DesktopDestination.profile,
                 onTap: () => _open(DesktopDestination.profile, context),
@@ -443,13 +444,13 @@ class _SidebarContent extends StatelessWidget {
     orElse: () => 0,
   );
 
-  static String _doctorName(BuildContext context, DoctorModel doctor) {
-    final name = [
-      doctor.firstName,
-      doctor.lastName,
-    ].whereType<String>().where((part) => part.trim().isNotEmpty).join(' ');
-    return name.isEmpty ? '' : '${context.tr('Dr.')} $name';
-  }
+  /// "Dr." only with an approved card, as on posts and the profile.
+  static String _accountName(DoctorModel doctor, HomeModelResponse home) =>
+      doctorName(
+        firstName: doctor.firstName,
+        lastName: doctor.lastName,
+        role: home.isSyndicateCardRequired ?? '',
+      );
 
   static String _doctorDetail(
     BuildContext context,
@@ -458,7 +459,9 @@ class _SidebarContent extends StatelessWidget {
   ) {
     final parts = <String>[
       if ((doctor.specialty ?? '').trim().isNotEmpty) doctor.specialty!.trim(),
-      if ((home.doctorPatientCount ?? '').trim().isNotEmpty)
+      // A community account follows no patients.
+      if (!isNormalMember(home, doctor: doctor) &&
+          (home.doctorPatientCount ?? '').trim().isNotEmpty)
         context
             .tr('{n} pts')
             .replaceAll('{n}', home.doctorPatientCount!.trim()),

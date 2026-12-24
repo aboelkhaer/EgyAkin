@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
@@ -100,10 +102,16 @@ class _PostsTabState extends State<PostsTab> {
   Widget? get _header {
     final scope = widget.feedScope;
     final header = widget.listHeader;
-    if (scope == null) return header;
+    final switchAccount = signedInIsCommunityOnly()
+        ? FollowPatientsCard(
+            onSwitch: () =>
+                navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile),
+          )
+        : null;
+    if (scope == null && switchAccount == null) return header;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [?header, scope],
+      children: [?switchAccount, ?header, ?scope],
     );
   }
 

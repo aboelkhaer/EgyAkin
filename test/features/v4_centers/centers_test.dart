@@ -10,6 +10,7 @@ import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_go
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_banner.dart';
+import 'package:egy_akin/features/v4_centers/presentation/assistant_home_section.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_notice.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_question.dart';
 import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
@@ -18,6 +19,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart' as v4;
+import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -171,7 +173,10 @@ void main() {
   group('center invite link', () {
     test('reads the token from the website and app links only', () {
       String? t(String s) => CenterInviteLink.extractToken(Uri.parse(s));
-      expect(t('https://egyakin.com/tools/invite/c7Jx2pQe9LmA'), 'c7Jx2pQe9LmA');
+      expect(
+        t('https://egyakin.com/tools/invite/c7Jx2pQe9LmA'),
+        'c7Jx2pQe9LmA',
+      );
       expect(t('https://test.egyakin.com/tools/invite/abc_12'), 'abc_12');
       expect(t('egyakin://center-invite/c7Jx2pQe9LmA'), isNull);
       expect(t('egyakin:///center-invite/c7Jx2pQe9LmA'), isNull);
@@ -387,10 +392,7 @@ void main() {
       tester,
     ) async {
       final api = _Api();
-      await pump(
-        tester,
-        ProfileCenterCard(api: api, debounce: Duration.zero),
-      );
+      await pump(tester, ProfileCenterCard(api: api, debounce: Duration.zero));
       expect(find.text('Pick your center'), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-supervisor')), findsNothing);
       await tap(tester, 'profile-center');
@@ -415,10 +417,7 @@ void main() {
       tester,
     ) async {
       final api = _Api();
-      await pump(
-        tester,
-        ProfileCenterCard(api: api, debounce: Duration.zero),
-      );
+      await pump(tester, ProfileCenterCard(api: api, debounce: Duration.zero));
       await tap(tester, 'profile-center');
       expect(find.text('Mansoura · Dakahlia'), findsNWidgets(2));
       api.noCenters = true;
@@ -469,13 +468,58 @@ void main() {
       await tap(tester, 'supervisor-save');
       expect(api.calls, containsAll(['search:Mo', 'supervisor:12']));
       expect(find.byKey(const ValueKey('assistant-banner')), findsOneWidget);
-      expect(find.text('You enter data for Dr. Mona Adel'), findsOneWidget);
+      // The server's name carries "Dr." when the doctor wrote it: never twice.
+      expect(find.text('You enter data for Mona Adel'), findsOneWidget);
+    }, variant: looks);
+
+    testWidgets('an assistant without a center is told how to join', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..assistant = {'is_assistant': true}
+        ..main = null;
+      await pump(tester, AssistantBanner(api: api));
+      await tap(tester, 'assistant-pick-supervisor');
+      expect(
+        find.byKey(const ValueKey('supervisor-no-center')),
+        findsOneWidget,
+      );
+    }, variant: looks);
+
+    testWidgets('Home of a data assistant: the doctor and their cases', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..assistant = {'is_assistant': true, 'supervisor': _supervisor};
+      final calls = <String>[];
+      var fail = true;
+      await pump(
+        tester,
+        AssistantHomeSection(
+          api: api,
+          loadCases: () async {
+            if (fail) throw _http(500);
+            return [
+              v4.PatientListItem.fromJson({'id': 31, 'name': 'EG-31'})!,
+            ];
+          },
+          onOpen: (item) => calls.add('open:${item.id}'),
+          onNewPatient: () => calls.add('new'),
+          onSeeAll: () => calls.add('all'),
+        ),
+      );
+      expect(find.text('You enter data for Mona Adel'), findsOneWidget);
+      fail = false;
+      await tap(tester, 'assistant-cases-retry');
+      await tap(tester, 'assistant-new-patient');
+      await tap(tester, 'assistant-see-all');
+      await tester.tap(find.byType(PatientListRow));
+      expect(calls, ['new', 'all', 'open:31']);
+      expect(tester.takeException(), isNull);
     }, variant: looks);
 
     testWidgets('care team card offers Add to a study', (tester) async {
-      final o = PatientOverview.fromResponse(
-        _c('patient-overview-owner.json'),
-      );
+      final o = PatientOverview.fromResponse(_c('patient-overview-owner.json'));
       expect(o.studyIds.length, o.studies.length);
       var taps = 0;
       await pump(tester, CareTeamCard(overview: o, onAddStudy: () => taps++));
@@ -531,11 +575,17 @@ void main() {
     ) async {
       final api = _Api()..inviteStatus = 500;
       await ask(tester, api);
-      expect(find.byKey(const ValueKey('center-invite-question')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('center-invite-question')),
+        findsNothing,
+      );
       expect(await CenterInviteLink.pending(), isNotNull);
       api.inviteStatus = 404;
       await ask(tester, api);
-      expect(find.byKey(const ValueKey('center-invite-question')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('center-invite-question')),
+        findsNothing,
+      );
       expect(await CenterInviteLink.pending(), isNull);
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();

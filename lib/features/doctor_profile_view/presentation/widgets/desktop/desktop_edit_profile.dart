@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
@@ -75,7 +76,8 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
               ..._cubit.hasDynamicProfileFields
                   ? _serverSections(context)
                   : _fixedSections(context),
-              if (PatientApiSwitch.useV4) ...[
+              // Centers, AI, templates and research are a doctor's.
+              if (PatientApiSwitch.useV4 && !signedInIsCommunityOnly()) ...[
                 const SizedBox(height: AppSpace.lg),
                 NewLookTheme(
                   child: ProfileCenterCard(api: sl<CentersApi>()),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/authentication/presentation/widgets/new_look/nl_account_type_choice.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
@@ -36,6 +37,9 @@ List<String> nlRegisterMissing(
   AuthenticationCubit cubit, {
   required bool step1,
 }) {
+  if (!step1 && !cubit.accountTypeChosen) {
+    return [context.tr(AppStrings.nlJoiningAs)];
+  }
   final password = cubit.registerPasswordController.text;
   if (!cubit.hasDynamicRegistrationForm) {
     return [
@@ -600,11 +604,12 @@ class NLRegisterStep2 extends StatelessWidget {
           style: type.label.copyWith(color: c.text),
         ),
         const SizedBox(height: 6),
-        NLSegmented(
+        NLAccountTypeChoice(
           key: const ValueKey('nl-register-user-type'),
-          options: [memberLabel, researchLabel],
-          selected: cubit.isMedicalStatistics ? 1 : 0,
-          onSelect: (i) => cubit.toggleMedicalStatistics(i == 1),
+          doctorLabel: researchLabel,
+          memberLabel: memberLabel,
+          isDoctor: cubit.accountTypeChosen ? cubit.isMedicalStatistics : null,
+          onSelect: cubit.toggleMedicalStatistics,
         ),
         AnimatedSize(
           duration: NewLookMetrics.reduceMotion(context)
@@ -612,7 +617,9 @@ class NLRegisterStep2 extends StatelessWidget {
               : NewLookMetrics.page,
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
-          child: cubit.hasDynamicRegistrationForm
+          child: !cubit.accountTypeChosen
+              ? const SizedBox(width: double.infinity)
+              : cubit.hasDynamicRegistrationForm
               ? _dynamic(context, lang)
               : _legacy(context),
         ),

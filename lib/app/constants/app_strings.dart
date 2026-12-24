@@ -214,6 +214,8 @@ class AppStrings {
   static const String settingsAndMore = 'Settings & more';
   static const String settingsAndMoreSubtitle =
       'Calculator, analytics, privacy...';
+  static const String settingsAndMoreCommunitySubtitle =
+      'Calculator, language, privacy...';
   static const String settingsAndMoreHeaderSubtitle =
       'Tools, privacy, support, and preferences';
   static const String clinicalTools = 'Clinical tools';
@@ -812,8 +814,8 @@ class AppStrings {
       'You don\'t have permission to reply on feeds.';
   static const String failedToStartAppleSignInPleaseTryAgain =
       'Failed to start Apple Sign-In. Please try again.';
-  static const String member = 'Member';
-  static const String researchMember = 'Research Member';
+  static const String member = 'Community only';
+  static const String researchMember = 'I follow patients';
   static const String yourOtherAnswer = 'Your other answer';
   static const String oldAnswer = 'Old Answer';
   static const String youDontHavePermissionToJoinGroups =
@@ -1210,6 +1212,10 @@ class AppStrings {
   static const String youreAllCaughtUp = "You're all caught up";
   static const String newActivityWillShowHere =
       'New activity from patients and community will show up here.';
+  static const String stayOnTopOfCommunity =
+      'Stay on top of the community and your chats.';
+  static const String newCommunityActivityWillShowHere =
+      'New activity from the community will show up here.';
   static const String congratulations = 'Congratulations!';
   static const String youHaveEarnedNewAchievement =
       'You have earned a new achievement!';
@@ -1673,7 +1679,7 @@ class AppStrings {
   static const String acceptLabel = 'Accept';
   static const String activityLabel = 'Activity';
   static const String whenLabel = 'When';
-  static const String forResearchMembersOnly = 'For research members only';
+  static const String forResearchMembersOnly = 'For doctors who follow patients';
 
   // EGYAKIN website links
   static const String egyakinWebsite = 'EGYAKIN website';

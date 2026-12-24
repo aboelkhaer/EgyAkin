@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'dart:async';
 
 import 'package:egy_akin/app/constants/app_strings.dart';
@@ -521,6 +522,8 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   );
 
   Widget? _research(BuildContext context, DoctorProfile p) {
+    // Numbers of patients: not for a community account.
+    if (signedInIsCommunityOnly()) return null;
     final research = p.research;
     return _section(
       context,

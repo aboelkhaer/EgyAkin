@@ -308,17 +308,17 @@ class PostCard extends StatelessWidget {
                                                 [
                                                   feed.doctor!.workingplace,
                                                   feed.doctor!.specialty,
-                                                  context.tr(AppStrings.member),
+                                                  context.tr(AppStrings.memberOfGroup),
                                                 ]
                                                     .map(
                                                         (e) => (e ?? '').trim())
                                                     .firstWhere(
                                                       (e) => e.isNotEmpty,
                                                       orElse: () => context.tr(
-                                                          AppStrings.member),
+                                                          AppStrings.memberOfGroup),
                                                     ),
                                               ) ??
-                                              context.tr(AppStrings.member),
+                                              context.tr(AppStrings.memberOfGroup),
                                           TimeAgoService.instance
                                               .formatTimeAgoFromString(
                                                   feed.createdAt.toString(),

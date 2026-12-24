@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/script_loader.dart';
@@ -194,14 +195,18 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           icon: Icons.delete_outline_rounded,
           counts: preview.removed,
         ),
-        const SizedBox(height: 12),
-        _part(
-          context,
-          title: AppStrings.deleteAccountStays,
-          text: AppStrings.deleteAccountStaysText,
-          icon: Icons.folder_shared_outlined,
-          counts: preview.kept,
-        ),
+        // A community account that never added a patient leaves none behind.
+        if (!signedInIsCommunityOnly() ||
+            preview.kept.values.any((count) => count > 0)) ...[
+          const SizedBox(height: 12),
+          _part(
+            context,
+            title: AppStrings.deleteAccountStays,
+            text: AppStrings.deleteAccountStaysText,
+            icon: Icons.folder_shared_outlined,
+            counts: preview.kept,
+          ),
+        ],
         const SizedBox(height: 20),
         if (preview.needsPassword) ...[
           NLTextField(

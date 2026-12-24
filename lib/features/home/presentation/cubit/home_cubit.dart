@@ -714,6 +714,9 @@ class HomeCubit extends SafeCubit<HomeState> {
             draftCount: homeData.draftCount ?? homeDataModel.draftCount,
             researchInsights:
                 homeData.researchInsights ?? homeDataModel.researchInsights,
+            limited: homeData.limited ?? homeDataModel.limited,
+            dataAssistant:
+                homeData.dataAssistant ?? homeDataModel.dataAssistant,
             data: homeData.data ?? homeDataModel.data,
           );
 

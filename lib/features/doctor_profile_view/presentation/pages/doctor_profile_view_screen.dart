@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';
@@ -57,10 +59,17 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
     }
   }
 
-  void _save(DoctorProfileViewCubit cubit) {
-    if (cubit.formKey.currentState?.validate() ?? false) {
-      cubit.updateDoctorProfile();
+  Future<void> _save(DoctorProfileViewCubit cubit) async {
+    if (!(cubit.formKey.currentState?.validate() ?? false)) return;
+    if (cubit.isMedicalStatistics != cubit.originalIsMedicalStatistics) {
+      final confirmed = await confirmAccountTypeChange(
+        context,
+        toDoctor: cubit.isMedicalStatistics,
+        cardStatus: resolveHomeCubit().homeDataModel.isSyndicateCardRequired,
+      );
+      if (!confirmed || !mounted) return;
     }
+    cubit.updateDoctorProfile();
   }
 
   /// Email verification replaces the whole stack with this page, so there
@@ -498,7 +507,10 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                   ),
                                 ],
                                 ],
-                                if (PatientApiSwitch.useV4) ...[
+                                // Centers, AI, templates and research are a
+                                // doctor's.
+                                if (PatientApiSwitch.useV4 &&
+                                    !signedInIsCommunityOnly()) ...[
                                   SizedBox(height: 10.h),
                                   NewLookTheme(
                                     child: ProfileCenterCard(

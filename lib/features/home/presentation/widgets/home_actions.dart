@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
 import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
@@ -19,6 +20,15 @@ abstract final class HomeActions {
   /// False with a message when the account may not add patients, so the
   /// button never does nothing.
   static bool canAddPatientOrExplain(BuildContext context) {
+    if (signedInIsLimited()) {
+      customSnackBar(
+        context: context,
+        message: context.tr(
+          'Your account is limited now, so you can\'t add patients. Contact us for help.',
+        ),
+      );
+      return false;
+    }
     if (PermissionHelper.canPermission(AppPermissions.addPatientInHome)) {
       return true;
     }

@@ -138,6 +138,9 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
   String? registerDoctorToken;
   bool inviteEmailLocked = false;
   bool isMedicalStatistics = false;
+
+  /// Nothing is chosen for the person: the form asks until one is picked.
+  bool accountTypeChosen = false;
   int registerErrorValid = 0;
 
   /// Cached `GET /registration/questions` schema (null while loading / missing).
@@ -152,6 +155,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
       isMedicalStatistics ? 'medical_statistics' : 'normal';
 
   void toggleMedicalStatistics(bool value) {
+    accountTypeChosen = true;
     isMedicalStatistics = value;
     registerValues['user_type'] = selectedUserType;
     // Clear dependent values that no longer apply to the new type.
@@ -276,6 +280,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
         break;
       case 'user_type':
         isMedicalStatistics = text == 'medical_statistics';
+        accountTypeChosen = true;
         break;
     }
   }

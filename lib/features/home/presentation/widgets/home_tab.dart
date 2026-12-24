@@ -1,3 +1,7 @@
+import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
+import 'package:egy_akin/features/v4_centers/presentation/assistant_home_section.dart';
+import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
+import 'package:egy_akin/features/home/presentation/widgets/account_notices.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -416,6 +420,42 @@ class _HomeTabState extends State<HomeTab> {
                 );
               }
 
+              // The team limited the account: said once, on Home.
+              final Widget? limitedNotice = homeData.limited == true
+                  ? Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: LimitedAccountNotice(
+                        onContact: () => navigatorKey.currentState
+                            ?.pushNamed(AppRoutes.contactUs),
+                      ),
+                    )
+                  : null;
+
+              // v4 only: a data assistant's Home is the cases they enter for
+              // their doctor, in place of a doctor's own numbers and lists.
+              final Widget? assistantHome = PatientApiSwitch.useV4 &&
+                      homeData.dataAssistant == true &&
+                      sl.isRegistered<CentersApi>() &&
+                      sl.isRegistered<PatientApiV4>()
+                  ? AssistantHomeSection(
+                      reloadOn: homeData,
+                      api: sl<CentersApi>(),
+                      loadCases: () async =>
+                          (await sl<PatientApiV4>().patients()).items,
+                      onOpen: (item) => HomeV4Navigation(
+                        homeCubit: homeCubit,
+                        doctor: currentDoctor,
+                        homeData: homeData,
+                      ).openFile(item.id),
+                      onNewPatient: () => _openAddPatient(
+                        context: context,
+                        currentDoctorModel: currentDoctor,
+                        homeData: homeData,
+                      ),
+                      onSeeAll: widget.cubit.jumpToPatientsTab,
+                    )
+                  : null;
+
               final topSections = <Widget>[
                 HomeSearchField(
                   isDark: isDarkMode,
@@ -427,6 +467,7 @@ class _HomeTabState extends State<HomeTab> {
                   },
                 ),
                 SizedBox(height: 12.h),
+                ?limitedNotice,
                 banners,
                 // v4 only: open snapshot studies (spec 5.1).
                 ?snapshotStudies,
@@ -434,6 +475,7 @@ class _HomeTabState extends State<HomeTab> {
               ];
 
               final mainSections = <Widget>[
+                if (assistantHome != null) assistantHome else ...[
                 HomeStatsSection(
                   isDark: isDarkMode,
                   // Main counts from root home payload.
@@ -560,6 +602,7 @@ class _HomeTabState extends State<HomeTab> {
                   onOutcomeTap: openOutcome,
                   onAddCommentTap: openComments,
                 ),
+                ],
               ];
 
               final sideSections = <Widget>[
@@ -570,7 +613,8 @@ class _HomeTabState extends State<HomeTab> {
                   homeDataModel: homeData,
                   extraEntries: v4Entries,
                 ),
-                if (homeData.data?.weekRecap != null) ...[
+                if (assistantHome == null &&
+                    homeData.data?.weekRecap != null) ...[
                   SizedBox(height: 14.h),
                   HomeWeekSummarySection(
                     isDark: isDarkMode,
@@ -598,12 +642,15 @@ class _HomeTabState extends State<HomeTab> {
                       drafts: _draftsFor(homeData),
                       hasUnreadNotifications: homeCubit.isUnreadNotification ||
                           _parseHomeInt(homeData.unreadCount) > 0,
+                      ownHome: assistantHome,
                       banners: snapshotStudies == null &&
-                              weeklyChallenge == null
+                              weeklyChallenge == null &&
+                              limitedNotice == null
                           ? banners
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                ?limitedNotice,
                                 banners,
                                 ?snapshotStudies,
                                 ?weeklyChallenge,

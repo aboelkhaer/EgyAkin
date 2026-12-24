@@ -8,12 +8,16 @@ class DesktopHomeHeader extends StatelessWidget {
   const DesktopHomeHeader({
     super.key,
     required this.doctor,
+    required this.cardApproved,
     required this.hasUnreadNotifications,
     required this.onSearch,
     required this.onNotifications,
   });
 
   final DoctorModel doctor;
+
+  /// "Dr." only with an approved card, as everywhere else.
+  final bool cardApproved;
   final bool hasUnreadNotifications;
   final VoidCallback onSearch;
   final VoidCallback onNotifications;
@@ -28,7 +32,10 @@ class DesktopHomeHeader extends StatelessWidget {
           : AppStrings.goodEvening,
     );
     final name = doctor.firstName?.trim() ?? '';
-    return name.isEmpty ? greeting : context.tr('{greeting}, Dr. {name}')
+    return name.isEmpty ? greeting : context
+            .tr(
+              cardApproved ? '{greeting}, Dr. {name}' : '{greeting}, {name}',
+            )
             .replaceAll('{greeting}', greeting)
             .replaceAll('{name}', name);
   }

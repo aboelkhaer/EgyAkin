@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/notification/presentation/widgets/check_notification_type.dart';
@@ -44,9 +45,12 @@ class _DesktopNotificationsViewState extends State<DesktopNotificationsView> {
   bool _unreadOnly = false;
   NotificationCategory? _category;
 
-  static const _pillCategories = [
-    NotificationCategory.patients,
-    NotificationCategory.consultations,
+  /// A community account gets no notice about patients or consultations.
+  static List<NotificationCategory> get _pillCategories => [
+    if (!signedInIsCommunityOnly()) ...[
+      NotificationCategory.patients,
+      NotificationCategory.consultations,
+    ],
     NotificationCategory.community,
     NotificationCategory.groups,
     NotificationCategory.achievements,

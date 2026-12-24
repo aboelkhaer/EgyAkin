@@ -487,7 +487,10 @@ class _HomeScreenState extends State<HomeScreen>
                                   ) {
                                     _clampTabForCurrentNav(homeCubit);
 
-                                    if (homeCubit.shouldShowUpdateMessage) {
+                                    // It presents the patient file, which a
+                                    // community account doesn't have.
+                                    if (homeCubit.shouldShowUpdateMessage &&
+                                        !homeCubit.hideClinicalTabs) {
                                       showUpdateDialog(
                                         context: context,
                                         onDismissed: () {

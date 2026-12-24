@@ -55,6 +55,14 @@ mixin _$HomeModelResponse {
   @JsonKey(name: 'research_insights')
   ResearchInsightsModel? get researchInsights =>
       throw _privateConstructorUsedError;
+
+  /// v4: the team limited the account to reading its patients.
+  @JsonKey(fromJson: _flexibleBoolFromJson)
+  bool? get limited => throw _privateConstructorUsedError;
+
+  /// v4: enters cases for a supervising doctor.
+  @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+  bool? get dataAssistant => throw _privateConstructorUsedError;
   HomeDataModelResponse? get data => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -98,6 +106,9 @@ abstract class $HomeModelResponseCopyWith<$Res> {
       String? draftCount,
       @JsonKey(name: 'research_insights')
       ResearchInsightsModel? researchInsights,
+      @JsonKey(fromJson: _flexibleBoolFromJson) bool? limited,
+      @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+      bool? dataAssistant,
       HomeDataModelResponse? data});
 
   $ResearchInsightsModelCopyWith<$Res>? get researchInsights;
@@ -135,6 +146,8 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
     Object? pendingOutcomeCount = freezed,
     Object? draftCount = freezed,
     Object? researchInsights = freezed,
+    Object? limited = freezed,
+    Object? dataAssistant = freezed,
     Object? data = freezed,
   }) {
     return _then(_value.copyWith(
@@ -210,6 +223,14 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
           ? _value.researchInsights
           : researchInsights // ignore: cast_nullable_to_non_nullable
               as ResearchInsightsModel?,
+      limited: freezed == limited
+          ? _value.limited
+          : limited // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      dataAssistant: freezed == dataAssistant
+          ? _value.dataAssistant
+          : dataAssistant // ignore: cast_nullable_to_non_nullable
+              as bool?,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
@@ -280,6 +301,9 @@ abstract class _$$HomeModelResponseImplCopyWith<$Res>
       String? draftCount,
       @JsonKey(name: 'research_insights')
       ResearchInsightsModel? researchInsights,
+      @JsonKey(fromJson: _flexibleBoolFromJson) bool? limited,
+      @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+      bool? dataAssistant,
       HomeDataModelResponse? data});
 
   @override
@@ -317,6 +341,8 @@ class __$$HomeModelResponseImplCopyWithImpl<$Res>
     Object? pendingOutcomeCount = freezed,
     Object? draftCount = freezed,
     Object? researchInsights = freezed,
+    Object? limited = freezed,
+    Object? dataAssistant = freezed,
     Object? data = freezed,
   }) {
     return _then(_$HomeModelResponseImpl(
@@ -392,6 +418,14 @@ class __$$HomeModelResponseImplCopyWithImpl<$Res>
           ? _value.researchInsights
           : researchInsights // ignore: cast_nullable_to_non_nullable
               as ResearchInsightsModel?,
+      limited: freezed == limited
+          ? _value.limited
+          : limited // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      dataAssistant: freezed == dataAssistant
+          ? _value.dataAssistant
+          : dataAssistant // ignore: cast_nullable_to_non_nullable
+              as bool?,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
@@ -430,6 +464,9 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
       @JsonKey(name: 'draft_count', fromJson: _flexibleStringFromJson)
       this.draftCount,
       @JsonKey(name: 'research_insights') this.researchInsights,
+      @JsonKey(fromJson: _flexibleBoolFromJson) this.limited,
+      @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+      this.dataAssistant,
       this.data});
 
   factory _$HomeModelResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -487,12 +524,22 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
   @override
   @JsonKey(name: 'research_insights')
   final ResearchInsightsModel? researchInsights;
+
+  /// v4: the team limited the account to reading its patients.
+  @override
+  @JsonKey(fromJson: _flexibleBoolFromJson)
+  final bool? limited;
+
+  /// v4: enters cases for a supervising doctor.
+  @override
+  @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+  final bool? dataAssistant;
   @override
   final HomeDataModelResponse? data;
 
   @override
   String toString() {
-    return 'HomeModelResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, appUpdateMessage: $appUpdateMessage, doctorPatientCount: $doctorPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, isUserBlocked: $isUserBlocked, postsCount: $postsCount, savedPosts: $savedPosts, markedPatientsCount: $markedPatientsCount, pendingOutcomeCount: $pendingOutcomeCount, draftCount: $draftCount, researchInsights: $researchInsights, data: $data)';
+    return 'HomeModelResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, appUpdateMessage: $appUpdateMessage, doctorPatientCount: $doctorPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, isUserBlocked: $isUserBlocked, postsCount: $postsCount, savedPosts: $savedPosts, markedPatientsCount: $markedPatientsCount, pendingOutcomeCount: $pendingOutcomeCount, draftCount: $draftCount, researchInsights: $researchInsights, limited: $limited, dataAssistant: $dataAssistant, data: $data)';
   }
 
   @override
@@ -535,6 +582,9 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
                 other.draftCount == draftCount) &&
             (identical(other.researchInsights, researchInsights) ||
                 other.researchInsights == researchInsights) &&
+            (identical(other.limited, limited) || other.limited == limited) &&
+            (identical(other.dataAssistant, dataAssistant) ||
+                other.dataAssistant == dataAssistant) &&
             (identical(other.data, data) || other.data == data));
   }
 
@@ -560,6 +610,8 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
         pendingOutcomeCount,
         draftCount,
         researchInsights,
+        limited,
+        dataAssistant,
         data
       ]);
 
@@ -608,6 +660,9 @@ abstract class _HomeModelResponse implements HomeModelResponse {
       final String? draftCount,
       @JsonKey(name: 'research_insights')
       final ResearchInsightsModel? researchInsights,
+      @JsonKey(fromJson: _flexibleBoolFromJson) final bool? limited,
+      @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+      final bool? dataAssistant,
       final HomeDataModelResponse? data}) = _$HomeModelResponseImpl;
 
   factory _HomeModelResponse.fromJson(Map<String, dynamic> json) =
@@ -665,6 +720,16 @@ abstract class _HomeModelResponse implements HomeModelResponse {
   @override
   @JsonKey(name: 'research_insights')
   ResearchInsightsModel? get researchInsights;
+  @override
+
+  /// v4: the team limited the account to reading its patients.
+  @JsonKey(fromJson: _flexibleBoolFromJson)
+  bool? get limited;
+  @override
+
+  /// v4: enters cases for a supervising doctor.
+  @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+  bool? get dataAssistant;
   @override
   HomeDataModelResponse? get data;
   @override

@@ -486,9 +486,13 @@ class CareTeamCard extends StatelessWidget {
                 ),
               ),
               label: m.name,
-              detail: m.isOwner
-                  ? context.tr('Owner')
-                  : context.tr('Contributor'),
+              detail: context.tr(
+                m.isOwner
+                    ? 'Owner'
+                    : m.isAssistant
+                    ? 'Data assistant'
+                    : 'Contributor',
+              ),
             ),
           if (o.consentGiven != null)
             _Row(

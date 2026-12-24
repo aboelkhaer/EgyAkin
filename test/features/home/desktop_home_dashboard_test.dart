@@ -72,7 +72,11 @@ class _Log {
       );
 }
 
-Future<_Log> _pump(WidgetTester tester, {double width = 1440}) async {
+Future<_Log> _pump(
+  WidgetTester tester, {
+  double width = 1440,
+  Widget? ownHome,
+}) async {
   tester.view.physicalSize = Size(width, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -91,6 +95,7 @@ Future<_Log> _pump(WidgetTester tester, {double width = 1440}) async {
               banners: const SizedBox(),
               adminSection: const SizedBox(),
               actions: log.actions,
+              ownHome: ownHome,
             ),
           ),
         ),
@@ -117,6 +122,17 @@ void main() {
     expect(find.text('340'), findsNothing);
     expect(find.textContaining('All patients'), findsNothing);
     expect(find.textContaining('340'), findsNothing);
+  });
+
+  testWidgets('a data assistant gets their own Home, not a doctor’s zeros', (
+    tester,
+  ) async {
+    await _pump(tester, ownHome: const Text('cases to enter'));
+    expect(find.text('cases to enter'), findsOneWidget);
+    expect(find.byType(AppKpiTile), findsNothing);
+    expect(find.byType(DesktopPatientsTable), findsNothing);
+    expect(find.byType(DesktopWeekCard), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('KPI tiles show the home counts and weekly gains', (

@@ -165,12 +165,16 @@ class CareMember {
     required this.name,
     this.image,
     this.isOwner = false,
+    this.isAssistant = false,
   });
 
   final String id;
   final String name;
   final String? image;
   final bool isOwner;
+
+  /// Enters data for the owner.
+  final bool isAssistant;
 
   static CareMember? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -182,6 +186,7 @@ class CareMember {
       name: name,
       image: _str(raw['image']),
       isOwner: raw['role'] == 'owner',
+      isAssistant: raw['role'] == 'assistant',
     );
   }
 }

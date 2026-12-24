@@ -74,6 +74,13 @@ class HomeModelResponse with _$HomeModelResponse {
     @JsonKey(name: 'draft_count', fromJson: _flexibleStringFromJson)
     String? draftCount,
     @JsonKey(name: 'research_insights') ResearchInsightsModel? researchInsights,
+
+    /// v4: the team limited the account to reading its patients.
+    @JsonKey(fromJson: _flexibleBoolFromJson) bool? limited,
+
+    /// v4: enters cases for a supervising doctor.
+    @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
+    bool? dataAssistant,
     HomeDataModelResponse? data,
   }) = _HomeModelResponse;
   factory HomeModelResponse.fromJson(Map<String, dynamic> json) =>

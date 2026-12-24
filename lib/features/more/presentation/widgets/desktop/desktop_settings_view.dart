@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
 
@@ -90,7 +91,9 @@ class DesktopSettingsView extends StatelessWidget {
             subtitle: context.tr(AppStrings.clinicalTools),
             onTap: onCalculators!,
           ),
-        SettingsRow(
+        // Numbers of patients: not for a community account.
+        if (!signedInIsCommunityOnly())
+          SettingsRow(
           color: const Color(0xFFD2566A),
           icon: Icons.analytics_outlined,
           title: context.tr(AppStrings.analytics),

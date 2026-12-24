@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'dart:convert';
@@ -272,15 +273,19 @@ class _MoreScreenState extends State<MoreScreen> {
                               ),
                             ),
                           ],
-                          _MoreDivider(isDark: isDark),
-                          _MoreTile(
-                            isDark: isDark,
-                            iconBg: const Color(0xFFD2566A),
-                            icon: Icons.analytics_outlined,
-                            title: context.tr(AppStrings.analytics),
-                            subtitle: context.tr(AppStrings.insightsAndReports),
-                            onTap: () => _openAnalytics(context, isDark),
-                          ),
+                          // Numbers of patients: not for a community account.
+                          if (!signedInIsCommunityOnly()) ...[
+                            _MoreDivider(isDark: isDark),
+                            _MoreTile(
+                              isDark: isDark,
+                              iconBg: const Color(0xFFD2566A),
+                              icon: Icons.analytics_outlined,
+                              title: context.tr(AppStrings.analytics),
+                              subtitle:
+                                  context.tr(AppStrings.insightsAndReports),
+                              onTap: () => _openAnalytics(context, isDark),
+                            ),
+                          ],
                         ],
                       ),
                       SizedBox(height: 12.h),

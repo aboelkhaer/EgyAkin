@@ -58,7 +58,8 @@ class _AssistantBannerState extends State<AssistantBanner> {
       kind: NLNoticeKind.info,
       icon: Icons.badge_outlined,
       text: context
-          .tr('You enter data for Dr. {name}')
+          // The server's name already carries "Dr.".
+          .tr('You enter data for {name}')
           .replaceAll('{name}', supervisor.name),
     );
   }
@@ -97,6 +98,25 @@ class _SupervisorPickerState extends State<SupervisorPicker> {
   v4.SupervisorDoctor? _selected;
   bool _saving = false;
   String? _error;
+
+  /// Supervisors are looked up in the assistant's own centers, so without
+  /// one every search is empty. Only a lead's invite adds an assistant.
+  bool _noCenter = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.api
+        .myCenters()
+        .then((mine) {
+          if (mounted) {
+            setState(
+              () => _noCenter = mine.main == null && mine.centers.isEmpty,
+            );
+          }
+        })
+        .catchError((Object _) {});
+  }
 
   @override
   void dispose() {
@@ -178,11 +198,22 @@ class _SupervisorPickerState extends State<SupervisorPicker> {
           const SizedBox(height: 4),
           Text(
             context.tr(
-              'Cases you enter belong to this doctor. You never see the patient’s identity.',
+              'Cases you enter belong to this doctor. Names are hidden from you after the file is saved.',
             ),
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 12),
+          if (_noCenter) ...[
+            NLNotice(
+              key: const ValueKey('supervisor-no-center'),
+              kind: NLNoticeKind.warning,
+              icon: Icons.local_hospital_outlined,
+              text: context.tr(
+                'You are not in a center yet. Ask the lead of your center for an invite link: its doctors show here after you join.',
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           NLTextField(
             key: const ValueKey('supervisor-search'),
             label: context.tr('Search doctors in your center'),
@@ -201,7 +232,10 @@ class _SupervisorPickerState extends State<SupervisorPicker> {
                 : null,
           ),
           const SizedBox(height: 8),
-          if (!_searching && _query.length >= 2 && _results.isEmpty)
+          if (!_searching &&
+              !_noCenter &&
+              _query.length >= 2 &&
+              _results.isEmpty)
             Padding(
               key: const ValueKey('supervisor-none'),
               padding: const EdgeInsets.symmetric(vertical: 8),

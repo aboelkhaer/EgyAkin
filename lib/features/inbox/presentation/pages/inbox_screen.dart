@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/chat/data/services/chat_archive_prefs.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -689,7 +690,8 @@ class _InboxScreenState extends State<InboxScreen> {
                   },
                 ),
                 pill(InboxFilter.doctors, context.tr(AppStrings.individual)),
-                pill(
+                if (!signedInIsCommunityOnly())
+                  pill(
                   InboxFilter.patients,
                   inboxCubit.filterTitleFor(
                     InboxFilter.patients,
@@ -1049,22 +1051,24 @@ class _InboxScreenState extends State<InboxScreen> {
                                                 inboxCubit.changeFilter(
                                                     InboxFilter.doctors),
                                           ),
-                                          SizedBox(width: 8.w),
-                                          _FilterChip(
-                                            label: inboxCubit.filterTitleFor(
-                                              InboxFilter.patients,
-                                              context.tr(AppStrings.patients),
+                                          if (!signedInIsCommunityOnly()) ...[
+                                            SizedBox(width: 8.w),
+                                            _FilterChip(
+                                              label: inboxCubit.filterTitleFor(
+                                                InboxFilter.patients,
+                                                context.tr(AppStrings.patients),
+                                              ),
+                                              count: inboxCubit.countFor(
+                                                  InboxFilter.patients),
+                                              selected: filter ==
+                                                  InboxFilter.patients,
+                                              isDark: isDark,
+                                              primary: primary,
+                                              onTap: () =>
+                                                  inboxCubit.changeFilter(
+                                                      InboxFilter.patients),
                                             ),
-                                            count: inboxCubit
-                                                .countFor(InboxFilter.patients),
-                                            selected:
-                                                filter == InboxFilter.patients,
-                                            isDark: isDark,
-                                            primary: primary,
-                                            onTap: () =>
-                                                inboxCubit.changeFilter(
-                                                    InboxFilter.patients),
-                                          ),
+                                          ],
                                           SizedBox(width: 8.w),
                                           _FilterChip(
                                             label: inboxCubit.filterTitleFor(

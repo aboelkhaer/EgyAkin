@@ -33,6 +33,8 @@ _$HomeModelResponseImpl _$$HomeModelResponseImplFromJson(
           ? null
           : ResearchInsightsModel.fromJson(
               json['research_insights'] as Map<String, dynamic>),
+      limited: _flexibleBoolFromJson(json['limited']),
+      dataAssistant: _flexibleBoolFromJson(json['data_assistant']),
       data: json['data'] == null
           ? null
           : HomeDataModelResponse.fromJson(
@@ -60,6 +62,8 @@ Map<String, dynamic> _$$HomeModelResponseImplToJson(
       'pending_outcome_count': instance.pendingOutcomeCount,
       'draft_count': instance.draftCount,
       'research_insights': instance.researchInsights,
+      'limited': instance.limited,
+      'data_assistant': instance.dataAssistant,
       'data': instance.data,
     };
 

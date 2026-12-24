@@ -32,11 +32,16 @@ class DesktopHomeDashboard extends StatelessWidget {
     required this.adminSection,
     required this.actions,
     this.toolsRow,
+    this.ownHome,
   });
 
   /// v4 Tools entries as a row above the attention list (P2-F6); null on
   /// v3, so nothing changes there.
   final Widget? toolsRow;
+
+  /// A data assistant's Home, in place of the KPIs, the lists and the side
+  /// cards of a doctor.
+  final Widget? ownHome;
 
   final HomeModelResponse homeData;
   final DoctorModel doctor;
@@ -114,12 +119,22 @@ class DesktopHomeDashboard extends StatelessWidget {
                 children: [
                   DesktopHomeHeader(
                     doctor: doctor,
+                    cardApproved: isVerifiedUser(
+                      homeData.isSyndicateCardRequired,
+                    ),
                     hasUnreadNotifications: hasUnreadNotifications,
                     onSearch: actions.onSearch,
                     onNotifications: actions.onNotifications,
                   ),
                   const SizedBox(height: AppSpace.xl),
                   banners,
+                  if (ownHome != null) ...[
+                    if (toolsRow != null) ...[
+                      toolsRow!,
+                      const SizedBox(height: AppSpace.xl),
+                    ],
+                    ownHome!,
+                  ] else ...[
                   DesktopHomeKpis(
                     myPatients: _parseInt(homeData.doctorPatientCount),
                     myPatientsAdded: recap?.patientsAdded ?? 0,
@@ -166,6 +181,7 @@ class DesktopHomeDashboard extends StatelessWidget {
                       const SizedBox(height: AppSpace.xl),
                       ...spaced(rest),
                     ],
+                  ],
                   ],
                 ],
               );

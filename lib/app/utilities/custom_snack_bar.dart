@@ -67,7 +67,11 @@ OverlayEntry? _desktopToast;
 /// Desktop: a toast at the bottom start corner of the window, 360 to 480px
 /// wide, for 4 seconds. A new one replaces the one showing.
 void _showDesktopToast(BuildContext context, String message) {
-  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  // The navigator's own context (a button of the sidebar) has no overlay
+  // above it: the toast goes to the navigator's overlay then.
+  final overlay =
+      Overlay.maybeOf(context, rootOverlay: true) ??
+      navigatorKey.currentState?.overlay;
   if (overlay == null) return;
   _desktopToast?.remove();
   final okLabel = context.tr(AppStrings.ok);

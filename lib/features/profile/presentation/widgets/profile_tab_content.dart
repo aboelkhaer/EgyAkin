@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 
@@ -616,7 +617,10 @@ class ProfileTabContent extends StatelessWidget {
         icon: Icons.tune_rounded,
         iconBg: const Color(0xFFD2566A),
         title: context.tr(AppStrings.settingsAndMore),
-        subtitle: context.tr(AppStrings.settingsAndMoreSubtitle),
+        // A community account has no Analytics.
+        subtitle: context.tr(signedInIsCommunityOnly()
+            ? AppStrings.settingsAndMoreCommunitySubtitle
+            : AppStrings.settingsAndMoreSubtitle),
         onTap: () {
           // Pushed routes sit under the root navigator, so they do not
           // inherit Profile/Home providers — pass HomeCubit explicitly.

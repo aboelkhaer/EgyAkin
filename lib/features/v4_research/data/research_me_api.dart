@@ -15,6 +15,21 @@ const kNotificationCategories = <(String key, String label)>[
   ('achievements', 'Achievements'),
 ];
 
+/// Categories about patients or studies, which a community account never gets.
+const _doctorCategories = {
+  'monthly_report',
+  'data_queries',
+  'study_updates',
+  'consultations',
+};
+
+List<(String key, String label)> notificationCategoriesFor({
+  required bool communityOnly,
+}) => [
+  for (final category in kNotificationCategories)
+    if (!communityOnly || !_doctorCategories.contains(category.$1)) category,
+];
+
 const kNotificationChannels = ['push', 'email'];
 
 /// What the doctor turned on, per category and channel. Missing = on.
