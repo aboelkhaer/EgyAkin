@@ -59,6 +59,7 @@ import '../data/patient_file_repository.dart';
 import '../domain/patient_overview.dart';
 import '../domain/patient_summary.dart';
 import 'widgets/attention_card.dart';
+import 'widgets/header_layout.dart';
 import 'widgets/summary_cards.dart';
 import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
@@ -492,14 +493,13 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             },
           )
         : null;
-    if (pending == null && kept == null) return assistant;
+    if (pending == null && kept == null && assistant == null) return null;
+    // Each of them is empty most of the time, and then takes no room.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?kept,
-        ?assistant,
-        if (assistant != null && pending != null) const SizedBox(height: 8),
-        ?pending,
+        for (final banner in [?kept, ?assistant, ?pending])
+          GapAbove(gap: 12, child: banner),
       ],
     );
   }

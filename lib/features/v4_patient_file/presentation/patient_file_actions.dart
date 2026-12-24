@@ -1,6 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/marked_patients/presentation/cubit/marked_patients_cubit.dart';
 import 'package:egy_akin/features/patient_sections/domain/usecases/make_mark_patient_usecase.dart';
@@ -13,6 +14,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 
 import '../../../exports.dart';
 import '../domain/patient_overview.dart';
+import 'widgets/patient_panel_parts.dart';
 
 /// What the patient file offers besides its data: ask a doctor, ask AI,
 /// case chat, mark, delete. A null callback hides its button.
@@ -289,87 +291,124 @@ Future<void> deletePatientFile(
   }
 }
 
-/// Ask a doctor · Ask AI · Case chat, under the file's header.
+/// Ask a doctor · Ask AI · Case chat · Discuss, on the dark panel of the
+/// file's header: buttons in two columns on the desktop, a row of tiles on
+/// the phone.
 class PatientFileActionsRow extends StatelessWidget {
-  const PatientFileActionsRow({super.key, required this.actions});
+  const PatientFileActionsRow({
+    super.key,
+    required this.actions,
+    this.wide = false,
+    this.short = false,
+  });
 
   final PatientFileActions actions;
+  final bool wide;
+
+  /// Desktop buttons with the tiles' short labels, for a small window.
+  final bool short;
+
+  static const _gap = 8.0;
 
   @override
   Widget build(BuildContext context) {
     final a = actions;
-    Widget button(String key, IconData icon, String label, VoidCallback onTap) {
-      final c = context.nl;
-      return Semantics(
-        button: true,
-        label: context.tr(label),
-        excludeSemantics: true,
-        child: Material(
-          color: c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            side: BorderSide(color: c.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: ValueKey(key),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 18, color: c.accent),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      context.tr(label),
-                      style: context.nlType.small.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                    ),
-                  ),
-                ],
+    // `short` is the phone tile's label; screen readers get the full one.
+    final all = [
+      if (a.onAskDoctor case final tap?)
+        (
+          key: 'patient-action-ask-doctor',
+          icon: Icons.medical_services_outlined,
+          label: AppStrings.askADoctor,
+          short: 'Ask doctor',
+          tap: tap,
+        ),
+      if (a.onAskAi case final tap?)
+        (
+          key: 'patient-action-ask-ai',
+          icon: Icons.auto_awesome_outlined,
+          label: AppStrings.askAi,
+          short: 'Ask AI (short)',
+          tap: tap,
+        ),
+      if (a.onCaseChat case final tap?)
+        (
+          key: 'patient-action-case-chat',
+          icon: Icons.chat_bubble_outline_rounded,
+          label: AppStrings.caseChat,
+          short: AppStrings.caseChat,
+          tap: tap,
+        ),
+      if (a.onDiscussCase case final tap?)
+        (
+          key: 'patient-action-discuss-case',
+          icon: Icons.forum_outlined,
+          label: 'Discuss in community',
+          short: 'Discuss',
+          tap: tap,
+        ),
+    ];
+    if (all.isEmpty) return const SizedBox.shrink();
+
+    if (!wide && all.length > 1) {
+      return IntrinsicHeight(
+        key: const ValueKey('patient-file-actions'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, x) in all.indexed) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              Expanded(
+                child: PanelTile(
+                  key: ValueKey(x.key),
+                  icon: x.icon,
+                  label: context.tr(x.short),
+                  semanticLabel: context.tr(x.label),
+                  onPressed: x.tap,
+                ),
               ),
-            ),
-          ),
+            ],
+          ],
         ),
       );
     }
 
-    return Wrap(
+    final buttons = [
+      for (final x in all)
+        PanelButton(
+          key: ValueKey(x.key),
+          icon: x.icon,
+          label: context.tr(wide && short ? x.short : x.label),
+          semanticLabel: context.tr(x.label),
+          onPressed: x.tap,
+        ),
+    ];
+    if (!wide) {
+      return KeyedSubtree(
+        key: const ValueKey('patient-file-actions'),
+        child: buttons.single,
+      );
+    }
+    const columns = 2;
+    return Table(
       key: const ValueKey('patient-file-actions'),
-      spacing: 8,
-      runSpacing: 8,
+      defaultColumnWidth: const IntrinsicColumnWidth(),
       children: [
-        if (a.onAskDoctor != null)
-          button(
-            'patient-action-ask-doctor',
-            Icons.medical_services_outlined,
-            AppStrings.askADoctor,
-            a.onAskDoctor!,
-          ),
-        if (a.onAskAi != null)
-          button(
-            'patient-action-ask-ai',
-            Icons.auto_awesome_outlined,
-            AppStrings.askAi,
-            a.onAskAi!,
-          ),
-        if (a.onCaseChat != null)
-          button(
-            'patient-action-case-chat',
-            Icons.chat_bubble_outline_rounded,
-            AppStrings.caseChat,
-            a.onCaseChat!,
-          ),
-        if (a.onDiscussCase != null)
-          button(
-            'patient-action-discuss-case',
-            Icons.forum_outlined,
-            'Discuss in community',
-            a.onDiscussCase!,
+        for (var row = 0; row < buttons.length; row += columns)
+          TableRow(
+            children: [
+              for (var i = row; i < math.min(row + columns, all.length); i++)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: i > row ? _gap : 0,
+                    top: row > 0 ? _gap : 0,
+                  ),
+                  child: buttons[i],
+                ),
+              // Every row of a table has the same number of cells.
+              if (all.length > columns && row + columns > all.length)
+                const SizedBox.shrink(),
+            ],
           ),
       ],
     );

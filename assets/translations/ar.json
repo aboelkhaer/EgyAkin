@@ -2558,5 +2558,15 @@
   "Enter the full number ({count} digits). You typed {typed}.": "اكتب الرقم كاملًا ({count} خانة). المكتوب {typed}.",
   "This number is too short. It has at least {count} digits.": "الرقم قصير. الحد الأدنى لعدد الخانات: {count}.",
   "This number is not correct. Check it.": "الرقم غير صحيح. راجعه.",
-  "A correct phone": "رقم هاتف صحيح"
+  "A correct phone": "رقم هاتف صحيح",
+  "Last eGFR": "آخر eGFR",
+  "No eGFR yet": "لا يوجد eGFR بعد",
+  "Data complete": "اكتمال البيانات",
+  "Nothing missing": "لا شيء ناقص",
+  "View only": "للعرض فقط",
+  "Case owner": "صاحب الحالة",
+  "yesterday": "أمس",
+  "Ask doctor": "اسأل طبيبًا",
+  "Ask AI (short)": "اسأل AI",
+  "Discuss": "ناقش"
 }

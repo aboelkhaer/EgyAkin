@@ -584,6 +584,7 @@ void main() {
       matching: find.text('Calculators'),
     );
     await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
     await tester.tap(link);
     expect(opened, 1);
   }, variant: desktopWidths);

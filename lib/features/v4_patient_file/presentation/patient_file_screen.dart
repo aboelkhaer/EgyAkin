@@ -9,6 +9,7 @@ import 'attention_cubit.dart';
 import 'patient_file_actions.dart';
 import 'patient_file_cubit.dart';
 import 'widgets/attention_card.dart';
+import 'widgets/header_layout.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/patient_file_header.dart';
 import 'widgets/summary_cards.dart';
@@ -168,14 +169,14 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
 
   bool _tracked = false;
 
-  /// Desktop: the header's name is scrolled away, so the top bar shows it.
+  /// The header's first row is scrolled away, so the slim bar shows the name
+  /// and the buttons.
   bool _scrolled = false;
 
-  bool _onScroll(ScrollNotification n) {
-    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final scrolled = n.metrics.pixels > 48;
+  void _onScroll(ScrollMetrics metrics, int depth, {required bool wide}) {
+    if (depth != 0 || metrics.axis != Axis.vertical) return;
+    final scrolled = metrics.pixels > (wide ? 48 : 16);
     if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
-    return false;
   }
 
   bool _addDataDismissed = false;
@@ -238,54 +239,63 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
       backgroundColor: c.background,
       body: SafeArea(
+        top: false,
         bottom: false,
-        child: BlocConsumer<PatientFileCubit, PatientFileState>(
-          listener: (context, state) {
-            if (state is PatientFileReady) _trackOpened(state.overview);
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= PatientFileScreen.wideWidth;
+            // Phone: the dark header goes up behind the status bar.
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: c.isDark || !wide
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (top > 0)
+                    ColoredBox(
+                      color: wide ? c.background : c.panel,
+                      child: SizedBox(height: top),
+                    ),
+                  Expanded(child: _file(wide)),
+                ],
+              ),
+            );
           },
-          builder: (context, state) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _TopBar(
-                review: state is PatientFileReady && state.overview.canEdit
-                    ? state.overview.mainEpisode
-                    : null,
-                onReview: widget.onReview,
-                onAddData: state is PatientFileReady
-                    ? _addDataFor(state.overview)
-                    : null,
-                actions: state is PatientFileReady
-                    ? widget.actions?.call(state.overview)
-                    : null,
-                title: _scrolled && state is PatientFileReady
-                    ? PatientFileHeader.nameOf(context, state.overview)
-                    : null,
-              ),
-              Expanded(
-                child: switch (state) {
-                  PatientFileLoading() => const _Skeleton(
-                    key: ValueKey('patient-file-skeleton'),
-                  ),
-                  PatientFileFailed() => _Problem(
-                    onRetry: () => context.read<PatientFileCubit>().load(),
-                  ),
-                  PatientFileReady(
-                    :final overview,
-                    :final journey,
-                    :final summary,
-                  ) =>
-                    _body(context, overview, journey, summary),
-                },
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
+
+  Widget _file(bool wide) => BlocConsumer<PatientFileCubit, PatientFileState>(
+    listener: (context, state) {
+      if (state is PatientFileReady) _trackOpened(state.overview);
+    },
+    builder: (context, state) => switch (state) {
+      PatientFileReady(:final overview, :final journey, :final summary) =>
+        _body(context, overview, journey, summary, wide: wide),
+      PatientFileLoading() => _waiting(
+        wide,
+        const _Skeleton(key: ValueKey('patient-file-skeleton')),
+      ),
+      PatientFileFailed() => _waiting(
+        wide,
+        _Problem(onRetry: () => context.read<PatientFileCubit>().load()),
+      ),
+    },
+  );
+
+  Widget _waiting(bool wide, Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PatientFilePlainHeader(wide: wide),
+      Expanded(child: child),
+    ],
+  );
 
   ValueChanged<AddDataOption?>? _addDataFor(PatientOverview o) =>
       o.aiEntry && o.canEdit ? widget.onAddDataWith : null;
@@ -294,178 +304,203 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
     BuildContext context,
     PatientOverview o,
     List<JourneyItem> journey,
-    PatientSummary? summary,
-  ) {
+    PatientSummary? summary, {
+    required bool wide,
+  }) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final main = o.mainEpisode;
     final labels = [
       context.tr('Overview'),
       for (final t in widget.tabs) t.label,
     ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= PatientFileScreen.wideWidth;
-        final main = o.mainEpisode;
-        final actions = widget.actions?.call(o);
-        final top = <Widget>[
-          PatientFileHeader(overview: o),
-          if (actions != null && actions.hasButtons) ...[
-            const SizedBox(height: 12),
-            PatientFileActionsRow(actions: actions),
-          ],
-          if (widget.notice != null) ...[
-            const SizedBox(height: 12),
-            widget.notice!,
-          ],
-          if (widget.offerAddData &&
-              !_addDataDismissed &&
-              o.aiEntry &&
-              o.canEdit &&
-              widget.onAddData != null) ...[
-            const SizedBox(height: 12),
-            AddDataBanner(
-              onAddData: () {
-                setState(() => _addDataDismissed = true);
-                widget.onAddData!();
-              },
-              onDismiss: () => setState(() => _addDataDismissed = true),
-            ),
-          ],
-        ];
-        final tabs = labels.length > 1
-            ? NLTabs(labels: labels, selected: _tab, onSelect: _selectTab)
-            : null;
-        final content = _tab == 0
-            ? _Overview(
-                overview: o,
-                journey: journey,
-                summary: summary,
-                openToDo: _openToDo,
-                wide: wide,
-                screen: widget,
-                openEpisode: _openEpisode,
-                fillMissingOf: _fillMissing,
-                followUp: _followUp,
-                allLabs: _allLabs,
-              )
-            : widget.tabs[_tab - 1].builder(context);
+    final headerActions = PatientHeaderActions(
+      file: widget.actions?.call(o),
+      review: o.canEdit ? main : null,
+      onReview: widget.onReview,
+      onAddData: _addDataFor(o),
+    );
+    final header = PatientFileHeader(
+      overview: o,
+      wide: wide,
+      actions: headerActions,
+      covered: _scrolled,
+    );
+    final banners = <Widget>[
+      ?widget.notice,
+      if (widget.offerAddData &&
+          !_addDataDismissed &&
+          o.aiEntry &&
+          o.canEdit &&
+          widget.onAddData != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: AddDataBanner(
+            onAddData: () {
+              setState(() => _addDataDismissed = true);
+              widget.onAddData!();
+            },
+            onDismiss: () => setState(() => _addDataDismissed = true),
+          ),
+        ),
+    ];
+    final tabs = labels.length > 1
+        ? NLTabs(labels: labels, selected: _tab, onSelect: _selectTab)
+        : null;
+    final content = _tab == 0
+        ? _Overview(
+            overview: o,
+            journey: journey,
+            summary: summary,
+            openToDo: _openToDo,
+            wide: wide,
+            screen: widget,
+            openEpisode: _openEpisode,
+            fillMissingOf: _fillMissing,
+            followUp: _followUp,
+            allLabs: _allLabs,
+          )
+        : widget.tabs[_tab - 1].builder(context);
 
-        // Desktop: the file uses the page from the start edge, like the
-        // other desktop pages; the phone keeps it centred.
-        Widget page(List<Widget> children) => Align(
-          alignment: wide
-              ? AlignmentDirectional.topStart
-              : AlignmentDirectional.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: wide ? ContentWidth.dashboard : 1200,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+    final gutter = wide ? NLDesktopPageHeader.gutter : 16.0;
+    // Desktop: the file uses the page from the start edge, like the other
+    // desktop pages; the phone keeps it centred.
+    Widget page(List<Widget> children, {double top = 0, double bottom = 0}) =>
+        Padding(
+          padding: EdgeInsets.fromLTRB(gutter, top, gutter, bottom),
+          child: Align(
+            alignment: wide
+                ? AlignmentDirectional.topStart
+                : AlignmentDirectional.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: wide ? ContentWidth.dashboard : 1200,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: RefreshIndicator(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              // Phone: pulling the page down shows more of the dark header
+              // above it, not a light gap.
+              if (!wide && !_scrolled)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 160,
+                  child: ColoredBox(color: context.nl.panel),
+                ),
+              RefreshIndicator(
                 onRefresh: () => context.read<PatientFileCubit>().load(),
-                child: wide
-                    // Desktop: the tabs stay on screen while the file scrolls
-                    // (the name is in the top bar).
-                    ? NotificationListener<ScrollNotification>(
-                        onNotification: _onScroll,
-                        child: CustomScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(
-                                NLDesktopPageHeader.gutter,
-                                16,
-                                NLDesktopPageHeader.gutter,
-                                8,
-                              ),
-                              sliver: SliverToBoxAdapter(child: page(top)),
-                            ),
-                            if (tabs != null)
-                              PinnedHeaderSliver(
-                                child: ColoredBox(
-                                  color: context.nl.background,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: NLDesktopPageHeader.gutter,
-                                    ),
-                                    child: page([tabs]),
-                                  ),
+                child: NotificationListener<ScrollMetricsNotification>(
+                  // A shorter tab moves the page without a scroll.
+                  onNotification: (n) {
+                    _onScroll(n.metrics, n.depth, wide: wide);
+                    return false;
+                  },
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      _onScroll(n.metrics, n.depth, wide: wide);
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        // The name and the tabs stay on screen while the
+                        // file scrolls.
+                        SliverOverlayBar(
+                          child: _bar(context, o, headerActions, wide: wide),
+                        ),
+                        SliverToBoxAdapter(
+                          child: wide
+                              ? page([header, ...banners], top: 16, bottom: 8)
+                              : Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [header, page(banners)],
                                 ),
-                              ),
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(
-                                NLDesktopPageHeader.gutter,
-                                16,
-                                NLDesktopPageHeader.gutter,
-                                24,
-                              ),
-                              sliver: SliverToBoxAdapter(
-                                child: page([content]),
-                              ),
+                        ),
+                        if (tabs != null)
+                          PinnedHeaderSliver(
+                            child: ColoredBox(
+                              color: context.nl.background,
+                              child: page([tabs]),
                             ),
-                          ],
+                          ),
+                        SliverToBoxAdapter(
+                          child: page([content], top: 16, bottom: 24),
                         ),
-                      )
-                    : SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                        child: page([
-                          ...top,
-                          if (tabs != null) ...[
-                            const SizedBox(height: 16),
-                            tabs,
-                          ],
-                          const SizedBox(height: 16),
-                          content,
-                        ]),
-                      ),
-              ),
-            ),
-            if (!wide && o.canEdit && main != null && main.isOpen && _tab == 0)
-              Container(
-                padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
-                decoration: BoxDecoration(
-                  color: context.nl.surface,
-                  border: Border(top: BorderSide(color: context.nl.hairline)),
-                ),
-                child: Row(
-                  children: [
-                    if (_addDataFor(o) case final add?) ...[
-                      Expanded(
-                        child: NLSecondaryButton(
-                          key: const ValueKey('patient-file-add-data'),
-                          label: context.tr('Add data'),
-                          onPressed: () => add(null),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                    ],
-                    Expanded(
-                      flex: 2,
-                      child: NLPrimaryButton(
-                        key: const ValueKey('patient-file-review'),
-                        label: context
-                            .tr('Review {episode}')
-                            .replaceAll('{episode}', main.name),
-                        onPressed: () => widget.onReview(main),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+        if (!wide && o.canEdit && main != null && main.isOpen && _tab == 0)
+          Container(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottom),
+            decoration: BoxDecoration(
+              color: context.nl.surface,
+              border: Border(top: BorderSide(color: context.nl.hairline)),
+            ),
+            child: Row(
+              children: [
+                if (_addDataFor(o) case final add?) ...[
+                  Expanded(
+                    child: NLSecondaryButton(
+                      key: const ValueKey('patient-file-add-data'),
+                      label: context.tr('Add data'),
+                      onPressed: () => add(null),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: NLPrimaryButton(
+                    key: const ValueKey('patient-file-review'),
+                    label: context
+                        .tr('Review {episode}')
+                        .replaceAll('{episode}', main.name),
+                    onPressed: () => widget.onReview(main),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
+
+  Widget _bar(
+    BuildContext context,
+    PatientOverview o,
+    PatientHeaderActions actions, {
+    required bool wide,
+  }) => SizedBox(
+    height: PatientFileBar.heightOf(wide: wide),
+    child: IgnorePointer(
+      ignoring: !_scrolled,
+      child: AnimatedSwitcher(
+        duration: NewLookMetrics.reduceMotion(context)
+            ? Duration.zero
+            : NewLookMetrics.tap,
+        child: _scrolled
+            ? PatientFileBar(overview: o, wide: wide, actions: actions)
+            : const SizedBox.shrink(),
+      ),
+    ),
+  );
 }
 
 class _Overview extends StatelessWidget {
@@ -593,150 +628,6 @@ class _Overview extends StatelessWidget {
         else
           column([...left, ...right]),
       ],
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.review,
-    required this.onReview,
-    this.onAddData,
-    this.actions,
-    this.title,
-  });
-
-  final PatientFileActions? actions;
-
-  /// The patient's name, kept in view on desktop while the file scrolls.
-  final String? title;
-
-  final PatientEpisode? review;
-  final ValueChanged<PatientEpisode> onReview;
-  final ValueChanged<AddDataOption?>? onAddData;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final wide =
-        MediaQuery.sizeOf(context).width >= PatientFileScreen.wideWidth;
-    final episode = review;
-    // Desktop: the back button and title line up with the page under them.
-    return Container(
-      height: wide ? 72 : 56,
-      padding: EdgeInsetsDirectional.only(
-        start: wide ? NLDesktopPageHeader.gutter : 4,
-        end: wide ? NLDesktopPageHeader.gutter - 12 : 4,
-      ),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.hairline)),
-      ),
-      child: Row(
-        children: [
-          if (wide)
-            NLDesktopBackButton(
-              key: const ValueKey('patient-file-back'),
-              onPressed: () => Navigator.of(context).maybePop(),
-            )
-          else
-            IconButton(
-              key: const ValueKey('patient-file-back'),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(Icons.arrow_back_rounded, color: c.text),
-            ),
-          SizedBox(width: wide ? 16 : 4),
-          Expanded(
-            child: Text(
-              wide && title != null ? title! : context.tr('Patient file'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: wide
-                  ? context.nlType.heading2.copyWith(
-                      fontSize: 20,
-                      color: c.text,
-                    )
-                  : context.nlType.label.copyWith(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
-            ),
-          ),
-          if (wide && onAddData != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: IntrinsicWidth(
-                child: NLSecondaryButton(
-                  key: const ValueKey('patient-file-add-data'),
-                  label: context.tr('Add data'),
-                  height: NewLookMetrics.denseButtonHeight,
-                  fontSize: 14,
-                  onPressed: () => onAddData!(null),
-                ),
-              ),
-            ),
-          if (wide && episode != null && episode.isOpen)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: IntrinsicWidth(
-                child: NLSecondaryButton(
-                  key: const ValueKey('patient-file-review'),
-                  label: context
-                      .tr('Review {episode}')
-                      .replaceAll('{episode}', episode.name),
-                  height: NewLookMetrics.denseButtonHeight,
-                  fontSize: 14,
-                  onPressed: () => onReview(episode),
-                ),
-              ),
-            ),
-          if (actions?.onToggleMark case final toggle?)
-            IconButton(
-              key: const ValueKey('patient-action-mark'),
-              tooltip: context.tr(
-                actions!.marked
-                    ? AppStrings.unmarkPatient
-                    : AppStrings.markPatient,
-              ),
-              onPressed: toggle,
-              icon: Icon(
-                actions!.marked
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: actions!.marked ? c.accent : c.text,
-              ),
-            ),
-          if (actions?.onDelete case final delete?)
-            PopupMenuButton<String>(
-              key: const ValueKey('patient-action-more'),
-              tooltip: context.tr(AppStrings.moreActions),
-              color: c.surface,
-              icon: Icon(Icons.more_vert_rounded, color: c.text),
-              onSelected: (_) => delete(),
-              itemBuilder: (context) => [
-                PopupMenuItem<String>(
-                  key: const ValueKey('patient-action-delete'),
-                  value: 'delete',
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.delete_outline_rounded,
-                        size: 18,
-                        color: c.danger,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        context.tr(AppStrings.delete),
-                        style: context.nlType.body.copyWith(color: c.danger),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

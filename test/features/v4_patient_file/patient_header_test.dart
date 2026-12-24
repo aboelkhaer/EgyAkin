@@ -1,0 +1,270 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/v4_patient_file/data/patient_file_repository.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_overview.dart';
+import 'package:egy_akin/features/v4_patient_file/domain/patient_summary.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_actions.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_cubit.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_screen.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/header_layout.dart';
+import 'package:egy_akin/features/v4_patient_file/presentation/widgets/patient_file_header.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The contract's owner file, changed by [change].
+PatientOverview _overview([void Function(Map<String, dynamic> data)? change]) {
+  final body =
+      jsonDecode(
+            File(
+              'test/fixtures/api/v4/contract/patient-overview-owner.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+  change?.call(body['data'] as Map<String, dynamic>);
+  return PatientOverview.fromResponse(body);
+}
+
+class _Repo implements PatientFileRepository {
+  _Repo(this.patient);
+  final PatientOverview patient;
+
+  @override
+  Future<PatientOverview> overview(String patientId) async => patient;
+  @override
+  Future<List<JourneyItem>> journey(String patientId) async => const [];
+  @override
+  Future<PatientSummary> summary(String patientId) async =>
+      throw Exception('no summary');
+  @override
+  Future<List<PatientFileItem>> files(String patientId) async => const [];
+}
+
+/// Content widths: small and usual phone, small and usual desktop window.
+final _widths = ValueVariant<double>({320, 390, 932, 1192});
+
+bool get _wide => _widths.currentValue! >= PatientFileScreen.wideWidth;
+
+Finder _key(String k) => find.byKey(ValueKey(k));
+
+Finder _inside(String key, String text) =>
+    find.descendant(of: _key(key), matching: find.text(text));
+
+Future<void> _pump(
+  WidgetTester tester,
+  PatientOverview patient, {
+  PatientFileActions? actions,
+  ValueChanged<PatientEpisode>? onReview,
+  Widget? notice,
+  bool rtl = false,
+  double height = 800,
+}) async {
+  final size = Size(_widths.currentValue!, height);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+        BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+      ],
+      child: ScreenUtilInit(
+        designSize: responsiveDesignSize(size),
+        builder: (_, _) => MaterialApp(
+          builder: (context, child) => Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child!,
+          ),
+          home: BlocProvider(
+            create: (_) => PatientFileCubit(_Repo(patient), '45')..load(),
+            child: PatientFileScreen(
+              onReview: onReview ?? (_) {},
+              onFillMissing: (_) {},
+              onOpenEpisode: (_) {},
+              onAddDataWith: (_) {},
+              notice: notice,
+              actions: actions == null ? null : (_) => actions,
+              tabs: [
+                PatientFileTab(
+                  key: 'data',
+                  label: 'Data',
+                  builder: (_) => const SizedBox(height: 40),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+PatientFileActions _all(void Function(String) tapped) => PatientFileActions(
+  onAskDoctor: () => tapped('doctor'),
+  onAskAi: () => tapped('ai'),
+  onCaseChat: () => tapped('chat'),
+  onDiscussCase: () => tapped('discuss'),
+  onToggleMark: () => tapped('mark'),
+  onDelete: () => tapped('delete'),
+);
+
+Future<void> _scrollDown(WidgetTester tester) async {
+  await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('every action of the owner works, in both directions', (
+    tester,
+  ) async {
+    for (final rtl in [false, true]) {
+      final tapped = <String>[];
+      await _pump(tester, _overview(), actions: _all(tapped.add), rtl: rtl);
+      expect(tester.takeException(), isNull);
+      for (final (key, name) in [
+        ('patient-action-ask-doctor', 'doctor'),
+        ('patient-action-ask-ai', 'ai'),
+        ('patient-action-case-chat', 'chat'),
+        ('patient-action-discuss-case', 'discuss'),
+        ('patient-action-mark', 'mark'),
+      ]) {
+        await tester.tap(_key(key));
+        expect(tapped.last, name);
+      }
+    }
+  }, variant: _widths);
+
+  testWidgets('an odd number of actions fits too', (tester) async {
+    var chats = 0;
+    await _pump(
+      tester,
+      _overview(),
+      actions: PatientFileActions(
+        onAskDoctor: () {},
+        onAskAi: () {},
+        onCaseChat: () => chats++,
+      ),
+    );
+    await tester.tap(_key('patient-action-case-chat'));
+    expect(chats, 1);
+    expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('one registry says since when it is open', (tester) async {
+    await _pump(
+      tester,
+      _overview((d) => d['episodes'] = [(d['episodes'] as List).first]),
+    );
+    expect(_inside('summary-registry', 'CKD · G3b'), findsOneWidget);
+    expect(_inside('summary-registry', 'Since 2 Mar'), findsOneWidget);
+    expect(_inside('summary-completeness', '62%'), findsOneWidget);
+    expect(_inside('summary-completeness', '9 missing'), findsOneWidget);
+    expect(_key('summary-owner'), findsNothing);
+  }, variant: _widths);
+
+  testWidgets('a closed file: its state, view only, no Review', (tester) async {
+    await _pump(
+      tester,
+      _overview((d) {
+        d['episodes'] = [(d['episodes'] as List)[1]];
+        d['permissions'] = {'edit': false, 'delete': false};
+        d['is_owner'] = false;
+      }),
+    );
+    expect(_inside('summary-registry', 'Submitted · 20 Oct'), findsOneWidget);
+    expect(_key('patient-view-only'), findsOneWidget);
+    expect(_key('summary-completeness'), findsNothing);
+    expect(_key('patient-file-review'), findsNothing);
+    expect(_key('patient-file-add-data'), findsNothing);
+    expect(
+      find.descendant(
+        of: _key('patient-file-header'),
+        matching: find.byIcon(Icons.lock_outline_rounded),
+      ),
+      findsOneWidget,
+    );
+    // Whose case it is: in the header on the desktop, on the phone in the
+    // care team card.
+    expect(_key('summary-owner'), _wide ? findsOneWidget : findsNothing);
+  }, variant: _widths);
+
+  testWidgets('scrolled: the name, the buttons and the tabs stay on top', (
+    tester,
+  ) async {
+    PatientEpisode? reviewed;
+    final tapped = <String>[];
+    await _pump(
+      tester,
+      _overview(),
+      actions: _all(tapped.add),
+      onReview: (e) => reviewed = e,
+      // Low enough for the file to be longer than the window.
+      height: _wide ? 480 : 800,
+    );
+    expect(_key('patient-file-bar'), findsNothing);
+
+    await _scrollDown(tester);
+    final bar = tester.getRect(_key('patient-file-bar'));
+    expect(bar.top, 0);
+    expect(tester.getRect(find.byType(NLTabs)).top, bar.bottom);
+    expect(_inside('patient-file-bar', 'Ahmed Mostafa Ali'), findsOneWidget);
+    // One of each for the keyboard and screen readers, not two.
+    await tester.tap(_key('patient-action-mark'));
+    expect(tapped, ['mark']);
+    await tester.tap(_key('patient-file-review'));
+    expect(reviewed?.id, '7');
+
+    // Back at the top: the whole header again.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(_key('patient-file-bar'), findsNothing);
+    expect(tester.getRect(_key('patient-file-header')).top, _wide ? 16 : 0);
+    expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('an empty banner takes no room above the tabs', (tester) async {
+    double tabsTop() => tester.getRect(find.byType(NLTabs)).top;
+    await _pump(tester, _overview());
+    final without = tabsTop();
+    await _pump(
+      tester,
+      _overview(),
+      notice: const GapAbove(gap: 12, child: SizedBox.shrink()),
+    );
+    expect(tabsTop(), without);
+    await _pump(
+      tester,
+      _overview(),
+      notice: const GapAbove(gap: 12, child: SizedBox(height: 30)),
+    );
+    expect(tabsTop(), without + 42);
+  }, variant: _widths);
+
+  testWidgets('"Saved yesterday", never "1 days ago"', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      BlocProvider<LocalizationBloc>(
+        create: (_) => LocalizationBloc(),
+        child: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    expect(
+      savedAgo(
+        context,
+        yesterday,
+        now: DateTime(now.year, now.month, now.day, 12),
+      ),
+      'Saved yesterday',
+    );
+  });
+}

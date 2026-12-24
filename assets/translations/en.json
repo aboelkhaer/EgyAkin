@@ -2544,5 +2544,15 @@
   "Enter the full number ({count} digits). You typed {typed}.": "Enter the full number ({count} digits). You typed {typed}.",
   "This number is too short. It has at least {count} digits.": "This number is too short. It has at least {count} digits.",
   "This number is not correct. Check it.": "This number is not correct. Check it.",
-  "A correct phone": "A correct phone"
+  "A correct phone": "A correct phone",
+  "Last eGFR": "Last eGFR",
+  "No eGFR yet": "No eGFR yet",
+  "Data complete": "Data complete",
+  "Nothing missing": "Nothing missing",
+  "View only": "View only",
+  "Case owner": "Case owner",
+  "yesterday": "yesterday",
+  "Ask doctor": "Ask doctor",
+  "Ask AI (short)": "Ask AI",
+  "Discuss": "Discuss"
 }

@@ -133,6 +133,10 @@ Future<PatientFileCubit> _pump(
   return cubit;
 }
 
+/// [text] inside one fact of the header's summary.
+Finder _inFact(String key, String text) =>
+    find.descendant(of: find.byKey(ValueKey(key)), matching: find.text(text));
+
 void main() {
   testWidgets('starts on the tab in the address and tells of a change', (
     tester,
@@ -171,7 +175,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Ahmed Ali'), findsOneWidget);
-    expect(find.textContaining('eGFR 38.2'), findsOneWidget);
+    expect(_inFact('summary-egfr', '38.2'), findsOneWidget);
     expect(find.text('Penicillin allergy'), findsOneWidget);
     expect(find.text('AKI · Stage 2'), findsWidgets);
     expect(
@@ -197,13 +201,15 @@ void main() {
     expect(reviewed?.id, '7');
   }, variant: _looks);
 
-  testWidgets('early server: nulls and empties show safely, eGFR "—"', (
+  testWidgets('early server: nulls and empties show safely, no eGFR yet', (
     tester,
   ) async {
     await _pump(tester, _Repo('patient-overview-early.json'));
     expect(tester.takeException(), isNull);
     expect(find.text('Patient #46'), findsOneWidget);
-    expect(find.text('eGFR —'), findsOneWidget);
+    expect(_inFact('summary-egfr', '—'), findsOneWidget);
+    expect(_inFact('summary-egfr', 'No eGFR yet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('summary-completeness')), findsNothing);
     expect(find.text('No registry yet.'), findsOneWidget);
     expect(find.byKey(const ValueKey('overview-completeness')), findsNothing);
     expect(find.byKey(const ValueKey('overview-attention')), findsNothing);
@@ -282,6 +288,7 @@ void main() {
       onAllLabs: () => pushed++,
     );
     await tester.ensureVisible(find.text('All labs'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('All labs'));
     await tester.pumpAndSettle();
     expect(find.text('labs tab body'), findsOneWidget);
@@ -295,6 +302,7 @@ void main() {
       onAllLabs: () => pushed++,
     );
     await tester.ensureVisible(find.text('All labs'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('All labs'));
     await tester.pumpAndSettle();
     expect(pushed, 1);
