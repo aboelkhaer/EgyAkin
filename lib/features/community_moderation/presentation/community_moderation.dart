@@ -234,6 +234,8 @@ class PostModerationMenuButton extends StatelessWidget {
       );
     }
     return PopupMenuButton<String>(
+      // Over the home's bottom bar.
+      useRootNavigator: true,
       icon: Icon(Icons.more_vert, color: color),
       onSelected: onSelected,
       itemBuilder: (context) => moderationMenuItems(context, target),

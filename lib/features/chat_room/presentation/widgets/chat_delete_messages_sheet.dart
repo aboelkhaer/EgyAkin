@@ -23,6 +23,7 @@ Future<bool> showChatDeleteMessagesSheet({
   }
   final result = await showModalBottomSheet<bool>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withOpacity(0.55),

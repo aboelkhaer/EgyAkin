@@ -77,7 +77,11 @@ class _MoreScreenState extends State<MoreScreen> {
   /// Settings → Notifications (spec 5.9): only with the v4 patient API.
   VoidCallback? _notifications(BuildContext context) =>
       PatientApiSwitch.useV4 && sl.isRegistered<ResearchMeApi>()
-      ? () => Navigator.of(context).push(
+      // Phones: over the home's bottom bar, which would cover the last rows.
+      ? () => Navigator.of(
+          context,
+          rootNavigator: !context.isDesktopLayout,
+        ).push(
           MaterialPageRoute<void>(
             builder: (_) => NewLookTheme(
               child: NotificationSettingsPage(api: sl<ResearchMeApi>()),

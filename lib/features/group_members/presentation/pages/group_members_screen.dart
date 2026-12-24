@@ -168,6 +168,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
   Future<bool?> _confirmRemoveSheet(DoctorModel doctor) {
     return showModalBottomSheet<bool>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (ctx) {

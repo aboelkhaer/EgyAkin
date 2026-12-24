@@ -25,6 +25,9 @@ Future<T?> showNLSheet<T>(
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
+      // Each home tab has its own navigator, under the floating bottom bar:
+      // a sheet opened there has its last button behind the bar.
+      useRootNavigator: true,
       showDragHandle: true,
       backgroundColor: context.nl.surface,
       builder: (sheet) => _EscapeCloses(child: Builder(builder: builder)),

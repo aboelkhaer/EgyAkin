@@ -992,6 +992,7 @@ Future<RepeatableReadingEntry?> showAddRepeatableReadingSheet({
   }
   return showModalBottomSheet<RepeatableReadingEntry>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) => BlocBuilder<ThemeBloc, ThemeState>(

@@ -502,6 +502,8 @@ class PostCard extends StatelessWidget {
                                               }
 
                                               return PopupMenuButton<String>(
+                                                // Over the home's bottom bar.
+                                                useRootNavigator: true,
                                                 icon:
                                                     const Icon(Icons.more_vert),
                                                 onSelected: onSelected,

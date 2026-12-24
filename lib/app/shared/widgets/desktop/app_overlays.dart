@@ -73,8 +73,9 @@ Widget _dialogTransition(
   );
 }
 
-/// A bottom sheet on phones, unchanged: the arguments go straight to
-/// [showModalBottomSheet]. On desktop the same content opens centred, at
+/// A bottom sheet on phones: the arguments go straight to
+/// [showModalBottomSheet], over the home's floating bottom bar unless
+/// [useRootNavigator] is false. On desktop the same content opens centred, at
 /// most [desktopWidth] px wide, with rounded corners. The content keeps its
 /// own surface; hide its drag handle with `context.isDesktopLayout`.
 Future<T?> showAppSheet<T>({
@@ -82,7 +83,7 @@ Future<T?> showAppSheet<T>({
   required WidgetBuilder builder,
   double desktopWidth = 520,
   bool isScrollControlled = false,
-  bool useRootNavigator = false,
+  bool useRootNavigator = true,
   bool useSafeArea = false,
   bool isDismissible = true,
   bool enableDrag = true,
