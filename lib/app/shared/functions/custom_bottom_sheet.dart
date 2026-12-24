@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Opens [builder] as a bottom sheet on phones. On desktop (≥ 900px) it
@@ -67,7 +68,8 @@ void showCustomBottomSheet({
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: GestureDetector(
-                    onTap: () {}, // absorb taps on the sheet itself
+                    // Keep taps on the sheet from closing it.
+                    onTap: dismissKeyboard,
                     child: ClipRRect(
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(24),

@@ -13,6 +13,7 @@ import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/failed_part.dart';
+import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/app/utilities/release_log.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -365,8 +366,11 @@ class _MyAppState extends State<MyApp> {
                         GlobalCupertinoLocalizations.delegate,
                       ],
                       scrollBehavior: const AppScrollBehavior(),
-                      builder: (context, child) =>
-                          WebShellTheme(child: DesktopAppShell(child: child!)),
+                      builder: (context, child) => KeyboardDismisser(
+                        child: WebShellTheme(
+                          child: DesktopAppShell(child: child!),
+                        ),
+                      ),
                       onGenerateInitialRoutes: (initialRoute) => [
                         RouteGenerator.getInitialRoute(initialRoute),
                       ],
