@@ -2313,6 +2313,17 @@ mixin _$PatientHomeDataModel {
   num? get egfrPrevious => throw _privateConstructorUsedError;
   @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
   num? get egfrDelta => throw _privateConstructorUsedError;
+
+  /// v4: the day of the last eGFR, and its creatinine (mg/dL).
+  @JsonKey(name: 'egfr_date')
+  String? get egfrDate => throw _privateConstructorUsedError;
+  @JsonKey(fromJson: _flexibleNumFromJson)
+  num? get creatinine => throw _privateConstructorUsedError;
+
+  /// v4 consultations: `male` / `female`, and the registries with their
+  /// recorded stage ("CKD · G4").
+  String? get gender => throw _privateConstructorUsedError;
+  List<String>? get registries => throw _privateConstructorUsedError;
   @JsonKey(fromJson: _flexibleNumFromJson)
   num? get bmi => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
@@ -2362,6 +2373,10 @@ abstract class $PatientHomeDataModelCopyWith<$Res> {
       num? egfrPrevious,
       @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
       num? egfrDelta,
+      @JsonKey(name: 'egfr_date') String? egfrDate,
+      @JsonKey(fromJson: _flexibleNumFromJson) num? creatinine,
+      String? gender,
+      List<String>? registries,
       @JsonKey(fromJson: _flexibleNumFromJson) num? bmi,
       @JsonKey(name: 'updated_at') String? updatedAt,
       DoctorModel? doctor,
@@ -2406,6 +2421,10 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
     Object? egfr = freezed,
     Object? egfrPrevious = freezed,
     Object? egfrDelta = freezed,
+    Object? egfrDate = freezed,
+    Object? creatinine = freezed,
+    Object? gender = freezed,
+    Object? registries = freezed,
     Object? bmi = freezed,
     Object? updatedAt = freezed,
     Object? doctor = freezed,
@@ -2449,6 +2468,22 @@ class _$PatientHomeDataModelCopyWithImpl<$Res,
           ? _value.egfrDelta
           : egfrDelta // ignore: cast_nullable_to_non_nullable
               as num?,
+      egfrDate: freezed == egfrDate
+          ? _value.egfrDate
+          : egfrDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      creatinine: freezed == creatinine
+          ? _value.creatinine
+          : creatinine // ignore: cast_nullable_to_non_nullable
+              as num?,
+      gender: freezed == gender
+          ? _value.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      registries: freezed == registries
+          ? _value.registries
+          : registries // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
       bmi: freezed == bmi
           ? _value.bmi
           : bmi // ignore: cast_nullable_to_non_nullable
@@ -2559,6 +2594,10 @@ abstract class _$$PatientHomeDataModelImplCopyWith<$Res>
       num? egfrPrevious,
       @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
       num? egfrDelta,
+      @JsonKey(name: 'egfr_date') String? egfrDate,
+      @JsonKey(fromJson: _flexibleNumFromJson) num? creatinine,
+      String? gender,
+      List<String>? registries,
       @JsonKey(fromJson: _flexibleNumFromJson) num? bmi,
       @JsonKey(name: 'updated_at') String? updatedAt,
       DoctorModel? doctor,
@@ -2603,6 +2642,10 @@ class __$$PatientHomeDataModelImplCopyWithImpl<$Res>
     Object? egfr = freezed,
     Object? egfrPrevious = freezed,
     Object? egfrDelta = freezed,
+    Object? egfrDate = freezed,
+    Object? creatinine = freezed,
+    Object? gender = freezed,
+    Object? registries = freezed,
     Object? bmi = freezed,
     Object? updatedAt = freezed,
     Object? doctor = freezed,
@@ -2646,6 +2689,22 @@ class __$$PatientHomeDataModelImplCopyWithImpl<$Res>
           ? _value.egfrDelta
           : egfrDelta // ignore: cast_nullable_to_non_nullable
               as num?,
+      egfrDate: freezed == egfrDate
+          ? _value.egfrDate
+          : egfrDate // ignore: cast_nullable_to_non_nullable
+              as String?,
+      creatinine: freezed == creatinine
+          ? _value.creatinine
+          : creatinine // ignore: cast_nullable_to_non_nullable
+              as num?,
+      gender: freezed == gender
+          ? _value.gender
+          : gender // ignore: cast_nullable_to_non_nullable
+              as String?,
+      registries: freezed == registries
+          ? _value._registries
+          : registries // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
       bmi: freezed == bmi
           ? _value.bmi
           : bmi // ignore: cast_nullable_to_non_nullable
@@ -2715,6 +2774,10 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
       this.egfrPrevious,
       @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
       this.egfrDelta,
+      @JsonKey(name: 'egfr_date') this.egfrDate,
+      @JsonKey(fromJson: _flexibleNumFromJson) this.creatinine,
+      this.gender,
+      final List<String>? registries,
       @JsonKey(fromJson: _flexibleNumFromJson) this.bmi,
       @JsonKey(name: 'updated_at') this.updatedAt,
       this.doctor,
@@ -2731,7 +2794,8 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
       this.completenessPercent,
       @JsonKey(name: 'follow_up_date') this.followUpDate,
       @JsonKey(name: 'follow_up_due', fromJson: _flexibleBoolFromJson)
-      this.followUpDue});
+      this.followUpDue})
+      : _registries = registries;
 
   factory _$PatientHomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$PatientHomeDataModelImplFromJson(json);
@@ -2754,6 +2818,29 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
   @override
   @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
   final num? egfrDelta;
+
+  /// v4: the day of the last eGFR, and its creatinine (mg/dL).
+  @override
+  @JsonKey(name: 'egfr_date')
+  final String? egfrDate;
+  @override
+  @JsonKey(fromJson: _flexibleNumFromJson)
+  final num? creatinine;
+
+  /// v4 consultations: `male` / `female`, and the registries with their
+  /// recorded stage ("CKD · G4").
+  @override
+  final String? gender;
+  final List<String>? _registries;
+  @override
+  List<String>? get registries {
+    final value = _registries;
+    if (value == null) return null;
+    if (_registries is EqualUnmodifiableListView) return _registries;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   @JsonKey(fromJson: _flexibleNumFromJson)
   final num? bmi;
@@ -2796,7 +2883,7 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
 
   @override
   String toString() {
-    return 'PatientHomeDataModel(id: $id, name: $name, hospital: $hospital, age: $age, egfr: $egfr, egfrPrevious: $egfrPrevious, egfrDelta: $egfrDelta, bmi: $bmi, updatedAt: $updatedAt, doctor: $doctor, sections: $sections, sectionsCompleted: $sectionsCompleted, sectionsTotal: $sectionsTotal, sectionsLastUpdatedAt: $sectionsLastUpdatedAt, nextSection: $nextSection, missingCount: $missingCount, minimumComplete: $minimumComplete, completenessPercent: $completenessPercent, followUpDate: $followUpDate, followUpDue: $followUpDue)';
+    return 'PatientHomeDataModel(id: $id, name: $name, hospital: $hospital, age: $age, egfr: $egfr, egfrPrevious: $egfrPrevious, egfrDelta: $egfrDelta, egfrDate: $egfrDate, creatinine: $creatinine, gender: $gender, registries: $registries, bmi: $bmi, updatedAt: $updatedAt, doctor: $doctor, sections: $sections, sectionsCompleted: $sectionsCompleted, sectionsTotal: $sectionsTotal, sectionsLastUpdatedAt: $sectionsLastUpdatedAt, nextSection: $nextSection, missingCount: $missingCount, minimumComplete: $minimumComplete, completenessPercent: $completenessPercent, followUpDate: $followUpDate, followUpDue: $followUpDue)';
   }
 
   @override
@@ -2814,6 +2901,13 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
                 other.egfrPrevious == egfrPrevious) &&
             (identical(other.egfrDelta, egfrDelta) ||
                 other.egfrDelta == egfrDelta) &&
+            (identical(other.egfrDate, egfrDate) ||
+                other.egfrDate == egfrDate) &&
+            (identical(other.creatinine, creatinine) ||
+                other.creatinine == creatinine) &&
+            (identical(other.gender, gender) || other.gender == gender) &&
+            const DeepCollectionEquality()
+                .equals(other._registries, _registries) &&
             (identical(other.bmi, bmi) || other.bmi == bmi) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
@@ -2851,6 +2945,10 @@ class _$PatientHomeDataModelImpl implements _PatientHomeDataModel {
         egfr,
         egfrPrevious,
         egfrDelta,
+        egfrDate,
+        creatinine,
+        gender,
+        const DeepCollectionEquality().hash(_registries),
         bmi,
         updatedAt,
         doctor,
@@ -2893,6 +2991,10 @@ abstract class _PatientHomeDataModel implements PatientHomeDataModel {
       final num? egfrPrevious,
       @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
       final num? egfrDelta,
+      @JsonKey(name: 'egfr_date') final String? egfrDate,
+      @JsonKey(fromJson: _flexibleNumFromJson) final num? creatinine,
+      final String? gender,
+      final List<String>? registries,
       @JsonKey(fromJson: _flexibleNumFromJson) final num? bmi,
       @JsonKey(name: 'updated_at') final String? updatedAt,
       final DoctorModel? doctor,
@@ -2933,6 +3035,21 @@ abstract class _PatientHomeDataModel implements PatientHomeDataModel {
   @override
   @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson)
   num? get egfrDelta;
+  @override
+
+  /// v4: the day of the last eGFR, and its creatinine (mg/dL).
+  @JsonKey(name: 'egfr_date')
+  String? get egfrDate;
+  @override
+  @JsonKey(fromJson: _flexibleNumFromJson)
+  num? get creatinine;
+  @override
+
+  /// v4 consultations: `male` / `female`, and the registries with their
+  /// recorded stage ("CKD · G4").
+  String? get gender;
+  @override
+  List<String>? get registries;
   @override
   @JsonKey(fromJson: _flexibleNumFromJson)
   num? get bmi;

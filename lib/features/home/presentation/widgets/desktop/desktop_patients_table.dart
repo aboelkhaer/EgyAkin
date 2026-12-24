@@ -47,7 +47,7 @@ class DesktopPatientsTable extends StatefulWidget {
 }
 
 class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
-  static const double _compactWidth = 780;
+  static const double _compactWidth = 840;
 
   int _tab = 0;
 
@@ -143,7 +143,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                       flex: 2,
                       minWidth: 100,
                     ),
-                    AppTableColumn(context.tr(AppStrings.egfrLabel), width: 70),
+                    AppTableColumn(context.tr(AppStrings.egfrLabel), width: 100),
                     AppTableColumn(context.tr(AppStrings.bmiUpper), width: 48),
                     AppTableColumn(
                       context.tr(AppStrings.statusLabel),
@@ -152,7 +152,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                     if (!compact)
                       AppTableColumn(
                         context.tr(AppStrings.updatedLabel),
-                        width: 84,
+                        width: 112,
                       ),
                     AppTableColumn('', width: 150, alignEnd: true),
                   ],
@@ -208,7 +208,11 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      DesktopEgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
+      DesktopEgfrCell(
+        egfr: patient.egfr,
+        delta: patient.egfrDelta,
+        previous: patient.egfrPrevious,
+      ),
       Text(bmi == null ? '—' : bmi.toStringAsFixed(1)),
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -272,11 +276,20 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
   }
 }
 
+/// The last eGFR and where it came from: "16 ↓ was 80".
 class DesktopEgfrCell extends StatelessWidget {
-  const DesktopEgfrCell({super.key, required this.egfr, required this.delta});
+  const DesktopEgfrCell({
+    super.key,
+    required this.egfr,
+    required this.delta,
+    this.previous,
+  });
 
   final num? egfr;
   final num? delta;
+
+  /// The first eGFR of the same case; without it the change itself shows.
+  final num? previous;
 
   @override
   Widget build(BuildContext context) {
@@ -304,10 +317,19 @@ class DesktopEgfrCell extends StatelessWidget {
             size: 13,
             color: change > 0 ? t.successText : t.danger,
           ),
-          Text(
-            change.abs().round().toString(),
-            style: AppText.caption.copyWith(
-              color: change > 0 ? t.successText : t.danger,
+          const SizedBox(width: 2),
+          Flexible(
+            child: Text(
+              previous == null
+                  ? change.abs().round().toString()
+                  : context
+                        .tr('was {n}')
+                        .replaceAll('{n}', '${previous!.round()}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption.copyWith(
+                color: change > 0 ? t.successText : t.danger,
+              ),
             ),
           ),
         ],

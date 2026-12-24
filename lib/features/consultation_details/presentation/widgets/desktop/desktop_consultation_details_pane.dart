@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/widgets/nl_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 import '../../../../../exports.dart';
+import '../consultation_patient_facts.dart';
 
 /// Replies the phone hides: doctors invited to the consultation who have not
 /// answered yet come back with this text.
@@ -328,6 +329,10 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (details.patientModel case final patient?) ...[
+            ConsultationPatientFacts(patient: patient),
+            const SizedBox(height: AppSpace.md),
+          ],
           SelectableText(
             (details.consultMessage ?? '').trim(),
             style: AppText.body.copyWith(color: t.ink),

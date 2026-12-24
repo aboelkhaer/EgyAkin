@@ -438,6 +438,7 @@ class HomePatientCard extends StatelessWidget {
                               isDark: isDark,
                               egfr: patient.egfr,
                               egfrDelta: patient.egfrDelta,
+                              egfrPrevious: patient.egfrPrevious,
                               bmi: patient.bmi,
                             ),
                           ),
@@ -625,19 +626,24 @@ class _PatientMetricsRow extends StatelessWidget {
   /// Null (v4: an input is missing) shows "—", never 0.
   final num? egfr;
   final num? egfrDelta;
+
+  /// The first eGFR of the same case, for "was 80".
+  final num? egfrPrevious;
   final num? bmi;
 
   const _PatientMetricsRow({
     required this.isDark,
     required this.egfr,
     required this.egfrDelta,
+    required this.egfrPrevious,
     required this.bmi,
   });
 
   @override
   Widget build(BuildContext context) {
     final muted = HomeLook.of(context).subtitle;
-    final delta = egfrDelta ?? 0;
+    // Without two readings there is no change to show, not a change of 0.
+    final delta = egfr == null ? 0 : egfrDelta ?? 0;
     final egfrUp = delta > 0;
     final egfrFlat = delta == 0;
     final rowColor = egfrFlat
@@ -645,13 +651,19 @@ class _PatientMetricsRow extends StatelessWidget {
         : (egfrUp
             ? HomeLook.of(context).success
             : HomeLook.of(context).danger);
-    final deltaLabel = _formatCompactNum(delta.abs());
+    final previous = egfrPrevious;
+    final deltaLabel = previous == null
+        ? '${delta.abs().round()}'
+        : context
+              .tr('was {n}')
+              .replaceAll('{n}', '${previous.round()}');
     final bmiValue = bmi;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
+          flex: 2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -672,20 +684,20 @@ class _PatientMetricsRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w800,
-                  color: rowColor,
+                  color: HomeLook.of(context).title,
                 ),
               ),
             ],
           ),
         ),
         Expanded(
-          flex: 2,
+          flex: 3,
           child: Center(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'EGFR',
+                  context.tr(AppStrings.egfrLabel),
                   style: TextStyle(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w700,
@@ -698,21 +710,22 @@ class _PatientMetricsRow extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: egfr == null ? '—' : _formatCompactNum(egfr!),
+                        text: egfr == null ? '—' : '${egfr!.round()}',
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w800,
                           color: rowColor,
                         ),
                       ),
-                      TextSpan(
-                        text: ' mL/min',
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
-                          color: muted,
+                      if (egfr != null)
+                        TextSpan(
+                          text: ' mL/min',
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w600,
+                            color: muted,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   maxLines: 1,
@@ -723,6 +736,7 @@ class _PatientMetricsRow extends StatelessWidget {
           ),
         ),
         Expanded(
+          flex: 3,
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Row(
@@ -742,20 +756,21 @@ class _PatientMetricsRow extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 3.w),
-                ],
-                Flexible(
-                  child: Text(
-                    deltaLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w700,
-                      color: rowColor,
+                  Flexible(
+                    child: Text(
+                      deltaLabel,
+                      key: const ValueKey('egfr-change'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: rowColor,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

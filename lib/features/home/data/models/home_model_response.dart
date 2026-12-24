@@ -190,6 +190,15 @@ class PatientHomeDataModel with _$PatientHomeDataModel {
     @JsonKey(name: 'egfr_previous', fromJson: _flexibleNumFromJson)
     num? egfrPrevious,
     @JsonKey(name: 'egfr_delta', fromJson: _flexibleNumFromJson) num? egfrDelta,
+
+    /// v4: the day of the last eGFR, and its creatinine (mg/dL).
+    @JsonKey(name: 'egfr_date') String? egfrDate,
+    @JsonKey(fromJson: _flexibleNumFromJson) num? creatinine,
+
+    /// v4 consultations: `male` / `female`, and the registries with their
+    /// recorded stage ("CKD · G4").
+    String? gender,
+    List<String>? registries,
     @JsonKey(fromJson: _flexibleNumFromJson) num? bmi,
     @JsonKey(name: 'updated_at') String? updatedAt,
     DoctorModel? doctor,

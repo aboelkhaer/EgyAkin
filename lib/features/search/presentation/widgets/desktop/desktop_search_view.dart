@@ -505,10 +505,11 @@ class _PatientRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.md),
               SizedBox(
-                width: 64,
+                width: 100,
                 child: DesktopEgfrCell(
                   egfr: patient.egfr,
                   delta: patient.egfrDelta,
+                  previous: patient.egfrPrevious,
                 ),
               ),
               SizedBox(

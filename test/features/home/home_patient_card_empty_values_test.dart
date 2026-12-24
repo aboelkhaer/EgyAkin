@@ -22,5 +22,36 @@ void main() {
       ),
     );
     expect(find.textContaining('—'), findsAtLeastNWidgets(2));
+    // Nor a lone "0" for a change nobody can know.
+    expect(find.text('0'), findsNothing);
+    expect(find.byKey(const ValueKey('egfr-change')), findsNothing);
+  }, variant: desktopWidths);
+
+  testWidgets('the change says what the eGFR was', (tester) async {
+    await pumpDesktop(
+      tester,
+      const Scaffold(
+        body: SingleChildScrollView(
+          child: HomePatientCard(
+            isDark: false,
+            patient: PatientHomeDataModel(
+              id: 7,
+              name: 'Case',
+              egfr: 13,
+              egfrDelta: -49,
+              egfrPrevious: 62,
+              bmi: 24,
+              sections: SectionHomeDataModel(submitStatus: false),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('was 62'), findsOneWidget);
+    expect(find.text('eGFR'), findsOneWidget);
+    // Only the eGFR takes the colour of the fall, not the BMI beside it.
+    Color? ink(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    expect(ink('24'), isNot(ink('was 62')));
   }, variant: desktopWidths);
 }

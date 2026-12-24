@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/consultation_details/presentation/cubit/consultation_details_state.dart';
@@ -507,6 +508,11 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                         .toUpperCase(),
                                   ),
                                   SizedBox(height: 8.h),
+                                  if (consultDetails.patientModel
+                                      case final patient?) ...[
+                                    ConsultationPatientFacts(patient: patient),
+                                    SizedBox(height: 8.h),
+                                  ],
                                   if (consultDetails.patientModel != null)
                                     HomePatientCard(
                                       isDark: isDark,

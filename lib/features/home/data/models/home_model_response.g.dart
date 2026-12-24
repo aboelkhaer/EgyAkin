@@ -218,6 +218,12 @@ _$PatientHomeDataModelImpl _$$PatientHomeDataModelImplFromJson(
       egfr: _flexibleNumFromJson(json['egfr']),
       egfrPrevious: _flexibleNumFromJson(json['egfr_previous']),
       egfrDelta: _flexibleNumFromJson(json['egfr_delta']),
+      egfrDate: json['egfr_date'] as String?,
+      creatinine: _flexibleNumFromJson(json['creatinine']),
+      gender: json['gender'] as String?,
+      registries: (json['registries'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       bmi: _flexibleNumFromJson(json['bmi']),
       updatedAt: json['updated_at'] as String?,
       doctor: json['doctor'] == null
@@ -251,6 +257,10 @@ Map<String, dynamic> _$$PatientHomeDataModelImplToJson(
       'egfr': instance.egfr,
       'egfr_previous': instance.egfrPrevious,
       'egfr_delta': instance.egfrDelta,
+      'egfr_date': instance.egfrDate,
+      'creatinine': instance.creatinine,
+      'gender': instance.gender,
+      'registries': instance.registries,
       'bmi': instance.bmi,
       'updated_at': instance.updatedAt,
       'doctor': instance.doctor,
