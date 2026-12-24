@@ -41,7 +41,12 @@ class NLFieldLabel extends StatelessWidget {
 /// "Still needed: Full name, Age", next to a main button that is off until
 /// they are given. Draws nothing when nothing is missing.
 class NLMissingLine extends StatelessWidget {
-  const NLMissingLine(this.missing, {super.key, this.padding = EdgeInsets.zero});
+  const NLMissingLine(
+    this.missing, {
+    super.key,
+    this.padding = EdgeInsets.zero,
+    this.link = false,
+  });
 
   /// Names of the missing fields as the form labels them, already translated.
   final List<String> missing;
@@ -49,9 +54,13 @@ class NLMissingLine extends StatelessWidget {
   /// Kept only while the line is drawn.
   final EdgeInsetsGeometry padding;
 
+  /// Drawn as a link: a tap goes to the first missing field.
+  final bool link;
+
   @override
   Widget build(BuildContext context) {
     if (missing.isEmpty) return const SizedBox.shrink();
+    final c = context.nl;
     final arabic = context.currentLocale?.languageCode == 'ar';
     return Padding(
       padding: padding,
@@ -59,7 +68,10 @@ class NLMissingLine extends StatelessWidget {
         context
             .tr('Still needed: {items}')
             .replaceAll('{items}', missing.join(arabic ? '، ' : ', ')),
-        style: context.nlType.small.copyWith(color: context.nl.muted),
+        style: context.nlType.small.copyWith(
+          color: link ? c.accent : c.muted,
+          fontWeight: link ? FontWeight.w600 : null,
+        ),
       ),
     );
   }

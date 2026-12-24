@@ -124,6 +124,32 @@ void main() {
     );
   });
 
+  testWidgets('phone: too short a question says so, and the button goes to it', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Step 1 of 2: Write your question'), findsOneWidget);
+    await write(tester, 'test');
+    expect(byKey('share-too-short'), findsOneWidget);
+
+    // Down to the button: the drag closes the keyboard, the box is above.
+    await tester.dragFrom(const Offset(200, 600), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.ensureVisible(byKey('share-case-next'));
+    await tester.pumpAndSettle();
+    await tester.tap(byKey('share-case-next'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(byKey('share-text').hitTestable(), findsOneWidget);
+    expect(byKey('share-preview'), findsNothing);
+
+    await write(tester, _question);
+    expect(byKey('share-too-short'), findsNothing);
+    await tapKey(tester, 'share-case-next');
+    expect(find.text('Step 2 of 2: Read it, then post'), findsOneWidget);
+  });
+
   testWidgets('a doctor picked in the question is sent as a mention', (
     tester,
   ) async {

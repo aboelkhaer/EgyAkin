@@ -93,6 +93,10 @@ class _ShareCasePageState extends State<ShareCasePage> {
     onInserted: (_) => _cubit.textChanged(),
   );
 
+  final _textFocus = FocusNode();
+  final _textKey = GlobalKey();
+  final _confirmKey = GlobalKey();
+
   /// Phone: the second step, reading the post.
   bool _reviewing = false;
 
@@ -115,6 +119,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
   void dispose() {
     unawaited(_cubit.close());
     _picker?.dispose();
+    _textFocus.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -153,6 +158,30 @@ class _ShareCasePageState extends State<ShareCasePage> {
   }
 
   final _topKey = GlobalKey();
+
+  void _show(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        target,
+        alignment: .1,
+        duration: NewLookMetrics.reduceMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
+      ),
+    );
+  }
+
+  /// What is missing may be off the screen: the button takes the doctor there.
+  void _showMissing() {
+    if (_textFits) {
+      _show(_confirmKey);
+      return;
+    }
+    _textFocus.requestFocus();
+    _show(_textKey);
+  }
 
   Future<void> _post() async {
     if (!await Agreements.ensure(context, Agreement.communityRules) ||
@@ -201,6 +230,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
               ),
               maxWidth: wide ? 1200 : 680,
               onBack: _leave,
+              dragClosesKeyboard: true,
               child: KeyedSubtree(
                 key: _topKey,
                 child: _body(context, state, wide: wide),
@@ -241,39 +271,60 @@ class _ShareCasePageState extends State<ShareCasePage> {
         ],
       );
     }
-    if (_reviewing) return _review(context, state);
+    if (_reviewing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _stepBar(context, 2, 'Read it, then post'),
+          _review(context, state),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _stepBar(context, 1, 'Write your question'),
         _form(context, state),
         const SizedBox(height: 20),
         ValueListenableBuilder(
           valueListenable: _text,
           builder: (context, _, _) => NLPrimaryButton(
             key: const ValueKey('share-case-next'),
-            label: context.tr('Read the post before sending'),
+            label: context.tr('Next: read and post'),
             loading: state.busy,
             missing: _missingText(context),
-            onPressed: _textFits && !state.busy
-                ? () => _step(reviewing: true)
-                : null,
+            onMissing: _showMissing,
+            onPressed:
+                _textFits && !state.busy ? () => _step(reviewing: true) : null,
           ),
         ),
       ],
     );
   }
 
+  Widget _stepBar(BuildContext context, int step, String label) => Padding(
+        padding: const EdgeInsets.only(bottom: 20),
+        child: NLStepIndicator(
+          step: step,
+          total: 2,
+          label: context
+              .tr('Step {step} of 2: {name}')
+              .replaceAll('{step}', '$step')
+              .replaceAll('{name}', context.tr(label)),
+        ),
+      );
+
   /// A text over the limit shows in its counter instead.
   List<String> _missingText(BuildContext context) => [
-    if (_content.isEmpty)
-      context.tr('Your question to colleagues')
-    else if (_content.runes.length < ShareCasePage.minText)
-      nlAtLeast(
-        context,
-        context.tr('Your question to colleagues'),
-        ShareCasePage.minText,
-      ),
-  ];
+        if (_content.isEmpty)
+          context.tr('Your question to colleagues')
+        else if (_content.runes.length < ShareCasePage.minText)
+          nlAtLeast(
+            context,
+            context.tr('Your question to colleagues'),
+            ShareCasePage.minText,
+          ),
+      ];
 
   Widget _title(BuildContext context, String text, {bool required = false}) =>
       Semantics(
@@ -312,6 +363,8 @@ class _ShareCasePageState extends State<ShareCasePage> {
         _title(context, 'Your question to colleagues', required: true),
         const SizedBox(height: 8),
         _TextBox(
+          key: _textKey,
+          focusNode: _textFocus,
           controller: _text,
           picker: _picker,
           maxText: _maxText,
@@ -483,6 +536,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
             ),
           const SizedBox(height: 8),
           IgnorePointer(
+            key: _confirmKey,
             ignoring: state.busy || state.posting || !_textFits,
             child: Opacity(
               opacity: state.busy || !_textFits ? .5 : 1,
@@ -515,9 +569,9 @@ class _ShareCasePageState extends State<ShareCasePage> {
               ..._missingText(context),
               if (!state.confirmed) context.tr('Your confirmation'),
             ],
-            onPressed: state.canPost && _textFits
-                ? () => unawaited(_post())
-                : null,
+            onMissing: _showMissing,
+            onPressed:
+                state.canPost && _textFits ? () => unawaited(_post()) : null,
           ),
           if (!_wide) ...[
             const SizedBox(height: 10),
@@ -542,15 +596,15 @@ class _Updating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    ignoring: busy,
-    child: AnimatedOpacity(
-      duration: NewLookMetrics.reduceMotion(context)
-          ? Duration.zero
-          : NewLookMetrics.tap,
-      opacity: busy ? .5 : 1,
-      child: child,
-    ),
-  );
+        ignoring: busy,
+        child: AnimatedOpacity(
+          duration: NewLookMetrics.reduceMotion(context)
+              ? Duration.zero
+              : NewLookMetrics.tap,
+          opacity: busy ? .5 : 1,
+          child: child,
+        ),
+      );
 }
 
 class _EpisodeChoice extends StatelessWidget {
@@ -600,6 +654,8 @@ class _EpisodeChoice extends StatelessWidget {
 /// A few lines of free text with a count under it.
 class _TextBox extends StatelessWidget {
   const _TextBox({
+    super.key,
+    required this.focusNode,
     required this.controller,
     required this.picker,
     required this.maxText,
@@ -608,6 +664,7 @@ class _TextBox extends StatelessWidget {
     required this.onChanged,
   });
 
+  final FocusNode focusNode;
   final TextEditingController controller;
   final MentionPicker? picker;
   final int maxText;
@@ -620,15 +677,16 @@ class _TextBox extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      borderSide: BorderSide(color: color),
-    );
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+          borderSide: BorderSide(color: color),
+        );
     final line = failed ? c.danger : c.fieldBorder;
     return ValueListenableBuilder(
       valueListenable: controller,
       builder: (context, value, _) {
         final length = value.text.trim().runes.length;
         final tooLong = length > maxText;
+        final tooShort = length < ShareCasePage.minText;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -639,6 +697,7 @@ class _TextBox extends StatelessWidget {
                 child: TextField(
                   key: const ValueKey('share-text'),
                   controller: controller,
+                  focusNode: focusNode,
                   readOnly: readOnly,
                   onChanged: onChanged,
                   minLines: 4,
@@ -668,10 +727,30 @@ class _TextBox extends StatelessWidget {
                 margin: const EdgeInsets.only(top: 8),
               ),
             const SizedBox(height: 4),
-            Text(
-              '\u2066$length / $maxText\u2069',
-              textAlign: TextAlign.end,
-              style: type.small.copyWith(color: tooLong ? c.danger : c.muted),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: tooShort
+                      ? Text(
+                          context
+                              .tr('Write at least {min} letters.')
+                              .replaceAll('{min}', '${ShareCasePage.minText}'),
+                          key: const ValueKey('share-too-short'),
+                          style: type.small.copyWith(
+                            color: length == 0 ? c.muted : c.danger,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  '\u2066$length / $maxText\u2069',
+                  style: type.small.copyWith(
+                    color: tooLong ? c.danger : c.muted,
+                  ),
+                ),
+              ],
             ),
           ],
         );
