@@ -61,4 +61,29 @@ void main() {
     );
     expect(_go('market://details?id=x'), WebToolNavigation.external);
   });
+
+  test('the trail knows when there is a page to go back to', () {
+    final trail = WebToolTrail();
+    expect(trail.canGoBack, isFalse);
+    trail.loaded('https://egyakin.com/tools/calculators');
+    trail.loaded('https://egyakin.com/tools/calculators');
+    expect(trail.canGoBack, isFalse);
+    trail.loaded('https://egyakin.com/tools/calculators/meld');
+    expect(trail.canGoBack, isTrue);
+    // Back at the list.
+    trail.loaded('https://egyakin.com/tools/calculators');
+    expect(trail.canGoBack, isFalse);
+    expect(trail.current, 'https://egyakin.com/tools/calculators');
+  });
+
+  test('another page is one with another path, not a filter or a file', () {
+    const list = 'https://egyakin.com/tools/calculators';
+    expect(isOtherToolPage(list, '$list/meld'), isTrue);
+    expect(isOtherToolPage(list, '$list?q=liver'), isFalse);
+    expect(isOtherToolPage(list, '$list#top'), isFalse);
+    expect(isOtherToolPage(list, '$list/compare.csv'), isFalse);
+    expect(isOtherToolPage(list, 'mailto:a@example.com'), isFalse);
+    // The first page: the hand-off's skeleton covers it already.
+    expect(isOtherToolPage(null, list), isFalse);
+  });
 }

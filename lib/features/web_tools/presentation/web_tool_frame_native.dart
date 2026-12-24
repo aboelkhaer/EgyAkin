@@ -6,11 +6,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../web_tool_navigation.dart';
+import 'web_tool_frame.dart' show WebToolHistory;
 
 Widget buildWebToolFrame({
   required String url,
   required bool isDark,
   required VoidCallback onLoaded,
+  required VoidCallback onLeaving,
+  required WebToolHistory history,
   required VoidCallback onCodeExpired,
   required void Function({bool offline}) onFailed,
   required ValueChanged<Uri> onAppLink,
@@ -20,6 +23,8 @@ Widget buildWebToolFrame({
       url: url,
       isDark: isDark,
       onLoaded: onLoaded,
+      onLeaving: onLeaving,
+      history: history,
       onCodeExpired: onCodeExpired,
       onFailed: onFailed,
       onAppLink: onAppLink,
@@ -31,6 +36,8 @@ class _NativeWebToolFrame extends StatefulWidget {
     required this.url,
     required this.isDark,
     required this.onLoaded,
+    required this.onLeaving,
+    required this.history,
     required this.onCodeExpired,
     required this.onFailed,
     required this.onAppLink,
@@ -39,6 +46,8 @@ class _NativeWebToolFrame extends StatefulWidget {
   final String url;
   final bool isDark;
   final VoidCallback onLoaded;
+  final VoidCallback onLeaving;
+  final WebToolHistory history;
   final VoidCallback onCodeExpired;
   final void Function({bool offline}) onFailed;
   final ValueChanged<Uri> onAppLink;
@@ -50,6 +59,9 @@ class _NativeWebToolFrame extends StatefulWidget {
 class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
   late final WebViewController _controller;
   bool _reported = false;
+
+  /// The page on screen; null until the first one is there.
+  String? _shown;
 
   @override
   void initState() {
@@ -94,12 +106,27 @@ class _NativeWebToolFrameState extends State<_NativeWebToolFrame> {
                 error.errorType == WebResourceErrorType.timeout;
             _report(() => widget.onFailed(offline: offline));
           },
-          onPageFinished: (_) {
-            if (!_reported) widget.onLoaded();
+          onPageStarted: (url) {
+            if (mounted && isOtherToolPage(_shown, url)) widget.onLeaving();
+          },
+          onPageFinished: (url) {
+            if (_reported || !mounted) return;
+            _shown = url;
+            widget.onLoaded();
+            unawaited(_updateHistory());
           },
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+  }
+
+  Future<void> _updateHistory() async {
+    final canGoBack = await _controller.canGoBack();
+    if (!mounted) return;
+    widget.history.update(
+      canGoBack: canGoBack,
+      back: () => unawaited(_controller.goBack()),
+    );
   }
 
   Future<void> _openOutside(Uri uri) async {

@@ -32,7 +32,12 @@ Future<void> openWebTool(
       'tool': tool ?? path?.split('/').where((s) => s.isNotEmpty).last ?? '',
     }),
   );
-  return Navigator.of(context).push<void>(
+  // Phones: over the home's bottom bar, which would cover the page's end. On
+  // desktop the page stays where it was opened, beside the sidebar.
+  return Navigator.of(
+    context,
+    rootNavigator: !context.isDesktopLayout,
+  ).push<void>(
     WebAddress.tag(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: AppRoutes.webTool),
@@ -59,6 +64,7 @@ class WebToolScreen extends StatefulWidget {
     this.onAppLink,
     this.canShowInside,
     this.openTab,
+    this.frame,
   });
 
   /// Shown until the server's title (from the site_tools row) arrives.
@@ -68,6 +74,12 @@ class WebToolScreen extends StatefulWidget {
   /// Tests replace these.
   final bool Function(String url)? canShowInside;
   final void Function(String url)? openTab;
+  final Widget Function(
+    WebToolHistory history,
+    VoidCallback onLoaded,
+    VoidCallback onLeaving,
+  )?
+  frame;
 
   @override
   State<WebToolScreen> createState() => _WebToolScreenState();
@@ -75,6 +87,36 @@ class WebToolScreen extends StatefulWidget {
 
 class _WebToolScreenState extends State<WebToolScreen> {
   bool _pageLoaded = false;
+
+  /// The tool is on its way from one of its pages to another.
+  bool _leaving = false;
+  Timer? _leavingLimit;
+  final WebToolHistory _history = WebToolHistory();
+
+  @override
+  void dispose() {
+    _leavingLimit?.cancel();
+    _history.dispose();
+    super.dispose();
+  }
+
+  void _onLoaded() {
+    if (!mounted) return;
+    _leavingLimit?.cancel();
+    if (_pageLoaded && !_leaving) return;
+    setState(() {
+      _pageLoaded = true;
+      _leaving = false;
+    });
+  }
+
+  void _onLeaving() {
+    if (!mounted || !_pageLoaded) return;
+    // A page that never reports itself loaded must not stay covered.
+    _leavingLimit?.cancel();
+    _leavingLimit = Timer(const Duration(seconds: 8), _onLoaded);
+    setState(() => _leaving = true);
+  }
 
   void _handleLink(Uri uri) {
     final link = AppLink.parse(uri);
@@ -86,7 +128,12 @@ class _WebToolScreenState extends State<WebToolScreen> {
     final c = context.nl;
     return BlocConsumer<WebToolCubit, WebToolState>(
       listener: (context, state) {
-        if (state is! WebToolReady) _pageLoaded = false;
+        if (state is! WebToolReady) {
+          _pageLoaded = false;
+          _leaving = false;
+          _leavingLimit?.cancel();
+          _history.clear();
+        }
       },
       builder: (context, state) {
         final language = context.currentLocale?.languageCode;
@@ -94,7 +141,7 @@ class _WebToolScreenState extends State<WebToolScreen> {
             ? state.code.titleFor(language).ifEmpty(widget.title)
             : widget.title;
         final cubit = context.read<WebToolCubit>();
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        final screen = AnnotatedRegion<SystemUiOverlayStyle>(
           value: c.isDark
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
@@ -127,21 +174,34 @@ class _WebToolScreenState extends State<WebToolScreen> {
                       WebToolReady(:final code) => Stack(
                         children: [
                           Positioned.fill(
-                            child: WebToolFrame(
-                              url: code.url,
-                              isDark: c.isDark,
-                              onLoaded: () {
-                                if (mounted && !_pageLoaded) {
-                                  setState(() => _pageLoaded = true);
-                                }
-                              },
-                              onCodeExpired: cubit.codeExpired,
-                              onFailed: cubit.pageFailed,
-                              onAppLink: _handleLink,
+                            child:
+                                widget.frame?.call(
+                                  _history,
+                                  _onLoaded,
+                                  _onLeaving,
+                                ) ??
+                                WebToolFrame(
+                                  url: code.url,
+                                  isDark: c.isDark,
+                                  onLoaded: _onLoaded,
+                                  onLeaving: _onLeaving,
+                                  history: _history,
+                                  onCodeExpired: cubit.codeExpired,
+                                  onFailed: cubit.pageFailed,
+                                  onAppLink: _handleLink,
+                                ),
+                          ),
+                          Positioned.fill(
+                            child: WebToolCover(
+                              covered: !_pageLoaded || _leaving,
+                              // The first page has the screen's own
+                              // transition; on desktop a whole panel that
+                              // slides is too much.
+                              slides: _pageLoaded && !context.isDesktopLayout,
+                              child: const WebToolSkeleton(),
                             ),
                           ),
-                          if (!_pageLoaded)
-                            const Positioned.fill(child: WebToolSkeleton()),
+                          _BackSwipe(history: _history),
                         ],
                       ),
                     },
@@ -150,6 +210,18 @@ class _WebToolScreenState extends State<WebToolScreen> {
               ),
             ),
           ),
+        );
+        // Back goes to the tool's page before this one, then out of the tool.
+        return ListenableBuilder(
+          listenable: _history,
+          builder: (context, child) => PopScope<void>(
+            canPop: !_history.canGoBack,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _history.goBack();
+            },
+            child: child!,
+          ),
+          child: screen,
         );
       },
     );
@@ -243,6 +315,134 @@ class WebToolSkeleton extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Lays [child] over the page while [covered]: it slides in from the end
+/// side, as the app's own pages do, and fades away once the page is there.
+class WebToolCover extends StatefulWidget {
+  const WebToolCover({
+    super.key,
+    required this.covered,
+    required this.slides,
+    required this.child,
+  });
+
+  final bool covered;
+
+  /// False: it only fades.
+  final bool slides;
+  final Widget child;
+
+  @override
+  State<WebToolCover> createState() => _WebToolCoverState();
+}
+
+class _WebToolCoverState extends State<WebToolCover>
+    with TickerProviderStateMixin {
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+    value: widget.covered ? 1 : 0,
+  );
+  late final AnimationController _shown = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: widget.covered ? 1 : 0,
+  );
+  bool _slides = false;
+
+  @override
+  void didUpdateWidget(covariant WebToolCover old) {
+    super.didUpdateWidget(old);
+    if (old.covered != widget.covered) unawaited(_move());
+  }
+
+  Future<void> _move() async {
+    final still = NewLookMetrics.reduceMotion(context);
+    if (widget.covered) {
+      _slides = widget.slides && !still;
+      if (still) {
+        _enter.value = _shown.value = 1;
+      } else if (_slides) {
+        _shown.value = 1;
+        await _enter.forward(from: 0).orCancel.catchError((_) {});
+      } else {
+        _enter.value = 1;
+        await _shown.forward().orCancel.catchError((_) {});
+      }
+      return;
+    }
+    // A page that is there at once still lets the slide end.
+    if (_enter.isAnimating) {
+      await _enter.forward().orCancel.catchError((_) {});
+    }
+    if (!mounted || widget.covered) return;
+    if (still) {
+      _shown.value = 0;
+    } else {
+      await _shown.reverse().orCancel.catchError((_) {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    _shown.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([_enter, _shown]),
+    child: widget.child,
+    builder: (context, child) {
+      if (_shown.value == 0) return const SizedBox.shrink();
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final left = 1 - Curves.easeOutCubic.transform(_enter.value);
+      return ClipRect(
+        child: FractionalTranslation(
+          translation: Offset(_slides ? (rtl ? -left : left) : 0, 0),
+          child: Opacity(opacity: _shown.value, child: child),
+        ),
+      );
+    },
+  );
+}
+
+/// iOS: a swipe from the start edge goes back inside the tool. While there
+/// is a page to go back to, the app's own swipe is off.
+class _BackSwipe extends StatelessWidget {
+  const _BackSwipe({required this.history});
+
+  final WebToolHistory history;
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+      return const SizedBox.shrink();
+    }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ListenableBuilder(
+      listenable: history,
+      builder: (context, _) => !history.canGoBack
+          ? const SizedBox.shrink()
+          : PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 20,
+              child: GestureDetector(
+                key: const ValueKey('web-tool-back-swipe'),
+                behavior: HitTestBehavior.translucent,
+                excludeFromSemantics: true,
+                onHorizontalDragEnd: (drag) {
+                  final speed = drag.primaryVelocity ?? 0;
+                  if (rtl ? speed < -200 : speed > 200) history.goBack();
+                },
+              ),
+            ),
     );
   }
 }
