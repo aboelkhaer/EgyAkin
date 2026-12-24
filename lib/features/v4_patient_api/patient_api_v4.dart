@@ -47,8 +47,21 @@ class PatientApiV4 {
 
   Map<String, dynamic> _q(Map<String, Object?> q) => {
     for (final e in q.entries)
-      if (e.value != null && '${e.value}'.isNotEmpty) e.key: e.value,
+      if (e.value != null && '${e.value}'.isNotEmpty) e.key: _nested(e.value),
   };
+
+  /// A list inside a map (the filter sheet) by index, `sheet[26][0]=…`: the
+  /// address would repeat one name, and the server keeps only its last.
+  static Object? _nested(Object? value, [bool inside = false]) =>
+      switch (value) {
+        final Map<dynamic, dynamic> map => <String, Object?>{
+          for (final e in map.entries) '${e.key}': _nested(e.value, true),
+        },
+        final List<dynamic> list when inside => <String, Object?>{
+          for (final (i, item) in list.indexed) '$i': _nested(item, true),
+        },
+        _ => value,
+      };
 
   // Patients
 

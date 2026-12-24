@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_sheet.dart';
 import 'package:flutter/material.dart';
 
 /// Desktop overlays from the Components sheet: a centred dialog, a side
@@ -318,7 +319,7 @@ Future<T?> showAppSidePanel<T>({
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Builder(builder: builder),
+            child: EscapeCloses(child: Builder(builder: builder)),
           ),
         ),
       );

@@ -289,7 +289,9 @@ void main() {
       page: true,
     );
     expect(find.byKey(const ValueKey('registry-card-ckd')), findsOneWidget);
-    expect(find.text('beta'), findsOneWidget);
+    // Said once over the cards, not on each.
+    expect(find.text('beta'), findsNothing);
+    expect(find.byKey(const ValueKey('registries-beta')), findsOneWidget);
     expect(find.byKey(const ValueKey('registry-lead-ckd')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('registry-stage-ckd-ckd_g3b')),
@@ -306,6 +308,46 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('registry-card-aki')));
     expect(opened, ['aki']);
   }, variant: _looks);
+
+  testWidgets('a stage button opens the registry on that stage', (tester) async {
+    final opened = <String>[];
+    const ckd = MyRegistry(
+      key: 'ckd',
+      name: 'CKD',
+      cases: 5,
+      byStage: [
+        RegistryStageCount(key: 'ckd_g3b', label: 'G3b'),
+        RegistryStageCount(key: 'ckd_g4', label: 'G4', count: 2),
+      ],
+    );
+    await _pump(
+      tester,
+      RegistryCard(
+        registry: ckd,
+        onTap: () => opened.add('list'),
+        onLink: (_, _) {},
+        onStage: (stage) => opened.add(stage?.key ?? 'none'),
+      ),
+      look: const _Look(390),
+    );
+    // Empty stages stay away; what has no stage is said.
+    expect(find.textContaining('G3b'), findsNothing);
+    await tester.tap(find.text('G4 · 2'));
+    await tester.tap(find.text('No stage · 3'));
+    await tester.tap(find.byKey(const ValueKey('registry-open-ckd')));
+    expect(opened, ['ckd_g4', 'none', 'list']);
+  });
+
+  test('a stage has its name from the server, not its key', () {
+    final registry = MyRegistry.fromJson({
+      'key': 'ckd',
+      'name': 'CKD',
+      'by_stage': [
+        {'key': 'ckd_g4', 'name': 'G4', 'count': 2},
+      ],
+    });
+    expect(registry!.byStage.single.label, 'G4');
+  });
 
   testWidgets('my registries empty state', (tester) async {
     await _pump(

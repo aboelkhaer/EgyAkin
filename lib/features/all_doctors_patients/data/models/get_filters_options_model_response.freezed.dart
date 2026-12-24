@@ -190,6 +190,14 @@ mixin _$GetFiltersOptionsDataModelResponse {
   @JsonKey(name: 'keyboard_type')
   String? get keyboardType => throw _privateConstructorUsedError;
 
+  /// v4: each value with the text to show, `[{value, label}]`.
+  List<Map<String, dynamic>>? get options => throw _privateConstructorUsedError;
+
+  /// v4: the part of the panel this filter belongs to.
+  String? get group => throw _privateConstructorUsedError;
+  @JsonKey(name: 'group_name')
+  String? get groupName => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetFiltersOptionsDataModelResponseCopyWith<
@@ -210,7 +218,10 @@ abstract class $GetFiltersOptionsDataModelResponseCopyWith<$Res> {
       String? condition,
       List<dynamic>? values,
       String? type,
-      @JsonKey(name: 'keyboard_type') String? keyboardType});
+      @JsonKey(name: 'keyboard_type') String? keyboardType,
+      List<Map<String, dynamic>>? options,
+      String? group,
+      @JsonKey(name: 'group_name') String? groupName});
 }
 
 /// @nodoc
@@ -232,6 +243,9 @@ class _$GetFiltersOptionsDataModelResponseCopyWithImpl<$Res,
     Object? values = freezed,
     Object? type = freezed,
     Object? keyboardType = freezed,
+    Object? options = freezed,
+    Object? group = freezed,
+    Object? groupName = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -254,6 +268,18 @@ class _$GetFiltersOptionsDataModelResponseCopyWithImpl<$Res,
           ? _value.keyboardType
           : keyboardType // ignore: cast_nullable_to_non_nullable
               as String?,
+      options: freezed == options
+          ? _value.options
+          : options // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      group: freezed == group
+          ? _value.group
+          : group // ignore: cast_nullable_to_non_nullable
+              as String?,
+      groupName: freezed == groupName
+          ? _value.groupName
+          : groupName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -272,7 +298,10 @@ abstract class _$$GetFiltersOptionsDataModelResponseImplCopyWith<$Res>
       String? condition,
       List<dynamic>? values,
       String? type,
-      @JsonKey(name: 'keyboard_type') String? keyboardType});
+      @JsonKey(name: 'keyboard_type') String? keyboardType,
+      List<Map<String, dynamic>>? options,
+      String? group,
+      @JsonKey(name: 'group_name') String? groupName});
 }
 
 /// @nodoc
@@ -293,6 +322,9 @@ class __$$GetFiltersOptionsDataModelResponseImplCopyWithImpl<$Res>
     Object? values = freezed,
     Object? type = freezed,
     Object? keyboardType = freezed,
+    Object? options = freezed,
+    Object? group = freezed,
+    Object? groupName = freezed,
   }) {
     return _then(_$GetFiltersOptionsDataModelResponseImpl(
       id: freezed == id
@@ -315,6 +347,18 @@ class __$$GetFiltersOptionsDataModelResponseImplCopyWithImpl<$Res>
           ? _value.keyboardType
           : keyboardType // ignore: cast_nullable_to_non_nullable
               as String?,
+      options: freezed == options
+          ? _value._options
+          : options // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      group: freezed == group
+          ? _value.group
+          : group // ignore: cast_nullable_to_non_nullable
+              as String?,
+      groupName: freezed == groupName
+          ? _value.groupName
+          : groupName // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -328,8 +372,12 @@ class _$GetFiltersOptionsDataModelResponseImpl
       this.condition,
       final List<dynamic>? values,
       this.type,
-      @JsonKey(name: 'keyboard_type') this.keyboardType})
-      : _values = values;
+      @JsonKey(name: 'keyboard_type') this.keyboardType,
+      final List<Map<String, dynamic>>? options,
+      this.group,
+      @JsonKey(name: 'group_name') this.groupName})
+      : _values = values,
+        _options = options;
 
   factory _$GetFiltersOptionsDataModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -355,9 +403,29 @@ class _$GetFiltersOptionsDataModelResponseImpl
   @JsonKey(name: 'keyboard_type')
   final String? keyboardType;
 
+  /// v4: each value with the text to show, `[{value, label}]`.
+  final List<Map<String, dynamic>>? _options;
+
+  /// v4: each value with the text to show, `[{value, label}]`.
+  @override
+  List<Map<String, dynamic>>? get options {
+    final value = _options;
+    if (value == null) return null;
+    if (_options is EqualUnmodifiableListView) return _options;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  /// v4: the part of the panel this filter belongs to.
+  @override
+  final String? group;
+  @override
+  @JsonKey(name: 'group_name')
+  final String? groupName;
+
   @override
   String toString() {
-    return 'GetFiltersOptionsDataModelResponse(id: $id, condition: $condition, values: $values, type: $type, keyboardType: $keyboardType)';
+    return 'GetFiltersOptionsDataModelResponse(id: $id, condition: $condition, values: $values, type: $type, keyboardType: $keyboardType, options: $options, group: $group, groupName: $groupName)';
   }
 
   @override
@@ -371,13 +439,25 @@ class _$GetFiltersOptionsDataModelResponseImpl
             const DeepCollectionEquality().equals(other._values, _values) &&
             (identical(other.type, type) || other.type == type) &&
             (identical(other.keyboardType, keyboardType) ||
-                other.keyboardType == keyboardType));
+                other.keyboardType == keyboardType) &&
+            const DeepCollectionEquality().equals(other._options, _options) &&
+            (identical(other.group, group) || other.group == group) &&
+            (identical(other.groupName, groupName) ||
+                other.groupName == groupName));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, condition,
-      const DeepCollectionEquality().hash(_values), type, keyboardType);
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      condition,
+      const DeepCollectionEquality().hash(_values),
+      type,
+      keyboardType,
+      const DeepCollectionEquality().hash(_options),
+      group,
+      groupName);
 
   @JsonKey(ignore: true)
   @override
@@ -402,7 +482,10 @@ abstract class _GetFiltersOptionsDataModelResponse
           final String? condition,
           final List<dynamic>? values,
           final String? type,
-          @JsonKey(name: 'keyboard_type') final String? keyboardType}) =
+          @JsonKey(name: 'keyboard_type') final String? keyboardType,
+          final List<Map<String, dynamic>>? options,
+          final String? group,
+          @JsonKey(name: 'group_name') final String? groupName}) =
       _$GetFiltersOptionsDataModelResponseImpl;
 
   factory _GetFiltersOptionsDataModelResponse.fromJson(
@@ -420,6 +503,17 @@ abstract class _GetFiltersOptionsDataModelResponse
   @override
   @JsonKey(name: 'keyboard_type')
   String? get keyboardType;
+  @override
+
+  /// v4: each value with the text to show, `[{value, label}]`.
+  List<Map<String, dynamic>>? get options;
+  @override
+
+  /// v4: the part of the panel this filter belongs to.
+  String? get group;
+  @override
+  @JsonKey(name: 'group_name')
+  String? get groupName;
   @override
   @JsonKey(ignore: true)
   _$$GetFiltersOptionsDataModelResponseImplCopyWith<

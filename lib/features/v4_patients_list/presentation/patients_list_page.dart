@@ -111,7 +111,11 @@ class V4PatientsListScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    context.tr('{n} patients').replaceAll('{n}', '${s.total}'),
+                    s.total == 1
+                        ? context.tr('1 patient')
+                        : context
+                              .tr('{n} patients')
+                              .replaceAll('{n}', '${s.total}'),
                     style: type.small.copyWith(color: c.muted),
                   ),
                 ),

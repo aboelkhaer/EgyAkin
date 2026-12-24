@@ -1,6 +1,8 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../../exports.dart';
+import 'desktop/desktop_patients_list.dart' show DesktopFilterChipData;
 
 /// The line over the phone's patients list: which patients these are, and
 /// what can be done with them. The actions sit beside the title while both
@@ -101,4 +103,71 @@ class PatientsListAction extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The filters on the phone's list, each with its own x, in one line that
+/// moves sideways.
+class PatientsFilterChips extends StatelessWidget {
+  const PatientsFilterChips({super.key, required this.chips});
+
+  final List<DesktopFilterChipData> chips;
+
+  @override
+  Widget build(BuildContext context) {
+    if (chips.isEmpty) return const SizedBox.shrink();
+    final t = context.tokens;
+    return SizedBox(
+      height: 40.h,
+      child: ListView.separated(
+        key: const ValueKey('patients-filter-chips'),
+        scrollDirection: Axis.horizontal,
+        itemCount: chips.length,
+        separatorBuilder: (_, _) => SizedBox(width: 6.w),
+        itemBuilder: (context, i) => Center(
+          child: Semantics(
+            button: true,
+            label: '${context.tr('Remove')} ${chips[i].label}',
+            child: Material(
+              color: t.primarySoft,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: InkWell(
+                onTap: chips[i].onRemove,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 7.h,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: 240.w),
+                        child: Text(
+                          chips[i].label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: t.primaryText,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Icon(
+                        Icons.close_rounded,
+                        size: 14.sp,
+                        color: t.primaryText,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

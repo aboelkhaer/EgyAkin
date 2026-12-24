@@ -21,6 +21,13 @@ class GetFiltersOptionsDataModelResponse
     List<dynamic>? values,
     String? type,
     @JsonKey(name: 'keyboard_type') String? keyboardType,
+
+    /// v4: each value with the text to show, `[{value, label}]`.
+    List<Map<String, dynamic>>? options,
+
+    /// v4: the part of the panel this filter belongs to.
+    String? group,
+    @JsonKey(name: 'group_name') String? groupName,
   }) = _GetFiltersOptionsDataModelResponse;
   factory GetFiltersOptionsDataModelResponse.fromJson(
           Map<String, dynamic> json) =>

@@ -1152,7 +1152,11 @@ class LongOptionPicker extends StatelessWidget {
     required this.onPick,
     this.multiple = false,
     this.onSetMany,
+    this.hint,
   });
+
+  /// Shown while nothing is picked, in place of "Select an option".
+  final String? hint;
 
   /// More options than this use the picker, fewer keep the pills.
   static const threshold = _OptionPills.pickerThreshold;
@@ -1173,6 +1177,7 @@ class LongOptionPicker extends StatelessWidget {
     multiple: multiple,
     onTap: onPick,
     onSet: onSetMany,
+    hint: hint,
   );
 }
 
@@ -1188,7 +1193,10 @@ class _OptionPicker extends StatelessWidget {
     required this.onTap,
     this.onSet,
     this.labels = const {},
+    this.hint,
   });
+
+  final String? hint;
 
   final Map<String, OptionLabel> labels;
   final String questionId;
@@ -1220,7 +1228,9 @@ class _OptionPicker extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final picked = [for (final o in options) if (selected.contains(o)) o];
-    final hint = context.tr(multiple ? 'Select options' : 'Select an option');
+    final hint =
+        this.hint ??
+        context.tr(multiple ? 'Select options' : 'Select an option');
     final text = multiple || picked.isEmpty ? hint : _optionText(context, labels, picked.first);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

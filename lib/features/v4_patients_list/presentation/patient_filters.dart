@@ -2,7 +2,9 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart' hide Center;
+import '../../all_doctors_patients/domain/patient_filter_text.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_form/presentation/widgets/latin_digits_formatter.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart'
     show LongOptionPicker;
 import '../../v4_lookup/dictionary_lookup.dart';
@@ -16,13 +18,18 @@ import '../../v4_research/presentation/saved_filters.dart';
 import 'patients_list_cubit.dart';
 
 /// The filters of the v4 patients list (spec 2.14). Query names are the
-/// planned P2-L11 ones: classification, stage, icd10 (comma list),
-/// center_id, study_id, minimum_complete=0, follow_up_due=1; country and
+/// planned P2-L11 ones: classification, stage (comma list of recorded
+/// stages, `none` for a file with no stage), icd10 (comma list),
+/// center_id, study_id, sheet (sex, age and last eGFR, by the ids of the
+/// Patients page's filters), minimum_complete=0, follow_up_due=1; country and
 /// nationality are comma lists of two-letter codes, region of [regions].
 class PatientFilters {
   const PatientFilters({
     this.registry,
-    this.stage,
+    this.stages = const [],
+    this.sex,
+    this.age = const FilterRange(),
+    this.egfr = const FilterRange(),
     this.icd10 = const [],
     this.center,
     this.study,
@@ -51,7 +58,25 @@ class PatientFilters {
   };
 
   final ClassificationNode? registry;
-  final ClassificationNode? stage;
+
+  /// Recorded stages, any of them; [noStage] stands for a file with none.
+  final List<ClassificationNode> stages;
+
+  /// `Male` / `Female`, as the server keeps it.
+  final String? sex;
+  final FilterRange age;
+  final FilterRange egfr;
+
+  static const noStage = ClassificationNode(
+    id: 'none',
+    key: 'none',
+    name: 'No stage',
+  );
+
+  /// Filter ids of the server's sheet.
+  static const _ageId = '7';
+  static const _sexId = '8';
+  static const _egfrId = '9906';
   final List<DictionaryItem> icd10;
   final Center? center;
   final Study? study;
@@ -62,7 +87,10 @@ class PatientFilters {
 
   bool get isEmpty =>
       registry == null &&
-      stage == null &&
+      stages.isEmpty &&
+      sex == null &&
+      age.isEmpty &&
+      egfr.isEmpty &&
       icd10.isEmpty &&
       center == null &&
       study == null &&
@@ -72,9 +100,21 @@ class PatientFilters {
       nationalities.isEmpty &&
       regions.isEmpty;
 
+  static Map<String, Object?> _ends(FilterRange range) => {
+        'from': ?range.from,
+        'to': ?range.to,
+      };
+
+  Map<String, Object?> get _sheet => {
+        _ageId: ?(age.isEmpty ? null : _ends(age)),
+        _sexId: ?sex,
+        _egfrId: ?(egfr.isEmpty ? null : _ends(egfr)),
+      };
+
   Map<String, Object?> toQuery() => {
         if (registry != null) 'classification': registry!.key,
-        if (stage != null) 'stage': stage!.key,
+        if (stages.isNotEmpty) 'stage': stages.map((s) => s.key).join(','),
+        if (_sheet.isNotEmpty) 'sheet': _sheet,
         if (icd10.isNotEmpty) 'icd10': icd10.map((i) => i.code).join(','),
         if (center != null) 'center_id': center!.id,
         if (study != null) 'study_id': study!.id,
@@ -90,7 +130,10 @@ class PatientFilters {
   /// Names of the groups in use, for `patients_filter_used`.
   List<String> get used => [
         if (registry != null) 'registry',
-        if (stage != null) 'stage',
+        if (stages.isNotEmpty) 'stage',
+        if (sex != null) 'sex',
+        if (!age.isEmpty) 'age',
+        if (!egfr.isEmpty) 'egfr',
         if (icd10.isNotEmpty) 'icd10',
         if (center != null) 'center',
         if (study != null) 'study',
@@ -103,7 +146,10 @@ class PatientFilters {
 
   PatientFilters copyWith({
     ClassificationNode? Function()? registry,
-    ClassificationNode? Function()? stage,
+    List<ClassificationNode>? stages,
+    String? Function()? sex,
+    FilterRange? age,
+    FilterRange? egfr,
     List<DictionaryItem>? icd10,
     Center? Function()? center,
     Study? Function()? study,
@@ -115,7 +161,10 @@ class PatientFilters {
   }) =>
       PatientFilters(
         registry: registry == null ? this.registry : registry(),
-        stage: stage == null ? this.stage : stage(),
+        stages: stages ?? this.stages,
+        sex: sex == null ? this.sex : sex(),
+        age: age ?? this.age,
+        egfr: egfr ?? this.egfr,
         icd10: icd10 ?? this.icd10,
         center: center == null ? this.center : center(),
         study: study == null ? this.study : study(),
@@ -159,9 +208,18 @@ class PatientFiltersBar extends StatefulWidget {
     this.sources,
     this.hideFollowUpDue = false,
     this.savedFilters,
+    this.registry,
+    this.initial = PatientFilters.none,
   });
 
   final Map<String, Object?> base;
+
+  /// The registry this list is of: it can't be changed here, and its stages
+  /// are ready to pick.
+  final String? registry;
+
+  /// Already on the list when it opens (a stage picked on a registry card).
+  final PatientFilters initial;
   final PatientFilterSources? sources;
 
   /// Saved filters (spec 5.5, `v4/cohorts`); null hides them.
@@ -175,7 +233,11 @@ class PatientFiltersBar extends StatefulWidget {
 }
 
 class PatientFiltersBarState extends State<PatientFiltersBar> {
-  PatientFilters _filters = PatientFilters.none;
+  late PatientFilters _filters = widget.initial;
+  final _search = TextEditingController();
+  Timer? _searchTimer;
+  String _query = '';
+  PatientsListSort? _sort;
   List<SavedFilter> _saved = const [];
   SavedFilter? _active;
 
@@ -187,15 +249,47 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
     }, onError: (Object _) {});
   }
 
+  @override
+  void dispose() {
+    _searchTimer?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The list with the filters, the search and the sort chosen here.
+  void _load() => context.read<PatientsListCubit>().setFilters({
+        ...widget.base,
+        ...(_active?.definition ?? _filters.toQuery()),
+        if (_query.isNotEmpty) 'q': _query,
+        if (_sort case final sort?) ...{
+          'sort': sort.key,
+          'direction': sort.direction,
+        },
+      });
+
+  /// Takes the filters and the search off ("Clear filters").
+  void clear() {
+    _searchTimer?.cancel();
+    _search.clear();
+    _query = '';
+    apply(PatientFilters.none);
+  }
+
+  void _onSearch(String text) {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted || text.trim() == _query) return;
+      _query = text.trim();
+      _load();
+    });
+  }
+
   void apply(PatientFilters f) {
     setState(() {
       _filters = f;
       _active = null;
     });
-    context.read<PatientsListCubit>().setFilters({
-      ...widget.base,
-      ...f.toQuery(),
-    });
+    _load();
     for (final name in f.used) {
       unawaited(AppAnalytics.track('patients_filter_used', {'filter': name}));
     }
@@ -218,10 +312,15 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
       _filters = PatientFilters.none;
       _active = f;
     });
-    context.read<PatientsListCubit>().setFilters({
-      ...widget.base,
-      ...f.definition,
-    });
+    _load();
+  }
+
+  /// A saved filter of another registry has nothing in this one's list.
+  bool _fits(SavedFilter f) {
+    final registry = f.definition['classification'];
+    return widget.registry == null ||
+        registry == null ||
+        registry == widget.registry;
   }
 
   void _snack(String text) => ScaffoldMessenger.of(context)
@@ -236,7 +335,10 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
     if (name == null || !mounted) return false;
     final failed = context.tr("Couldn't save. Try again.");
     try {
-      final saved = await api.saveFilter(name, f.toQuery());
+      final saved = await api.saveFilter(name, {
+        'classification': ?widget.registry,
+        ...f.toQuery(),
+      });
       unawaited(AppAnalytics.track('filter_saved', const {}));
       if (saved != null && mounted) {
         setState(() => _saved = [..._saved, saved]);
@@ -312,6 +414,7 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
         initial: _filters,
         sources: sources,
         hideFollowUpDue: widget.hideFollowUpDue,
+        registry: widget.registry,
         onSave: widget.savedFilters == null ? null : _save,
       ),
     );
@@ -328,13 +431,33 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
           key: ValueKey('filter-chip-$key'),
           label: Text(label, style: type.small.copyWith(fontSize: 12)),
           onDeleted: () => apply(without),
+          backgroundColor: c.segmentTrack,
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
         );
+    // A list with no patients at all has nothing to search or to group.
+    final nothing = context.select<PatientsListCubit, bool>(
+      (cubit) => cubit.state.total == 0 && cubit.state.items.isEmpty,
+    );
+    final untouched = f.isEmpty && _active == null && _query.isEmpty;
+    if (nothing && untouched) return const SizedBox.shrink();
+    final saved = [..._saved.where(_fits)];
+    final range = {
+      if (!f.age.isEmpty)
+        'age': (context.tr('Age'), f.age, f.copyWith(age: const FilterRange())),
+      if (!f.egfr.isEmpty)
+        'egfr': (
+          context.tr('Last eGFR'),
+          f.egfr,
+          f.copyWith(egfr: const FilterRange()),
+        ),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_saved.isNotEmpty)
+        if (saved.isNotEmpty)
           SavedFiltersRow(
-            filters: _saved,
+            filters: saved,
             activeId: _active?.id,
             activeCount: _active == null
                 ? null
@@ -344,15 +467,78 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
             onTap: _applySaved,
             onAction: _savedAction,
           ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton.icon(
-            key: const ValueKey('patients-filter'),
-            onPressed: _open,
-            style: TextButton.styleFrom(foregroundColor: c.accent),
-            icon: const Icon(Icons.tune_rounded, size: 18),
-            label: Text(context.tr('Filter')),
-          ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: TextField(
+                key: const ValueKey('patients-list-search'),
+                controller: _search,
+                onChanged: _onSearch,
+                style: type.small.copyWith(color: c.text),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: context.tr('Name, hospital or case number'),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 18,
+                    color: c.muted,
+                  ),
+                ),
+              ),
+            ),
+            PopupMenuButton<PatientsListSort>(
+              key: const ValueKey('patients-sort'),
+              tooltip: context.tr('Sort'),
+              onSelected: (sort) {
+                setState(() => _sort = sort);
+                _load();
+              },
+              itemBuilder: (menu) => [
+                for (final sort in PatientsListSort.values)
+                  PopupMenuItem(
+                    key: ValueKey('patients-sort-${sort.name}'),
+                    value: sort,
+                    child: Text(menu.tr(sort.label)),
+                  ),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.sort_rounded, size: 18, color: c.accent),
+                    const SizedBox(width: 8),
+                    Text(
+                      _sort == null
+                          ? context.tr('Sort')
+                          : '${context.tr('Sort')}: '
+                              '${context.tr(_sort!.label)}',
+                      style: type.label.copyWith(
+                        fontSize: 14,
+                        color: c.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            TextButton.icon(
+              key: const ValueKey('patients-filter'),
+              onPressed: _open,
+              style: TextButton.styleFrom(foregroundColor: c.accent),
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: Text(context.tr('Filter')),
+            ),
+          ],
         ),
         if (!f.isEmpty)
           Wrap(
@@ -363,13 +549,34 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
                 chip(
                   'registry',
                   f.registry!.nameFor(lang),
-                  f.copyWith(registry: () => null, stage: () => null),
+                  f.copyWith(registry: () => null, stages: const []),
                 ),
-              if (f.stage != null)
+              for (final stage in f.stages)
                 chip(
-                  'stage',
-                  f.stage!.nameFor(lang),
-                  f.copyWith(stage: () => null),
+                  'stage-${stage.key}',
+                  stage.key == PatientFilters.noStage.key
+                      ? context.tr(stage.name)
+                      : stage.nameFor(lang),
+                  f.copyWith(
+                    stages: [
+                      for (final o in f.stages)
+                        if (o.key != stage.key) o,
+                    ],
+                  ),
+                ),
+              if (f.sex != null)
+                chip('sex', context.tr(f.sex!), f.copyWith(sex: () => null)),
+              for (final MapEntry(:key, value: (name, ends, without))
+                  in range.entries)
+                chip(
+                  key,
+                  '$name: ${filterValueText(
+                    null,
+                    ends.raw,
+                    tr: context.tr,
+                    date: context.nlDates().format,
+                  )}',
+                  without,
                 ),
               for (final i in f.icd10)
                 chip(
@@ -441,6 +648,21 @@ List<DictionaryItem> _without(List<DictionaryItem> list, DictionaryItem item) =>
         if (o.code != item.code) o,
     ];
 
+/// How the list may be ordered (`sort` of GET v4/patients).
+enum PatientsListSort {
+  updated('Last updated', 'updated_at', 'desc'),
+  added('Date added', 'created_at', 'desc'),
+  name('Name', 'name', 'asc'),
+  age('Age', 'age', 'asc'),
+  hospital('Hospital', 'hospital', 'asc');
+
+  const PatientsListSort(this.label, this.key, this.direction);
+
+  final String label;
+  final String key;
+  final String direction;
+}
+
 /// Bottom sheet with the filter groups, Apply and Clear.
 class PatientFiltersSheet extends StatefulWidget {
   const PatientFiltersSheet({
@@ -449,7 +671,11 @@ class PatientFiltersSheet extends StatefulWidget {
     required this.sources,
     this.hideFollowUpDue = false,
     this.onSave,
+    this.registry,
   });
+
+  /// The list is of this registry already: only its stages are offered.
+  final String? registry;
 
   final PatientFilters initial;
   final PatientFilterSources sources;
@@ -471,6 +697,30 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
   /// The server knows the list of countries. An older one does not, and it
   /// would leave these filters out without saying so.
   bool _hasCountries = false;
+
+  late final _boxes = {
+    'age-from': TextEditingController(text: _f.age.from),
+    'age-to': TextEditingController(text: _f.age.to),
+    'egfr-from': TextEditingController(text: _f.egfr.from),
+    'egfr-to': TextEditingController(text: _f.egfr.to),
+  };
+
+  @override
+  void dispose() {
+    for (final box in _boxes.values) {
+      box.dispose();
+    }
+    super.dispose();
+  }
+
+  FilterRange _typed(String name) {
+    String? end(String key) {
+      final text = _boxes[key]!.text.trim();
+      return text.isEmpty ? null : text;
+    }
+
+    return FilterRange(from: end('$name-from'), to: end('$name-to'));
+  }
 
   @override
   void initState() {
@@ -540,10 +790,43 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
       for (final r in _registries)
         if (r.kind == null || r.kind == 'registry') r,
     ];
-    final stages = _f.registry?.children ?? const <ClassificationNode>[];
-    return SingleChildScrollView(
+    final registry = widget.registry == null
+        ? _f.registry
+        : registries.where((r) => r.key == widget.registry).firstOrNull;
+    final stages = [
+      ...?registry?.children,
+      if (registry?.key == 'ckd' && registry!.children.isNotEmpty)
+        PatientFilters.noStage,
+    ];
+    Widget numbers(String name, void Function(FilterRange) keep) => Row(
+          children: [
+            for (final (i, (end, label)) in const [
+              ('from', 'From'),
+              ('to', 'To'),
+            ].indexed) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  key: ValueKey('filter-$name-$end'),
+                  controller: _boxes['$name-$end'],
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    const LatinDigitsFormatter(),
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: context.tr(label),
+                  ),
+                  onChanged: (_) => setState(() => keep(_typed(name))),
+                ),
+              ),
+            ],
+          ],
+        );
+    final body = SingleChildScrollView(
       key: const ValueKey('patient-filters-sheet'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -555,7 +838,7 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
               color: c.text,
             ),
           ),
-          if (registries.isNotEmpty) ...[
+          if (registries.isNotEmpty && widget.registry == null) ...[
             title(context.tr('Registry')),
             pills<ClassificationNode>(
               'registry',
@@ -564,21 +847,50 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
               (r) => r.nameFor(lang),
               _f.registry,
               (r) => setState(
-                () => _f = _f.copyWith(registry: () => r, stage: () => null),
+                () => _f = _f.copyWith(registry: () => r, stages: const []),
               ),
             ),
           ],
           if (stages.isNotEmpty) ...[
             title(context.tr('Stage')),
-            pills<ClassificationNode>(
-              'stage',
-              stages,
-              (r) => r.key,
-              (r) => r.nameFor(lang),
-              _f.stage,
-              (r) => setState(() => _f = _f.copyWith(stage: () => r)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final stage in stages)
+                  OptionPill(
+                    key: ValueKey('filter-stage-${stage.key}'),
+                    label: stage.key == PatientFilters.noStage.key
+                        ? context.tr(stage.name)
+                        : stage.nameFor(lang),
+                    selected: _f.stages.any((s) => s.key == stage.key),
+                    onTap: () => setState(
+                      () => _f = _f.copyWith(
+                        stages: _f.stages.any((s) => s.key == stage.key)
+                            ? [
+                                for (final o in _f.stages)
+                                  if (o.key != stage.key) o,
+                              ]
+                            : [..._f.stages, stage],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
+          title(context.tr('Last eGFR')),
+          numbers('egfr', (r) => _f = _f.copyWith(egfr: r)),
+          title(context.tr('Sex')),
+          pills<String>(
+            'sex',
+            const ['Male', 'Female'],
+            (x) => x,
+            context.tr,
+            _f.sex,
+            (x) => setState(() => _f = _f.copyWith(sex: () => x)),
+          ),
+          title(context.tr('Age')),
+          numbers('age', (r) => _f = _f.copyWith(age: r)),
           title('ICD-10'),
           DictionaryLookupField(
             key: const ValueKey('filter-icd10'),
@@ -701,8 +1013,18 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 20),
-          Row(
+        ],
+      ),
+    );
+    // The buttons stay in sight however long the groups are.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: body),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(
             children: [
               Expanded(
                 child: NLSecondaryButton(
@@ -722,8 +1044,8 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

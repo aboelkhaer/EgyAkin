@@ -13,10 +13,21 @@ import '../data/research_api.dart';
 import 'snapshot_study.dart' show ResearchTrack;
 
 /// Opens the own-cases SPSS export (spec 5.4).
-Future<void> showSpssExportSheet(BuildContext context, ResearchApi api) =>
+Future<void> showSpssExportSheet(
+  BuildContext context,
+  ResearchApi api, {
+  Map<String, Object?> filters = const {},
+  int? filteredCount,
+}) =>
     showCentersSheet<void>(
       context,
-      builder: (_) => NewLookTheme(child: SpssExportSheet(api: api)),
+      builder: (_) => NewLookTheme(
+        child: SpssExportSheet(
+          api: api,
+          filters: filters,
+          filteredCount: filteredCount,
+        ),
+      ),
     );
 
 /// Variables (all / pick sections), labs wide or long, dates exact or
@@ -29,9 +40,18 @@ class SpssExportSheet extends StatefulWidget {
     this.openUrl,
     this.shareUrl,
     this.track,
+    this.filters = const {},
+    this.filteredCount,
   });
 
   final ResearchApi api;
+
+  /// The filters on the page the sheet opened from: the file follows them
+  /// unless the doctor picks all their patients.
+  final Map<String, Object?> filters;
+
+  /// How many patients the page shows with [filters].
+  final int? filteredCount;
   final Future<void> Function(String url)? openUrl;
   final Future<void> Function(String url)? shareUrl;
   final ResearchTrack? track;
@@ -42,6 +62,7 @@ class SpssExportSheet extends StatefulWidget {
 
 class _SpssExportSheetState extends State<SpssExportSheet> {
   List<ExportSection> _sections = const [];
+  late bool _filtered = widget.filters.isNotEmpty;
   bool _pickSections = false;
   final _picked = <String>{};
   bool _labsWide = true;
@@ -70,6 +91,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
           sections: _pickSections ? _picked.toList() : null,
           labsWide: _labsWide,
           exactDates: _exactDates,
+          filters: _filtered ? widget.filters : const {},
         ),
       );
       final props = <String, Object>{
@@ -169,6 +191,22 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
               ),
             ],
           ] else ...[
+            if (widget.filters.isNotEmpty) ...[
+              title(context.tr('Patients')),
+              NLSegmented(
+                key: const ValueKey('spss-patients'),
+                options: [
+                  (widget.filteredCount ?? 0) > 0
+                      ? context
+                          .tr('Filtered patients ({n})')
+                          .replaceAll('{n}', '${widget.filteredCount}')
+                      : context.tr('Filtered patients'),
+                  context.tr('All my patients'),
+                ],
+                selected: _filtered ? 0 : 1,
+                onSelect: (i) => setState(() => _filtered = i == 0),
+              ),
+            ],
             title(context.tr('Variables')),
             NLSegmented(
               key: const ValueKey('spss-variables'),

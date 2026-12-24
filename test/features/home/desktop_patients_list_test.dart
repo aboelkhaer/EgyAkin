@@ -113,7 +113,7 @@ void main() {
 
   testWidgets('rows show eGFR, sections and the right action', (tester) async {
     final calls = <String>[];
-    await _pump(tester, _list(calls: calls));
+    await _pump(tester, _list(calls: calls, scope: DesktopPatientScope.all));
 
     expect(find.text('Mona Adel'), findsOneWidget);
     expect(find.text('61y · #101'), findsOneWidget);
@@ -137,6 +137,50 @@ void main() {
       'open 102',
       'more',
     ]);
+  });
+
+  testWidgets('eGFR says what it was, and own lists have no Doctor', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _list(
+        calls: [],
+        patients: [
+          _draft.copyWith(egfr: 16, egfrDelta: -64, egfrPrevious: 80),
+          _submitted.copyWith(egfrDelta: null),
+        ],
+      ),
+    );
+    expect(find.text('was 80'), findsOneWidget);
+    expect(find.text('64'), findsOneWidget); // its eGFR, and no bare change
+    expect(find.text('Doctor'), findsNothing);
+    expect(find.text('Hospital'), findsOneWidget);
+
+    await _pump(tester, _list(calls: [], scope: DesktopPatientScope.all));
+    expect(find.text('Doctor'), findsOneWidget);
+  });
+
+  testWidgets('a small window drops Doctor, then Hospital, before the rest', (
+    tester,
+  ) async {
+    Future<Set<String>> columns(double width) async {
+      await _pump(
+        tester,
+        _list(calls: [], scope: DesktopPatientScope.all),
+        width: width,
+      );
+      expect(tester.takeException(), isNull);
+      return {
+        for (final name in ['Doctor', 'Hospital', 'Updated', 'eGFR'])
+          if (find.text(name).evaluate().isNotEmpty) name,
+      };
+    }
+
+    expect(await columns(1300), {'Doctor', 'Hospital', 'Updated', 'eGFR'});
+    expect(await columns(1100), {'Hospital', 'Updated', 'eGFR'});
+    expect(await columns(1000), {'Updated', 'eGFR'});
+    expect(await columns(800), {'eGFR'});
   });
 
   testWidgets('filter chips remove one filter or reset all', (tester) async {

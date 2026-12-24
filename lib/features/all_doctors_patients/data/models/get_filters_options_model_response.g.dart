@@ -30,6 +30,11 @@ _$GetFiltersOptionsDataModelResponseImpl
           values: json['values'] as List<dynamic>?,
           type: json['type'] as String?,
           keyboardType: json['keyboard_type'] as String?,
+          options: (json['options'] as List<dynamic>?)
+              ?.map((e) => e as Map<String, dynamic>)
+              .toList(),
+          group: json['group'] as String?,
+          groupName: json['group_name'] as String?,
         );
 
 Map<String, dynamic> _$$GetFiltersOptionsDataModelResponseImplToJson(
@@ -40,4 +45,7 @@ Map<String, dynamic> _$$GetFiltersOptionsDataModelResponseImplToJson(
       'values': instance.values,
       'type': instance.type,
       'keyboard_type': instance.keyboardType,
+      'options': instance.options,
+      'group': instance.group,
+      'group_name': instance.groupName,
     };

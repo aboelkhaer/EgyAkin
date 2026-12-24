@@ -34,6 +34,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     DesktopPatientScope scope = DesktopPatientScope.my,
+    Map<String, Object?> searchWithin = const {},
+    List<DesktopFilterChipData> chips = const [],
   }) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
@@ -45,6 +47,8 @@ void main() {
           home: Scaffold(
             body: DesktopPatientsList(
               loadV4: load,
+              searchWithin: searchWithin,
+              filterChips: chips,
               scope: scope,
               scopes: DesktopPatientScope.values,
               counts: const {},
@@ -121,5 +125,41 @@ void main() {
     await tester.pump();
     expect(find.textContaining('#51'), findsNothing);
     expect(find.textContaining('#45'), findsOneWidget);
+  });
+
+  testWidgets('a search stays inside the filters and keeps their chips', (
+    tester,
+  ) async {
+    Map<String, Object?> within(List<String> stages) => {
+      'sheet': {'9904': stages},
+      'sort': 'age',
+      'direction': 'asc',
+    };
+    final chips = [
+      DesktopFilterChipData(label: 'CKD stage: G4', onRemove: () {}),
+    ];
+    await pump(tester, searchWithin: within(['G4']), chips: chips);
+    calls.clear();
+
+    await tester.enterText(find.byKey(const ValueKey('patients-search')), 'ah');
+    await tester.pump(V4PatientDetails.searchDelay);
+    await tester.pump();
+    expect(calls.single, {
+      'page': 1,
+      'scope': 'mine',
+      ...within(['G4']),
+      'q': 'ah',
+      'with_egfr': 1,
+    });
+    expect(find.text('CKD stage: G4'), findsOneWidget);
+
+    // The same filters drawn again ask nothing; others search again.
+    calls.clear();
+    await pump(tester, searchWithin: within(['G4']), chips: chips);
+    expect(calls, isEmpty);
+    await pump(tester, searchWithin: within(['G5']), chips: chips);
+    expect(calls.single['sheet'], {
+      '9904': ['G5'],
+    });
   });
 }

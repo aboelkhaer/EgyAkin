@@ -470,6 +470,18 @@ void main() {
       expect(asked.last, {'follow_up_due': 1, 'classification': 'aki'});
       expect(find.byKey(const ValueKey('saved-filter-9')), findsOneWidget);
 
+      // ⋮ says what the filter holds; a long press opens the same menu.
+      await tester.tap(find.byKey(const ValueKey('saved-filter-menu-5')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('saved-filter-contents')))
+            .data,
+        'CKD · G3B · Below minimum',
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
       // Long-press → rename, then delete.
       await tester.longPress(find.byKey(const ValueKey('saved-filter-5')));
       await tester.pumpAndSettle();
@@ -641,6 +653,44 @@ void main() {
       expect(shared.single, contains('me-214.zip'));
       expect(opened.single, contains('me-214.zip'));
     }, variant: desktopWidths);
+
+    testWidgets('follows the filters of the page, or takes all my patients', (
+      tester,
+    ) async {
+      const filters = {
+        '9904': ['G4', 'none'],
+      };
+      final build = find.byKey(const ValueKey('spss-build'));
+      final api = _Api();
+      Future<void> open(Map<String, Object?> filters, {bool all = false}) async {
+        await _pump(
+          tester,
+          SpssExportSheet(
+            key: UniqueKey(),
+            api: api,
+            filters: filters,
+            filteredCount: 3,
+            track: (_, _) {},
+          ),
+        );
+        if (all) {
+          await tester.tap(find.text('All my patients'));
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(build);
+        await tester.tap(build);
+        await tester.pumpAndSettle();
+      }
+
+      await open(filters);
+      expect(api.builds.last['filters'], filters);
+      await open(filters, all: true);
+      expect(api.builds.last.containsKey('filters'), isFalse);
+      // With no filter on the page there is nothing to choose.
+      await open(const {});
+      expect(find.text('All my patients'), findsNothing);
+      expect(api.builds.last.containsKey('filters'), isFalse);
+    });
 
     testWidgets('a failed build shows the error and keeps the options', (
       tester,

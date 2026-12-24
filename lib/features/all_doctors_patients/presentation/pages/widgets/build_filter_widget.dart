@@ -2,20 +2,30 @@ import 'dart:developer';
 import 'dart:ui';
 
 import 'package:egy_akin/app/responsive/breakpoints.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
+import 'package:egy_akin/features/all_doctors_patients/domain/patient_filter_text.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
+import 'package:egy_akin/features/v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 
 class BuildFilterWidget extends StatefulWidget {
   final List<GetFiltersOptionsDataModelResponse>? filters;
   final dynamic cubit;
   final bool isCurrentDoctor;
 
+  /// Takes every filter off the list at once; null asks the cubit for the
+  /// list without filters.
+  final VoidCallback? onReset;
+
   const BuildFilterWidget({
     super.key,
     required this.filters,
     required this.cubit,
     required this.isCurrentDoctor,
+    this.onReset,
   });
 
   @override
@@ -24,14 +34,72 @@ class BuildFilterWidget extends StatefulWidget {
 
 class _BuildFilterWidgetState extends State<BuildFilterWidget>
     with SingleTickerProviderStateMixin {
+  /// More choices than this open a list with a search.
+  static const _pillsUpTo = 12;
+
   late final AnimationController _introController;
   late final Animation<double> _headerFade;
   late final Animation<Offset> _headerSlide;
   late final Animation<double> _listFade;
 
+  /// The filters as they were: closing without Apply brings them back.
+  Map<String, String> _before = const {};
+  bool _done = false;
+
+  /// The number boxes, by filter and end.
+  final Map<String, TextEditingController> _numberBoxes = {};
+
+  Map<String, String> get _formData {
+    final data = widget.cubit?.formData;
+    return data is Map<String, String> ? data : {};
+  }
+
+  void _set(String key, String value) => setState(() {
+    if (value.trim().isEmpty) {
+      _formData.remove(key);
+    } else {
+      _formData[key] = value;
+    }
+  });
+
+  void _apply() {
+    _done = true;
+    Navigator.of(context).pop();
+    try {
+      widget.cubit.applyPatientFilters(
+        widget.isCurrentDoctor ? 'true' : 'false',
+      );
+    } catch (e) {
+      log('applyPatientFilters not available: $e');
+    }
+  }
+
+  /// With filters on the list, the list follows at once; else only what was
+  /// chosen here goes.
+  void _reset() {
+    final filtered = patientFiltersInUse(_before).isNotEmpty;
+    try {
+      widget.cubit.resetFormData();
+    } catch (e) {
+      log('resetFormData not available: $e');
+    }
+    if (!filtered) {
+      setState(() {});
+      return;
+    }
+    if (widget.onReset == null) {
+      _apply();
+      return;
+    }
+    _done = true;
+    Navigator.of(context).pop();
+    widget.onReset!();
+  }
+
   @override
   void initState() {
     super.initState();
+    _before = {..._formData};
     if (widget.cubit != null && widget.filters != null) {
       try {
         widget.cubit.setFiltersForRequest(widget.filters);
@@ -67,56 +135,11 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
 
   @override
   void dispose() {
+    for (final box in _numberBoxes.values) {
+      box.dispose();
+    }
     _introController.dispose();
     super.dispose();
-  }
-
-  int get _activeFilterCount {
-    final data = widget.cubit.formData;
-    if (data is! Map) return 0;
-    var count = 0;
-    for (final entry in data.entries) {
-      final key = entry.key.toString();
-      if (key.contains('_from') || key.contains('_to')) continue;
-      final value = entry.value?.toString().trim() ?? '';
-      if (value.isNotEmpty &&
-          value != '{}' &&
-          value != '{from:}' &&
-          value != '{to:}') {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  String? _extractDateFromString(String? dateString, String key) {
-    if (dateString == null || dateString.isEmpty) return null;
-    try {
-      if (dateString.contains('$key:')) {
-        final parts = dateString.split('$key:');
-        if (parts.length > 1) {
-          return parts[1].split(',')[0].split('}')[0];
-        }
-      }
-    } catch (e) {
-      log('Error extracting date: $e');
-    }
-    return null;
-  }
-
-  String? _extractNumberFromString(String? numberString, String key) {
-    if (numberString == null || numberString.isEmpty) return null;
-    try {
-      if (numberString.contains('$key:')) {
-        final parts = numberString.split('$key:');
-        if (parts.length > 1) {
-          return parts[1].split(',')[0].split('}')[0];
-        }
-      }
-    } catch (e) {
-      log('Error extracting number: $e');
-    }
-    return null;
   }
 
   IconData _iconForType(String? type) {
@@ -136,18 +159,6 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
       default:
         return Icons.tune_rounded;
     }
-  }
-
-  Color _accentForIndex(int index) {
-    const accents = [
-      Color(0xFF41131F),
-      Color(0xFF3B78E0),
-      Color(0xFFD2566A),
-      Color(0xFFC96A12),
-      Color(0xFFD23A4E),
-      Color(0xFFD2566A),
-    ];
-    return accents[index % accents.length];
   }
 
   Future<DateTime?> _pickDate(BuildContext context, bool isDark) {
@@ -192,7 +203,7 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
         final scaffold = HomeDashboardColors.scaffold(isDark);
         final filters =
             widget.filters ?? const <GetFiltersOptionsDataModelResponse>[];
-        final activeCount = _activeFilterCount;
+        final activeCount = patientFiltersInUse(_formData).length;
         // Keyboard open: pad by inset (that space sits under the keyboard).
         // Keyboard closed: keep a safe-area gap under the actions.
         final keyboard = MediaQuery.viewInsetsOf(context).bottom;
@@ -200,137 +211,154 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
         final footerGap =
             keyboard > 0 ? keyboard + 20 : (safeBottom > 0 ? safeBottom : 12.h);
 
-        return ColoredBox(
-          color: scaffold,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned(
-                top: -28.h,
-                right: -24.w,
-                child: IgnorePointer(
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-                    child: Container(
-                      width: 110.r,
-                      height: 110.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: primary.withValues(alpha: isDark ? 0.14 : 0.08),
+        return PopScope(
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop || _done) return;
+            _done = true;
+            _formData
+              ..clear()
+              ..addAll(_before);
+          },
+          child: ColoredBox(
+            color: scaffold,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned(
+                  top: -28.h,
+                  right: -24.w,
+                  child: IgnorePointer(
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                      child: Container(
+                        width: 110.r,
+                        height: 110.r,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: primary.withValues(alpha: isDark ? 0.14 : 0.08),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Column(
-                children: [
-                  FadeTransition(
-                    opacity: _headerFade,
-                    child: SlideTransition(
-                      position: _headerSlide,
-                      child: _FilterHeader(
-                        isDark: isDark,
-                        primary: primary,
-                        activeCount: activeCount,
-                        totalCount: filters.length,
-                        onClose: () => Navigator.of(context).maybePop(),
+                Column(
+                  children: [
+                    FadeTransition(
+                      opacity: _headerFade,
+                      child: SlideTransition(
+                        position: _headerSlide,
+                        child: _FilterHeader(
+                          isDark: isDark,
+                          primary: primary,
+                          activeCount: activeCount,
+                          onClose: () => Navigator.of(context).maybePop(),
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: FadeTransition(
-                      opacity: _listFade,
-                      child: filters.isEmpty
-                          ? Center(
-                              child: Text(
-                                context.tr(AppStrings.noData),
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: HomeDashboardColors.subtitle(isDark),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              physics: const BouncingScrollPhysics(),
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: EdgeInsets.fromLTRB(
-                                12.w,
-                                4.h,
-                                12.w,
-                                12.h,
-                              ),
-                              itemCount: filters.length,
-                              itemBuilder: (context, index) {
-                                final filter = filters[index];
-                                final accent = _accentForIndex(index);
-                                return TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0, end: 1),
-                                  duration: Duration(
-                                    milliseconds: 280 + (index * 40),
+                    Expanded(
+                      child: FadeTransition(
+                        opacity: _listFade,
+                        child: filters.isEmpty
+                            ? Center(
+                                child: Text(
+                                  context.tr(AppStrings.noData),
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: HomeDashboardColors.subtitle(isDark),
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (context, t, child) {
-                                    return Opacity(
-                                      opacity: t.clamp(0.0, 1.0),
-                                      child: Transform.translate(
-                                        offset: Offset(0, (1 - t) * 10),
-                                        child: child,
-                                      ),
-                                    );
-                                  },
-                                  child: Padding(
-                                    padding: EdgeInsets.only(bottom: 8.h),
-                                    child: _FilterSectionCard(
-                                      isDark: isDark,
-                                      accent: accent,
-                                      icon: _iconForType(filter.type),
-                                      title: filter.condition?.toString() ?? '',
-                                      child: _buildFilterControl(
-                                        filter: filter,
-                                        isDark: isDark,
-                                        accent: accent,
-                                        primary: primary,
+                                ),
+                              )
+                            : ListView.builder(
+                                physics: const BouncingScrollPhysics(),
+                                keyboardDismissBehavior:
+                                    ScrollViewKeyboardDismissBehavior.onDrag,
+                                padding: EdgeInsets.fromLTRB(
+                                  12.w,
+                                  4.h,
+                                  12.w,
+                                  12.h,
+                                ),
+                                itemCount: filters.length,
+                                itemBuilder: (context, index) {
+                                  final filter = filters[index];
+                                  final accent = primary;
+                                  final group = filter.groupName?.trim() ?? '';
+                                  final startsGroup = group.isNotEmpty &&
+                                      (index == 0 ||
+                                          filters[index - 1].groupName?.trim() !=
+                                              group);
+                                  return TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0, end: 1),
+                                    duration: Duration(
+                                      milliseconds: 280 + (index * 40),
+                                    ),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, t, child) {
+                                      return Opacity(
+                                        opacity: t.clamp(0.0, 1.0),
+                                        child: Transform.translate(
+                                          offset: Offset(0, (1 - t) * 10),
+                                          child: child,
+                                        ),
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: EdgeInsets.only(bottom: 8.h),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (startsGroup)
+                                            _GroupTitle(
+                                              title: group,
+                                              isDark: isDark,
+                                            ),
+                                          _FilterSectionCard(
+                                            isDark: isDark,
+                                            accent: accent,
+                                            icon: _iconForType(filter.type),
+                                            title:
+                                                filter.condition?.toString() ??
+                                                '',
+                                            child: _buildFilterControl(
+                                              filter: filter,
+                                              isDark: isDark,
+                                              accent: accent,
+                                              primary: primary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
+                                  );
+                                },
+                              ),
+                      ),
                     ),
-                  ),
-                  _FilterFooter(
-                    isDark: isDark,
-                    primary: primary,
-                    bottomInset: footerGap,
-                    onReset: () {
-                      try {
-                        widget.cubit.resetFormData();
-                        setState(() {});
-                      } catch (e) {
-                        log('resetFormData not available: $e');
-                      }
-                    },
-                    onApply: () {
-                      Navigator.of(context).pop();
-                      try {
-                        widget.cubit.applyPatientFilters(
-                          widget.isCurrentDoctor ? 'true' : 'false',
-                        );
-                      } catch (e) {
-                        log('applyPatientFilters not available: $e');
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ],
+                    _FilterFooter(
+                      isDark: isDark,
+                      primary: primary,
+                      bottomInset: footerGap,
+                      onReset: _reset,
+                      onApply: _apply,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
+
+  static List<String> _choices(GetFiltersOptionsDataModelResponse filter) => [
+    for (final value in filter.values ?? const <dynamic>[]) '$value',
+    if (filter.values == null)
+      for (final option in filter.options ?? const <Map<String, dynamic>>[])
+        '${option['value']}',
+  ];
 
   Widget _buildFilterControl({
     required GetFiltersOptionsDataModelResponse filter,
@@ -338,12 +366,12 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
     required Color accent,
     required Color primary,
   }) {
+    final id = '${filter.id}';
     switch (filter.type) {
       case 'string':
         return CustomTextFormField(
           title: filter.condition.toString(),
-          textFormFieldController:
-              widget.cubit.controllers[filter.id.toString()],
+          textFormFieldController: widget.cubit.controllers[id],
           textInputType: filter.keyboardType == 'number'
               ? TextInputType.phone
               : filter.keyboardType == 'email'
@@ -356,67 +384,75 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
             LengthLimitingTextInputFormatter(255),
           ],
           validator: (_) => null,
-          onChanged: (value) {
-            setState(() {
-              widget.cubit.formData[filter.id.toString()] = value.toString();
-            });
-          },
+          onChanged: (value) => _set(id, value.toString()),
         );
 
       case 'select':
-        dynamic selectedValue;
+        final choices = _choices(filter);
+        final chosen = _formData[id];
+        if (choices.length > LongOptionPicker.threshold) {
+          return _longPicker(filter, choices, {?chosen}, multiple: false);
+        }
+        // The look of the text boxes beside it: white on the desktop.
+        final desktop = context.isDesktopLayout;
+        final look = isDark ? NewLookColors.dark : NewLookColors.light;
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 2.w),
+          padding: EdgeInsets.symmetric(horizontal: 4.w),
           decoration: BoxDecoration(
-            color: HomeDashboardColors.surfaceBg(isDark),
-            borderRadius: BorderRadius.circular(10.r),
+            color:
+                desktop ? look.field : HomeDashboardColors.surfaceBg(isDark),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
+              color: desktop
+                  ? look.fieldBorder
+                  : HomeDashboardColors.border(isDark).withValues(alpha: 0.8),
             ),
           ),
-          child: DropdownButtonFormField<dynamic>(
+          child: DropdownButtonFormField<String>(
+            // A new field after Reset, so the choice leaves the screen too.
+            key: ValueKey('filter-$id-$chosen'),
             isDense: true,
-            hint: Text(
-              selectedValue ?? context.tr(AppStrings.choose),
-              style: TextStyle(
-                color: HomeDashboardColors.subtitle(isDark),
-                fontSize: 11.5.sp,
-              ),
-            ),
             validator: (_) => null,
-            value: widget.cubit.formData[filter.id.toString()] == null ||
-                    widget.cubit.formData[filter.id.toString()] == ''
-                ? selectedValue
-                : widget.cubit.formData[filter.id.toString()],
-            items: filter.values!.map((value) {
-              return DropdownMenuItem<dynamic>(
-                value: value,
-                child: Text(
-                  value.toString(),
-                  style: TextStyle(
-                    color: HomeDashboardColors.title(isDark),
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w600,
+            value: choices.contains(chosen) ? chosen : '',
+            items: [
+              for (final value in ['', ...choices])
+                DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(
+                    value.isEmpty
+                        ? context.tr('Any')
+                        : filterChoiceLabel(filter, value),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: value.isEmpty
+                          ? HomeDashboardColors.subtitle(isDark)
+                          : HomeDashboardColors.title(isDark),
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              setState(() {
-                widget.cubit.formData[filter.id.toString()] = value.toString();
-              });
-            },
+            ],
+            onChanged: (value) => _set(id, value ?? ''),
             isExpanded: true,
-            menuMaxHeight: 200,
+            menuMaxHeight: 320,
             icon: Icon(
               Icons.keyboard_arrow_down_rounded,
               color: primary,
               size: 18.sp,
             ),
+            // The box around it draws the border.
             decoration: const InputDecoration(
-              border: OutlineInputBorder(borderSide: BorderSide.none),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
               isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 12,
+              ),
             ),
           ),
         );
@@ -425,208 +461,128 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
         return Wrap(
           spacing: 6.w,
           runSpacing: 6.h,
-          children: filter.values!.map((answer) {
-            final answerStr = answer.toString();
-            final groupValue =
-                widget.cubit.formData[filter.id.toString()]?.toString();
-            final selected = groupValue == answerStr;
-            return _ChoicePill(
-              label: answerStr,
-              selected: selected,
-              accent: accent,
-              isDark: isDark,
-              onTap: () {
-                setState(() {
-                  widget.cubit.formData[filter.id.toString()] = answerStr;
-                });
-              },
-            );
-          }).toList(),
+          children: [
+            for (final value in _choices(filter))
+              _ChoicePill(
+                key: ValueKey('filter-$id-$value'),
+                label: filterChoiceLabel(filter, value),
+                selected: _formData[id] == value,
+                accent: accent,
+                isDark: isDark,
+                // A second tap takes the choice off.
+                onTap: () => _set(id, _formData[id] == value ? '' : value),
+              ),
+          ],
         );
 
       case 'multiple':
-        {
-          final stored = widget.cubit.formData[filter.id.toString()];
-          final List<String> selectedList =
-              stored != null && stored.toString().trim().isNotEmpty
-                  ? stored
-                      .toString()
-                      .split(',')
-                      .map((e) => e.trim())
-                      .where((e) => e.isNotEmpty)
-                      .toList()
-                  : [];
-          return Wrap(
-            spacing: 6.w,
-            runSpacing: 6.h,
-            children: filter.values!.map((value) {
-              final valueStr = value.toString();
-              final isSelected = selectedList.contains(valueStr);
-              return _ChoicePill(
-                label: valueStr,
-                selected: isSelected,
+        final choices = _choices(filter);
+        final picked = filterChoices(_formData[id]);
+        if (choices.length > _pillsUpTo) {
+          return _longPicker(filter, choices, {...picked}, multiple: true);
+        }
+        return Wrap(
+          spacing: 6.w,
+          runSpacing: 6.h,
+          children: [
+            for (final value in choices)
+              _ChoicePill(
+                key: ValueKey('filter-$id-$value'),
+                label: filterChoiceLabel(filter, value),
+                selected: picked.contains(value),
                 accent: accent,
                 isDark: isDark,
                 multi: true,
-                onTap: () {
-                  setState(() {
-                    final updated = List<String>.from(selectedList);
-                    if (isSelected) {
-                      updated.remove(valueStr);
-                    } else if (!updated.contains(valueStr)) {
-                      updated.add(valueStr);
-                    }
-                    widget.cubit.formData[filter.id.toString()] =
-                        updated.join(',');
-                  });
-                },
-              );
-            }).toList(),
-          );
-        }
+                onTap: () => _set(
+                  id,
+                  picked.contains(value)
+                      ? picked.where((v) => v != value).join(',')
+                      : [...picked, value].join(','),
+                ),
+              ),
+          ],
+        );
 
       case 'date_range':
+        final range = FilterRange.parse(_formData[id]) ?? const FilterRange();
+        Widget day(
+          String label,
+          String? value,
+          FilterRange Function(String day) withDay,
+        ) {
+          final shown = DateTime.tryParse(value ?? '');
+          return Expanded(
+            child: _DateTile(
+              isDark: isDark,
+              accent: accent,
+              label: context.tr(label),
+              value: shown == null
+                  ? context.tr(AppStrings.selectDate)
+                  : context.nlDates().format(shown),
+              onTap: () async {
+                final picked = await _pickDate(context, isDark);
+                if (picked == null || !mounted) return;
+                _set(id, withDay(_formatPicked(picked)).raw);
+              },
+            ),
+          );
+        }
         return Row(
           children: [
-            Expanded(
-              child: _DateTile(
-                isDark: isDark,
-                accent: accent,
-                label: context.tr(AppStrings.from),
-                value: _extractDateFromString(
-                      widget.cubit.formData['${filter.id}'],
-                      'from',
-                    ) ??
-                    context.tr(AppStrings.selectDate),
-                onTap: () async {
-                  final picked = await _pickDate(context, isDark);
-                  if (picked == null || !mounted) return;
-                  setState(() {
-                    final existingTo = _extractDateFromString(
-                      widget.cubit.formData['${filter.id}'],
-                      'to',
-                    );
-                    final fromDate = _formatPicked(picked);
-                    var newValue = '{from:$fromDate';
-                    if (existingTo != null) newValue += ',to:$existingTo';
-                    newValue += '}';
-                    widget.cubit.formData['${filter.id}'] = newValue;
-                  });
-                },
-              ),
-            ),
+            day('From', range.from, (d) => FilterRange(from: d, to: range.to)),
             SizedBox(width: 8.w),
-            Expanded(
-              child: _DateTile(
-                isDark: isDark,
-                accent: accent,
-                label: context.tr(AppStrings.to),
-                value: _extractDateFromString(
-                      widget.cubit.formData['${filter.id}'],
-                      'to',
-                    ) ??
-                    context.tr(AppStrings.selectDate),
-                onTap: () async {
-                  final picked = await _pickDate(context, isDark);
-                  if (picked == null || !mounted) return;
-                  setState(() {
-                    final existingFrom = _extractDateFromString(
-                      widget.cubit.formData['${filter.id}'],
-                      'from',
-                    );
-                    final toDate = _formatPicked(picked);
-                    final newValue = existingFrom != null
-                        ? '{from:$existingFrom,to:$toDate}'
-                        : '{to:$toDate}';
-                    widget.cubit.formData['${filter.id}'] = newValue;
-                  });
-                },
-              ),
-            ),
+            day('To', range.to, (d) => FilterRange(from: range.from, to: d)),
           ],
         );
 
       case 'number_range':
+        final range = FilterRange.parse(_formData[id]) ?? const FilterRange();
+        Widget number(
+          String end,
+          String label,
+          String? value,
+          FilterRange Function(String? number) withNumber,
+        ) {
+          final box = _numberBoxes.putIfAbsent(
+            '${id}_$end',
+            () => TextEditingController(text: value ?? ''),
+          );
+          // Reset empties the filter from outside the box.
+          if (value == null && box.text.isNotEmpty) box.clear();
+          return Expanded(
+            child: CustomTextFormField(
+              key: ValueKey('filter-$id-$end'),
+              title: context.tr(label),
+              textFormFieldController: box,
+              textInputType: TextInputType.number,
+              textInputAction:
+                  end == 'to' ? TextInputAction.done : TextInputAction.next,
+              inputFormatters: [
+                const LatinDigitsFormatter(),
+                LengthLimitingTextInputFormatter(10),
+              ],
+              validator: (_) => null,
+              onChanged: (typed) {
+                final text = typed.toString().trim();
+                _set(id, withNumber(text.isEmpty ? null : text).raw);
+              },
+            ),
+          );
+        }
         return Row(
           children: [
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  final fromKey = '${filter.id}_from';
-                  final existingFromText = _extractNumberFromString(
-                        widget.cubit.formData['${filter.id}'],
-                        'from',
-                      ) ??
-                      '';
-                  final fromController = widget.cubit.controllers[fromKey] ??
-                      TextEditingController(text: existingFromText);
-                  widget.cubit.controllers[fromKey] = fromController;
-
-                  return CustomTextFormField(
-                    title: context.tr(AppStrings.from),
-                    textFormFieldController: fromController,
-                    textInputType: TextInputType.number,
-                    textInputAction: TextInputAction.next,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(10),
-                    ],
-                    validator: (_) => null,
-                    onChanged: (value) {
-                      setState(() {
-                        final existingTo = _extractNumberFromString(
-                          widget.cubit.formData['${filter.id}'],
-                          'to',
-                        );
-                        var newValue = '{from:$value';
-                        if (existingTo != null) newValue += ',to:$existingTo';
-                        newValue += '}';
-                        widget.cubit.formData['${filter.id}'] = newValue;
-                      });
-                    },
-                  );
-                },
-              ),
+            number(
+              'from',
+              'From',
+              range.from,
+              (n) => FilterRange(from: n, to: range.to),
             ),
             SizedBox(width: 8.w),
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  final toKey = '${filter.id}_to';
-                  final existingToText = _extractNumberFromString(
-                        widget.cubit.formData['${filter.id}'],
-                        'to',
-                      ) ??
-                      '';
-                  final toController = widget.cubit.controllers[toKey] ??
-                      TextEditingController(text: existingToText);
-                  widget.cubit.controllers[toKey] = toController;
-
-                  return CustomTextFormField(
-                    title: context.tr(AppStrings.to),
-                    textFormFieldController: toController,
-                    textInputType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(10),
-                    ],
-                    validator: (_) => null,
-                    onChanged: (value) {
-                      setState(() {
-                        final existingFrom = _extractNumberFromString(
-                          widget.cubit.formData['${filter.id}'],
-                          'from',
-                        );
-                        final newValue = existingFrom != null
-                            ? '{from:$existingFrom,to:$value}'
-                            : '{to:$value}';
-                        widget.cubit.formData['${filter.id}'] = newValue;
-                      });
-                    },
-                  );
-                },
-              ),
+            number(
+              'to',
+              'To',
+              range.to,
+              (n) => FilterRange(from: range.from, to: n),
             ),
           ],
         );
@@ -635,6 +591,62 @@ class _BuildFilterWidgetState extends State<BuildFilterWidget>
         return const SizedBox.shrink();
     }
   }
+
+  Widget _longPicker(
+    GetFiltersOptionsDataModelResponse filter,
+    List<String> choices,
+    Set<String> picked, {
+    required bool multiple,
+  }) {
+    final values = {
+      for (final value in choices) filterChoiceLabel(filter, value): value,
+    };
+    return NewLookTheme(
+      child: LongOptionPicker(
+        key: ValueKey('filter-${filter.id}-picker'),
+        pickerId: 'filter-${filter.id}',
+        labels: [...values.keys],
+        selected: {
+          for (final value in picked) filterChoiceLabel(filter, value),
+        },
+        multiple: multiple,
+        hint: context.tr('Any'),
+        onPick: (label) {
+          final value = values[label];
+          if (value == null || multiple) return;
+          _set('${filter.id}', picked.contains(value) ? '' : value);
+        },
+        onSetMany: (labels) => _set(
+          '${filter.id}',
+          [
+            for (final e in values.entries)
+              if (labels.contains(e.key)) e.value,
+          ].join(','),
+        ),
+      ),
+    );
+  }
+}
+
+/// Names a part of the panel ("Registry and kidney function").
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle({required this.title, required this.isDark});
+
+  final String title;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.fromSTEB(2.w, 8.h, 2.w, 6.h),
+    child: Text(
+      title,
+      style: TextStyle(
+        fontSize: 11.5.sp,
+        fontWeight: FontWeight.w700,
+        color: HomeDashboardColors.subtitle(isDark),
+      ),
+    ),
+  );
 }
 
 // ── Header ───────────────────────────────────────────────────────────────────
@@ -643,14 +655,12 @@ class _FilterHeader extends StatelessWidget {
   final bool isDark;
   final Color primary;
   final int activeCount;
-  final int totalCount;
   final VoidCallback onClose;
 
   const _FilterHeader({
     required this.isDark,
     required this.primary,
     required this.activeCount,
-    required this.totalCount,
     required this.onClose,
   });
 
@@ -710,7 +720,7 @@ class _FilterHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr(AppStrings.createFilter),
+                      context.tr(AppStrings.filter),
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w800,
@@ -718,23 +728,6 @@ class _FilterHeader extends StatelessWidget {
                         color: isDark
                             ? Colors.white
                             : HomeDashboardColors.title(false),
-                      ),
-                    ),
-                    Text(
-                      activeCount > 0
-                          ? context
-                              .tr('{active} active · {total} fields')
-                              .replaceAll('{active}', '$activeCount')
-                              .replaceAll('{total}', '$totalCount')
-                          : context
-                              .tr('{total} filter fields')
-                              .replaceAll('{total}', '$totalCount'),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? Colors.white60
-                            : HomeDashboardColors.subtitle(false),
                       ),
                     ),
                   ],
@@ -869,6 +862,7 @@ class _ChoicePill extends StatelessWidget {
   final VoidCallback onTap;
 
   const _ChoicePill({
+    super.key,
     required this.label,
     required this.selected,
     required this.accent,
@@ -926,7 +920,7 @@ class _ChoicePill extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 10.5.sp,

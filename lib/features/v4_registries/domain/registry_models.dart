@@ -36,7 +36,7 @@ class RegistryStageCount {
     if (key == null) return null;
     return RegistryStageCount(
       key: key,
-      label: _str(raw['label']) ?? key,
+      label: _str(raw['label']) ?? _str(raw['name']) ?? key,
       count: _num(raw['count'])?.toInt() ?? 0,
     );
   }
@@ -77,6 +77,13 @@ class MyRegistry {
 
   String nameFor(String lang) =>
       lang == 'ar' && nameAr != null ? nameAr! : name;
+
+  /// Cases with no recorded stage; null for a registry without stages.
+  int? get withoutStage {
+    if (byStage.isEmpty || cases == null) return null;
+    final left = cases! - byStage.fold<int>(0, (sum, s) => sum + s.count);
+    return left < 0 ? 0 : left;
+  }
 
   String get about => aboutPath ?? '/tools/registries/$key';
   String get manage => managePath ?? '/tools/registries/$key/lead';

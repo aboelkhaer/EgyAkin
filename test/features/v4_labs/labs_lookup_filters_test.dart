@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart' hide Center;
+import 'package:egy_akin/features/all_doctors_patients/domain/patient_filter_text.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_table.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
@@ -592,7 +593,10 @@ void main() {
       const g3b = ClassificationNode(id: '2', key: 'ckd_g3b', name: 'G3b');
       const f = PatientFilters(
         registry: ckd,
-        stage: g3b,
+        stages: [g3b, PatientFilters.noStage],
+        sex: 'Female',
+        age: FilterRange(from: '18', to: '60'),
+        egfr: FilterRange(to: '30'),
         icd10: [
           DictionaryItem(code: 'N18', label: 'CKD'),
           DictionaryItem(code: 'N18.4', label: 'CKD 4'),
@@ -603,7 +607,13 @@ void main() {
       );
       expect(f.toQuery(), {
         'classification': 'ckd',
-        'stage': 'ckd_g3b',
+        'stage': 'ckd_g3b,none',
+        // Sex, age and last eGFR by the ids of the Patients page's filters.
+        'sheet': {
+          '7': {'from': '18', 'to': '60'},
+          '8': 'Female',
+          '9906': {'to': '30'},
+        },
         'icd10': 'N18,N18.4',
         'center_id': '5',
         'study_id': '9',

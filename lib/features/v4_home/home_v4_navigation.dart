@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart';
 import 'package:egy_akin/features/v4_patients_list/presentation/patient_filters.dart';
@@ -90,6 +91,23 @@ class HomeV4Navigation {
     ),
   );
 
+  /// Under an empty list that filters or a search made empty.
+  Widget _clearFilters(GlobalKey<PatientFiltersBarState> bar) => Builder(
+    builder: (context) =>
+        context.watch<PatientsListCubit>().state.filters.keys.any(
+          (key) =>
+              !const {'sort', 'direction'}.contains(key) &&
+              !(bar.currentState?.widget.base ?? const {}).containsKey(key),
+        )
+        ? NLLink(
+            key: const ValueKey('patients-clear-filters'),
+            icon: Icons.filter_alt_off_outlined,
+            label: context.tr('Clear filters'),
+            onTap: () => bar.currentState?.clear(),
+          )
+        : const SizedBox.shrink(),
+  );
+
   void openFollowUpDue() {
     final filtersKey = GlobalKey<PatientFiltersBarState>();
     _push(
@@ -109,17 +127,7 @@ class HomeV4Navigation {
             hideFollowUpDue: true,
             savedFilters: _savedFilters,
           ),
-          emptyAction: Builder(
-            builder: (context) =>
-                context.watch<PatientsListCubit>().state.filters.length > 1
-                ? NLLink(
-                    key: const ValueKey('patients-clear-filters'),
-                    label: context.tr('Clear filters'),
-                    onTap: () =>
-                        filtersKey.currentState?.apply(PatientFilters.none),
-                  )
-                : const SizedBox.shrink(),
-          ),
+          emptyAction: _clearFilters(filtersKey),
           title: context.tr('Follow-up due'),
           emptyTitle: context.tr('No follow-up is due.'),
           emptyHint: context.tr(
@@ -142,6 +150,21 @@ class HomeV4Navigation {
         create: (_) => MyRegistriesCubit(sl<RegistriesApi>())..load(),
         child: MyRegistriesScreen(
           onOpenRegistry: (r) => _openRegistryList(context, r),
+          onOpenStage: (r, stage) => _openRegistryList(
+            context,
+            r,
+            PatientFilters(
+              stages: [
+                stage == null
+                    ? PatientFilters.noStage
+                    : ClassificationNode(
+                        id: stage.key,
+                        key: stage.key,
+                        name: stage.label,
+                      ),
+              ],
+            ),
+          ),
           onOpenLink: (r, path, _) => openWebTool(
             context,
             path: path,
@@ -155,8 +178,13 @@ class HomeV4Navigation {
     );
   }
 
-  void _openRegistryList(BuildContext context, MyRegistry r) {
+  void _openRegistryList(
+    BuildContext context,
+    MyRegistry r, [
+    PatientFilters initial = PatientFilters.none,
+  ]) {
     final base = {'classification': r.key};
+    final filtersKey = GlobalKey<PatientFiltersBarState>();
     // A refresh goes back to the registries, where this list opens from.
     _push(
       WebAddress.myRegistries,
@@ -165,11 +193,18 @@ class HomeV4Navigation {
           final api = sl<PatientApiV4>();
           return PatientsListCubit(
             (page, filters) => api.patients(page: page, filters: filters),
-            filters: base,
+            filters: {...base, ...initial.toQuery()},
           )..load();
         },
         child: V4PatientsListScreen(
-          header: PatientFiltersBar(base: base, savedFilters: _savedFilters),
+          header: PatientFiltersBar(
+            key: filtersKey,
+            base: base,
+            registry: r.key,
+            initial: initial,
+            savedFilters: _savedFilters,
+          ),
+          emptyAction: _clearFilters(filtersKey),
           title: r.nameFor(context.currentLocale?.languageCode ?? 'en'),
           onOpen: openFile,
         ),

@@ -4,7 +4,6 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../data/registries_api.dart';
 import '../domain/registry_models.dart';
-import 'registry_badge.dart';
 
 class MyRegistriesState {
   const MyRegistriesState({
@@ -43,10 +42,15 @@ class MyRegistriesScreen extends StatelessWidget {
     super.key,
     required this.onOpenRegistry,
     required this.onOpenLink,
+    this.onOpenStage,
   });
 
   /// The patients list filtered by the registry.
   final ValueChanged<MyRegistry> onOpenRegistry;
+
+  /// The same list on one recorded stage; null stands for "no stage".
+  final void Function(MyRegistry registry, RegistryStageCount? stage)?
+  onOpenStage;
 
   /// A tool page path (About or Manage).
   final void Function(MyRegistry registry, String path, String kind) onOpenLink;
@@ -116,28 +120,70 @@ class MyRegistriesScreen extends StatelessWidget {
               ),
             );
           }
-          if (context.isDesktopLayout) {
-            return NLCardGrid(
-              key: const ValueKey('registries-grid'),
-              children: [
-                for (final r in s.items)
-                  RegistryCard(
-                    registry: r,
-                    onTap: () => onOpenRegistry(r),
-                    onLink: (path, kind) => onOpenLink(r, path, kind),
+          List<String> names(bool inTrial) => [
+            for (final r in s.items)
+              if ((r.badge != null) == inTrial)
+                r.nameFor(context.currentLocale?.languageCode ?? 'en'),
+          ];
+          final beta = names(true);
+          final ready = names(false);
+          // The shorter list of the two is the one named.
+          final allBut = ready.isNotEmpty && ready.length < beta.length;
+          // Said once, not on almost every card.
+          final betaLine = beta.isEmpty
+              ? null
+              : Padding(
+                  key: const ValueKey('registries-beta'),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    context
+                        .tr(
+                          allBut
+                              ? 'All are still in trial except: {names}'
+                              : 'Still in trial: {names}',
+                        )
+                        .replaceAll(
+                          '{names}',
+                          (allBut ? ready : beta).join(', '),
+                        ),
+                    style: type.small.copyWith(color: c.muted),
                   ),
+                );
+          if (context.isDesktopLayout) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ?betaLine,
+                NLCardGrid(
+                  key: const ValueKey('registries-grid'),
+                  children: [
+                    for (final r in s.items)
+                      RegistryCard(
+                        registry: r,
+                        onTap: () => onOpenRegistry(r),
+                        onStage: onOpenStage == null
+                            ? null
+                            : (stage) => onOpenStage!(r, stage),
+                        onLink: (path, kind) => onOpenLink(r, path, kind),
+                      ),
+                  ],
+                ),
               ],
             );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ?betaLine,
               for (final r in s.items)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: RegistryCard(
                     registry: r,
                     onTap: () => onOpenRegistry(r),
+                    onStage: onOpenStage == null
+                        ? null
+                        : (stage) => onOpenStage!(r, stage),
                     onLink: (path, kind) => onOpenLink(r, path, kind),
                   ),
                 ),
@@ -155,11 +201,15 @@ class RegistryCard extends StatelessWidget {
     required this.registry,
     required this.onTap,
     required this.onLink,
+    this.onStage,
   });
 
   final MyRegistry registry;
   final VoidCallback onTap;
   final void Function(String path, String kind) onLink;
+
+  /// The registry's patients on one stage, or on none (null).
+  final ValueChanged<RegistryStageCount?>? onStage;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +223,8 @@ class RegistryCard extends StatelessWidget {
       (context.tr('Suggestions'), r.pendingSuggestions),
       (context.tr('Events this month'), r.eventsThisMonth),
     ].where((n) => n.$2 != null).toList();
+    // The list can be asked for a missing stage only where stages are of CKD.
+    final noStage = r.key == 'ckd' ? r.withoutStage ?? 0 : 0;
     return InkWell(
       key: ValueKey('registry-card-${r.key}'),
       borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
@@ -194,7 +246,6 @@ class RegistryCard extends StatelessWidget {
                     color: c.text,
                   ),
                 ),
-                if (r.badge != null) RegistryBadge(label: r.badge!),
                 if (r.isLead)
                   Container(
                     key: ValueKey('registry-lead-${r.key}'),
@@ -221,6 +272,8 @@ class RegistryCard extends StatelessWidget {
             if (numbers.isNotEmpty) ...[
               const SizedBox(height: 12),
               Row(
+                // The numbers stand on one line, however long their names.
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final (label, value) in numbers)
                     Expanded(
@@ -249,29 +302,24 @@ class RegistryCard extends StatelessWidget {
                 ],
               ),
             ],
-            if (r.byStage.isNotEmpty) ...[
+            if (r.byStage.any((st) => st.count > 0) || noStage > 0) ...[
               const SizedBox(height: 10),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
                   for (final st in r.byStage)
-                    Container(
-                      key: ValueKey('registry-stage-${r.key}-${st.key}'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
+                    if (st.count > 0)
+                      _StagePill(
+                        key: ValueKey('registry-stage-${r.key}-${st.key}'),
+                        label: '${st.label} · ${st.count}',
+                        onTap: onStage == null ? null : () => onStage!(st),
                       ),
-                      decoration: BoxDecoration(
-                        color: c.segmentTrack,
-                        borderRadius: BorderRadius.circular(
-                          NewLookMetrics.pillRadius,
-                        ),
-                      ),
-                      child: Text(
-                        '${st.label} · ${st.count}',
-                        style: type.small.copyWith(fontSize: 12, color: c.text),
-                      ),
+                  if (noStage > 0)
+                    _StagePill(
+                      key: ValueKey('registry-stage-${r.key}-none'),
+                      label: '${context.tr('No stage')} · $noStage',
+                      onTap: onStage == null ? null : () => onStage!(null),
                     ),
                 ],
               ),
@@ -281,13 +329,21 @@ class RegistryCard extends StatelessWidget {
               spacing: 16,
               children: [
                 NLLink(
+                  key: ValueKey('registry-open-${r.key}'),
+                  icon: Icons.format_list_bulleted_rounded,
+                  label: context.tr('Open list'),
+                  onTap: onTap,
+                ),
+                NLLink(
                   key: ValueKey('registry-about-${r.key}'),
+                  icon: Icons.info_outline_rounded,
                   label: context.tr('About this registry'),
                   onTap: () => _link(r.about, 'about'),
                 ),
                 if (r.isLead)
                   NLLink(
                     key: ValueKey('registry-manage-${r.key}'),
+                    icon: Icons.settings_outlined,
                     label: context.tr('Manage registry'),
                     onTap: () => _link(r.manage, 'manage'),
                   ),
@@ -302,5 +358,48 @@ class RegistryCard extends StatelessWidget {
   void _link(String path, String kind) {
     unawaited(AppAnalytics.track('registry_link_opened', {'kind': kind}));
     onLink(path, kind);
+  }
+}
+
+/// "G4 · 2": opens the registry's list on that stage.
+class _StagePill extends StatelessWidget {
+  const _StagePill({super.key, required this.label, this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return Semantics(
+      button: onTap != null,
+      child: Material(
+        color: c.segmentTrack,
+        borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(NewLookMetrics.pillRadius),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: context.nlType.small.copyWith(
+                    fontSize: 12,
+                    color: c.text,
+                  ),
+                ),
+                if (onTap != null) ...[
+                  const SizedBox(width: 2),
+                  Icon(Icons.chevron_right_rounded, size: 14, color: c.muted),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

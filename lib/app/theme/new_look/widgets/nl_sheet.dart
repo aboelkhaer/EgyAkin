@@ -35,7 +35,7 @@ Future<T?> showNLSheet<T>(
       useRootNavigator: true,
       showDragHandle: true,
       backgroundColor: context.nl.surface,
-      builder: (sheet) => _EscapeCloses(child: Builder(builder: builder)),
+      builder: (sheet) => EscapeCloses(child: Builder(builder: builder)),
     );
   }
   final navigator = Navigator.of(context);
@@ -48,7 +48,7 @@ Future<T?> showNLSheet<T>(
       barrierColor: anchor == null ? Colors.black54 : Colors.transparent,
       transitionDuration: const Duration(milliseconds: 140),
       pageBuilder: (_, _, _) => themes.wrap(
-        _EscapeCloses(
+        EscapeCloses(
           child: anchor == null
               ? _Window(
                   width: desktopWidth,
@@ -208,16 +208,16 @@ class _Dropdown extends StatelessWidget {
 /// Escape closes the sheet or window on top, wherever the keyboard focus
 /// is. The framework's own Escape needs the focus inside that route, which
 /// a click on a blank part of the page underneath can take away.
-class _EscapeCloses extends StatefulWidget {
-  const _EscapeCloses({required this.child});
+class EscapeCloses extends StatefulWidget {
+  const EscapeCloses({required this.child});
 
   final Widget child;
 
   @override
-  State<_EscapeCloses> createState() => _EscapeClosesState();
+  State<EscapeCloses> createState() => _EscapeClosesState();
 }
 
-class _EscapeClosesState extends State<_EscapeCloses> {
+class _EscapeClosesState extends State<EscapeCloses> {
   static final List<_EscapeClosesState> _open = [];
 
   static KeyEventResult _onKey(KeyEvent event) {

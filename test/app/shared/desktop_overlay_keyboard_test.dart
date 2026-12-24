@@ -42,4 +42,33 @@ void main() {
       expect(find.text('body'), findsNothing);
     }, variant: desktopWidths);
   });
+
+  testWidgets('Esc closes the side panel wherever the focus is', (
+    tester,
+  ) async {
+    final outside = FocusNode();
+    addTearDown(outside.dispose);
+    await pumpDesktop(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            focusNode: outside,
+            onPressed: () => openers['side panel']!(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus(
+      disposition: UnfocusDisposition.previouslyFocusedChild,
+    );
+    FocusManager.instance.rootScope.requestFocus(outside);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('body'), findsNothing);
+  }, variant: desktopWidths);
 }

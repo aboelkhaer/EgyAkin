@@ -1,5 +1,8 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
+import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/patient_sort_models.dart';
+import 'package:egy_akin/features/all_doctors_patients/domain/patient_filter_text.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/cubit/all_doctors_patients_state.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widgets/build_filter_widget.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widgets/build_patient_sort_sheet.dart';
@@ -598,6 +601,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
           filters: filters,
           cubit: _filterCubit,
           isCurrentDoctor: _showMyOnly,
+          onReset: _clearFilters,
         ),
       );
     }
@@ -649,7 +653,12 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
   /// export. Null on v3, so nothing changes there.
   VoidCallback? get _spssExport =>
       PatientApiSwitch.useV4 && di.sl.isRegistered<ResearchApi>()
-          ? () => showSpssExportSheet(context, di.sl<ResearchApi>())
+          ? () => showSpssExportSheet(
+                context,
+                di.sl<ResearchApi>(),
+                filters: _filterSheet,
+                filteredCount: _filterCubit.totalPatientInFilter,
+              )
           : null;
 
   void _downloadPatients() {
@@ -999,11 +1008,16 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                           'patients-export-spss',
                                         ),
                                         label: 'SPSS',
+                                        icon: Icons.table_chart_outlined,
                                         color: primary,
                                         onTap: _spssExport,
                                       ),
                                     PatientsListAction(
-                                      label: context.tr(AppStrings.sort),
+                                      label: switch (_currentSortLabel()) {
+                                        final by? when by.isNotEmpty =>
+                                          '${context.tr(AppStrings.sort)}: $by',
+                                        _ => context.tr(AppStrings.sort),
+                                      },
                                       icon: Icons.sort_rounded,
                                       color: primary,
                                       onTap: (_preparingFilters ||
@@ -1024,6 +1038,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                     ),
                                   ],
                                 ),
+                                PatientsFilterChips(chips: _filterChips()),
                                 if (_isSorting) ...[
                                   SizedBox(height: 10.h),
                                   _SortingStatusBanner(
@@ -1145,41 +1160,46 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     _onToggleChanged(my);
   }
 
-  /// Active filters as chips: the filter's question and its value.
-  List<DesktopFilterChipData> _desktopFilterChips() {
+  List<GetFiltersOptionsDataModelResponse> get _filterDefinitions =>
+      _filterCubit.filtersOptions.data ?? const [];
+
+  /// The filters on the list, as the search and the SPSS file take them.
+  Map<String, Object?> get _filterSheet => _usingFilteredResults
+      ? patientFilterSheet(_filterCubit.formData, _filterDefinitions)
+      : const {};
+
+  /// Active filters as chips, on the phone too: the filter's name and its
+  /// value ("Date added: from 24 Dec 2026").
+  List<DesktopFilterChipData> _filterChips() {
     if (!_usingFilteredResults) return const [];
-    final options = _filterCubit.filtersOptions.data ?? const [];
-    final chips = <DesktopFilterChipData>[];
-    for (final entry in _filterCubit.formData.entries.toList()) {
-      final key = entry.key;
-      if (key == 'only_my_patients') continue;
-      if (key.contains('_from') || key.contains('_to')) continue;
-      final value = entry.value
-          .replaceAll(RegExp(r'[{}]'), '')
-          .replaceAll(RegExp(r'\b(from|to):\s*'), '')
-          .replaceAll(',', ' –')
-          .trim();
-      if (value.isEmpty || value == '–') continue;
-      String? title;
-      for (final option in options) {
-        if (option.id?.toString() == key) {
-          title = option.condition?.trim();
-          break;
-        }
-      }
-      title ??= switch (key) {
-        _finalSubmitFilterId => context.tr(AppStrings.finalSubmitFilter),
-        _outcomeFilterId => context.tr(AppStrings.outcomeFilter),
-        _ => null,
-      };
-      chips.add(
-        DesktopFilterChipData(
-          label: title == null || title.isEmpty ? value : '$title: $value',
-          onRemove: () => _removeFilter(key),
-        ),
-      );
-    }
-    return chips;
+    final dates = context.nlDates();
+    return [
+      for (final MapEntry(:key, :value)
+          in patientFiltersInUse(_filterCubit.formData).entries)
+        () {
+          final filter = _filterDefinitions
+              .where((f) => '${f.id}' == key)
+              .firstOrNull;
+          final name = filter?.condition?.trim() ??
+              switch (key) {
+                _finalSubmitFilterId => context.tr(
+                  AppStrings.finalSubmitFilter,
+                ),
+                _outcomeFilterId => context.tr(AppStrings.outcomeFilter),
+                _ => '',
+              };
+          final text = filterValueText(
+            filter,
+            value,
+            tr: context.tr,
+            date: dates.format,
+          );
+          return DesktopFilterChipData(
+            label: name.isEmpty ? text : '$name: $text',
+            onRemove: () => _removeFilter(key),
+          );
+        }(),
+    ];
   }
 
   void _removeFilter(String key) {
@@ -1187,14 +1207,26 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       (k, _) => k == key || k.startsWith('${key}_'),
     );
     _filterCubit.controllers[key]?.clear();
-    final left = _filterCubit.formData.entries.where(
-      (e) => e.key != 'only_my_patients' && e.value.trim().isNotEmpty,
-    );
-    if (left.isEmpty) {
+    if (patientFiltersInUse(_filterCubit.formData).isEmpty) {
       _clearFilters();
       return;
     }
     _filterCubit.applyPatientFilters(_showMyOnly ? 'true' : 'false');
+  }
+
+  /// What a search in the table keeps: the filters and the sort above it.
+  Map<String, Object?> get _searchWithin {
+    final useFilterCubit = _usingFilteredResults || !_showMyOnly;
+    final sheet = _filterSheet;
+    return {
+      if (sheet.isNotEmpty) 'sheet': sheet,
+      'sort': useFilterCubit
+          ? _filterCubit.selectedSort
+          : _myPatientsCubit.selectedSort,
+      'direction': useFilterCubit
+          ? _filterCubit.selectedDirection
+          : _myPatientsCubit.selectedDirection,
+    };
   }
 
   String? _currentSortLabel() {
@@ -1275,7 +1307,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       required int? markedCount,
       bool listTools = true,
     }) {
-      final chips = listTools ? _desktopFilterChips() : const <DesktopFilterChipData>[];
+      final chips = listTools ? _filterChips() : const <DesktopFilterChipData>[];
       return DesktopPatientsList(
         scope: scope,
         scopes: scopes,
@@ -1297,6 +1329,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         sortLabel: listTools ? _currentSortLabel() : null,
         onSort: listTools ? _openSortMenu : null,
         filterChips: chips,
+        searchWithin: listTools ? _searchWithin : const {},
         onResetFilters: chips.isEmpty ? null : _clearFilters,
         patients: rows,
         rowActions: rowActions,

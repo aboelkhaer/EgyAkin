@@ -68,7 +68,12 @@ class DesktopPatientsList extends StatelessWidget {
     this.breadcrumbs = const [],
     this.extraActions = const [],
     this.loadV4,
+    this.searchWithin = const {},
   });
+
+  /// The filters and the sort of the list, sent with a search too: the
+  /// search looks inside the filtered patients, not past them.
+  final Map<String, Object?> searchWithin;
 
   /// Reads `GET v4/patients`; null takes the app's own when the v4 patient
   /// file is on, else the table stays the v3 one.
@@ -144,10 +149,13 @@ class DesktopPatientsList extends StatelessWidget {
     return V4PatientDetails(
       load: load,
       patients: patients,
-      searchFilters: switch (scope) {
-        DesktopPatientScope.my => const {'scope': 'mine'},
-        DesktopPatientScope.all => const {'scope': 'all'},
-        DesktopPatientScope.marked => const {'marked': 1},
+      searchFilters: {
+        ...switch (scope) {
+          DesktopPatientScope.my => const {'scope': 'mine'},
+          DesktopPatientScope.all => const {'scope': 'all'},
+          DesktopPatientScope.marked => const {'marked': 1},
+        },
+        ...searchWithin,
       },
       builder: _page,
     );
@@ -199,8 +207,7 @@ class DesktopPatientsList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_hasToolbar) _toolbar(context, v4),
-                      if (filterChips.isNotEmpty && v4?.searching != true)
-                        _chips(context),
+                      if (filterChips.isNotEmpty) _chips(context),
                       _body(context, v4),
                       _footer(context, v4),
                     ],
@@ -319,41 +326,9 @@ class DesktopPatientsList extends StatelessWidget {
     }
     return Stack(
       children: [
-        AppDataTable(
-          semanticLabel: context.tr(AppStrings.patients),
-          columns: [
-            AppTableColumn(
-              context.tr(AppStrings.patient),
-              flex: 20,
-              minWidth: 190,
-            ),
-            AppTableColumn(
-              context.tr(AppStrings.sortByHospital),
-              flex: 15,
-              minWidth: 140,
-            ),
-            AppTableColumn(
-              context.tr(AppStrings.doctorLabel),
-              flex: 12,
-              minWidth: 130,
-            ),
-            AppTableColumn(context.tr(AppStrings.egfrLabel), width: 88),
-            AppTableColumn(
-              v4 == null
-                  ? context.tr(AppStrings.sections)
-                  : context.tr('Completeness'),
-              width: 112,
-            ),
-            AppTableColumn(context.tr(AppStrings.statusLabel), width: 96),
-            AppTableColumn(context.tr(AppStrings.updatedLabel), width: 84),
-            AppTableColumn(
-              context.tr(AppStrings.actionsLabel),
-              width: 150,
-              alignEnd: true,
-            ),
-          ],
-          onRowTap: (i) => rowActions.onOpen(patients[i]),
-          rows: [for (final p in patients) _row(context, p, v4)],
+        LayoutBuilder(
+          builder: (context, constraints) =>
+              _table(context, v4, patients, constraints.maxWidth),
         ),
         // Sorting or re-filtering keeps the old rows under a thin bar.
         if (isLoading)
@@ -367,11 +342,77 @@ class DesktopPatientsList extends StatelessWidget {
     );
   }
 
+  /// The narrowest table with every column, and without the doctor, the
+  /// hospital and the last update, which leave in that order.
+  static const double _withDoctorFrom = 1130;
+  static const double _withHospitalFrom = 990;
+  static const double _withUpdatedFrom = 840;
+
+  Widget _table(
+    BuildContext context,
+    V4PatientDetailsView? v4,
+    List<PatientHomeDataModel> patients,
+    double width,
+  ) {
+    // The doctor's own list has one doctor: them.
+    final doctor = scope != DesktopPatientScope.my && width >= _withDoctorFrom;
+    final hospital = width >= _withHospitalFrom;
+    final updated = width >= _withUpdatedFrom;
+    return AppDataTable(
+      semanticLabel: context.tr(AppStrings.patients),
+      columns: [
+        AppTableColumn(context.tr(AppStrings.patient), flex: 20, minWidth: 190),
+        if (hospital)
+          AppTableColumn(
+            context.tr(AppStrings.sortByHospital),
+            flex: 15,
+            minWidth: 140,
+          ),
+        if (doctor)
+          AppTableColumn(
+            context.tr(AppStrings.doctorLabel),
+            flex: 12,
+            minWidth: 130,
+          ),
+        AppTableColumn(context.tr(AppStrings.egfrLabel), width: 104),
+        AppTableColumn(
+          v4 == null
+              ? context.tr(AppStrings.sections)
+              : context.tr('Completeness'),
+          width: 112,
+        ),
+        AppTableColumn(context.tr(AppStrings.statusLabel), width: 96),
+        if (updated)
+          AppTableColumn(context.tr(AppStrings.updatedLabel), width: 112),
+        AppTableColumn(
+          context.tr(AppStrings.actionsLabel),
+          width: 150,
+          alignEnd: true,
+        ),
+      ],
+      onRowTap: (i) => rowActions.onOpen(patients[i]),
+      rows: [
+        for (final p in patients)
+          _row(
+            context,
+            p,
+            v4,
+            showHospital: hospital,
+            showDoctor: doctor,
+            showUpdated: updated,
+          ),
+      ],
+    );
+  }
+
   List<Widget> _row(
     BuildContext context,
     PatientHomeDataModel patient,
-    V4PatientDetailsView? v4,
-  ) {
+    V4PatientDetailsView? v4, {
+    required bool showHospital,
+    required bool showDoctor,
+    required bool showUpdated,
+  }) {
     final t = context.tokens;
     final name = desktopPatientName(patient);
     final submitted = patient.sections?.submitStatus == true;
@@ -442,19 +483,25 @@ class DesktopPatientsList extends StatelessWidget {
           ),
         ],
       ),
-      Text(
-        hospital.isEmpty ? '—' : hospital,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+      if (showHospital)
+        Text(
+          hospital.isEmpty ? '—' : hospital,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      if (showDoctor)
+        doctor.isEmpty
+            ? const Text('—')
+            : AppLink(
+                label: doctor,
+                onTap: () => rowActions.onDoctor(patient),
+                style: AppText.secondary,
+              ),
+      DesktopEgfrCell(
+        egfr: patient.egfr,
+        delta: patient.egfrDelta,
+        previous: patient.egfrPrevious,
       ),
-      doctor.isEmpty
-          ? const Text('—')
-          : AppLink(
-              label: doctor,
-              onTap: () => rowActions.onDoctor(patient),
-              style: AppText.secondary,
-            ),
-      DesktopEgfrCell(egfr: patient.egfr, delta: patient.egfrDelta),
       if (v4 == null)
         _SectionsCell(
           done: patient.sectionsCompleted,
@@ -473,12 +520,13 @@ class DesktopPatientsList extends StatelessWidget {
               )
             : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
       ),
-      Text(
-        updated.isEmpty ? '—' : updated,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppText.secondary.copyWith(color: t.muted),
-      ),
+      if (showUpdated)
+        Text(
+          updated.isEmpty ? '—' : updated,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.secondary.copyWith(color: t.muted),
+        ),
       FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerEnd,

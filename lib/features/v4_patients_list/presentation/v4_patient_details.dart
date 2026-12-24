@@ -104,7 +104,8 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
   @override
   void didUpdateWidget(V4PatientDetails old) {
     super.didUpdateWidget(old);
-    if (!mapEquals(old.searchFilters, widget.searchFilters) &&
+    // Compared as written: the filters hold lists and ranges.
+    if ('${old.searchFilters}' != '${widget.searchFilters}' &&
         _query.isNotEmpty) {
       unawaited(_run(1));
     }

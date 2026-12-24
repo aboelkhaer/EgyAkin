@@ -222,7 +222,11 @@ class SpssExportOptions {
     this.sections,
     this.labsWide = true,
     this.exactDates = true,
+    this.filters = const {},
   });
+
+  /// The filters of the Patients page, by id; empty takes every own case.
+  final Map<String, Object?> filters;
 
   /// Null = all variables.
   final List<String>? sections;
@@ -234,6 +238,7 @@ class SpssExportOptions {
     if (sections != null) 'sections': sections!,
     'labs': labsWide ? 'wide' : 'long',
     'dates': exactDates ? 'exact' : 'relative',
+    if (filters.isNotEmpty) 'filters': filters,
   };
 }
 
