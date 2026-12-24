@@ -1401,13 +1401,18 @@ class _ConsentStep extends StatelessWidget {
               ),
             ),
           if (pickCenter != null)
-            NLSecondaryButton(
-              key: const ValueKey('add-pick-center'),
-              label: context.tr('Another center'),
-              leading: const Icon(Icons.search_rounded),
-              height: NewLookMetrics.denseButtonHeight,
-              fontSize: 14,
-              onPressed: pick,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(
+                child: NLSecondaryButton(
+                  key: const ValueKey('add-pick-center'),
+                  label: context.tr('Another center'),
+                  leading: const Icon(Icons.search_rounded),
+                  height: NewLookMetrics.denseButtonHeight,
+                  fontSize: 14,
+                  onPressed: pick,
+                ),
+              ),
             ),
         ],
         if (s.errors['center_id'] != null)

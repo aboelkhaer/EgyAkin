@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_cases/data/case_models.dart';
@@ -149,6 +150,46 @@ void main() {
     await tapKey(tester, 'share-case-next');
     expect(find.text('Step 2 of 2: Read it, then post'), findsOneWidget);
   });
+
+  testWidgets('phone: a tap on the text of the page closes the keyboard', (
+    tester,
+  ) async {
+    await pumpCases(
+      tester,
+      KeyboardDismisser(
+        child: NewLookTheme(
+          child: ShareCasePage(
+            api: api,
+            doctor: doctor,
+            home: home,
+            patientId: '9',
+          ),
+        ),
+      ),
+    );
+    for (final text in [
+      find.textContaining('Do not write names'),
+      find.text('Case without patient identity'),
+      find.descendant(
+        of: find.byType(CaseCardView),
+        matching: find.textContaining('Main complaint', findRichText: true),
+      ),
+      find.text('Show the outcome too'),
+    ]) {
+      await tester.ensureVisible(byKey('share-text'));
+      await tester.tap(byKey('share-text'));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.ensureVisible(text.first);
+      await tester.pumpAndSettle();
+      await tester.tap(text.first);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse, reason: '$text');
+    }
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  }));
 
   testWidgets('a doctor picked in the question is sent as a mention', (
     tester,
