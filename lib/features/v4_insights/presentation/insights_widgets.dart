@@ -466,24 +466,16 @@ class _DismissSheetState extends State<_DismissSheet> {
               ),
             ],
             const SizedBox(height: 8),
-            RadioGroup<InsightDismissReason>(
-              groupValue: _reason,
-              onChanged: (v) => setState(() => _reason = v),
-              child: Column(
-                children: [
-                  for (final r in InsightDismissReason.values)
-                    RadioListTile<InsightDismissReason>(
-                      key: ValueKey('insight-reason-${r.value}'),
-                      value: r,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        context.tr(r.label),
-                        style: type.body.copyWith(color: c.text),
-                      ),
-                    ),
-                ],
+            for (final r in InsightDismissReason.values)
+              NLOptionRow(
+                key: ValueKey('insight-reason-${r.value}'),
+                selected: _reason == r,
+                onTap: () => setState(() => _reason = r),
+                child: Text(
+                  context.tr(r.label),
+                  style: type.body.copyWith(color: c.text),
+                ),
               ),
-            ),
             if (_reason == InsightDismissReason.other ||
                 _reason == InsightDismissReason.ruleLooksWrong) ...[
               NLTextField(

@@ -310,13 +310,14 @@ class _ChooseSheetState extends State<_ChooseSheet> {
           ),
           const SizedBox(height: 8),
           for (final s in widget.group)
-            CheckboxListTile(
+            NLOptionRow(
               key: ValueKey('suggestion-pick-${s.id}'),
-              contentPadding: EdgeInsets.zero,
-              value: _on.contains(s.id),
-              onChanged: (v) =>
-                  setState(() => v == true ? _on.add(s.id) : _on.remove(s.id)),
-              title: Text(
+              multiple: true,
+              selected: _on.contains(s.id),
+              onTap: () => setState(
+                () => _on.contains(s.id) ? _on.remove(s.id) : _on.add(s.id),
+              ),
+              child: Text(
                 s.label ?? s.message,
                 style: type.small.copyWith(color: c.text),
               ),

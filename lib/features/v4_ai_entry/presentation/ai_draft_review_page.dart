@@ -835,19 +835,13 @@ class _Choice extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(NewLookMetrics.radius),
             border: Border.all(
-              color: selected ? c.accent : c.hairline,
+              color: selected ? context.nlSelected.line : c.hairline,
               width: selected ? 2 : 1,
             ),
           ),
           child: Row(
             children: [
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                size: 18,
-                color: selected ? c.accent : c.muted,
-              ),
+              NLRadioMark(selected: selected, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(

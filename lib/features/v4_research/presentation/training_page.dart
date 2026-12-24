@@ -468,22 +468,16 @@ class _Option extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? c.infoFill : c.surface,
+            color: selected ? context.nlSelected.fill : c.surface,
             border: Border.all(
-              color: selected ? c.accent : c.fieldBorder,
+              color: selected ? context.nlSelected.line : c.fieldBorder,
               width: selected ? 1.5 : 1,
             ),
             borderRadius: BorderRadius.circular(NewLookMetrics.radius),
           ),
           child: Row(
             children: [
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                size: 20,
-                color: selected ? c.accent : c.muted,
-              ),
+              NLRadioMark(selected: selected, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(label, style: type.body.copyWith(color: c.text)),

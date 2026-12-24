@@ -490,15 +490,9 @@ class _FoundRow extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      ticked || paper.added
-                          ? Icons.check_box_rounded
-                          : Icons.check_box_outline_blank_rounded,
-                      color: paper.added
-                          ? c.muted
-                          : ticked
-                          ? context.nlSelected.line
-                          : c.fieldBorder,
+                    NLCheckMark(
+                      selected: ticked || paper.added,
+                      enabled: !paper.added,
                     ),
                     const SizedBox(width: 12),
                     Expanded(

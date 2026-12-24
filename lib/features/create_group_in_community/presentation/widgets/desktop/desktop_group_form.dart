@@ -233,13 +233,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    selected
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_off_rounded,
-                    size: 20,
-                    color: selected ? t.primary : t.muted,
-                  ),
+                  NLRadioMark(selected: selected, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

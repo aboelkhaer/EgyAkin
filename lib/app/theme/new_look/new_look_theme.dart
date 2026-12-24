@@ -122,11 +122,10 @@ extension NewLookContext on BuildContext {
 
   NewLookType get nlType => NewLookType.of(this);
 
-  /// Line and fill of a chosen option. On the desktop it is the wine of the
-  /// tabs and buttons beside it, so one screen has one "selected" colour.
+  /// Line and fill of a chosen option: the wine of the tabs and buttons
+  /// beside it, so one screen has one "selected" colour.
   ({Color line, Color fill}) get nlSelected {
     final c = nl;
-    if (!isDesktopLayout) return (line: c.info, fill: c.infoFill);
     return (line: c.isDark ? c.accent : c.primary, fill: c.segmentTrack);
   }
 

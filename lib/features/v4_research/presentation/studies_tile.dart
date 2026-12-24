@@ -528,13 +528,12 @@ class _EnrolSheetState extends State<EnrolSheet> {
           ],
           if (s != null && e?.alreadyEnrolled != true) ...[
             const SizedBox(height: 10),
-            CheckboxListTile(
+            NLOptionRow(
               key: const ValueKey('enrol-consent'),
-              value: _consent,
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: (v) => setState(() => _consent = v ?? false),
-              title: NLFieldLabel(
+              multiple: true,
+              selected: _consent,
+              onTap: () => setState(() => _consent = !_consent),
+              child: NLFieldLabel(
                 context.tr('The patient consented to this study.'),
                 required: s.consentRequired,
                 style: type.body.copyWith(color: c.text),

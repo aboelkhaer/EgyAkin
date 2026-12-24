@@ -1081,12 +1081,7 @@ class _RegistriesStep extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    selected
-                        ? Icons.check_box_rounded
-                        : Icons.check_box_outline_blank_rounded,
-                    color: selected ? context.nlSelected.line : c.muted,
-                  ),
+                  NLCheckMark(selected: selected),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -1256,12 +1251,7 @@ class _ConsentStep extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  on
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: on ? context.nlSelected.line : c.muted,
-                ),
+                NLRadioMark(selected: on),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1389,14 +1379,7 @@ class _ConsentStep extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  Icon(
-                    s.centerId == center.id
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: s.centerId == center.id
-                        ? context.nlSelected.line
-                        : c.muted,
-                  ),
+                  NLRadioMark(selected: s.centerId == center.id),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

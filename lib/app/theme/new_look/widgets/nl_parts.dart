@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
+import 'nl_choice.dart';
 
 /// Two tabs with an accent underline ("Sign in" / "Create account").
 class NLTabs extends StatelessWidget {
@@ -499,7 +500,6 @@ class NLCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
     return Row(
       children: [
         Semantics(
@@ -512,24 +512,7 @@ class NLCheckbox extends StatelessWidget {
               width: 44,
               height: 44,
               child: Center(
-                child: AnimatedContainer(
-                  duration: NewLookMetrics.reduceMotion(context)
-                      ? Duration.zero
-                      : NewLookMetrics.tap,
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: value ? c.primary : Colors.transparent,
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(
-                      color: value ? c.primary : c.fieldBorder,
-                      width: 2,
-                    ),
-                  ),
-                  child: value
-                      ? Icon(Icons.check_rounded, size: 16, color: c.onPrimary)
-                      : null,
-                ),
+                child: NLCheckMark(selected: value),
               ),
             ),
           ),

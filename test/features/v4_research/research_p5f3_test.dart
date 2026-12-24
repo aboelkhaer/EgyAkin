@@ -373,8 +373,8 @@ void main() {
         ),
       );
       bool ticked() => tester
-          .widget<CheckboxListTile>(find.byKey(const ValueKey('enrol-consent')))
-          .value!;
+          .widget<NLOptionRow>(find.byKey(const ValueKey('enrol-consent')))
+          .selected;
       Future<void> tap(Finder f) async {
         await tester.tap(f);
         await tester.pumpAndSettle();

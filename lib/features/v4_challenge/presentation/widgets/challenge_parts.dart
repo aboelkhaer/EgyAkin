@@ -58,7 +58,7 @@ class ChallengeOption extends StatelessWidget {
       ChallengeOptionMark.chosen => (
         chosen.line,
         chosen.fill,
-        Icons.radio_button_checked_rounded,
+        null,
       ),
       ChallengeOptionMark.right => (
         c.success,
@@ -73,7 +73,7 @@ class ChallengeOption extends StatelessWidget {
       ChallengeOptionMark.none => (
         onTap == null ? c.hairline : c.fieldBorder,
         c.surface,
-        Icons.radio_button_unchecked_rounded,
+        null,
       ),
     };
     final plain = mark == ChallengeOptionMark.none;
@@ -95,7 +95,10 @@ class ChallengeOption extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(icon, size: 20, color: plain ? c.muted : line),
+                  if (icon == null)
+                    NLRadioMark(selected: !plain, size: 20)
+                  else
+                    Icon(icon, size: 20, color: line),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

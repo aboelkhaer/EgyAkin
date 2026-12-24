@@ -239,13 +239,14 @@ class _Option extends StatelessWidget {
                   child: Row(
                     children: [
                       if (right || option.isMine) ...[
-                        Icon(
-                          right
-                              ? Icons.check_circle_rounded
-                              : Icons.radio_button_checked_rounded,
-                          size: 18,
-                          color: line,
-                        ),
+                        if (right)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 18,
+                            color: line,
+                          )
+                        else
+                          const NLRadioMark(selected: true, size: 18),
                         const SizedBox(width: 8),
                       ],
                       Expanded(

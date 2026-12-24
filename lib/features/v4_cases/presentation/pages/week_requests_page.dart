@@ -229,13 +229,10 @@ class _Request extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  option == r.answer
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 18,
-                  color: option == r.answer ? c.success : c.muted,
-                ),
+                if (option == r.answer)
+                  Icon(Icons.check_circle_rounded, size: 18, color: c.success)
+                else
+                  const NLRadioMark(selected: false, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: NLOwnText(

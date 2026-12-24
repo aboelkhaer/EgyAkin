@@ -3,7 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../exports.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
 
-/// A tappable row with a radio or check mark, a title and a detail line.
+/// A tappable row with a radio button or a check box, a title and a detail line.
 class ChoiceRow extends StatelessWidget {
   const ChoiceRow({
     super.key,
@@ -21,52 +21,29 @@ class ChoiceRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
-  /// A check mark (done) instead of a radio button (choice).
+  /// A check box (any number of them, or done) instead of a radio button.
   final bool check;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final icon = check
-        ? (selected
-              ? Icons.check_circle_rounded
-              : Icons.radio_button_unchecked_rounded)
-        : (selected
-              ? Icons.radio_button_checked_rounded
-              : Icons.radio_button_unchecked_rounded);
-    return Semantics(
+    return NLOptionRow(
       selected: selected,
-      button: onTap != null,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: NewLookMetrics.minTap),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: Row(
-              children: [
-                Icon(icon, color: selected ? context.nlSelected.line : c.muted),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: type.label.copyWith(color: c.text)),
-                      if (detail != null)
-                        Text(
-                          detail!,
-                          style: type.small.copyWith(color: c.muted),
-                        ),
-                    ],
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
-        ),
+      onTap: onTap,
+      multiple: check,
+      // Done already: nothing to tick.
+      mark: check && selected && onTap == null
+          ? Icon(Icons.check_circle_rounded, color: context.nlSelected.line)
+          : null,
+      trailing: trailing,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: type.label.copyWith(color: c.text)),
+          if (detail != null)
+            Text(detail!, style: type.small.copyWith(color: c.muted)),
+        ],
       ),
     );
   }
