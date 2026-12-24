@@ -64,6 +64,20 @@ class CheckNotificationType extends StatelessWidget {
     );
   }
 
+  void _openPatientFile(String patientId) {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.patientSections,
+      arguments: AppRoutesArgs.patientSectionsRouteArguments(
+        patientId: patientId,
+        currentDoctorRole: currentDoctorRole,
+        currentDoctorPoints: currentDoctorPoints,
+        currentDoctorModel: currentDoctorModel,
+        homeDataModel: homeDataModel,
+        isAllDataOpen: false,
+      ),
+    );
+  }
+
   Widget _doctorAvatar({
     required String? imageUrl,
     required String? firstName,
@@ -118,17 +132,7 @@ class CheckNotificationType extends StatelessWidget {
               _showUnavailable(context);
               return;
             }
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.patientSections,
-              arguments: AppRoutesArgs.patientSectionsRouteArguments(
-                patientId: patientId,
-                currentDoctorRole: currentDoctorRole,
-                currentDoctorPoints: currentDoctorPoints,
-                currentDoctorModel: currentDoctorModel,
-                homeDataModel: homeDataModel,
-                isAllDataOpen: false,
-              ),
-            );
+            _openPatientFile(patientId);
             context.read<NotificationCubit>().getAllNotifications();
           },
         );
@@ -319,8 +323,14 @@ class CheckNotificationType extends StatelessWidget {
                     isNavigateToTheButtonOfInformationTab: false,
                   ),
           // A row with a type_id is about the doctor's own data (a data
-          // request or question), which My research shows.
+          // request or question), which My research shows. One without it,
+          // about a patient, is a reminder of their file.
           onTap: () {
+            final patientId = notificationModel.patient?.id;
+            if (notificationModel.typeId == null && patientId != null) {
+              _openPatientFile(patientId);
+              return;
+            }
             if (notificationModel.typeId == null || !PatientApiSwitch.useV4) {
               return;
             }

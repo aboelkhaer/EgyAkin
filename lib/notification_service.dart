@@ -607,8 +607,13 @@ class NotificationServices {
           );
           return;
         case 'New Patient':
-          final patientId =
-              (data['patient_id'] ?? data['patientId'] ?? typeId)?.toString();
+        case 'Other':
+          // 'Other' about a patient is a reminder of their file. A type_id
+          // there names something else (a data request), never the patient.
+          final patientId = (data['patient_id'] ??
+                  data['patientId'] ??
+                  (type == 'Other' ? null : typeId))
+              ?.toString();
           if (patientId == null || patientId.isEmpty) break;
           nav?.pushNamed(
             AppRoutes.patientSections,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/phone_notifications.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
@@ -117,6 +118,19 @@ class _Api implements ResearchMeApi {
   }
 }
 
+class _Phone extends PhoneNotifications {
+  _Phone({this.off = true});
+
+  bool off;
+  int asked = 0;
+
+  @override
+  Future<bool> areOff() async => off;
+
+  @override
+  Future<void> turnOn() async => asked++;
+}
+
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await pumpDesktop(tester, NewLookTheme(child: child));
   await tester.pumpAndSettle();
@@ -229,6 +243,43 @@ void main() {
     expect(find.byKey(const ValueKey('notifications-failed')), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
+
+  testWidgets('notifications: says when the phone has them off', (
+    tester,
+  ) async {
+    final phone = _Phone();
+    await _pump(tester, NotificationSettingsPage(api: _Api(), phone: phone));
+    const notice = ValueKey('notifications-off-on-phone');
+    expect(find.byKey(notice), findsOneWidget);
+    // The switches stay: the e-mail ones still count.
+    expect(find.byKey(const ValueKey('notifications-table')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('notifications-turn-on')));
+    await tester.pumpAndSettle();
+    expect(phone.asked, 1);
+    expect(find.byKey(notice), findsOneWidget);
+
+    // Switched on in the phone's settings, then back to the app.
+    phone.off = false;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.byKey(notice), findsNothing);
+  });
+
+  testWidgets('notifications: no notice while the phone allows them', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      NotificationSettingsPage(api: _Api(), phone: _Phone(off: false)),
+    );
+    expect(
+      find.byKey(const ValueKey('notifications-turn-on')),
+      findsNothing,
+    );
+  });
 
   testWidgets('certificate: progress, request, download, share, opt-in', (
     tester,

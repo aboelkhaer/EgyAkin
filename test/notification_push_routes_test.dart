@@ -66,7 +66,10 @@ class _Research implements MyResearchApi {
 }
 
 void main() {
+  final opened = <RouteSettings>[];
+
   setUp(() {
+    opened.clear();
     sl
       ..registerSingleton<HomeCubit>(_Home())
       ..registerSingleton<MyResearchApi>(_Research());
@@ -90,6 +93,12 @@ void main() {
           designSize: const Size(390, 844),
           builder: (_, __) => MaterialApp(
             navigatorKey: navigatorKey,
+            onGenerateRoute: (settings) {
+              opened.add(settings);
+              return MaterialPageRoute<void>(
+                builder: (_) => const Text('opened'),
+              );
+            },
             home: const Scaffold(body: Text('home')),
           ),
         ),
@@ -111,6 +120,20 @@ void main() {
       expect(find.byType(MyResearchPage), findsOneWidget);
     });
   }
+
+  testWidgets('a reminder about a patient opens their file', (tester) async {
+    await open(tester, {'type': 'Other', 'patient_id': '12'});
+    expect(opened.single.name, AppRoutes.patientSections);
+    expect(opened.single.arguments.toString(), contains('12'));
+  });
+
+  testWidgets('any other message without a patient opens nothing', (
+    tester,
+  ) async {
+    await open(tester, {'type': 'Other', 'type_id': '7'});
+    expect(opened, isEmpty);
+    expect(find.text('home'), findsOneWidget);
+  });
 
   testWidgets('the canonical type wins over the alias', (tester) async {
     await open(tester, {'type': 'other', 'notification_type': 'data_query'});
