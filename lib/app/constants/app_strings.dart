@@ -1908,7 +1908,7 @@ class AppStrings {
   static const String aiConsentTitle =
       'Before you use AI';
   static const String aiConsentIntro =
-      'EGYAKIN uses an outside AI service. What you give to an AI tool leaves EGYAKIN and is sent to that service.';
+      'What you give to an AI tool will be used by an AI service.';
   static const String aiConsentWho =
       'The Privacy Policy says who receives it';
   static const String aiConsentSent =
