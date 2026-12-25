@@ -185,7 +185,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   Future<void> open({AiDraft? draft, String? draftId}) async {
     if (draft != null) {
       await _store.write(patientId, draft.id);
-      _show(draft);
+      await _show(draft);
       return;
     }
     if (draftId == null) return;
@@ -197,7 +197,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   Future<void> _fetch(String id) async {
     try {
       final d = await _api.draft(patientId, id);
-      if (!isClosed) _show(d);
+      if (!isClosed) await _show(d);
     } on PatientApiException catch (e) {
       if (isClosed) return;
       if (e.failure == PatientApiFailure.notFound) {
@@ -211,7 +211,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     }
   }
 
-  void _show(AiDraft d) {
+  Future<void> _show(AiDraft d) async {
     _poll?.cancel();
     if (d.status == AiDraftStatus.processing) {
       emit(state.copyWith(phase: AiReviewPhase.working, draft: d));
@@ -230,13 +230,13 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
     }
     // Nothing in it to come back for: the file stops asking for a review.
     if (d.isEmpty && d.keptFiles.isEmpty) unawaited(_store.clear(patientId));
-    unawaited(_bringBack(d));
+    await _bringBack(d);
   }
 
   /// Shows [d] with what the doctor had ticked and typed before leaving it.
   Future<void> _bringBack(AiDraft d) async {
     final kept = _kept ??= keepAs?.call(d.id);
-    final was = await kept?.read();
+    final was = kept == null ? null : await kept.read();
     if (isClosed) return;
     final items = {for (final i in d.items) i.id};
     final medicines = {for (final m in d.medications) m.id};

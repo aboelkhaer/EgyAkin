@@ -3409,5 +3409,9 @@
   "Keep the rest here to review later, or save what you accepted and delete the rest.": "Keep the rest here to review later, or save what you accepted and delete the rest.",
   "Keep the rest for later": "Keep the rest for later",
   "Back to the review": "Back to the review",
-  "Delete the rest": "Delete the rest"
+  "Delete the rest": "Delete the rest",
+  "The recording was not sent. It will be lost.": "The recording was not sent. It will be lost.",
+  "Leave out the patient's name and ID.": "Leave out the patient's name and ID.",
+  "Listen": "Listen",
+  "The recording can't be played here. You can still send it.": "The recording can't be played here. You can still send it."
 }

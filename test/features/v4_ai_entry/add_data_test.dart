@@ -99,9 +99,16 @@ class _Recorder implements AiRecorder {
   final _levels = StreamController<double>.broadcast();
   bool started = false;
   bool disposed = false;
+  final calls = <String>[];
 
   @override
   Future<bool> start() async => started = allowed;
+
+  @override
+  Future<void> pause() async => calls.add('pause');
+
+  @override
+  Future<void> resume() async => calls.add('resume');
 
   @override
   Future<File?> stop() async => File('voice.m4a');
@@ -402,7 +409,7 @@ void main() {
     expect(find.byKey(const ValueKey('add-data-sheet')), findsNothing);
   });
 
-  testWidgets('record: level bars, Stop sends the audio', (tester) async {
+  testWidgets('record: level bars, Send sends the audio', (tester) async {
     final api = _Api();
     late _Recorder rec;
     await _pump(
@@ -429,9 +436,69 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('recording-stop')));
     await tester.tap(find.byKey(const ValueKey('recording-stop')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-send')));
+    await tester.pumpAndSettle();
     expect(api.inputs.single.audio?.path, 'voice.m4a');
     expect(api.inputs.single.inputType, 'audio');
     expect(rec.disposed, isTrue);
+  });
+
+  testWidgets('record: pause, stop, then nothing goes before Send', (
+    tester,
+  ) async {
+    final api = _Api();
+    final recorders = <_Recorder>[];
+    await _pump(
+      tester,
+      _Opener(
+        (context) => showAddDataSheet(
+          context,
+          api: api,
+          patientId: '45',
+          option: AddDataOption.record,
+          store: MemoryPendingAiDraftStore(),
+          recorder: () {
+            recorders.add(_Recorder());
+            return recorders.last;
+          },
+          picker: _Picker(),
+        ),
+      ),
+    );
+    Future<void> press(String key) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await press('open');
+    expect(find.text("Leave out the patient's name and ID."), findsOneWidget);
+    await press('recording-pause');
+    expect(find.text('Continue'), findsOneWidget);
+    await press('recording-pause');
+    expect(recorders.single.calls, ['pause', 'resume']);
+
+    // Leaving while it records asks.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The recording was not sent. It will be lost.'),
+      findsOneWidget,
+    );
+    await press('nl-question-no');
+
+    await press('recording-stop');
+    expect(find.byKey(const ValueKey('recording-listen')), findsOneWidget);
+    expect(api.inputs, isEmpty);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await press('nl-question-no');
+
+    await press('recording-again');
+    expect(find.byKey(const ValueKey('recording-stop')), findsOneWidget);
+    await press('recording-stop');
+    await press('recording-send');
+    expect(api.inputs, hasLength(1));
   });
 
   testWidgets('record without the microphone says so', (tester) async {
@@ -504,6 +571,8 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('recording-stop')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-send')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('guided-send-failed')), findsNothing);
 
     final input = api.inputs.single;
@@ -515,6 +584,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('ai-accept-section-31')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('ai-apply')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(api.calls, contains('apply 12'));
     expect(applied, isTrue);
@@ -565,6 +636,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('guided-start')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recording-stop')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-send')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('guided-nothing')), findsOneWidget);
     expect(find.text('He went home.'), findsOneWidget);
@@ -747,6 +820,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('add-data-record-option')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recording-stop')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-send')));
     await tester.pumpAndSettle();
     expect(api.inputs.single.sectionIds, ['31', '32']);
     expect(api.inputs.single.episodeId, '8');

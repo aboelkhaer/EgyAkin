@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/app/services/kept_form.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
@@ -86,6 +89,25 @@ class _Api implements AiDraftApi {
     String? sectionId,
     String? episodeId,
   }) async => const [];
+}
+
+class _MemoryStore implements SecretStore {
+  final values = <String, String>{};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<Map<String, String>> readAll() async => {...values};
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<void> reset() async => values.clear();
 }
 
 class _Look {
@@ -360,6 +382,44 @@ void main() {
       await cubit.close();
     });
 
+    test('the ticks wait on the device until they are applied', () async {
+      final drafts = KeptDrafts(
+        store: _MemoryStore(),
+        doctorId: () async => 7,
+      );
+      final api = _Api();
+      AiDraftReviewCubit make() => AiDraftReviewCubit(
+        api,
+        '45',
+        keepAs: (id) => KeptForm('ai-review:45:$id', drafts: drafts),
+      );
+      final first = make();
+      await first.open(draft: AiDraft.fromResponse(api.body));
+      first
+        ..acceptSection('31')
+        ..setDate('71.1', DateTime(2026, 12, 3))
+        ..edit('90', 'AKI on CKD')
+        ..toggleMedication('m1', true);
+      await first.close();
+
+      final second = make();
+      await second.open(draftId: '12');
+      expect(second.state.accepted, {'71.0', '71.1', '90'});
+      expect(second.state.dates['71.1'], DateTime(2026, 12, 3));
+      expect(second.state.edited['90']?.text, 'AKI on CKD');
+      expect(second.state.medications, {'m1'});
+
+      expect(second.state.restCount, greaterThan(0));
+      expect(await second.apply(keepRest: true), isTrue);
+      expect(api.applied!.toJson()['keep_rest'], isTrue);
+      await second.close();
+
+      final third = make();
+      await third.open(draftId: '12');
+      expect(third.state.acceptedCount, 0);
+      await third.close();
+    });
+
     test('Skip drops a reading; unticking drops a field', () async {
       final api = _Api();
       final cubit = AiDraftReviewCubit(api, '45');
@@ -587,6 +647,8 @@ void main() {
 
     await tester.tap(apply);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(api.calls, ['apply 12']);
     expect(popped, isTrue);
     expect(tester.takeException(), isNull);
@@ -675,6 +737,8 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('ai-apply')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
       await tester.pumpAndSettle();
       expect(cubit.state.phase, AiReviewPhase.partlyApplied);
       expect(

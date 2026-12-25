@@ -15,6 +15,9 @@ import '../../../app/utilities/local_files.dart';
 abstract class AiRecorder {
   Future<bool> start();
 
+  Future<void> pause();
+  Future<void> resume();
+
   /// The recording, or null when nothing was recorded.
   Future<File?> stop();
 
@@ -50,6 +53,12 @@ class PluginAiRecorder implements AiRecorder {
     );
     return true;
   }
+
+  @override
+  Future<void> pause() => _recorder.pause();
+
+  @override
+  Future<void> resume() => _recorder.resume();
 
   @override
   Future<File?> stop() async {
