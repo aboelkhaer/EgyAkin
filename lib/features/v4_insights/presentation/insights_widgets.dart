@@ -75,16 +75,48 @@ Future<void> showInsightReference(
   },
 );
 
-/// One insight: critical → danger banner, data quality → neutral banner,
-/// info → info banner, anything else → warning banner; with Go to field,
-/// Reference and Dismiss.
-class InsightTile extends StatelessWidget {
+/// One look per severity, the same on the overview, the review and above a
+/// section: red for critical, orange for what to look at, blue for a note,
+/// grey for a finding about the entered data.
+typedef AlertLook = ({Color color, Color fill, IconData icon});
+
+AlertLook alertLook(BuildContext context, ReviewWarning alert) {
+  final c = context.nl;
+  if (alert.isCritical) {
+    return (
+      color: c.danger,
+      fill: c.dangerFill,
+      icon: Icons.error_outline_rounded,
+    );
+  }
+  if (alert.isDataQuality) {
+    return (
+      color: c.muted,
+      fill: c.segmentTrack,
+      icon: Icons.fact_check_outlined,
+    );
+  }
+  if (alert.isInfo) {
+    return (color: c.info, fill: c.infoFill, icon: Icons.info_outline_rounded);
+  }
+  return (
+    color: c.warning,
+    fill: c.warningFill,
+    icon: Icons.warning_amber_rounded,
+  );
+}
+
+/// One insight: a short title with the patient's own value, and the whole
+/// text, Go to field, Reference and Dismiss once it is open. A critical one
+/// is open from the start.
+class InsightTile extends StatefulWidget {
   const InsightTile({
     super.key,
     required this.insight,
     this.onGoToField,
     this.onDismiss,
     this.openUrl,
+    this.open,
   });
 
   final ReviewWarning insight;
@@ -95,13 +127,24 @@ class InsightTile extends StatelessWidget {
   onDismiss;
   final ValueChanged<String>? openUrl;
 
+  /// Whether it starts open; null goes by the severity.
+  final bool? open;
+
+  @override
+  State<InsightTile> createState() => _InsightTileState();
+}
+
+class _InsightTileState extends State<InsightTile> {
+  late bool _open = widget.open ?? widget.insight.isCritical;
+
   Future<void> _dismiss(BuildContext context) async {
+    final insight = widget.insight;
     final picked = await showDismissInsightSheet(
       context,
       explainReason: insight.isCritical || insight.severity == 'warning',
     );
     if (picked == null || !context.mounted) return;
-    final ok = await onDismiss!(picked.$1, picked.$2);
+    final ok = await widget.onDismiss!(picked.$1, picked.$2);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.tr("Couldn't save. Try again."))),
@@ -111,22 +154,30 @@ class InsightTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final insight = widget.insight;
+    final c = context.nl;
+    final type = context.nlType;
+    final look = alertLook(context, insight);
     final actions = <Widget>[
-      if (onGoToField != null)
+      if (widget.onGoToField != null)
         _Action(
           key: ValueKey('insight-go-${insight.rule}'),
           icon: Icons.edit_outlined,
           label: context.tr('Go to field'),
-          onTap: onGoToField!,
+          onTap: widget.onGoToField!,
         ),
       if (insight.hasReference)
         _Action(
           key: ValueKey('insight-reference-${insight.rule}'),
           icon: Icons.menu_book_outlined,
           label: context.tr('Reference'),
-          onTap: () => showInsightReference(context, insight, openUrl: openUrl),
+          onTap: () => showInsightReference(
+            context,
+            insight,
+            openUrl: widget.openUrl,
+          ),
         ),
-      if (onDismiss != null && insight.rule != null)
+      if (widget.onDismiss != null && insight.rule != null)
         _Action(
           key: ValueKey('insight-dismiss-${insight.rule}'),
           icon: Icons.close_rounded,
@@ -135,44 +186,112 @@ class InsightTile extends StatelessWidget {
           onTap: () => _dismiss(context),
         ),
     ];
-    return Column(
+    final folds = insight.hasMore || actions.isNotEmpty;
+    final open = _open || !folds;
+    final body = type.small.copyWith(color: c.text);
+    final radius = BorderRadius.circular(NewLookMetrics.radius);
+    return Material(
       key: ValueKey('insight-${insight.rule ?? insight.message}'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (insight.isCritical) ...[
-          _LevelLabel(
-            key: ValueKey('insight-critical-${insight.rule}'),
-            text: context.tr('Critical'),
-            color: context.nl.danger,
+      color: look.fill,
+      borderRadius: radius,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: folds,
+            expanded: folds ? open : null,
+            liveRegion: insight.isCritical,
+            child: InkWell(
+              key: ValueKey('insight-toggle-${insight.rule}'),
+              borderRadius: radius,
+              onTap: folds ? () => setState(() => _open = !_open) : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(look.icon, size: 18, color: look.color),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // In words, so it never rests on color alone.
+                          if (insight.isCritical)
+                            _LevelLabel(
+                              key: ValueKey('insight-critical-${insight.rule}'),
+                              text: context.tr('Critical'),
+                              color: look.color,
+                            )
+                          else if (insight.isDataQuality)
+                            _LevelLabel(
+                              key: ValueKey(
+                                'insight-data-quality-${insight.rule}',
+                              ),
+                              text: context.tr('Data quality'),
+                              color: look.color,
+                            ),
+                          Text(
+                            insight.headline,
+                            style: type.small.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: c.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (folds)
+                      Icon(
+                        open
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        color: c.muted,
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          NLNotice(
-            text: insight.message,
-            kind: NLNoticeKind.danger,
-            icon: Icons.error_outline_rounded,
-          ),
-        ] else if (insight.isDataQuality) ...[
-          _LevelLabel(
-            key: ValueKey('insight-data-quality-${insight.rule}'),
-            text: context.tr('Data quality'),
-            color: context.nl.muted,
-          ),
-          _NeutralNotice(text: insight.message),
-        ] else
-          NLNotice(
-            text: insight.message,
-            kind: insight.isInfo ? NLNoticeKind.info : NLNoticeKind.warning,
-            icon: Icons.lightbulb_outline_rounded,
-          ),
-        if (actions.isNotEmpty)
-          Wrap(spacing: 4, children: actions)
-        else
-          const SizedBox(height: 4),
-      ],
+          if (open && folds)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(42, 0, 14, 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in insight.notes) ...[
+                    Text(
+                      line,
+                      style: body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  if (insight.title != null &&
+                      insight.title != insight.message) ...[
+                    Text(insight.message, style: body),
+                    const SizedBox(height: 6),
+                  ],
+                  for (final line in insight.also) ...[
+                    Text(line, style: body),
+                    const SizedBox(height: 6),
+                  ],
+                ],
+              ),
+            ),
+          if (open && actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(34, 0, 14, 6),
+              child: Wrap(spacing: 4, children: actions),
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// The level in words above the banner, so it never rests on color alone.
+/// The level in words above the title.
 class _LevelLabel extends StatelessWidget {
   const _LevelLabel({super.key, required this.text, required this.color});
 
@@ -180,16 +299,139 @@ class _LevelLabel extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: context.nlType.small.copyWith(
-        color: color,
-        fontWeight: FontWeight.w700,
-      ),
+  Widget build(BuildContext context) => Text(
+    text,
+    style: context.nlType.small.copyWith(
+      fontSize: 12,
+      color: color,
+      fontWeight: FontWeight.w700,
     ),
   );
+}
+
+/// "Dismissed (2)": what a doctor hid, why, and Undo. Folded until asked.
+class DismissedAlertsList extends StatefulWidget {
+  const DismissedAlertsList({
+    super.key,
+    required this.alerts,
+    required this.onRestore,
+  });
+
+  final List<ReviewWarning> alerts;
+
+  /// Brings one back; null for a viewer who may not edit.
+  final Future<bool> Function(ReviewWarning alert)? onRestore;
+
+  @override
+  State<DismissedAlertsList> createState() => _DismissedAlertsListState();
+}
+
+class _DismissedAlertsListState extends State<DismissedAlertsList> {
+  bool _open = false;
+  String? _busy;
+
+  Future<void> _restore(ReviewWarning alert) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.tr("Couldn't save. Try again.");
+    setState(() => _busy = alert.rule);
+    final ok = await widget.onRestore!(alert);
+    if (mounted) setState(() => _busy = null);
+    if (!ok) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    if (widget.alerts.isEmpty) return const SizedBox.shrink();
+    String why(ReviewWarning alert) {
+      final d = alert.dismissal;
+      return [
+        context.tr(InsightDismissReason.labelOf(d?.reason)),
+        ?d?.note,
+        ?d?.by,
+        if (d?.at case final at?) context.nlDates().format(at),
+      ].join(' · ');
+    }
+
+    return Column(
+      key: const ValueKey('dismissed-alerts'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('dismissed-alerts-toggle'),
+            onPressed: () => setState(() => _open = !_open),
+            style: TextButton.styleFrom(
+              foregroundColor: c.muted,
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 36),
+            ),
+            icon: Icon(
+              _open ? Icons.expand_less_rounded : Icons.visibility_off_outlined,
+              size: 18,
+              color: c.muted,
+            ),
+            label: Text(
+              context
+                  .tr('Dismissed ({n})')
+                  .replaceAll('{n}', '${widget.alerts.length}'),
+              style: type.small.copyWith(
+                color: c.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        if (_open)
+          for (final alert in widget.alerts)
+            Padding(
+              key: ValueKey('dismissed-alert-${alert.rule}'),
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          alert.headline,
+                          style: type.small.copyWith(color: c.text),
+                        ),
+                        NLOwnText(
+                          why(alert),
+                          style: type.small.copyWith(
+                            fontSize: 12,
+                            color: c.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (widget.onRestore != null && alert.rule != null)
+                    TextButton.icon(
+                      key: ValueKey('dismissed-undo-${alert.rule}'),
+                      onPressed: _busy == null ? () => _restore(alert) : null,
+                      style: TextButton.styleFrom(
+                        foregroundColor: c.accent,
+                        minimumSize: const Size(44, 36),
+                      ),
+                      icon: const Icon(Icons.undo_rounded, size: 18),
+                      label: Text(
+                        context.tr('Undo'),
+                        style: type.small.copyWith(
+                          color: c.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
 }
 
 /// "N medicines are typed by hand…": the server's sentence, else our own.

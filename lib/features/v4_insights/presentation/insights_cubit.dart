@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_completeness/domain/completeness.dart';
@@ -28,6 +29,7 @@ class InsightsCubit extends Cubit<InsightsState> {
     this.patientId, {
     this.track = _noTrack,
     this.onDismissed,
+    this.onRestored,
   }) : super(const InsightsState());
 
   final InsightsApi _api;
@@ -36,6 +38,9 @@ class InsightsCubit extends Cubit<InsightsState> {
 
   /// Told each rule the server took a dismissal of.
   final void Function(String rule)? onDismissed;
+
+  /// Told once an alert is back, so what shows them can read them again.
+  final VoidCallback? onRestored;
   final Set<String> _loading = {};
   final Set<String> _shown = {};
 
@@ -120,6 +125,21 @@ class InsightsCubit extends Cubit<InsightsState> {
         ),
       );
     }
+    return true;
+  }
+
+  /// Undo of a dismissal: true once the alert is back.
+  Future<bool> restore(String? episodeId, ReviewWarning insight) async {
+    final rule = insight.rule;
+    if (rule == null) return false;
+    try {
+      await _api.restore(patientId, rule, episodeId: episodeId);
+    } catch (_) {
+      return false;
+    }
+    track('insight_restored', {'rule': rule});
+    onRestored?.call();
+    if (episodeId != null) await load(episodeId, force: true);
     return true;
   }
 }

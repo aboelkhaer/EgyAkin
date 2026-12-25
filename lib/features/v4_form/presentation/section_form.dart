@@ -523,9 +523,14 @@ class _SectionFormViewState extends State<SectionFormView> {
                 ),
               ),
             if (answer?.source == allNormalSource)
-              const Align(
+              Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AutoFilledPill(label: 'Set by All normal', muted: true),
+                child: AutoFilledPill(
+                  label: q.normalValue?.trim().toLowerCase() == 'no'
+                      ? 'Set by All No'
+                      : 'Set by All normal',
+                  muted: true,
+                ),
               ),
             // The National ID field has no icon row of its own.
             if (desktop && openHistory != null && field is NationalIdField)

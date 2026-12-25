@@ -20,6 +20,7 @@ class AttentionActions {
   const AttentionActions({
     this.openQuestion,
     this.dismiss,
+    this.restore,
     this.onShown,
     this.onRetry,
   });
@@ -34,6 +35,9 @@ class AttentionActions {
     String? note,
   )?
   dismiss;
+
+  /// Brings a dismissed alert back; null for a viewer who may not edit.
+  final Future<bool> Function(AttentionFinding finding)? restore;
 
   /// A rule's text is on screen (analytics).
   final ValueChanged<AttentionFinding>? onShown;
@@ -141,6 +145,7 @@ class _AttentionCardState extends State<AttentionCard> {
           children: [
             InsightTile(
               insight: f.finding,
+              open: true,
               onGoToField: question == null || open == null
                   ? null
                   : () {
@@ -195,6 +200,19 @@ class _AttentionCardState extends State<AttentionCard> {
             onTap: _open(f),
           ),
       ],
+    );
+  }
+
+  Widget? _dismissed(PatientAttention data) {
+    if (data.dismissed.isEmpty) return null;
+    final restore = widget.actions.restore;
+    return DismissedAlertsList(
+      alerts: [for (final d in data.dismissed) d.finding],
+      onRestore: restore == null
+          ? null
+          : (alert) => restore(
+              data.dismissed.firstWhere((d) => identical(d.finding, alert)),
+            ),
     );
   }
 
@@ -401,7 +419,7 @@ class _AttentionCardState extends State<AttentionCard> {
       return NLCard(
         key: const ValueKey('attention-quiet'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: line,
+        child: _stack([line, ?_dismissed(data)], gap: 12),
       );
     }
 
@@ -418,6 +436,7 @@ class _AttentionCardState extends State<AttentionCard> {
       if (data == null && !s.loading) ...fallback,
       if (!listsMissing && !(data == null && s.loading)) ?_complete(),
       ?followUp,
+      if (data != null) ?_dismissed(data),
     ];
     final split = widget.wide && alerts != null && rest.isNotEmpty;
 
@@ -584,26 +603,20 @@ class _FindingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
     final w = finding.finding;
-    if (w.isCritical) {
-      return _Line(
-        text: w.message,
-        level: context.tr('Critical'),
-        fill: c.dangerFill,
-        maxLines: 4,
-        leading: Icon(Icons.error_outline_rounded, size: 20, color: c.danger),
-        onTap: onTap,
-      );
-    }
-    final (icon, color) = switch (w.severity) {
-      'warning' => (Icons.warning_amber_rounded, c.warning),
-      'info' => (Icons.info_outline_rounded, c.info),
-      _ => (Icons.rule_rounded, c.muted),
-    };
+    final look = alertLook(context, w);
+    // The whole text is a tap away; without a short title it is all shown.
     return _Line(
-      text: w.message,
-      leading: Icon(icon, size: 18, color: color),
+      text: w.headline,
+      detail: w.notes.firstOrNull,
+      level: w.isCritical ? context.tr('Critical') : null,
+      fill: w.isCritical ? look.fill : null,
+      maxLines: w.title == null ? 8 : 3,
+      leading: Icon(
+        look.icon,
+        size: w.isCritical ? 20 : 18,
+        color: look.color,
+      ),
       onTap: onTap,
     );
   }
@@ -679,7 +692,7 @@ class _Line extends StatelessWidget {
                       if (detail != null)
                         NLOwnText(
                           detail!,
-                          maxLines: 2,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: type.small.copyWith(
                             fontSize: 12,

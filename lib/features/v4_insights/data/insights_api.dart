@@ -15,6 +15,10 @@ enum InsightDismissReason {
 
   const InsightDismissReason(this.value, this.label);
 
+  /// The label of the reason the server sent; "Other" for one not known.
+  static String labelOf(String? value) =>
+      values.firstWhere((r) => r.value == value, orElse: () => other).label;
+
   final String value;
 
   /// Translation key.
@@ -102,6 +106,9 @@ abstract class InsightsApi {
     String? note,
     String? episodeId,
   });
+
+  /// Brings a dismissed alert back, whoever dismissed it.
+  Future<void> restore(String patientId, String rule, {String? episodeId});
 }
 
 class DioInsightsApi implements InsightsApi {
@@ -159,5 +166,16 @@ class DioInsightsApi implements InsightsApi {
       'note': ?(note == null || note.trim().isEmpty ? null : note.trim()),
       'episode_id': ?episodeId,
     },
+  );
+
+  @override
+  Future<void> restore(
+    String patientId,
+    String rule, {
+    String? episodeId,
+  }) async => _send(
+    'DELETE',
+    '/patients/$patientId/insights/${Uri.encodeComponent(rule)}/dismiss',
+    query: {'episode_id': ?episodeId},
   );
 }

@@ -39,7 +39,11 @@ class AllNormalButton extends StatelessWidget {
         persist: false,
         content: Text(
           context
-              .tr('{n} answers set to normal')
+              .tr(
+                AllNormal.isAllNo(questions)
+                    ? '{n} answers set to No'
+                    : '{n} answers set to normal',
+              )
               .replaceAll('{n}', '${fills.length}'),
         ),
         action: SnackBarAction(
@@ -55,7 +59,9 @@ class AllNormalButton extends StatelessWidget {
     return NLSecondaryButton(
       key: ValueKey('all-normal-$sectionId'),
       icon: Icons.done_all_rounded,
-      label: context.tr('All normal / none'),
+      label: context.tr(
+        AllNormal.isAllNo(questions) ? 'All No' : 'All normal / none',
+      ),
       height: NewLookMetrics.denseButtonHeight,
       onPressed: () => _apply(context),
     );

@@ -77,6 +77,7 @@ class PatientAttention {
     this.alerts = const [],
     this.checks = const [],
     this.registries = const [],
+    this.dismissed = const [],
   });
 
   /// Clinical rules, the most severe first.
@@ -88,6 +89,9 @@ class PatientAttention {
 
   /// Every registry that misses an answer, the main one first.
   final List<RegistryMissing> registries;
+
+  /// Alerts a doctor dismissed, with the reason, to bring back.
+  final List<AttentionFinding> dismissed;
 
   List<AttentionMissing> get missing => [
     for (final r in registries) ...r.missing,
@@ -119,6 +123,7 @@ class PatientAttention {
     };
     final alerts = <String, AttentionFinding>{};
     final checks = <String, AttentionFinding>{};
+    final dismissed = <String, AttentionFinding>{};
 
     void add(
       Map<String, AttentionFinding> to,
@@ -143,6 +148,9 @@ class PatientAttention {
           add(alerts, i, episodeId, isInsight: true);
         }
       }
+      for (final d in report.dismissed) {
+        add(dismissed, d, episodeId, isInsight: true);
+      }
       for (final w in report.warnings) {
         add(w.isCritical ? alerts : checks, w, episodeId, isInsight: false);
       }
@@ -161,6 +169,11 @@ class PatientAttention {
     return PatientAttention(
       alerts: _bySeverity(alerts.values),
       checks: _bySeverity(checks.values),
+      // Open in another registry: it is not hidden.
+      dismissed: [
+        for (final MapEntry(:key, :value) in dismissed.entries)
+          if (!alerts.containsKey(key) && !checks.containsKey(key)) value,
+      ],
       registries: [
         for (final (:episodeId, :report) in reports)
           if (report.missingCount > 0)
@@ -206,6 +219,7 @@ class PatientAttention {
 
   /// Without [rule], once the doctor dismissed it anywhere in the file.
   PatientAttention without(String rule) => PatientAttention(
+    dismissed: dismissed,
     alerts: [
       for (final a in alerts)
         if (a.rule != rule) a,

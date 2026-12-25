@@ -413,7 +413,12 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     return _insights ??= InsightsCubit(
       api,
       patientId,
-      onDismissed: _attention.dismissed,
+      onDismissed: (rule) {
+        _attention.dismissed(rule);
+        // Read again, to list it under "Dismissed".
+        unawaited(_attention.reload());
+      },
+      onRestored: () => unawaited(_attention.reload()),
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
     );
   }
@@ -454,6 +459,14 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                   unawaited(_attention.reload());
                   return false;
                 }
+              }
+              return true;
+            },
+      restore: insights == null || !o.canEdit
+          ? null
+          : (finding) async {
+              for (final id in finding.episodeIds) {
+                if (!await insights.restore(id, finding.finding)) return false;
               }
               return true;
             },
@@ -1785,6 +1798,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               ? null
               : (i, reason, note) =>
                     insights.dismiss(episode.id, i, reason, note: note),
+          onRestoreInsight: insights == null || !(overview?.canEdit ?? false)
+              ? null
+              : (i) => insights.restore(episode.id, i),
           calculated: CalculatedForYouCard.from(
             fileState is PatientFileReady ? fileState.summary : null,
           ),

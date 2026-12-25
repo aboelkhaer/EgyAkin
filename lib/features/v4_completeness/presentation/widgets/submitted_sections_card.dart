@@ -12,12 +12,20 @@ class SubmittedSection {
     required this.name,
     required this.answered,
     required this.total,
+    this.progress = SectionProgress.partial,
+    this.afterDischarge = false,
   });
 
   final String id;
   final String name;
   final int answered;
   final int total;
+
+  /// The Data tab's own state, so the two never tick differently.
+  final SectionProgress progress;
+
+  /// Filled in once the patient left.
+  final bool afterDischarge;
 
   /// The sections of the episode's form that apply to this patient. Sections
   /// of dated records (labs, sessions) hold no answers of their own.
@@ -39,6 +47,8 @@ class SubmittedSection {
             name: s.nameFor(language),
             answered: sum.answered,
             total: sum.total,
+            progress: sum.progress,
+            afterDischarge: s.afterDischarge,
           ),
     ];
   }
@@ -50,17 +60,9 @@ class SubmittedSectionsCard extends StatelessWidget {
   const SubmittedSectionsCard({
     super.key,
     required this.sections,
-    this.missingIn = const {},
   });
 
   final List<SubmittedSection> sections;
-
-  /// Sections with a required answer missing. The others are ticked, even
-  /// with optional questions left empty, so the ticks agree with the ring;
-  /// one with no answer at all is not.
-  final Set<String> missingIn;
-
-  bool _done(SubmittedSection s) => s.answered > 0 && !missingIn.contains(s.id);
 
   @override
   Widget build(BuildContext context) {
@@ -73,9 +75,13 @@ class SubmittedSectionsCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            _done(s) ? Icons.check_circle_rounded : Icons.circle_outlined,
+            switch (s.progress) {
+              SectionProgress.complete => Icons.check_circle_rounded,
+              SectionProgress.partial => Icons.incomplete_circle_rounded,
+              _ => Icons.radio_button_unchecked_rounded,
+            },
             size: 18,
-            color: _done(s) ? c.success : c.muted,
+            color: s.progress == SectionProgress.complete ? c.success : c.muted,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -83,10 +89,14 @@ class SubmittedSectionsCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            context
-                .tr('{n} of {total} answered')
-                .replaceAll('{n}', '${s.answered}')
-                .replaceAll('{total}', '${s.total}'),
+            s.afterDischarge && s.progress == SectionProgress.notStarted
+                ? context.tr('After discharge')
+                : s.progress == SectionProgress.notStarted
+                ? context.tr('Not started')
+                : context
+                      .tr('{n} of {total} answered')
+                      .replaceAll('{n}', '${s.answered}')
+                      .replaceAll('{total}', '${s.total}'),
             style: type.small.copyWith(color: c.muted),
           ),
         ],

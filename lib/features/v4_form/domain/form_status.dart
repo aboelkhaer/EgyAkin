@@ -34,6 +34,21 @@ QuestionStatus questionStatus(
   return q.mandatory ? QuestionStatus.missing : QuestionStatus.empty;
 }
 
+/// How far one section is: the same rule in the Data tab, the review and a
+/// study's form. A section with nothing entered is never "Complete".
+enum SectionProgress {
+  notApplicable,
+
+  /// No answer yet, whether or not one is required.
+  notStarted,
+
+  /// Some answers, and a required one is still missing or none is required.
+  partial,
+
+  /// Every required answer is in, or every question is answered.
+  complete,
+}
+
 /// Counts for one section row ("Complete / N missing / N to confirm / Not
 /// applicable") and for the Data tab chips.
 class SectionSummary {
@@ -44,6 +59,8 @@ class SectionSummary {
     this.aiFilled = 0,
     this.answered = 0,
     this.total = 0,
+    this.required = 0,
+    this.hasRecords = false,
   });
 
   final bool visible;
@@ -53,7 +70,22 @@ class SectionSummary {
   final int answered;
   final int total;
 
-  bool get isComplete => visible && missing == 0 && toConfirm == 0;
+  /// Questions with a star, answered or not.
+  final int required;
+
+  /// Dated records (labs, sessions): their answers are not in the counts.
+  final bool hasRecords;
+
+  SectionProgress get progress {
+    if (!visible) return SectionProgress.notApplicable;
+    if (answered == 0 && toConfirm == 0 && !hasRecords) {
+      return SectionProgress.notStarted;
+    }
+    if (missing > 0 || toConfirm > 0) return SectionProgress.partial;
+    return required > 0 || answered == total
+        ? SectionProgress.complete
+        : SectionProgress.partial;
+  }
 }
 
 /// Reads statuses for a whole form with the current drafts.
@@ -110,8 +142,11 @@ class FormReader {
   SectionSummary summaryOf(FormSection s, {bool parentVisible = true}) {
     final visible = parentVisible && sectionVisible(s);
     var missing = 0, toConfirm = 0, ai = 0, answered = 0, total = 0;
+    var required = 0;
+    var records = false;
     void walk(FormSection section, bool shown) {
       final on = shown && sectionVisible(section);
+      if (on && section.instances.isNotEmpty) records = true;
       // A repeating section's questions belong to its records (P3-F1).
       for (final q in section.repeating ? const <FormQuestion>[] : section.questions) {
         // Unknown types (and calculated values) are never typed in here.
@@ -119,6 +154,7 @@ class FormReader {
         final st = statusOf(q, sectionVisible: on);
         if (st == QuestionStatus.notApplicable) continue;
         total++;
+        if (q.mandatory) required++;
         switch (st) {
           case QuestionStatus.missing:
             missing++;
@@ -144,6 +180,8 @@ class FormReader {
       aiFilled: ai,
       answered: answered,
       total: total,
+      required: required,
+      hasRecords: records,
     );
   }
 }

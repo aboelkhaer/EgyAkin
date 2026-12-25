@@ -47,6 +47,60 @@ class SectionMissing {
   }
 }
 
+/// Why an alert is hidden: who dismissed it, when and the reason.
+class AlertDismissal {
+  const AlertDismissal({this.reason, this.note, this.by, this.at});
+
+  /// `not_relevant`, `already_done`, `rule_looks_wrong` or `other`.
+  final String? reason;
+  final String? note;
+  final String? by;
+  final DateTime? at;
+
+  static AlertDismissal? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    return AlertDismissal(
+      reason: ReviewWarning._s(raw['reason']),
+      note: ReviewWarning._s(raw['note']),
+      by: ReviewWarning._s(raw['by']),
+      at: DateTime.tryParse('${raw['at']}')?.toLocal(),
+    );
+  }
+}
+
+/// One thing a discharge after AKI has to say, and whether the file has it.
+class DischargePoint {
+  const DischargePoint({
+    required this.label,
+    this.value,
+    this.hint,
+    this.done = false,
+    this.questionId,
+    this.sectionId,
+  });
+
+  final String label;
+  final String? value;
+  final String? hint;
+  final bool done;
+  final String? questionId;
+  final String? sectionId;
+
+  static DischargePoint? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final label = ReviewWarning._s(raw['label']);
+    if (label == null) return null;
+    return DischargePoint(
+      label: label,
+      value: ReviewWarning._s(raw['value']),
+      hint: ReviewWarning._s(raw['hint']),
+      done: raw['done'] == true,
+      questionId: ReviewWarning._s(raw['question_id']),
+      sectionId: ReviewWarning._s(raw['section_id']),
+    );
+  }
+}
+
 /// A rule finding (kind inconsistent) or an out-of-range value. Never
 /// blocks submit.
 class ReviewWarning {
@@ -61,7 +115,35 @@ class ReviewWarning {
     this.kind,
     this.referenceText,
     this.referenceUrl,
+    this.title,
+    this.notes = const [],
+    this.also = const [],
+    this.medicineIds = const [],
+    this.dismissal,
   });
+
+  /// A few words with the patient's own value ("Potassium 6.6 · 23 Dec");
+  /// [message] is the whole text.
+  final String? title;
+
+  /// Lines the card adds (a haemolysed sample, a very high value).
+  final List<String> notes;
+
+  /// Other rules about the same finding, told on this one card.
+  final List<String> also;
+
+  /// The medicines of the list it is about; 0 is the one being added.
+  final List<int> medicineIds;
+
+  /// Set on an alert a doctor dismissed.
+  final AlertDismissal? dismissal;
+
+  /// What a row shows.
+  String get headline => title ?? message;
+
+  /// Something more to read than [headline].
+  bool get hasMore =>
+      (title != null && title != message) || notes.isNotEmpty || also.isNotEmpty;
 
   /// Insights (P4-L6): the rule's id and version, its kind and reference.
   final String? ruleId;
@@ -93,6 +175,25 @@ class ReviewWarning {
     ...items.where((i) => !i.isCritical),
   ];
 
+  /// The same alert, dismissed on this screen a moment ago.
+  ReviewWarning dismissedWith(AlertDismissal why) => ReviewWarning(
+    message: message,
+    questionIds: questionIds,
+    sectionId: sectionId,
+    ruleKey: ruleKey,
+    severity: severity,
+    ruleId: ruleId,
+    version: version,
+    kind: kind,
+    referenceText: referenceText,
+    referenceUrl: referenceUrl,
+    title: title,
+    notes: notes,
+    also: also,
+    medicineIds: medicineIds,
+    dismissal: why,
+  );
+
   final String message;
   final List<String> questionIds;
   final String? sectionId;
@@ -117,8 +218,26 @@ class ReviewWarning {
       kind: _s(raw['kind']),
       referenceText: _s(raw['reference_text']),
       referenceUrl: _s(raw['reference_url']),
+      title: _s(raw['title']),
+      notes: _strings(raw['notes']),
+      also: raw['also'] is List
+          ? [
+              for (final a in raw['also'] as List)
+                if (a is Map) ?_s(a['message']),
+            ]
+          : const [],
+      medicineIds: raw['medicine_ids'] is List
+          ? [
+              for (final id in raw['medicine_ids'] as List)
+                ?int.tryParse('$id'),
+            ]
+          : const [],
+      dismissal: AlertDismissal.fromJson(raw['dismissed']),
     );
   }
+
+  static List<String> _strings(dynamic raw) =>
+      raw is List ? [for (final v in raw) ?_s(v)] : const [];
 
   static String? _s(dynamic v) {
     final s = v?.toString().trim();
@@ -136,6 +255,9 @@ class CompletenessReport {
     this.sections = const [],
     this.warnings = const [],
     this.insights = const [],
+    this.dismissed = const [],
+    this.afterDischarge = const [],
+    this.dischargePoints = const [],
   }) : _missingCount = missingCount;
 
   final int percent;
@@ -156,6 +278,21 @@ class CompletenessReport {
   /// Review only: open insights (Phase 4 rules). The doctor decides; they
   /// never count as issues.
   final List<ReviewWarning> insights;
+
+  /// Review only: alerts a doctor dismissed that would show without it.
+  final List<ReviewWarning> dismissed;
+
+  /// Required answers that wait for the discharge: never counted as missing.
+  final List<SectionMissing> afterDischarge;
+
+  /// Review only: what a discharge after AKI has to say; empty for others.
+  final List<DischargePoint> dischargePoints;
+
+  int get afterDischargeCount =>
+      afterDischarge.fold(0, (sum, s) => sum + s.missing.length);
+
+  /// "7 points to look at": everything but the missing answers.
+  int get pointsCount => warnings.length + insights.length;
 
   /// The server's count when sent, else counted from [sections].
   int get missingCount =>
@@ -183,10 +320,14 @@ class CompletenessReport {
       sections: left,
       warnings: warnings,
       insights: insights,
+      dismissed: dismissed,
+      afterDischarge: afterDischarge,
+      dischargePoints: dischargePoints,
     );
   }
 
-  bool get hasIssues => missingCount > 0 || warnings.isNotEmpty;
+  /// A required answer is missing. A point to look at is not one.
+  bool get hasMissing => missingCount > 0;
 
   MissingQuestion? get firstMissing {
     for (final s in sections) {
@@ -206,6 +347,10 @@ class CompletenessReport {
           : const []),
     ];
     final percent = num.tryParse('${data['percent']}')?.round() ?? 0;
+    List<T> list<T extends Object>(String key, T? Function(dynamic) parse) =>
+        data[key] is List
+        ? (data[key] as List).map(parse).whereType<T>().toList()
+        : const [];
     return CompletenessReport(
       percent: percent.clamp(0, 100),
       minimumComplete: data['minimum_complete'] is bool
@@ -225,12 +370,13 @@ class CompletenessReport {
           .map(ReviewWarning.fromJson)
           .whereType<ReviewWarning>()
           .toList(),
-      insights: data['insights'] is List
-          ? (data['insights'] as List)
-                .map(ReviewWarning.fromJson)
-                .whereType<ReviewWarning>()
-                .toList()
-          : const [],
+      insights: list('insights', ReviewWarning.fromJson),
+      dismissed: list('dismissed', ReviewWarning.fromJson),
+      afterDischarge: list(
+        'after_discharge',
+        SectionMissing.fromJson,
+      ).where((s) => s.missing.isNotEmpty).toList(),
+      dischargePoints: list('discharge_points', DischargePoint.fromJson),
     );
   }
 }

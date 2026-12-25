@@ -182,7 +182,8 @@ class _DataTabState extends State<DataTab> {
         final sum = reader.summaryOf(s);
         if (!sum.visible) continue;
         // Nothing can be added to a section the submit closed.
-        if (!s.locked) missing += sum.missing;
+        // What waits for the discharge is counted on its own row.
+        if (!s.locked && !s.afterDischarge) missing += sum.missing;
         toConfirm += sum.toConfirm;
         ai += sum.aiFilled;
       }
@@ -190,7 +191,8 @@ class _DataTabState extends State<DataTab> {
 
     bool passes(FormSection s, SectionSummary sum) => switch (state.filter) {
       DataFilter.all => true,
-      DataFilter.missing => sum.missing > 0 && !s.locked,
+      DataFilter.missing =>
+        sum.missing > 0 && !s.locked && !s.afterDischarge,
       DataFilter.toConfirm => sum.toConfirm > 0,
       DataFilter.aiFilled => sum.aiFilled > 0,
     };
@@ -561,11 +563,6 @@ class _SectionRow extends StatelessWidget {
 
   final String title;
   final FormSection section;
-
-  /// Dated records (labs, sessions) count too; their answers are not in the
-  /// summary.
-  static bool _hasRecords(FormSection s) =>
-      s.instances.isNotEmpty || s.children.any(_hasRecords);
   final SectionSummary summary;
   final VoidCallback onTap;
 
@@ -573,6 +570,10 @@ class _SectionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final s = summary;
+    final count = context
+        .tr('{n} of {total}')
+        .replaceAll('{n}', '${s.answered}')
+        .replaceAll('{total}', '${s.total}');
     final (String detail, Color color, IconData icon) = switch (true) {
       _ when !s.visible => (
         context.tr('Not applicable'),
@@ -585,22 +586,40 @@ class _SectionRow extends StatelessWidget {
         Icons.lock_outline_rounded,
       ),
       _ when s.missing > 0 => (
-        context.tr('{n} missing').replaceAll('{n}', '${s.missing}'),
-        c.danger,
-        Icons.radio_button_unchecked_rounded,
+        section.afterDischarge
+            ? '${context.tr('After discharge')} · $count'
+            : [
+                s.progress == SectionProgress.notStarted
+                    ? context.tr('Not started')
+                    : count,
+                context
+                    .tr('{n} missing')
+                    .replaceAll('{n}', '${s.missing}'),
+              ].join(' · '),
+        section.afterDischarge ? c.muted : c.warning,
+        s.progress == SectionProgress.notStarted
+            ? Icons.radio_button_unchecked_rounded
+            : Icons.incomplete_circle_rounded,
       ),
       _ when s.toConfirm > 0 => (
         context.tr('{n} to confirm').replaceAll('{n}', '${s.toConfirm}'),
         c.warning,
         Icons.adjust_rounded,
       ),
-      _ when s.answered == 0 && !_hasRecords(section) => (
-        context.tr('Nothing entered yet'),
+      _ when s.progress == SectionProgress.notStarted => (
+        context.tr('Not started'),
         c.muted,
         Icons.radio_button_unchecked_rounded,
       ),
+      _ when s.progress == SectionProgress.partial => (
+        count,
+        c.muted,
+        Icons.incomplete_circle_rounded,
+      ),
       _ => (
-        context.tr('Complete'),
+        s.answered < s.total
+            ? '${context.tr('Required answers done')} · $count'
+            : context.tr('Complete'),
         c.success,
         Icons.check_circle_rounded,
       ),

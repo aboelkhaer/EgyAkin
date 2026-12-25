@@ -9,6 +9,7 @@ import '../../../v4_insights/data/insights_api.dart';
 import '../../../v4_insights/presentation/insights_widgets.dart';
 import '../../domain/completeness.dart';
 import '../widgets/completeness_ring.dart';
+import '../widgets/discharge_points_card.dart';
 import '../widgets/missing_list.dart';
 import '../widgets/submitted_sections_card.dart';
 
@@ -23,6 +24,7 @@ class ReviewScreen extends StatefulWidget {
     required this.onSubmit,
     this.calculated = const [],
     this.onDismissInsight,
+    this.onRestoreInsight,
     this.onInsightShown,
     this.onInsightGoToField,
     this.insightsFooter,
@@ -59,6 +61,9 @@ class ReviewScreen extends StatefulWidget {
     String? note,
   )?
   onDismissInsight;
+
+  /// Brings a dismissed one back; null hides Undo.
+  final Future<bool> Function(ReviewWarning insight)? onRestoreInsight;
   final ValueChanged<ReviewWarning>? onInsightShown;
   final ValueChanged<ReviewWarning>? onInsightGoToField;
   final String? insightsFooter;
@@ -104,8 +109,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
   }
 
-  /// Rules dismissed on this screen; hidden at once.
-  final Set<String> _dismissed = {};
+  /// Rules dismissed on this screen, with the reason; hidden at once.
+  final Map<String, AlertDismissal> _dismissed = {};
 
   UnlinkedMedicinesNotice? _unlinked;
 
@@ -121,6 +126,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Future<CompletenessReport> _load() async {
     unawaited(_loadUnlinked());
     final report = await widget.load();
+    _dismissed.clear();
     for (final i in report.insights) {
       widget.onInsightShown?.call(i);
     }
@@ -206,10 +212,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _submitError = null;
     });
     unawaited(
-      AppAnalytics.track('final_submitted', {'with_missing': report.hasIssues}),
+      AppAnalytics.track('final_submitted', {'with_missing': report.hasMissing}),
     );
     try {
-      await widget.onSubmit(withMissing: report.hasIssues);
+      await widget.onSubmit(withMissing: report.hasMissing);
     } catch (e) {
       if (!mounted) return;
       final offline =
@@ -271,8 +277,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
             onSubmit: () => _submit(report),
             insights: ReviewWarning.criticalFirst([
               for (final i in report.insights)
-                if (i.rule == null || !_dismissed.contains(i.rule)) i,
+                if (!_dismissed.containsKey(i.rule)) i,
             ]),
+            dismissed: [
+              for (final i in report.insights)
+                if (_dismissed[i.rule] case final why?) i.dismissedWith(why),
+              ...report.dismissed,
+            ],
+            onRestoreInsight: widget.onRestoreInsight == null
+                ? null
+                : (insight) async {
+                    final ok = await widget.onRestoreInsight!(insight);
+                    if (ok && mounted) setState(() => _report = _load());
+                    return ok;
+                  },
             insightsFooter: widget.insightsFooter,
             unlinkedMedicines: _unlinked,
             onInsightGoToField: widget.onInsightGoToField,
@@ -285,7 +303,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       note,
                     );
                     if (ok && mounted && insight.rule != null) {
-                      setState(() => _dismissed.add(insight.rule!));
+                      setState(
+                        () => _dismissed[insight.rule!] = AlertDismissal(
+                          reason: reason.value,
+                          note: note,
+                          at: DateTime.now(),
+                        ),
+                      );
                     }
                     return ok;
                   },
@@ -311,8 +335,12 @@ class _ReviewBody extends StatelessWidget {
     this.unlinkedMedicines,
     this.onDismissInsight,
     this.onInsightGoToField,
+    this.dismissed = const [],
+    this.onRestoreInsight,
   });
 
+  final List<ReviewWarning> dismissed;
+  final Future<bool> Function(ReviewWarning insight)? onRestoreInsight;
   final List<ReviewWarning> insights;
   final String? insightsFooter;
   final UnlinkedMedicinesNotice? unlinkedMedicines;
@@ -334,6 +362,47 @@ class _ReviewBody extends StatelessWidget {
   final void Function(String? sectionId, String questionId) onGoToField;
   final VoidCallback onSubmit;
 
+  Widget _insight(int i, ReviewWarning w) => Padding(
+    key: ValueKey('review-insight-$i'),
+    padding: const EdgeInsets.only(bottom: 8),
+    child: InsightTile(
+      insight: w,
+      onGoToField: w.questionIds.isEmpty
+          ? null
+          : () {
+              onInsightGoToField?.call(w);
+              onGoToField(w.sectionId, w.questionIds.first);
+            },
+      onDismiss: onDismissInsight == null
+          ? null
+          : (reason, note) => onDismissInsight!(w, reason, note),
+    ),
+  );
+
+  Widget _warning(ReviewWarning w) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: InsightTile(
+      insight: w,
+      onGoToField: w.questionIds.isEmpty
+          ? null
+          : () => onGoToField(w.sectionId, w.questionIds.first),
+    ),
+  );
+
+  /// What is missing and how many points there are to look at, in words.
+  String _headline(BuildContext context) {
+    final points = report.warnings.length + insights.length;
+    return [
+      report.hasMissing
+          ? context
+                .tr('Required answers missing: {n}.')
+                .replaceAll('{n}', '${report.missingCount}')
+          : context.tr('All required answers are in.'),
+      if (points > 0)
+        context.tr('Points to look at: {n}.').replaceAll('{n}', '$points'),
+    ].join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -342,6 +411,12 @@ class _ReviewBody extends StatelessWidget {
     final firstSection = first == null
         ? null
         : report.sections.firstWhere((s) => s.missing.contains(first));
+    final heading = type.label.copyWith(
+      fontWeight: FontWeight.w700,
+      color: c.text,
+    );
+    final critical = insights.where((i) => i.isCritical).toList();
+    final others = insights.where((i) => !i.isCritical).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -351,72 +426,64 @@ class _ReviewBody extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                report.hasIssues
-                    ? context.tr('Some things are missing or need a look.')
-                    : context.tr('All required answers are filled in.'),
+                _headline(context),
+                key: const ValueKey('review-headline'),
                 style: type.label.copyWith(color: c.text),
               ),
             ),
           ],
         ),
         const SizedBox(height: 20),
+        // Critical ones stand above everything else.
+        for (final (i, w) in critical.indexed) _insight(i, w),
         for (final w in ReviewWarning.criticalFirst(report.warnings))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
-              onTap: w.questionIds.isEmpty
-                  ? null
-                  : () => onGoToField(w.sectionId, w.questionIds.first),
-              child: NLNotice(
-                text: w.message,
-                kind: w.isCritical
-                    ? NLNoticeKind.danger
-                    : w.isInfo
-                    ? NLNoticeKind.info
-                    : NLNoticeKind.warning,
-                icon: w.isInfo
-                    ? Icons.info_outline_rounded
-                    : Icons.warning_amber_rounded,
-              ),
-            ),
-          ),
-        if (insights.isNotEmpty) ...[
+          _warning(w),
+        if (report.sections.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text(
-            context.tr('Open insights · you decide'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
+          Text(context.tr('Missing data'), style: heading),
           const SizedBox(height: 8),
-          for (final (i, w) in insights.indexed)
-            Padding(
-              key: ValueKey('review-insight-$i'),
-              padding: const EdgeInsets.only(bottom: 8),
-              child: InsightTile(
-                insight: w,
-                onGoToField: w.questionIds.isEmpty
-                    ? null
-                    : () {
-                        onInsightGoToField?.call(w);
-                        onGoToField(w.sectionId, w.questionIds.first);
-                      },
-                onDismiss: onDismissInsight == null
-                    ? null
-                    : (reason, note) => onDismissInsight!(w, reason, note),
-              ),
-            ),
+          MissingList(sections: report.sections, onGoToField: onGoToField),
+        ],
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(context.tr('Open insights · you decide'), style: heading),
+          const SizedBox(height: 8),
+          for (final (i, w) in others.indexed)
+            _insight(critical.length + i, w),
+        ],
+        if (insights.isNotEmpty)
           Text(
             insightsFooter ??
                 context.tr('EgyAkin suggests; the doctor decides.'),
             key: const ValueKey('review-insights-footer'),
             style: type.small.copyWith(color: c.muted),
           ),
-        ],
-        if (report.sections.isNotEmpty) ...[
+        if (dismissed.isNotEmpty)
+          DismissedAlertsList(alerts: dismissed, onRestore: onRestoreInsight),
+        if (report.dischargePoints.isNotEmpty) ...[
           const SizedBox(height: 16),
-          MissingList(sections: report.sections, onGoToField: onGoToField),
+          DischargePointsCard(
+            points: report.dischargePoints,
+            onGoToField: onGoToField,
+          ),
+        ],
+        if (report.afterDischarge.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(context.tr('After discharge'), style: heading),
+          const SizedBox(height: 4),
+          Text(
+            context.tr(
+              'These answers are asked once the patient leaves. They are not counted as missing.',
+            ),
+            key: const ValueKey('review-after-discharge'),
+            style: type.small.copyWith(color: c.muted),
+          ),
+          const SizedBox(height: 8),
+          MissingList(
+            sections: report.afterDischarge,
+            onGoToField: onGoToField,
+            later: true,
+          ),
         ],
         if (calculated.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -426,7 +493,6 @@ class _ReviewBody extends StatelessWidget {
           const SizedBox(height: 16),
           SubmittedSectionsCard(
             sections: sections,
-            missingIn: {for (final s in report.sections) s.sectionId},
           ),
         ],
         if (unlinkedMedicines != null) ...[
@@ -446,7 +512,7 @@ class _ReviewBody extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if (report.hasIssues && first != null && firstSection != null) ...[
+        if (report.hasMissing && first != null && firstSection != null) ...[
           NLPrimaryButton(
             key: const ValueKey('review-go-to-field'),
             icon: Icons.edit_outlined,
@@ -464,7 +530,7 @@ class _ReviewBody extends StatelessWidget {
             ),
         ] else if (!canSubmit)
           const SizedBox.shrink()
-        else if (report.hasIssues)
+        else if (report.hasMissing)
           NLSecondaryButton(
             key: const ValueKey('review-submit-anyway'),
             icon: Icons.send_outlined,

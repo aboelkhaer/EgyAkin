@@ -11,7 +11,11 @@ class MissingList extends StatefulWidget {
     super.key,
     required this.sections,
     required this.onGoToField,
+    this.later = false,
   });
+
+  /// Asked after the discharge: said plainly, not as something missing.
+  final bool later;
 
   final List<SectionMissing> sections;
   final void Function(String sectionId, String questionId) onGoToField;
@@ -103,9 +107,11 @@ class _MissingListState extends State<MissingList> {
           child: Row(
             children: [
               Icon(
-                Icons.radio_button_unchecked_rounded,
+                widget.later
+                    ? Icons.schedule_rounded
+                    : Icons.radio_button_unchecked_rounded,
                 size: 18,
-                color: c.warning,
+                color: widget.later ? c.muted : c.warning,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -117,9 +123,11 @@ class _MissingListState extends State<MissingList> {
               const SizedBox(width: 8),
               Text(
                 context
-                    .tr('{n} missing')
+                    .tr(widget.later ? 'Questions: {n}' : '{n} missing')
                     .replaceAll('{n}', '${section.missing.length}'),
-                style: type.small.copyWith(color: c.warning),
+                style: type.small.copyWith(
+                  color: widget.later ? c.muted : c.warning,
+                ),
               ),
               const SizedBox(width: 4),
               Icon(

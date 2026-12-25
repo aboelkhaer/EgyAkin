@@ -583,7 +583,8 @@ class FormQuestion {
         hardMax: _num(raw['hard_max']),
         wholeOnly: raw['whole_number'] == true,
       ),
-      mandatory: raw['mandatory'] == true,
+      // What counts as missing (core or mandatory) also gets the star.
+      mandatory: raw['mandatory'] == true || raw['required'] == true,
       isCore: raw['is_core'] == true,
       normalValue: _str(raw['normal_value']),
       scope: _str(raw['scope']) ?? QuestionScope.newEach,
@@ -778,6 +779,7 @@ class FormSection {
     this.allowAllNormal = false,
     this.locked = false,
     this.hasUnconfirmed = false,
+    this.afterDischarge = false,
     this.instances = const [],
     this.questions = const [],
     this.oldAnswers = const [],
@@ -798,6 +800,9 @@ class FormSection {
   final bool allowAllNormal;
   final bool locked;
   final bool hasUnconfirmed;
+
+  /// Filled in once the patient left: counted apart from what is missing.
+  final bool afterDischarge;
   final List<SectionInstance> instances;
   final List<FormQuestion> questions;
 
@@ -838,6 +843,7 @@ class FormSection {
     allowAllNormal: allowAllNormal,
     locked: locked,
     hasUnconfirmed: hasUnconfirmed,
+    afterDischarge: afterDischarge,
     instances: instances,
     questions: [
       for (final q in questions)
@@ -865,6 +871,7 @@ class FormSection {
       allowAllNormal: raw['allow_all_normal'] == true,
       locked: raw['locked'] == true,
       hasUnconfirmed: raw['has_unconfirmed'] == true,
+      afterDischarge: raw['after_discharge'] == true,
       instances: _list(raw['instances'], SectionInstance.fromJson),
       questions: _list(raw['questions'], FormQuestion.fromJson),
       oldAnswers: _list(raw['old_answers'], FormQuestion.fromJson),

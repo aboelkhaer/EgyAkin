@@ -8,6 +8,16 @@ class NormalValueQuestion {
 }
 
 abstract final class AllNormal {
+  /// Whether every value the button would fill is a plain "No": the button
+  /// then says so instead of "normal".
+  static bool isAllNo(List<NormalValueQuestion> questions) {
+    final values = [
+      for (final q in questions)
+        if (q.normalValue?.trim() case final v? when v.isNotEmpty) v,
+    ];
+    return values.isNotEmpty && values.every((v) => v.toLowerCase() == 'no');
+  }
+
   static bool _isEmpty(dynamic v) {
     if (v == null) return true;
     if (v is String) return v.trim().isEmpty;
