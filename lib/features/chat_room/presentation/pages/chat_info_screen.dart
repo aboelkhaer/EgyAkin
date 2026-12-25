@@ -1,3 +1,7 @@
+import 'package:egy_akin/app/shared/widgets/desktop/app_overlays.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/chat/data/api/chat_v4_api.dart';
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
@@ -155,7 +159,7 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
         final participants = data?.participants ?? const <ChatUserModel>[];
         ChatUserModel? me;
         for (final p in participants) {
-          if (p.id == widget.currentDoctorModel.id) {
+          if (_isMe(p)) {
             me = p;
             break;
           }
@@ -254,23 +258,111 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
     );
   }
 
+  bool _isMe(ChatUserModel user) =>
+      user.id != null &&
+      user.id == signedInDoctorId(widget.currentDoctorModel);
+
+  /// The group has no other admin, so someone has to take over.
+  bool get _iAmTheOnlyAdmin =>
+      widget.chatType == ChatApiType.group &&
+      _myRole == 'admin' &&
+      !_participants.any((p) => !_isMe(p) && p.role == 'admin');
+
+  Future<bool> _makeAdmin(ChatUserModel user) async {
+    final conversationId = _addressId;
+    final userId = user.id;
+    if (conversationId == null || userId == null) return false;
+    try {
+      await GetIt.I<ChatV4Api>().makeAdmin(conversationId, userId);
+      return true;
+    } on PatientApiException catch (e) {
+      if (mounted) {
+        customSnackBar(
+          context: context,
+          message: e.message ?? context.tr(AppStrings.somethingWentWrong),
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<void> _askMakeAdmin(ChatUserModel user) async {
+    if (_removingUserId != null) return;
+    final name = ChatMappers.userDisplayName(user);
+    final ok = await askNLQuestion(
+      context,
+      title: context
+          .tr('Make {name} an admin of the group?')
+          .replaceAll('{name}', name),
+      message: context.tr(
+        'An admin can add and remove members, and change the name and the picture.',
+      ),
+      icon: Icons.shield_outlined,
+      tone: NLDialogTone.info,
+      yes: context.tr('Make admin'),
+      yesIcon: Icons.shield_outlined,
+      no: context.tr(AppStrings.cancel),
+    );
+    if (!ok || !mounted) return;
+    setState(() => _removingUserId = user.id);
+    final done = await _makeAdmin(user);
+    if (!mounted) return;
+    setState(() => _removingUserId = null);
+    if (!done) return;
+    customSnackBar(
+      context: context,
+      message:
+          context.tr('{name} is now an admin.').replaceAll('{name}', name),
+    );
+    await _loadMembers();
+  }
+
+  /// The only admin names the next one before leaving. Null: stays.
+  Future<ChatUserModel?> _askNextAdmin(List<ChatUserModel> others) =>
+      showGeneralDialog<ChatUserModel>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: context.tr(AppStrings.cancel),
+        transitionBuilder: nlDialogTransition,
+        pageBuilder: (_, __, ___) => NewLookTheme(
+          child: _NextAdminDialog(
+            groupName: _displayName ?? widget.displayName,
+            members: others,
+          ),
+        ),
+      );
+
   Future<void> _leaveGroup() async {
     final addressId = _addressId;
     final chatType = widget.chatType;
     if (addressId == null || chatType == null || _leaving) return;
 
-    final ok = await askToDelete(
-      context,
-      title: context
-          .tr('Leave the group {name}?')
-          .replaceAll('{name}', _displayName ?? widget.displayName),
-      message: context.tr('You will not get its messages any more.'),
-      yes: context.tr(AppStrings.leaveGroup),
-      yesIcon: Icons.logout_rounded,
-    );
-    if (!ok || !mounted) return;
+    final others = [
+      for (final p in _participants)
+        if (p.id != null && !_isMe(p)) p,
+    ];
+    ChatUserModel? next;
+    if (_iAmTheOnlyAdmin && others.isNotEmpty) {
+      next = await _askNextAdmin(others);
+      if (next == null || !mounted) return;
+    } else {
+      final ok = await askToDelete(
+        context,
+        title: context
+            .tr('Leave the group {name}?')
+            .replaceAll('{name}', _displayName ?? widget.displayName),
+        message: context.tr('You will not get its messages any more.'),
+        yes: context.tr(AppStrings.leaveGroup),
+        yesIcon: Icons.logout_rounded,
+      );
+      if (!ok || !mounted) return;
+    }
 
     setState(() => _leaving = true);
+    if (next != null && !await _makeAdmin(next)) {
+      if (mounted) setState(() => _leaving = false);
+      return;
+    }
     final result = await _repo.leaveConversation(
       contextId: addressId,
       chatType: chatType,
@@ -1190,17 +1282,14 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                               ),
                                             _MemberRow(
                                               user: _participants[i],
-                                              isMe: _participants[i].id ==
-                                                  widget.currentDoctorModel.id,
+                                              isMe: _isMe(_participants[i]),
                                               title: title,
                                               sub: sub,
                                               primary: primary,
                                               canRemove: _myRole == 'admin' &&
                                                   widget.chatType ==
                                                       ChatApiType.group &&
-                                                  _participants[i].id !=
-                                                      widget.currentDoctorModel
-                                                          .id,
+                                                  !_isMe(_participants[i]),
                                               removing:
                                                   _removingUserId != null &&
                                                       _removingUserId ==
@@ -1208,6 +1297,8 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                               removeEnabled:
                                                   _removingUserId == null,
                                               onRemove: () => _removeMember(
+                                                  _participants[i]),
+                                              onMakeAdmin: () => _askMakeAdmin(
                                                   _participants[i]),
                                               onTap: _removingUserId ==
                                                       _participants[i].id
@@ -1238,13 +1329,24 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                                           color: Color(0xFFD23A4E),
                                         ),
                                       )
-                                    : Text(
-                                        context.tr(AppStrings.leaveGroup),
-                                        style: TextStyle(
-                                          color: context.tokens.danger,
-                                          fontSize: 13.sp,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.logout_rounded,
+                                            size: 16.sp,
+                                            color: context.tokens.danger,
+                                          ),
+                                          SizedBox(width: 6.w),
+                                          Text(
+                                            context.tr(AppStrings.leaveGroup),
+                                            style: TextStyle(
+                                              color: context.tokens.danger,
+                                              fontSize: 13.sp,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                               ),
                             ),
@@ -1422,6 +1524,7 @@ class _MemberRow extends StatelessWidget {
   final bool removing;
   final bool removeEnabled;
   final VoidCallback onRemove;
+  final VoidCallback onMakeAdmin;
   final VoidCallback onTap;
 
   const _MemberRow({
@@ -1434,8 +1537,31 @@ class _MemberRow extends StatelessWidget {
     required this.removing,
     this.removeEnabled = true,
     required this.onRemove,
+    required this.onMakeAdmin,
     required this.onTap,
   });
+
+  Future<void> _openMenu(BuildContext button, {required bool isAdmin}) async {
+    final choice = await showAppMenu<String>(
+      context: button,
+      items: [
+        if (!isAdmin)
+          AppMenuItem(
+            value: 'admin',
+            label: button.tr('Make admin'),
+            icon: Icons.shield_outlined,
+          ),
+        AppMenuItem(
+          value: 'remove',
+          label: button.tr(AppStrings.removeMember),
+          icon: Icons.person_remove_outlined,
+          destructive: true,
+        ),
+      ],
+    );
+    if (choice == 'admin') onMakeAdmin();
+    if (choice == 'remove') onRemove();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1538,14 +1664,18 @@ class _MemberRow extends StatelessWidget {
                             ),
                           ),
                         )
-                      : IconButton(tooltip: context.tr(AppStrings.removeMember), 
-                          onPressed: removeEnabled ? onRemove : null,
-                          visualDensity: VisualDensity.compact,
-                          icon: Icon(
-                            Icons.remove_circle_outline_rounded,
-                            color: const Color(0xFFD23A4E)
-                                .withOpacity(removeEnabled ? 1 : 0.35),
-                            size: 18.sp,
+                      : Builder(
+                          builder: (button) => IconButton(
+                            key: ValueKey('member-menu-${user.id}'),
+                            tooltip: context.tr('Member options'),
+                            onPressed: removeEnabled
+                                ? () => _openMenu(button, isAdmin: isAdmin)
+                                : null,
+                            icon: Icon(
+                              Icons.more_vert_rounded,
+                              color: sub.withOpacity(removeEnabled ? 1 : 0.35),
+                              size: 18.sp,
+                            ),
                           ),
                         )
                 else
@@ -1844,7 +1974,7 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                     controller: _controller,
                     focusNode: _focus,
                     enabled: !_saving,
-                    maxLength: 255,
+                    maxLength: chatGroupNameMost,
                     textInputAction: TextInputAction.done,
                     cursorHeight: 16.sp,
                     style: TextStyle(
@@ -1856,7 +1986,6 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.transparent,
-                      counterText: '',
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 12.w,
@@ -2025,6 +2154,67 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The only admin leaves: the question names who takes over.
+class _NextAdminDialog extends StatefulWidget {
+  const _NextAdminDialog({required this.groupName, required this.members});
+
+  final String groupName;
+  final List<ChatUserModel> members;
+
+  @override
+  State<_NextAdminDialog> createState() => _NextAdminDialogState();
+}
+
+class _NextAdminDialogState extends State<_NextAdminDialog> {
+  ChatUserModel? _next;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    return NLDialog(
+      title: context
+          .tr('Leave the group {name}?')
+          .replaceAll('{name}', widget.groupName),
+      message: context.tr(
+        'You are its only admin. Choose who takes over, then leave. You will not get its messages any more.',
+      ),
+      icon: Icons.logout_rounded,
+      tone: NLDialogTone.warning,
+      primaryKey: const Key('leave-with-next-admin'),
+      primaryLabel: context.tr(AppStrings.leaveGroup),
+      primaryLeading: Icons.logout_rounded,
+      primaryDestructive: true,
+      missing: [if (_next == null) context.tr('The next admin')],
+      onPrimary: () => Navigator.of(context).pop(_next),
+      secondaryLabel: context.tr(AppStrings.cancel),
+      secondaryLeading: Icons.close_rounded,
+      onSecondary: () => Navigator.of(context).pop(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .35,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final member in widget.members)
+                NLOptionRow(
+                  key: ValueKey('next-admin-${member.id}'),
+                  selected: _next?.id == member.id,
+                  onTap: () => setState(() => _next = member),
+                  child: Text(
+                    ChatMappers.userDisplayName(member),
+                    style: context.nlType.label.copyWith(color: c.text),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

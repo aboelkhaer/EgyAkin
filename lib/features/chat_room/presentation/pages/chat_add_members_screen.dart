@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -50,7 +51,7 @@ class _ChatAddMembersScreenState extends State<ChatAddMembersScreen>
 
   Set<int> get _blockedIds {
     final ids = <int>{...widget.existingMemberIds};
-    final me = widget.currentDoctorModel.id;
+    final me = signedInDoctorId(widget.currentDoctorModel);
     if (me != null) ids.add(me);
     return ids;
   }
@@ -112,7 +113,7 @@ class _ChatAddMembersScreenState extends State<ChatAddMembersScreen>
   }
 
   Future<void> _refreshPresence(ChatRealtimeService realtime) async {
-    final userId = widget.currentDoctorModel.id;
+    final userId = signedInDoctorId(widget.currentDoctorModel);
     if (userId == null) return;
     await realtime.ensureAppPresence(
       currentUserId: userId,
@@ -1206,11 +1207,14 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
         : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
     final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      checked: isSelected,
+      child: GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),
-      onTap: widget.onOpenProfile,
+      onTap: widget.onToggle,
       child: AnimatedScale(
         scale: _pressed ? 0.985 : 1,
         duration: const Duration(milliseconds: 120),
@@ -1330,46 +1334,21 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
                 ),
               ),
               SizedBox(width: 8.w),
-              Semantics(
-                button: true,
-                label: context.tr('Select'),
-                child: GestureDetector(
-                onTap: widget.onToggle,
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: EdgeInsets.all(2.r),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 22.r,
-                    height: 22.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isSelected ? primary : Colors.transparent,
-                      border: Border.all(
-                        color: isSelected
-                            ? primary
-                            : HomeDashboardColors.border(isDark),
-                        width: 1.4,
-                      ),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      child: isSelected
-                          ? Icon(
-                              Icons.check_rounded,
-                              key: const ValueKey('on'),
-                              size: 13.sp,
-                              color: Colors.white,
-                            )
-                          : const SizedBox.shrink(key: ValueKey('off')),
-                    ),
-                  ),
+              IconButton(
+                key: ValueKey('member-profile-${user.id}'),
+                tooltip: context.tr('View profile'),
+                onPressed: widget.onOpenProfile,
+                icon: Icon(
+                  Icons.account_circle_outlined,
+                  size: 20.sp,
+                  color: HomeDashboardColors.subtitle(isDark),
                 ),
               ),
-              ),
+              NLCheckMark(selected: isSelected),
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
@@ -108,7 +109,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
   }
 
   Future<void> _refreshPresence(ChatRealtimeService realtime) async {
-    final userId = widget.currentDoctorModel.id;
+    final userId = signedInDoctorId(widget.currentDoctorModel);
     if (userId == null) return;
     await realtime.ensureAppPresence(
       currentUserId: userId,
@@ -319,6 +320,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
                                   focused: _nameFocused,
                                   icon: Icons.groups_rounded,
                                   hint: '${context.tr(AppStrings.groupNameHint)} *',
+                                  maxLength: chatGroupNameMost,
                                   textInputAction: TextInputAction.next,
                                   onSubmitted: (_) =>
                                       _searchFocus.requestFocus(),
@@ -335,7 +337,7 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
                                   focused: _searchFocused,
                                   icon: Icons.search_rounded,
                                   hint:
-                                      '${context.tr(AppStrings.searchMemberToChat)} *',
+                                      context.tr(AppStrings.searchMemberToChat),
                                   textInputAction: TextInputAction.search,
                                   hasClear: _searchController.text.isNotEmpty,
                                   onClear: () => _clearSearch(context),
@@ -547,6 +549,9 @@ class _OutlinedField extends StatelessWidget {
   final String hint;
   final TextInputAction textInputAction;
   final bool hasClear;
+
+  /// Shows how many letters were typed of how many.
+  final int? maxLength;
   final VoidCallback? onClear;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -561,6 +566,7 @@ class _OutlinedField extends StatelessWidget {
     required this.hint,
     required this.textInputAction,
     this.hasClear = false,
+    this.maxLength,
     this.onClear,
     this.onChanged,
     this.onSubmitted,
@@ -622,6 +628,10 @@ class _OutlinedField extends StatelessWidget {
               focusNode: focusNode,
               onChanged: onChanged,
               onSubmitted: onSubmitted,
+              inputFormatters: [
+                if (maxLength != null)
+                  LengthLimitingTextInputFormatter(maxLength),
+              ],
               onTapOutside: (_) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
               textInputAction: textInputAction,
@@ -650,6 +660,18 @@ class _OutlinedField extends StatelessWidget {
               ),
             ),
           ),
+          if (maxLength != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (_, value, __) => Text(
+                '${value.text.characters.length}/$maxLength',
+                key: const Key('group-name-count'),
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: HomeDashboardColors.subtitle(isDark),
+                ),
+              ),
+            ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
             child: hasClear
@@ -1188,11 +1210,14 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
         : (isDark ? const Color(0xFF6A6470) : const Color(0xFF948A7B));
     final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      checked: isSelected,
+      child: GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),
-      onTap: widget.onOpenProfile,
+      onTap: widget.onToggle,
       child: AnimatedScale(
         scale: _pressed ? 0.985 : 1,
         duration: const Duration(milliseconds: 120),
@@ -1312,46 +1337,21 @@ class _MemberSelectTileState extends State<_MemberSelectTile> {
                 ),
               ),
               SizedBox(width: 8.w),
-              Semantics(
-                button: true,
-                label: context.tr('Select'),
-                child: GestureDetector(
-                onTap: widget.onToggle,
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: EdgeInsets.all(2.r),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 22.r,
-                    height: 22.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isSelected ? primary : Colors.transparent,
-                      border: Border.all(
-                        color: isSelected
-                            ? primary
-                            : HomeDashboardColors.border(isDark),
-                        width: 1.4,
-                      ),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      child: isSelected
-                          ? Icon(
-                              Icons.check_rounded,
-                              key: const ValueKey('on'),
-                              size: 13.sp,
-                              color: Colors.white,
-                            )
-                          : const SizedBox.shrink(key: ValueKey('off')),
-                    ),
-                  ),
+              IconButton(
+                key: ValueKey('member-profile-${user.id}'),
+                tooltip: context.tr('View profile'),
+                onPressed: widget.onOpenProfile,
+                icon: Icon(
+                  Icons.account_circle_outlined,
+                  size: 20.sp,
+                  color: HomeDashboardColors.subtitle(isDark),
                 ),
               ),
-              ),
+              NLCheckMark(selected: isSelected),
             ],
           ),
         ),
+      ),
       ),
     );
   }

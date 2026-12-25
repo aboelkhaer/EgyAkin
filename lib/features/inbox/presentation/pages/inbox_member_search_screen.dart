@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -94,7 +95,7 @@ class _InboxMemberSearchScreenState extends State<InboxMemberSearchScreen>
   }
 
   Future<void> _refreshPresence(ChatRealtimeService realtime) async {
-    final userId = widget.currentDoctorModel.id;
+    final userId = signedInDoctorId(widget.currentDoctorModel);
     if (userId == null) return;
     await realtime.ensureAppPresence(
       currentUserId: userId,
