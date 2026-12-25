@@ -113,51 +113,10 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final primary = HomeDashboardColors.primary(isDark);
 
         return Scaffold(
           backgroundColor: HomeDashboardColors.scaffold(isDark),
-          body: Stack(
-            children: [
-              Positioned(
-                top: -40,
-                right: -30,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 180.w,
-                    height: 180.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          primary.withOpacity(isDark ? 0.16 : 0.1),
-                          primary.withOpacity(0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 80,
-                left: -50,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 160.w,
-                    height: 160.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          primary.withOpacity(isDark ? 0.1 : 0.06),
-                          primary.withOpacity(0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              BlocBuilder<PatientCommentsCubit, PatientCommentsState>(
+          body: BlocBuilder<PatientCommentsCubit, PatientCommentsState>(
                 builder: (context, state) {
                   final commentCount = state.maybeWhen(
                     loaded: (comments, _, __, ___, ____) => comments.length,
@@ -180,7 +139,6 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               PatientCommentsHeader(
-                                isDark: isDark,
                                 title: context.tr(AppStrings.comments),
                                 subtitle: patientLabel,
                                 patientNameTooltip: widget.patientName,
@@ -214,8 +172,6 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
                   );
                 },
               ),
-            ],
-          ),
         );
       },
     );
