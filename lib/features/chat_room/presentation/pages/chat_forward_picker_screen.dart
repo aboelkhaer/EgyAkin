@@ -5,6 +5,7 @@ import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/community/data/community_api.dart';
+import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
@@ -144,7 +145,9 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     final q = _query.toLowerCase();
     return [
       for (final thread in threads)
-        if (thread.opensAsChatRoom && !_isThisChat(thread))
+        if (thread.opensAsChatRoom &&
+            !_isThisChat(thread) &&
+            !_isBlocked(thread.counterpartUserId))
           if (q.isEmpty || thread.title.toLowerCase().contains(q))
             _ForwardTarget.ofThread(thread),
     ].where(_allowed).toList();
@@ -153,6 +156,11 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
   bool _isThisChat(InboxThread thread) =>
       thread.resolvedChatType == widget.excludeChatType &&
       thread.resolvedContextId == widget.excludeContextId;
+
+  /// Nothing can be sent to someone I blocked.
+  bool _isBlocked(int? userId) =>
+      GetIt.I.isRegistered<ChatBlockService>() &&
+      GetIt.I<ChatBlockService>().isBlocked(userId);
 
   /// Words about a patient go to a doctor, never to a group or a member.
   bool _allowed(_ForwardTarget target) =>
@@ -163,7 +171,8 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     final language = profileLanguage(context);
     return [
       for (final person in _people)
-        if (!person.isMe) _ForwardTarget.ofDoctor(person, language),
+        if (!person.isMe && !_isBlocked(person.id))
+          _ForwardTarget.ofDoctor(person, language),
     ].where((t) {
       final here = t.chatType == widget.excludeChatType &&
           t.contextId == widget.excludeContextId;

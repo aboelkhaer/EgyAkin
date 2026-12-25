@@ -52,20 +52,13 @@ class _ChatFileBubbleState extends State<ChatFileBubble> {
         mimeType: widget.attachment.mimeType,
       );
 
+  /// The ending of the name ("DOCX"), never the technical type.
   String get _subtitle {
-    final mime = widget.attachment.mimeType?.trim();
-    if (mime != null && mime.isNotEmpty) {
-      final slash = mime.lastIndexOf('/');
-      if (slash >= 0 && slash < mime.length - 1) {
-        return mime.substring(slash + 1).toUpperCase();
-      }
-      return mime;
-    }
     final dot = _displayName.lastIndexOf('.');
     if (dot >= 0 && dot < _displayName.length - 1) {
       return _displayName.substring(dot + 1).toUpperCase();
     }
-    return 'DOCUMENT';
+    return context.tr('File');
   }
 
   Future<void> _open() async {

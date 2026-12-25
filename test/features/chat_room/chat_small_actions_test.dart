@@ -3,6 +3,7 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/api/chat_v4_api.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/presentation/pages/who_can_message_page.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -137,6 +138,11 @@ class _Inbox extends Cubit<InboxState> implements InboxCubit {
       invocation.memberName == #refresh ? Future<void>.value() : null;
 }
 
+class _Blocks extends Fake implements ChatBlockService {
+  @override
+  bool isBlocked(int? userId) => userId == 2 || userId == 21;
+}
+
 Finder _key(Object key) =>
     find.byKey(key is String ? Key(key) : key as Key, skipOffstage: false);
 Finder _value(String key) => find.byKey(ValueKey(key));
@@ -255,6 +261,21 @@ void main() {
     expect(find.text('Send to Night shift'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   }, variant: desktopWidths);
+
+  testWidgets('forward: nobody I blocked is offered', (tester) async {
+    sl.registerSingleton<ChatBlockService>(_Blocks());
+    await forward(tester, 'private');
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(_value('forward-private:1'), findsOneWidget);
+    expect(_value('forward-private:2'), findsNothing);
+
+    await tester.enterText(_key('forward-search'), 'nour');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(_value('forward-private:21'), findsNothing);
+    expect(_value('forward-private:22'), findsOneWidget);
+  });
 
   testWidgets('forward from a case: doctors only, any doctor by name', (
     tester,

@@ -19,6 +19,7 @@ class MyProfileCard extends StatefulWidget {
     required this.api,
     required this.onOpen,
     this.padding = EdgeInsets.zero,
+    this.photoRevision = 0,
   });
 
   final DoctorProfileApi api;
@@ -28,6 +29,9 @@ class MyProfileCard extends StatefulWidget {
 
   /// Around the card; there is no gap either while it is hidden.
   final EdgeInsetsGeometry padding;
+
+  /// Another number when my photo changed: the next step may be done.
+  final int photoRevision;
 
   @override
   State<MyProfileCard> createState() => _MyProfileCardState();
@@ -40,6 +44,14 @@ class _MyProfileCardState extends State<MyProfileCard> {
   void initState() {
     super.initState();
     unawaited(_cubit.load());
+  }
+
+  @override
+  void didUpdateWidget(MyProfileCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photoRevision != widget.photoRevision) {
+      unawaited(_cubit.load());
+    }
   }
 
   @override

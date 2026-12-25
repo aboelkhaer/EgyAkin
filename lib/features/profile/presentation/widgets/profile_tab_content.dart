@@ -681,6 +681,7 @@ class ProfileTabContent extends StatelessWidget {
           MyProfileCard(
             api: sl<DoctorProfileApi>(),
             padding: padding,
+            photoRevision: cubit.imageRevision,
             onOpen: () async {
               await _openDoctorInfo();
               // The photo can be changed there.

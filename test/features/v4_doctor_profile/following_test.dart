@@ -210,6 +210,23 @@ void main() {
       expect(api.calls, ['mine', 'mine']);
     });
 
+    testWidgets('reads again when my photo changed', (tester) async {
+      Future<void> show(int revision) => pumpProfile(
+        tester,
+        onNewLook(
+          MyProfileCard(
+            api: api,
+            photoRevision: revision,
+            onOpen: () async {},
+          ),
+        ),
+      );
+      await show(0);
+      expect(api.calls, ['mine']);
+      await show(1);
+      expect(api.calls, ['mine', 'mine']);
+    });
+
     testWidgets('leaves no trace on a server without profiles', (tester) async {
       api.readError = unknownAddress;
       await pumpProfile(

@@ -281,6 +281,8 @@ class _ProfilePhotoCutterState extends State<ProfilePhotoCutter> {
                           key: const ValueKey('photo-zoom'),
                           min: 1,
                           max: _maxZoom,
+                          activeColor: c.primary,
+                          inactiveColor: c.fieldBorder,
                           value: matrix.getMaxScaleOnAxis().clamp(1, _maxZoom),
                           semanticFormatterCallback: (v) =>
                               '${(v * 100).round()}%',
