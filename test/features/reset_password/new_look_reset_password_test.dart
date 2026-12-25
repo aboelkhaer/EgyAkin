@@ -174,7 +174,8 @@ void main() {
 
     await tester.enterText(_input('nl-reset-new-password'), 'Abcdefg1!');
     await tester.pump();
-    expect(find.byIcon(Icons.check_rounded), findsNWidgets(4));
+    // The four rules, and the icon of the button.
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(5));
     expect(find.textContaining('Still needed'), findsNothing);
     await _close(tester, cubit);
   });

@@ -601,7 +601,7 @@ class _FiltersBar extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: padding),
+          padding: EdgeInsets.fromLTRB(padding, 6, padding, 0),
           child: const MarkAllReadButton(),
         ),
         const SizedBox(height: 8),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
@@ -216,6 +217,31 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
     );
     final outcomes = math.max(widget.outcomeCount, widget.outcomes.length);
     final drafts = math.max(widget.draftCount, widget.drafts.length);
+    // What the server only counted: each kind opens its own whole list.
+    final more = [
+      if (_filter == _AttentionFilter.all && !hidden) ...[
+        if (consults > widget.consultations.length)
+          (
+            '${context.tr(AppStrings.consults)}  $consults',
+            widget.actions.onViewAllConsultations,
+          ),
+        if (followUps > widget.followUpDue.length)
+          (
+            '${context.tr('3-month follow-up')}  $followUps',
+            widget.actions.onViewAllFollowUps,
+          ),
+        if (outcomes > widget.outcomes.length)
+          (
+            '${context.tr(AppStrings.outcomes)}  $outcomes',
+            widget.actions.onViewAllOutcomes,
+          ),
+        if (drafts > widget.drafts.length)
+          (
+            '${context.tr(AppStrings.draftsLabel)}  $drafts',
+            widget.actions.onViewAllDrafts,
+          ),
+      ],
+    ];
     final total = critical + consults + followUps + outcomes + drafts;
 
     Widget pill(_AttentionFilter filter, String label, int count) =>
@@ -294,6 +320,31 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
                         size: AppButtonSize.small,
                         onPressed: () => setState(() => _showsAll = true),
                       ),
+                    ),
+                  ),
+                if (more.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+                    child: Wrap(
+                      key: const ValueKey('attention-view-all'),
+                      spacing: AppSpace.sm,
+                      runSpacing: AppSpace.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '${context.tr(AppStrings.viewAll)}:',
+                          style: context.nlType.small.copyWith(
+                            color: context.nl.muted,
+                          ),
+                        ),
+                        for (final (label, open) in more)
+                          AppButton.secondary(
+                            label: label,
+                            icon: Icons.list_alt_rounded,
+                            size: AppButtonSize.small,
+                            onPressed: open,
+                          ),
+                      ],
                     ),
                   ),
                 const SizedBox(height: AppSpace.xs),

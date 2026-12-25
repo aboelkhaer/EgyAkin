@@ -153,6 +153,8 @@ class DesktopHomeToolsRow extends StatelessWidget {
                 onTap: e.open,
                 borderRadius: BorderRadius.circular(NewLookMetrics.cardRadius),
                 child: Container(
+                  // One height for the row, also when a label takes two lines.
+                  constraints: const BoxConstraints(minHeight: 72),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(
@@ -178,7 +180,7 @@ class DesktopHomeToolsRow extends StatelessWidget {
                           children: [
                             Text(
                               e.label,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: type.label.copyWith(
                                 fontWeight: FontWeight.w600,

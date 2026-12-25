@@ -232,7 +232,7 @@ class AppOverlayHeader extends StatelessWidget {
                 if (subtitle != null && subtitle!.isNotEmpty)
                   Text(
                     subtitle!,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.secondary.copyWith(color: t.muted),
                   ),

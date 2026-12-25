@@ -119,7 +119,7 @@ class HomeToolsSection extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(18.r),
           child: Container(
-            padding: EdgeInsets.fromLTRB(8.w, 14.h, 8.w, 12.h),
+            padding: EdgeInsets.fromLTRB(4.w, 14.h, 4.w, 12.h),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18.r),
               border: nl != null ? Border.all(color: nl.hairline) : null,
@@ -149,7 +149,7 @@ class HomeToolsSection extends StatelessWidget {
                 Text(
                   label,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.sp,
@@ -178,6 +178,7 @@ class HomeToolsSection extends StatelessWidget {
       }
       return Stack(
         key: key,
+        fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
           base,
@@ -202,44 +203,50 @@ class HomeToolsSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: 12.h),
-        Row(
-          children: [
-            for (var i = 0; i < tools.length; i++) ...[
-              if (i > 0) SizedBox(width: 10.w),
-              Expanded(
-                child: tile(
-                  icon: _iconFor(tools[i].iconName),
-                  label: _labelFor(context, tools[i]),
-                  onTap: () => _onToolTap(context, tools[i]),
-                  count: tools[i].iconName == 'stethoscope'
-                      ? homeDataModel.pendingConsultationCount
-                      : null,
-                ),
-              ),
-            ],
-          ],
-        ),
-        for (var r = 0; r < extraEntries.length; r += 4) ...[
-          SizedBox(height: 10.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        // A label may take two lines: the tiles of a row stay one height.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = r; i < r + 4; i++) ...[
-                if (i > r) SizedBox(width: 10.w),
+              for (var i = 0; i < tools.length; i++) ...[
+                if (i > 0) SizedBox(width: 10.w),
                 Expanded(
-                  child: i < extraEntries.length
-                      ? tile(
-                          key: ValueKey('home-entry-${extraEntries[i].key}'),
-                          icon: extraEntries[i].icon,
-                          label: extraEntries[i].label,
-                          onTap: extraEntries[i].open,
-                          count: extraEntries[i].count,
-                          hint: extraEntries[i].hint,
-                        )
-                      : const SizedBox.shrink(),
+                  child: tile(
+                    icon: _iconFor(tools[i].iconName),
+                    label: _labelFor(context, tools[i]),
+                    onTap: () => _onToolTap(context, tools[i]),
+                    count: tools[i].iconName == 'stethoscope'
+                        ? homeDataModel.pendingConsultationCount
+                        : null,
+                  ),
                 ),
               ],
             ],
+          ),
+        ),
+        for (var r = 0; r < extraEntries.length; r += 4) ...[
+          SizedBox(height: 10.h),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = r; i < r + 4; i++) ...[
+                  if (i > r) SizedBox(width: 10.w),
+                  Expanded(
+                    child: i < extraEntries.length
+                        ? tile(
+                            key: ValueKey('home-entry-${extraEntries[i].key}'),
+                            icon: extraEntries[i].icon,
+                            label: extraEntries[i].label,
+                            onTap: extraEntries[i].open,
+                            count: extraEntries[i].count,
+                            hint: extraEntries[i].hint,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ],

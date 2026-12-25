@@ -362,7 +362,7 @@ class _OTPRowState extends State<OTPRow> {
           contentPadding: const EdgeInsets.symmetric(vertical: 16),
           border: border(c.fieldBorder),
           enabledBorder: border(c.fieldBorder),
-          focusedBorder: border(c.accent, 2),
+          focusedBorder: border(context.nlFocus, 2),
           errorBorder: border(c.danger),
           focusedErrorBorder: border(c.danger, 2),
         ),

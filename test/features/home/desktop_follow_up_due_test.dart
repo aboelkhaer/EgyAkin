@@ -138,9 +138,18 @@ void main() {
     expect(find.text('Hidden draft'), findsOneWidget);
     expect(find.byKey(const ValueKey('attention-more')), findsNothing);
 
-    await tester.tap(find.text('3-month follow-up  5'));
+    // What was only counted opens from the whole list too.
+    final whole = find.byKey(const ValueKey('attention-view-all'));
+    await tester.ensureVisible(whole);
+    await tester.tap(
+      find.descendant(of: whole, matching: find.text('3-month follow-up  5')),
+    );
+    expect(allFollowUps, 1);
+
+    await tester.ensureVisible(find.text('3-month follow-up  5').first);
+    await tester.tap(find.text('3-month follow-up  5').first);
     await tester.pump();
     await tester.tap(find.text(AppStrings.viewAll));
-    expect(allFollowUps, 1);
+    expect(allFollowUps, 2);
   }, variant: desktopWidths);
 }

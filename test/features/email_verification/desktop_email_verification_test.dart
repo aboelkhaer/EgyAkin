@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/desktop/desktop_email_verification.dart';
 import 'package:egy_akin/features/email_verification/presentation/widgets/nl_email_verification_form.dart';
@@ -10,6 +11,7 @@ Future<List<String>> _pump(
   bool canResend = false,
   bool darkRtl = false,
   String? error,
+  bool codeNotSent = false,
 }) async {
   final calls = <String>[];
   await pumpDesktop(
@@ -24,6 +26,7 @@ Future<List<String>> _pump(
         isBusy: false,
         formattedTime: '00:42',
         error: error,
+        codeNotSent: codeNotSent,
         onSaveEmail: (email) async {
           calls.add('save $email');
           return null;
@@ -66,6 +69,16 @@ class _Cubit extends EmailVerificationCubit {
 }
 
 void main() {
+  testWidgets('a code that could not be sent is not called sent', (
+    tester,
+  ) async {
+    await _pump(tester, canResend: true, codeNotSent: true, error: 'No code');
+    expect(find.text('We send the code to'), findsOneWidget);
+    expect(find.text(AppStrings.nlCodeSentTo), findsNothing);
+    expect(find.byType(NLCodeHint), findsNothing);
+    expect(find.text('No code'), findsOneWidget);
+  }, variant: desktopWidths);
+
   testWidgets('the screen shows the desktop card and keeps the phone flow', (
     tester,
   ) async {

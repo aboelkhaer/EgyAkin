@@ -105,6 +105,7 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
         onPinChanged: (i, v) => setState(() => _updatePin(cubit, i, v)),
       ),
       codeComplete: cubit.isOTPDone,
+      codeNotSent: cubit.codeNotSent,
       isSendingCode: isLoading && !cubit.isConfirmingOtp && !cubit.isOTPDone,
       isConfirming: cubit.isConfirmingOtp || (isLoading && cubit.isOTPDone),
       canResend: state.maybeWhen(

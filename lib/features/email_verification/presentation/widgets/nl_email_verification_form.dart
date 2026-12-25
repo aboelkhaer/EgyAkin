@@ -20,6 +20,7 @@ class NLEmailVerificationForm extends StatefulWidget {
     required this.onResend,
     this.error,
     this.codeComplete = true,
+    this.codeNotSent = false,
     this.showTitle = true,
   });
 
@@ -39,6 +40,9 @@ class NLEmailVerificationForm extends StatefulWidget {
   final Future<String?> Function(String email) onSaveEmail;
   final VoidCallback onConfirm;
   final VoidCallback onResend;
+
+  /// The code could not be sent: the page doesn't say that it was.
+  final bool codeNotSent;
 
   /// All four digits are in; Confirm waits for them.
   final bool codeComplete;
@@ -171,6 +175,8 @@ class _NLEmailVerificationFormState extends State<NLEmailVerificationForm> {
             prefix: context.tr(
               widget.isSendingCode
                   ? AppStrings.nlSendingCode
+                  : widget.codeNotSent
+                  ? 'We send the code to'
                   : AppStrings.nlCodeSentTo,
             ),
             email: widget.email,
@@ -178,8 +184,10 @@ class _NLEmailVerificationFormState extends State<NLEmailVerificationForm> {
             changeKey: const ValueKey('change-email'),
             onChange: _edit,
           ),
-          const SizedBox(height: 10),
-          const NLCodeHint(),
+          if (!widget.codeNotSent) ...[
+            const SizedBox(height: 10),
+            const NLCodeHint(),
+          ],
           const SizedBox(height: 24),
           NLFieldLabel(context.tr(AppStrings.nlEnterTheCode), required: true),
           const SizedBox(height: 10),

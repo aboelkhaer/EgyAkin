@@ -19,6 +19,9 @@ class EmailVerificationCubit extends SafeCubit<EmailVerificationState>
   bool isOTPDone = false;
   /// True while Confirm is waiting on the verify-OTP API.
   bool isConfirmingOtp = false;
+
+  /// The last code could not be sent, so the page doesn't say it was.
+  bool codeNotSent = false;
   DateTime? _backgroundTime;
   bool _isTimerActive = false;
 
@@ -95,10 +98,17 @@ class EmailVerificationCubit extends SafeCubit<EmailVerificationState>
 
   void resendOtp() async {
     countdown = AppStrings.resendTimer;
+    codeNotSent = false;
     startCountdown();
     final result = await _sendEmailForVerificationUsecase.execute(NoParams());
     result.fold(
-      (l) => emit(EmailVerificationState.error(l.message)),
+      (l) {
+        // Nothing was sent, so there is nothing to wait for.
+        _timer?.cancel();
+        _isTimerActive = false;
+        codeNotSent = true;
+        emit(EmailVerificationState.error(l.message));
+      },
       (r) {
         emit(const EmailVerificationState.loaded());
       },
@@ -106,11 +116,15 @@ class EmailVerificationCubit extends SafeCubit<EmailVerificationState>
   }
 
   sendEmailForVerification() async {
+    codeNotSent = false;
     emit(const EmailVerificationState.loading());
 
     final result = await _sendEmailForVerificationUsecase.execute(NoParams());
     result.fold(
-      (l) => emit(EmailVerificationState.error(l.message)),
+      (l) {
+        codeNotSent = true;
+        emit(EmailVerificationState.error(l.message));
+      },
       (r) {
         emit(const EmailVerificationState.loaded());
         startCountdown();

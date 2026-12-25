@@ -476,9 +476,8 @@ class _SidebarContent extends StatelessWidget {
       // A community account follows no patients.
       if (!isNormalMember(home, doctor: doctor) &&
           (home.doctorPatientCount ?? '').trim().isNotEmpty)
-        context
-            .tr('{n} pts')
-            .replaceAll('{n}', home.doctorPatientCount!.trim()),
+        '${context.tr(AppStrings.patients)}: '
+            '${home.doctorPatientCount!.trim()}',
     ];
     return parts.join(' · ');
   }
