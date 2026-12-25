@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/features/authentication/presentation/kept_sign_up.dart';
 import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
 import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/chat/data/services/kept_chats.dart';
@@ -19,6 +20,7 @@ class DoctorLeftovers {
   /// [doctorId] is signed in here: clears what another doctor left.
   static Future<void> claim(SharedPreferences settings, int? doctorId) async {
     if (doctorId == null) return;
+    KeptSignUp.clear();
     final owner = settings.getInt(_ownerKey);
     if (owner == doctorId) return;
     if (owner != null) {

@@ -759,6 +759,7 @@ class NLRegisterStep2 extends StatelessWidget {
               ltr: true,
               onChanged: (value) {
                 cubit.registerPhone = value;
+                cubit.refreshScreen();
               },
               validator: (value) => null,
               inputFormatters: [
@@ -776,6 +777,7 @@ class NLRegisterStep2 extends StatelessWidget {
               ltr: true,
               onChanged: (value) {
                 cubit.registerAge = value;
+                cubit.refreshScreen();
               },
               validator: (value) => null,
               inputFormatters: [LengthLimitingTextInputFormatter(2)],

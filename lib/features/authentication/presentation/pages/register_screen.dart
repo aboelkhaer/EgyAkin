@@ -11,6 +11,7 @@ import 'package:egy_akin/features/v4_invites/presentation/consultation_invite_no
 import 'package:egy_akin/features/v4_invites/presentation/doctor_invite_notice.dart';
 
 import '../../../../exports.dart';
+import '../kept_sign_up.dart';
 import '../widgets/new_look/nl_auth_parts.dart';
 import '../widgets/new_look/nl_auth_shell.dart';
 import '../widgets/new_look/nl_register_fields.dart';
@@ -50,10 +51,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   /// A colleague's invite from `/invite/dr-…`.
   String? _doctorToken;
 
+  /// Keeps what is typed for a way back to this page.
+  late final StreamSubscription<AuthenticationState> _typed;
+
   @override
   void initState() {
     super.initState();
     final cubit = context.read<AuthenticationCubit>();
+    cubit.bringBackSignUp(KeptSignUp.read());
+    _typed = cubit.stream.listen((_) => KeptSignUp.write(cubit.signUpValues));
     if (!cubit.hasDynamicRegistrationForm && !cubit.registrationFormLoading) {
       cubit.loadRegistrationForm();
     }
@@ -63,6 +69,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _consumePendingInviteToken();
     _consumePendingCenterToken();
     _consumePendingDoctorToken();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_typed.cancel());
+    super.dispose();
   }
 
   Future<void> _consumePendingDoctorToken() async {
@@ -171,6 +183,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               loading: () => setState(() => _error = null),
               initial: () => _pending = null,
               loaded: (doctorData, isSignInSuccess, isRegisterSuccess) {
+                unawaited(_typed.cancel());
+                KeptSignUp.clear();
                 final provider = _pending;
                 if (provider != null) {
                   unawaited(NLLastUsedStore.write(provider));

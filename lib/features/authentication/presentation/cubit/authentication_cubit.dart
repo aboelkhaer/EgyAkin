@@ -13,6 +13,7 @@ import 'package:egy_akin/features/authentication/data/datasources/registration_f
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
+import 'package:egy_akin/features/authentication/presentation/kept_sign_up.dart';
 import 'package:egy_akin/features/v4_invites/data/doctor_invite_link.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -270,6 +271,37 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
       }
     }
     refreshScreen();
+  }
+
+  /// What is typed in the sign-up form, passwords left out ([KeptSignUp]).
+  Map<String, dynamic> get signUpValues => {
+    for (final e in {
+      'name': registerFirstName,
+      'lname': registerLastName,
+      'email': registerEmail,
+      'phone': registerPhone,
+      'age': registerAge,
+      'job': registerJop,
+      'workingplace': registerWorkplace,
+      'registration_number': registerRegistrationNumber,
+      'specialty': registerSpecialty,
+      'highestdegree': registerHighestDegree,
+      ...registerValues,
+    }.entries)
+      if (!KeptSignUp.secret.contains(e.key) &&
+          e.value != null &&
+          e.value != '' &&
+          (e.key != 'user_type' || accountTypeChosen))
+        e.key: e.value,
+  };
+
+  /// Fills the form with what [signUpValues] gave before.
+  void bringBackSignUp(Map<String, dynamic> values) {
+    for (final e in values.entries) {
+      if (KeptSignUp.secret.contains(e.key)) continue;
+      registerValues[e.key] = e.value;
+      _syncLegacyRegisterField(e.key, e.value);
+    }
   }
 
   void _syncLegacyRegisterField(String key, dynamic value) {
