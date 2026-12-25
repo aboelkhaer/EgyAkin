@@ -374,11 +374,13 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
     final c = context.nl;
     final type = context.nlType;
     final list = _templates;
-    final newTemplate = NLSecondaryButton(
-      key: const ValueKey('my-templates-new'),
-      icon: Icons.add_rounded,
-      label: context.tr('New template'),
-      onPressed: () => unawaited(_create()),
+    final newTemplate = IntrinsicWidth(
+      child: NLSecondaryButton(
+        key: const ValueKey('my-templates-new'),
+        icon: Icons.add_rounded,
+        label: context.tr('New template'),
+        onPressed: () => unawaited(_create()),
+      ),
     );
     Widget body;
     if (_failed) {

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
@@ -796,7 +797,11 @@ class _EnrolSheetState extends State<EnrolSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(r.label, style: type.small.copyWith(color: c.text)),
+                // Arabic words around an English name keep the page's order.
+                if (Bidi.hasAnyRtl(r.label))
+                  Text(r.label, style: type.small.copyWith(color: c.text))
+                else
+                  NLOwnText(r.label, style: type.small.copyWith(color: c.text)),
                 Text.rich(
                   TextSpan(
                     children: [
