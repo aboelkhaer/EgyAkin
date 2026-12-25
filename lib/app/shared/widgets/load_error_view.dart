@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
@@ -78,7 +79,7 @@ class LoadErrorView extends StatelessWidget {
         ),
       ),
     );
-    if (!showBack) return body;
+    if (!showBack || PageTrail.isShown(context)) return body;
     return SafeArea(
       child: Stack(
         children: [

@@ -3580,5 +3580,9 @@
   "{n} comments (two)": "تعليقان",
   "{n} comments (few)": "{n} تعليقات",
   "Patients of Dr. {name}": "مرضى د. {name}",
-  "Names and IDs are partly hidden here.": "الأسماء والأرقام القومية تظهر هنا ناقصة."
+  "Names and IDs are partly hidden here.": "الأسماء والأرقام القومية تظهر هنا ناقصة.",
+  "Back to": "رجوع إلى",
+  "Pages in between": "الصفحات التي بينهما",
+  "The way to this page": "الطريق إلى هذه الصفحة",
+  "Community post": "منشور في المجتمع"
 }

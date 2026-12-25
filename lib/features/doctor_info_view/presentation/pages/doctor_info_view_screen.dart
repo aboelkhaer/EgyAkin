@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/routes/page_steps.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
@@ -521,12 +523,19 @@ class _ProfileHeader extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _GlassIconButton(
-                      isDark: isDark,
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      onTap: onBack,
+                    if (!PageTrail.isShown(context))
+                      _GlassIconButton(
+                        isDark: isDark,
+                        icon: Icons.arrow_back_ios_new_rounded,
+                        onTap: onBack,
+                      ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: PageFromLine(
+                        color: HomeDashboardColors.subtitle(isDark),
+                        child: const SizedBox.shrink(),
+                      ),
                     ),
-                    const Spacer(),
                     if (isOwnProfile)
                       _GlassIconButton(
                         isDark: isDark,
@@ -569,6 +578,7 @@ class _ProfileHeader extends StatelessWidget {
                       lastName: lastName,
                       role: data?.isSyndicateCardRequired ?? '',
                     );
+                    PageNames.report(context, name);
                     final specialty = capitalizeFirstText(
                           data?.specialty ?? AppStrings.empty,
                         ) ??

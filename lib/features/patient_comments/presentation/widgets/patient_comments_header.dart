@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 
@@ -63,13 +64,16 @@ class PatientCommentsHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.heading2.copyWith(color: c.text),
+                  PageFromLine(
+                    name: title,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.heading2.copyWith(color: c.text),
+                      ),
                     ),
                   ),
                   if (open == null)

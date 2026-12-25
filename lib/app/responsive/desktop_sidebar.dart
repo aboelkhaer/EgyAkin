@@ -213,11 +213,11 @@ class _SidebarContent extends StatelessWidget {
     final shell = DesktopShellController.instance;
     final page = _replacingPage(destination);
     if (page == null || page == shell.topPageName) {
-      _go(destination, context);
+      shell.openFromMenu(() => _go(destination, context));
       return;
     }
     shell.leavePages(() {
-      if (context.mounted) _go(destination, context);
+      if (context.mounted) shell.openFromMenu(() => _go(destination, context));
     });
   }
 

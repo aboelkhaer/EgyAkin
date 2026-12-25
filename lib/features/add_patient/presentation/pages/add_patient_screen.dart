@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
@@ -309,14 +310,17 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
                                   ),
                                   SizedBox(width: 10.w),
                                   Expanded(
-                                    child: Text(
-                                      context.tr(AppStrings.newPatientTitle),
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w800,
-                                        color:
-                                            isDark ? Colors.white : titleColor,
-                                        letterSpacing: -0.2,
+                                    child: PageFromLine(
+                                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                                      child: Text(
+                                        context.tr(AppStrings.newPatientTitle),
+                                        style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w800,
+                                          color:
+                                              isDark ? Colors.white : titleColor,
+                                          letterSpacing: -0.2,
+                                        ),
                                       ),
                                     ),
                                   ),

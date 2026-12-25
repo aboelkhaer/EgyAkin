@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'dart:ui' as ui;
@@ -471,7 +472,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
           widget.homeDataModel.role == AppStrings.roleAdmin,
       footer: _desktopFooter(cubit: cubit, response: response),
       isDownloadingReport: isDownloadingReport,
-      onBack: () => Navigator.of(context).pop(),
+      onBack: () => Navigator.of(context).maybePop(),
       onAskDoctor: _askDoctor,
       onAskAi: _askAi,
       onCaseChat: () => _openCaseChat(patientName: patientName),
@@ -726,7 +727,7 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                           ? ui.TextDirection.rtl
                           : ui.TextDirection.ltr,
                       isBookmarked: response.isMarked ?? false,
-                      onBack: () => Navigator.of(context).pop(),
+                      onBack: () => Navigator.of(context).maybePop(),
                       onChat: () => _openCaseChat(patientName: patientName),
                       onBookmark: () => _onBookmarkTap(
                         cubit: cubit,
@@ -1211,7 +1212,14 @@ class _CollapsingHeader extends StatelessWidget {
                 isDark: isDark,
                 onTap: onBack,
               ),
-              const Spacer(),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PageFromLine(
+                  name: patientName,
+                  color: HomeDashboardColors.subtitle(isDark),
+                  child: const SizedBox.shrink(),
+                ),
+              ),
               _RoundIconButton(
                 icon: Icons.chat_bubble_outline_rounded,
                 background: circleBg,

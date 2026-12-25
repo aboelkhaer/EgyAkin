@@ -74,6 +74,38 @@ abstract final class WebAddress {
   /// A group of the community.
   static String group(String id) => '/group/$id';
 
+  /// The page that [address] belongs under, for the way back when it was
+  /// opened from a link and not from a page of the app; null means home.
+  static String? parentOf(String address) {
+    final segments = Uri.tryParse(address)?.pathSegments ?? const [];
+    return switch (segments) {
+      ['patient', ...] => AppRoutes.patients,
+      ['consultation', _, ...] => AppRoutes.consultation,
+      ['tool', 'calculators' || 'drugs', ...] => calculators,
+      ['tool',
+        'research' || 'registries' || 'clinical-review' || 'research-feed',
+        ...] =>
+        AppRoutes.profile,
+      ['post', ...] || ['doctor', ...] => AppRoutes.community,
+      ['group', ...] => community(communityTabs.indexOf('groups')),
+      _ => switch ('/${segments.firstOrNull}') {
+        AppRoutes.savedPosts ||
+        AppRoutes.communitySearch ||
+        AppRoutes.allGroupsInCommunity ||
+        weeklyChallenge ||
+        leaderboard => AppRoutes.community,
+        AppRoutes.changePassword ||
+        AppRoutes.aboutUs ||
+        AppRoutes.contactUs ||
+        AppRoutes.blockedUsers ||
+        AppRoutes.deleteAccount ||
+        AppRoutes.doctorProfile => AppRoutes.profile,
+        AppRoutes.gfrCalculator => calculators,
+        _ => null,
+      },
+    };
+  }
+
   static Route<T> tag<T>(Route<T> route, String? address) {
     if (address != null) _addresses[route] = address;
     return route;

@@ -1,5 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../exports.dart';
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/injection_container.dart' as di;
 
 class DeepLinkNavigationService {
@@ -66,6 +68,14 @@ class DeepLinkNavigationService {
 
         },
       );
+      // A post opened from a link in the browser belongs to the community.
+      if (kIsWeb && DesktopShellController.instance.openPages.length == 2) {
+        DesktopShellController.instance.comeFrom(
+          [AppRoutes.community],
+          HomeActions.reopen,
+          address: '/post/$postId',
+        );
+      }
     } catch (e) {
       debugPrint('Error navigating to post from deep link: $e');
       if (!context.mounted) return;

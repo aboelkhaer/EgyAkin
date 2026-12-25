@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -883,7 +884,7 @@ class _ProfilePatientsHeader extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
           child: SizedBox(
-            height: 36.w,
+            height: 42.w,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -891,11 +892,10 @@ class _ProfilePatientsHeader extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 44.w),
                   child: GestureDetector(
                     onTap: onTitleTap,
-                    child: Directionality(
-                      textDirection:
-                          context.currentLocale?.languageCode == 'ar'
-                              ? TextDirection.ltr
-                              : TextDirection.rtl,
+                    child: PageFromLine(
+                      name: title,
+                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                      centered: true,
                       child: Text(
                         title,
                         maxLines: 1,

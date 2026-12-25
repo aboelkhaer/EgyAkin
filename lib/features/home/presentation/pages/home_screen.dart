@@ -69,7 +69,8 @@ class _HomeScreenState extends State<HomeScreen>
     final onInbox = index == homeCubit.inboxTabIndex;
     AppScreenTracker.setInboxTabSelected(onInbox);
     // Not while home opens the page that the browser was refreshed on.
-    if (kIsWeb && _tabsReady && !WebStartPage.isSet) {
+    // Phones too: the page opened from this tab says where Back goes.
+    if (_tabsReady && !WebStartPage.isSet) {
       WebAddress.update(context, homeCubit.tabAddress);
     }
     // The tab layout is known only once the local user type has loaded.

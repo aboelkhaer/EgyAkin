@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../exports.dart';
@@ -102,11 +103,14 @@ class _WebViewScreenState extends State<WebViewScreen> {
         return Scaffold(
           backgroundColor: isDarkMode ? AppColors.darkScaffoldBG : Colors.white,
           appBar: AppBar(
-            title: Text(
-              widget.title,
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+            title: PageFromLine(
+              name: widget.title,
+              child: Text(
+                widget.title,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: isDarkMode ? AppColors.darkTitle : AppColors.title,
+                ),
               ),
             ),
             systemOverlayStyle: isDarkMode
@@ -118,7 +122,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 Icons.arrow_back,
                 color: isDarkMode ? AppColors.darkTitle : AppColors.title,
               ),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
             actions: [
               IconButton(

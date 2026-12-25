@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -182,14 +183,19 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
             leading: IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
               icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18.sp),
               color: title,
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.maybePop(context),
             ),
-            title: Text(
-              context.tr(AppStrings.archivedChats),
-              style: TextStyle(
-                color: title,
-                fontSize: 17.sp,
-                fontWeight: FontWeight.w600,
+            title: PageFromLine(
+              name: context.tr(AppStrings.archivedChats),
+              color: subtitle,
+              centered: true,
+              child: Text(
+                context.tr(AppStrings.archivedChats),
+                style: TextStyle(
+                  color: title,
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             centerTitle: true,

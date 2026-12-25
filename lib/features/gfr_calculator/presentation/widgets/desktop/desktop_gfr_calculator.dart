@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -98,7 +99,8 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                       Row(
                         children: [
                           // Back to the list, or to the patient's file.
-                          if (Navigator.canPop(context)) ...[
+                          if (Navigator.canPop(context) &&
+                              !PageTrail.isShown(context)) ...[
                             AppIconButton(
                               key: const ValueKey('gfr-back'),
                               icon: Icons.arrow_back_rounded,

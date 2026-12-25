@@ -38,7 +38,19 @@ class WebPageTitle extends StatelessWidget {
     AppRoutes.aboutUs: 'About us',
     AppRoutes.contactUs: 'Contact us',
     AppRoutes.achievements: 'Achievements',
+    AppRoutes.more: 'Settings',
+    AppRoutes.blockedUsers: 'Blocked users',
+    AppRoutes.deleteAccount: 'Delete account',
     AppRoutes.consultation: 'Consultations',
+    AppRoutes.sendConsultation: 'Ask a doctor',
+    AppRoutes.consultationFromAi: 'Ask AI',
+    AppRoutes.comments: 'Comments',
+    AppRoutes.outcome: 'Outcome',
+    AppRoutes.markedPatients: 'Marked Patients',
+    AppRoutes.createPostInCommunity: 'New post',
+    AppRoutes.createPoll: 'Create Poll',
+    AppRoutes.createGroupInCommunity: 'Create Group',
+    AppRoutes.webTool: 'Tools',
     AppRoutes.gfrCalculator: 'Calculators',
     WebAddress.calculators: 'Calculators',
     '/tool': 'Tools',
@@ -67,9 +79,12 @@ class WebPageTitle extends StatelessWidget {
   static String? nameOf(String? address) {
     final parts = Uri.tryParse(address ?? '')?.pathSegments ?? const [];
     if (parts.isEmpty) return null;
-    return (parts.length > 2 && parts.first == 'patient'
-            ? _aboutPatient[parts[2]]
-            : null) ??
+    return switch (parts) {
+          ['patient', _, final about, ...] => _aboutPatient[about],
+          ['consultation', _, ...] => 'Consultation',
+          ['doctor', _, 'posts', ...] => 'Posts',
+          _ => null,
+        } ??
         _pages['/${parts.first}'];
   }
 

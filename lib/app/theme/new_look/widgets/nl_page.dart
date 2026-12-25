@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../responsive/breakpoints.dart';
+import '../../../routes/page_steps.dart';
 import '../../../shared/widgets/keyboard_dismisser.dart';
+import '../../../shared/widgets/page_trail.dart';
 import '../new_look_theme.dart';
 import 'nl_own_text.dart';
 
@@ -94,16 +96,19 @@ class NLPageScaffold extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.label.copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: c.text,
+                          PageFromLine(
+                            name: title,
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.label.copyWith(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.text,
+                                ),
                               ),
                             ),
                           ),
@@ -210,8 +215,8 @@ class NLPageScaffold extends StatelessWidget {
 }
 
 /// Desktop page header: a back button, the title (and a muted [subtitle])
-/// and [actions] at the end of the same row. Replaces the phone's top bar,
-/// so going back is part of the page.
+/// and [actions] at the end of the same row. Replaces the phone's top bar.
+/// Under a [PageTrail] the trail has the back button.
 class NLDesktopPageHeader extends StatelessWidget {
   const NLDesktopPageHeader({
     super.key,
@@ -237,9 +242,10 @@ class NLDesktopPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    PageNames.report(context, title);
     return Row(
       children: [
-        if (showBack) ...[
+        if (showBack && !PageTrail.isShown(context)) ...[
           NLDesktopBackButton(
             key: const ValueKey('nl-page-back'),
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),

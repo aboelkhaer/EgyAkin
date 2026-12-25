@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widgets/build_filter_widget.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -667,15 +668,19 @@ class _PatientsScreenHeader extends StatelessWidget {
               Expanded(
                 child: GestureDetector(
                   onTap: onTitleTap,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : titleColor,
-                      letterSpacing: -0.2,
+                  child: PageFromLine(
+                    name: title,
+                    color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : titleColor,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                 ),

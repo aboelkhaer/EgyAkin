@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -199,12 +200,16 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
               color: title,
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            title: Text(
-              context.tr(AppStrings.blockedUsers),
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-                color: title,
+            title: PageFromLine(
+              color: sub,
+              centered: true,
+              child: Text(
+                context.tr(AppStrings.blockedUsers),
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: title,
+                ),
               ),
             ),
             centerTitle: true,

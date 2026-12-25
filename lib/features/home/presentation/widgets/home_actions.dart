@@ -155,26 +155,29 @@ abstract final class HomeActions {
       );
     }
     navigator.pushNamed(routeName, arguments: arguments);
-    shell.holdBack(_reopen);
+    shell.holdBack(reopen);
   }
 
   /// The pages that a menu item closed, when the doctor goes back to them.
-  static void _reopen(List<String> addresses) {
+  static void reopen(List<String> addresses) {
     final context = navigatorKey.currentContext;
     if (context == null) return;
     for (final (i, address) in addresses.indexed) {
-      // Some pages open the one under them by themselves: the comments of
-      // "/patient/12/comments" the file, a study My research.
-      final under = switch (addresses.elementAtOrNull(i + 1)) {
-        null => null,
-        final next when next.startsWith('/study/') => WebAddress.myResearch,
-        final next when next.startsWith('/registry/') =>
-          WebAddress.myRegistries,
-        final next => next.substring(0, next.lastIndexOf('/')),
-      };
-      if (address.split('?').first == under) continue;
+      final next = addresses.elementAtOrNull(i + 1);
+      if (next != null && opensUnder(next, address)) continue;
       openWebAddress(context, resolveHomeCubit(), Uri.parse(address));
     }
+  }
+
+  /// Whether opening [address] also opens [page] under it: the comments of
+  /// "/patient/12/comments" the file, a study My research.
+  static bool opensUnder(String address, String page) {
+    final under = switch (address) {
+      _ when address.startsWith('/study/') => WebAddress.myResearch,
+      _ when address.startsWith('/registry/') => WebAddress.myRegistries,
+      _ => address.substring(0, address.lastIndexOf('/')),
+    };
+    return page.split('?').first == under;
   }
 
   /// Closes the pages over Home.

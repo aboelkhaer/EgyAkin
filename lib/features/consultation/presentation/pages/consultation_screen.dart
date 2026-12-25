@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_tabs.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
@@ -208,15 +209,18 @@ class _ConsultationHeader extends StatelessWidget {
                   ),
                   SizedBox(width: 10.w),
                   Expanded(
-                    child: Text(
-                      context.tr(AppStrings.consultations),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: HomeDashboardColors.title(isDark),
-                        letterSpacing: -0.2,
+                    child: PageFromLine(
+                      color: HomeDashboardColors.subtitle(isDark),
+                      child: Text(
+                        context.tr(AppStrings.consultations),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: HomeDashboardColors.title(isDark),
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ),

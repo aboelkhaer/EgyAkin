@@ -37,10 +37,14 @@ class DesktopPatientComments extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppPageBody(
       title: context.tr(AppStrings.comments),
-      subtitle: AppLink(
-        icon: Icons.folder_open_rounded,
-        label: patientName.isEmpty ? context.tr('Patient file') : patientName,
-        onTap: onOpenPatient,
+      subtitle: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: AppLink(
+          icon: Icons.folder_open_rounded,
+          label: patientName.isEmpty ? context.tr('Patient file') : patientName,
+          onTap: onOpenPatient,
+        ),
       ),
       maxWidth: maxWidth,
       scrolls: false,

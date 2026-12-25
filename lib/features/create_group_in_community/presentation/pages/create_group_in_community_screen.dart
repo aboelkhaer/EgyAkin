@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/all_groups_in_community_state.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
@@ -401,21 +402,24 @@ class _CreateGroupInCommunityScreenState
                                                   ),
                                                   SizedBox(width: 10.w),
                                                   Expanded(
-                                                    child: Text(
-                                                      widget.isCreateNewGroup
-                                                          ? context.tr(
-                                                              AppStrings
-                                                                  .createGroup,
-                                                            )
-                                                          : context.tr(
-                                                              AppStrings
-                                                                  .updateGroup,
-                                                            ),
-                                                      style: TextStyle(
-                                                        fontSize: 18.sp,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                        color: coverFg,
+                                                    child: PageFromLine(
+                                                      color: coverFg,
+                                                      child: Text(
+                                                        widget.isCreateNewGroup
+                                                            ? context.tr(
+                                                                AppStrings
+                                                                    .createGroup,
+                                                              )
+                                                            : context.tr(
+                                                                AppStrings
+                                                                    .updateGroup,
+                                                              ),
+                                                        style: TextStyle(
+                                                          fontSize: 18.sp,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                          color: coverFg,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

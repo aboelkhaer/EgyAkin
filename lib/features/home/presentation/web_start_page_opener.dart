@@ -23,8 +23,26 @@ import '../../../exports.dart';
 /// Opens, over home, the page the browser was refreshed or opened on. An
 /// address that can't be opened again (a half-written post) leaves the
 /// doctor on home.
+///
+/// Back from it goes where it went before the refresh, or for a link to the
+/// page it belongs under ([WebAddress.parentOf]).
 void openWebStartPage(BuildContext context, HomeCubit cubit, Uri address) {
-  openWebAddress(context, cubit, address);
+  final shell = DesktopShellController.instance;
+  final page = '$address';
+  final before = shell.takeStepsBefore(page);
+  if (before.isNotEmpty && HomeActions.opensUnder(page, before.last)) {
+    before.removeLast();
+  }
+  final parent = WebAddress.parentOf(page);
+  final parentCloses = cubit.hideClinicalTabs && _doctorsOnly.contains(parent);
+  context.isDesktopLayout && DesktopShellController.isMenuAddress(page)
+      ? shell.openFromMenu(() => openWebAddress(context, cubit, address))
+      : openWebAddress(context, cubit, address);
+  shell.comeFrom(
+    before.isNotEmpty ? before : [if (!parentCloses) ?parent],
+    HomeActions.reopen,
+    address: page,
+  );
   if (DesktopShellController.instance.homeIsTopPage) {
     WebAddress.report(cubit.tabAddress);
   }

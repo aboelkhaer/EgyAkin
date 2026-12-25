@@ -1,7 +1,8 @@
 import 'package:egy_akin/app/routes/fade_swipe_back_page_route.dart';
 import 'package:flutter/material.dart';
 
-/// iOS-style push from the right / pop to the right, with left-edge swipe-back.
+/// iOS-style push from the right / pop to the right, with left-edge swipe-back;
+/// the other way round in Arabic, as iOS does.
 class SlideFromRightPageRoute<T> extends PageRouteBuilder<T> {
   SlideFromRightPageRoute({
     required WidgetBuilder builder,
@@ -23,6 +24,7 @@ class SlideFromRightPageRoute<T> extends PageRouteBuilder<T> {
               reverseCurve: Curves.easeInCubic,
             );
             return SlideTransition(
+              textDirection: Directionality.of(context),
               position: Tween<Offset>(
                 begin: const Offset(1, 0),
                 end: Offset.zero,

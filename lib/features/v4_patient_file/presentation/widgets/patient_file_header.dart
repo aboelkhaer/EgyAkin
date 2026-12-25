@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/routes/page_steps.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -296,15 +298,19 @@ class _TopRow extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: wide ? 0 : 4),
         child: Row(
           children: [
-            PanelIconButton(
-              key: _key('patient-file-back'),
-              icon: Icons.arrow_back_rounded,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              outlined: wide,
-              onPressed: () => Navigator.of(context).maybePop(),
+            if (!PageTrail.isShown(context)) ...[
+              PanelIconButton(
+                key: _key('patient-file-back'),
+                icon: Icons.arrow_back_rounded,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                outlined: wide,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              SizedBox(width: wide ? 16 : 4),
+            ],
+            Expanded(
+              child: PageFromLine(color: c.panelMuted, child: title),
             ),
-            SizedBox(width: wide ? 16 : 4),
-            Expanded(child: title),
             if (wide && onAddData != null) ...[
               const SizedBox(width: 12),
               PanelButton(
@@ -377,6 +383,7 @@ class _Name extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    PageNames.report(context, PatientFileHeader.nameOf(context, overview));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

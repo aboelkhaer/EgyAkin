@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
@@ -256,24 +257,31 @@ class WebToolBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          IconButton(
-            key: const ValueKey('web-tool-back'),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back_rounded, color: c.text),
-          ),
-          const SizedBox(width: 4),
+          if (PageTrail.isShown(context))
+            const SizedBox(width: 24)
+          else ...[
+            IconButton(
+              key: const ValueKey('web-tool-back'),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: Icon(Icons.arrow_back_rounded, color: c.text),
+            ),
+            const SizedBox(width: 4),
+          ],
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.nlType.label.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
+            child: PageFromLine(
+              name: title,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.nlType.label.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
                 ),
               ),
             ),

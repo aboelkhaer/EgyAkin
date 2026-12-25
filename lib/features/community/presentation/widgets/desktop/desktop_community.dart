@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -117,7 +118,7 @@ class DesktopCommunityLayout extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (onBack != null) ...[
+                    if (onBack != null && !PageTrail.isShown(context)) ...[
                       AppLink(
                         label: context.tr(AppStrings.back),
                         icon: Icons.arrow_back_rounded,

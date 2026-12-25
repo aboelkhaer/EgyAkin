@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -577,7 +578,7 @@ class _GroupDetailsInCommunityScreenState
                                   tab: _tab,
                                   onTab: (v) => setState(() => _tab = v),
                                   showTabs: !desktop,
-                                  onBack: () => Navigator.pop(context),
+                                  onBack: () => Navigator.maybePop(context),
                                   onOpenCover: () => _openImage(
                                       group.headerPicture.toString()),
                                   onOpenAvatar: () =>
@@ -1087,12 +1088,20 @@ class _ProfileHeader extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            _GlassIconButton(
-                              isDark: isDark,
-                              icon: Icons.arrow_back_ios_new_rounded,
-                              onTap: onBack,
+                            if (!PageTrail.isShown(context))
+                              _GlassIconButton(
+                                isDark: isDark,
+                                icon: Icons.arrow_back_ios_new_rounded,
+                                onTap: onBack,
+                              ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: PageFromLine(
+                                name: group.name ?? '',
+                                color: HomeDashboardColors.subtitle(isDark),
+                                child: const SizedBox.shrink(),
+                              ),
                             ),
-                            const Spacer(),
                             if (canEdit)
                               showAdminEditBadge
                                   ? AdminOnlyBadge(

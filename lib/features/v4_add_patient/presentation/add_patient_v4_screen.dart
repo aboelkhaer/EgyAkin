@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -680,14 +681,16 @@ class _TopBar extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                context.tr('New patient'),
-                style: context.nlType.label.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: c.text,
+            child: PageFromLine(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.tr('New patient'),
+                  style: context.nlType.label.copyWith(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
+                  ),
                 ),
               ),
             ),

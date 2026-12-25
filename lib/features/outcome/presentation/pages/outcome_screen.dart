@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
@@ -226,15 +227,18 @@ class _OutcomeScreenState extends State<OutcomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  context.tr(AppStrings.outcome),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color: titleColor,
-                                    letterSpacing: -0.2,
+                                PageFromLine(
+                                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                                  child: Text(
+                                    context.tr(AppStrings.outcome),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: titleColor,
+                                      letterSpacing: -0.2,
+                                    ),
                                   ),
                                 ),
                                 SizedBox(height: 4.h),

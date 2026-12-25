@@ -113,7 +113,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                     children: [
                       IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
                         onPressed: () {
-                          navigatorKey.currentState?.pop();
+                          navigatorKey.currentState?.maybePop();
                         },
                         icon: Icon(
                           Icons.arrow_back_ios,

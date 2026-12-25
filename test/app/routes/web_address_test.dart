@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/routes/web_url_observer.dart';
 import 'package:egy_akin/exports.dart';
@@ -179,5 +180,31 @@ void main() {
     nav.currentState!.pop();
     await tester.pumpAndSettle();
     expect(reported.last, '/home');
+  });
+
+  test('a page opened by its link belongs under a page of the app', () {
+    const parents = {
+      '/patient/12': AppRoutes.patients,
+      '/patient/12/comments': AppRoutes.patients,
+      '/consultation/3': AppRoutes.consultation,
+      '/post/5': AppRoutes.community,
+      '/doctor/3': AppRoutes.community,
+      '/tool/calculators': WebAddress.calculators,
+      '/tool/research-feed': AppRoutes.profile,
+      '/changePassword': AppRoutes.profile,
+      '/gfrCalculator': WebAddress.calculators,
+    };
+    for (final MapEntry(key: address, value: parent) in parents.entries) {
+      expect(WebAddress.parentOf(address), parent, reason: address);
+    }
+    for (final address in ['/home', '/patients', '/tool/my-cases-due', '']) {
+      expect(WebAddress.parentOf(address), isNull, reason: address);
+    }
+  });
+
+  test('a page that opens with the one under it is not opened twice', () {
+    expect(HomeActions.opensUnder('/patient/12/comments', '/patient/12'), true);
+    expect(HomeActions.opensUnder('/study/4', '/myResearch?tab=1'), true);
+    expect(HomeActions.opensUnder('/patient/12', '/profile'), false);
   });
 }

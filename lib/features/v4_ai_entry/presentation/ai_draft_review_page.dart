@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -133,16 +134,19 @@ class AiFullPage extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.label.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: c.text,
+                    child: PageFromLine(
+                      name: title,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.label.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: c.text,
+                          ),
                         ),
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/all_groups_tab.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_invitation_screen.dart';
@@ -255,7 +256,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                         child: Row(
                           children: [
                             IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-                              onPressed: () => Navigator.pop(context),
+                              onPressed: () => Navigator.maybePop(context),
                               icon: Icon(
                                 Icons.arrow_back_ios_new_rounded,
                                 size: 18.sp,
@@ -263,13 +264,16 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                               ),
                             ),
                             Expanded(
-                              child: Text(
-                                context.tr(AppStrings.groups),
-                                style: TextStyle(
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
-                                  color: HomeDashboardColors.title(isDark),
+                              child: PageFromLine(
+                                color: HomeDashboardColors.subtitle(isDark),
+                                child: Text(
+                                  context.tr(AppStrings.groups),
+                                  style: TextStyle(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: HomeDashboardColors.title(isDark),
+                                  ),
                                 ),
                               ),
                             ),

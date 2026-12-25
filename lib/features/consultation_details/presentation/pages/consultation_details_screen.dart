@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_file_notice.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
@@ -757,15 +758,18 @@ class _Header extends StatelessWidget {
                   ),
                   SizedBox(width: 10.w),
                   Expanded(
-                    child: Text(
-                      patientName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: titleColor,
-                        letterSpacing: -0.2,
+                    child: PageFromLine(
+                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                      child: Text(
+                        patientName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: titleColor,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ),

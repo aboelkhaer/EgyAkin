@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
@@ -694,20 +695,24 @@ class _MoreHeader extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      context.tr(AppStrings.settingsAndMore),
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w800,
-                        color: titleColor,
-                        letterSpacing: -0.2,
+                    child: PageFromLine(
+                      name: context.tr(AppStrings.settingsAndMore),
+                      color: muted,
+                      child: Text(
+                        context.tr(AppStrings.settingsAndMore),
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w800,
+                          color: titleColor,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
               Padding(
-                padding: EdgeInsetsDirectional.only(start: 48.w),
+                padding: const EdgeInsetsDirectional.only(start: 40),
                 child: Text(
                   context.tr(AppStrings.settingsAndMoreHeaderSubtitle),
                   style: TextStyle(

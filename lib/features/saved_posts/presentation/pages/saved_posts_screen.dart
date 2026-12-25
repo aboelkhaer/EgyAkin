@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -511,22 +512,27 @@ class _PostsListHeader extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(14.w, 4.h, 14.w, 12.h),
           child: SizedBox(
-            height: 36.w,
+            height: 42.w,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 44.w),
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : titleColor,
-                      letterSpacing: -0.2,
+                  child: PageFromLine(
+                    name: title,
+                    color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                    centered: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : titleColor,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
@@ -603,13 +604,16 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                   SizedBox(width: 10.w),
                   Expanded(
-                    child: Text(
-                      context.tr(AppStrings.editProfile),
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w800,
-                        color: titleColor,
-                        letterSpacing: -0.2,
+                    child: PageFromLine(
+                      color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                      child: Text(
+                        context.tr(AppStrings.editProfile),
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: titleColor,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_menu.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
@@ -255,7 +256,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
           ];
           return Row(
             children: [
-              if (asPage) ...[
+              if (asPage && !PageTrail.isShown(context)) ...[
                 NLDesktopBackButton(
                   key: const ValueKey('consultation-back'),
                   onPressed: onClose,

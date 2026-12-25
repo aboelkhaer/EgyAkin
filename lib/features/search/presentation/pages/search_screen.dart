@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -297,7 +298,7 @@ class _SearchScreenState extends State<SearchScreen>
                       primary: primary,
                       topInset: topInset,
                       subtitle: _subtitle(context),
-                      onBack: () => Navigator.of(context).pop(),
+                      onBack: () => Navigator.of(context).maybePop(),
                     ),
                   ),
                 ),
@@ -505,13 +506,16 @@ class _SearchHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.tr(AppStrings.search),
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                    color: HomeDashboardColors.title(isDark),
+                PageFromLine(
+                  color: HomeDashboardColors.subtitle(isDark),
+                  child: Text(
+                    context.tr(AppStrings.search),
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: HomeDashboardColors.title(isDark),
+                    ),
                   ),
                 ),
                 Text(

@@ -1,5 +1,7 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/routes/page_steps.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_card.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:flutter/material.dart';
 
 /// One step of a breadcrumb. The last one is the current page and is not a
@@ -25,8 +27,10 @@ class AppPageHeader extends StatelessWidget {
   final String title;
 
   /// Small muted line above the title (e.g. the date). Ignored when
-  /// [breadcrumbs] is not empty.
+  /// [breadcrumbs] are shown.
   final String? overline;
+
+  /// Not shown under a [PageTrail], which says where the doctor came from.
   final List<AppBreadcrumb> breadcrumbs;
   final List<Widget> actions;
 
@@ -34,8 +38,9 @@ class AppPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final muted = AppText.secondary.copyWith(color: t.muted);
+    PageNames.report(context, title);
     Widget? above;
-    if (breadcrumbs.isNotEmpty) {
+    if (breadcrumbs.isNotEmpty && !PageTrail.isShown(context)) {
       final parts = <Widget>[];
       for (var i = 0; i < breadcrumbs.length; i++) {
         final crumb = breadcrumbs[i];

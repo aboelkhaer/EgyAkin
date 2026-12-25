@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
@@ -566,15 +567,19 @@ class _PatientSectionDetailsScreenState
                                     cubit.patientSectionDetailsScrollController,
                                   );
                                 },
-                                child: Text(
-                                  widget.sectionModel.sectionName.toString(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color: isDark ? Colors.white : titleColor,
-                                    letterSpacing: -0.2,
+                                child: PageFromLine(
+                                  name: widget.sectionModel.sectionName.toString(),
+                                  color: isDark ? Colors.white70 : const Color(0xFF5E5559),
+                                  child: Text(
+                                    widget.sectionModel.sectionName.toString(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark ? Colors.white : titleColor,
+                                      letterSpacing: -0.2,
+                                    ),
                                   ),
                                 ),
                               ),

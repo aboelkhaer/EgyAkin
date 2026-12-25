@@ -1,20 +1,23 @@
 import 'package:egy_akin/app/responsive/responsive_page_frame.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:flutter/material.dart';
 
 /// [builder]'s page, framed for wide windows like [MaterialPageRoute] pages.
 Widget framedRoutePage(BuildContext context, WidgetBuilder builder) {
-  return ResponsivePageFrame(
-    maxWidth: RouteLayout.maxWidthForRoute(ModalRoute.of(context)),
-    desktopMaxWidth: RouteLayout.desktopMaxWidthForRoute(
-      ModalRoute.of(context),
+  final route = ModalRoute.of(context);
+  return PageTrail(
+    route: route,
+    child: ResponsivePageFrame(
+      maxWidth: RouteLayout.maxWidthForRoute(route),
+      desktopMaxWidth: RouteLayout.desktopMaxWidthForRoute(route),
+      fillsDesktop: RouteLayout.fillsDesktop(route),
+      child: EdgeSwipeBack(child: builder(context)),
     ),
-    fillsDesktop: RouteLayout.fillsDesktop(ModalRoute.of(context)),
-    child: EdgeSwipeBack(child: builder(context)),
   );
 }
 
-/// Fades the page in/out, and supports iOS-style swipe-from-left to pop.
+/// Fades the page in/out, and supports the iOS-style swipe from the edge to pop.
 ///
 /// Avoids [CupertinoPageRoute] slide internals (which caused a frozen /
 /// black split screen when combined with fade).
@@ -24,27 +27,28 @@ class FadeSwipeBackPageRoute<T> extends PageRouteBuilder<T> {
     super.settings,
     Duration fadeDuration = const Duration(milliseconds: 260),
   }) : super(
-          opaque: true,
-          barrierDismissible: false,
-          transitionDuration: fadeDuration,
-          reverseTransitionDuration: fadeDuration,
-          pageBuilder: (context, animation, secondaryAnimation) {
-            return framedRoutePage(context, builder);
-          },
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOut,
-                reverseCurve: Curves.easeIn,
-              ),
-              child: child,
-            );
-          },
-        );
+         opaque: true,
+         barrierDismissible: false,
+         transitionDuration: fadeDuration,
+         reverseTransitionDuration: fadeDuration,
+         pageBuilder: (context, animation, secondaryAnimation) {
+           return framedRoutePage(context, builder);
+         },
+         transitionsBuilder: (context, animation, secondaryAnimation, child) {
+           return FadeTransition(
+             opacity: CurvedAnimation(
+               parent: animation,
+               curve: Curves.easeOut,
+               reverseCurve: Curves.easeIn,
+             ),
+             child: child,
+           );
+         },
+       );
 }
 
-/// Thin left-edge drag → [Navigator.maybePop].
+/// Thin drag from the edge where pages come from the back (left in English,
+/// right in Arabic) → [Navigator.maybePop].
 ///
 /// During the drag we only preview a light slide. On commit we clear that
 /// offset immediately and let the route's reverse transition own the pop —
@@ -62,6 +66,7 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
     with SingleTickerProviderStateMixin {
   static const double _edgeWidth = 24;
   static const double _popDistance = 64;
+
   /// How far the preview tracks the finger (fraction of screen width).
   static const double _previewFactor = 0.22;
 
@@ -88,6 +93,9 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
     return Navigator.of(context).canPop();
   }
 
+  /// 1 when Back is a drag to the right, -1 (Arabic) to the left.
+  double get _sign => Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+
   void _onDragStart(DragStartDetails details) {
     if (!_canAttemptPop) return;
     _dragging = true;
@@ -97,16 +105,17 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
     if (!_dragging) return;
     final width = MediaQuery.sizeOf(context).width;
     if (width <= 0) return;
-    _drag.value =
-        (_drag.value + (details.primaryDelta ?? 0) / width).clamp(0.0, 1.0);
+    final delta = (details.primaryDelta ?? 0) * _sign;
+    _drag.value = (_drag.value + delta / width).clamp(0.0, 1.0);
   }
 
   Future<void> _onDragEnd(DragEndDetails details) async {
     if (!_dragging) return;
     _dragging = false;
     final width = MediaQuery.sizeOf(context).width;
-    final vx = details.velocity.pixelsPerSecond.dx;
-    final shouldPop = _drag.value > 0.28 ||
+    final vx = details.velocity.pixelsPerSecond.dx * _sign;
+    final shouldPop =
+        _drag.value > 0.28 ||
         (vx > 650 && _drag.value > 0.06) ||
         (_drag.value * width > _popDistance);
 
@@ -140,17 +149,14 @@ class _EdgeSwipeBackState extends State<EdgeSwipeBack>
       animation: _drag,
       builder: (context, child) {
         final width = MediaQuery.sizeOf(context).width;
-        final dx = _drag.value * width * _previewFactor;
+        final dx = _drag.value * width * _previewFactor * _sign;
         return Stack(
           fit: StackFit.expand,
           children: [
-            Transform.translate(
-              offset: Offset(dx, 0),
-              child: child,
-            ),
-            // Only the left edge captures the back-swipe.
-            Positioned(
-              left: 0,
+            Transform.translate(offset: Offset(dx, 0), child: child),
+            // Only the start edge captures the back-swipe.
+            PositionedDirectional(
+              start: 0,
               top: 0,
               bottom: 0,
               width: _edgeWidth,

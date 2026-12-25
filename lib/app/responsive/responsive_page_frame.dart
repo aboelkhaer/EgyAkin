@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/route_layout.dart';
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:flutter/material.dart';
 
 /// On wide windows, shows a pushed page as a centered column [maxWidth] wide
@@ -85,7 +86,7 @@ class ResponsivePageFrame extends StatelessWidget {
 }
 
 /// Wraps every [MaterialPageRoute] page in a [ResponsivePageFrame] (width per
-/// route from [maxWidthFor]), then runs the [inner] platform transition.
+/// route from [maxWidthFor]) under its [PageTrail], then runs the [inner] platform transition.
 class FramedPageTransitionsBuilder extends PageTransitionsBuilder {
   const FramedPageTransitionsBuilder(this.inner, this.maxWidthFor);
 
@@ -115,11 +116,14 @@ class FramedPageTransitionsBuilder extends PageTransitionsBuilder {
       context,
       animation,
       secondaryAnimation,
-      ResponsivePageFrame(
-        maxWidth: maxWidthFor(route),
-        desktopMaxWidth: RouteLayout.desktopMaxWidthForRoute(route),
-        fillsDesktop: RouteLayout.fillsDesktop(route),
-        child: child,
+      PageTrail(
+        route: route,
+        child: ResponsivePageFrame(
+          maxWidth: maxWidthFor(route),
+          desktopMaxWidth: RouteLayout.desktopMaxWidthForRoute(route),
+          fillsDesktop: RouteLayout.fillsDesktop(route),
+          child: child,
+        ),
       ),
     );
   }

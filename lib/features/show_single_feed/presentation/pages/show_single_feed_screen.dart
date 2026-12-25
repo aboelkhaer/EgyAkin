@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'dart:developer';
 import 'dart:ui';
 
@@ -353,7 +354,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                           homeDataModel: widget.homeDataModel,
                           currentDoctorModel: widget.currentDoctorModel,
                           menuItems: _buildMenuItems(resolvedFeed),
-                          onBack: () => navigatorKey.currentState?.pop(),
+                          onBack: () => navigatorKey.currentState?.maybePop(),
                           onOpenDoctor: () => _openDoctorProfile(resolvedFeed),
                           onMenuSelected: (value) =>
                               _onMenuSelected(value, resolvedFeed, isDark),
@@ -366,7 +367,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                         ),
                         error: (_) => _UnavailableBody(
                           isDark: isDark,
-                          onBack: () => Navigator.pop(context),
+                          onBack: () => Navigator.maybePop(context),
                         ),
                       );
                     },
@@ -380,7 +381,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
                     homeDataModel: widget.homeDataModel,
                     currentDoctorModel: widget.currentDoctorModel,
                     menuItems: _buildMenuItems(feedToUse),
-                    onBack: () => navigatorKey.currentState?.pop(),
+                    onBack: () => navigatorKey.currentState?.maybePop(),
                     onOpenDoctor: () => _openDoctorProfile(feedToUse),
                     onMenuSelected: (value) =>
                         _onMenuSelected(value, feedToUse, isDark),
@@ -755,25 +756,29 @@ class _FeedHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13.5.sp,
-                            fontWeight: FontWeight.w800,
-                            color: HomeDashboardColors.title(isDark),
+                  PageFromLine(
+                    name: context.tr('Community post'),
+                    color: HomeDashboardColors.subtitle(isDark),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.w800,
+                              color: HomeDashboardColors.title(isDark),
+                            ),
                           ),
                         ),
-                      ),
-                      if (verified) ...[
-                        SizedBox(width: 4.w),
-                        const VerificationIcon(isPatientCard: false),
+                        if (verified) ...[
+                          SizedBox(width: 4.w),
+                          const VerificationIcon(isPatientCard: false),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   if (time.isNotEmpty)
                     Text(
