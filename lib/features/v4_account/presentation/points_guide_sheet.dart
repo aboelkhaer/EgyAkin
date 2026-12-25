@@ -26,6 +26,7 @@ class PointsGuideLink extends StatelessWidget {
       child: NLLink(
         key: const ValueKey('points-guide-link'),
         label: context.tr('How points work'),
+        icon: Icons.stars_rounded,
         color: color,
         onTap: () => unawaited(showPointsGuide(context)),
       ),

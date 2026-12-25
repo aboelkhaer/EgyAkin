@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/my_groups_cubit/my_groups_in_community_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
@@ -604,9 +605,7 @@ class _YourGroupCard extends StatelessWidget {
                   SizedBox(width: 3.w),
                   Expanded(
                     child: Text(
-                      context
-                                .tr('{count} members')
-                                .replaceAll('{count}', '${group.memberCount ?? 0}'),
+                      membersCountLine(context, group.memberCount),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

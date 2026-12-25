@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -359,12 +360,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                   final total = (response
                                           .data?.members?.total ??
                                       members);
-                                  final membersLabel =
-                                      context.tr(AppStrings.members);
+                                  final membersLine =
+                                      membersCountLine(context, total);
                                   if (pending > 0) {
-                                    return '$total $membersLabel · ${context.tr('{count} asked to join').replaceAll('{count}', '$pending')}';
+                                    return '$membersLine · ${context.tr('{count} asked to join').replaceAll('{count}', '$pending')}';
                                   }
-                                  return '$total $membersLabel';
+                                  return membersLine;
                                 },
                                 orElse: () => widget.isPostLikes
                                     ? context.tr(AppStrings.loadingLikes)

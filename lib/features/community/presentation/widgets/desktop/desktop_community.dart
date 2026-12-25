@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -296,7 +297,7 @@ class _DesktopCommunitySideColumnState
               error: (_) => Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                 child: Text(
-                  context.tr(AppStrings.noDataAvailable),
+                  context.tr('This could not be loaded.'),
                   style: muted,
                 ),
               ),
@@ -309,7 +310,7 @@ class _DesktopCommunitySideColumnState
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                     child: Text(
-                      context.tr(AppStrings.noDataAvailable),
+                      context.tr('No hashtags yet'),
                       style: muted,
                     ),
                   );
@@ -344,7 +345,7 @@ class _DesktopCommunitySideColumnState
                   error: (_) => Padding(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                     child: Text(
-                      context.tr(AppStrings.noDataAvailable),
+                      context.tr('This could not be loaded.'),
                       style: muted,
                     ),
                   ),
@@ -356,7 +357,7 @@ class _DesktopCommunitySideColumnState
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                         child: Text(
-                          context.tr(AppStrings.noDataAvailable),
+                          context.tr('No groups yet'),
                           style: muted,
                         ),
                       );
@@ -368,8 +369,7 @@ class _DesktopCommunitySideColumnState
                             title: group.name ?? '',
                             subtitle: group.memberCount == null
                                 ? null
-                                : '${group.memberCount} '
-                                      '${context.tr(AppStrings.members)}',
+                                : membersCountLine(context, group.memberCount),
                             onTap: () => widget.onOpenGroup(group),
                           ),
                         const SizedBox(height: AppSpace.sm),

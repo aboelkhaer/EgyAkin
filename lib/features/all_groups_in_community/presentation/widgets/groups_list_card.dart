@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -95,9 +96,7 @@ class GroupsListCard extends StatelessWidget {
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            context
-                                .tr('{count} members')
-                                .replaceAll('{count}', '${group.memberCount ?? 0}'),
+                            membersCountLine(context, group.memberCount),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

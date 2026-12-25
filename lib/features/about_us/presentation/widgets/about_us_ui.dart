@@ -69,7 +69,7 @@ class AboutSectionHeader extends StatelessWidget {
                 color: AppColors.primary.withOpacity(isDark ? 0.2 : 0.1),
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 20.sp),
+              child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -227,7 +227,7 @@ class AboutFeatureTile extends StatelessWidget {
                   color: AppColors.primary.withOpacity(isDark ? 0.22 : 0.12),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(icon, size: 18.sp, color: AppColors.primary),
+                child: Icon(icon, size: 18.sp, color: AppColors.brand(context)),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -303,7 +303,7 @@ class AboutPersonTile extends StatelessWidget {
                 radius: 20.r,
                 backgroundColor:
                     AppColors.primary.withOpacity(isDark ? 0.25 : 0.12),
-                child: Icon(icon, color: AppColors.primary, size: 20.sp),
+                child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -388,7 +388,7 @@ class AboutLinkTile extends StatelessWidget {
                           AppColors.primary.withOpacity(isDark ? 0.22 : 0.12),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
-                    child: Icon(icon, size: 18.sp, color: AppColors.primary),
+                    child: Icon(icon, size: 18.sp, color: AppColors.brand(context)),
                   ),
                   SizedBox(width: 10.w),
                   Expanded(

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community/data/models/trending_topic_ui.dart';
@@ -141,7 +142,7 @@ class _TrendRowState extends State<_TrendRow> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${topic.postsCount} ${context.tr(AppStrings.posts)}',
+                        postsCountLine(context, topic.postsCount),
                         style: AppText.caption.copyWith(color: t.muted),
                       ),
                     ],

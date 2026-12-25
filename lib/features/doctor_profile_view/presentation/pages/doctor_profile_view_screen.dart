@@ -1,7 +1,7 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
 import 'package:egy_akin/app/shared/functions/first_form_error.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
-import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_state.dart';

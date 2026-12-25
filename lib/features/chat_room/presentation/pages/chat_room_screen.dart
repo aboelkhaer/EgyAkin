@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -1617,7 +1618,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         // message-derived names so removed members disappear immediately.
         if (fromApi.isNotEmpty || cubit.memberCount > 0) {
           if (fromApi.isNotEmpty) return fromApi;
-          return '${cubit.memberCount} ${context.tr(AppStrings.members)}';
+          return membersCountLine(context, cubit.memberCount);
         }
       } catch (_) {}
     }

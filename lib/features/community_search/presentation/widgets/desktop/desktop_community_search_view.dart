@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
@@ -542,7 +543,7 @@ class _ResultsFeed extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    '${posts.length} ${context.tr(AppStrings.posts)}',
+                    postsCountLine(context, posts.length),
                     style: AppText.caption.copyWith(
                       color: t.muted,
                       fontWeight: FontWeight.w600,

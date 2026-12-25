@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../../../../exports.dart';
@@ -244,7 +245,7 @@ class _YourGroupCardState extends State<_YourGroupCard> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${group.memberCount ?? 0} ${context.tr(AppStrings.members)}',
+                    membersCountLine(context, group.memberCount),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.caption.copyWith(
@@ -283,7 +284,7 @@ class DesktopDiscoverGroupsList extends StatelessWidget {
     final t = context.tokens;
     if (groups.isEmpty) {
       return AppEmptyState(
-        message: context.tr(AppStrings.noDataAvailable),
+        message: context.tr('No groups to discover yet'),
       );
     }
     return AppCard(
@@ -339,7 +340,7 @@ translateGroupStatus(
       private: group.privacy == GroupStatus.private.name,
     );
     final subtitleParts = <String>[
-      '${group.memberCount ?? 0} ${context.tr(AppStrings.members)}',
+      membersCountLine(context, group.memberCount),
       if ((group.description ?? '').trim().isNotEmpty)
         group.description!.trim(),
     ];

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 
@@ -85,7 +86,7 @@ class DesktopGroupMembers extends StatelessWidget {
       subtitle = '';
     } else {
       subtitle = [
-        '$total ${context.tr(AppStrings.members)}',
+        membersCountLine(context, total),
         if (pending.isNotEmpty)
           context
               .tr('{count} asked to join')

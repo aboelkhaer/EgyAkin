@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/community/data/models/trending_topic_ui.dart';
 import 'package:egy_akin/features/community/presentation/cubit/trending_cubit/trending_state.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
@@ -567,7 +568,7 @@ class _RankedListRow extends StatelessWidget {
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      '${topic.postsCount} ${context.tr(AppStrings.postsCount)}',
+                      postsCountLine(context, topic.postsCount),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

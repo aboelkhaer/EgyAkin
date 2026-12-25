@@ -615,7 +615,7 @@ class PostCard extends StatelessWidget {
                     ),
 
                     // const SizedBox(height: 20),
-                    feed.content == null
+                    (feed.content ?? '').toString().trim().isEmpty
                         ? const SizedBox.shrink()
                         : Directionality(
                             textDirection: isArabic(feed.content.toString())

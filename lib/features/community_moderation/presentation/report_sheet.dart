@@ -156,6 +156,7 @@ class _ReportSheetState extends State<ReportSheet> {
       NLPrimaryButton(
         key: const ValueKey('report-done'),
         label: context.tr(AppStrings.done),
+        icon: Icons.check_rounded,
         arrow: false,
         height: 50,
         onPressed: () => Navigator.of(context).pop(false),
@@ -165,6 +166,7 @@ class _ReportSheetState extends State<ReportSheet> {
         NLSecondaryButton(
           key: const ValueKey('report-block'),
           label: context.tr(AppStrings.blockThisDoctor),
+          icon: Icons.block_rounded,
           height: 50,
           onPressed: () => Navigator.of(context).pop(true),
         ),
@@ -254,6 +256,7 @@ class _ReportSheetState extends State<ReportSheet> {
           builder: (context, _) => NLPrimaryButton(
             key: const ValueKey('report-send'),
             label: context.tr(AppStrings.sendReport),
+            icon: Icons.flag_outlined,
             arrow: false,
             height: 50,
             loading: _sending,

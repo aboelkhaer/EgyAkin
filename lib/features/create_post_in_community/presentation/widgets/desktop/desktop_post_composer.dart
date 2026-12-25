@@ -278,16 +278,6 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                 );
               },
             ),
-            if (!publishing && !cubit.hasSomethingToPost(widget.poll))
-              NLMissingLine([
-                context.tr(
-                  widget.textOnly
-                      ? AppStrings.content
-                      : hasPoll
-                      ? PollRules.textOrQuestion
-                      : 'Text or a photo',
-                ),
-              ]),
             AppButton.secondary(
               label: context.tr(AppStrings.cancel),
               icon: Icons.close_rounded,
@@ -317,7 +307,24 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: t.divider)),
       ),
-      child: content,
+      // The line of what is missing has a row of its own, so the buttons keep
+      // their place while the doctor starts to write.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          SizedBox(width: double.infinity, child: content),
+          if (!publishing && !cubit.hasSomethingToPost(widget.poll))
+            NLMissingLine([
+              context.tr(
+                widget.textOnly
+                    ? AppStrings.content
+                    : hasPoll
+                    ? PollRules.textOrQuestion
+                    : 'Text or a photo',
+              ),
+            ]),
+        ],
+      ),
     );
   }
 }

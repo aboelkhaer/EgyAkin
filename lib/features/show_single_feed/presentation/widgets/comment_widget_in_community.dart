@@ -488,33 +488,27 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                                 _onReply(context, cubit),
                                           ),
                                         ],
-                                        if (replies.isNotEmpty) ...[
-                                          SizedBox(width: 8.w),
-                                          Text(
-                                            replies.length == 1
-                                                ? context.tr(
-                                                    AppStrings.oneReplyCount,
-                                                  )
-                                                : context
-                                                    .tr(
-                                                      AppStrings
-                                                          .repliesCountLabel,
-                                                    )
-                                                    .replaceAll(
-                                                      '{count}',
-                                                      '${replies.length}',
-                                                    ),
-                                            style: TextStyle(
-                                              fontSize: 10.5.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: HomeDashboardColors
-                                                  .subtitle(isDark),
-                                            ),
-                                          ),
-                                        ],
-                                        const Spacer(),
-                                        Text(
+                                        SizedBox(width: 8.w),
+                                        // Takes a second line when the panel
+                                        // is narrow, never runs into its
+                                        // neighbours.
+                                        Expanded(
+                                          child: Text(
                                           [
+                                            if (replies.length == 1)
+                                              context.tr(
+                                                AppStrings.oneReplyCount,
+                                              )
+                                            else if (replies.isNotEmpty)
+                                              context
+                                                  .tr(
+                                                    AppStrings
+                                                        .repliesCountLabel,
+                                                  )
+                                                  .replaceAll(
+                                                    '{count}',
+                                                    '${replies.length}',
+                                                  ),
                                             TimeAgoService.instance
                                                 .formatTimeAgoFromString(
                                               commentModel.createdAt
@@ -524,11 +518,13 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                             if (commentModel.editedAt != null)
                                               context.tr('Edited'),
                                           ].join(' · '),
+                                          textAlign: TextAlign.end,
                                           style: TextStyle(
                                             fontSize: 10.sp,
                                             fontWeight: FontWeight.w500,
                                             color: HomeDashboardColors
                                                 .subtitle(isDark),
+                                          ),
                                           ),
                                         ),
                                       ],

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/chat/data/services/chat_archive_prefs.dart';
@@ -873,9 +874,13 @@ class _InboxScreenState extends State<InboxScreen> {
                 final earlier = threads
                     .where((t) => !t.isPinned && !t.isPriority)
                     .toList();
-                final earlierCount = _unreadOnly
+                // The total counts every chat, the ones shown above too.
+                final earlierCount = _unreadOnly || totalCount == null
                     ? earlier.length
-                    : totalCount ?? earlier.length;
+                    : math.max(
+                        totalCount - pinned.length - priority.length,
+                        earlier.length,
+                      );
 
                 return AnnotatedRegion<SystemUiOverlayStyle>(
                   value: SystemUiOverlayStyle(

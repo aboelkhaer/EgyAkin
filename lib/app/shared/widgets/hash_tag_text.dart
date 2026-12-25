@@ -187,8 +187,22 @@ class _HashtagTextState extends State<HashtagText> {
 
       final matchedText = match.group(0)!;
       if (matchedText.startsWith('http')) {
-        // Skip URL text — chat/community show a preview card instead.
-        // Replacing with a space used to leave a blank line under the card.
+        // The preview card stands for a link that ends its line. Inside a
+        // sentence the address stays, otherwise words go missing.
+        final goesOn = RegExp(r'^[ \t]*\S').hasMatch(
+          text.substring(match.end),
+        );
+        if (goesOn) {
+          spans.add(TextSpan(
+            text: matchedText,
+            style: defaultTextStyle.copyWith(
+              decoration: TextDecoration.underline,
+              decorationColor: defaultTextStyle.color,
+            ),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () => _openAddress(matchedText),
+          ));
+        }
       } else if (matchedText.startsWith('#')) {
         spans.add(TextSpan(
           text: _directionalHashtag(matchedText),
@@ -312,6 +326,16 @@ class _HashtagTextState extends State<HashtagText> {
     );
     tp.layout(maxWidth: maxWidth);
     return tp.didExceedMaxLines;
+  }
+
+  Future<void> _openAddress(String address) async {
+    final uri = Uri.tryParse(address);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Nothing on this device opens it; the preview card offers the copy.
+    }
   }
 
   List<Widget> _buildLinkPreviews(String content) {

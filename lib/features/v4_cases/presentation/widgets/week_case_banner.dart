@@ -153,7 +153,8 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
                         _link(
                           context,
                           'week-open',
-                          current.week.votingOpen
+                          current.week.votingOpen &&
+                                  current.week.myOptionId == null
                               ? 'Open and vote'
                               : 'Open the case',
                           () => links.openPost(current.postId),
