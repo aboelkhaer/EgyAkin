@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_menu.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_page.dart';
 import 'package:egy_akin/features/consultation/data/models/asked_doctor.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
@@ -367,6 +368,10 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
           label(context.tr('Question')),
           SelectableText(
             (details.consultMessage ?? '').trim(),
+            textDirection: NLOwnText.directionOf((details.consultMessage ?? '').trim()),
+            textAlign: Directionality.of(context) == TextDirection.rtl
+                ? TextAlign.right
+                : TextAlign.left,
             style: AppText.body.copyWith(color: t.ink),
           ),
           if (numbers != null || patient != null) ...[
@@ -646,6 +651,10 @@ class _ReplyRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 SelectableText(
                   (reply.reply ?? '').toString(),
+                  textDirection: NLOwnText.directionOf((reply.reply ?? '').toString()),
+                  textAlign: Directionality.of(context) == TextDirection.rtl
+                      ? TextAlign.right
+                      : TextAlign.left,
                   style: AppText.table.copyWith(color: t.inkSoft),
                 ),
               ],

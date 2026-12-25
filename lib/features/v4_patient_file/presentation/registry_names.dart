@@ -55,19 +55,23 @@ String? _startOf(
 }
 
 /// Whose case a page is about: "Ahmed Ali · 58 y · AKI · Dec 2026". In Arabic
-/// each part is isolated, else a Latin name pulls the age away from "سنة".
+/// each part is isolated, else a Latin name pulls the age away from "سنة"; in
+/// English an Arabic name is, else it takes the age to its other side.
 String patientLine(
   BuildContext context, {
   required String name,
   int? age,
   String? registry,
 }) {
+  final rtl = Directionality.of(context) == TextDirection.rtl;
   final parts = [
-    name,
+    !rtl && NLOwnText.directionOf(name) == TextDirection.rtl
+        ? ChatTextDirection.isolate(name)
+        : name,
     if (age != null) context.tr('{n} y').replaceAll('{n}', '$age'),
     ?registry,
   ];
-  return Directionality.of(context) == TextDirection.rtl
+  return rtl
       ? parts.map(ChatTextDirection.isolate).join(' · ')
       : parts.join(' · ');
 }

@@ -197,6 +197,26 @@ class _MedicineEditorState extends State<MedicineEditor> {
     _end = _start ??= DateTime.now();
   });
 
+  final _askKey = GlobalKey();
+
+  /// Asks in place of Save. The question is taller than the button, so its
+  /// answers are scrolled into view.
+  void _askFor(_Ask ask) {
+    setState(() {
+      _saving = false;
+      _ask = ask;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final question = _askKey.currentContext;
+      if (question == null || !question.mounted) return;
+      Scrollable.ensureVisible(
+        question,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+  }
+
   /// The server's words of [_Ask.alreadyListed].
   String? _askText;
 
@@ -333,7 +353,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
       return;
     }
     if (_asksForDose && !noDose) {
-      setState(() => _ask = _Ask.noDose);
+      _askFor(_Ask.noDose);
       return;
     }
     setState(() {
@@ -346,10 +366,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
       await _checking;
       if (!mounted) return;
       if (_askedAlerts.isNotEmpty) {
-        setState(() {
-          _saving = false;
-          _ask = _Ask.warned;
-        });
+        _askFor(_Ask.warned);
         return;
       }
     }
@@ -395,11 +412,8 @@ class _MedicineEditorState extends State<MedicineEditor> {
     } catch (e) {
       if (!mounted) return;
       if (e is PatientApiException && e.code == medicineAlreadyListed) {
-        setState(() {
-          _saving = false;
-          _ask = _Ask.alreadyListed;
-          _askText = e.message;
-        });
+        _askText = e.message;
+        _askFor(_Ask.alreadyListed);
         return;
       }
       setState(() {
@@ -609,7 +623,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
             InsightTile(
               key: ValueKey('med-alert-${alert.rule}'),
               insight: alert,
-              open: alert.isCritical || alert.severity == 'warning',
+              open: !alert.isInfo,
             ),
           ],
           title(context.tr('Strength')),
@@ -854,13 +868,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
             ),
           ],
           const SizedBox(height: 16),
-          switch (_ask) {
+          KeyedSubtree(key: _askKey, child: switch (_ask) {
             _Ask.noDose => MedicineQuestion(
               key: const ValueKey('med-ask-dose'),
               text: context.tr(
                 'The dose or how often it is taken is empty. Save without it?',
               ),
-              confirmLabel: context.tr('Save without it'),
+              confirmLabel: context.tr('Save anyway'),
               cancelLabel: context.tr('Go back'),
               confirmIcon: Icons.check_rounded,
               onConfirm: () => _save(noDose: true),
@@ -898,7 +912,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],
               onPressed: _save,
             ),
-          },
+          }),
           if (widget.remove != null) ...[
             const SizedBox(height: 8),
             TextButton.icon(

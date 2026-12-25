@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_file_notice.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
@@ -1052,6 +1053,10 @@ class _MessageCard extends StatelessWidget {
           SizedBox(height: 10.h),
           ReadMoreText(
             message,
+            textDirection: NLOwnText.directionOf(message),
+            textAlign: Directionality.of(context) == TextDirection.rtl
+                ? TextAlign.right
+                : TextAlign.left,
             trimMode: TrimMode.Line,
             trimLines: 3,
             colorClickableText: primary,
@@ -1199,7 +1204,7 @@ class _ReplyCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          Text(
+          NLOwnText(
             reply.reply.toString(),
             style: TextStyle(
               fontWeight: FontWeight.w500,

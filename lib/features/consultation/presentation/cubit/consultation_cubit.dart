@@ -68,6 +68,17 @@ class ConsultationCubit extends SafeCubit<ConsultationState> {
     );
   }
 
+  /// Opening one of my questions reads its answers: nothing is new there.
+  void markAnswersRead(String consultationId) {
+    final i = myConsultations.indexWhere(
+      (c) => c.id?.toString() == consultationId && (c.newAnswers ?? 0) > 0,
+    );
+    if (i < 0) return;
+    myConsultations = List.of(myConsultations)
+      ..[i] = myConsultations[i].copyWith(newAnswers: 0);
+    emit(ConsultationState.myConsultationsLoaded(myConsultations));
+  }
+
   void updateConsultationIsOpen(String consultationId, bool isOpen) {
     myConsultations = _withOpen(myConsultations, consultationId, isOpen);
     receivedConsultations =

@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -118,6 +119,9 @@ class ConsultationList extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(16.r),
               onTap: () {
+                if (!isReceivedConsultation) {
+                  ConsultationCubit.get(context).markAnswersRead('${consult.id}');
+                }
                 navigatorKey.currentState?.pushNamed(
                   AppRoutes.consultationDetails,
                   arguments: AppRoutesArgs.consultationDetailsRouteArgs(
@@ -228,7 +232,7 @@ class ConsultationList extends StatelessWidget {
                                 ],
                               ),
                               SizedBox(height: 4.h),
-                              Text(
+                              NLOwnText(
                                 '${consult.consultMessage}',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,

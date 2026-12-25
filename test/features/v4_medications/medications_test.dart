@@ -317,12 +317,12 @@ void main() {
       'date', () {
     final m = Medication.fromJson({
       ..._med('4', ongoing: false),
-      'stopped_date_unknown': true,
+      'stopped_undated': true,
     })!;
     expect(m.isActive, isFalse);
     final json = MedicationDraft.of(m).toJson();
     expect(json['end_date'], isNull);
-    expect(json['stopped_date_unknown'], isTrue);
+    expect(json['stopped_undated'], isTrue);
   });
 
   test('a session frequency is offered only in its registry', () {

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/asked_doctors.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/consultation_filter.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/new_consultation.dart';
@@ -352,10 +353,13 @@ class _DesktopConsultationsViewState extends State<DesktopConsultationsView> {
                           selected:
                               c.id?.toString() == _selectedId &&
                               _selectedIsReceived == _isReceivedTab,
-                          onTap: () => setState(() {
-                            _selectedId = c.id?.toString();
-                            _selectedIsReceived = _isReceivedTab;
-                          }),
+                          onTap: () {
+                            setState(() {
+                              _selectedId = c.id?.toString();
+                              _selectedIsReceived = _isReceivedTab;
+                            });
+                            if (!_isReceivedTab) cubit.markAnswersRead('${c.id}');
+                          },
                         );
                       },
                     ),
@@ -524,7 +528,7 @@ class DesktopConsultationRow extends StatelessWidget {
               ),
               if (question.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(
+                NLOwnText(
                   question,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

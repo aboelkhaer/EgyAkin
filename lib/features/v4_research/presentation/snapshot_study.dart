@@ -212,7 +212,7 @@ class _SnapshotBanner extends StatelessWidget {
             child: Text(text, style: type.body.copyWith(color: c.text)),
           ),
           const SizedBox(width: 8),
-          FilledButton(
+          FilledButton.icon(
             key: const ValueKey('snapshot-join'),
             onPressed: onJoin,
             style: FilledButton.styleFrom(
@@ -220,7 +220,8 @@ class _SnapshotBanner extends StatelessWidget {
               foregroundColor: c.onPrimary,
               visualDensity: VisualDensity.compact,
             ),
-            child: Text(context.tr('Join')),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(context.tr('Join')),
           ),
           IconButton(
             key: const ValueKey('snapshot-dismiss'),

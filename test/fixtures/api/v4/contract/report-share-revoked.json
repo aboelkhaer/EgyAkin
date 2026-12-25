@@ -7,6 +7,7 @@
         "status": "revoked",
         "audience": "doctor",
         "hide_name": true,
+        "consultations": false,
         "sent_to": null,
         "code": "140-7F3KQ9ZD",
         "episode": null,
