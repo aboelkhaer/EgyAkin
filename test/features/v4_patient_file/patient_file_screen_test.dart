@@ -268,7 +268,8 @@ void main() {
         closedBecause: 'You cannot open this patient.',
       ),
     );
-    expect(find.text('You cannot open this patient.'), findsOneWidget);
+    expect(find.text("You don't have access to this file."), findsOneWidget);
+    expect(find.text('Back to my patients'), findsOneWidget);
     expect(find.byKey(const ValueKey('patient-file-retry')), findsNothing);
   }, variant: _looks);
 
