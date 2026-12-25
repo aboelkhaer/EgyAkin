@@ -138,7 +138,7 @@ class _Body extends StatelessWidget {
             child: Text(label, style: type.small.copyWith(color: c.muted)),
           ),
           Expanded(
-            child: Text(value, style: type.small.copyWith(color: c.text)),
+            child: NLOwnText(value, style: type.small.copyWith(color: c.text)),
           ),
         ],
       ),

@@ -1058,7 +1058,7 @@ class OptionPill extends StatelessWidget {
               color: selected ? context.nlSelected.line : c.border,
             ),
           ),
-          child: Text(
+          child: NLOwnText(
             label,
             style: context.nlType.small.copyWith(
               color: selected ? context.nlSelected.line : c.text,

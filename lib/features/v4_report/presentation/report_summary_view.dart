@@ -9,7 +9,7 @@ import '../domain/report_document.dart';
 const _words = <String, (String, String)>{
   'title': ('Patient medical report', 'التقرير الطبي للمريض'),
   'patient': ('Patient', 'المريض'),
-  'agesex': ('Age / sex', 'السن / النوع'),
+  'agesex': ('Age / sex', 'العمر / الجنس'),
   'hospital': ('Hospital', 'المستشفى'),
   'doctor': ('Doctor', 'الطبيب'),
   'registry': ('Registry no.', 'رقم السجل'),
