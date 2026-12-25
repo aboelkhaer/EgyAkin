@@ -113,8 +113,12 @@ class LabTrendsView extends StatelessWidget {
                   ),
                 ],
               )
-            else
+            else ...[
+              // Before the chart: after a long stay the values run on for pages.
+              buttons,
+              const SizedBox(height: 12),
               _Chips(state: s),
+            ],
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -150,7 +154,6 @@ class LabTrendsView extends StatelessWidget {
               const SizedBox(height: 12),
               table,
             ],
-            if (!wide) ...[const SizedBox(height: 12), buttons],
             if (s.calculations.isNotEmpty) ...[
               const SizedBox(height: 12),
               calcs,

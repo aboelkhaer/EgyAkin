@@ -12,6 +12,11 @@ class Themes {
     constraints: BoxConstraints(minWidth: 280, maxWidth: 560),
   );
 
+  /// Beside the days, "الجمعة، 25 ديسمبر" is cut at the usual 32.
+  static const _datePickerTheme = DatePickerThemeData(
+    headerHeadlineStyle: TextStyle(fontSize: 24, height: 1.4),
+  );
+
   static PageTransitionsBuilder _framed(PageTransitionsBuilder inner) =>
       FramedPageTransitionsBuilder(inner, RouteLayout.maxWidthForRoute);
 
@@ -92,6 +97,7 @@ class Themes {
           ),
         ),
         dialogTheme: _dialogTheme,
+        datePickerTheme: _datePickerTheme,
         popupMenuTheme: NLMenuButton.themeFor(NewLookColors.light),
         pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(
@@ -170,6 +176,7 @@ class Themes {
           ),
         ),
         dialogTheme: _dialogTheme,
+        datePickerTheme: _datePickerTheme,
         popupMenuTheme: NLMenuButton.themeFor(NewLookColors.dark),
         pageTransitionsTheme: _pageTransitions,
         listTileTheme: const ListTileThemeData(

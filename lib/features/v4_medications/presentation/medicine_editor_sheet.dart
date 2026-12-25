@@ -999,6 +999,7 @@ class MedicineQuestion extends StatelessWidget {
       Row(
         children: [
           Expanded(
+            flex: 4,
             child: NLSecondaryButton(
               key: const ValueKey('med-ask-cancel'),
               icon: cancelIcon,
@@ -1008,6 +1009,8 @@ class MedicineQuestion extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
+            // "Save anyway" is long in Arabic, and was cut on a phone.
+            flex: 5,
             child: NLPrimaryButton(
               key: const ValueKey('med-ask-confirm'),
               icon: confirmIcon,

@@ -104,7 +104,9 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
 
   /// A lab is saved in a registry whose form asks for it.
   bool _fits(LabRow r) =>
-      !_asksEpisode || r.episodeIds.isEmpty || r.episodeIds.contains(_episodeId);
+      !_asksEpisode ||
+      r.episodeIds.isEmpty ||
+      r.episodeIds.contains(_episodeId);
 
   List<LabRow> get _shown => [
     for (final r in [...widget.labs, ..._added])
@@ -267,67 +269,81 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
     return LeaveGuard(
       unsaved: _filled.isNotEmpty,
       message: context.tr('The values you typed are not saved.'),
-      child: SingleChildScrollView(
+      child: Column(
         key: const ValueKey('day-readings-sheet'),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.title,
-              style: type.label.copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: c.text,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.title,
+                    style: type.label.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: c.text,
+                    ),
+                  ),
+                  if (widget.patientName case final name?)
+                    NLOwnText(
+                      name,
+                      key: const ValueKey('day-patient'),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  const SizedBox(height: 12),
+                  ReadingMomentFields(
+                    moment: _moment,
+                    enabled: !_saving,
+                    onChanged: (at) => setState(() => _moment = at),
+                  ),
+                  if (_asksEpisode) ...[
+                    const SizedBox(height: 12),
+                    NLFieldLabel(
+                      context.tr('Which episode is this reading for?'),
+                      required: true,
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                    for (final e in widget.episodes)
+                      ChoiceRow(
+                        key: ValueKey('day-episode-${e.id}'),
+                        title: e.name,
+                        selected: _episodeId == e.id,
+                        onTap: () => setState(() => _episodeId = e.id),
+                      ),
+                  ],
+                  const SizedBox(height: 16),
+                  Text(
+                    context.tr(
+                      'Fill in what you have. Empty boxes are not saved.',
+                    ),
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                  const SizedBox(height: 12),
+                  _boxes(),
+                  const SizedBox(height: 12),
+                  _moreLabs(context),
+                ],
               ),
             ),
-            if (widget.patientName case final name?)
-              NLOwnText(
-                name,
-                key: const ValueKey('day-patient'),
-                style: type.small.copyWith(color: c.muted),
-              ),
-            const SizedBox(height: 12),
-            ReadingMomentFields(
-              moment: _moment,
-              enabled: !_saving,
-              onChanged: (at) => setState(() => _moment = at),
-            ),
-            if (_asksEpisode) ...[
-              const SizedBox(height: 12),
-              NLFieldLabel(
-                context.tr('Which episode is this reading for?'),
-                required: true,
-                style: type.small.copyWith(color: c.muted),
-              ),
-              for (final e in widget.episodes)
-                ChoiceRow(
-                  key: ValueKey('day-episode-${e.id}'),
-                  title: e.name,
-                  selected: _episodeId == e.id,
-                  onTap: () => setState(() => _episodeId = e.id),
-                ),
-            ],
-            const SizedBox(height: 16),
-            Text(
-              context.tr('Fill in what you have. Empty boxes are not saved.'),
-              style: type.small.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: 12),
-            _boxes(),
-            const SizedBox(height: 12),
-            _moreLabs(context),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              NLNotice(
+          ),
+          // Always in sight: the list is long and often one value is typed.
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: NLNotice(
                 key: const ValueKey('day-error'),
                 text: _error!,
                 kind: NLNoticeKind.danger,
                 icon: Icons.error_outline_rounded,
               ),
-            ],
-            const SizedBox(height: 16),
-            NLPrimaryButton(
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: NLPrimaryButton(
               key: const ValueKey('day-save'),
               icon: Icons.check_rounded,
               label: _filled.isEmpty
@@ -344,8 +360,8 @@ class _DayReadingsSheetState extends State<DayReadingsSheet> {
                   ? null
                   : _save,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
