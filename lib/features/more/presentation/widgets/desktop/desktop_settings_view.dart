@@ -8,6 +8,7 @@ import 'package:egy_akin/features/web_tools/data/web_tool_models.dart';
 import 'package:egy_akin/features/web_tools/presentation/site_tools_loader.dart';
 
 import '../../../../../exports.dart';
+import '../searchable_permissions_dialog.dart' show plainPermission;
 
 /// Desktop Settings (the More page): the phone items in the same order,
 /// grouped in cards over two columns. General and Privacy and security on
@@ -743,7 +744,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
                     itemBuilder: (context, index) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: SelectableText(
-                        filtered[index],
+                        plainPermission(filtered[index]),
                         style: AppText.secondary.copyWith(color: t.ink),
                       ),
                     ),

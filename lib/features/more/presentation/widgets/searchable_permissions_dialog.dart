@@ -1,6 +1,12 @@
 import '../../../../exports.dart';
 import 'desktop/desktop_settings_view.dart';
 
+/// "view-all-patients" as words: "View all patients".
+String plainPermission(String name) {
+  final words = name.replaceAll(RegExp('[-_]+'), ' ').trim();
+  return words.isEmpty ? name : words[0].toUpperCase() + words.substring(1);
+}
+
 Future<void> showSearchablePermissionsDialog(
   BuildContext context, {
   required List<String> permissions,
@@ -128,7 +134,7 @@ class _SearchablePermissionsDialogState
                           separatorBuilder: (_, __) => SizedBox(height: 6.h),
                           itemBuilder: (context, index) {
                             return Text(
-                              '${index + 1}. ${filtered[index]}',
+                              '${index + 1}. ${plainPermission(filtered[index])}',
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 height: 1.35,

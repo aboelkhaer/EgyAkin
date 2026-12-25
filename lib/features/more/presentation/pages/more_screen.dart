@@ -59,8 +59,8 @@ class _MoreScreenState extends State<MoreScreen> {
       widget.homeDataModel.userType != 'normal';
 
   String _versionLabel(BuildContext context) {
-    final home = context.read<HomeCubit>();
-    return 'v${home.currentUserVersion} (${home.currentUserBuildNumber}-${ApiEndPoint.versioning}) ${ApiEndPoint.baseUrl == 'https://test.egyakin.com' ? 'T' : 'P'}';
+    final version = '${context.read<HomeCubit>().currentUserVersion}';
+    return context.tr('Version {n}').replaceAll('{n}', version);
   }
 
   void _openCalculators() => HomeActions.openCalculators(
@@ -571,21 +571,6 @@ class _MoreScreenState extends State<MoreScreen> {
                           );
                         },
                       ),
-                      BlocBuilder<MoreCubit, MoreState>(
-                        builder: (context, state) {
-                          return state.maybeWhen(
-                            orElse: () => const SizedBox.shrink(),
-                            loaded: () => widget.homeDataModel.role == 'Admin'
-                                ? SelectableText(
-                                    cubit.fcmToken,
-                                    style: const TextStyle(
-                                      color: Colors.transparent,
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                          );
-                        },
-                      ),
                       PermissionGuard(
                         permission: AppPermissions
                             .viewClearUpdateMessageButtonInMore,
@@ -607,6 +592,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                 child: _AdminActionButton(
                                   isDark: isDark,
                                   primary: primary,
+                                  icon: Icons.restart_alt_rounded,
                                   label: context.tr(AppStrings
                                       .clearUpdateMessageToShowItAgain),
                                   onTap: () => _clearUpdateFlag(context),
@@ -630,6 +616,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                 child: _AdminActionButton(
                                   isDark: isDark,
                                   primary: primary,
+                                  icon: Icons.admin_panel_settings_outlined,
                                   label: context.tr(
                                     AppStrings.showCurrentUserPermissions,
                                   ),
@@ -931,7 +918,7 @@ class _ThemeTile extends StatelessWidget {
               isDark: isDark,
               iconBg: const Color(0xFFD2566A),
               icon: dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-              title: dark ? context.tr('Dark Mode') : context.tr('Light Mode'),
+              title: context.tr('Dark Mode'),
               subtitle: context.tr(AppStrings.appearance),
               trailing: Transform.scale(
                 scale: 0.7,
@@ -957,10 +944,12 @@ class _ThemeTile extends StatelessWidget {
 class _AdminActionButton extends StatelessWidget {
   final bool isDark;
   final Color primary;
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   const _AdminActionButton({
+    required this.icon,
     required this.isDark,
     required this.primary,
     required this.label,
@@ -977,7 +966,12 @@ class _AdminActionButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10.r),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-          child: Text(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: Colors.white),
+              const SizedBox(width: 6),
+              Flexible(child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -985,6 +979,8 @@ class _AdminActionButton extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
+          )),
+            ],
           ),
         ),
       ),
