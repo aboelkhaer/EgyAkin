@@ -2781,6 +2781,7 @@
   "To {name}": "إلى {name}",
   "Made by {name}": "أنشأه {name}",
   "without the patient's name": "بدون اسم المريض",
+  "with the consultations": "مع الاستشارات",
   "Couldn't load the links.": "تعذر تحميل الروابط.",
   "Works": "يعمل",
   "Expired": "انتهت صلاحيته",

@@ -215,6 +215,7 @@ class _LinkRow extends StatelessWidget {
       context.tr(link.forPatient ? 'For the patient' : 'For a doctor'),
       ?link.episodeName,
       if (link.nameHidden) context.tr("without the patient's name"),
+      if (link.withConsultations) context.tr('with the consultations'),
     ].join(' · '),
   ];
 

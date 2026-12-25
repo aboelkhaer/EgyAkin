@@ -22,6 +22,7 @@ class ReportLink {
     this.copied = false,
     this.forPatient = false,
     this.nameHidden = false,
+    this.withConsultations = false,
     this.sentTo,
     this.code,
     this.episodeName,
@@ -43,6 +44,9 @@ class ReportLink {
 
   /// The patient's name is not in what it opens.
   final bool nameHidden;
+
+  /// The consultations and their answers are in what it opens.
+  final bool withConsultations;
 
   /// The name its sender gave it, to know it by.
   final String? sentTo;
@@ -72,6 +76,7 @@ class ReportLink {
       copied: json['channel'] == 'copy',
       forPatient: json['audience'] == 'patient',
       nameHidden: json['hide_name'] == true,
+      withConsultations: json['consultations'] == true,
       sentTo: _text(json['sent_to']),
       code: _text(json['code']),
       episodeName: _name(json['episode']),

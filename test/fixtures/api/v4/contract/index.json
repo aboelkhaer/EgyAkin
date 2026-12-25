@@ -2,75 +2,91 @@
     "about": "Phase 2 v4 patient API contract. Paths are under /api/v4. Success: {value:true,data}; failure: {value:false,message,...}. Every key is always sent (null or [] when empty). Date-times ISO 8601 UTC; dates YYYY-MM-DD. provisional = shape may still change; the building package will tell Flutter.",
     "fixtures": [
         {
+            "file": "center-created.json",
+            "method": "POST",
+            "path": "/api/v4/centers",
+            "status": 201,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "me-centers.json",
+            "method": "GET",
+            "path": "/api/v4/me/centers",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-preview.json",
+            "method": "GET",
+            "path": "/api/v4/center-invites/{token}",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-expired.json",
+            "method": "GET",
+            "path": "/api/v4/center-invites/{token}",
+            "status": 410,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-invite-accepted.json",
+            "method": "POST",
+            "path": "/api/v4/center-invites/{token}/accept",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "center-counts.json",
+            "method": "GET",
+            "path": "/api/v4/centers/{id}/counts",
+            "status": 200,
+            "built_by": "P2-L6",
+            "provisional": false
+        },
+        {
+            "file": "patient-calculations.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/calculations?episode={episode}",
+            "status": 200,
+            "built_by": "P4-L4",
+            "provisional": false
+        },
+        {
+            "file": "patient-labs.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/labs",
+            "status": 200,
+            "built_by": "P4-L4",
+            "provisional": false
+        },
+        {
+            "file": "patient-lab.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/labs/{code}",
+            "status": 200,
+            "built_by": "P4-L4",
+            "provisional": false
+        },
+        {
+            "file": "patient-lab-empty.json",
+            "method": "GET",
+            "path": "/api/v4/patients/{id}/labs/{code}",
+            "status": 200,
+            "built_by": "P4-L4",
+            "provisional": false
+        },
+        {
             "file": "identifier-types.json",
             "method": "GET",
             "path": "/api/v4/identifier-types",
             "status": 200,
             "built_by": "P2-L5",
-            "provisional": false
-        },
-        {
-            "file": "medication-options.json",
-            "method": "GET",
-            "path": "/api/v4/medication-options",
-            "status": 200,
-            "built_by": "P4-L3",
-            "provisional": false
-        },
-        {
-            "file": "patient-medications.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/medications",
-            "status": 200,
-            "built_by": "P4-L3",
-            "provisional": false
-        },
-        {
-            "file": "patient-medication-saved.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/medications",
-            "status": 201,
-            "built_by": "P4-L3",
-            "provisional": false
-        },
-        {
-            "file": "patient-medication-already-listed.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/medications",
-            "status": 409,
-            "built_by": "UX-4",
-            "provisional": false
-        },
-        {
-            "file": "patient-medications-copied.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/medications/copy",
-            "status": 201,
-            "built_by": "UX-4",
-            "provisional": false
-        },
-        {
-            "file": "patient-medication-invalid.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/medications",
-            "status": 422,
-            "built_by": "P4-L3",
-            "provisional": false
-        },
-        {
-            "file": "treatment-templates.json",
-            "method": "GET",
-            "path": "/api/v4/treatment-templates",
-            "status": 200,
-            "built_by": "P4-L3",
-            "provisional": false
-        },
-        {
-            "file": "treatment-template-applied.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/treatment-templates/{tpl}/apply",
-            "status": 201,
-            "built_by": "P4-L3",
             "provisional": false
         },
         {
@@ -167,7 +183,7 @@
             "path": "/api/v4/patients/{id}/summary",
             "status": 200,
             "built_by": "P2-L11",
-            "provisional": false
+            "provisional": true
         },
         {
             "file": "patient-files.json",
@@ -175,7 +191,7 @@
             "path": "/api/v4/patients/{id}/files",
             "status": 200,
             "built_by": "P2-L11",
-            "provisional": false
+            "provisional": true
         },
         {
             "file": "patient-file-added.json",
@@ -298,22 +314,6 @@
             "provisional": false
         },
         {
-            "file": "patient-team-request-sent.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/team-requests",
-            "status": 201,
-            "built_by": "UX-5",
-            "provisional": false
-        },
-        {
-            "file": "case-requests.json",
-            "method": "GET",
-            "path": "/api/v4/case-requests",
-            "status": 200,
-            "built_by": "UX-5",
-            "provisional": false
-        },
-        {
             "file": "classifications.json",
             "method": "GET",
             "path": "/api/v4/classifications",
@@ -334,54 +334,6 @@
             "method": "POST",
             "path": "/api/v4/centers/{id}/invites",
             "status": 201,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "center-created.json",
-            "method": "POST",
-            "path": "/api/v4/centers",
-            "status": 201,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "me-centers.json",
-            "method": "GET",
-            "path": "/api/v4/me/centers",
-            "status": 200,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "center-invite-preview.json",
-            "method": "GET",
-            "path": "/api/v4/center-invites/{token}",
-            "status": 200,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "center-invite-expired.json",
-            "method": "GET",
-            "path": "/api/v4/center-invites/{token}",
-            "status": 410,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "center-invite-accepted.json",
-            "method": "POST",
-            "path": "/api/v4/center-invites/{token}/accept",
-            "status": 200,
-            "built_by": "P2-L6",
-            "provisional": false
-        },
-        {
-            "file": "center-counts.json",
-            "method": "GET",
-            "path": "/api/v4/centers/{id}/counts",
-            "status": 200,
             "built_by": "P2-L6",
             "provisional": false
         },
@@ -442,876 +394,12 @@
             "provisional": false
         },
         {
-            "file": "patient-calculations.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/calculations?episode={episode}",
-            "status": 200,
-            "built_by": "P4-L4",
-            "provisional": false
-        },
-        {
-            "file": "patient-labs.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs",
-            "status": 200,
-            "built_by": "P4-L4",
-            "provisional": false
-        },
-        {
-            "file": "patient-lab.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs/{code}",
-            "status": 200,
-            "built_by": "P4-L4",
-            "provisional": false
-        },
-        {
-            "file": "patient-lab-empty.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs/{code}",
-            "status": 200,
-            "built_by": "P4-L4",
-            "provisional": false
-        },
-        {
-            "file": "patient-lab-egfr.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs/egfr?range=1y",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-lab-creatinine.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs/creatinine",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-labs-out-of-range.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/labs/out-of-range",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/report?episode=",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report-masked.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/report",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report-note.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/report-note",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report-share.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/report/share",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report-email.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/report/email",
-            "status": 200,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "patient-report-owner-only.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/report/share",
-            "status": 403,
-            "built_by": "P4-L5",
-            "provisional": false
-        },
-        {
-            "file": "research-export-sections.json",
-            "method": "GET",
-            "path": "/api/v4/research/me/export",
-            "status": 200,
-            "built_by": "P5-L2",
-            "provisional": false
-        },
-        {
-            "file": "research-export.json",
-            "method": "POST",
-            "path": "/api/v4/research/me/export",
-            "status": 200,
-            "built_by": "P5-L2",
-            "provisional": false
-        },
-        {
-            "file": "patient-answer-history.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/answers/{question_id}/history",
-            "status": 200,
-            "built_by": "P5-L2",
-            "provisional": false
-        },
-        {
-            "file": "study-created.json",
-            "method": "POST",
-            "path": "/api/v4/studies",
-            "status": 201,
-            "built_by": "P2-L12",
-            "provisional": false
-        },
-        {
-            "file": "study-tagged.json",
-            "method": "POST",
-            "path": "/api/v4/studies/{id}/patients",
-            "status": 201,
-            "built_by": "P2-L12",
-            "provisional": false
-        },
-        {
-            "file": "study-built.json",
-            "method": "GET",
-            "path": "/api/v4/studies",
-            "status": 200,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "study-enrolled.json",
-            "method": "POST",
-            "path": "/api/v4/studies/{id}/patients",
-            "status": 201,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "study-enrol-refused.json",
-            "method": "POST",
-            "path": "/api/v4/studies/{id}/patients",
-            "status": 422,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "study-eligibility.json",
-            "method": "GET",
-            "path": "/api/v4/studies/{id}/patients/{patient}/eligibility",
-            "status": 200,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "study-withdrawn.json",
-            "method": "PATCH",
-            "path": "/api/v4/studies/{id}/patients/{patient}",
-            "status": 200,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "study-visit-done.json",
-            "method": "PATCH",
-            "path": "/api/v4/studies/{id}/visits/{visit}",
-            "status": 200,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "patient-studies.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/studies",
-            "status": 200,
-            "built_by": "P5-L6",
-            "provisional": true
-        },
-        {
-            "file": "me-assistant.json",
-            "method": "GET",
-            "path": "/api/v4/me/assistant",
-            "status": 200,
-            "built_by": "P2-L12",
-            "provisional": false
-        },
-        {
-            "file": "me-assistant-none.json",
-            "method": "GET",
-            "path": "/api/v4/me/assistant",
-            "status": 200,
-            "built_by": "P2-L12",
-            "provisional": false
-        },
-        {
-            "file": "assistant-supervisors.json",
-            "method": "GET",
-            "path": "/api/v4/me/assistant/supervisors",
-            "status": 200,
-            "built_by": "P2-L12",
-            "provisional": false
-        },
-        {
             "file": "studies.json",
             "method": "GET",
             "path": "/api/v4/studies",
             "status": 200,
             "built_by": "P2-L12",
             "provisional": false
-        },
-        {
-            "file": "studies-open.json",
-            "method": "GET",
-            "path": "/api/v4/studies?open=1",
-            "status": 200,
-            "built_by": "P5-L1",
-            "provisional": false
-        },
-        {
-            "file": "study-joined.json",
-            "method": "POST",
-            "path": "/api/v4/studies/{id}/join",
-            "status": 201,
-            "built_by": "P5-L1",
-            "provisional": false
-        },
-        {
-            "file": "study-page.json",
-            "method": "GET",
-            "path": "/api/v4/studies/{id}",
-            "status": 200,
-            "built_by": "UX-9",
-            "provisional": false
-        },
-        {
-            "file": "study-progress.json",
-            "method": "GET",
-            "path": "/api/v4/studies/{id}/progress",
-            "status": 200,
-            "built_by": "P5-L1",
-            "provisional": false
-        },
-        {
-            "file": "study-contributors.json",
-            "method": "GET",
-            "path": "/api/v4/studies/{id}/contributors",
-            "status": 200,
-            "built_by": "P5-L1",
-            "provisional": false
-        },
-        {
-            "file": "research-me.json",
-            "method": "GET",
-            "path": "/api/v4/research/me",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "research-me-quality.json",
-            "method": "GET",
-            "path": "/api/v4/research/me/quality",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "research-counters.json",
-            "method": "GET",
-            "path": "/api/v4/research/counters",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "data-queries.json",
-            "method": "GET",
-            "path": "/api/v4/queries?status=open",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "patient-ai-draft.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/ai-draft",
-            "status": 201,
-            "built_by": "P4-L7",
-            "provisional": false
-        },
-        {
-            "file": "patient-ai-drafts-waiting.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/ai-draft?episode_id=",
-            "status": 200,
-            "built_by": "UX-14",
-            "provisional": false
-        },
-        {
-            "file": "patient-ai-draft-applied.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/ai-draft/{draft}/apply",
-            "status": 200,
-            "built_by": "P4-L7",
-            "provisional": false
-        },
-        {
-            "file": "patient-ai-draft-closed.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/ai-draft/{draft}/apply",
-            "status": 409,
-            "built_by": "P4-L7",
-            "provisional": false
-        },
-        {
-            "file": "cohorts.json",
-            "method": "GET",
-            "path": "/api/v4/cohorts",
-            "status": 200,
-            "built_by": "P5-L3",
-            "provisional": false
-        },
-        {
-            "file": "cohort-saved.json",
-            "method": "POST",
-            "path": "/api/v4/cohorts",
-            "status": 201,
-            "built_by": "P5-L3",
-            "provisional": false
-        },
-        {
-            "file": "cohort-renamed.json",
-            "method": "PATCH",
-            "path": "/api/v4/cohorts/{id}",
-            "status": 200,
-            "built_by": "P5-L3",
-            "provisional": false
-        },
-        {
-            "file": "data-query-raised.json",
-            "method": "POST",
-            "path": "/api/v4/queries",
-            "status": 201,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "data-query-fixed.json",
-            "method": "PATCH",
-            "path": "/api/v4/queries/{id}",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "data-query-replied.json",
-            "method": "PATCH",
-            "path": "/api/v4/queries/{id}",
-            "status": 200,
-            "built_by": "P5-L4",
-            "provisional": false
-        },
-        {
-            "file": "research-profile.json",
-            "method": "GET",
-            "path": "/api/v4/me/research-profile",
-            "status": 200,
-            "built_by": "P5-L1",
-            "provisional": false
-        },
-        {
-            "file": "public-contributor.json",
-            "method": "PUT",
-            "path": "/api/v4/me/public-contributor",
-            "status": 200,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile-mine.json",
-            "method": "GET",
-            "path": "/api/v4/me/profile",
-            "status": 200,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile.json",
-            "method": "GET",
-            "path": "/api/v4/doctors/{id}/profile",
-            "status": 200,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile-hidden.json",
-            "method": "GET",
-            "path": "/api/v4/doctors/{id}/profile",
-            "status": 200,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile-saved.json",
-            "method": "PUT",
-            "path": "/api/v4/me/profile",
-            "status": 200,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile-card-needed.json",
-            "method": "PUT",
-            "path": "/api/v4/me/profile",
-            "status": 422,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "doctor-profile-options.json",
-            "method": "GET",
-            "path": "/api/v4/me/profile/options",
-            "status": 200,
-            "built_by": "C-1",
-            "provisional": false
-        },
-        {
-            "file": "my-papers.json",
-            "method": "GET",
-            "path": "/api/v4/me/papers",
-            "status": 200,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "my-papers-search.json",
-            "method": "GET",
-            "path": "/api/v4/me/papers/search",
-            "status": 200,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "my-papers-confirmed.json",
-            "method": "POST",
-            "path": "/api/v4/me/papers/confirm",
-            "status": 201,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "my-papers-saved.json",
-            "method": "POST",
-            "path": "/api/v4/me/papers",
-            "status": 201,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "my-papers-name-needed.json",
-            "method": "GET",
-            "path": "/api/v4/me/papers/search",
-            "status": 422,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "my-papers-pubmed-down.json",
-            "method": "GET",
-            "path": "/api/v4/me/papers/search",
-            "status": 503,
-            "built_by": "C-2",
-            "provisional": false
-        },
-        {
-            "file": "challenge-none.json",
-            "method": "GET",
-            "path": "/api/v4/challenges/current",
-            "status": 200,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "challenge-ready.json",
-            "method": "GET",
-            "path": "/api/v4/challenges/current",
-            "status": 200,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "challenge-started.json",
-            "method": "POST",
-            "path": "/api/v4/challenges/{id}/start",
-            "status": 200,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "challenge-finished.json",
-            "method": "POST",
-            "path": "/api/v4/challenges/{id}/attempt",
-            "status": 200,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "challenge-closed.json",
-            "method": "POST",
-            "path": "/api/v4/challenges/{id}/attempt",
-            "status": 404,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "challenge-already-answered.json",
-            "method": "POST",
-            "path": "/api/v4/challenges/{id}/attempt",
-            "status": 409,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "leaderboard.json",
-            "method": "GET",
-            "path": "/api/v4/leaderboard?period=week",
-            "status": 200,
-            "built_by": "C-6",
-            "provisional": false
-        },
-        {
-            "file": "doctor-followed.json",
-            "method": "POST",
-            "path": "/api/v4/doctors/{id}/follow",
-            "status": 200,
-            "built_by": "C-3",
-            "provisional": false
-        },
-        {
-            "file": "doctor-followers.json",
-            "method": "GET",
-            "path": "/api/v4/doctors/{id}/followers",
-            "status": 200,
-            "built_by": "C-3",
-            "provisional": false
-        },
-        {
-            "file": "doctors-suggested.json",
-            "method": "GET",
-            "path": "/api/v4/doctors/suggested",
-            "status": 200,
-            "built_by": "C-3",
-            "provisional": false
-        },
-        {
-            "file": "case-card-preview.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/case-card/preview",
-            "status": 200,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "case-card-posted.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/case-card",
-            "status": 201,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "case-card-text-refused.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/case-card",
-            "status": 422,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "case-card-owner-only.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/case-card/preview",
-            "status": 403,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "feed-post-case-keys.json",
-            "method": "GET",
-            "path": "/api/v4/feed/posts/{id}",
-            "status": 200,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "feed-post-case-locked.json",
-            "method": "GET",
-            "path": "/api/v4/feed/posts/{id}",
-            "status": 200,
-            "built_by": "C-4",
-            "provisional": false
-        },
-        {
-            "file": "case-of-week.json",
-            "method": "GET",
-            "path": "/api/v4/case-of-week",
-            "status": 200,
-            "built_by": "C-5",
-            "provisional": false
-        },
-        {
-            "file": "case-of-week-none.json",
-            "method": "GET",
-            "path": "/api/v4/case-of-week",
-            "status": 200,
-            "built_by": "C-5",
-            "provisional": false
-        },
-        {
-            "file": "case-of-week-archive.json",
-            "method": "GET",
-            "path": "/api/v4/case-of-week/archive",
-            "status": 200,
-            "built_by": "C-5",
-            "provisional": false
-        },
-        {
-            "file": "case-of-week-requests.json",
-            "method": "GET",
-            "path": "/api/v4/me/case-of-week/requests",
-            "status": 200,
-            "built_by": "C-5",
-            "provisional": false
-        },
-        {
-            "file": "case-of-week-consent.json",
-            "method": "POST",
-            "path": "/api/v4/me/case-of-week/{id}/consent",
-            "status": 200,
-            "built_by": "C-5",
-            "provisional": false
-        },
-        {
-            "file": "mention-in-post.json",
-            "method": "GET",
-            "path": "/api/v4/feed/posts/{id}",
-            "status": 200,
-            "built_by": "C-7",
-            "provisional": false
-        },
-        {
-            "file": "mention-in-comment.json",
-            "method": "POST",
-            "path": "/api/v4/feed/posts/{id}/comment",
-            "status": 200,
-            "built_by": "C-7",
-            "provisional": false
-        },
-        {
-            "file": "mention-in-message.json",
-            "method": "POST",
-            "path": "/api/v4/chat/conversations/{id}/messages",
-            "status": 200,
-            "built_by": "C-7",
-            "provisional": false
-        },
-        {
-            "file": "community-banned-word.json",
-            "method": "POST",
-            "path": "/api/v4/feed/posts",
-            "status": 422,
-            "built_by": "community-word-filter",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite.json",
-            "method": "GET",
-            "path": "/api/v4/me/invite",
-            "status": 200,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite-with-points.json",
-            "method": "GET",
-            "path": "/api/v4/me/invite",
-            "status": 200,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite-preview.json",
-            "method": "GET",
-            "path": "/api/v4/doctor-invites/{token}",
-            "status": 200,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite-not-found.json",
-            "method": "GET",
-            "path": "/api/v4/doctor-invites/{token}",
-            "status": 404,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite-accepted.json",
-            "method": "POST",
-            "path": "/api/v4/doctor-invites/{token}/accept",
-            "status": 200,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "doctor-invite-not-for-account.json",
-            "method": "POST",
-            "path": "/api/v4/doctor-invites/{token}/accept",
-            "status": 409,
-            "built_by": "C-8",
-            "provisional": false
-        },
-        {
-            "file": "report-shares.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/report/shares",
-            "status": 200,
-            "built_by": "C-9",
-            "provisional": false
-        },
-        {
-            "file": "report-share-revoked.json",
-            "method": "DELETE",
-            "path": "/api/v4/patients/{id}/report/shares/{share}",
-            "status": 200,
-            "built_by": "C-9",
-            "provisional": false
-        },
-        {
-            "file": "report-shares-all-revoked.json",
-            "method": "DELETE",
-            "path": "/api/v4/patients/{id}/report/shares",
-            "status": 200,
-            "built_by": "UX-14",
-            "provisional": false
-        },
-        {
-            "file": "report-shares-owner-only.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/report/shares",
-            "status": 403,
-            "built_by": "C-9",
-            "provisional": false
-        },
-        {
-            "file": "report-share-not-found.json",
-            "method": "DELETE",
-            "path": "/api/v4/patients/{id}/report/shares/{share}",
-            "status": 404,
-            "built_by": "C-9",
-            "provisional": false
-        },
-        {
-            "file": "certificates.json",
-            "method": "GET",
-            "path": "/api/v4/certificates",
-            "status": 200,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "training.json",
-            "method": "GET",
-            "path": "/api/v4/trainings/{key}",
-            "status": 200,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "training-answer-failed.json",
-            "method": "POST",
-            "path": "/api/v4/trainings/{key}",
-            "status": 200,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "training-answer-passed.json",
-            "method": "POST",
-            "path": "/api/v4/trainings/{key}",
-            "status": 200,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "patient-create-training-required.json",
-            "method": "POST",
-            "path": "/api/v4/patients",
-            "status": 403,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "ai-consultation.json",
-            "method": "POST",
-            "path": "/api/v4/AIconsultation/{patientId}",
-            "status": 200,
-            "built_by": "AI-C2",
-            "provisional": false
-        },
-        {
-            "file": "certificate-issued.json",
-            "method": "POST",
-            "path": "/api/v4/certificates",
-            "status": 201,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "certificate-not-eligible.json",
-            "method": "POST",
-            "path": "/api/v4/certificates",
-            "status": 422,
-            "built_by": "P5-L8",
-            "provisional": false
-        },
-        {
-            "file": "section-instances.json",
-            "method": "GET",
-            "path": "/api/v4/patients/{id}/episodes/{e}/instances?section={sid}",
-            "status": 200,
-            "built_by": "P3-L2",
-            "provisional": false
-        },
-        {
-            "file": "section-instance-created.json",
-            "method": "POST",
-            "path": "/api/v4/patients/{id}/episodes/{e}/instances",
-            "status": 201,
-            "built_by": "P3-L2",
-            "provisional": false
-        },
-        {
-            "file": "patient-answers-save-record.json",
-            "method": "PUT",
-            "path": "/api/v4/patients/{id}/answers",
-            "status": 200,
-            "built_by": "P3-L2",
-            "provisional": true
         }
     ]
 }

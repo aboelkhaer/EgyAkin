@@ -110,8 +110,9 @@ class ConsultationNumbers {
 
   bool get isEmpty => numbers.isEmpty && medicines.isEmpty;
 
-  static List<String> _strings(dynamic raw) =>
-      raw is List ? [for (final v in raw) ?_str(v)] : const [];
+  static List<String> _strings(dynamic raw) => raw is List
+      ? [for (final v in raw) _str(v)].whereType<String>().toList()
+      : const [];
 
   static ConsultationNumbers? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -130,8 +131,7 @@ class ConsultationNumbers {
     );
   }
 
-  static Map<String, dynamic>? toJsonOrNull(ConsultationNumbers? n) =>
-      n == null
+  static Map<String, dynamic>? toJsonOrNull(ConsultationNumbers? n) => n == null
       ? null
       : {
           'age': n.age,
