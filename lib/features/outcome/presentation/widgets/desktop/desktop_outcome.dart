@@ -189,12 +189,14 @@ class DesktopOutcomeFooter extends StatelessWidget {
         children: [
           AppButton.secondary(
             label: context.tr(AppStrings.cancel),
+            icon: Icons.close_rounded,
             onPressed: isLoading ? null : onCancel,
           ),
           const SizedBox(width: 10),
           AppButton(
             key: const ValueKey('outcome-submit'),
             label: context.tr(AppStrings.submitOutcome),
+            icon: Icons.assignment_turned_in_outlined,
             isLoading: isLoading,
             onPressed: isLoading ? null : onSubmit,
           ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,7 +50,7 @@ String _daysLeftText(BuildContext context, int? days) => days == null
     ? ''
     : days == 1
     ? context.tr('1 day left.')
-    : context.tr('{n} days left.').replaceAll('{n}', '$days');
+    : context.trCount('{n} days left.', days);
 
 /// Home: the "Join the study" banner for open snapshot studies not joined
 /// yet, and a progress card per joined one (spec 5.1). Shows nothing
@@ -347,7 +348,7 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
             row(
               Icons.flag_outlined,
               context.tr('Target'),
-              context.tr('{n} cases').replaceAll('{n}', '${s.targetN}'),
+              context.trCount('{n} cases', s.targetN!),
             ),
           if (s.extraQuestions > 0)
             row(
@@ -374,6 +375,7 @@ class _JoinStudySheetState extends State<JoinStudySheet> {
           NLPrimaryButton(
             key: const ValueKey('join-study-confirm'),
             label: context.tr('Join'),
+            icon: Icons.group_add_outlined,
             loading: _joining,
             onPressed: _joining ? null : _join,
           ),

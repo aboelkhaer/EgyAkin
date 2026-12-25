@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -500,15 +501,10 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                                 AppStrings.oneReplyCount,
                                               )
                                             else if (replies.isNotEmpty)
-                                              context
-                                                  .tr(
-                                                    AppStrings
-                                                        .repliesCountLabel,
-                                                  )
-                                                  .replaceAll(
-                                                    '{count}',
-                                                    '${replies.length}',
-                                                  ),
+                                              context.trCount(
+                                                AppStrings.repliesCountLabel,
+                                                replies.length,
+                                              ),
                                             TimeAgoService.instance
                                                 .formatTimeAgoFromString(
                                               commentModel.createdAt

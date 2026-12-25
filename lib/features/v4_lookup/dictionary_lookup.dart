@@ -176,6 +176,7 @@ class DictionaryLookupSheet extends StatelessWidget {
                 NLSecondaryButton(
                   key: const ValueKey('lookup-retry'),
                   label: context.tr('Retry'),
+                  icon: Icons.refresh_rounded,
                   onPressed: cubit.retry,
                 ),
               ] else if (s.status == LookupStatus.done && items.isEmpty)

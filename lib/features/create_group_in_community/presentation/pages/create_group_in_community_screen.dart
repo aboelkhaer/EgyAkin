@@ -832,13 +832,18 @@ class _CreateGroupInCommunityScreenState
                                         ),
                                       ],
                                     )
-                                  : Text(
-                                      widget.isCreateNewGroup
-                                          ? context.tr(AppStrings.create)
-                                          : context.tr(AppStrings.update),
-                                      style: TextStyle(
-                                        fontSize: 14.sp,
-                                        fontWeight: FontWeight.w700,
+                                  : NLIconLabel(
+                                      icon: widget.isCreateNewGroup
+                                          ? Icons.group_add_outlined
+                                          : Icons.check_rounded,
+                                      child: Text(
+                                        widget.isCreateNewGroup
+                                            ? context.tr(AppStrings.create)
+                                            : context.tr(AppStrings.update),
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                             ),

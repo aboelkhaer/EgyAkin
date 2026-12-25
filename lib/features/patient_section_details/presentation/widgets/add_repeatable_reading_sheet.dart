@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/smart_number_field.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -496,14 +497,14 @@ class _SheetHeader extends StatelessWidget {
         children: [
           TextButton(
             onPressed: onCancel,
-            child: Text(
+            child: NLIconLabel(icon: Icons.close_rounded, child: Text(
               context.tr(AppStrings.cancel),
               style: TextStyle(
                 color: AppColors.brand(context),
                 fontWeight: FontWeight.w600,
                 fontSize: 13.sp,
               ),
-            ),
+            )),
           ),
           Expanded(
             child: Text(
@@ -517,7 +518,7 @@ class _SheetHeader extends StatelessWidget {
           ),
           TextButton(
             onPressed: onSave,
-            child: Text(
+            child: NLIconLabel(icon: Icons.check_rounded, child: Text(
               context.tr(AppStrings.save),
               style: TextStyle(
                 color: canSave
@@ -526,7 +527,7 @@ class _SheetHeader extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 fontSize: 13.sp,
               ),
-            ),
+            )),
           ),
         ],
       ),

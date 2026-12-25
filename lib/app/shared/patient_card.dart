@@ -392,6 +392,7 @@ class PatientCard extends StatelessWidget {
                                               onPressed: onOutcomeTap,
                                               title: context
                                                   .tr(AppStrings.outcome),
+                                              icon: Icons.assignment_turned_in_outlined,
                                             )
                                           // TextButton(
                                           //     onPressed: onOutcomeTap,
@@ -406,6 +407,7 @@ class PatientCard extends StatelessWidget {
                                               onPressed: onOutcomeTap,
                                               title: context
                                                   .tr(AppStrings.outcome),
+                                              icon: Icons.assignment_turned_in_outlined,
                                               isDisable: !submitStatus,
                                               // isDisable:
                                               //     isOutcomeStatus && !submitStatus ? false : true,
@@ -421,6 +423,7 @@ class PatientCard extends StatelessWidget {
                                         onPressed: onAddCommentTap,
                                         title:
                                             context.tr(AppStrings.addComment),
+                                        icon: Icons.add_comment_outlined,
                                       ),
                                     ),
                                   ),

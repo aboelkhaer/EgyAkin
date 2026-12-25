@@ -100,6 +100,7 @@ class _PastCasesPageState extends State<PastCasesPage> {
             NLSecondaryButton(
               key: const ValueKey('past-cases-more'),
               label: context.tr('Show more'),
+              icon: Icons.expand_more_rounded,
               onPressed: () => _load(next),
             ),
         ],

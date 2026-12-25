@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -501,7 +502,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            child: Text(context.tr(AppStrings.loadMore)),
+                            child: NLIconLabel(icon: Icons.expand_more_rounded, child: Text(context.tr(AppStrings.loadMore))),
                           ),
                   ),
                 );

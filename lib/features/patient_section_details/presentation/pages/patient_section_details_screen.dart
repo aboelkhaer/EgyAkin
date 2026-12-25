@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
@@ -343,14 +344,14 @@ class _PatientSectionDetailsScreenState
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                   ),
-                                  child: Text(
+                                  child: NLIconLabel(icon: Icons.add_rounded, child: Text(
                                     context.tr(AppStrings.addRecommendation),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.w600,
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ),
                               const SizedBox(height: 24),

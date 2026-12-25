@@ -102,6 +102,7 @@ class DesktopScoreHistory extends StatelessWidget {
                         child: Center(
                           child: AppButton.tinted(
                             label: context.tr(AppStrings.loadMore),
+                            icon: Icons.expand_more_rounded,
                             size: AppButtonSize.small,
                             isLoading: isSeeMore,
                             onPressed: onLoadMore,

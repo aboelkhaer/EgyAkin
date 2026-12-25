@@ -282,6 +282,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
           builder: (context, _, _) => NLPrimaryButton(
             key: const ValueKey('share-case-next'),
             label: context.tr('Next: read and post'),
+            icon: Icons.arrow_forward_rounded,
             loading: state.busy,
             missing: _missingText(context),
             onMissing: _showMissing,
@@ -437,6 +438,7 @@ class _ShareCasePageState extends State<ShareCasePage> {
                 NLLink(
                   key: ValueKey('add-back-$key'),
                   label: context.tr('Add back'),
+                  icon: Icons.add_rounded,
                   onTap: () {
                     if (!state.busy && !state.posting) {
                       unawaited(_cubit.addBack(key));

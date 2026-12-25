@@ -700,6 +700,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       actions: [
         AppButton.secondary(
           label: context.tr(AppStrings.close),
+          icon: Icons.close_rounded,
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],

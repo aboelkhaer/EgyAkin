@@ -55,6 +55,7 @@ class DesktopPollForm extends StatelessWidget {
         actions: [
           AppButton.secondary(
             label: context.tr(AppStrings.cancel),
+            icon: Icons.close_rounded,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           ListenableBuilder(
@@ -64,6 +65,7 @@ class DesktopPollForm extends StatelessWidget {
               label: context.tr(
                 isEditing ? AppStrings.save : AppStrings.createPoll,
               ),
+              icon: isEditing ? Icons.check_rounded : Icons.poll_outlined,
               onPressed: _missing(context).isEmpty ? onSubmit : null,
             ),
           ),

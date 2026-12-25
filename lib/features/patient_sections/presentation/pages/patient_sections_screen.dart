@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'dart:ui' as ui;
 
@@ -161,12 +162,12 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(
+                child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                   context.tr(AppStrings.cancel),
                   style: TextStyle(
                     color: isDark ? AppColors.darkDescription : Colors.black54,
                   ),
-                ),
+                )),
               ),
               TextButton(
                 onPressed: () async {
@@ -189,13 +190,13 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                     },
                   );
                 },
-                child: Text(
+                child: NLIconLabel(icon: Icons.open_in_new_rounded, child: Text(
                   context.tr(AppStrings.open),
                   style: TextStyle(
                     color: AppColors.brand(context),
                     fontWeight: FontWeight.w600,
                   ),
-                ),
+                )),
               ),
             ],
           );

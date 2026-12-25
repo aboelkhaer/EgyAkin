@@ -223,6 +223,7 @@ class _DoctorFollowListPageState extends State<DoctorFollowListPage> {
           child: NLSecondaryButton(
             key: const ValueKey('follow-list-more'),
             label: context.tr('Show more'),
+            icon: Icons.expand_more_rounded,
             onPressed: () => _load(page: _meta.currentPage + 1),
           ),
         ),

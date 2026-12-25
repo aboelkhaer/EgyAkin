@@ -47,10 +47,12 @@ class _FilterNameDialogState extends State<_FilterNameDialog> {
     ),
     icon: Icons.bookmark_add_outlined,
     primaryLabel: context.tr('Save'),
+    primaryLeading: Icons.check_rounded,
     primaryKey: const ValueKey('filter-name-save'),
     onPrimary: _done,
     missing: [if (_name.text.trim().isEmpty) context.tr('Name')],
     secondaryLabel: context.tr('Cancel'),
+    secondaryLeading: Icons.close_rounded,
     onSecondary: () => Navigator.of(context).pop(),
     child: TextField(
       key: const ValueKey('filter-name'),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_lookup/dictionary_lookup.dart';
@@ -476,7 +477,7 @@ class V4QuestionField extends StatelessWidget {
         return Text(
           count == 0
               ? context.tr('No files yet')
-              : context.tr('{n} files').replaceAll('{n}', '$count'),
+              : context.trCount('{n} files', count),
           style: context.nlType.small.copyWith(color: context.nl.muted),
         );
       default:

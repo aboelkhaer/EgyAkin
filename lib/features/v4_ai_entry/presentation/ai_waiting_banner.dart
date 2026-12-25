@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -73,7 +74,7 @@ class _PendingAiDraftBannerState extends State<PendingAiDraftBanner> {
   /// When it was sent and what is in it.
   String? _detail(BuildContext context, AiWaiting d) {
     String count(int n, String one, String many) =>
-        n == 1 ? context.tr(one) : context.tr(many).replaceAll('{n}', '$n');
+        n == 1 ? context.tr(one) : context.trCount(many, n);
     final parts = [
       if (d.createdAt case final at?)
         context.nlDates('d MMM yyyy, HH:mm').format(at),

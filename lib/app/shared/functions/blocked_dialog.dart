@@ -123,6 +123,7 @@ class _BlockedAccountDialog extends StatelessWidget {
             primaryKey: const ValueKey('blocked-contact-support'),
             onPrimary: () => openSupportEmail(context),
             secondaryLabel: context.tr(AppStrings.close),
+            secondaryLeading: Icons.close_rounded,
             secondaryKey: const ValueKey('blocked-close'),
             onSecondary: () => Navigator.of(context).pop(),
             child: Semantics(

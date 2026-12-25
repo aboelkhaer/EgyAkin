@@ -61,6 +61,7 @@ class NLCodeSentTo extends StatelessWidget {
                 child: NLLink(
                   key: changeKey,
                   label: changeLabel,
+                  icon: Icons.edit_outlined,
                   weight: FontWeight.w600,
                   onTap: onChange,
                 ),

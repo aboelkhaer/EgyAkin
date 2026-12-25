@@ -570,13 +570,13 @@ class HomePatientCard extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                   ),
-                                  child: Text(
+                                  child: NLIconLabel(icon: Icons.add_comment_outlined, child: Text(
                                     context.tr(AppStrings.addComment),
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w700,
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ),
                             ),
@@ -627,7 +627,7 @@ class _OutcomeButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12.r),
           ),
         ),
-        child: Text(context.tr(AppStrings.outcome), style: labelStyle),
+        child: NLIconLabel(icon: Icons.assignment_turned_in_outlined, child: Text(context.tr(AppStrings.outcome), style: labelStyle)),
       );
     }
 
@@ -650,7 +650,7 @@ class _OutcomeButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.r),
         ),
       ),
-      child: Text(context.tr(AppStrings.outcome), style: labelStyle),
+      child: NLIconLabel(icon: Icons.assignment_turned_in_outlined, child: Text(context.tr(AppStrings.outcome), style: labelStyle)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -109,9 +110,10 @@ class _QualityCasesPageState extends State<QualityCasesPage> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                context
-                    .tr('And {n} more. They show here as these are done.')
-                    .replaceAll('{n}', '$more'),
+                context.trCount(
+                  'And {n} more. They show here as these are done.',
+                  more,
+                ),
                 style: type.small.copyWith(color: c.muted),
               ),
             ),

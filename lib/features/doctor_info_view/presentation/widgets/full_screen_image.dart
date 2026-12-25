@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -727,13 +728,13 @@ class _MediaActionsSheet extends StatelessWidget {
                         ),
                         backgroundColor: Colors.white.withValues(alpha: 0.06),
                       ),
-                      child: Text(
+                      child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                         context.tr(AppStrings.cancel),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
-                      ),
+                      )),
                     ),
                   ),
                 ],

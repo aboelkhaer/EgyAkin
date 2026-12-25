@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/app/constants/app_tokens.dart';
@@ -692,9 +693,7 @@ class _NewMessagesLine extends StatelessWidget {
             child: Text(
               count == 1
                   ? context.tr('1 new message')
-                  : context
-                        .tr('{count} new messages')
-                        .replaceAll('{count}', '$count'),
+                  : context.trCount('{count} new messages', count),
               style: AppText.caption.copyWith(
                 color: t.primaryText,
                 fontWeight: FontWeight.w600,

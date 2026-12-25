@@ -178,6 +178,7 @@ class _Slide {
   Widget skipLink(BuildContext context, {required Color color}) => NLLink(
     key: ValueKey('nl-onboarding-skip-$index'),
     label: context.tr(AppStrings.nlSkip),
+    icon: Icons.redo_rounded,
     onTap: onSkip,
     color: color,
     weight: FontWeight.w500,
@@ -186,6 +187,7 @@ class _Slide {
   Widget nextButton(BuildContext context) => NLPrimaryButton(
     key: ValueKey('nl-onboarding-next-$index'),
     label: context.tr(AppStrings.nlNext),
+    icon: Icons.arrow_forward_rounded,
     onPressed: onNext,
     arrow: false,
     expand: false,

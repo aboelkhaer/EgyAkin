@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/admin_side/admin_action_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -66,13 +67,13 @@ class VerifySyndicateCardForAdmin extends StatelessWidget {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: Text(
+                      child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                         context.tr(AppStrings.reject),
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
                         ),
-                      ),
+                      )),
                     ),
                 ],
               ),

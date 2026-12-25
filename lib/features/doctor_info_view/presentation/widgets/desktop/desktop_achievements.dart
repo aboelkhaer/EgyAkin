@@ -158,6 +158,7 @@ class DesktopAchievementsGrid extends StatelessWidget {
         actions: [
           AppButton(
             label: dialogContext.tr(AppStrings.ok),
+            icon: Icons.check_rounded,
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
         ],

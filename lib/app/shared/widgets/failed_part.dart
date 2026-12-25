@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +49,10 @@ class FailedPart extends StatelessWidget {
                   if (isWholePage)
                     TextButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(words.translate('Go back')),
+                      child: NLIconLabel(
+                        icon: Icons.arrow_back_rounded,
+                        child: Text(words.translate('Go back')),
+                      ),
                     ),
                 ],
               ),

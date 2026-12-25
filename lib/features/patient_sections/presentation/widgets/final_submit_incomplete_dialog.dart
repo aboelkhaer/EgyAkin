@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:ui';
 
 import '../../../../exports.dart';
@@ -244,14 +245,14 @@ class _FinalSubmitIncompleteDialog extends StatelessWidget {
                             elevation: 0,
                             padding: EdgeInsets.zero,
                           ),
-                          child: Text(
+                          child: NLIconLabel(icon: Icons.arrow_back_rounded, child: Text(
                             context.tr(AppStrings.keepEditing),
                             style: TextStyle(
                               fontSize: 12.5.sp,
                               fontWeight: FontWeight.w600,
                               color: keepText,
                             ),
-                          ),
+                          )),
                         ),
                       ),
                     ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
@@ -406,7 +407,7 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = overview;
     final details = [
-      if (o.age != null) context.tr('{n} y').replaceAll('{n}', '${o.age}'),
+      if (o.age != null) context.trCount('{n} y', o.age!),
       if (o.gender != null) context.tr(_cap(o.gender!)),
       if (o.hospital != null) o.hospital!,
       // Moves to the next line as one piece.

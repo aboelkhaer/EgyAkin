@@ -40,6 +40,7 @@ Future<void> showAiSectionChecks(
             'The AI filled the form. Please look at these values first:',
           ),
           primaryLabel: context.tr('OK'),
+          primaryLeading: Icons.check_rounded,
           primaryKey: const ValueKey('ai-section-checks-ok'),
           onPrimary: () => Navigator.of(dialogContext).pop(),
           child: AiSectionChecksList(

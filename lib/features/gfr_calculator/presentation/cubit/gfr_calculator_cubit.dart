@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/gfr_calculator/data/datasources/gfr_calculator_history_storage.dart';
@@ -380,6 +381,14 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     }
   }
 
+  /// "60 years"; an age that isn't a whole number (0.5) keeps its own digits.
+  String _yearsText(BuildContext context, String age) {
+    final whole = int.tryParse(age);
+    return whole == null
+        ? context.tr('{n} years').replaceAll('{n}', age)
+        : context.trCount('{n} years', whole);
+  }
+
   /// "Male · 60 years · Creatinine 1.8 mg/dL": what a result was worked out
   /// from, shown with it.
   String _inputsText(BuildContext context) {
@@ -387,7 +396,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     final sobh = equationType == 'Sobh Equation';
     return [
       if (!sobh) context.tr(genderForm),
-      context.tr('{n} years').replaceAll('{n}', ageForm.trim()),
+      _yearsText(context, ageForm.trim()),
       if (!nkf || showNkfCreatinineField)
         '${context.tr(AppStrings.nkfUseCreatinine)} ${creatinineForm.trim()} '
             '${context.tr(isCreatinineUmol ? AppStrings.creatinineUnitUmolL : AppStrings.creatinineUnitMgDl)}',

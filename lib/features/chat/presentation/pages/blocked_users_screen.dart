@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
@@ -166,6 +167,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           AppButton.secondary(
             key: ValueKey('unblock-${user.id}'),
             label: context.tr(AppStrings.unblock),
+            icon: Icons.lock_open_rounded,
             size: AppButtonSize.small,
             isLoading: busy,
             onPressed: busy ? null : () => _unblock(user),
@@ -224,7 +226,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                             SizedBox(height: 12.h),
                             TextButton(
                               onPressed: _refresh,
-                              child: Text(context.tr(AppStrings.tryAgain)),
+                              child: NLIconLabel(icon: Icons.refresh_rounded, child: Text(context.tr(AppStrings.tryAgain))),
                             ),
                           ],
                         ),
@@ -352,14 +354,14 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : Text(
+                                          : NLIconLabel(icon: Icons.lock_open_rounded, child: Text(
                                               context.tr(AppStrings.unblock),
                                               style: TextStyle(
                                                 color: primary,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 12.sp,
                                               ),
-                                            ),
+                                            )),
                                     ),
                                   ],
                                 ),

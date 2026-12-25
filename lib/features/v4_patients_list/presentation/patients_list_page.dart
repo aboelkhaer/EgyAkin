@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
@@ -120,9 +121,7 @@ class V4PatientsListScreen extends StatelessWidget {
                   child: Text(
                     s.total == 1
                         ? context.tr('1 patient')
-                        : context
-                              .tr('{n} patients')
-                              .replaceAll('{n}', '${s.total}'),
+                        : context.trCount('{n} patients', s.total!),
                     style: type.small.copyWith(color: c.muted),
                   ),
                 ),
@@ -244,7 +243,7 @@ class PatientsTable extends StatelessWidget {
               text(
                 [
                   if (p.age != null)
-                    context.tr('{n} y').replaceAll('{n}', '${p.age}'),
+                    context.trCount('{n} y', p.age!),
                   if (p.gender != null)
                     context.tr(p.gender == 'female' ? 'Female' : 'Male'),
                 ].join(' · '),
@@ -313,7 +312,7 @@ class PatientListRow extends StatelessWidget {
     final type = context.nlType;
     final p = item;
     final details = [
-      if (p.age != null) context.tr('{n} y').replaceAll('{n}', '${p.age}'),
+      if (p.age != null) context.trCount('{n} y', p.age!),
       if (p.gender != null)
         context.tr(p.gender == 'female' ? 'Female' : 'Male'),
       ?p.hospital,

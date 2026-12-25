@@ -161,6 +161,7 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
             NLSecondaryButton(
               key: const ValueKey('answer-history-retry'),
               label: context.tr('Retry'),
+              icon: Icons.refresh_rounded,
               onPressed: _load,
             ),
           ] else if (items == null)

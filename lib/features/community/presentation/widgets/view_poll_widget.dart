@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -340,7 +341,7 @@ String pollVotersText(BuildContext context, int voters) => switch (voters) {
   0 => context.tr('No votes yet'),
   1 => context.tr('1 doctor voted'),
   2 => context.tr('2 doctors voted'),
-  _ => context.tr('{count} doctors voted').replaceAll('{count}', '$voters'),
+  _ => context.trCount('{count} doctors voted', voters),
 };
 
 class _Line extends StatelessWidget {

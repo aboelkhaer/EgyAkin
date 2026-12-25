@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'dart:io';
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -551,7 +552,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
             title: context.tr('Your chosen files'),
             hint: _files.length == 1
                 ? context.tr('1 file')
-                : context.tr('{n} files').replaceAll('{n}', '${_files.length}'),
+                : context.trCount('{n} files', _files.length),
             onTap: () => setState(() => _step = _Step.files),
           ),
         ],
@@ -782,9 +783,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
           uploading
               ? context.tr('Uploading…')
               : pages > 0
-              ? context
-                    .tr('Reading {count} pages…')
-                    .replaceAll('{count}', '$pages')
+              ? context.trCount('Reading {count} pages…', pages)
               : context.tr('The AI is reading…'),
           style: type.label.copyWith(color: c.text),
         ),

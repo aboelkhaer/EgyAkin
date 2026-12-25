@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/features/authentication/presentation/widgets/new_look/nl_account_type_choice.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
@@ -100,9 +101,7 @@ List<String> nlRegisterMissing(
 /// and change password): [AccountRules], which the fields check too.
 List<NLRule> nlAccountPasswordRules(BuildContext context, String password) => [
       NLRule(
-        context
-            .tr(AppStrings.nlRuleMinChars)
-            .replaceAll('{n}', '${AccountRules.passwordMinLength}'),
+        context.trCount(AppStrings.nlRuleMinChars, AccountRules.passwordMinLength),
         AccountRules.isLongEnough(password),
       ),
       NLRule(
@@ -137,7 +136,7 @@ List<NLRule> nlPasswordRules(
   final min = validation['min_length'];
   if (min is num && min > 0) {
     rules.add(NLRule(
-      context.tr(AppStrings.nlRuleMinChars).replaceAll('{n}', '${min.toInt()}'),
+      context.trCount(AppStrings.nlRuleMinChars, min.toInt()),
       password.length >= min.toInt(),
     ));
   }

@@ -183,6 +183,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
                     child: NLPrimaryButton(
                       key: const ValueKey('spss-open'),
                       label: context.tr('Open'),
+                      icon: Icons.open_in_new_rounded,
                       arrow: false,
                       onPressed: () => _open(r.fileUrl!),
                     ),
@@ -317,6 +318,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
             NLPrimaryButton(
               key: const ValueKey('spss-build'),
               label: context.tr('Build'),
+              icon: Icons.table_view_outlined,
               loading: _building,
               loadingLabel: context.tr('Building…'),
               missing: [

@@ -58,6 +58,7 @@ class _ProfileAboutTextState extends State<ProfileAboutText> {
                 child: NLLink(
                   key: const ValueKey('about-more'),
                   label: context.tr(_open ? 'Show less' : 'Show more'),
+                  icon: _open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                   onTap: () => setState(() => _open = !_open),
                 ),
               ),

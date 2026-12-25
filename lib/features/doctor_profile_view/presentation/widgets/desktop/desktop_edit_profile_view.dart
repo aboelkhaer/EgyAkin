@@ -61,6 +61,7 @@ class DesktopEditProfileView extends StatelessWidget {
                         ),
                         AppButton.secondary(
                           label: context.tr(AppStrings.cancel),
+                          icon: Icons.close_rounded,
                           onPressed: onBack,
                         ),
                         AppButton(
@@ -163,6 +164,7 @@ class _DesktopSaveBar extends StatelessWidget {
                   ),
                   AppButton.secondary(
                     label: context.tr(AppStrings.cancel),
+                    icon: Icons.close_rounded,
                     onPressed: onCancel,
                   ),
                   const SizedBox(width: 10),

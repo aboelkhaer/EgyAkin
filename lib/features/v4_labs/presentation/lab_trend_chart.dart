@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -118,10 +119,8 @@ class _LabTrendChartState extends State<LabTrendChart> {
     final dates = context.nlDates(long ? 'MMM yy' : 'd MMM');
     final picked = _picked;
     return Semantics(
-      label: context
-          .tr('{lab} chart, {count} readings')
-          .replaceAll('{lab}', _series.label)
-          .replaceAll('{count}', '${points.length}'),
+      label: context.trCount('{lab} chart, {count} readings', points.length)
+          .replaceAll('{lab}', _series.label),
       child: SizedBox(
         key: ValueKey('lab-chart-${_series.code}'),
         height: widget.height,

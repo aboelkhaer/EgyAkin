@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 
 enum DialogType { error, information, success }
@@ -60,14 +61,14 @@ Future<void> showHintDialog({
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: Text(
+                      child: NLIconLabel(icon: Icons.check_rounded, child: Text(
                         'OK',
                         style: TextStyle(
                           color:
                               isDarkMode ? AppColors.darkTitle : Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
-                      ),
+                      )),
                     ),
                   ),
                 ],

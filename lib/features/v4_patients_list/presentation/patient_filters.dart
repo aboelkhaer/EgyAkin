@@ -1013,6 +1013,7 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
                 child: NLSecondaryButton(
                   key: const ValueKey('filter-clear'),
                   label: context.tr('Clear'),
+                  icon: Icons.filter_alt_off_outlined,
                   onPressed: () =>
                       Navigator.of(context).pop(PatientFilters.none),
                 ),
@@ -1022,6 +1023,7 @@ class _PatientFiltersSheetState extends State<PatientFiltersSheet> {
                 child: NLPrimaryButton(
                   key: const ValueKey('filter-apply'),
                   label: context.tr('Apply'),
+                  icon: Icons.check_rounded,
                   onPressed: () => Navigator.of(context).pop(_f),
                 ),
               ),

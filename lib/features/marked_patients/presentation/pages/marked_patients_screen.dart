@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/desktop/desktop_patients_list.dart';
@@ -438,7 +439,7 @@ class _MarkedPatientsScreenState extends State<MarkedPatientsScreen> {
                             onPressed: () {
                               cubit.getMarkedPatients();
                             },
-                            child: Text(context.tr(AppStrings.tryAgain)),
+                            child: NLIconLabel(icon: Icons.refresh_rounded, child: Text(context.tr(AppStrings.tryAgain))),
                           ),
                         ],
                       ),

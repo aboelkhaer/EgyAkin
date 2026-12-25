@@ -84,6 +84,7 @@ class FollowingFeedEmpty extends StatelessWidget {
               NLSecondaryButton(
                 key: const ValueKey('following-refresh'),
                 label: context.tr('Refresh posts'),
+                icon: Icons.refresh_rounded,
                 onPressed: onRefresh,
               ),
             ],

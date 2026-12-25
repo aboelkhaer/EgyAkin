@@ -260,6 +260,7 @@ class _SupervisorPickerState extends State<SupervisorPicker> {
           NLPrimaryButton(
             key: const ValueKey('supervisor-save'),
             label: context.tr('Save'),
+            icon: Icons.check_rounded,
             arrow: false,
             loading: _saving,
             missing: [if (_selected == null) context.tr('Supervisor')],

@@ -38,6 +38,7 @@ class CaseProblem extends StatelessWidget {
         NLSecondaryButton(
           key: const ValueKey('case-retry'),
           label: context.tr('Retry'),
+          icon: Icons.refresh_rounded,
           onPressed: onRetry,
         ),
       ],

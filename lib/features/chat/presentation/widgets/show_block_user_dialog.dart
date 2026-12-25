@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'dart:ui';
 
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -236,13 +237,13 @@ class _BlockUserDialog extends StatelessWidget {
                                 ),
                                 elevation: 0,
                               ),
-                              child: Text(
+                              child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                                 context.tr(AppStrings.cancel),
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w700,
                                 ),
-                              ),
+                              )),
                             ),
                           ),
                         ),
@@ -281,13 +282,13 @@ class _BlockUserDialog extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(14.r),
                                   ),
                                 ),
-                                child: Text(
+                                child: NLIconLabel(icon: Icons.block_rounded, child: Text(
                                   context.tr(AppStrings.block),
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w800,
                                   ),
-                                ),
+                                )),
                               ),
                             ),
                           ),

@@ -161,6 +161,29 @@ class NLPrimaryButton extends StatelessWidget {
   }
 }
 
+/// The words of a Material button (TextButton, ElevatedButton …) after the icon
+/// that says what the button does. The icon takes the color of the words.
+class NLIconLabel extends StatelessWidget {
+  const NLIconLabel({super.key, required this.icon, required this.child});
+
+  final IconData icon;
+  final Text child;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = child.style;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: (style?.fontSize ?? 14) + 4, color: style?.color),
+        const SizedBox(width: 6),
+        Flexible(child: child),
+      ],
+    );
+  }
+}
+
 /// Outlined button on the surface color.
 class NLSecondaryButton extends StatelessWidget {
   const NLSecondaryButton({

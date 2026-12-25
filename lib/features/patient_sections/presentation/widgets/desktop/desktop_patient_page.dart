@@ -344,6 +344,7 @@ class _HeaderActions extends StatelessWidget {
     } else if (page.isDownloadingReport) {
       primary = AppButton(
         label: context.tr(AppStrings.requestReport),
+        icon: Icons.description_outlined,
         isLoading: true,
         onPressed: null,
       );

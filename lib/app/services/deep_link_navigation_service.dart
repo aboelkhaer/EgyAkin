@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../exports.dart';
 import 'package:egy_akin/injection_container.dart' as di;
 
@@ -127,7 +128,7 @@ class DeepLinkNavigationService {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.tr('OK')),
+            child: NLIconLabel(icon: Icons.check_rounded, child: Text(context.tr('OK'))),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -219,13 +220,13 @@ class _AchievementsTabState extends State<AchievementsTab> {
                           ),
                           elevation: 0,
                         ),
-                        child: Text(
+                        child: NLIconLabel(icon: Icons.check_rounded, child: Text(
                           context.tr(AppStrings.ok),
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w700,
                           ),
-                        ),
+                        )),
                       ),
                     ),
                   ],

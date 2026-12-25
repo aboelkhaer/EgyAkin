@@ -407,6 +407,7 @@ class _ChallengePageState extends State<ChallengePage> {
           NLPrimaryButton(
             key: const ValueKey('challenge-start'),
             label: context.tr('Open the questions'),
+            icon: Icons.arrow_forward_rounded,
             loading: _busy,
             onPressed: () => _start(challenge),
           ),

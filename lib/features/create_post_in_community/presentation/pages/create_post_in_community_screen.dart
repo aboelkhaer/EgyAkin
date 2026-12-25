@@ -1034,10 +1034,10 @@ class _StudioTopBar extends StatelessWidget {
                     const Spacer(),
                     TextButton(
                       onPressed: onBack,
-                      child: Text(
+                      child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                         context.tr(AppStrings.cancel),
                         style: TextStyle(color: palette.muted),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 4),
                     BlocBuilder<CreatePostInCommunityCubit,

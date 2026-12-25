@@ -218,6 +218,7 @@ class _PositionSheetState extends State<PositionSheet> {
                   : NLLink(
                       key: const ValueKey('position-center'),
                       label: context.tr('Choose from the list'),
+                      icon: Icons.list_rounded,
                       minHeight: 32,
                       fontSize: 14,
                       onTap: _pickCenter,

@@ -147,6 +147,7 @@ class _SearchablePermissionsDialogState
               child: CustomElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 title: context.tr(AppStrings.close),
+                icon: Icons.close_rounded,
               ),
             ),
           ],

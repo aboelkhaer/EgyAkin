@@ -594,6 +594,7 @@ class DesktopPatientsList extends StatelessWidget {
           if (hasMore)
             AppButton.tinted(
               label: context.tr(AppStrings.loadMore),
+              icon: Icons.expand_more_rounded,
               size: AppButtonSize.small,
               isLoading: searching ? v4!.loading : isLoadingMore,
               onPressed: searching ? v4!.onLoadMore : onLoadMore,

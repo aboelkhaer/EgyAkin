@@ -351,6 +351,7 @@ class DesktopAddPatientFooter extends StatelessWidget {
           const SizedBox(width: AppSpace.lg),
           AppButton.secondary(
             label: context.tr(AppStrings.cancel),
+            icon: Icons.close_rounded,
             onPressed: isLoading ? null : onCancel,
           ),
           const SizedBox(width: 10),

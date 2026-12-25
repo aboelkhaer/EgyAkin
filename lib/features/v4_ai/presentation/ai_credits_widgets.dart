@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -205,7 +206,7 @@ String aiCostLabel(BuildContext context, int cost) => cost == 0
     ? context.tr('Free')
     : cost == 1
     ? context.tr('1 credit')
-    : context.tr('{n} credits').replaceAll('{n}', '$cost');
+    : context.trCount('{n} credits', cost);
 
 /// Profile row "AI credits: 7"; opens the explanation sheet.
 class AiCreditsRow extends StatefulWidget {

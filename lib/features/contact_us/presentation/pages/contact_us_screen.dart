@@ -172,6 +172,7 @@ class ContactUsScreen extends StatelessWidget {
                                           isDisable: empty,
                                           onPressed: cubit.addContactUs,
                                           title: context.tr(AppStrings.send),
+                                          icon: Icons.send_rounded,
                                         ),
                                       ],
                                     );

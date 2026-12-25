@@ -138,6 +138,7 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
                   child: NLSecondaryButton(
                     key: const ValueKey('research-profile-save'),
                     label: context.tr('Save research details'),
+                    icon: Icons.check_rounded,
                     height: NewLookMetrics.denseButtonHeight,
                     fontSize: 14,
                     onPressed: _saving ? null : _save,
@@ -148,6 +149,7 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
               NLPrimaryButton(
                 key: const ValueKey('research-profile-save'),
                 label: context.tr('Save'),
+                icon: Icons.check_rounded,
                 arrow: false,
                 loading: _saving,
                 onPressed: _saving ? null : _save,

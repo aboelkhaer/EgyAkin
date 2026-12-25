@@ -113,6 +113,9 @@ class _CaseCardViewState extends State<CaseCardView> {
                   label: context.tr(
                     _whole ? 'Show less' : 'Show the whole case',
                   ),
+                  icon: _whole
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
                   onTap: () => setState(() => _whole = !_whole),
                 ),
               ),
@@ -259,6 +262,7 @@ class _CaseCardViewState extends State<CaseCardView> {
               NLLink(
                 key: ValueKey('leave-out-$part'),
                 label: context.tr('Leave out all'),
+                icon: Icons.remove_circle_outline_rounded,
                 fontSize: 14,
                 onTap: () => leaveOut(part, CaseWord(en: title, ar: title)),
               ),
@@ -446,6 +450,7 @@ class CaseCardLocked extends StatelessWidget {
             NLSecondaryButton(
               key: const ValueKey('case-card-upload'),
               label: context.tr('Upload syndicate card'),
+              icon: Icons.badge_outlined,
               height: 46,
               onPressed: onUpload,
             ),

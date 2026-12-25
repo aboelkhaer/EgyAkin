@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -313,9 +314,7 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     if (arguments == null) {
       customSnackBar(
         context: context,
-        message: context
-            .tr('Sent to {count} chats.')
-            .replaceAll('{count}', '${sent.length}'),
+        message: context.trCount('Sent to {count} chats.', sent.length),
       );
     }
     final navigator = navigatorKey.currentState ?? Navigator.of(context);

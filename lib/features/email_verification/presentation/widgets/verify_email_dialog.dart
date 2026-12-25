@@ -24,12 +24,14 @@ Future<void> showVerifyEmailDialog({
           title: context.tr(AppStrings.verifyYourEmail),
           message: context.tr(AppStrings.nlVerifyEmailHint),
           primaryLabel: context.tr(AppStrings.nlVerifyNow),
+          primaryLeading: Icons.mark_email_read_outlined,
           primaryKey: const ValueKey('verify-email-now'),
           onPrimary: () {
             Navigator.of(dialogContext).pop();
             onVerify();
           },
           secondaryLabel: context.tr(AppStrings.nlNotNow),
+          secondaryLeading: Icons.schedule_rounded,
           secondaryKey: const ValueKey('verify-email-later'),
           onSecondary: () => Navigator.of(dialogContext).pop(),
         ),

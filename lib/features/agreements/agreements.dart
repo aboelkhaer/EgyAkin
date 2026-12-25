@@ -183,6 +183,7 @@ class AgreementSheet extends StatelessWidget {
                     ? AppStrings.aiConsentWho
                     : 'All the community rules',
               ),
+              icon: agreement == Agreement.ai ? Icons.info_outline_rounded : Icons.menu_book_outlined,
               onTap: () => launchURL(
                 url: agreement == Agreement.ai
                     ? WebsiteLinks.url(

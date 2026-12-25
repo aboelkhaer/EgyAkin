@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -24,9 +25,7 @@ Future<ChatDeleteChoice?> showChatDeleteMessagesSheet({
   final tooOld = messages.any((m) => m.isOutgoing && !m.canDeleteForEveryone);
   final title = count == 1
       ? context.tr(AppStrings.deleteMessageQuestion)
-      : context
-            .tr(AppStrings.deleteMessagesQuestion)
-            .replaceAll('{count}', '$count');
+      : context.trCount(AppStrings.deleteMessagesQuestion, count);
   // One that is still on this device was never sent to anyone.
   final unsent = messages.every((m) => int.tryParse(m.id) == null);
 

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -68,7 +69,7 @@ String patientLine(
     !rtl && NLOwnText.directionOf(name) == TextDirection.rtl
         ? ChatTextDirection.isolate(name)
         : name,
-    if (age != null) context.tr('{n} y').replaceAll('{n}', '$age'),
+    if (age != null) context.trCount('{n} y', age),
     ?registry,
   ];
   return rtl

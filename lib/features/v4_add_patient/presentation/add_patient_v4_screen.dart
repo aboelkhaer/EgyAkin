@@ -145,6 +145,7 @@ class AddPatientV4Screen extends StatelessWidget {
                 child: NLSecondaryButton(
                   key: const ValueKey('add-back'),
                   label: context.tr('Back'),
+                  icon: Icons.arrow_back_rounded,
                   onPressed: cubit.back,
                 ),
               ),
@@ -155,6 +156,7 @@ class AddPatientV4Screen extends StatelessWidget {
               child: NLPrimaryButton(
                 key: ValueKey(last ? 'add-create' : 'add-next'),
                 label: context.tr(last ? 'Create file' : 'Next'),
+                icon: Icons.note_add_outlined,
                 loading: state.creating,
                 onPressed: !valid
                     ? null
@@ -446,6 +448,7 @@ class _DesktopAddPatientState extends State<_DesktopAddPatient> {
       child: NLPrimaryButton(
         key: const ValueKey('add-create'),
         label: context.tr('Create file'),
+        icon: Icons.note_add_outlined,
         loading: state.creating,
         onPressed: state.canCreate ? widget.onCreate : null,
       ),
@@ -1273,6 +1276,7 @@ class _RegistriesStep extends StatelessWidget {
           NLSecondaryButton(
             key: const ValueKey('add-tree-retry'),
             label: context.tr('Retry'),
+            icon: Icons.refresh_rounded,
             onPressed: cubit.loadTree,
           ),
         ],

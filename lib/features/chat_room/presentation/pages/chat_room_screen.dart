@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/count_line.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
@@ -2865,13 +2866,13 @@ class _BlockedMemberFooter extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                             ),
-                            child: Text(
+                            child: NLIconLabel(icon: Icons.lock_open_rounded, child: Text(
                               context.tr(AppStrings.unblock),
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w800,
                               ),
-                            ),
+                            )),
                           ),
                   ),
                 ],

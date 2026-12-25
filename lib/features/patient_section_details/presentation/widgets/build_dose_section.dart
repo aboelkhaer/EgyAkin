@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/patient_recommendation_model.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/get_recommendations_model_response.dart';
@@ -436,14 +437,14 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: Text(
+                      child: NLIconLabel(icon: Icons.add_rounded, child: Text(
                         context.tr(AppStrings.addMedicine),
                         style: TextStyle(
                           color: AppColors.white,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
                         ),
-                      ),
+                      )),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -965,7 +966,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: Text(
+                          child: NLIconLabel(icon: Icons.check_rounded, child: Text(
                             '${medication.type == MedicineTypeEnum.note.name ? context.tr(AppStrings.updateRecommendation) : context.tr(AppStrings.updateMedication)}${hasChanges() ? '' : ' (${context.tr(AppStrings.noChanges)})'}',
                             style: TextStyle(
                               color: isDarkMode
@@ -974,7 +975,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
                             ),
-                          ),
+                          )),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -1345,7 +1346,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: Text(
+                        child: NLIconLabel(icon: Icons.add_rounded, child: Text(
                           context.tr(AppStrings.createMedicine),
                           style: TextStyle(
                             color: isDarkMode
@@ -1354,7 +1355,7 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
                           ),
-                        ),
+                        )),
                       ),
                     ),
                     const SizedBox(height: 24),

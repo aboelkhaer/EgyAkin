@@ -261,6 +261,7 @@ class SuggestionsBanner extends StatelessWidget {
                                   : group.single.population
                                   ? context.tr('Confirm')
                                   : context.tr('Accept'),
+                              icon: Icons.check_rounded,
                               height: NewLookMetrics.denseButtonHeight,
                               fontSize: 14,
                               onPressed: s.busy
@@ -331,6 +332,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
           NLPrimaryButton(
             key: const ValueKey('suggestion-pick-save'),
             label: context.tr('Accept'),
+            icon: Icons.check_rounded,
             onPressed: _on.isEmpty
                 ? null
                 : () => Navigator.of(context).pop([

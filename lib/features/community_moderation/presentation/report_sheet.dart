@@ -272,6 +272,7 @@ class _ReportSheetState extends State<ReportSheet> {
         NLSecondaryButton(
           key: const ValueKey('report-retry'),
           label: context.tr(AppStrings.tryAgain),
+          icon: Icons.refresh_rounded,
           height: 50,
           onPressed: _retry,
         ),

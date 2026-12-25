@@ -413,6 +413,7 @@ class _RegisterForm extends StatelessWidget {
             NLPrimaryButton(
               key: const ValueKey('nl-register-next'),
               label: context.tr(AppStrings.nlNext),
+              icon: Icons.arrow_forward_rounded,
               arrow: true,
               keepLine: true,
               loading: cubit.isCheckingEmail,
@@ -438,6 +439,7 @@ class _RegisterForm extends StatelessWidget {
             child: NLLink(
               key: const ValueKey('nl-register-back'),
               label: '‹ ${context.tr(AppStrings.nlBackToAccount)}',
+              icon: Icons.arrow_back_rounded,
               onTap: () {
                 if (!loading) onBack();
               },

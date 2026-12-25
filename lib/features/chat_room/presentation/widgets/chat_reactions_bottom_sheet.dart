@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
@@ -199,9 +200,7 @@ class _ChatReactionsBottomSheetState extends State<ChatReactionsBottomSheet> {
                         Text(
                           total == 1
                               ? context.tr(AppStrings.oneReaction)
-                              : context
-                                  .tr(AppStrings.reactionsCount)
-                                  .replaceAll('{count}', '$total'),
+                              : context.trCount(AppStrings.reactionsCount, total),
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w500,

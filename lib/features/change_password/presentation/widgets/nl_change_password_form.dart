@@ -121,6 +121,7 @@ class _NLChangePasswordFormState extends State<NLChangePasswordForm> {
                   builder: (context, _) => NLPrimaryButton(
                     key: const ValueKey('change-password-save'),
                     label: context.tr(AppStrings.save),
+                    icon: Icons.check_rounded,
                     loadingLabel: context.tr(AppStrings.nlSaving),
                     loading: loading,
                     missing: [

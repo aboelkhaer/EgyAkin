@@ -253,6 +253,7 @@ class ProfileLoadProblem extends StatelessWidget {
         NLSecondaryButton(
           key: const ValueKey('profile-retry'),
           label: context.tr('Retry'),
+          icon: Icons.refresh_rounded,
           onPressed: onRetry,
         ),
       ],

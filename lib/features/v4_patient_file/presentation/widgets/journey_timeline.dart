@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -70,11 +71,9 @@ class _Step extends StatelessWidget {
   /// "In 3 months"; near dates are said in days.
   static String _ahead(BuildContext context, int days) {
     if (days < 60) {
-      return context.tr('In {n} days').replaceAll('{n}', '$days');
+      return context.trCount('In {n} days', days);
     }
-    return context
-        .tr('In {n} months')
-        .replaceAll('{n}', '${(days / 30.4).round()}');
+    return context.trCount('In {n} months', (days / 30.4).round());
   }
 
   @override

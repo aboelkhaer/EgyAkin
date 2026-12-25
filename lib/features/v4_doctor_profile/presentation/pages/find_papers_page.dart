@@ -262,6 +262,7 @@ class _FindPapersPageState extends State<FindPapersPage> {
                 label: context
                     .tr('Add to my papers ({count})')
                     .replaceAll('{count}', '${_ticked.length}'),
+                icon: Icons.add_rounded,
                 arrow: false,
                 loading: _adding,
                 onPressed: _add,
@@ -299,6 +300,7 @@ class _FindPapersPageState extends State<FindPapersPage> {
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('papers-search'),
               label: context.tr('Search PubMed'),
+              icon: Icons.search_rounded,
               loadingLabel: context.tr('Searching…'),
               arrow: false,
               loading: _searching,
@@ -463,6 +465,7 @@ class _FindPapersPageState extends State<FindPapersPage> {
     child: NLLink(
       key: const ValueKey('papers-by-hand'),
       label: context.tr('Not on PubMed? Add it by hand'),
+      icon: Icons.add_rounded,
       onTap: _addByHand,
     ),
   );

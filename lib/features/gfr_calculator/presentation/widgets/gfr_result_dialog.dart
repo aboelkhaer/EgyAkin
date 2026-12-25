@@ -221,6 +221,7 @@ Future<void> showGfrResultDialog({
                     child: CustomElevatedButton(
                       onPressed: () => Navigator.pop(dialogContext),
                       title: context.tr(AppStrings.ok),
+                      icon: Icons.check_rounded,
                     ),
                   ),
                 ],

@@ -300,6 +300,7 @@ class _TrainingPageState extends State<TrainingPage> {
         NLPrimaryButton(
           key: const ValueKey('training-start-questions'),
           label: context.tr('Continue'),
+          icon: Icons.arrow_forward_rounded,
           onPressed: () => setState(() => _step = _Step.questions),
         ),
       ],
@@ -354,6 +355,7 @@ class _TrainingPageState extends State<TrainingPage> {
                 child: NLSecondaryButton(
                   key: const ValueKey('training-back'),
                   label: context.tr('Back'),
+                  icon: Icons.arrow_back_rounded,
                   onPressed: () => setState(() => _index--),
                 ),
               ),
@@ -364,6 +366,9 @@ class _TrainingPageState extends State<TrainingPage> {
               child: NLPrimaryButton(
                 key: const ValueKey('training-next'),
                 label: context.tr(last ? 'Check my answers' : 'Next'),
+                icon: last
+                    ? Icons.fact_check_outlined
+                    : Icons.arrow_forward_rounded,
                 loading: _sending,
                 onPressed: picked == null || _sending
                     ? null
@@ -396,6 +401,7 @@ class _TrainingPageState extends State<TrainingPage> {
           NLPrimaryButton(
             key: const ValueKey('training-continue'),
             label: context.tr('Continue'),
+            icon: Icons.arrow_forward_rounded,
             onPressed: widget.onPassed,
           ),
         ],
@@ -439,6 +445,7 @@ class _TrainingPageState extends State<TrainingPage> {
         NLPrimaryButton(
           key: const ValueKey('training-retry'),
           label: context.tr('Try again'),
+          icon: Icons.refresh_rounded,
           onPressed: _retry,
         ),
       ],

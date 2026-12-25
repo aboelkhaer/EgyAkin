@@ -17,6 +17,7 @@ showCustomDialog(
     bool isColoredButtonDisable = false,
     // Delete, block, remove: main button in the darker red.
     bool isDestructive = false,
+    IconData? coloredButtonIcon,
     required VoidCallback coloredButtonOnTap}) {
   // Get theme state from context
   final themeBloc = context.read<ThemeBloc>();
@@ -52,6 +53,11 @@ showCustomDialog(
                     textInputType,
                     isDarkMode),
             primaryLabel: coloredButtonText,
+            primaryLeading: coloredButtonIcon ??
+                (isDestructive
+                    ? Icons.delete_outline_rounded
+                    : Icons.check_rounded),
+            secondaryLeading: Icons.close_rounded,
             onPrimary: isColoredButtonDisable ? null : coloredButtonOnTap,
             // Many callers pass an empty label for "one button only".
             secondaryLabel:

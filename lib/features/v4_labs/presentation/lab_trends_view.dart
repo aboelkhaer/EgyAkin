@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -351,9 +352,7 @@ class _Chips extends StatelessWidget {
                 style: sheet.nlType.body.copyWith(color: sheet.nl.text),
               ),
               trailing: Text(
-                sheet
-                    .tr('{count} readings')
-                    .replaceAll('{count}', '${l.count}'),
+                sheet.trCount('{count} readings', l.count),
                 style: sheet.nlType.small.copyWith(color: sheet.nl.muted),
               ),
               onTap: () => Navigator.of(sheet).pop(l.code),

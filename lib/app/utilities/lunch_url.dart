@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -279,7 +280,7 @@ void showErrorDialog(BuildContext context, String message) {
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: Text(context.tr('OK')),
+            child: NLIconLabel(icon: Icons.check_rounded, child: Text(context.tr('OK'))),
           ),
         ],
       );

@@ -176,6 +176,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               onPrimary: () => Navigator.of(dialogContext).pop(true),
               secondaryKey: const ValueKey('submit-back'),
               secondaryLabel: dialogContext.tr('Go back'),
+              secondaryLeading: Icons.arrow_back_rounded,
               onSecondary: () => Navigator.of(dialogContext).pop(false),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

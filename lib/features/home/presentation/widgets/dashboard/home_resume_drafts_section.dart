@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
@@ -295,15 +296,9 @@ String? _relativeLabel(BuildContext context, String? raw) {
   if (dt == null) return null;
   final diff = DateTime.now().difference(dt);
   if (diff.inMinutes < 1) return context.tr(AppStrings.lastSavedJustNow);
-  if (diff.inMinutes < 60) return context
-        .tr('Last saved {n}m ago')
-        .replaceAll('{n}', '${diff.inMinutes}');
-  if (diff.inHours < 24) return context
-        .tr('Last saved {n}h ago')
-        .replaceAll('{n}', '${diff.inHours}');
-  if (diff.inDays < 7) return context
-        .tr('Last saved {n}d ago')
-        .replaceAll('{n}', '${diff.inDays}');
+  if (diff.inMinutes < 60) return context.trCount('Last saved {n}m ago', diff.inMinutes);
+  if (diff.inHours < 24) return context.trCount('Last saved {n}h ago', diff.inHours);
+  if (diff.inDays < 7) return context.trCount('Last saved {n}d ago', diff.inDays);
   return context
       .tr('Last saved {date}')
       .replaceAll('{date}', '${dt.day}/${dt.month}/${dt.year}');

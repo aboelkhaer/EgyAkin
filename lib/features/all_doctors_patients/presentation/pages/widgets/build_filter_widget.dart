@@ -1061,13 +1061,13 @@ class _FilterFooter extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                  child: Text(
+                  child: NLIconLabel(icon: Icons.filter_alt_off_outlined, child: Text(
                     context.tr(AppStrings.reset),
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
                     ),
-                  ),
+                  )),
                 ),
               ),
               SizedBox(width: 8.w),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
@@ -609,13 +610,13 @@ class _InboxGlobalSearchScreenState extends State<InboxGlobalSearchScreen>
                                 child: TextButton(
                                   onPressed: () =>
                                       unawaited(_search(reset: false)),
-                                  child: Text(
+                                  child: NLIconLabel(icon: Icons.expand_more_rounded, child: Text(
                                     context.tr(AppStrings.loadMore),
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       fontWeight: FontWeight.w600,
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ),
                             ),
@@ -1449,10 +1450,10 @@ class _ErrorBody extends StatelessWidget {
             SizedBox(height: 10.h),
             TextButton(
               onPressed: onRetry,
-              child: Text(
+              child: NLIconLabel(icon: Icons.refresh_rounded, child: Text(
                 context.tr(AppStrings.tryAgain),
                 style: TextStyle(fontSize: 12.sp),
-              ),
+              )),
             ),
           ],
         ),

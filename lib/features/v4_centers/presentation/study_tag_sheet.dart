@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -166,6 +167,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
             NLSecondaryButton(
               key: const ValueKey('study-retry'),
               label: context.tr('Try again'),
+              icon: Icons.refresh_rounded,
               onPressed: _load,
             ),
           ] else if (studies == null)
@@ -276,9 +278,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
       if (s.type == 'observational') context.tr('Observational'),
       ?s.center?.nameFor(lang),
       if (s.patientsCount != null)
-        context
-            .tr('{count} patients')
-            .replaceAll('{count}', '${s.patientsCount}'),
+        context.trCount('{count} patients', s.patientsCount!),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }

@@ -749,7 +749,12 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     VoidCallback onTap,
   ) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: NLLink(key: key, label: label, onTap: onTap),
+    child: NLLink(
+      key: key,
+      label: label,
+      icon: Icons.arrow_forward_rounded,
+      onTap: onTap,
+    ),
   );
 
   Widget? _opens(BuildContext context, String? url) => url == null

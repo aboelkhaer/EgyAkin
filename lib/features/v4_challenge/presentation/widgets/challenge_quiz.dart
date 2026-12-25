@@ -153,6 +153,7 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
                 child: NLSecondaryButton(
                   key: const ValueKey('challenge-back'),
                   label: context.tr('Back'),
+                  icon: Icons.arrow_back_rounded,
                   height: NewLookMetrics.buttonHeight,
                   onPressed: widget.sending
                       ? null
@@ -167,6 +168,7 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
                   ? NLPrimaryButton(
                       key: const ValueKey('challenge-send'),
                       label: context.tr('Send my answers'),
+                      icon: Icons.send_rounded,
                       arrow: false,
                       loading: widget.sending,
                       onPressed: _send,
@@ -182,6 +184,7 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
                   : NLPrimaryButton(
                       key: const ValueKey('challenge-next'),
                       label: context.tr('Next'),
+                      icon: Icons.arrow_forward_rounded,
                       onPressed: () => setState(() => _index++),
                     ),
             ),

@@ -214,6 +214,7 @@ class _MyPapersPageState extends State<MyPapersPage> {
     final find = NLPrimaryButton(
       key: const ValueKey('papers-find'),
       label: context.tr('Find my papers on PubMed'),
+      icon: Icons.search_rounded,
       arrow: false,
       fontSize: 16,
       height: 52,
@@ -222,6 +223,7 @@ class _MyPapersPageState extends State<MyPapersPage> {
     final add = NLSecondaryButton(
       key: const ValueKey('papers-add'),
       label: context.tr('Add by hand'),
+      icon: Icons.add_rounded,
       onPressed: () => _edit(mine),
     );
     return LayoutBuilder(

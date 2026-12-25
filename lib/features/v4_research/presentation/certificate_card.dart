@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:share_plus/share_plus.dart';
@@ -232,7 +233,7 @@ class _CertificateCardState extends State<CertificateCard> {
         ),
       if (cert.cases != null)
         Text(
-          context.tr('{count} cases').replaceAll('{count}', '${cert.cases}'),
+          context.trCount('{count} cases', cert.cases!),
           style: type.small.copyWith(color: c.muted),
         ),
       if (cert.checkUrl != null) ...[
@@ -253,6 +254,7 @@ class _CertificateCardState extends State<CertificateCard> {
               child: NLPrimaryButton(
                 key: const ValueKey('certificate-download'),
                 label: context.tr('Download PDF'),
+                icon: Icons.download_rounded,
                 arrow: false,
                 onPressed: () => _download(cert),
               ),
@@ -262,6 +264,7 @@ class _CertificateCardState extends State<CertificateCard> {
               child: NLSecondaryButton(
                 key: const ValueKey('certificate-share'),
                 label: context.tr('Share link'),
+                icon: Icons.share_outlined,
                 onPressed: () => _share(cert),
               ),
             ),

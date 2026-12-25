@@ -157,6 +157,7 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
                                   current.week.myOptionId == null
                               ? 'Open and vote'
                               : 'Open the case',
+                          Icons.how_to_vote_outlined,
                           () => links.openPost(current.postId),
                         ),
                       if (news.waiting != null)
@@ -164,6 +165,7 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
                           context,
                           'week-waiting',
                           'Your case was chosen. Read it and answer',
+                          Icons.arrow_forward_rounded,
                           () => unawaited(links.openRequests(api)),
                         ),
                       if (news.hasPast)
@@ -171,6 +173,7 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
                           context,
                           'week-past',
                           'Past cases',
+                          Icons.history_rounded,
                           () => links.openPastCases(api),
                         ),
                     ],
@@ -188,10 +191,12 @@ class _WeekCaseBannerState extends State<WeekCaseBanner> {
     BuildContext context,
     String key,
     String label,
+    IconData icon,
     VoidCallback onTap,
   ) => NLLink(
     key: ValueKey(key),
     label: context.tr(label),
+    icon: icon,
     color: context.nl.panelAccent,
     weight: FontWeight.w600,
     onTap: onTap,

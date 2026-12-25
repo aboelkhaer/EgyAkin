@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
@@ -206,7 +207,7 @@ class _PatientRow extends StatelessWidget {
     final type = context.nlType;
     final p = item;
     final details = [
-      if (p.age != null) context.tr('{n} y').replaceAll('{n}', '${p.age}'),
+      if (p.age != null) context.trCount('{n} y', p.age!),
       for (final e in p.episodes)
         registryWithStage(context, p.episodes, e),
       ?p.hospital,

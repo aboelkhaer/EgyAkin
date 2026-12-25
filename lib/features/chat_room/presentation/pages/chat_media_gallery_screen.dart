@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -125,7 +126,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen>
     void add(int? count, String one, String many) {
       if (count == null || count == 0) return;
       parts.add(
-        context.tr(count == 1 ? one : many).replaceAll('{count}', '$count'),
+        count == 1 ? context.tr(one) : context.trCount(many, count),
       );
     }
 

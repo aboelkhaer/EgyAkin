@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/desktop/desktop_doctor_picker.dart';
@@ -100,7 +101,7 @@ Future<void> showSendConsultationConfirmDialog({
 /// The last step of inviting doctors into a group.
 String inviteQuestion(BuildContext context, int count) => count == 1
     ? context.tr('Invite 1 doctor?')
-    : context.tr('Invite {count} doctors?').replaceAll('{count}', '$count');
+    : context.trCount('Invite {count} doctors?', count);
 
 const String inviteHelp =
     'Each one gets a notice and joins when they accept.';

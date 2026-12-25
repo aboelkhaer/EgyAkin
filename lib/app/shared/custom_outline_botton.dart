@@ -1,9 +1,11 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
 import '../../exports.dart';
 
 class CustomOutlineBotton extends StatelessWidget {
   final VoidCallback onPressed;
+  final IconData? icon;
   final String title;
   final bool isFlatBotton;
   final bool isDisable;
@@ -12,6 +14,7 @@ class CustomOutlineBotton extends StatelessWidget {
     required this.onPressed,
     this.isFlatBotton = false,
     this.isDisable = false,
+    this.icon,
     required this.title,
   });
 
@@ -20,7 +23,11 @@ class CustomOutlineBotton extends StatelessWidget {
     // Desktop: secondary button. Taps go through as on the phone, where
     // isDisable does not block them either.
     if (context.isDesktopLayout) {
-      return AppButton.secondary(label: title, onPressed: onPressed);
+      return AppButton.secondary(
+        label: title,
+        icon: icon,
+        onPressed: onPressed,
+      );
     }
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -41,16 +48,21 @@ class CustomOutlineBotton extends StatelessWidget {
                       ),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
-            child: Text(
-              title,
-              style: TextStyle(
-                  color:
-                      isFlatBotton ? Colors.grey.shade600 : AppColors.brand(context),
-                  fontSize: 12.sp),
+            child: _label(
+              Text(
+                title,
+                style: TextStyle(
+                    color:
+                        isFlatBotton ? Colors.grey.shade600 : AppColors.brand(context),
+                    fontSize: 12.sp),
+              ),
             ),
           ),
         );
       },
     );
   }
+
+  Widget _label(Text words) =>
+      icon == null ? words : NLIconLabel(icon: icon!, child: words);
 }

@@ -265,6 +265,7 @@ class _Request extends StatelessWidget {
             NLPrimaryButton(
               key: ValueKey('agree-${r.id}'),
               label: context.tr('Agree'),
+              icon: Icons.check_rounded,
               arrow: false,
               loading: sending,
               onPressed: sending ? null : onAgree,
@@ -274,12 +275,14 @@ class _Request extends StatelessWidget {
             NLSecondaryButton(
               key: ValueKey('refuse-${r.id}'),
               label: context.tr(r.canAgree ? 'Refuse' : 'Take it back'),
+              icon: r.canAgree ? Icons.close_rounded : Icons.undo_rounded,
               onPressed: sending ? null : onRefuse,
             ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: NLLink(
               label: context.tr('Open the post'),
+              icon: Icons.open_in_new_rounded,
               onTap: onOpenPost,
             ),
           ),

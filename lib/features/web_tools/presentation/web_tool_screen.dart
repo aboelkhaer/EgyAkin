@@ -482,6 +482,7 @@ class WebToolOtherTab extends StatelessWidget {
             child: NLPrimaryButton(
               key: const ValueKey('web-tool-open-tab'),
               label: context.tr('Open in a new tab'),
+              icon: Icons.open_in_new_rounded,
               onPressed: onOpen,
             ),
           ),

@@ -22,13 +22,15 @@ class CustomElevatedButton extends StatelessWidget {
     this.color,
   });
 
+  IconData? get _shownIcon => icon ?? (hasIcon ? Icons.date_range : null);
+
   @override
   Widget build(BuildContext context) {
     // Desktop: 44px button as wide as its label.
     if (context.isDesktopLayout) {
       return AppButton(
         label: title,
-        icon: hasIcon ? Icons.date_range : null,
+        icon: _shownIcon,
         variant: isDelete ? AppButtonVariant.danger : AppButtonVariant.primary,
         onPressed: isDisable ? null : onPressed,
       );
@@ -64,11 +66,12 @@ class CustomElevatedButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                hasIcon
+                _shownIcon != null
                     ? Row(
                         children: [
                           Icon(
-                            Icons.date_range,
+                            _shownIcon,
+                            size: 16.sp,
                             color: isDisable
                                 ? Colors.grey.shade600
                                 : isDarkMode
@@ -81,8 +84,10 @@ class CustomElevatedButton extends StatelessWidget {
                         ],
                       )
                     : const SizedBox.shrink(),
-                Text(
+                Flexible(
+                    child: Text(
                   title,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.bold,
@@ -92,7 +97,7 @@ class CustomElevatedButton extends StatelessWidget {
                             ? AppColors.darkTitle
                             : Colors.white,
                   ),
-                ),
+                )),
               ],
             ),
           ),

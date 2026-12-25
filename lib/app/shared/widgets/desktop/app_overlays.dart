@@ -262,6 +262,7 @@ Future<bool> showAppConfirmDialog({
   required String confirmLabel,
   required String cancelLabel,
   bool destructive = false,
+  IconData confirmIcon = Icons.check_rounded,
 }) async {
   final result = await showAppDialog<bool>(
     context: context,
@@ -271,10 +272,12 @@ Future<bool> showAppConfirmDialog({
       actions: [
         AppButton.secondary(
           label: cancelLabel,
+          icon: Icons.close_rounded,
           onPressed: () => Navigator.of(dialogContext).pop(false),
         ),
         AppButton(
           label: confirmLabel,
+          icon: confirmIcon,
           variant: destructive
               ? AppButtonVariant.danger
               : AppButtonVariant.primary,

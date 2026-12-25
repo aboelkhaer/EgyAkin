@@ -108,6 +108,7 @@ class _OwnerLine extends StatelessWidget {
           child: NLLink(
             key: const ValueKey('week-manage'),
             label: context.tr('Your case of the week'),
+            icon: Icons.arrow_forward_rounded,
             onTap: onOpen,
           ),
         );
@@ -127,6 +128,7 @@ class _OwnerLine extends StatelessWidget {
           NLPrimaryButton(
             key: const ValueKey('week-review-request'),
             label: context.tr('Read it and answer'),
+            icon: Icons.arrow_forward_rounded,
             height: 48,
             onPressed: onOpen,
           ),

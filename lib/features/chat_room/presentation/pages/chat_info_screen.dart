@@ -731,13 +731,13 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               padding:
                                   const EdgeInsets.symmetric(vertical: 12),
                             ),
-                            child: Text(
+                            child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                               context.tr(AppStrings.cancel),
                               style: TextStyle(
                                 fontSize: 12.5.sp,
                                 fontWeight: FontWeight.w600,
                               ),
-                            ),
+                            )),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -755,13 +755,13 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
                               padding:
                                   const EdgeInsets.symmetric(vertical: 12),
                             ),
-                            child: Text(
+                            child: NLIconLabel(icon: Icons.check_rounded, child: Text(
                               context.tr(AppStrings.confirm),
                               style: TextStyle(
                                 fontSize: 12.5.sp,
                                 fontWeight: FontWeight.w600,
                               ),
-                            ),
+                            )),
                           ),
                         ),
                       ],
@@ -1793,14 +1793,14 @@ class _MembersError extends StatelessWidget {
           SizedBox(height: 8.h),
           TextButton(
             onPressed: onRetry,
-            child: Text(
+            child: NLIconLabel(icon: Icons.refresh_rounded, child: Text(
               context.tr(AppStrings.tryAgain),
               style: TextStyle(
                 color: primary,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
               ),
-            ),
+            )),
           ),
         ],
       ),
@@ -2077,13 +2077,13 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
                             ),
-                            child: Text(
+                            child: NLIconLabel(icon: Icons.close_rounded, child: Text(
                               context.tr(AppStrings.cancel),
                               style: TextStyle(
                                 fontSize: 12.5.sp,
                                 fontWeight: FontWeight.w600,
                               ),
-                            ),
+                            )),
                           ),
                         ),
                       ),
@@ -2142,12 +2142,15 @@ class _RenameGroupSheetState extends State<_RenameGroupSheet>
                                         ),
                                       ],
                                     )
-                                  : Text(
+                                  : NLIconLabel(
                                       key: const ValueKey('save'),
-                                      context.tr(AppStrings.save),
-                                      style: TextStyle(
-                                        fontSize: 12.5.sp,
-                                        fontWeight: FontWeight.w600,
+                                      icon: Icons.check_rounded,
+                                      child: Text(
+                                        context.tr(AppStrings.save),
+                                        style: TextStyle(
+                                          fontSize: 12.5.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                             ),
