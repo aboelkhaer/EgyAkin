@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
 import 'nl_choice.dart';
+import 'nl_own_text.dart';
 
 /// Tabs with an accent underline ("Sign in" / "Create account"), with an
 /// icon each where there are many (the patient file).
@@ -411,7 +412,7 @@ class NLNotice extends StatelessWidget {
             Icon(icon ?? defaultIcon, size: 18, color: fg),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: NLOwnText(
                 text,
                 style: context.nlType.small
                     .copyWith(fontWeight: FontWeight.w600, color: fg),

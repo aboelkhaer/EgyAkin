@@ -241,7 +241,7 @@ class _NeutralNotice extends StatelessWidget {
             Icon(icon, size: 18, color: c.muted),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: NLOwnText(
                 text,
                 style: context.nlType.small.copyWith(
                   fontWeight: FontWeight.w600,
@@ -406,7 +406,7 @@ class _InsightsStripState extends State<InsightsStrip> {
                           : null,
                     ),
                   ),
-                Text(
+                NLOwnText(
                   s.footer ??
                       context.tr('EgyAkin suggests; the doctor decides.'),
                   key: const ValueKey('insights-footer'),
