@@ -1,10 +1,14 @@
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
+import 'package:egy_akin/features/chat/data/services/kept_chats.dart';
+import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What the app remembers for a doctor between visits: calculator history, AI
-/// drafts to review, answers not saved yet. It stays through a session that
+/// drafts to review, answers not saved yet, chat messages not sent. It stays through a session that
 /// ended, for the same doctor, and never reaches another one.
 class DoctorLeftovers {
   DoctorLeftovers._();
@@ -27,9 +31,14 @@ class DoctorLeftovers {
     await settings.setInt(_ownerKey, doctorId);
   }
 
-  /// The doctor signed out on purpose: no patient answers stay behind.
+  /// The doctor signed out on purpose: no patient answers and no chat words
+  /// stay behind.
   static Future<void> clearDrafts() async {
     final sl = GetIt.instance;
     if (sl.isRegistered<KeptDrafts>()) await sl<KeptDrafts>().clear();
+    if (sl.isRegistered<ChatOutbox>()) sl<ChatOutbox>().stop();
+    ChatDrafts.instance.forget(keep: false);
+    await ChatPendingSendStore.instance.clearAll();
+    if (sl.isRegistered<KeptChats>()) await sl<KeptChats>().clear();
   }
 }

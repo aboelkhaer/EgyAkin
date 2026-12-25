@@ -2862,5 +2862,11 @@
   "Doctors see who chose what.": "Doctors see who chose what.",
   "Votes are secret, from you too.": "Votes are secret, from you too.",
   "Text, or a question in the poll": "Text, or a question in the poll",
-  "The poll stays as it is, because doctors vote on these words. You can change your text.": "The poll stays as it is, because doctors vote on these words. You can change your text."
+  "The poll stays as it is, because doctors vote on these words. You can change your text.": "The poll stays as it is, because doctors vote on these words. You can change your text.",
+  "This message is too long. A message holds up to 5,000 letters.": "This message is too long. A message holds up to 5,000 letters.",
+  "A message holds up to 10 pictures or files. Remove some and send the rest in another message.": "A message holds up to 10 pictures or files. Remove some and send the rest in another message.",
+  "Not sent": "Not sent",
+  "Write it again": "Write it again",
+  "The pictures or files of this message were not kept on this device. Choose them again.": "The pictures or files of this message were not kept on this device. Choose them again.",
+  "Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed.": "Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed."
 }

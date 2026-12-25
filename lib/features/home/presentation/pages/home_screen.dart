@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_question.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
@@ -221,7 +223,16 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
+  /// After a sign-in and every time the app comes back: unsent chat messages
+  /// go out and the drafts are ready for the chats list.
+  void _sendWhatWaits() {
+    if (!sl.isRegistered<ChatOutbox>()) return;
+    unawaited(ChatDrafts.instance.ensureLoaded());
+    unawaited(sl<ChatOutbox>().flush());
+  }
+
   void _ensureChatPresence() {
+    _sendWhatWaits();
     final homeCubit = cubit;
     if (homeCubit == null) return;
     final userId = homeCubit.currentDoctorModel.id ?? 0;
@@ -254,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _onAppForegroundedPresence() {
+    _sendWhatWaits();
     final homeCubit = cubit;
     if (homeCubit == null) return;
     final userId = homeCubit.currentDoctorModel.id ?? 0;

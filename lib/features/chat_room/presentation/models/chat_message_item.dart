@@ -232,6 +232,15 @@ class ChatMessageItem {
   /// Local-only id used to reconcile optimistic sends with the API response.
   final String? clientTempId;
 
+  /// Why it was not sent, when the server said so.
+  final String? problem;
+
+  /// Not sent, and the same message would be refused again.
+  final bool refused;
+
+  /// Not sent, and its pictures or files are not on the device any more.
+  final bool filesLost;
+
   /// True while the bubble is playing the delete exit animation.
   final bool isDeleting;
 
@@ -276,6 +285,9 @@ class ChatMessageItem {
     this.replyTo,
     this.uploadProgress,
     this.clientTempId,
+    this.problem,
+    this.refused = false,
+    this.filesLost = false,
     this.isDeleting = false,
     this.isDeleted = false,
     this.isEdited = false,
@@ -301,10 +313,12 @@ class ChatMessageItem {
 
   bool get isRead => status == ChatMessageStatus.seen;
 
-  bool get canResend =>
+  bool get isNotSent =>
       isOutgoing &&
       clientTempId != null &&
       status == ChatMessageStatus.failed;
+
+  bool get canResend => isNotSent && !refused && !filesLost;
 
   /// Failed image/file send — show WhatsApp-style center retry on the media.
   bool get needsMediaUploadRetry =>
@@ -386,6 +400,8 @@ class ChatMessageItem {
     double? uploadProgress,
     bool clearUploadProgress = false,
     String? clientTempId,
+    String? problem,
+    bool? refused,
     bool? isDeleting,
     bool? isDeleted,
     bool? isEdited,
@@ -428,6 +444,10 @@ class ChatMessageItem {
           ? null
           : (uploadProgress ?? this.uploadProgress),
       clientTempId: clientTempId ?? this.clientTempId,
+      // They belong to one try: a new status starts without them.
+      problem: problem ?? (status == null ? this.problem : null),
+      refused: refused ?? (status == null && this.refused),
+      filesLost: filesLost,
       isDeleting: isDeleting ?? this.isDeleting,
       isDeleted: isDeleted ?? this.isDeleted,
       isEdited: isEdited ?? this.isEdited,

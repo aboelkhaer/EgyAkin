@@ -277,6 +277,31 @@ class _MessageStatusTicks extends StatelessWidget {
   }
 }
 
+/// Under a message that is still on this device: why, or what to mind.
+class _NotSentText extends StatelessWidget {
+  const _NotSentText(this.text, {required this.warning});
+
+  final String text;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 260.w),
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(top: 4.h, end: 2.w),
+          child: Text(
+            text,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: 11.sp,
+              height: 1.3,
+              color: warning ? context.tokens.danger : context.tokens.muted,
+            ),
+          ),
+        ),
+      );
+}
+
 /// The bubble card only (text + time inside). Used in list and overlay.
 /// WhatsApp-style "Forwarded" label at the top of a bubble.
 class _ForwardedHint extends StatelessWidget {
@@ -1168,27 +1193,41 @@ class _LiveMessageBubbleBody extends StatelessWidget {
       );
     }
 
-    if (!isOutgoing || !message.canResend || onResend == null) {
-      return content;
+    // In a browser the files of a message live only as long as the page.
+    if (kIsWeb &&
+        isOutgoing &&
+        message.status == ChatMessageStatus.pending &&
+        message.attachments.any((a) => a.isLocal)) {
+      return _withLines(content, [
+        _NotSentText(context.tr(AppStrings.chatKeepPageOpen), warning: false),
+      ]);
     }
 
+    if (!message.isNotSent || onResend == null) return content;
+
+    final problem = message.filesLost
+        ? AppStrings.chatFilesNotKept
+        : message.problem?.trim() ?? '';
+    final reason = problem.isEmpty
+        ? null
+        : _NotSentText(context.tr(problem), warning: true);
     // Media failures use the center retry control on the attachment itself.
     if (message.needsMediaUploadRetry) {
-      return content;
+      return reason == null ? content : _withLines(content, [reason]);
     }
+    final (icon, label) = message.canResend
+        ? (Icons.refresh_rounded, AppStrings.resend)
+        : hasCaptionText
+        ? (Icons.edit_outlined, AppStrings.chatWriteAgain)
+        : (Icons.delete_outline_rounded, AppStrings.delete);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Semantics(
-              button: true,
-              label: context.tr('Resend'),
-              child: GestureDetector(
+    return _withLines(
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          ExcludeSemantics(
+            child: GestureDetector(
               onTap: onResend,
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -1200,22 +1239,38 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                 ),
               ),
             ),
-            ),
-            Flexible(child: content),
-          ],
-        ),
-        SizedBox(height: 4.h),
-        GestureDetector(
-          onTap: onResend,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(end: 2.w),
-            child: Text(
-              context.tr(AppStrings.resend),
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
-                color: context.tokens.danger,
+          ),
+          Flexible(child: content),
+        ],
+      ),
+      [
+        ?reason,
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            key: const ValueKey('not-sent-action'),
+            onTap: onResend,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: 2.w,
+                top: 4.h,
+                bottom: 6.h,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 14.sp, color: context.tokens.danger),
+                  SizedBox(width: 4.w),
+                  Text(
+                    context.tr(label),
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                      color: context.tokens.danger,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1223,6 +1278,12 @@ class _LiveMessageBubbleBody extends StatelessWidget {
       ],
     );
   }
+
+  Widget _withLines(Widget bubble, List<Widget> lines) => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [bubble, ...lines],
+      );
 }
 
 /// Shared bubble UI for list items and long-press overlay.

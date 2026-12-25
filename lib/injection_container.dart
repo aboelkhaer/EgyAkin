@@ -4,6 +4,8 @@ import 'package:egy_akin/features/all_doctors_patients/domain/usecases/export_pa
 import 'package:egy_akin/features/authentication/data/datasources/registration_form_cache.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:egy_akin/features/authentication/domain/usecases/sign_in_with_apple_usecase.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
+import 'package:egy_akin/features/chat/data/services/kept_chats.dart';
 import 'package:egy_akin/features/chat_room/data/datasources/chat_room_datasource.dart';
 import 'package:egy_akin/features/chat_room/data/repositories/chat_room_repo_impl.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
@@ -295,12 +297,18 @@ Future<void> diInit() async {
               onFreshInstall: () {
                 unawaited(NativeSharedAuth.save(null));
                 unawaited(sl<KeptDrafts>().clear());
+                unawaited(sl<KeptChats>().clear());
               },
             ),
     ),
   );
   sl.registerLazySingleton<KeptDrafts>(
     () => KeptDrafts.onDevice(
+      () async => (await sl<AppPreferences>().getDoctorData())?.id,
+    ),
+  );
+  sl.registerLazySingleton<KeptChats>(
+    () => KeptChats.onDevice(
       () async => (await sl<AppPreferences>().getDoctorData())?.id,
     ),
   );
@@ -428,7 +436,16 @@ Future<void> diInit() async {
   sl.registerLazySingleton(() => MarkedPatientsCubit(sl()));
   sl.registerLazySingleton(() => InboxCubit(sl(), sl(), sl()));
   sl.registerFactory(() => InboxMemberSearchCubit(sl()));
-  sl.registerFactory(() => ChatRoomCubit(sl(), sl(), connectionProbe()));
+  sl.registerLazySingleton<ChatOutbox>(
+    () => ChatOutbox(
+      sl(),
+      connectionProbe(),
+      doctorId: () async => (await sl<AppPreferences>().getDoctorData())?.id,
+    ),
+  );
+  sl.registerFactory(
+    () => ChatRoomCubit(sl(), sl(), connectionProbe(), outbox: sl()),
+  );
 
   //! REMOTE DATASOURCE
   sl.registerLazySingleton<AuthenticationDataSource>(

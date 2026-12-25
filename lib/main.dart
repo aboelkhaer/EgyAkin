@@ -2,8 +2,11 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/responsive/desktop_app_shell.dart';
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/routes/web_url_observer.dart';
+import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_delivery_ack.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
+import 'package:egy_akin/features/chat/data/services/kept_chats.dart';
 import 'package:egy_akin/injection_container.dart' as di;
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/services/deep_link_handler.dart';
@@ -244,6 +247,12 @@ class _MyAppState extends State<MyApp> {
     final doctor = await di.sl<AppPreferences>().getDoctorData();
     await DoctorLeftovers.claim(di.sl<SharedPreferences>(), doctor?.id);
     await di.sl<KeptDrafts>().purge();
+    if (di.sl.isRegistered<KeptChats>()) await di.sl<KeptChats>().purge();
+    // Messages left from the last time go out from whatever page opens.
+    if (di.sl.isRegistered<ChatOutbox>()) {
+      await ChatDrafts.instance.ensureLoaded();
+      await di.sl<ChatOutbox>().flush();
+    }
   }
 
   @override

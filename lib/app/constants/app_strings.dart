@@ -979,6 +979,17 @@ class AppStrings {
       'Type at least 2 characters to search';
   static const String chatNotReady =
       'Chat is not ready yet. Please wait a moment.';
+  static const String chatMessageTooLong =
+      'This message is too long. A message holds up to 5,000 letters.';
+  static const String chatTooManyFiles =
+      'A message holds up to 10 pictures or files. Remove some and send the rest in another message.';
+  static const String chatNotSent = 'Not sent';
+  static const String draft = 'Draft';
+  static const String chatWriteAgain = 'Write it again';
+  static const String chatFilesNotKept =
+      'The pictures or files of this message were not kept on this device. Choose them again.';
+  static const String chatKeepPageOpen =
+      'Keep this page open until it is sent. Pictures and files are lost if it is closed or refreshed.';
   static const String deleteMessageQuestion = 'Delete this message?';
   static const String deleteMessagesQuestion = 'Delete {count} messages?';
   static const String deleteMessageForMeOnly =

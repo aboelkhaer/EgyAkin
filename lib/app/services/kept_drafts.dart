@@ -16,6 +16,7 @@ class KeptDrafts {
     required this.store,
     required this.doctorId,
     this.now = DateTime.now,
+    this.limit = maxFiles,
   });
 
   factory KeptDrafts.onDevice(Future<int?> Function() doctorId) => KeptDrafts(
@@ -26,6 +27,9 @@ class KeptDrafts {
   final SecretStore store;
   final Future<int?> Function() doctorId;
   final DateTime Function() now;
+
+  /// How many are kept, the newest first.
+  final int limit;
 
   static const storeName = 'egyakin_drafts';
   static const maxAge = Duration(days: 7);
@@ -45,6 +49,25 @@ class KeptDrafts {
       return id == null ? null : KeptDraftSlot._(this, id, scope, clears);
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Everything kept for the doctor signed in, by its scope.
+  Future<Map<String, Map<String, dynamic>>> readAll() async {
+    try {
+      final id = await doctorId();
+      if (id == null) return const {};
+      final prefix = '$id|';
+      return {
+        for (final e in (await store.readAll()).entries)
+          if (e.key.startsWith(prefix))
+            if (_timeOf(e.value) case final at? when _isFresh(at))
+              if ((jsonDecode(e.value) as Map)['answers'] case final Map kept)
+                e.key.substring(prefix.length): Map<String, dynamic>.from(kept),
+      };
+    } catch (e) {
+      debugPrint('Kept drafts not read: ${e.runtimeType}');
+      return const {};
     }
   }
 
@@ -72,7 +95,7 @@ class KeptDrafts {
         }
       }
       kept.sort((a, b) => b.at.compareTo(a.at));
-      for (final old in kept.skip(maxFiles)) {
+      for (final old in kept.skip(limit)) {
         await store.delete(old.key);
       }
     } catch (e) {
@@ -98,6 +121,8 @@ class KeptDraftSlot {
   final int _doctorId;
   final String _scope;
   final int _clears;
+
+  int get doctorId => _doctorId;
 
   String get _key => '$_doctorId|$_scope';
   bool get _ended => _clears != _drafts._clears;
@@ -149,7 +174,9 @@ class KeptDraftSlot {
 /// Web: this tab's storage. It survives a refresh and signing in again, and
 /// ends with the tab, since the browser may be a shared one.
 class TabDraftStore implements SecretStore {
-  static const _prefix = 'egyakin_draft:';
+  TabDraftStore([this._prefix = 'egyakin_draft:']);
+
+  final String _prefix;
 
   @override
   Future<String?> read(String key) async =>

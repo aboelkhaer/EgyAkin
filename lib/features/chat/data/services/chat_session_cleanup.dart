@@ -1,7 +1,9 @@
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/features/chat/data/services/chat_archive_prefs.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
+import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
 import 'package:egy_akin/features/chat/data/services/chat_mute_prefs.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/chat/data/services/chat_push_navigation.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
@@ -45,13 +47,18 @@ Future<void> clearChatSessionOnSignOut() async {
     debugPrint('clearChatSessionOnSignOut block list failed: $e');
   }
 
+  // A session that ended by itself leaves the unsent messages on the device
+  // for the same doctor; `DoctorLeftovers` removes them at a real sign-out.
+  if (sl.isRegistered<ChatOutbox>()) sl<ChatOutbox>().stop();
+  ChatDrafts.instance.forget();
+  ChatPendingSendStore.instance.forget();
+
   if (sl.isRegistered<MyInviteStore>()) sl<MyInviteStore>().clear();
   clearChatFilesOnSignOut();
 
   await Future.wait([
     ChatArchivePrefs.clearAll(),
     ChatMutePrefs.clearAll(),
-    ChatPendingSendStore.instance.clearAll(),
     ChatVoicePlayedCache.clearAll(),
     clearTempFilesOnSignOut(),
   ]);

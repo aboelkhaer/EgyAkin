@@ -6,6 +6,7 @@ import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity_labels.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_attachment_image.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/inbox_kept_line.dart';
 
 /// One filter pill over the desktop conversation list.
 class DesktopInboxFilter {
@@ -335,7 +336,15 @@ class _DesktopInboxRowState extends State<DesktopInboxRow> {
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Expanded(child: _preview(context, thread)),
+                            Expanded(
+                              child: InboxKeptLine(
+                                thread: thread,
+                                style: AppText.secondary.copyWith(
+                                  color: t.muted,
+                                ),
+                                child: _preview(context, thread),
+                              ),
+                            ),
                             if (thread.isPinned)
                               Padding(
                                 padding: const EdgeInsetsDirectional.only(

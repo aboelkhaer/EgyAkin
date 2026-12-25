@@ -1,4 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
+import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
+import 'package:egy_akin/features/chat_room/presentation/widgets/chat_letter_count.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'dart:io';
@@ -97,6 +100,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     ),
   );
   final FocusNode _messageFocusNode = FocusNode();
+
+  /// What was in the box when the doctor began to edit an older message.
+  ChatDraft? _beforeEdit;
   MentionPicker? _mentionPicker;
   late List<ChatMessageItem> _messages = [];
   int? _overlayMessageIndex;
@@ -215,6 +221,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       );
     }
     if (widget.usesApi) {
+      _messageController.addListener(_keepDraft);
+      unawaited(_restoreDraft());
       // Cubit.init already kicks off loadMessages; keep a safety call for
       // routes that mount without going through init.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -230,6 +238,64 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       if (!mounted) return;
       _chromeHeight = _idleChromeHeight(context);
     });
+  }
+
+  /// The unfinished message of this chat goes back in the box.
+  Future<void> _restoreDraft() async {
+    await ChatDrafts.instance.ensureLoaded();
+    if (!mounted || _isEditing || _messageController.text.isNotEmpty) return;
+    final draft = ChatDrafts.instance.of(widget.chatType!, widget.contextId!);
+    if (draft != null) _writeInBox(draft);
+  }
+
+  void _keepDraft() {
+    // The text of an older message is not a draft.
+    if (_isEditing) return;
+    ChatDrafts.instance.keep(widget.chatType!, widget.contextId!, _inBox);
+  }
+
+  bool get _isEditing => _chatCubit?.editingMessage != null;
+
+  ChatDraft get _inBox =>
+      ChatDraft(_messageController.text, _messageController.mentions);
+
+  void _writeInBox(ChatDraft draft) {
+    _messageController.writeAgain(draft.text, draft.mentions);
+    _messageController.selection = TextSelection.collapsed(
+      offset: draft.text.length,
+    );
+  }
+
+  void _startEditing(ChatMessageItem message, {ChatDraft? text}) {
+    if (!_isEditing) _beforeEdit = _inBox;
+    _chatCubit!.setEditing(message);
+    _writeInBox(text ?? ChatDraft(message.text, message.mentions ?? const []));
+  }
+
+  /// The edit is over, saved or not: the message begun before it comes back.
+  void _endEditing() {
+    if (_isEditing) _chatCubit!.clearEditing();
+    final before = _beforeEdit;
+    _beforeEdit = null;
+    if (before != null) _writeInBox(before);
+  }
+
+  /// "Resend" under a message that was not sent. One that would be refused
+  /// again gives its words back to the box instead.
+  void _onNotSentTap(ChatMessageItem message) {
+    final tempId = message.clientTempId;
+    if (tempId == null) return;
+    final cubit = context.read<ChatRoomCubit>();
+    if (message.canResend) {
+      unawaited(cubit.resendMessage(tempId));
+      return;
+    }
+    if (_isEditing) _endEditing();
+    final words = cubit.takeBackUnsent(tempId);
+    if (words == null) return;
+    final now = _inBox;
+    _writeInBox(now.isEmpty ? ChatDraft(words) : ChatDraft('$words\n${now.text}'));
+    _messageFocusNode.requestFocus();
   }
 
   void _scheduleFocusMessageJump() {
@@ -417,6 +483,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
+    if (state != AppLifecycleState.resumed) ChatDrafts.instance.flush();
     // While we were backgrounded, peer push-ack → delivered may have fired
     // on Ably without us. Soft-refresh to pick up ✓✓ / seen.
     if (state == AppLifecycleState.resumed && widget.usesApi && mounted) {
@@ -477,6 +544,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       ..dispose();
     _messageFocusNode.dispose();
     _mentionPicker?.dispose();
+    ChatDrafts.instance.flush();
     _messageController.dispose();
     BrowserContextMenuLock.release();
     super.dispose();
@@ -794,15 +862,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     if (images.isEmpty && voices.isEmpty && files.isEmpty) return;
     if (!await _agreedToRules()) return;
 
-    final caption = captionOverride ?? _messageController.written;
-    _messageController.clear();
-    await context.read<ChatRoomCubit>().sendMessage(
+    // While an older message is edited the box holds that one's text.
+    final caption = _isEditing
+        ? const WrittenText('')
+        : captionOverride ?? _messageController.written;
+    final error = await context.read<ChatRoomCubit>().sendMessage(
           text: caption.isEmpty ? null : caption.shown,
           sentText: caption.sent,
           images: images,
           voices: voices,
           files: files,
         );
+    if (!mounted) return;
+    if (error != null) {
+      customSnackBar(context: context, message: context.tr(error));
+      return;
+    }
+    if (!_isEditing) _messageController.clear();
   }
 
   void _showMessageOverlay(
@@ -850,8 +926,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     if (widget.usesApi) {
       final cubit = context.read<ChatRoomCubit>();
       cubit.clearReply();
-      cubit.clearEditing();
-      _messageController.clear();
+      if (_isEditing) _endEditing();
     }
     setState(() {
       _selectionMode = true;
@@ -1217,6 +1292,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         return;
       case ChatMessageAction.reply:
         if (widget.usesApi) {
+          if (_isEditing) _endEditing();
           context.read<ChatRoomCubit>().setReplyTo(message);
         }
         _restoreKeyboardAfterOverlay = false;
@@ -1225,11 +1301,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         return;
       case ChatMessageAction.edit:
         if (!widget.usesApi || !message.canEdit) break;
-        context.read<ChatRoomCubit>().setEditing(message);
-        _messageController.text = message.text;
-        _messageController.selection = TextSelection.collapsed(
-          offset: _messageController.text.length,
-        );
+        _startEditing(message);
         _restoreKeyboardAfterOverlay = false;
         _dismissMessageOverlay(restoreKeyboard: false);
         _scheduleKeyboardRestore();
@@ -1295,10 +1367,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     final text = written.shown;
     final hasPendingImages = _pendingImages.isNotEmpty;
     if (!hasPendingImages && text.isEmpty) return;
+    // [ChatLetterCount] says so over the box; the text stays in it.
+    if (ChatOutbox.lettersOf(written.sent) > ChatOutbox.maxLetters) return;
     if (widget.usesApi && !await _agreedToRules()) return;
     if (!mounted) return;
 
-    if (hasPendingImages) {
+    // Pictures picked before an edit wait for it to end.
+    if (hasPendingImages && !_isEditing) {
       if (!widget.usesApi) {
         setState(() => _pendingImages.clear());
         return;
@@ -1308,6 +1383,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         customSnackBar(
           context: context,
           message: context.tr(AppStrings.chatNotReady),
+        );
+        return;
+      }
+      if (_pendingImages.length > ChatOutbox.maxFiles) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.chatTooManyFiles),
         );
         return;
       }
@@ -1330,15 +1412,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       }
 
       // WhatsApp: checkmark while editing saves in place.
-      if (cubit.editingMessage != null) {
-        _messageController.clear();
-        final error = await cubit.editMessage(text, sentText: written.sent);
-        if (!mounted) return;
-        if (error != null) {
-          customSnackBar(
-            context: context,
-            message: context.tr(error),
-          );
+      if (cubit.editingMessage case final edited?) {
+        final edit = _inBox;
+        final saving = cubit.editMessage(text, sentText: written.sent);
+        _endEditing();
+        final after = _messageController.text;
+        final error = await saving;
+        if (!mounted || error == null) return;
+        customSnackBar(context: context, message: context.tr(error));
+        // Not saved: the new words are not lost, unless the box is in use.
+        if (!_isEditing && _messageController.text == after) {
+          _startEditing(edited, text: edit);
         }
         return;
       }
@@ -1352,7 +1436,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       if (!mounted) return;
       // Bubble shows pending/failed + Resend; only surface "not ready" errors.
       if (error != null) {
-        customSnackBar(context: context, message: error);
+        customSnackBar(context: context, message: context.tr(error));
       }
       return;
     }
@@ -1957,17 +2041,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                           .loadOlderMessages()
                                                       : null,
                                                   onResend: widget.usesApi
-                                                      ? (message) {
-                                                          final tempId = message
-                                                              .clientTempId;
-                                                          if (tempId == null)
-                                                            return;
-                                                          context
-                                                              .read<
-                                                                  ChatRoomCubit>()
-                                                              .resendMessage(
-                                                                  tempId);
-                                                        }
+                                                      ? _onNotSentTap
                                                       : null,
                                                   onCancelUpload: widget.usesApi
                                                       ? (message) {
@@ -2173,8 +2247,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                     .read<ChatRoomCubit>();
                                                 if (cubit.editingMessage !=
                                                     null) {
-                                                  cubit.clearEditing();
-                                                  _messageController.clear();
+                                                  _endEditing();
                                                 } else {
                                                   cubit.clearReply();
                         }
@@ -2198,6 +2271,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                 },
                                                 onClose: _clearPendingImages,
                                               ),
+                                            ChatLetterCount(
+                                              controller: _messageController,
+                                            ),
                                             ValueListenableBuilder<
                                                 TextEditingValue>(
                                               valueListenable:

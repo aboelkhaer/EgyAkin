@@ -11,6 +11,7 @@ import 'package:egy_akin/features/chat_room/presentation/widgets/chat_typing_ind
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_animated_thread_list.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/inbox_kept_line.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get_it/get_it.dart';
 
@@ -395,28 +396,44 @@ class InboxThreadCard extends StatelessWidget {
                 SizedBox(height: 3.h),
                 Row(
                   children: [
-                    if (!thread.hasPeerActivity &&
-                        thread.unreadCount == 0 &&
-                        thread.lastMessageStatus != null &&
-                        !ChatMappers.isReactionPreview(thread.preview)) ...[
-                      _InboxStatusTicks(
-                        status: thread.lastMessageStatus!,
-                        isDark: isDark,
-                      ),
-                      SizedBox(width: 4.w),
-                    ],
                     Expanded(
-                      child: thread.hasPeerActivity
-                          ? _inboxPeerActivityLine(
-                              context: context,
-                              thread: thread,
-                              color: AppColors.brand(context),
-                              fontSize: 11.sp,
-                            )
-                          : _InboxPreviewLine(
-                              thread: thread,
-                              isDark: isDark,
+                      child: InboxKeptLine(
+                        thread: thread,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w500,
+                          color: HomeDashboardColors.subtitle(isDark),
+                        ),
+                        child: Row(
+                          children: [
+                            if (!thread.hasPeerActivity &&
+                                thread.unreadCount == 0 &&
+                                thread.lastMessageStatus != null &&
+                                !ChatMappers.isReactionPreview(
+                                  thread.preview,
+                                )) ...[
+                              _InboxStatusTicks(
+                                status: thread.lastMessageStatus!,
+                                isDark: isDark,
+                              ),
+                              SizedBox(width: 4.w),
+                            ],
+                            Expanded(
+                              child: thread.hasPeerActivity
+                                  ? _inboxPeerActivityLine(
+                                      context: context,
+                                      thread: thread,
+                                      color: AppColors.brand(context),
+                                      fontSize: 11.sp,
+                                    )
+                                  : _InboxPreviewLine(
+                                      thread: thread,
+                                      isDark: isDark,
+                                    ),
                             ),
+                          ],
+                        ),
+                      ),
                     ),
                     if (thread.unreadCount > 0) ...[
                       SizedBox(width: 8.w),
@@ -643,28 +660,44 @@ class _AdHocGroupThreadRow extends StatelessWidget {
                 SizedBox(height: 4.h),
                 Row(
                   children: [
-                    if (!thread.hasPeerActivity &&
-                        thread.unreadCount == 0 &&
-                        thread.lastMessageStatus != null &&
-                        !ChatMappers.isReactionPreview(thread.preview)) ...[
-                      _InboxStatusTicks(
-                        status: thread.lastMessageStatus!,
-                        isDark: isDark,
-                      ),
-                      SizedBox(width: 4.w),
-                    ],
                     Expanded(
-                      child: thread.hasPeerActivity
-                          ? _inboxPeerActivityLine(
-                              context: context,
-                              thread: thread,
-                              color: primary,
-                              fontSize: 11.5.sp,
-                            )
-                          : _InboxPreviewLine(
-                              thread: thread,
-                              isDark: isDark,
+                      child: InboxKeptLine(
+                        thread: thread,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w500,
+                          color: HomeDashboardColors.subtitle(isDark),
+                        ),
+                        child: Row(
+                          children: [
+                            if (!thread.hasPeerActivity &&
+                                thread.unreadCount == 0 &&
+                                thread.lastMessageStatus != null &&
+                                !ChatMappers.isReactionPreview(
+                                  thread.preview,
+                                )) ...[
+                              _InboxStatusTicks(
+                                status: thread.lastMessageStatus!,
+                                isDark: isDark,
+                              ),
+                              SizedBox(width: 4.w),
+                            ],
+                            Expanded(
+                              child: thread.hasPeerActivity
+                                  ? _inboxPeerActivityLine(
+                                      context: context,
+                                      thread: thread,
+                                      color: primary,
+                                      fontSize: 11.5.sp,
+                                    )
+                                  : _InboxPreviewLine(
+                                      thread: thread,
+                                      isDark: isDark,
+                                    ),
                             ),
+                          ],
+                        ),
+                      ),
                     ),
                     if (unread) ...[
                       SizedBox(width: 8.w),

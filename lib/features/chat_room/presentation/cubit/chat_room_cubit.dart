@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity_labels.dart';
 import 'package:egy_akin/features/chat/data/services/chat_incoming_sound.dart';
 import 'package:egy_akin/features/chat/data/services/chat_mute_prefs.dart';
+import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_typing_sound.dart';
@@ -19,47 +19,6 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
-
-class _PendingSendPayload {
-  /// As the server wants it: a picked doctor is `@[id]`.
-  final String? text;
-
-  /// As the doctor wrote it.
-  final String? shownText;
-  final List<File> images;
-  final List<File> voices;
-  final List<File> files;
-  final List<int> voiceDurationsMs;
-  final int? replyToId;
-
-  /// Sent with every copy of this message, so the server keeps one.
-  final String clientId;
-
-  const _PendingSendPayload({
-    required this.clientId,
-    this.text,
-    this.shownText,
-    this.images = const [],
-    this.voices = const [],
-    this.files = const [],
-    this.voiceDurationsMs = const [],
-    this.replyToId,
-  });
-
-  bool get hasAttachments =>
-      images.isNotEmpty || voices.isNotEmpty || files.isNotEmpty;
-
-  _PendingSendPayload withClientId(String clientId) => _PendingSendPayload(
-        clientId: clientId,
-        text: text,
-        shownText: shownText,
-        images: images,
-        voices: voices,
-        files: files,
-        voiceDurationsMs: voiceDurationsMs,
-        replyToId: replyToId,
-      );
-}
 
 /// Watches for a server message that still arrived after the user cancelled
 /// an in-flight multipart upload (client abort ≠ server reject).
@@ -94,17 +53,24 @@ class _LocalReactionHold {
 }
 
 class ChatRoomCubit extends SafeCubit<ChatRoomState> {
-  ChatRoomCubit(this._repository, this._realtime, this._networkInfo)
-      : super(const ChatRoomState.initial()) {
+  /// [outbox] is the app's one; without it the chat has its own.
+  ChatRoomCubit(
+    this._repository,
+    this._realtime,
+    NetworkInfo networkInfo, {
+    ChatOutbox? outbox,
+  })  : _outbox = outbox ?? ChatOutbox(_repository, networkInfo),
+        _ownsOutbox = outbox == null,
+        super(const ChatRoomState.initial()) {
     _realtimeSub = _realtime.events.listen(_onRealtimeEvent);
-    _connectivitySub = _networkInfo.onConnectivityChanged.listen((online) {
-      if (online) unawaited(_flushPendingSends());
-    });
+    _sendSub = _outbox.events.listen(_onSendEvent);
   }
 
   final ChatRoomRepository _repository;
   final ChatRealtimeService _realtime;
-  final NetworkInfo _networkInfo;
+  final ChatOutbox _outbox;
+  final bool _ownsOutbox;
+  StreamSubscription<ChatSendEvent>? _sendSub;
 
   int? _contextId;
   String? _chatType;
@@ -138,6 +104,9 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
 
   /// First GET messages finished (success or failure) — allows empty rooms.
   bool _initialMessagesLoadDone = false;
+
+  /// A message left the queue before the chat's messages were here.
+  bool _sentWhileLoading = false;
 
   /// Group roster from GET /chat/conversations/{id}.
   List<ChatUserModel> _participants = const [];
@@ -205,12 +174,13 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     _emitLoaded();
   }
 
-  /// Local payloads for pending / failed optimistic sends (keyed by clientTempId).
-  final Map<String, _PendingSendPayload> _pendingSends = {};
-  bool _flushingPending = false;
-  final Set<String> _inFlightTempIds = {};
-  final Map<String, CancelToken> _sendCancelTokens = {};
-  final Set<String> _cancelledTempIds = {};
+  /// The unsent message [tempId] of this chat, null once it is sent.
+  ChatPendingSendEntry? _unsent(String? tempId) {
+    final contextId = _contextId;
+    final chatType = _chatType;
+    if (tempId == null || contextId == null || chatType == null) return null;
+    return ChatPendingSendStore.instance.entry(chatType, contextId, tempId);
+  }
 
   /// Temp ids cancelled while upload may still complete on the server.
   final Map<String, _CancelledSendWatch> _cancelledSendWatches = {};
@@ -250,7 +220,6 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   ChatMessageItem? get editingMessage => _editingMessage;
 
   StreamSubscription<ChatRealtimeEvent>? _realtimeSub;
-  StreamSubscription<bool>? _connectivitySub;
 
   /// Set at the start of [close] so late realtime events don't mark messages read
   /// while the user is already back on the chats list.
@@ -460,8 +429,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     final localPending = _messages
         .where(
           (m) =>
-              m.clientTempId != null &&
-              _pendingSends.containsKey(m.clientTempId),
+              _unsent(m.clientTempId) != null,
         )
         .toList(growable: false);
     final localSystem = _messages
@@ -751,191 +719,32 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     }
   }
 
+  /// Shows the unsent messages of this chat again. One that is on its way out
+  /// just now stays "sending"; its news comes with [_onSendEvent].
   void _restorePendingFromStore() {
     final contextId = _contextId;
     final chatType = _chatType;
     if (contextId == null || chatType == null) return;
 
-    final entries = ChatPendingSendStore.instance.entriesFor(
-      chatType: chatType,
-      contextId: contextId,
-    );
-    if (entries.isEmpty) return;
-
-    final toInsert = <ChatMessageItem>[];
-    for (final entry in entries) {
-      // Still uploading in a previous cubit instance — keep "sending" UI.
-      final status = ChatPendingSendStore.instance.isInFlight(entry.tempId)
-          ? ChatMessageStatus.sending
-          : (entry.status == ChatMessageStatus.sending
-              ? ChatMessageStatus.pending
-              : entry.status);
-      _pendingSends[entry.tempId] = _PendingSendPayload(
-        clientId: entry.clientId,
-        text: entry.text,
-        shownText: entry.text == null ? null : entry.previewText,
-        images: entry.images,
-        voices: entry.voices,
-        files: entry.files,
-        voiceDurationsMs: entry.voiceDurationsMs,
-        replyToId: entry.replyToId,
-      );
-      if (status != entry.status) {
-        ChatPendingSendStore.instance.save(
-          chatType: chatType,
-          contextId: contextId,
-          entry: entry.copyWithStatus(status),
-        );
-      }
-      if (!_messages.any((m) => m.clientTempId == entry.tempId)) {
-        toInsert.add(entry.copyWithStatus(status).toMessageItem());
-      }
-      if (ChatPendingSendStore.instance.isInFlight(entry.tempId)) {
-        unawaited(_watchInFlightSend(entry.tempId));
-      }
-    }
-    if (toInsert.isNotEmpty) {
-      final serverOnly = [
-        for (final m in _messages)
-          if (m.clientTempId == null ||
-              !_pendingSends.containsKey(m.clientTempId))
-            m,
-      ];
-      final pending = [
-        for (final m in _messages)
-          if (m.clientTempId != null &&
-              _pendingSends.containsKey(m.clientTempId))
-            m,
-        ...toInsert,
-      ];
-      _messages = _mergeLocalPendingByCreatedAt(serverOnly, pending);
-    }
-  }
-
-  /// When reopening while a previous cubit is still uploading, wait it out
-  /// then reconcile optimistic bubble with store / server.
-  Future<void> _watchInFlightSend(String tempId) async {
-    while (!_isDisposing &&
-        !isClosed &&
-        ChatPendingSendStore.instance.isInFlight(tempId)) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    }
-    if (_isDisposing || isClosed) return;
-
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-
-    final stillQueued = ChatPendingSendStore.instance
-        .entriesFor(chatType: chatType, contextId: contextId)
-        .where((e) => e.tempId == tempId)
-        .toList(growable: false);
-
-    if (stillQueued.isEmpty) {
-      _pendingSends.remove(tempId);
-      _messages = [
-        for (final m in _messages)
-          if (m.clientTempId != tempId) m,
-      ];
-      await loadMessages(refresh: false);
-      return;
-    }
-
-    final entry = stillQueued.first;
-    _messages = [
-      for (final m in _messages)
-        if (m.clientTempId == tempId) entry.toMessageItem() else m,
+    final toInsert = [
+      for (final entry in ChatPendingSendStore.instance.entriesFor(
+        chatType: chatType,
+        contextId: contextId,
+      ))
+        if (!_messages.any((m) => m.clientTempId == entry.tempId))
+          entry.toMessageItem(),
     ];
-    _emitLoaded();
-    if (entry.status == ChatMessageStatus.pending) {
-      unawaited(_flushPendingSends());
-    }
-  }
-
-  void _persistPendingEntry({
-    required String tempId,
-    required String previewText,
-    required String timeLabel,
-    required ChatMessageStatus status,
-    required _PendingSendPayload payload,
-  }) {
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-
-    ChatPendingSendStore.instance.save(
-      chatType: chatType,
-      contextId: contextId,
-      entry: ChatPendingSendEntry(
-        tempId: tempId,
-        previewText: previewText,
-        timeLabel: timeLabel,
-        status: status,
-        createdAt: DateTime.now(),
-        text: payload.text,
-        images: payload.images,
-        voices: payload.voices,
-        files: payload.files,
-        voiceDurationsMs: payload.voiceDurationsMs,
-        replyToId: payload.replyToId,
-        clientId: payload.clientId,
-      ),
-    );
-  }
-
-  /// The server's copy of a cancelled send is deleted for everyone, so the
-  /// next try is a new message: under the old id the server would answer with
-  /// the copy that is on its way out.
-  void _sendAsNewMessage(String tempId) {
-    final payload = _pendingSends[tempId];
-    if (payload == null) return;
-    final clientId = 'local_${DateTime.now().microsecondsSinceEpoch}';
-    _pendingSends[tempId] = payload.withClientId(clientId);
-
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-    for (final entry in ChatPendingSendStore.instance.entriesFor(
-      chatType: chatType,
-      contextId: contextId,
-    )) {
-      if (entry.tempId != tempId) continue;
-      ChatPendingSendStore.instance.save(
-        chatType: chatType,
-        contextId: contextId,
-        entry: entry.copyWith(clientId: clientId),
-      );
-      break;
-    }
-  }
-
-  void _updatePersistedStatus(String tempId, ChatMessageStatus status) {
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-    final entries = ChatPendingSendStore.instance.entriesFor(
-      chatType: chatType,
-      contextId: contextId,
-    );
-    for (final entry in entries) {
-      if (entry.tempId != tempId) continue;
-      ChatPendingSendStore.instance.save(
-        chatType: chatType,
-        contextId: contextId,
-        entry: entry.copyWithStatus(status),
-      );
-      break;
-    }
-  }
-
-  void _removePersisted(String tempId) {
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-    ChatPendingSendStore.instance.remove(
-      chatType: chatType,
-      contextId: contextId,
-      tempId: tempId,
+    if (toInsert.isEmpty) return;
+    _messages = _mergeLocalPendingByCreatedAt(
+      [
+        for (final m in _messages)
+          if (_unsent(m.clientTempId) == null) m,
+      ],
+      [
+        for (final m in _messages)
+          if (_unsent(m.clientTempId) != null) m,
+        ...toInsert,
+      ],
     );
   }
 
@@ -1897,7 +1706,11 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
           );
           await _connectRealtimeIfPossible();
         }
-        unawaited(_flushPendingSends());
+        unawaited(_outbox.flush());
+        if (_sentWhileLoading) {
+          _sentWhileLoading = false;
+          Timer.run(() => unawaited(loadMessages(refresh: false)));
+        }
         unawaited(_loadConversationDetails());
       },
     );
@@ -2333,6 +2146,13 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     final hasAttachments =
         images.isNotEmpty || voices.isNotEmpty || files.isNotEmpty;
     if (!hasContent && !hasAttachments) return null;
+    final sent = sentText?.trim() ?? trimmed;
+    if (ChatOutbox.lettersOf(sent) > ChatOutbox.maxLetters) {
+      return AppStrings.chatMessageTooLong;
+    }
+    if (images.length + voices.length + files.length > ChatOutbox.maxFiles) {
+      return AppStrings.chatTooManyFiles;
+    }
 
     // Voice / attachments: kill recording heartbeat so peers don't keep
     // "is recording" after the bubble already appears.
@@ -2343,7 +2163,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       _setLocalActivity(ChatComposerActivity.none);
     }
 
-    final tempId = 'local_${DateTime.now().microsecondsSinceEpoch}';
+    final tempId = ChatOutbox.newId();
     final previewText = hasContent
         ? trimmed
         : (images.isNotEmpty
@@ -2351,13 +2171,6 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
             : voices.isNotEmpty
                 ? '[Voice]'
                 : '[File]');
-    final previewCount = hasContent
-        ? 1
-        : (images.isNotEmpty
-            ? images.length
-            : files.isNotEmpty
-                ? files.length
-                : 1);
 
     final replyItem = _replyToMessage;
     final replyToId = replyItem != null ? int.tryParse(replyItem.id) : null;
@@ -2371,17 +2184,6 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
                 ? voiceDurationMs
                 : (voiceDurationMs ?? 0),
           );
-
-    _pendingSends[tempId] = _PendingSendPayload(
-      clientId: tempId,
-      text: hasContent ? sentText?.trim() ?? trimmed : null,
-      shownText: hasContent ? trimmed : null,
-      images: List<File>.from(images),
-      voices: List<File>.from(voices),
-      files: List<File>.from(files),
-      voiceDurationsMs: voiceDurationsMs,
-      replyToId: replyToId,
-    );
 
     // Build local attachment previews for images / voice / files.
     final localAttachments = <ChatAttachmentItem>[
@@ -2442,125 +2244,65 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       uploadProgress: localAttachments.isNotEmpty ? 0.0 : null,
     );
     _messages = [..._messages, optimistic];
-    _persistPendingEntry(
-      tempId: tempId,
-      previewText: previewText,
-      timeLabel: timeLabel,
-      status: ChatMessageStatus.sending,
-      payload: _pendingSends[tempId]!,
+    ChatPendingSendStore.instance.save(
+      chatType: chatType,
+      contextId: contextId,
+      entry: ChatPendingSendEntry(
+        tempId: tempId,
+        previewText: previewText,
+        timeLabel: timeLabel,
+        status: ChatMessageStatus.sending,
+        createdAt: now,
+        text: hasContent ? sent : null,
+        images: List<File>.from(images),
+        voices: List<File>.from(voices),
+        files: List<File>.from(files),
+        voiceDurationsMs: voiceDurationsMs,
+        replyToId: replyToId,
+      ),
     );
     _emitLoaded(isSending: true);
 
-    final online = await _networkInfo.isConnected;
-    if (!online) {
-      _messages = [
-        for (final m in _messages)
-          if (m.clientTempId == tempId)
-            m.copyWith(status: ChatMessageStatus.pending)
-          else
-            m,
-      ];
-      _updatePersistedStatus(tempId, ChatMessageStatus.pending);
-      _emitLoaded(isSending: false);
-      _notifyInboxPreview(previewText, previewCount: previewCount);
-      return null;
-    }
-
-    // Upload in background so callers (voice send) aren't blocked.
-    unawaited(_dispatchSend(tempId));
+    // In the background so callers (voice send) aren't blocked.
+    unawaited(_outbox.submit(chatType, contextId, tempId));
     return null;
   }
 
   /// Resend a pending/failed optimistic message (WhatsApp-style).
   /// Stamps the bubble with the current time and moves it to the latest slot.
   Future<void> resendMessage(String clientTempId) async {
-    if (!_pendingSends.containsKey(clientTempId)) return;
-    if (_inFlightTempIds.contains(clientTempId)) return;
+    final contextId = _contextId;
+    final chatType = _chatType;
+    final entry = _unsent(clientTempId);
+    if (contextId == null || chatType == null || entry == null) return;
+    if (entry.refused || entry.filesLost) return;
+    if (entry.status == ChatMessageStatus.sending) return;
 
     final now = DateTime.now();
     final timeLabel = ChatMappers.formatMessageTime(now.toIso8601String());
-
-    ChatMessageItem? target;
-    final others = <ChatMessageItem>[];
-    for (final m in _messages) {
-      if (m.clientTempId == clientTempId) {
-        target = m;
-      } else {
-        others.add(m);
-      }
-    }
-    if (target == null) return;
-
-    final online = await _networkInfo.isConnected;
-    if (!online) {
-      _messages = [
-        ...others,
-        target.copyWith(
-          status: ChatMessageStatus.pending,
-          createdAt: now,
-          timeLabel: timeLabel,
-        ),
-      ];
-      _touchPersistedResend(
-        clientTempId,
-        status: ChatMessageStatus.pending,
-        createdAt: now,
-        timeLabel: timeLabel,
-      );
-      _emitLoaded();
-      return;
-    }
-
-    _messages = [
-      ...others,
-      target.copyWith(
-        status: ChatMessageStatus.sending,
-        createdAt: now,
-        timeLabel: timeLabel,
-        uploadProgress:
-            (target.hasImages || target.hasFiles || target.hasVoice)
-                ? 0.0
-                : null,
-        clearUploadProgress:
-            !(target.hasImages || target.hasFiles || target.hasVoice),
-      ),
-    ];
-    _touchPersistedResend(
-      clientTempId,
-      status: ChatMessageStatus.sending,
-      createdAt: now,
-      timeLabel: timeLabel,
-    );
-    _emitLoaded(isSending: true);
-    await _dispatchSend(clientTempId);
-  }
-
-  void _touchPersistedResend(
-    String tempId, {
-    required ChatMessageStatus status,
-    required DateTime createdAt,
-    required String timeLabel,
-  }) {
-    final contextId = _contextId;
-    final chatType = _chatType;
-    if (contextId == null || chatType == null) return;
-    final entries = ChatPendingSendStore.instance.entriesFor(
+    final again = entry
+        .copyWithStatus(ChatMessageStatus.sending)
+        .copyWith(createdAt: now, timeLabel: timeLabel);
+    ChatPendingSendStore.instance.save(
       chatType: chatType,
       contextId: contextId,
+      entry: again,
     );
-    for (final entry in entries) {
-      if (entry.tempId != tempId) continue;
-      ChatPendingSendStore.instance.save(
-        chatType: chatType,
-        contextId: contextId,
-        entry: entry.copyWith(
-          status: status,
-          createdAt: createdAt,
-          timeLabel: timeLabel,
-        ),
-      );
-      break;
-    }
+    _messages = [
+      for (final m in _messages)
+        if (m.clientTempId != clientTempId) m,
+      for (final m in _messages)
+        if (m.clientTempId == clientTempId)
+          m.copyWith(
+            status: ChatMessageStatus.sending,
+            createdAt: now,
+            timeLabel: timeLabel,
+            uploadProgress: again.hasFiles ? 0.0 : null,
+            clearUploadProgress: !again.hasFiles,
+          ),
+    ];
+    _emitLoaded(isSending: true);
+    await _outbox.submit(chatType, contextId, clientTempId);
   }
 
   /// Cancel an in-flight upload — keep the bubble + files so the user can
@@ -2569,28 +2311,13 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   /// Also aborts the Dio request and arms an orphan watch so any message the
   /// server still accepts after abort is deleted for everyone.
   void cancelSend(String clientTempId) {
-    if (clientTempId.isEmpty) return;
-    _cancelledTempIds.add(clientTempId);
-    _sendCancelTokens.remove(clientTempId)?.cancel('upload_cancelled');
-    final payload = _pendingSends[clientTempId];
-    if (payload != null && payload.hasAttachments) {
-      _armCancelledSendWatch(clientTempId, payload);
-    }
-    // Keep in-flight markers until [_dispatchSend] finishes so a second
-    // dispatch cannot start for the same temp id while the cancelled request
-    // is still unwinding. Token cancel is enough to stop the upload.
-    // Keep [_pendingSends] so [resendMessage] can retry the same files.
-    _updatePersistedStatus(clientTempId, ChatMessageStatus.failed);
-    _messages = [
-      for (final m in _messages)
-        if (m.clientTempId == clientTempId)
-          m.copyWith(
-            status: ChatMessageStatus.failed,
-            clearUploadProgress: true,
-          )
-        else
-          m,
-    ];
+    final contextId = _contextId;
+    final chatType = _chatType;
+    final entry = _unsent(clientTempId);
+    if (contextId == null || chatType == null || entry == null) return;
+    _armCancelledSendWatch(entry);
+    _outbox.cancel(chatType, contextId, clientTempId);
+    _showStatus(clientTempId, ChatMessageStatus.failed);
     if (_isNonTypingComposerActivity(_localActivity)) {
       _setLocalActivity(ChatComposerActivity.none);
     }
@@ -2599,54 +2326,58 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
 
   /// Drop a local-only optimistic send (delete before a server id exists).
   void discardOptimisticSend(String clientTempId) {
-    if (clientTempId.isEmpty) return;
-    _cancelledTempIds.add(clientTempId);
-    _sendCancelTokens.remove(clientTempId)?.cancel('upload_cancelled');
-    final payload = _pendingSends[clientTempId];
-    if (payload != null && payload.hasAttachments) {
-      _armCancelledSendWatch(clientTempId, payload);
-    }
-    // Don't clear in-flight here — let [_dispatchSend] finish unwinding so a
-    // late server accept can still be deleted via the cancel watch.
-    _discardOptimisticSend(clientTempId);
+    final contextId = _contextId;
+    final chatType = _chatType;
+    if (clientTempId.isEmpty || contextId == null || chatType == null) return;
+    final entry = _unsent(clientTempId);
+    if (entry != null) _armCancelledSendWatch(entry);
+    _outbox.discard(chatType, contextId, clientTempId);
+    _messages = [
+      for (final m in _messages)
+        if (m.clientTempId != clientTempId) m,
+    ];
     if (_isNonTypingComposerActivity(_localActivity)) {
       _setLocalActivity(ChatComposerActivity.none);
     }
     _emitLoaded();
   }
 
-  void _discardOptimisticSend(String tempId) {
-    _pendingSends.remove(tempId);
-    _removePersisted(tempId);
-    _messages = [
-      for (final m in _messages)
-        if (m.clientTempId != tempId) m,
-    ];
+  /// Takes an unsent message out of the chat, for the doctor to write again.
+  /// Null when it had no words.
+  String? takeBackUnsent(String clientTempId) {
+    final text = _unsent(clientTempId)?.shownText;
+    discardOptimisticSend(clientTempId);
+    return text;
   }
 
-  void _markFailedForResume(String tempId) {
+  void _showStatus(
+    String tempId,
+    ChatMessageStatus status, {
+    ChatPendingSendEntry? entry,
+  }) {
     _messages = [
       for (final m in _messages)
         if (m.clientTempId == tempId)
           m.copyWith(
-            status: ChatMessageStatus.failed,
-            clearUploadProgress: true,
+            status: status,
+            problem: entry?.problem,
+            refused: entry?.refused,
+            clearUploadProgress: status != ChatMessageStatus.sending,
           )
         else
           m,
     ];
-    _updatePersistedStatus(tempId, ChatMessageStatus.failed);
   }
 
-  void _armCancelledSendWatch(String tempId, _PendingSendPayload payload) {
-    if (!payload.hasAttachments) return;
-    _sendAsNewMessage(tempId);
-    _cancelledSendWatches[tempId] = _CancelledSendWatch(
+  /// Only a try that is running can still reach the server.
+  void _armCancelledSendWatch(ChatPendingSendEntry entry) {
+    if (!entry.hasFiles || !_outbox.isSending(entry.tempId)) return;
+    _cancelledSendWatches[entry.tempId] = _CancelledSendWatch(
       until: DateTime.now().add(const Duration(seconds: 25)),
-      imageCount: payload.images.length,
-      voiceCount: payload.voices.length,
-      fileCount: payload.files.length,
-      replyToId: payload.replyToId,
+      imageCount: entry.images.length,
+      voiceCount: entry.voices.length,
+      fileCount: entry.files.length,
+      replyToId: entry.replyToId,
     );
   }
 
@@ -2734,437 +2465,279 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     }
   }
 
-  Future<void> _flushPendingSends() async {
-    if (_flushingPending) return;
-    if (_pendingSends.isEmpty) return;
-    if (!await _networkInfo.isConnected) return;
+  /// News of a message of this chat from the one place that sends them.
+  void _onSendEvent(ChatSendEvent event) {
+    if (_isDisposing || isClosed) return;
+    if (!ChatOutbox.sameChat(event, _chatType, _contextId)) return;
+    event.handled = true;
+    final entry = event.entry;
+    final tempId = entry.tempId;
+    final uploadActivity = entry.images.isNotEmpty
+        ? ChatComposerActivity.sendingImagesForCount(entry.images.length)
+        : entry.files.isNotEmpty
+            ? ChatComposerActivity.sendingFilesForCount(entry.files.length)
+            : ChatComposerActivity.none;
 
-    _flushingPending = true;
-    try {
-      final ids = _pendingSends.keys.toList(growable: false);
-      for (final tempId in ids) {
-        if (!_pendingSends.containsKey(tempId)) continue;
-        if (_inFlightTempIds.contains(tempId)) continue;
-        if (ChatPendingSendStore.instance.isInFlight(tempId)) continue;
-
-        final idx = _messages.indexWhere((m) => m.clientTempId == tempId);
-        if (idx < 0) {
-          _pendingSends.remove(tempId);
-          continue;
-        }
-
-        // Auto-retry only pending (waiting for network). Failed needs user tap.
-        if (_messages[idx].status != ChatMessageStatus.pending) continue;
-
-        _messages = [
-          for (final m in _messages)
-            if (m.clientTempId == tempId)
-              m.copyWith(status: ChatMessageStatus.sending)
-            else
-              m,
-        ];
-        _updatePersistedStatus(tempId, ChatMessageStatus.sending);
-        _emitLoaded(isSending: true);
-        await _dispatchSend(tempId);
-      }
-    } finally {
-      _flushingPending = false;
-    }
-  }
-
-  Future<void> _dispatchSend(String tempId) async {
-    final contextId = _contextId;
-    final chatType = _chatType;
-    final payload = _pendingSends[tempId];
-    if (contextId == null || chatType == null || payload == null) return;
-    if (_inFlightTempIds.contains(tempId)) return;
-    // Another chat-room instance may already be uploading this temp id.
-    if (!ChatPendingSendStore.instance.tryMarkInFlight(tempId)) return;
-
-    _inFlightTempIds.add(tempId);
-    final cancelToken = CancelToken();
-    _sendCancelTokens[tempId] = cancelToken;
-    _cancelledTempIds.remove(tempId);
-    _cancelledSendWatches.remove(tempId);
-
-    try {
-      final uploadActivity = payload.images.isNotEmpty
-          ? ChatComposerActivity.sendingImagesForCount(payload.images.length)
-          : payload.files.isNotEmpty
-              ? ChatComposerActivity.sendingFilesForCount(payload.files.length)
-              : ChatComposerActivity.none;
+    if (event.step == ChatSendStep.sending) {
+      _cancelledSendWatches.remove(tempId);
       if (uploadActivity.isActive) {
         // One-shot presence — do NOT heartbeat, or peers keep seeing
         // "sending images" after the message already arrived.
         _typingStopTimer?.cancel();
         _setLocalActivity(uploadActivity);
       }
-
-      final previewText = () {
-        final t = (payload.shownText ?? payload.text)?.trim() ?? '';
-        if (t.isNotEmpty) return t;
-        if (payload.images.isNotEmpty) return '[Image]';
-        if (payload.voices.isNotEmpty) return '[Voice]';
-        return '[File]';
-      }();
-      final previewCount = () {
-        final t = payload.text?.trim() ?? '';
-        if (t.isNotEmpty) return 1;
-        if (payload.images.isNotEmpty) return payload.images.length;
-        if (payload.files.isNotEmpty) return payload.files.length;
-        return 1;
-      }();
-
-      // Simulate upload progress for messages with attachments.
-      final hasAttachments = payload.images.isNotEmpty ||
-          payload.voices.isNotEmpty ||
-          payload.files.isNotEmpty;
-      if (hasAttachments) {
+      if (!_initialMessagesLoadDone) return;
+      _showStatus(tempId, ChatMessageStatus.sending);
+      if (entry.hasFiles) {
         _updateUploadProgress(tempId, 0.15);
+      } else {
+        _emitLoaded(isSending: true);
       }
+      return;
+    }
 
-      if (_cancelledTempIds.contains(tempId) || cancelToken.isCancelled) {
-        _armCancelledSendWatch(tempId, payload);
-        _markFailedForResume(tempId);
-        if (_isNonTypingComposerActivity(_localActivity) ||
-            uploadActivity.isActive) {
-          _setLocalActivity(ChatComposerActivity.none);
-        }
-        _emitLoaded();
-        return;
-      }
+    // Clear media activity as soon as the upload finishes (success or fail),
+    // before UI reconciliation — stops sticky "sending/recording" on peers.
+    _typingStopTimer?.cancel();
+    if (_isNonTypingComposerActivity(_localActivity) ||
+        uploadActivity.isActive) {
+      _setLocalActivity(ChatComposerActivity.none);
+    }
 
-      final result = await _repository.sendMessage(
-        contextId: contextId,
-        chatType: chatType,
-        content: payload.text,
-        replyToId: payload.replyToId,
-        images: payload.images,
-        voices: payload.voices,
-        voiceDurationsSeconds: _voiceDurationsSecondsForPayload(payload),
-        files: payload.files,
-        clientId: payload.clientId,
-        cancelToken: cancelToken,
-      );
-
-      final wasCancelled =
-          _cancelledTempIds.remove(tempId) || cancelToken.isCancelled;
-
-      // Clear media activity as soon as the upload finishes (success or fail),
-      // before UI reconciliation — stops sticky "sending/recording" on peers.
-      _typingStopTimer?.cancel();
-      if (_isNonTypingComposerActivity(_localActivity) ||
-          uploadActivity.isActive) {
-        _setLocalActivity(ChatComposerActivity.none);
-      }
-
-      if (wasCancelled) {
+    switch (event.step) {
+      case ChatSendStep.sending:
+        break;
+      case ChatSendStep.sent:
+        _onSent(entry, event.response!, uploadActivity);
+      case ChatSendStep.cancelled:
         // Never treat a cancelled upload as delivered — even if the HTTP
         // response already came back. Delete the server copy when we have an
-        // id; otherwise watch realtime for the orphan and delete it there.
-        int? serverMessageId;
-        int? serverConversationId;
-        result.fold((_) {}, (response) {
-          if (response.value != false && response.data != null) {
-            serverMessageId = response.data!.id;
-            serverConversationId = response.data!.conversationId;
-          }
-        });
-        if (serverMessageId != null) {
-          _cancelledSendWatches.remove(tempId);
-          _sendAsNewMessage(tempId);
-          if (serverConversationId != null) {
-            _conversationId ??= serverConversationId;
-          }
+        // id; otherwise realtime tells of the orphan ([_cancelledSendWatches]).
+        final copy = event.response?.data;
+        if (event.response?.value == false || copy?.id == null) return;
+        _cancelledSendWatches.remove(tempId);
+        _conversationId ??= copy!.conversationId;
+        unawaited(
+          _deleteServerMessageForCancelledSend(
+            messageId: copy!.id!,
+            conversationId: copy.conversationId ?? _conversationId,
+          ),
+        );
+      case ChatSendStep.waiting || ChatSendStep.failed:
+        if (event.failure case final failure?
+            when ChatBlockService.isRecipientUnavailableFailure(failure)) {
+          _recipientUnavailable = true;
+        }
+        if (!_initialMessagesLoadDone) return;
+        _showStatus(tempId, entry.status, entry: entry);
+        _emitLoaded(isSending: false);
+        if (event.step == ChatSendStep.waiting) {
+          _notifyInboxPreview(
+            entry.previewText,
+            previewCount: _previewCount(entry),
+          );
+        }
+    }
+  }
+
+  static int _previewCount(ChatPendingSendEntry entry) {
+    if (entry.text != null) return 1;
+    if (entry.images.isNotEmpty) return entry.images.length;
+    return entry.files.isNotEmpty ? entry.files.length : 1;
+  }
+
+  void _onSent(
+    ChatPendingSendEntry entry,
+    ChatMessageEnvelopeModelResponse response,
+    ChatComposerActivity uploadActivity,
+  ) {
+    // The list on its way may have been read before this message was saved.
+    if (!_initialMessagesLoadDone) {
+      _sentWhileLoading = true;
+      return;
+    }
+    final tempId = entry.tempId;
+    if (entry.hasFiles) _updateUploadProgress(tempId, 1.0);
+    final rawMessage = response.data;
+    final wasNewConversation = _conversationId == null;
+      if (rawMessage != null) {
+        final message = _seedDeliveryRoster(rawMessage);
+        _conversationId = message.conversationId ?? _conversationId;
+        // First image/file in a brand-new chat: conversation id only exists
+        // after send — re-clear presence so peers don't keep "sending images".
+        if (wasNewConversation &&
+            uploadActivity.isActive &&
+            _conversationId != null) {
           unawaited(
-            _deleteServerMessageForCancelledSend(
-              messageId: serverMessageId!,
-              conversationId: serverConversationId ?? _conversationId,
+            _realtime.updateComposerActivity(
+              conversationId: _conversationId!,
+              activity: ChatComposerActivity.none,
             ),
           );
-        } else {
-          _armCancelledSendWatch(tempId, payload);
-        }
-        _markFailedForResume(tempId);
-        _emitLoaded();
-        return;
-      }
-
-      if (hasAttachments) {
-        _updateUploadProgress(tempId, 1.0);
-      }
-
-      result.fold(
-        (failure) {
-          debugPrint(
-            'Chat send failed tempId=$tempId code=${failure.code} '
-            'msg=${failure.message} cancelled=$wasCancelled '
-            'tokenCancelled=${cancelToken.isCancelled} '
-            'voices=${payload.voices.length}',
-          );
-          if (wasCancelled ||
-              _cancelledTempIds.contains(tempId) ||
-              cancelToken.isCancelled) {
-            _armCancelledSendWatch(tempId, payload);
-            _markFailedForResume(tempId);
-            _emitLoaded();
-            return;
-          }
-          if (ChatBlockService.isRecipientUnavailableFailure(failure)) {
-            _recipientUnavailable = true;
-          }
-          // Timeouts / brief offline: queue for auto-retry (clock), don't
-          // flash Resend while the connection is actually fine.
-          if (_isTransientSendFailure(failure)) {
-            _messages = [
-              for (final m in _messages)
-                if (m.clientTempId == tempId)
-                  m.copyWith(
-                    status: ChatMessageStatus.pending,
-                    clearUploadProgress: true,
-                  )
-                else
-                  m,
-            ];
-            _updatePersistedStatus(tempId, ChatMessageStatus.pending);
-            _emitLoaded();
-            unawaited(
-              Future<void>.delayed(const Duration(seconds: 2), () {
-                if (!_isDisposing && !isClosed) {
-                  unawaited(_flushPendingSends());
-                }
-              }),
-            );
-            return;
-          }
-          _messages = [
-            for (final m in _messages)
-              if (m.clientTempId == tempId)
-                m.copyWith(
-                  status: ChatMessageStatus.failed,
-                  clearUploadProgress: true,
-                )
-              else
-                m,
-          ];
-          _updatePersistedStatus(tempId, ChatMessageStatus.failed);
-          _emitLoaded();
-        },
-        (response) {
-          if (!wasCancelled &&
-              (_cancelledTempIds.contains(tempId) || cancelToken.isCancelled)) {
-            _markFailedForResume(tempId);
-            _emitLoaded();
-            return;
-          }
-          if (response.value == false) {
-            debugPrint(
-              'Chat send rejected tempId=$tempId msg=${response.message}',
-            );
-            _messages = [
-              for (final m in _messages)
-                if (m.clientTempId == tempId)
-                  m.copyWith(
-                    status: ChatMessageStatus.failed,
-                    clearUploadProgress: true,
-                  )
-                else
-                  m,
-            ];
-            _updatePersistedStatus(tempId, ChatMessageStatus.failed);
-            _emitLoaded();
-            return;
-          }
-
-          _pendingSends.remove(tempId);
-          _removePersisted(tempId);
-          final rawMessage = response.data;
-          final wasNewConversation = _conversationId == null;
-          if (rawMessage != null) {
-            final message = _seedDeliveryRoster(rawMessage);
-            _conversationId = message.conversationId ?? _conversationId;
-            // First image/file in a brand-new chat: conversation id only exists
-            // after send — re-clear presence so peers don't keep "sending images".
-            if (wasNewConversation &&
-                uploadActivity.isActive &&
-                _conversationId != null) {
+        } else if (uploadActivity.isActive && _conversationId != null) {
+          // Second presence clear in case the first update was dropped.
+          unawaited(
+            Future<void>.delayed(const Duration(milliseconds: 250), () {
+              if (_isDisposing || _conversationId == null) return;
               unawaited(
                 _realtime.updateComposerActivity(
                   conversationId: _conversationId!,
                   activity: ChatComposerActivity.none,
                 ),
               );
-            } else if (uploadActivity.isActive && _conversationId != null) {
-              // Second presence clear in case the first update was dropped.
-              unawaited(
-                Future<void>.delayed(const Duration(milliseconds: 250), () {
-                  if (_isDisposing || _conversationId == null) return;
-                  unawaited(
-                    _realtime.updateComposerActivity(
-                      conversationId: _conversationId!,
-                      activity: ChatComposerActivity.none,
-                    ),
-                  );
-                }),
-              );
-            }
-            var mapped = ChatMappers.toMessageItem(
-              message,
-              currentUserId: _currentUserId ?? 0,
-              showAvatar: false,
-              isGroupChat: _isGroupLikeChat,
-              otherMembersCount: _otherMembersCount,
-              messagesById: {
-                for (final m in _rawMessages)
-                  if (m.id != null) m.id!: m,
-                if (message.id != null) message.id!: message,
-              },
-            ).copyWith(
-              status: _statusFromSendResponse(message.status),
-              clientTempId: tempId,
+            }),
+          );
+        }
+        var mapped = ChatMappers.toMessageItem(
+          message,
+          currentUserId: _currentUserId ?? 0,
+          showAvatar: false,
+          isGroupChat: _isGroupLikeChat,
+          otherMembersCount: _otherMembersCount,
+          messagesById: {
+            for (final m in _rawMessages)
+              if (m.id != null) m.id!: m,
+            if (message.id != null) message.id!: message,
+          },
+        ).copyWith(
+          status: _statusFromSendResponse(message.status),
+          clientTempId: tempId,
+        );
+
+        final idx = _messages.indexWhere((m) => m.clientTempId == tempId);
+        if (idx >= 0) {
+          final previous = _messages[idx];
+          // Keep the full local name if the API only returns first name.
+          final previousReply = previous.replyTo;
+          final nextReply = mapped.replyTo;
+          if (previousReply != null &&
+              nextReply != null &&
+              previousReply.senderName.trim().length >
+                  nextReply.senderName.trim().length) {
+            mapped = mapped.copyWith(
+              replyTo: ChatReplyItem(
+                id: nextReply.id,
+                senderName: previousReply.senderName,
+                text: nextReply.text.isNotEmpty
+                    ? nextReply.text
+                    : previousReply.text,
+                isOutgoing: nextReply.isOutgoing,
+                imageAttachment: nextReply.imageAttachment ??
+                    previousReply.imageAttachment,
+                voiceAttachment: nextReply.voiceAttachment ??
+                    previousReply.voiceAttachment,
+                imageCount: nextReply.imageCount > 0
+                    ? nextReply.imageCount
+                    : previousReply.imageCount,
+              ),
             );
-
-            final idx = _messages.indexWhere((m) => m.clientTempId == tempId);
-            if (idx >= 0) {
-              final previous = _messages[idx];
-              // Keep the full local name if the API only returns first name.
-              final previousReply = previous.replyTo;
-              final nextReply = mapped.replyTo;
-              if (previousReply != null &&
-                  nextReply != null &&
-                  previousReply.senderName.trim().length >
-                      nextReply.senderName.trim().length) {
-                mapped = mapped.copyWith(
-                  replyTo: ChatReplyItem(
-                    id: nextReply.id,
-                    senderName: previousReply.senderName,
-                    text: nextReply.text.isNotEmpty
-                        ? nextReply.text
-                        : previousReply.text,
-                    isOutgoing: nextReply.isOutgoing,
-                    imageAttachment: nextReply.imageAttachment ??
-                        previousReply.imageAttachment,
-                    voiceAttachment: nextReply.voiceAttachment ??
-                        previousReply.voiceAttachment,
-                    imageCount: nextReply.imageCount > 0
-                        ? nextReply.imageCount
-                        : previousReply.imageCount,
-                  ),
-                );
-              } else if (previousReply != null &&
-                  nextReply != null &&
-                  ((previousReply.imageAttachment != null &&
-                          nextReply.imageAttachment == null) ||
-                      (previousReply.voiceAttachment != null &&
-                          nextReply.voiceAttachment == null) ||
-                      (previousReply.imageCount > nextReply.imageCount))) {
-                mapped = mapped.copyWith(
-                  replyTo: ChatReplyItem(
-                    id: nextReply.id,
-                    senderName: nextReply.senderName.isNotEmpty
-                        ? nextReply.senderName
-                        : previousReply.senderName,
-                    text: nextReply.text.isNotEmpty
-                        ? nextReply.text
-                        : previousReply.text,
-                    isOutgoing: nextReply.isOutgoing,
-                    imageAttachment: nextReply.imageAttachment ??
-                        previousReply.imageAttachment,
-                    voiceAttachment: nextReply.voiceAttachment ??
-                        previousReply.voiceAttachment,
-                    imageCount: nextReply.imageCount > 0
-                        ? nextReply.imageCount
-                        : previousReply.imageCount,
-                  ),
-                );
-              }
-              // Keep local file previews so images/voice keep working until
-              // network URLs are ready (and after signed URL swaps).
-              if (previous.attachments.isNotEmpty) {
-                mapped = mapped.copyWith(
-                  attachments: _mergeLocalAttachments(
-                    previous.attachments,
-                    mapped.attachments,
-                  ),
-                  uploadProgress: null,
-                );
-              }
-              // A copy sent before the answer was lost can already be in the
-              // list, when the list was read again in between.
-              _messages = [
-                for (var i = 0; i < _messages.length; i++)
-                  if (i == idx)
-                    mapped
-                  else if (_messages[i].id != mapped.id &&
-                      _messages[i].clientTempId != tempId)
-                    _messages[i],
-              ];
-            } else if (!_rawMessages.any((m) => m.id == message.id)) {
-              _messages = [..._messages, mapped];
-            }
-
-            if (!_rawMessages.any((m) => m.id == message.id)) {
-              _rawMessages = [..._rawMessages, message];
-            }
-
-            if (message.isDeleted != true) {
-              _notifyInboxPreview(
-                previewText,
-                previewCount: previewCount,
-                messageId: message.id,
-              );
-            }
-            // Peer already has this conversation channel open → delivered.
-            if (_peerIsInThisConversation() &&
-                mapped.status == ChatMessageStatus.sent) {
-              _upgradeOutgoingToAtLeast(ChatMessageStatus.delivered);
-            }
-            // Case/patient chats auto-add members on create — refresh roster
-            // so the header subtitle under the patient name stays current.
-            if (_chatType == ChatApiType.caseGroup) {
-              final now = DateTime.now();
-              final due = _lastCaseRosterRefresh == null ||
-                  now.difference(_lastCaseRosterRefresh!) >
-                      const Duration(seconds: 5);
-              if (due || wasNewConversation) {
-                _lastCaseRosterRefresh = now;
-                unawaited(refreshConversationDetails());
-              }
-            }
-          } else {
-            _messages = [
-              for (final m in _messages)
-                if (m.clientTempId == tempId)
-                  m.copyWith(status: ChatMessageStatus.sent)
-                else
-                  m,
-            ];
-            loadMessages(refresh: false);
+          } else if (previousReply != null &&
+              nextReply != null &&
+              ((previousReply.imageAttachment != null &&
+                      nextReply.imageAttachment == null) ||
+                  (previousReply.voiceAttachment != null &&
+                      nextReply.voiceAttachment == null) ||
+                  (previousReply.imageCount > nextReply.imageCount))) {
+            mapped = mapped.copyWith(
+              replyTo: ChatReplyItem(
+                id: nextReply.id,
+                senderName: nextReply.senderName.isNotEmpty
+                    ? nextReply.senderName
+                    : previousReply.senderName,
+                text: nextReply.text.isNotEmpty
+                    ? nextReply.text
+                    : previousReply.text,
+                isOutgoing: nextReply.isOutgoing,
+                imageAttachment: nextReply.imageAttachment ??
+                    previousReply.imageAttachment,
+                voiceAttachment: nextReply.voiceAttachment ??
+                    previousReply.voiceAttachment,
+                imageCount: nextReply.imageCount > 0
+                    ? nextReply.imageCount
+                    : previousReply.imageCount,
+              ),
+            );
           }
+          // Keep local file previews so images/voice keep working until
+          // network URLs are ready (and after signed URL swaps).
+          if (previous.attachments.isNotEmpty) {
+            mapped = mapped.copyWith(
+              attachments: _mergeLocalAttachments(
+                previous.attachments,
+                mapped.attachments,
+              ),
+              uploadProgress: null,
+            );
+          }
+          // A copy sent before the answer was lost can already be in the
+          // list, when the list was read again in between.
+          _messages = [
+            for (var i = 0; i < _messages.length; i++)
+              if (i == idx)
+                mapped
+              else if (_messages[i].id != mapped.id &&
+                  _messages[i].clientTempId != tempId)
+                _messages[i],
+          ];
+        } else if (!_rawMessages.any((m) => m.id == message.id)) {
+          _messages = [..._messages, mapped];
+        }
 
-          _emitLoaded();
-          if (wasNewConversation ||
-              _realtime.subscribedConversationId != _conversationId) {
-            unawaited(_connectRealtimeIfPossible());
+        if (!_rawMessages.any((m) => m.id == message.id)) {
+          _rawMessages = [..._rawMessages, message];
+        }
+
+        if (message.isDeleted != true) {
+          _notifyInboxPreview(
+            entry.previewText,
+            previewCount: _previewCount(entry),
+            messageId: message.id,
+          );
+        }
+        // Peer already has this conversation channel open → delivered.
+        if (_peerIsInThisConversation() &&
+            mapped.status == ChatMessageStatus.sent) {
+          _upgradeOutgoingToAtLeast(ChatMessageStatus.delivered);
+        }
+        // Case/patient chats auto-add members on create — refresh roster
+        // so the header subtitle under the patient name stays current.
+        if (_chatType == ChatApiType.caseGroup) {
+          final now = DateTime.now();
+          final due = _lastCaseRosterRefresh == null ||
+              now.difference(_lastCaseRosterRefresh!) >
+                  const Duration(seconds: 5);
+          if (due || wasNewConversation) {
+            _lastCaseRosterRefresh = now;
+            unawaited(refreshConversationDetails());
           }
-          if (wasNewConversation && _conversationId != null) {
-            try {
-              if (GetIt.I.isRegistered<InboxCubit>()) {
-                unawaited(
-                  GetIt.I<InboxCubit>().silentRefresh(
-                    bypassThrottle: true,
-                  ),
-                );
-              }
-            } catch (_) {}
+        }
+      } else {
+        _messages = [
+          for (final m in _messages)
+            if (m.clientTempId == tempId)
+              m.copyWith(status: ChatMessageStatus.sent)
+            else
+              m,
+        ];
+        loadMessages(refresh: false);
+      }
+
+      _emitLoaded();
+      if (wasNewConversation ||
+          _realtime.subscribedConversationId != _conversationId) {
+        unawaited(_connectRealtimeIfPossible());
+      }
+      if (wasNewConversation && _conversationId != null) {
+        try {
+          if (GetIt.I.isRegistered<InboxCubit>()) {
+            unawaited(
+              GetIt.I<InboxCubit>().silentRefresh(
+                bypassThrottle: true,
+              ),
+            );
           }
-        },
-      );
-    } finally {
-      _inFlightTempIds.remove(tempId);
-      _sendCancelTokens.remove(tempId);
-      ChatPendingSendStore.instance.clearInFlight(tempId);
-    }
+        } catch (_) {}
+      }
   }
 
   void _notifyInboxPreview(
@@ -4139,35 +3712,6 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     return activity.isUpload;
   }
 
-  /// Offline / timeout — keep queued for auto-send instead of Resend.
-  static bool _isTransientSendFailure(Failure failure) {
-    switch (failure.code) {
-      case ResponseCode.noInternetConnection:
-      case ResponseCode.connectTimeout:
-      case ResponseCode.sendTimeOut:
-      case ResponseCode.recieveTimeOut:
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  /// API expects whole seconds per voice file (`voice_durations[]=15`).
-  static List<int> _voiceDurationsSecondsForPayload(
-      _PendingSendPayload payload) {
-    if (payload.voices.isEmpty) return const [];
-    return List<int>.generate(payload.voices.length, (i) {
-      final ms = i < payload.voiceDurationsMs.length
-          ? payload.voiceDurationsMs[i]
-          : (payload.voiceDurationsMs.isNotEmpty
-              ? payload.voiceDurationsMs.first
-              : 0);
-      if (ms <= 0) return 0;
-      final seconds = (ms / 1000).round();
-      return seconds < 1 ? 1 : seconds;
-    });
-  }
-
   void _clearPeerComposerActivity() {
     _peerTypingClearTimer?.cancel();
     if (!_peerActivity.isActive) {
@@ -4305,7 +3849,8 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       _setLocalActivity(ChatComposerActivity.none);
     }
     _stopTyping(force: true);
-    await _connectivitySub?.cancel();
+    await _sendSub?.cancel();
+    if (_ownsOutbox) await _outbox.close();
     await _realtimeSub?.cancel();
     _realtimeSub = null;
     peerIsOnlineLive.dispose();
