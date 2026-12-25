@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_card.dart';
+import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
 /// Dashed box with one line of text and at most one action: a link
@@ -41,7 +42,13 @@ class AppEmptyState extends StatelessWidget {
                 ),
                 if (actionLabel != null) ...[
                   const SizedBox(height: AppSpace.sm),
-                  AppLink(label: actionLabel!, onTap: onAction),
+                  AppLink(
+                    label: actionLabel!,
+                    icon: actionLabel == context.tr('Try Again')
+                        ? Icons.refresh_rounded
+                        : Icons.arrow_forward_rounded,
+                    onTap: onAction,
+                  ),
                 ],
                 if (action != null) ...[
                   const SizedBox(height: AppSpace.md),

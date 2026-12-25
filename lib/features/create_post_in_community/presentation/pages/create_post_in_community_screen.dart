@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
@@ -1175,12 +1176,7 @@ class _IdentityPill extends StatelessWidget {
     this.postingInGroup = false,
   });
 
-  String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'DR';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
+  String get _initials => nameInitials(name, fallback: 'DR');
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -108,17 +109,7 @@ class AppInitialsAvatar extends StatelessWidget {
   final Color? background;
   final Color? foreground;
 
-  static String initialsOf(String name) {
-    final parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty && p.toLowerCase() != 'dr.')
-        .toList();
-    if (parts.isEmpty) return '?';
-    final first = parts.first.characters.first;
-    final second = parts.length > 1 ? parts[1].characters.first : '';
-    return (first + second).toUpperCase();
-  }
+  static String initialsOf(String name) => nameInitials(name);
 
   @override
   Widget build(BuildContext context) {

@@ -297,6 +297,7 @@ class DesktopRequiredFieldsCard extends StatelessWidget {
               if (first != null) ...[
                 const SizedBox(height: 10),
                 AppLink(
+                  icon: Icons.arrow_forward_rounded,
                   label:
                       '${context.tr(AppStrings.missingLabel)}: '
                       '${first.$1.question ?? ''}',

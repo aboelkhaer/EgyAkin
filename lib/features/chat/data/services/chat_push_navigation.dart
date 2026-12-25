@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -834,18 +835,7 @@ class ChatPushNavigation {
     } catch (_) {}
   }
 
-  static String _initials(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '';
-    if (parts.length == 1) {
-      final p = parts.first;
-      return p.isNotEmpty ? p[0].toUpperCase() : '';
-    }
-    final a = parts.first[0];
-    final b = parts.last[0];
-    return '$a$b'.toUpperCase();
-  }
+  static String _initials(String name) => nameInitials(name, fallback: '');
 
   static int? _asInt(dynamic value) {
     if (value == null) return null;

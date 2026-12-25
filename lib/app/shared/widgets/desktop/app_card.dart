@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/material.dart';
 
 /// White card with a 1px border and 16px corners.
@@ -95,7 +96,11 @@ class AppSectionCard extends StatelessWidget {
     } else if (trailing != null && actionLabel == null) {
       end = trailing;
     } else if (trailing == null) {
-      end = AppLink(label: actionLabel!, onTap: onAction);
+      end = AppLink(
+        label: actionLabel!,
+        icon: Icons.arrow_forward_rounded,
+        onTap: onAction,
+      );
     } else {
       end = Wrap(
         spacing: AppSpace.md,
@@ -103,7 +108,11 @@ class AppSectionCard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           trailing!,
-          AppLink(label: actionLabel!, onTap: onAction),
+          AppLink(
+            label: actionLabel!,
+            icon: Icons.arrow_forward_rounded,
+            onTap: onAction,
+          ),
         ],
       );
     }
@@ -135,23 +144,42 @@ class AppSectionCard extends StatelessWidget {
 
 /// Bold primary-coloured text link with a pointer cursor.
 class AppLink extends StatelessWidget {
-  const AppLink({super.key, required this.label, this.onTap, this.style});
+  const AppLink({
+    super.key,
+    required this.label,
+    this.onTap,
+    this.style,
+    this.icon,
+    this.minHeight = 0,
+  });
 
   final String label;
+
+  /// What the link does; a name that opens its page needs none.
+  final IconData? icon;
+
+  /// Room above and below that also takes the press.
+  final double minHeight;
   final VoidCallback? onTap;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final words = Text(
+      label,
+      style: (style ?? AppText.buttonSmall).copyWith(color: t.primaryText),
+    );
     return MouseRegion(
       cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: Text(
-          label,
-          style: (style ?? AppText.buttonSmall).copyWith(color: t.primaryText),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: icon == null
+              ? words
+              : NLIconLabel(icon: icon!, child: words),
         ),
       ),
     );

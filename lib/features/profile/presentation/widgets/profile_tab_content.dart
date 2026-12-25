@@ -49,16 +49,7 @@ class ProfileTabContent extends StatelessWidget {
     required this.isDark,
   });
 
-  String get _initials {
-    final a = (currentDoctorModel.firstName?.isNotEmpty ?? false)
-        ? currentDoctorModel.firstName![0]
-        : '';
-    final b = (currentDoctorModel.lastName?.isNotEmpty ?? false)
-        ? currentDoctorModel.lastName![0]
-        : '';
-    final value = ('$a$b').toUpperCase();
-    return value.isEmpty ? 'DR' : value;
-  }
+  String get _initials => doctorInitials(currentDoctorModel);
 
   String get _displayName => doctorName(
         firstName: currentDoctorModel.firstName ?? '',

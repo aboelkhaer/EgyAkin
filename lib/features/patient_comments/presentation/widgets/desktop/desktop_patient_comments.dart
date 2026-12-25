@@ -38,6 +38,7 @@ class DesktopPatientComments extends StatelessWidget {
     return AppPageBody(
       title: context.tr(AppStrings.comments),
       subtitle: AppLink(
+        icon: Icons.folder_open_rounded,
         label: patientName.isEmpty ? context.tr('Patient file') : patientName,
         onTap: onOpenPatient,
       ),

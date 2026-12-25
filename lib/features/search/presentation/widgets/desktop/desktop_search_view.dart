@@ -527,11 +527,13 @@ class _PatientRow extends StatelessWidget {
               ),
               AppLink(
                 label: context.tr(AppStrings.outcome),
+                icon: Icons.assignment_turned_in_outlined,
                 onTap: onOutcome,
               ),
               const SizedBox(width: 14),
               AppLink(
                 label: context.tr(AppStrings.addComment),
+                icon: Icons.add_comment_outlined,
                 onTap: onAddComment,
               ),
               const SizedBox(width: 6),

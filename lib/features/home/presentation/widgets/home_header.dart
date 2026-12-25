@@ -58,11 +58,7 @@ class _HomeHeaderState extends State<HomeHeader> {
   }
 
   String _initials() {
-    final first = widget.cubit.currentDoctorModel.firstName;
-    final last = widget.cubit.currentDoctorModel.lastName;
-    final a = (first != null && first.isNotEmpty) ? first[0] : '';
-    final b = (last != null && last.isNotEmpty) ? last[0] : '';
-    return ('$a$b').toUpperCase();
+    return doctorInitials(widget.cubit.currentDoctorModel, fallback: '');
   }
 
   @override

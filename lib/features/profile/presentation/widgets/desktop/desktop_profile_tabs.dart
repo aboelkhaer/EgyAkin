@@ -266,7 +266,11 @@ class _SeeAll extends StatelessWidget {
         border: Border(top: BorderSide(color: context.tokens.divider)),
       ),
       alignment: Alignment.center,
-      child: AppLink(label: label, onTap: onTap),
+      child: AppLink(
+        label: label,
+        icon: Icons.arrow_forward_rounded,
+        onTap: onTap,
+      ),
     );
   }
 }

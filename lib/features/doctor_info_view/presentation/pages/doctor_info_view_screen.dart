@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
@@ -1472,10 +1473,7 @@ class _DesktopDoctorHeader extends StatelessWidget {
       capitalizeFirstText(doctor?.specialty ?? AppStrings.empty) ?? '',
       doctor?.workingplace?.trim() ?? '',
     ].where((part) => part.isNotEmpty).join(' · ');
-    final initials = [firstName, lastName]
-        .where((part) => part.isNotEmpty)
-        .map((part) => part[0].toUpperCase())
-        .join();
+    final initials = nameInitials('$firstName $lastName', fallback: '');
 
     Widget credential(String label, String value) => Expanded(
           child: Column(

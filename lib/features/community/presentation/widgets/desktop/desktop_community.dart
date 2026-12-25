@@ -120,6 +120,7 @@ class DesktopCommunityLayout extends StatelessWidget {
                     if (onBack != null) ...[
                       AppLink(
                         label: context.tr(AppStrings.back),
+                        icon: Icons.arrow_back_rounded,
                         onTap: onBack,
                       ),
                       const SizedBox(height: AppSpace.sm),
@@ -426,6 +427,7 @@ class _DesktopCommunitySideColumnState
               ),
               AppLink(
                 label: context.tr(AppStrings.open),
+                icon: Icons.arrow_forward_rounded,
                 onTap: widget.onOpenSaved,
               ),
             ],

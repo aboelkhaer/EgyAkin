@@ -120,14 +120,7 @@ class _PendingSyndicateDoctorCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String get _initials {
-    final a =
-        (doctor.firstName?.isNotEmpty ?? false) ? doctor.firstName![0] : '';
-    final b =
-        (doctor.lastName?.isNotEmpty ?? false) ? doctor.lastName![0] : '';
-    final value = ('$a$b').toUpperCase();
-    return value.isEmpty ? 'DR' : value;
-  }
+  String get _initials => doctorInitials(doctor);
 
   String get _name {
     final first = capitalizeFirstText(doctor.firstName ?? '') ?? '';

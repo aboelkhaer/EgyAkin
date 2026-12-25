@@ -184,7 +184,11 @@ class DesktopInboxList extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpace.sm),
-              AppLink(label: context.tr(AppStrings.tryAgain), onTap: onRetry),
+              AppLink(
+                label: context.tr(AppStrings.tryAgain),
+                icon: Icons.refresh_rounded,
+                onTap: onRetry,
+              ),
             ],
           ],
         ),

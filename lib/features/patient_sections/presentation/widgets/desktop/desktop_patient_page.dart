@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -212,17 +213,7 @@ class _Breadcrumb extends StatelessWidget {
   }
 }
 
-String _initials(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((p) => p.isNotEmpty)
-      .toList();
-  if (parts.isEmpty) return '#';
-  final first = parts.first.characters.first;
-  final last = parts.length > 1 ? parts.last.characters.first : '';
-  return (first + last).toUpperCase();
-}
+String _initials(String name) => nameInitials(name, fallback: '#');
 
 class _PatientHeader extends StatelessWidget {
   const _PatientHeader({

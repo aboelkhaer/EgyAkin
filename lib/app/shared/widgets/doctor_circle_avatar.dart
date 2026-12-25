@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/network/no_photo.dart';
 import 'package:egy_akin/app/shared/functions/doctor_name.dart';
 import 'package:egy_akin/app/shared/widgets/custom_cached_network_image.dart';
@@ -28,14 +29,11 @@ String doctorDisplayName(
   return fallback;
 }
 
-String doctorInitials(DoctorModel? doctor, {String fallback = 'DR'}) {
-  final first = doctor?.firstName?.trim() ?? '';
-  final last = doctor?.lastName?.trim() ?? '';
-  if (first.isEmpty && last.isEmpty) return fallback;
-  if (last.isEmpty) return first[0].toUpperCase();
-  if (first.isEmpty) return last[0].toUpperCase();
-  return '${first[0]}${last[0]}'.toUpperCase();
-}
+String doctorInitials(DoctorModel? doctor, {String fallback = 'DR'}) =>
+    nameInitials(
+      '${doctor?.firstName ?? ''} ${doctor?.lastName ?? ''}',
+      fallback: fallback,
+    );
 
 bool doctorIsVerified(DoctorModel? doctor) =>
     doctor?.isSyndicateCardRequired == 'Verified';

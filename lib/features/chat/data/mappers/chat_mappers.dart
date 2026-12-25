@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/services/localization_service.dart';
 import 'package:egy_akin/features/chat/data/mappers/server_time.dart';
@@ -21,36 +22,12 @@ class ChatMappers {
     return [first, last].where((p) => p.isNotEmpty).join(' ').trim();
   }
 
-  static String userInitials(ChatUserModel? user) {
-    if (user == null) return '?';
-    final first = user.name?.trim();
-    final last = user.lname?.trim();
-    final a = (first != null && first.isNotEmpty) ? first[0] : '';
-    final b = (last != null && last.isNotEmpty) ? last[0] : '';
-    final initials = '$a$b'.toUpperCase();
-    return initials.isEmpty ? '?' : initials;
-  }
+  static String userInitials(ChatUserModel? user) =>
+      nameInitials(userDisplayName(user));
 
   /// Initials from a display title.
-  /// [useFirstTwoWords]: first char of word 1 + word 2 (patient first/second name).
-  /// Otherwise: first char of first word + first char of last word.
-  static String initialsFromTitle(
-    String? title, {
-    bool useFirstTwoWords = false,
-  }) {
-    final trimmed = title?.trim() ?? '';
-    if (trimmed.isEmpty) return 'G';
-    final parts =
-        trimmed.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return 'G';
-    if (parts.length == 1) {
-      return parts.first[0].toUpperCase();
-    }
-    final a = parts.first[0];
-    final b = useFirstTwoWords ? parts[1][0] : parts.last[0];
-    final initials = '$a$b'.toUpperCase();
-    return initials.isEmpty ? 'G' : initials;
-  }
+  static String initialsFromTitle(String? title) =>
+      nameInitials(title, fallback: 'G');
 
   /// Tombstone `content` the server keeps on messages deleted for everyone.
   static const deletedForEveryoneContent = 'This message was deleted';
@@ -109,14 +86,11 @@ class ChatMappers {
     ChatUserModel? counterpart,
   }) {
     if (isAnyGroupChat(chatType)) {
-      return initialsFromTitle(
-        displayTitle,
-        useFirstTwoWords: isCaseGroupChat(chatType),
-      );
+      return initialsFromTitle(displayTitle);
     }
     final fromUser = userInitials(counterpart);
     if (fromUser != '?') return fromUser;
-    return initialsFromTitle(displayTitle, useFirstTwoWords: true);
+    return initialsFromTitle(displayTitle);
   }
 
   static bool userIsVerified(ChatUserModel? user) =>
@@ -660,7 +634,7 @@ class ChatMappers {
         ChatDeliveryPerson(
           id: id,
           name: displayName,
-          initials: initialsFromTitle(displayName, useFirstTwoWords: true),
+          initials: initialsFromTitle(displayName),
           imageUrl: d.image,
           isVerified:
               (d.isSyndicateCardRequired ?? '').toLowerCase() == 'verified',

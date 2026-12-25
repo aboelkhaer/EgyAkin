@@ -110,7 +110,11 @@ class _SectionTitle extends StatelessWidget {
             style: AppText.cardTitle.copyWith(color: t.ink, fontSize: 16),
           ),
         ),
-        AppLink(label: action, onTap: onAction),
+        AppLink(
+          label: action,
+          icon: Icons.arrow_forward_rounded,
+          onTap: onAction,
+        ),
       ],
     );
   }
