@@ -37,6 +37,10 @@
                 "minimum_complete": true,
                 "after_discharge_count": 0
             },
+            "next_section": {
+                "id": 3,
+                "name": "Laboratory tests"
+            },
             "follow_up": {
                 "date": "2027-01-18",
                 "due": false
@@ -89,6 +93,10 @@
                 "missing_count": 30,
                 "minimum_complete": false,
                 "after_discharge_count": 0
+            },
+            "next_section": {
+                "id": 3,
+                "name": "Laboratory tests"
             },
             "follow_up": {
                 "date": null,
