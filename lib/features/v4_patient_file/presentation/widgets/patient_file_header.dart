@@ -189,7 +189,17 @@ class PatientFileBar extends StatelessWidget {
                   if (wide && box.maxWidth >= 480) ...[
                     if (main != null) ...[
                       const SizedBox(width: 14),
-                      PanelChip.episode(context, overview.episodes, main),
+                      // A long registry name leaves room for the patient's.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: box.maxWidth * 0.45,
+                        ),
+                        child: PanelChip.episode(
+                          context,
+                          overview.episodes,
+                          main,
+                        ),
+                      ),
                     ],
                     if (overview.lastEgfr != null) ...[
                       const SizedBox(width: 8),
@@ -455,11 +465,8 @@ class _Facts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = overview;
-    final known = [
-      for (final e in o.openRegistries)
-        if (e.completeness?.percent != null) e,
-    ];
-    final only = known.length == 1 ? known.first.completeness : null;
+    final open = o.openRegistries;
+    final only = open.length == 1 ? open.first.completeness : null;
     final percent = only?.percent;
     final missing = only?.missingCount;
     final owner = o.careTeam.where((m) => m.isOwner).firstOrNull;
@@ -486,17 +493,6 @@ class _Facts extends StatelessWidget {
               ? context.tr('Nothing missing')
               : context.tr('{n} missing').replaceAll('{n}', '$missing'),
           ltr: true,
-        )
-      else if (known.length > 1)
-        // Each open registry has its own; one number would hide the others.
-        PanelFact(
-          key: const ValueKey('summary-completeness'),
-          label: context.tr('Data complete'),
-          value: [
-            for (final e in known)
-              '${e.name} ${e.completeness!.percent}%'.replaceAll(' ', '\u00A0'),
-          ].join(' · '),
-          maxLines: 3,
         ),
       if (wide && !o.isOwner && owner != null)
         PanelFact(
@@ -520,11 +516,17 @@ class _Facts extends StatelessWidget {
     };
 
     if (wide) {
+      // What the facts need beside the registries, with an owner's long name.
+      final room =
+          (o.episodes.length > 1 ? 180 : 120) +
+          130 * numbers.length +
+          (!o.isOwner && owner != null ? 110 : 0);
       return LayoutBuilder(
         builder: (context, box) {
-          // Big text in a small window: the registries get their own line.
+          // Little room or big text: the registries get their own line.
           if (registry != null &&
-              box.maxWidth < MediaQuery.textScalerOf(context).scale(380)) {
+              box.maxWidth <
+                  MediaQuery.textScalerOf(context).scale(room.toDouble())) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -568,19 +570,40 @@ class _Facts extends StatelessWidget {
     );
   }
 
+  /// A chip for each registry. With several open, each says how complete its
+  /// own data is; one number would hide the others.
   Widget _registries(BuildContext context, List<PatientEpisode> episodes) {
+    final open = overview.openRegistries;
+    final percents = {
+      if (open.length > 1)
+        for (final e in open) e.id: ?e.completeness?.percent,
+    };
     final chips = Wrap(
       spacing: 6,
       runSpacing: 6,
       children: [
-        for (final e in episodes) PanelChip.episode(context, episodes, e),
+        for (final e in episodes)
+          PanelChip.episode(
+            context,
+            episodes,
+            e,
+            trailing: switch (percents[e.id]) {
+              final percent? => '$percent%',
+              null => null,
+            },
+          ),
       ],
     );
-    final label = context.tr('Registries');
-    if (!wide) {
+    final label = [
+      context.tr('Registries'),
+      if (percents.isNotEmpty) context.tr('Data complete'),
+    ].join(' · ');
+    // The phone leaves out the word "Registries" alone, not what a "9%" is.
+    if (!wide && percents.isEmpty) {
       return Semantics(container: true, label: label, child: chips);
     }
     return Column(
+      key: const ValueKey('summary-registries'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(

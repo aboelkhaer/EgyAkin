@@ -11,6 +11,7 @@ import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_cubi
 import 'package:egy_akin/features/v4_patient_file/presentation/patient_file_screen.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/header_layout.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/patient_file_header.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The contract's owner file, changed by [change].
@@ -159,6 +160,59 @@ void main() {
     await tester.tap(_key('patient-action-case-chat'));
     expect(chats, 1);
     expect(tester.takeException(), isNull);
+  }, variant: _widths);
+
+  testWidgets('many open registries with long names: each has its name and '
+      'number, nothing is squeezed out', (tester) async {
+    PatientOverview patient({required bool owner}) => _overview((d) {
+      const names = [
+        'AKI',
+        'CKD',
+        'Control group',
+        'Glomerular disease (GN)',
+        'Autosomal dominant tubulointerstitial kidney disease and others',
+      ];
+      d['is_owner'] = owner;
+      d['episodes'] = [
+        for (final (i, name) in names.indexed)
+          {
+            'id': i + 1,
+            'name': name,
+            'status': 'open',
+            'completeness': {'percent': 11 + i, 'missing_count': 40},
+          },
+      ];
+    });
+    for (final (owner, rtl) in [(true, false), (false, false), (false, true)]) {
+      // A new page, not the scrolled one with the patient before.
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        patient(owner: owner),
+        actions: owner ? _all((_) {}) : PatientFileActions(onCaseChat: () {}),
+        rtl: rtl,
+      );
+      expect(tester.takeException(), isNull);
+      expect(_key('summary-completeness'), findsNothing);
+      final box = tester.getRect(_key('patient-file-header'));
+      for (var i = 0; i < 5; i++) {
+        final number = tester.getRect(
+          _inside('summary-registries', '${11 + i}%'),
+        );
+        expect(number.left, greaterThan(box.left));
+        expect(number.right, lessThan(box.right));
+      }
+      for (final name in ['AKI', 'CKD']) {
+        final text = tester.renderObject<RenderParagraph>(
+          _inside('summary-registries', name),
+        );
+        expect(text.didExceedMaxLines, isFalse, reason: name);
+      }
+      if (_wide) expect(box.height, lessThan(420));
+
+      await _scrollDown(tester);
+      expect(tester.takeException(), isNull);
+    }
   }, variant: _widths);
 
   testWidgets('one registry says since when it is open', (tester) async {

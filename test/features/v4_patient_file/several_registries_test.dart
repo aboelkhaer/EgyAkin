@@ -217,13 +217,16 @@ void main() {
   ) async {
     final api = await _open(tester);
     api.reviewed.clear();
-    expect(
-      find.descendant(
-        of: _key('summary-completeness'),
-        matching: find.text('CKD\u00A062% · AKI\u00A040%'),
-      ),
-      findsOneWidget,
-    );
+    expect(_key('summary-completeness'), findsNothing);
+    for (final text in ['G3b', '62%', 'AKI · Oct 2026', '40%']) {
+      expect(
+        find.descendant(
+          of: _key('summary-registries'),
+          matching: find.textContaining(text),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(_key('attention-missing'), findsOneWidget);
     expect(_key('attention-missing-9'), findsOneWidget);
     await _tap(tester, _key('registry-review-9'));

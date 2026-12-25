@@ -261,6 +261,7 @@ class PanelChip extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
+    this.trailing,
     this.dashed = false,
     this.ltr = false,
     this.dense = false,
@@ -273,8 +274,9 @@ class PanelChip extends StatelessWidget {
   factory PanelChip.episode(
     BuildContext context,
     List<PatientEpisode> all,
-    PatientEpisode e,
-  ) => PanelChip(
+    PatientEpisode e, {
+    String? trailing,
+  }) => PanelChip(
     label: [
       registryName(context, all, e),
       if (e.status == EpisodeStatus.submitted) context.tr('Submitted'),
@@ -282,10 +284,14 @@ class PanelChip extends StatelessWidget {
     ].join(' · '),
     icon: e.isOpen ? null : Icons.check_rounded,
     dashed: e.isPopulation,
+    trailing: trailing,
   );
 
   final String label;
   final IconData? icon;
+
+  /// A number after the label, e.g. "62%"; a long label is cut before it.
+  final String? trailing;
   final bool dashed;
   final bool ltr;
   final bool dense;
@@ -296,6 +302,11 @@ class PanelChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final ink = fg ?? c.panelText;
+    final style = context.nlType.small.copyWith(
+      fontSize: dense ? 13 : 14,
+      fontWeight: FontWeight.w600,
+      color: ink,
+    );
     return CustomPaint(
       painter: dashed ? _DashedBorder(color: c.panelMuted) : null,
       child: Container(
@@ -323,13 +334,17 @@ class PanelChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textDirection: ltr ? TextDirection.ltr : null,
-                style: context.nlType.small.copyWith(
-                  fontSize: dense ? 13 : 14,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
+                style: style,
               ),
             ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                trailing!,
+                textDirection: TextDirection.ltr,
+                style: style.copyWith(color: c.panelMuted),
+              ),
+            ],
           ],
         ),
       ),
