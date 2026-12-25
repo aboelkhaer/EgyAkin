@@ -179,6 +179,7 @@ _$ChatMessageModelImpl _$$ChatMessageModelImplFromJson(
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
       mentions: Mention.listFromJson(json['mentions']),
+      senderBlocked: _flexibleBoolFromJson(json['sender_blocked']),
     );
 
 Map<String, dynamic> _$$ChatMessageModelImplToJson(
@@ -205,6 +206,7 @@ Map<String, dynamic> _$$ChatMessageModelImplToJson(
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
       'mentions': Mention.listToJson(instance.mentions),
+      'sender_blocked': instance.senderBlocked,
     };
 
 _$ChatMessagesListModelResponseImpl
@@ -331,6 +333,9 @@ _$ChatMessageSearchHitImpl _$$ChatMessageSearchHitImplFromJson(
           : ChatUserModel.fromJson(json['sender'] as Map<String, dynamic>),
       content: json['content'] as String?,
       createdAt: json['created_at'] as String?,
+      fileNames: (json['file_names'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$$ChatMessageSearchHitImplToJson(
@@ -344,6 +349,7 @@ Map<String, dynamic> _$$ChatMessageSearchHitImplToJson(
       'sender': instance.sender,
       'content': instance.content,
       'created_at': instance.createdAt,
+      'file_names': instance.fileNames,
     };
 
 _$ChatConversationModelImpl _$$ChatConversationModelImplFromJson(

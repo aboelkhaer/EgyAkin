@@ -97,6 +97,14 @@ Future<void> showSendConsultationConfirmDialog({
         );
 }
 
+/// The last step of inviting doctors into a group.
+String inviteQuestion(BuildContext context, int count) => count == 1
+    ? context.tr('Invite 1 doctor?')
+    : context.tr('Invite {count} doctors?').replaceAll('{count}', '$count');
+
+const String inviteHelp =
+    'Each one gets a notice and joins when they accept.';
+
 class _SendConsultationConfirmDialog extends StatefulWidget {
   final bool isDark;
   final bool isConsultation;
@@ -156,7 +164,7 @@ class _SendConsultationConfirmDialogState
         ? (widget.noteRequired
               ? context.tr('Your question')
               : context.tr('A note for them (optional)'))
-        : context.tr(AppStrings.invitation);
+        : inviteQuestion(context, widget.selectedCount);
     final note = consultationNoteTexts(
       context,
       noteRequired: widget.noteRequired,
@@ -164,7 +172,7 @@ class _SendConsultationConfirmDialogState
     );
     final description = widget.isConsultation
         ? note.help
-        : context.tr(AppStrings.youAreDone);
+        : context.tr(inviteHelp);
 
     return Material(
       color: Colors.transparent,
@@ -241,6 +249,7 @@ class _SendConsultationConfirmDialogState
                                   color: HomeDashboardColors.title(isDark),
                                 ),
                               ),
+                              if (widget.isConsultation) ...[
                               SizedBox(height: 2.h),
                               Text(
                                 '${widget.selectedCount} ${context.tr(widget.selectedCount == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
@@ -250,6 +259,7 @@ class _SendConsultationConfirmDialogState
                                   color: primary,
                                 ),
                               ),
+                              ],
                             ],
                           ),
                         ),

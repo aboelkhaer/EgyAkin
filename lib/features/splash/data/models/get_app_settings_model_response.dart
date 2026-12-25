@@ -13,6 +13,9 @@ class GetAppSettingsModelResponse with _$GetAppSettingsModelResponse {
 
     /// v4 only: which patient screens to open (3 old, 4 new). Absent → 3.
     @JsonKey(name: 'patient_api_version') int? patientApiVersion,
+
+    /// v4 only: where doctors write to for help.
+    @JsonKey(name: 'support_email') String? supportEmail,
   }) = _GetAppSettingsModelResponse;
   factory GetAppSettingsModelResponse.fromJson(Map<String, dynamic> json) =>
       _$GetAppSettingsModelResponseFromJson(json);

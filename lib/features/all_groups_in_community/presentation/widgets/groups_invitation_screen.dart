@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/groups_invitations_cubit/groups_invitations_state.dart';
 import 'package:egy_akin/features/all_groups_in_community/presentation/widgets/groups_list_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -71,35 +72,33 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
         group.id.toString() == cubit.groupIdForAcceptOrDeclineMember;
 
     if (invited) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
+      return Wrap(
+        spacing: 8,
+        runSpacing: 6,
         children: [
-          _CircleAction(
-            isDark: isDark,
-            loading: isDeclineLoading && isThisGroup,
-            icon: Icons.close_rounded,
-            color: HomeDashboardColors.danger,
-            onTap: () {
-              cubit.acceptOrDeclineMemberInGroup(
-                groupId: group.id.toString(),
-                invitationId: group.invitationId ?? 0,
-                status: AcceptOrDeclineMemberInGroup.declined.name,
-              );
-            },
-          ),
-          SizedBox(width: 6.w),
-          _CircleAction(
-            isDark: isDark,
-            loading: isAcceptLoading && isThisGroup,
+          AppButton(
+            key: ValueKey('invitation-accepted-${group.id}'),
+            label: context.tr(AppStrings.acceptLabel),
             icon: Icons.check_rounded,
-            color: HomeDashboardColors.success,
-            onTap: () {
-              cubit.acceptOrDeclineMemberInGroup(
-                groupId: group.id.toString(),
-                invitationId: group.invitationId ?? 0,
-                status: AcceptOrDeclineMemberInGroup.accepted.name,
-              );
-            },
+            size: AppButtonSize.small,
+            isLoading: isAcceptLoading && isThisGroup,
+            onPressed: () => cubit.acceptOrDeclineMemberInGroup(
+              groupId: group.id.toString(),
+              invitationId: group.invitationId ?? 0,
+              status: AcceptOrDeclineMemberInGroup.accepted.name,
+            ),
+          ),
+          AppButton.secondary(
+            key: ValueKey('invitation-declined-${group.id}'),
+            label: context.tr(AppStrings.decline),
+            icon: Icons.close_rounded,
+            size: AppButtonSize.small,
+            isLoading: isDeclineLoading && isThisGroup,
+            onPressed: () => cubit.acceptOrDeclineMemberInGroup(
+              groupId: group.id.toString(),
+              invitationId: group.invitationId ?? 0,
+              status: AcceptOrDeclineMemberInGroup.declined.name,
+            ),
           ),
         ],
       );
@@ -108,7 +107,11 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
     return GroupsJoinChip(
       isDark: isDark,
       primary: primary,
-      label: translateGroupStatus(group.userStatus.toString(), context),
+      label: translateGroupStatus(
+        group.userStatus.toString(),
+        context,
+        private: group.privacy == GroupStatus.private.name,
+      ),
       enabled: _canJoin(group),
       onTap: () => cubit.joinGroup(group.id.toString()),
     );
@@ -170,6 +173,16 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
                     separatorBuilder: (_, __) => SizedBox(height: 10.h),
                     itemBuilder: (context, index) {
                       final group = groups[index];
+                      final invited =
+                          group.userStatus == GroupInviteStatus.invited.name;
+                      final actions = _inviteActions(
+                        group: group,
+                        cubit: cubit,
+                        isDark: isDark,
+                        primary: primary,
+                        isAcceptLoading: isAcceptLoading,
+                        isDeclineLoading: isDeclineLoading,
+                      );
                       return FadeInUp(
                         from: 10,
                         duration: const Duration(milliseconds: 380),
@@ -183,14 +196,21 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
                           accent: _accents[
                               (group.id ?? 0).abs() % _accents.length],
                           onTap: () => _openGroup(group),
-                          trailing: _inviteActions(
-                            group: group,
-                            cubit: cubit,
-                            isDark: isDark,
-                            primary: primary,
-                            isAcceptLoading: isAcceptLoading,
-                            isDeclineLoading: isDeclineLoading,
-                          ),
+                          note: group.invitedBy == null
+                              ? null
+                              : context
+                                  .tr('{name} invited you')
+                                  .replaceAll(
+                                    '{name}',
+                                    doctorDisplayName(group.invitedBy),
+                                  ),
+                          trailing: invited ? null : actions,
+                          actions: invited
+                              ? Padding(
+                                  padding: EdgeInsets.only(top: 8.h),
+                                  child: actions,
+                                )
+                              : null,
                         ),
                       );
                     },
@@ -201,51 +221,6 @@ class _GroupsInvitationScreenState extends State<GroupsInvitationScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-class _CircleAction extends StatelessWidget {
-  final bool isDark;
-  final bool loading;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _CircleAction({
-    required this.isDark,
-    required this.loading,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color.withOpacity(isDark ? 0.18 : 0.12),
-      shape: const CircleBorder(),
-      child: Semantics(
-        button: true,
-        label: context.tr(icon == Icons.close_rounded ? 'Decline' : 'Accept'),
-        child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: loading ? null : onTap,
-        child: SizedBox(
-          width: 34.r,
-          height: 34.r,
-          child: loading
-              ? Padding(
-                  padding: EdgeInsets.all(8.r),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: color,
-                  ),
-                )
-              : Icon(icon, size: 16.sp, color: color),
-        ),
-      ),
-      ),
     );
   }
 }

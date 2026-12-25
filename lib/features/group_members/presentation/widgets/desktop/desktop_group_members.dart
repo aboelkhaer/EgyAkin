@@ -28,6 +28,7 @@ class DesktopGroupMembers extends StatelessWidget {
   const DesktopGroupMembers({
     super.key,
     required this.pending,
+    this.invited,
     required this.members,
     required this.total,
     required this.ownerId,
@@ -48,7 +49,11 @@ class DesktopGroupMembers extends StatelessWidget {
     required this.onRemove,
   });
 
+  /// Doctors who asked to join.
   final List<DoctorModel> pending;
+
+  /// The doctors invited by the owner, drawn between the two tables.
+  final Widget? invited;
   final List<DoctorModel> members;
   final int total;
   final String ownerId;
@@ -82,7 +87,9 @@ class DesktopGroupMembers extends StatelessWidget {
       subtitle = [
         '$total ${context.tr(AppStrings.members)}',
         if (pending.isNotEmpty)
-          '${pending.length} ${context.tr(AppStrings.pending)}',
+          context
+              .tr('{count} asked to join')
+              .replaceAll('{count}', '${pending.length}'),
       ].join(' · ');
     }
     return Column(
@@ -137,14 +144,15 @@ class DesktopGroupMembers extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (pending.isNotEmpty) ...[
-            sectionLabel(AppStrings.pendingInvitations, pending.length),
+            sectionLabel('Asked to join', pending.length),
             AppDataTable(
-              semanticLabel: context.tr(AppStrings.pendingInvitations),
+              semanticLabel: context.tr('Asked to join'),
               columns: columns,
               onRowTap: (i) => onOpen(pending[i]),
               rows: [for (final doctor in pending) _pendingRow(context, doctor)],
             ),
           ],
+          ?invited,
           if (members.isNotEmpty) ...[
             sectionLabel(AppStrings.members, total),
             AppDataTable(
@@ -161,6 +169,7 @@ class DesktopGroupMembers extends StatelessWidget {
                 child: AppButton.tinted(
                   key: const ValueKey('members-more'),
                   label: context.tr(AppStrings.seeMore),
+                  icon: Icons.expand_more_rounded,
                   size: AppButtonSize.small,
                   isLoading: isLoadingMore,
                   onPressed: onLoadMore,
@@ -180,7 +189,7 @@ class DesktopGroupMembers extends StatelessWidget {
     return [
       AppDoctorName(doctor: doctor),
       AppStatusPill(
-        label: context.tr(AppStrings.pending),
+        label: context.tr('Asked to join'),
         tone: AppStatusTone.warning,
       ),
       Row(
@@ -189,6 +198,7 @@ class DesktopGroupMembers extends StatelessWidget {
           AppButton.secondary(
             key: ValueKey('decline-$id'),
             label: context.tr(AppStrings.decline),
+            icon: Icons.close_rounded,
             size: AppButtonSize.small,
             isLoading: decliningId == id,
             onPressed: busy
@@ -200,6 +210,7 @@ class DesktopGroupMembers extends StatelessWidget {
           AppButton.tinted(
             key: ValueKey('accept-$id'),
             label: context.tr(AppStrings.acceptLabel),
+            icon: Icons.check_rounded,
             size: AppButtonSize.small,
             isLoading: acceptingId == id,
             onPressed: busy
@@ -217,7 +228,7 @@ class DesktopGroupMembers extends StatelessWidget {
     final isOwner = id == ownerId;
     final isSelf = id == currentDoctorId;
     final role = context.tr(
-      isOwner ? AppStrings.adminOfGroup : AppStrings.memberOfGroup,
+      isOwner ? AppStrings.ownerOfGroup : AppStrings.memberOfGroup,
     );
     return [
       AppDoctorName(doctor: doctor),
@@ -231,6 +242,7 @@ class DesktopGroupMembers extends StatelessWidget {
         AppButton(
           key: ValueKey('remove-$id'),
           label: context.tr(AppStrings.remove),
+          icon: Icons.person_remove_outlined,
           variant: AppButtonVariant.danger,
           size: AppButtonSize.small,
           isLoading: removingId == id,

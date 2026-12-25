@@ -113,6 +113,7 @@ class _MyGroupsTabState extends State<MyGroupsTab> {
                       joinLabel: (group) => translateGroupStatus(
                         group.userStatus.toString(),
                         context,
+                        private: group.privacy == GroupStatus.private.name,
                       ),
                       canJoin: _canJoin,
                       onOpen: _openGroup,
@@ -161,6 +162,7 @@ class _MyGroupsTabState extends State<MyGroupsTab> {
                             label: translateGroupStatus(
                               group.userStatus.toString(),
                               context,
+                              private: group.privacy == GroupStatus.private.name,
                             ),
                             enabled: _canJoin(group),
                             onTap: () => cubit.joinGroup(group.id.toString()),

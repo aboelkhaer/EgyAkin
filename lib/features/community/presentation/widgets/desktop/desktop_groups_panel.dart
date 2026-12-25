@@ -9,6 +9,7 @@ class DesktopGroupsPanel extends StatelessWidget {
     required this.chromeInset,
     required this.isRefreshing,
     required this.onRefresh,
+    required this.onCreate,
     required this.onSeeYourGroups,
     required this.onSeeDiscover,
     required this.onOpenGroup,
@@ -22,6 +23,7 @@ class DesktopGroupsPanel extends StatelessWidget {
   final double chromeInset;
   final bool isRefreshing;
   final Future<void> Function() onRefresh;
+  final VoidCallback onCreate;
   final VoidCallback onSeeYourGroups;
   final VoidCallback onSeeDiscover;
   final ValueChanged<GroupModel> onOpenGroup;
@@ -46,6 +48,17 @@ class DesktopGroupsPanel extends StatelessWidget {
           ),
           padding: EdgeInsets.fromLTRB(0, chromeInset + 4, 0, 32),
           children: [
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                key: const ValueKey('groups-tab-create'),
+                label: context.tr(AppStrings.createGroup),
+                icon: Icons.add_rounded,
+                size: AppButtonSize.small,
+                onPressed: onCreate,
+              ),
+            ),
+            const SizedBox(height: AppSpace.sm),
             _SectionTitle(
               title: context.tr(AppStrings.yourGroups),
               action: context.tr(AppStrings.seeAllLower),
@@ -142,6 +155,7 @@ class DesktopYourGroupsEmpty extends StatelessWidget {
           const SizedBox(height: 12),
           AppButton.secondary(
             label: context.tr(AppStrings.browse),
+            icon: Icons.travel_explore_rounded,
             onPressed: onBrowse,
           ),
         ],
@@ -319,7 +333,11 @@ class _DiscoverRowState extends State<_DiscoverRow> {
     final t = context.tokens;
     final group = widget.group;
     final statusLabel =
-        translateGroupStatus(group.userStatus.toString(), context);
+translateGroupStatus(
+      group.userStatus.toString(),
+      context,
+      private: group.privacy == GroupStatus.private.name,
+    );
     final subtitleParts = <String>[
       '${group.memberCount ?? 0} ${context.tr(AppStrings.members)}',
       if ((group.description ?? '').trim().isNotEmpty)
@@ -365,8 +383,8 @@ class _DiscoverRowState extends State<_DiscoverRow> {
                 const SizedBox(width: 12),
                 if (widget.canJoin)
                   AppButton(
-                    label: context.tr(AppStrings.join),
-                    icon: Icons.add_rounded,
+                    label: statusLabel,
+                    icon: Icons.group_add_outlined,
                     size: AppButtonSize.small,
                     onPressed: widget.onJoin,
                   )

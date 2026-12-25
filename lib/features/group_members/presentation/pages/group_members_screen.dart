@@ -4,6 +4,7 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 
 import '../../../../exports.dart';
 import '../widgets/desktop/desktop_group_members.dart';
+import '../widgets/invited_doctors.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
@@ -205,6 +206,13 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
         final members = page?.data ?? const <DoctorModel>[];
         return DesktopGroupMembers(
           pending: loaded?.data?.pendingInvitations ?? const <DoctorModel>[],
+          invited: _isGroupOwner
+              ? InvitedDoctors(
+                  groupId: widget.groupId,
+                  onOpen: _openDoctor,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                )
+              : null,
           members: members,
           total: page?.total ?? members.length,
           ownerId: widget.ownerId,
@@ -354,7 +362,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                   final membersLabel =
                                       context.tr(AppStrings.members);
                                   if (pending > 0) {
-                                    return '$total $membersLabel · $pending ${context.tr(AppStrings.pending)}';
+                                    return '$total $membersLabel · ${context.tr('{count} asked to join').replaceAll('{count}', '$pending')}';
                                   }
                                   return '$total $membersLabel';
                                 },
@@ -527,8 +535,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 duration: const Duration(milliseconds: 280),
                                 child: _SectionLabel(
                                   isDark: isDark,
-                                  label: context
-                                      .tr(AppStrings.pendingInvitations),
+                                  label: context.tr('Asked to join'),
                                   count: pending.length,
                                   accent: HomeDashboardColors.warning,
                                 ),
@@ -548,7 +555,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                     isDark: isDark,
                                     primary: primary,
                                     doctor: doctor,
-                                    roleLabel: context.tr(AppStrings.pending),
+                                    roleLabel: context.tr('Asked to join'),
                                     pending: true,
                                     isAcceptLoading: isAcceptLoading &&
                                         cubit.doctorIdForAcceptOrDeclineMember ==
@@ -584,6 +591,16 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                             items.add(SizedBox(height: 16.h));
                           }
 
+                          if (_isGroupOwner) {
+                            items.add(
+                              InvitedDoctors(
+                                groupId: widget.groupId,
+                                onOpen: _openDoctor,
+                                padding: EdgeInsets.only(bottom: 16.h),
+                              ),
+                            );
+                          }
+
                           if (members.isNotEmpty) {
                             items.add(
                               FadeIn(
@@ -607,7 +624,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                   !isSelf &&
                                   !isOwner;
                               final role = isOwner
-                                  ? context.tr(AppStrings.adminOfGroup)
+                                  ? context.tr(AppStrings.ownerOfGroup)
                                   : context.tr(AppStrings.memberOfGroup);
                               final roleLabel = isSelf
                                   ? '$role ${context.tr(AppStrings.youInParentheses)}'
@@ -838,18 +855,18 @@ class _MemberTile extends StatelessWidget {
                 ),
               ),
               if (pending) ...[
-                _RoundAction(
-                  isDark: isDark,
-                  color: HomeDashboardColors.danger,
+                _WordAction(
+                  label: context.tr(AppStrings.decline),
                   icon: Icons.close_rounded,
+                  color: HomeDashboardColors.danger,
                   loading: isDeclineLoading,
                   onTap: onDecline,
                 ),
                 SizedBox(width: 6.w),
-                _RoundAction(
-                  isDark: isDark,
-                  color: HomeDashboardColors.success,
+                _WordAction(
+                  label: context.tr(AppStrings.acceptLabel),
                   icon: Icons.check_rounded,
+                  color: HomeDashboardColors.success,
                   loading: isAcceptLoading,
                   onTap: onAccept,
                 ),
@@ -933,50 +950,38 @@ class _RemoveMemberChip extends StatelessWidget {
   }
 }
 
-class _RoundAction extends StatelessWidget {
-  final bool isDark;
-  final Color color;
-  final IconData icon;
-  final bool loading;
-  final VoidCallback? onTap;
-
-  const _RoundAction({
-    required this.isDark,
-    required this.color,
+/// A small button with its word, beside a doctor who asked to join.
+class _WordAction extends StatelessWidget {
+  const _WordAction({
+    required this.label,
     required this.icon,
+    required this.color,
     required this.loading,
     required this.onTap,
   });
 
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool loading;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Semantics(
-        button: true,
-        label: context.tr(icon == Icons.close_rounded ? 'Decline' : 'Accept'),
-        child: InkWell(
-        onTap: loading ? null : onTap,
-        customBorder: const CircleBorder(),
-        child: Ink(
-          width: 34.r,
-          height: 34.r,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withOpacity(isDark ? 0.18 : 0.12),
-          ),
-          child: loading
-              ? Padding(
-                  padding: EdgeInsets.all(8.r),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: color,
-                  ),
-                )
-              : Icon(icon, size: 16.sp, color: color),
-        ),
+    return TextButton.icon(
+      onPressed: loading ? null : onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
-      ),
+      icon: loading
+          ? SizedBox.square(
+              dimension: 14,
+              child: CircularProgressIndicator(strokeWidth: 2, color: color),
+            )
+          : Icon(icon, size: 16),
+      label: Text(label, maxLines: 1),
     );
   }
 }

@@ -923,6 +923,8 @@ class RouteGenerator {
         );
 
       case AppRoutes.sendConsultation:
+      // The same page, inviting into a group.
+      case AppRoutes.inviteMemberToGroupInCommunity:
         if (settings.arguments != null &&
             settings.arguments is Map<String, dynamic>) {
           final Map<String, dynamic> args =
@@ -1329,36 +1331,6 @@ class RouteGenerator {
                   currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                   initialTab: (args['initialTab'] as int?) ?? 0,
-                ),
-              ),
-            );
-          } else {
-            return unDefinedRoute();
-          }
-        } else {
-          return unDefinedRoute();
-        }
-      case AppRoutes.inviteMemberToGroupInCommunity:
-        if (settings.arguments != null &&
-            settings.arguments is Map<String, dynamic>) {
-          final Map<String, dynamic> args =
-              settings.arguments as Map<String, dynamic>;
-          if (args.containsKey('currentDoctorModel') &&
-              args.containsKey('homeDataModel')) {
-            return MaterialPageRoute(
-              builder: (_) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(
-                    create: (context) =>
-                        di.sl<InviteMemberToGroupInCommunityCubit>(),
-                  ),
-                  BlocProvider.value(value: di.sl<CommunityCubit>()),
-                  BlocProvider.value(value: di.sl<TrendingCubit>()),
-                  BlocProvider.value(value: di.sl<GroupsCubit>()),
-                ],
-                child: InviteMemberToGroupInCommunityScreen(
-                  currentDoctorModel: args['currentDoctorModel'] as DoctorModel,
-                  homeDataModel: args['homeDataModel'] as HomeModelResponse,
                 ),
               ),
             );

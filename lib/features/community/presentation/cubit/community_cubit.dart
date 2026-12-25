@@ -301,6 +301,28 @@ class CommunityCubit extends SafeCubit<CommunityState>
     );
   }
 
+  /// Takes a post out of the loaded feed; it is gone from the server already.
+  void dropPost(String postId) => emit(
+    state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => CommunityState.loaded(
+        value.feedsResponse.copyWith(
+          data: value.feedsResponse.data?.copyWith(
+            data: [
+              for (final post in value.feedsResponse.data?.data ?? const [])
+                if (post.id.toString() != postId) post,
+            ],
+          ),
+        ),
+        false,
+        false,
+        '',
+        value.isSeeMore,
+        value.changeCounter + 1,
+      ),
+    ),
+  );
+
   void _syncTrendsAfterPostDeleted(String? content) {
     final tags = TrendingCubit.extractHashtagKeys(content);
     if (tags.isEmpty) return;

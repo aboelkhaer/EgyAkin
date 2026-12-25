@@ -7,11 +7,13 @@ import 'package:egy_akin/app/shared/functions/date_formate_for_group.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/group_details_in_community/presentation/cubit/group_details_in_community_state.dart';
 import 'package:egy_akin/features/group_members/presentation/pages/group_members_screen.dart';
 import 'package:egy_akin/features/group_members/presentation/widgets/desktop/desktop_group_members.dart';
+import 'package:egy_akin/features/group_members/presentation/widgets/hand_over_group_sheet.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:readmore/readmore.dart';
 
@@ -145,6 +147,35 @@ class _GroupDetailsInCommunityScreenState
     if (sure && !cubit.isClosed) cubit.leaveGroup(group.id.toString());
   }
 
+  /// The owner gives the group to a member, then the page shows them as one.
+  Future<void> _askHandOver(GroupModel group) async {
+    final owner = await showHandOverGroupSheet(context, group: group);
+    if (owner == null || !mounted) return;
+    customSnackBar(
+      context: context,
+      message: context
+          .tr('{name} owns the group now. You are still a member.')
+          .replaceAll('{name}', doctorDisplayName(owner)),
+    );
+    _reload();
+  }
+
+  Future<void> _askRemovePost(
+    GroupDetailsInCommunityCubit cubit,
+    PostCommunityModel post,
+  ) async {
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Remove this post from the group?'),
+      message: context
+          .tr('{name} gets a notice. Nobody sees the post any more.')
+          .replaceAll('{name}', doctorDisplayName(post.doctor)),
+      yes: context.tr('Remove from the group'),
+      yesIcon: Icons.playlist_remove_rounded,
+    );
+    if (sure && !cubit.isClosed) await cubit.removePostFromGroup(post.id!);
+  }
+
   Future<void> _askDelete(
     GroupDetailsInCommunityCubit cubit,
     GroupModel group, {
@@ -168,6 +199,11 @@ class _GroupDetailsInCommunityScreenState
   bool _isMember(GroupModel g) =>
       g.userStatus == GroupInviteStatus.accepted.name ||
       g.userStatus == GroupInviteStatus.joined.name;
+
+  bool _isPublic(GroupModel g) => g.privacy != GroupStatus.private.name;
+
+  /// Only the owner brings doctors into a private group.
+  bool _canInvite(GroupModel g) => _isPublic(g) || _isOwner(g);
 
   bool _canPost(GroupModel g) =>
       _isMember(g) ||
@@ -311,7 +347,7 @@ class _GroupDetailsInCommunityScreenState
 
   void _openInvite(GroupModel group) {
     navigatorKey.currentState?.pushNamed(
-      AppRoutes.sendConsultation,
+      AppRoutes.inviteMemberToGroupInCommunity,
       arguments: AppRoutesArgs.sendConsultationRouteArgs(
         homeDataModel: widget.homeDataModel,
         currentDoctorModel: widget.currentDoctorModel,
@@ -453,9 +489,13 @@ class _GroupDetailsInCommunityScreenState
                       return LoadErrorView(onRetry: _reload, showBack: true);
                     }
                     final posts = groupDetails.data?.posts?.data ?? [];
-                    final canSeePosts = group.userStatus != null &&
-                        group.userStatus != GroupInviteStatus.pending.name &&
-                        group.userStatus != GroupInviteStatus.declined.name;
+                    // Everyone reads a public group; joining is for writing.
+                    final canSeePosts = _isPublic(group) ||
+                        (group.userStatus != null &&
+                            group.userStatus !=
+                                GroupInviteStatus.pending.name &&
+                            group.userStatus !=
+                                GroupInviteStatus.declined.name);
                     final showPosts = canSeePosts && posts.isNotEmpty;
 
                     return NotificationListener<ScrollNotification>(
@@ -484,7 +524,9 @@ class _GroupDetailsInCommunityScreenState
                                   isDark: isDark,
                                   primary: primary,
                                   group: group,
-                                  postsCount: posts.length,
+                                  postsCount: groupDetails.data?.posts?.total ??
+                                      posts.length,
+                                  canInvite: _canInvite(group),
                                   canOpenMedia: _isMember(group),
                                   canEdit: _isOwner(group) ||
                                       PermissionHelper.canPermission(
@@ -500,6 +542,9 @@ class _GroupDetailsInCommunityScreenState
                                   // The owner deletes the group instead.
                                   canLeave:
                                       _canPost(group) && !_isOwner(group),
+                                  onHandOver: _isOwner(group)
+                                      ? () => _askHandOver(group)
+                                      : null,
                                   canDelete: _isOwner(group) ||
                                       PermissionHelper.canPermission(
                                         AppPermissions.deleteGroupForAdmin,
@@ -612,10 +657,21 @@ class _GroupDetailsInCommunityScreenState
                                     delegate: SliverChildBuilderDelegate(
                                       (context, index) {
                                         final post = posts[index];
-                                        return Padding(
+                                        final card = Padding(
                                           padding:
                                               EdgeInsets.only(bottom: 12.h),
-                                          child: _postCard(cubit, post),
+                                          child: _postCard(cubit, group, post),
+                                        );
+                                        if (index > 0 || _canPost(group)) {
+                                          return card;
+                                        }
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            _joinToWrite(group),
+                                            card,
+                                          ],
                                         );
                                       },
                                       childCount: posts.length,
@@ -669,21 +725,47 @@ class _GroupDetailsInCommunityScreenState
     );
   }
 
+  /// Above the posts of a public group, for a doctor who only reads.
+  Widget _joinToWrite(GroupModel group) => Padding(
+    key: const ValueKey('join-to-write'),
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Icon(Icons.group_add_outlined, size: 18, color: context.nl.muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            context.tr('You can read these posts. Join the group to write in it.'),
+            style: context.nlType.small.copyWith(color: context.nl.muted),
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _emptyPosts(bool isDark, GroupModel group) {
+    final open = _isPublic(group) || _canPost(group);
     return DashboardEmptyState(
       isDark: isDark,
       icon: Icons.auto_stories_outlined,
-      title: _canPost(group)
+      title: open
           ? context.tr(AppStrings.noPostsYet)
           : context.tr(AppStrings.postsAreLocked),
       subtitle: _canPost(group)
           ? context.tr(AppStrings.shareFirstClinicalUpdateWithGroup)
-          : context.tr(AppStrings.joinGroupToReadMemberPosts),
+          : context.tr(
+              open
+                  ? 'Join the group to write in it.'
+                  : AppStrings.joinGroupToReadMemberPosts,
+            ),
       hint: _canPost(group)
           ? context.tr(AppStrings.tapNewPostAbove)
-          : context.tr(AppStrings.requestAccessToContinue),
-      hintIcon:
-          _canPost(group) ? Icons.edit_outlined : Icons.lock_outline_rounded,
+          : context.tr(open ? AppStrings.join : 'Ask to join, and wait for the owner to accept.'),
+      hintIcon: _canPost(group)
+          ? Icons.edit_outlined
+          : open
+          ? Icons.group_add_outlined
+          : Icons.lock_outline_rounded,
     );
   }
 
@@ -711,16 +793,18 @@ class _GroupDetailsInCommunityScreenState
                 children: [
                   if (!showPosts)
                     _emptyPosts(isDark, group)
-                  else
+                  else ...[
+                    if (!_canPost(group)) _joinToWrite(group),
                     for (final post in posts)
                       Builder(
                         builder: (context) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
-                            child: _postCard(cubit, post),
+                            child: _postCard(cubit, group, post),
                           );
                         },
                       ),
+                  ],
                   if (showPosts && isSeeMore)
                     Center(
                       child: SizedBox(
@@ -762,7 +846,10 @@ class _GroupDetailsInCommunityScreenState
   }
 
   Widget _postCard(
-      GroupDetailsInCommunityCubit cubit, PostCommunityModel post) {
+    GroupDetailsInCommunityCubit cubit,
+    GroupModel group,
+    PostCommunityModel post,
+  ) {
     return PostCard(
       feed: post,
       homeDataModel: widget.homeDataModel,
@@ -782,6 +869,9 @@ class _GroupDetailsInCommunityScreenState
         );
       },
       onDeleteAdditional: () => cubit.deletePost(post.id.toString()),
+      onRemoveFromGroup: _isOwner(group) && post.id != null
+          ? () => _askRemovePost(cubit, post)
+          : null,
     );
   }
 }
@@ -796,6 +886,10 @@ class _ProfileHeader extends StatelessWidget {
   final bool showAdminEditBadge;
   final bool isDeleteGroupLoading;
   final bool canLeave;
+  final bool canInvite;
+
+  /// Only for the owner.
+  final VoidCallback? onHandOver;
   final bool canDelete;
   final bool showAdminDeleteBadge;
   final bool canOpenMembers;
@@ -833,6 +927,8 @@ class _ProfileHeader extends StatelessWidget {
     required this.showAdminEditBadge,
     required this.isDeleteGroupLoading,
     required this.canLeave,
+    required this.canInvite,
+    this.onHandOver,
     required this.canDelete,
     required this.showAdminDeleteBadge,
     required this.canOpenMembers,
@@ -858,6 +954,9 @@ class _ProfileHeader extends StatelessWidget {
     required this.onAccept,
     required this.onDecline,
   });
+
+  String get _ownerName =>
+      group.owner == null ? '' : doctorDisplayName(group.owner, fallback: '');
 
   @override
   Widget build(BuildContext context) {
@@ -912,7 +1011,7 @@ class _ProfileHeader extends StatelessWidget {
                           .trim()
                           .isNotEmpty)
                         Opacity(
-                          opacity: isDark ? 0.22 : 0.18,
+                          opacity: isDark ? 0.8 : 1,
                           child: Semantics(
                             button: true,
                             label: context.tr('Open photo'),
@@ -1021,7 +1120,9 @@ class _ProfileHeader extends StatelessWidget {
                                       onTap: onEdit,
                                     ),
                             if (!isDeleteGroupLoading &&
-                                (canLeave || canDelete)) ...[
+                                (canLeave ||
+                                    canDelete ||
+                                    onHandOver != null)) ...[
                               SizedBox(width: 8.w),
                               PopupMenuButton<String>(
                                 color: HomeDashboardColors.cardBg(isDark),
@@ -1031,6 +1132,7 @@ class _ProfileHeader extends StatelessWidget {
                                 onSelected: (v) {
                                   if (v == 'leave') onLeave();
                                   if (v == 'delete') onDelete();
+                                  if (v == 'hand-over') onHandOver?.call();
                                 },
                                 itemBuilder: (context) => [
                                   if (canLeave)
@@ -1040,6 +1142,15 @@ class _ProfileHeader extends StatelessWidget {
                                         icon: Icons.logout_rounded,
                                         label:
                                             context.tr(AppStrings.leaveGroup),
+                                      ),
+                                    ),
+                                  if (onHandOver != null)
+                                    PopupMenuItem(
+                                      value: 'hand-over',
+                                      child: _MenuLine(
+                                        icon: Icons.swap_horiz_rounded,
+                                        label: context
+                                            .tr('Hand over to a member'),
                                       ),
                                     ),
                                   if (canDelete)
@@ -1247,12 +1358,15 @@ class _ProfileHeader extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(height: 4.h),
-                                  Text(
-                                    context.tr(AppStrings.clinicalCommunity),
+                                  if (_ownerName.isNotEmpty) Text(
+                                    context
+                                        .tr('Owner: {name}')
+                                        .replaceAll('{name}', _ownerName),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 11.sp,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.2,
                                       color: isDark
                                           ? const Color(0xFFFFB3BD)
                                           : const Color(0xFF41131F),
@@ -1361,6 +1475,7 @@ class _ProfileHeader extends StatelessWidget {
           child: canPost
               ? Row(
                   children: [
+                    if (canInvite) ...[
                     Expanded(
                       child: _ActionBtn(
                         label: context.tr(AppStrings.invite),
@@ -1373,6 +1488,7 @@ class _ProfileHeader extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8.w),
+                    ],
                     Expanded(
                       child: _ActionBtn(
                         label: context.tr(AppStrings.chat),
@@ -1786,12 +1902,13 @@ class _JoinRow extends StatelessWidget {
         ],
       );
     }
-    final pending = (invited && group.privacy == GroupStatus.private.name) ||
+    final private = group.privacy == GroupStatus.private.name;
+    final pending = (invited && private) ||
         group.userStatus == GroupInviteStatus.pending.name;
     return SizedBox(
       width: double.infinity,
       height: 38.h,
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         onPressed: pending ? null : onJoin,
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
@@ -1805,10 +1922,14 @@ class _JoinRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(12.r),
           ),
         ),
-        child: Text(
+        icon: Icon(
+          pending ? Icons.hourglass_empty_rounded : Icons.group_add_outlined,
+          size: 16.sp,
+        ),
+        label: Text(
           pending
-              ? context.tr(AppStrings.pending)
-              : context.tr(AppStrings.join),
+              ? context.tr('Asked to join')
+              : context.tr(private ? 'Ask to join' : AppStrings.join),
           style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700),
         ),
       ),

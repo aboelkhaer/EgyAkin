@@ -53,6 +53,9 @@ class CommentModelInCommunity with _$CommentModelInCommunity {
     @JsonKey(name: 'parent_id') int? parentId,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'updated_at') String? updatedAt,
+
+    /// When the author last corrected it (v4 only).
+    @JsonKey(name: 'edited_at') String? editedAt,
     @JsonKey(name: 'likes_count') int? likesCount,
     @JsonKey(name: 'replies_count') int? repliesCount,
     bool? isLiked,

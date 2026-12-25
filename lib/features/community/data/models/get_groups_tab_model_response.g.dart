@@ -59,6 +59,9 @@ _$GroupModelImpl _$$GroupModelImplFromJson(Map<String, dynamic> json) =>
       owner: json['owner'] == null
           ? null
           : DoctorModel.fromJson(json['owner'] as Map<String, dynamic>),
+      invitedBy: json['invited_by'] == null
+          ? null
+          : DoctorModel.fromJson(json['invited_by'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$$GroupModelImplToJson(_$GroupModelImpl instance) =>
@@ -77,4 +80,5 @@ Map<String, dynamic> _$$GroupModelImplToJson(_$GroupModelImpl instance) =>
       'updated_at': instance.updatedAt,
       'user_status': instance.userStatus,
       'owner': instance.owner,
+      'invited_by': instance.invitedBy,
     };

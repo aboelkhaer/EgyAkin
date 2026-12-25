@@ -1632,6 +1632,10 @@ mixin _$ChatMessageModel {
   @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
   List<Mention>? get mentions => throw _privateConstructorUsedError;
 
+  /// I blocked the sender: a group folds this message (v4 only).
+  @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+  bool? get senderBlocked => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $ChatMessageModelCopyWith<ChatMessageModel> get copyWith =>
@@ -1673,7 +1677,9 @@ abstract class $ChatMessageModelCopyWith<$Res> {
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
-      List<Mention>? mentions});
+      List<Mention>? mentions,
+      @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+      bool? senderBlocked});
 
   $ChatUserModelCopyWith<$Res>? get sender;
   $ChatReplyToModelCopyWith<$Res>? get replyTo;
@@ -1713,6 +1719,7 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? mentions = freezed,
+    Object? senderBlocked = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -1799,6 +1806,10 @@ class _$ChatMessageModelCopyWithImpl<$Res, $Val extends ChatMessageModel>
           ? _value.mentions
           : mentions // ignore: cast_nullable_to_non_nullable
               as List<Mention>?,
+      senderBlocked: freezed == senderBlocked
+          ? _value.senderBlocked
+          : senderBlocked // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 
@@ -1864,7 +1875,9 @@ abstract class _$$ChatMessageModelImplCopyWith<$Res>
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
-      List<Mention>? mentions});
+      List<Mention>? mentions,
+      @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+      bool? senderBlocked});
 
   @override
   $ChatUserModelCopyWith<$Res>? get sender;
@@ -1904,6 +1917,7 @@ class __$$ChatMessageModelImplCopyWithImpl<$Res>
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
     Object? mentions = freezed,
+    Object? senderBlocked = freezed,
   }) {
     return _then(_$ChatMessageModelImpl(
       id: freezed == id
@@ -1990,6 +2004,10 @@ class __$$ChatMessageModelImplCopyWithImpl<$Res>
           ? _value._mentions
           : mentions // ignore: cast_nullable_to_non_nullable
               as List<Mention>?,
+      senderBlocked: freezed == senderBlocked
+          ? _value.senderBlocked
+          : senderBlocked // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -2026,7 +2044,9 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt,
       @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
-      final List<Mention>? mentions})
+      final List<Mention>? mentions,
+      @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+      this.senderBlocked})
       : _attachments = attachments,
         _reads = reads,
         _reactions = reactions,
@@ -2134,9 +2154,14 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
     return EqualUnmodifiableListView(value);
   }
 
+  /// I blocked the sender: a group folds this message (v4 only).
+  @override
+  @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+  final bool? senderBlocked;
+
   @override
   String toString() {
-    return 'ChatMessageModel(id: $id, conversationId: $conversationId, sender: $sender, type: $type, systemEvent: $systemEvent, content: $content, attachments: $attachments, replyTo: $replyTo, reads: $reads, readsCount: $readsCount, reactions: $reactions, status: $status, deliveredToCount: $deliveredToCount, seenByCount: $seenByCount, delivery: $delivery, isDeleted: $isDeleted, isEdited: $isEdited, isForwarded: $isForwarded, createdAt: $createdAt, updatedAt: $updatedAt, mentions: $mentions)';
+    return 'ChatMessageModel(id: $id, conversationId: $conversationId, sender: $sender, type: $type, systemEvent: $systemEvent, content: $content, attachments: $attachments, replyTo: $replyTo, reads: $reads, readsCount: $readsCount, reactions: $reactions, status: $status, deliveredToCount: $deliveredToCount, seenByCount: $seenByCount, delivery: $delivery, isDeleted: $isDeleted, isEdited: $isEdited, isForwarded: $isForwarded, createdAt: $createdAt, updatedAt: $updatedAt, mentions: $mentions, senderBlocked: $senderBlocked)';
   }
 
   @override
@@ -2176,7 +2201,9 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
-            const DeepCollectionEquality().equals(other._mentions, _mentions));
+            const DeepCollectionEquality().equals(other._mentions, _mentions) &&
+            (identical(other.senderBlocked, senderBlocked) ||
+                other.senderBlocked == senderBlocked));
   }
 
   @JsonKey(ignore: true)
@@ -2203,7 +2230,8 @@ class _$ChatMessageModelImpl implements _ChatMessageModel {
         isForwarded,
         createdAt,
         updatedAt,
-        const DeepCollectionEquality().hash(_mentions)
+        const DeepCollectionEquality().hash(_mentions),
+        senderBlocked
       ]);
 
   @JsonKey(ignore: true)
@@ -2251,7 +2279,9 @@ abstract class _ChatMessageModel implements ChatMessageModel {
       @JsonKey(name: 'created_at') final String? createdAt,
       @JsonKey(name: 'updated_at') final String? updatedAt,
       @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
-      final List<Mention>? mentions}) = _$ChatMessageModelImpl;
+      final List<Mention>? mentions,
+      @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+      final bool? senderBlocked}) = _$ChatMessageModelImpl;
 
   factory _ChatMessageModel.fromJson(Map<String, dynamic> json) =
       _$ChatMessageModelImpl.fromJson;
@@ -2312,6 +2342,11 @@ abstract class _ChatMessageModel implements ChatMessageModel {
   /// Doctors named in [content] (v4 only; live events leave it out).
   @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
   List<Mention>? get mentions;
+  @override
+
+  /// I blocked the sender: a group folds this message (v4 only).
+  @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+  bool? get senderBlocked;
   @override
   @JsonKey(ignore: true)
   _$$ChatMessageModelImplCopyWith<_$ChatMessageModelImpl> get copyWith =>
@@ -3575,6 +3610,10 @@ mixin _$ChatMessageSearchHit {
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
+  /// Its files whose names match what was searched for (v4 only).
+  @JsonKey(name: 'file_names')
+  List<String>? get fileNames => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $ChatMessageSearchHitCopyWith<ChatMessageSearchHit> get copyWith =>
@@ -3598,7 +3637,8 @@ abstract class $ChatMessageSearchHitCopyWith<$Res> {
       @JsonKey(name: 'conversation_title') String? conversationTitle,
       ChatUserModel? sender,
       String? content,
-      @JsonKey(name: 'created_at') String? createdAt});
+      @JsonKey(name: 'created_at') String? createdAt,
+      @JsonKey(name: 'file_names') List<String>? fileNames});
 
   $ChatUserModelCopyWith<$Res>? get sender;
 }
@@ -3625,6 +3665,7 @@ class _$ChatMessageSearchHitCopyWithImpl<$Res,
     Object? sender = freezed,
     Object? content = freezed,
     Object? createdAt = freezed,
+    Object? fileNames = freezed,
   }) {
     return _then(_value.copyWith(
       messageId: freezed == messageId
@@ -3659,6 +3700,10 @@ class _$ChatMessageSearchHitCopyWithImpl<$Res,
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      fileNames: freezed == fileNames
+          ? _value.fileNames
+          : fileNames // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
     ) as $Val);
   }
 
@@ -3694,7 +3739,8 @@ abstract class _$$ChatMessageSearchHitImplCopyWith<$Res>
       @JsonKey(name: 'conversation_title') String? conversationTitle,
       ChatUserModel? sender,
       String? content,
-      @JsonKey(name: 'created_at') String? createdAt});
+      @JsonKey(name: 'created_at') String? createdAt,
+      @JsonKey(name: 'file_names') List<String>? fileNames});
 
   @override
   $ChatUserModelCopyWith<$Res>? get sender;
@@ -3719,6 +3765,7 @@ class __$$ChatMessageSearchHitImplCopyWithImpl<$Res>
     Object? sender = freezed,
     Object? content = freezed,
     Object? createdAt = freezed,
+    Object? fileNames = freezed,
   }) {
     return _then(_$ChatMessageSearchHitImpl(
       messageId: freezed == messageId
@@ -3753,6 +3800,10 @@ class __$$ChatMessageSearchHitImplCopyWithImpl<$Res>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      fileNames: freezed == fileNames
+          ? _value._fileNames
+          : fileNames // ignore: cast_nullable_to_non_nullable
+              as List<String>?,
     ));
   }
 }
@@ -3771,7 +3822,9 @@ class _$ChatMessageSearchHitImpl implements _ChatMessageSearchHit {
       @JsonKey(name: 'conversation_title') this.conversationTitle,
       this.sender,
       this.content,
-      @JsonKey(name: 'created_at') this.createdAt});
+      @JsonKey(name: 'created_at') this.createdAt,
+      @JsonKey(name: 'file_names') final List<String>? fileNames})
+      : _fileNames = fileNames;
 
   factory _$ChatMessageSearchHitImpl.fromJson(Map<String, dynamic> json) =>
       _$$ChatMessageSearchHitImplFromJson(json);
@@ -3799,9 +3852,23 @@ class _$ChatMessageSearchHitImpl implements _ChatMessageSearchHit {
   @JsonKey(name: 'created_at')
   final String? createdAt;
 
+  /// Its files whose names match what was searched for (v4 only).
+  final List<String>? _fileNames;
+
+  /// Its files whose names match what was searched for (v4 only).
+  @override
+  @JsonKey(name: 'file_names')
+  List<String>? get fileNames {
+    final value = _fileNames;
+    if (value == null) return null;
+    if (_fileNames is EqualUnmodifiableListView) return _fileNames;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'ChatMessageSearchHit(messageId: $messageId, conversationId: $conversationId, chatType: $chatType, contextId: $contextId, conversationTitle: $conversationTitle, sender: $sender, content: $content, createdAt: $createdAt)';
+    return 'ChatMessageSearchHit(messageId: $messageId, conversationId: $conversationId, chatType: $chatType, contextId: $contextId, conversationTitle: $conversationTitle, sender: $sender, content: $content, createdAt: $createdAt, fileNames: $fileNames)';
   }
 
   @override
@@ -3822,13 +3889,24 @@ class _$ChatMessageSearchHitImpl implements _ChatMessageSearchHit {
             (identical(other.sender, sender) || other.sender == sender) &&
             (identical(other.content, content) || other.content == content) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            const DeepCollectionEquality()
+                .equals(other._fileNames, _fileNames));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, messageId, conversationId,
-      chatType, contextId, conversationTitle, sender, content, createdAt);
+  int get hashCode => Object.hash(
+      runtimeType,
+      messageId,
+      conversationId,
+      chatType,
+      contextId,
+      conversationTitle,
+      sender,
+      content,
+      createdAt,
+      const DeepCollectionEquality().hash(_fileNames));
 
   @JsonKey(ignore: true)
   @override
@@ -3858,7 +3936,8 @@ abstract class _ChatMessageSearchHit implements ChatMessageSearchHit {
           @JsonKey(name: 'conversation_title') final String? conversationTitle,
           final ChatUserModel? sender,
           final String? content,
-          @JsonKey(name: 'created_at') final String? createdAt}) =
+          @JsonKey(name: 'created_at') final String? createdAt,
+          @JsonKey(name: 'file_names') final List<String>? fileNames}) =
       _$ChatMessageSearchHitImpl;
 
   factory _ChatMessageSearchHit.fromJson(Map<String, dynamic> json) =
@@ -3886,6 +3965,11 @@ abstract class _ChatMessageSearchHit implements ChatMessageSearchHit {
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;
+  @override
+
+  /// Its files whose names match what was searched for (v4 only).
+  @JsonKey(name: 'file_names')
+  List<String>? get fileNames;
   @override
   @JsonKey(ignore: true)
   _$$ChatMessageSearchHitImplCopyWith<_$ChatMessageSearchHitImpl>

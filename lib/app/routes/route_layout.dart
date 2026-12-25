@@ -66,7 +66,6 @@ abstract final class RouteLayout {
   /// Card widths that apply only on desktop (≥ 900px), in place of
   /// [_maxWidths]: composers.
   static const Map<String, double> _desktopMaxWidths = {
-    AppRoutes.inviteMemberToGroupInCommunity: ContentWidth.compose,
     AppRoutes.createPoll: ContentWidth.compose,
   };
 
@@ -97,6 +96,7 @@ abstract final class RouteLayout {
     AppRoutes.markedPatients,
     AppRoutes.createPostInCommunity,
     AppRoutes.createGroupInCommunity,
+    AppRoutes.inviteMemberToGroupInCommunity,
     AppRoutes.sendConsultation,
     AppRoutes.savedPosts,
     AppRoutes.allDoctorPosts,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/community/data/community_api.dart';
 import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/add_doctors_for_consultation_usecase.dart';
 import 'package:egy_akin/features/send_consultation/domain/usecases/get_members_for_consultation_usecase.dart';
@@ -89,6 +90,23 @@ class SendConsultationCubit extends SafeCubit<SendConsultationState> {
       (e) => e.email.toLowerCase() == email.trim().toLowerCase(),
     );
     updateScreen();
+  }
+
+  /// Doctors asked before, then those of the same hospital: what the page
+  /// shows before a name is typed.
+  List<DoctorModelInConsultationModelResponse> colleagues = const [];
+
+  Future<void> loadColleagues({String? aboutPatientId}) async {
+    if (!sl.isRegistered<CommunityApi>()) return;
+    try {
+      colleagues = await sl<CommunityApi>().colleagues(
+        aboutPatientId: aboutPatientId,
+      );
+    } catch (_) {
+      // Searching by name still works.
+      return;
+    }
+    if (!isClosed && colleagues.isNotEmpty) updateScreen();
   }
 
   int counterChanges = 0;

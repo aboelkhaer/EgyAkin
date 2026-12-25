@@ -45,6 +45,10 @@ class GroupModel with _$GroupModel {
     @JsonKey(name: 'updated_at') String? updatedAt,
     @JsonKey(name: 'user_status') String? userStatus,
     DoctorModel? owner,
+
+    /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+    /// (v4 invitations only).
+    @JsonKey(name: 'invited_by') DoctorModel? invitedBy,
   }) = _GroupModel;
 
   factory GroupModel.fromJson(Map<String, dynamic> json) =>

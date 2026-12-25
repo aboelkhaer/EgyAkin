@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
+import 'package:egy_akin/features/community_search/presentation/widgets/people_results.dart';
 
 import '../../../../../exports.dart';
 
@@ -161,14 +162,22 @@ class _DesktopCommunitySearchViewState
                       }
 
                       final posts = response.data?.data;
+                      final people = PeopleResults(
+                        key: const ValueKey('search-people'),
+                        query: cubit.searchValue ?? '',
+                        homeDataModel: widget.homeDataModel,
+                        currentDoctorModel: widget.currentDoctorModel,
+                      );
                       if (posts == null || posts.isEmpty) {
                         return _NoResults(
+                          people: people,
                           query: cubit.searchValue ?? '',
                           onClear: _clear,
                         );
                       }
 
                       return _ResultsFeed(
+                        people: people,
                         cubit: cubit,
                         posts: posts,
                         scrollController: widget.scrollController,
@@ -445,7 +454,13 @@ class _SuggestionChip extends StatelessWidget {
 }
 
 class _NoResults extends StatelessWidget {
-  const _NoResults({required this.query, required this.onClear});
+  const _NoResults({
+    required this.people,
+    required this.query,
+    required this.onClear,
+  });
+
+  final Widget people;
 
   final String query;
   final VoidCallback onClear;
@@ -454,13 +469,15 @@ class _NoResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpace.xxl),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const BoxConstraints(maxWidth: ContentWidth.feed),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              people,
+              const SizedBox(height: AppSpace.lg),
               Icon(Icons.search_off_rounded, size: 40, color: t.muted),
               const SizedBox(height: AppSpace.md),
               Text(
@@ -477,6 +494,7 @@ class _NoResults extends StatelessWidget {
               const SizedBox(height: AppSpace.lg),
               AppButton.secondary(
                 label: context.tr(AppStrings.clear),
+                icon: Icons.close_rounded,
                 onPressed: onClear,
               ),
             ],
@@ -491,6 +509,7 @@ class _NoResults extends StatelessWidget {
 
 class _ResultsFeed extends StatelessWidget {
   const _ResultsFeed({
+    required this.people,
     required this.cubit,
     required this.posts,
     required this.scrollController,
@@ -500,6 +519,7 @@ class _ResultsFeed extends StatelessWidget {
     required this.isLoadingMore,
   });
 
+  final Widget people;
   final CommunitySearchCubit cubit;
   final List<PostCommunityModel> posts;
   final ScrollController scrollController;
@@ -522,7 +542,7 @@ class _ResultsFeed extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    '${posts.length} ${context.tr(AppStrings.results)}',
+                    '${posts.length} ${context.tr(AppStrings.posts)}',
                     style: AppText.caption.copyWith(
                       color: t.muted,
                       fontWeight: FontWeight.w600,
@@ -544,8 +564,19 @@ class _ResultsFeed extends StatelessWidget {
             controller: scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
-            itemCount: posts.length + (isLoadingMore ? 1 : 0),
-            itemBuilder: (context, index) {
+            itemCount: posts.length + 1 + (isLoadingMore ? 1 : 0),
+            itemBuilder: (context, row) {
+              if (row == 0) {
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints:
+                        const BoxConstraints(maxWidth: ContentWidth.feed),
+                    child: people,
+                  ),
+                );
+              }
+              final index = row - 1;
               if (index >= posts.length) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),

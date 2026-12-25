@@ -677,6 +677,10 @@ mixin _$CommentModelInCommunity {
   String? get createdAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
+
+  /// When the author last corrected it (v4 only).
+  @JsonKey(name: 'edited_at')
+  String? get editedAt => throw _privateConstructorUsedError;
   @JsonKey(name: 'likes_count')
   int? get likesCount => throw _privateConstructorUsedError;
   @JsonKey(name: 'replies_count')
@@ -710,6 +714,7 @@ abstract class $CommentModelInCommunityCopyWith<$Res> {
       @JsonKey(name: 'parent_id') int? parentId,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
+      @JsonKey(name: 'edited_at') String? editedAt,
       @JsonKey(name: 'likes_count') int? likesCount,
       @JsonKey(name: 'replies_count') int? repliesCount,
       bool? isLiked,
@@ -742,6 +747,7 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
     Object? parentId = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? editedAt = freezed,
     Object? likesCount = freezed,
     Object? repliesCount = freezed,
     Object? isLiked = freezed,
@@ -777,6 +783,10 @@ class _$CommentModelInCommunityCopyWithImpl<$Res,
       updatedAt: freezed == updatedAt
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      editedAt: freezed == editedAt
+          ? _value.editedAt
+          : editedAt // ignore: cast_nullable_to_non_nullable
               as String?,
       likesCount: freezed == likesCount
           ? _value.likesCount
@@ -835,6 +845,7 @@ abstract class _$$CommentModelInCommunityImplCopyWith<$Res>
       @JsonKey(name: 'parent_id') int? parentId,
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
+      @JsonKey(name: 'edited_at') String? editedAt,
       @JsonKey(name: 'likes_count') int? likesCount,
       @JsonKey(name: 'replies_count') int? repliesCount,
       bool? isLiked,
@@ -867,6 +878,7 @@ class __$$CommentModelInCommunityImplCopyWithImpl<$Res>
     Object? parentId = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
+    Object? editedAt = freezed,
     Object? likesCount = freezed,
     Object? repliesCount = freezed,
     Object? isLiked = freezed,
@@ -902,6 +914,10 @@ class __$$CommentModelInCommunityImplCopyWithImpl<$Res>
       updatedAt: freezed == updatedAt
           ? _value.updatedAt
           : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      editedAt: freezed == editedAt
+          ? _value.editedAt
+          : editedAt // ignore: cast_nullable_to_non_nullable
               as String?,
       likesCount: freezed == likesCount
           ? _value.likesCount
@@ -942,6 +958,7 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
       @JsonKey(name: 'parent_id') this.parentId,
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt,
+      @JsonKey(name: 'edited_at') this.editedAt,
       @JsonKey(name: 'likes_count') this.likesCount,
       @JsonKey(name: 'replies_count') this.repliesCount,
       this.isLiked,
@@ -974,6 +991,11 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
   @override
   @JsonKey(name: 'updated_at')
   final String? updatedAt;
+
+  /// When the author last corrected it (v4 only).
+  @override
+  @JsonKey(name: 'edited_at')
+  final String? editedAt;
   @override
   @JsonKey(name: 'likes_count')
   final int? likesCount;
@@ -1010,7 +1032,7 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
 
   @override
   String toString() {
-    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies, mentions: $mentions)';
+    return 'CommentModelInCommunity(id: $id, feedPostId: $feedPostId, doctorId: $doctorId, comment: $comment, parentId: $parentId, createdAt: $createdAt, updatedAt: $updatedAt, editedAt: $editedAt, likesCount: $likesCount, repliesCount: $repliesCount, isLiked: $isLiked, doctor: $doctor, replies: $replies, mentions: $mentions)';
   }
 
   @override
@@ -1030,6 +1052,8 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
                 other.updatedAt == updatedAt) &&
+            (identical(other.editedAt, editedAt) ||
+                other.editedAt == editedAt) &&
             (identical(other.likesCount, likesCount) ||
                 other.likesCount == likesCount) &&
             (identical(other.repliesCount, repliesCount) ||
@@ -1051,6 +1075,7 @@ class _$CommentModelInCommunityImpl implements _CommentModelInCommunity {
       parentId,
       createdAt,
       updatedAt,
+      editedAt,
       likesCount,
       repliesCount,
       isLiked,
@@ -1082,6 +1107,7 @@ abstract class _CommentModelInCommunity implements CommentModelInCommunity {
       @JsonKey(name: 'parent_id') final int? parentId,
       @JsonKey(name: 'created_at') final String? createdAt,
       @JsonKey(name: 'updated_at') final String? updatedAt,
+      @JsonKey(name: 'edited_at') final String? editedAt,
       @JsonKey(name: 'likes_count') final int? likesCount,
       @JsonKey(name: 'replies_count') final int? repliesCount,
       final bool? isLiked,
@@ -1112,6 +1138,11 @@ abstract class _CommentModelInCommunity implements CommentModelInCommunity {
   @override
   @JsonKey(name: 'updated_at')
   String? get updatedAt;
+  @override
+
+  /// When the author last corrected it (v4 only).
+  @JsonKey(name: 'edited_at')
+  String? get editedAt;
   @override
   @JsonKey(name: 'likes_count')
   int? get likesCount;

@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/community/presentation/widgets/post_removal_animator.dart';
 import 'package:egy_akin/features/community_search/presentation/cubit/community_search_state.dart';
+import 'package:egy_akin/features/community_search/presentation/widgets/people_results.dart';
 import 'package:egy_akin/features/community_search/presentation/widgets/desktop/desktop_community_search_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -244,10 +245,18 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                             );
                           }
 
-                          return response.data!.data!.isEmpty ||
-                                  response.data!.data == null
-                              ? Center(
-                                  child: DashboardEmptyState(
+                          final people = PeopleResults(
+                            key: const ValueKey('search-people'),
+                            query: cubit.searchValue ?? '',
+                            homeDataModel: widget.homeDataModel,
+                            currentDoctorModel: widget.currentDoctorModel,
+                          );
+                          return response.data?.data?.isEmpty ?? true
+                              ? ListView(
+                                  padding: EdgeInsets.only(bottom: 60.h),
+                                  children: [
+                                  people,
+                                  DashboardEmptyState(
                                     isDark: isDarkMode,
                                     icon: Icons.search_off_rounded,
                                     title:
@@ -259,9 +268,10 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                     ),
                                     hintIcon: Icons.tips_and_updates_outlined,
                                   ),
+                                  ],
                                 )
                               : ListView.builder(
-                                  itemCount: response.data!.data!.length,
+                                  itemCount: response.data!.data!.length + 1,
                                   controller: _scrollController,
                                   physics:
                                       const AlwaysScrollableScrollPhysics(),
@@ -271,7 +281,9 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                                     0,
                                     60.h,
                                   ),
-                                  itemBuilder: (context, index) {
+                                  itemBuilder: (context, row) {
+                                    if (row == 0) return people;
+                                    final index = row - 1;
                                     var feed = response.data!.data![index];
                                     final postId = feed.id.toString();
                                     return PostRemovalAnimator(

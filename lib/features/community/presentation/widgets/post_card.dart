@@ -24,6 +24,9 @@ class PostCard extends StatelessWidget {
   final void Function()? onSaveAndUnSaveAdditional;
   final void Function()? onDeleteAdditional;
 
+  /// For the owner of the group this post is in.
+  final VoidCallback? onRemoveFromGroup;
+
   const PostCard({
     super.key,
     required this.feed,
@@ -33,6 +36,7 @@ class PostCard extends StatelessWidget {
     this.onLikeAndUnlikeAdditional,
     this.onSaveAndUnSaveAdditional,
     this.onDeleteAdditional,
+    this.onRemoveFromGroup,
     this.allDoctorPostsMenu,
     this.isAllDoctorPosts = false,
     this.isCommunitySearch = false,
@@ -43,7 +47,10 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     CommunityCubit cubit = CommunityCubit.get(context);
-    final moderation = ModerationTarget.ofPost(feed, currentDoctorModel);
+    final moderation = ModerationTarget.ofPost(
+      feed,
+      currentDoctorModel,
+    )?.removableFromGroup(onRemoveFromGroup);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
@@ -445,6 +452,7 @@ class PostCard extends StatelessWidget {
 
                                               void onSelected(String value) {
                                                 switch (value) {
+                                                  case kRemoveFromGroupMenuValue:
                                                   case kReportMenuValue:
                                                   case kBlockMenuValue:
                                                     onModerationSelected(

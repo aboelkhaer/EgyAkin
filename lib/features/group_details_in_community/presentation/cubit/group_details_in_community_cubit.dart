@@ -7,6 +7,8 @@ import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
+import '../../../community/data/community_api.dart';
+import '../../../v4_patient_api/patient_api_exception.dart';
 
 void _notifySocialGroupInboxJoined(String groupId) {
   final id = int.tryParse(groupId);
@@ -616,6 +618,49 @@ class GroupDetailsInCommunityCubit extends SafeCubit<GroupDetailsInCommunityStat
     );
 
     _isUpdatingPostSaveStatus = false;
+  }
+
+  /// The owner takes a member's post out of the group.
+  Future<void> removePostFromGroup(int postId) async {
+    final groupId = _groupId;
+    if (groupId == null) return;
+    var said = '';
+    var removed = false;
+    try {
+      said =
+          await sl<CommunityApi>().removePostFromGroup(groupId, '$postId') ??
+          '';
+      removed = true;
+    } on PatientApiException catch (e) {
+      said = e.message ?? AppStrings.somethingWentWrong;
+    }
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) {
+          final page = value.groupDetails.data?.posts;
+          return value.copyWith(
+            groupDetails: !removed || page == null
+                ? value.groupDetails
+                : value.groupDetails.copyWith(
+                    data: value.groupDetails.data?.copyWith(
+                      posts: page.copyWith(
+                        data: [
+                          for (final post in page.data ?? const [])
+                            if (post.id != postId) post,
+                        ],
+                        total: page.total == null ? null : page.total! - 1,
+                      ),
+                    ),
+                  ),
+            snackBarMessage: said,
+            dialogMessage: '',
+            changeCounter: ++changeCounter,
+          );
+        },
+      ),
+    );
+    if (removed) sl<CommunityCubit>().dropPost('$postId');
   }
 
   deletePost(String postId) async {

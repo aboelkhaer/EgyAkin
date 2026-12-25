@@ -10,6 +10,12 @@ class GroupsListCard extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
 
+  /// Who invited, on an invitation.
+  final String? note;
+
+  /// Under the group's name, for actions too wide to stand beside it.
+  final Widget? actions;
+
   const GroupsListCard({
     super.key,
     required this.group,
@@ -18,6 +24,8 @@ class GroupsListCard extends StatelessWidget {
     required this.accent,
     required this.onTap,
     this.trailing,
+    this.note,
+    this.actions,
   });
 
   @override
@@ -101,6 +109,16 @@ class GroupsListCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (note case final note? when note.isNotEmpty) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        note,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.sp, color: muted),
+                      ),
+                    ],
+                    ?actions,
                   ],
                 ),
               ),

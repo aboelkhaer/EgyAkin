@@ -14,6 +14,9 @@ import '../../../exports.dart';
 const String kReportMenuValue = 'Report';
 const String kBlockMenuValue = 'Block';
 
+/// The group's owner takes a member's post out of the group.
+const String kRemoveFromGroupMenuValue = 'RemoveFromGroup';
+
 /// Someone else's post, comment, message or profile: what Report and Block
 /// act on.
 class ModerationTarget {
@@ -22,6 +25,7 @@ class ModerationTarget {
     required this.id,
     this.authorId,
     this.authorName = '',
+    this.onRemoveFromGroup,
   });
 
   final ReportItemType type;
@@ -30,6 +34,18 @@ class ModerationTarget {
   /// Null when the server sent no author; then only Report is offered.
   final int? authorId;
   final String authorName;
+
+  /// Set only on a member's post, for the owner of its group.
+  final VoidCallback? onRemoveFromGroup;
+
+  ModerationTarget removableFromGroup(VoidCallback? onRemove) =>
+      ModerationTarget(
+        type: type,
+        id: id,
+        authorId: authorId,
+        authorName: authorName,
+        onRemoveFromGroup: onRemove,
+      );
 
   bool get canBlock => (authorId ?? 0) > 0;
 
@@ -142,6 +158,12 @@ List<PopupMenuEntry<String>> moderationMenuItems(
   );
 
   return [
+    if (target.onRemoveFromGroup != null)
+      item(
+        kRemoveFromGroupMenuValue,
+        Icons.playlist_remove_rounded,
+        context.tr('Remove from the group'),
+      ),
     item(kReportMenuValue, Icons.flag_outlined, reportLabel(context, target.type)),
     if (target.canBlock)
       item(
@@ -160,11 +182,18 @@ List<AppMenuItem<String>> desktopModerationMenuItems(
   bool dividerBefore = false,
 }) => [
   if (target != null) ...[
+    if (target.onRemoveFromGroup != null)
+      AppMenuItem(
+        value: kRemoveFromGroupMenuValue,
+        label: context.tr('Remove from the group'),
+        icon: Icons.playlist_remove_rounded,
+        dividerBefore: dividerBefore,
+      ),
     AppMenuItem(
       value: kReportMenuValue,
       label: reportLabel(context, target.type),
       icon: Icons.flag_outlined,
-      dividerBefore: dividerBefore,
+      dividerBefore: dividerBefore && target.onRemoveFromGroup == null,
     ),
     if (target.canBlock)
       AppMenuItem(
@@ -184,6 +213,8 @@ Future<void> onModerationSelected(
 ) async {
   if (target == null) return;
   switch (value) {
+    case kRemoveFromGroupMenuValue:
+      target.onRemoveFromGroup?.call();
     case kReportMenuValue:
       final blockToo = await showReportSheet(context, target);
       if (!blockToo) return;

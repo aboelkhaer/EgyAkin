@@ -58,7 +58,15 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
     } else {
       context.read<SendConsultationCubit>().emitLoadedIfNotForMembers();
     }
+    if (widget.isSendConsultation && !widget.isForAddNewDoctors) {
+      context.read<SendConsultationCubit>().loadColleagues(
+        aboutPatientId: _aboutPatientId,
+      );
+    }
   }
+
+  static const _colleaguesTitle =
+      'Doctors you worked with, and your hospital';
 
   bool get _isInviteeViewOnly =>
       widget.isSendConsultation &&
@@ -443,6 +451,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
         ? AppStrings.searchByNameOrEmailToStartConsultation
         : AppStrings.searchByNameOrEmailToInviteMembers;
     String? emptyAction;
+    String? listTitle;
     final query = cubit.searchController.text.trim();
 
     if (widget.isForAddNewDoctors &&
@@ -476,6 +485,18 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
         emptyMessage = AppStrings.noAccountForEmailInvite;
         emptyAction = AppStrings.addEmailToInviteList;
       }
+    } else if (cubit.colleagues.isNotEmpty) {
+      listTitle = context.tr(_colleaguesTitle);
+      picks = [
+        for (final doctor in cubit.colleagues)
+          _desktopPick(
+            cubit: cubit,
+            doctor: doctor,
+            membersForConsultation: members,
+            isExistingMember: false,
+            canPick: true,
+          ),
+      ];
     } else if (_isInviteeViewOnly) {
       emptyTitle = AppStrings.noInvitedDoctorsYet;
       emptyMessage = AppStrings.invitedDoctorsWillAppearHere;
@@ -483,6 +504,7 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
 
     return DesktopDoctorPicker(
       viewOnly: _isInviteeViewOnly,
+      listTitle: listTitle,
       search: cubit.searchController,
       onSearch: () => cubit.getConsultationSearch(
         groupId: widget.isSendConsultation ? null : widget.groupId,
@@ -768,40 +790,21 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
         );
       }
 
-      return ListView.separated(
-        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 100.h),
-        itemCount: doctors.length,
-        separatorBuilder: (_, __) => SizedBox(height: 10.h),
-        itemBuilder: (context, index) {
-          final doctor = doctors[index];
-          final isSelf =
-              doctor.id.toString() == widget.currentDoctorModel.id.toString();
-          final existing = _isExistingMember(doctor, membersForConsultation);
-          final action = _rowAction(
-            cubit: cubit,
-            doctor: doctor,
-            isExistingMember: existing,
-          );
+      return _doctorList(
+        cubit: cubit,
+        isDark: isDark,
+        doctors: doctors,
+        membersForConsultation: membersForConsultation,
+      );
+    }
 
-          return ConsultationDoctorCard(
-            isDark: isDark,
-            doctor: doctor,
-            isSelected: cubit.isDoctorChecked(doctor),
-            isExistingMember: existing,
-            isCurrentUser: isSelf,
-            selectionEnabled: !isSelf && action == null,
-            action: action,
-            onOpenProfile: () => _openDoctorProfile(doctor),
-            onSelectionChanged: isSelf || action != null
-                ? null
-                : (value) => _onToggleDoctor(
-                      cubit: cubit,
-                      doctor: doctor,
-                      value: value,
-                      membersForConsultation: membersForConsultation,
-          ),
-        );
-      },
+    if (cubit.colleagues.isNotEmpty) {
+      return _doctorList(
+        cubit: cubit,
+        isDark: isDark,
+        doctors: cubit.colleagues,
+        membersForConsultation: membersForConsultation,
+        title: context.tr(_colleaguesTitle),
       );
     }
 
@@ -821,6 +824,61 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
       subtitle: widget.isSendConsultation
           ? context.tr(AppStrings.searchByNameOrEmailToStartConsultation)
           : context.tr(AppStrings.searchByNameOrEmailToInviteMembers),
+    );
+  }
+
+  Widget _doctorList({
+    required SendConsultationCubit cubit,
+    required bool isDark,
+    required List<DoctorModelInConsultationModelResponse> doctors,
+    required GetMembersForConsultationModelResponse? membersForConsultation,
+    String? title,
+  }) {
+    final titleRows = title == null ? 0 : 1;
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 100.h),
+      itemCount: doctors.length + titleRows,
+      separatorBuilder: (_, __) => SizedBox(height: 10.h),
+      itemBuilder: (context, index) {
+        if (index < titleRows) {
+          return Text(
+            title!,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w700,
+              color: HomeDashboardColors.subtitle(isDark),
+            ),
+          );
+        }
+        final doctor = doctors[index - titleRows];
+        final isSelf =
+            doctor.id.toString() == widget.currentDoctorModel.id.toString();
+        final existing = _isExistingMember(doctor, membersForConsultation);
+        final action = _rowAction(
+          cubit: cubit,
+          doctor: doctor,
+          isExistingMember: existing,
+        );
+
+        return ConsultationDoctorCard(
+          isDark: isDark,
+          doctor: doctor,
+          isSelected: cubit.isDoctorChecked(doctor),
+          isExistingMember: existing,
+          isCurrentUser: isSelf,
+          selectionEnabled: !isSelf && action == null,
+          action: action,
+          onOpenProfile: () => _openDoctorProfile(doctor),
+          onSelectionChanged: isSelf || action != null
+              ? null
+              : (value) => _onToggleDoctor(
+                    cubit: cubit,
+                    doctor: doctor,
+                    value: value,
+                    membersForConsultation: membersForConsultation,
+                  ),
+        );
+      },
     );
   }
 }

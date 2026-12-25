@@ -61,6 +61,7 @@ class DesktopDoctorPicker extends StatelessWidget {
     required this.onCancel,
     this.emptyActionLabel,
     this.onEmptyAction,
+    this.listTitle,
     this.viewOnly = false,
   });
 
@@ -76,6 +77,9 @@ class DesktopDoctorPicker extends StatelessWidget {
   final String emptyMessage;
   final String? emptyActionLabel;
   final VoidCallback? onEmptyAction;
+
+  /// Over [picks] when they are not the answer to a search.
+  final String? listTitle;
 
   final List<DoctorModelInConsultationModelResponse> selected;
   final List<PendingExternalInvite> emailInvites;
@@ -201,6 +205,18 @@ class DesktopDoctorPicker extends StatelessWidget {
                     onPressed: isSearching ? null : onSearch,
                   ),
                 ],
+              ),
+            ),
+          if (listTitle case final title?
+              when !isSearching && picks.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Text(
+                title,
+                style: AppText.caption.copyWith(
+                  color: t.muted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           Flexible(child: body),
@@ -379,6 +395,7 @@ class _DoctorRow extends StatelessWidget {
     final details = [
       if (action?.note != null) action!.note!,
       doctor.specialty?.trim() ?? '',
+      doctor.placeLine(context.tr),
       doctor.email?.trim() ?? '',
     ].where((text) => text.isNotEmpty).join(' · ');
 
@@ -461,7 +478,7 @@ class _DoctorRow extends StatelessWidget {
                     if (details.isNotEmpty)
                       Text(
                         details,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.secondary.copyWith(color: t.muted),
                       ),
@@ -612,7 +629,7 @@ class _DesktopSendConfirmDialogState extends State<DesktopSendConfirmDialog> {
     return AppDialog(
       title: widget.isConsultation
           ? texts.title
-          : context.tr(AppStrings.invitation),
+          : inviteQuestion(context, count),
       actions: [
         AppButton.secondary(
           label: context.tr(AppStrings.cancel),
@@ -641,18 +658,20 @@ class _DesktopSendConfirmDialogState extends State<DesktopSendConfirmDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '$count ${context.tr(count == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
-            style: AppText.table.copyWith(
-              color: t.ink,
-              fontWeight: FontWeight.w600,
+          if (widget.isConsultation) ...[
+            Text(
+              '$count ${context.tr(count == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
+              style: AppText.table.copyWith(
+                color: t.ink,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpace.xs),
+            const SizedBox(height: AppSpace.xs),
+          ],
           Text(
             widget.isConsultation
                 ? texts.help
-                : context.tr(AppStrings.youAreDone),
+                : context.tr(inviteHelp),
             style: AppText.table.copyWith(color: t.muted),
           ),
           if (widget.isConsultation) ...[

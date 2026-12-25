@@ -35,6 +35,7 @@ _$DoctorModelInConsultationModelResponseImpl
           phone: json['phone'] as String?,
           specialty: json['specialty'] as String?,
           workingplace: json['workingplace'] as String?,
+          governorate: json['governorate'] as String?,
           image: json['image'] as String?,
           syndicateCard: json['syndicate_card'] as String?,
           isSyndicateCardRequired: json['isSyndicateCardRequired'] as String?,
@@ -46,6 +47,7 @@ _$DoctorModelInConsultationModelResponseImpl
           isInvited: json['is_invited'] as bool?,
           openConsultationId: _parseId(json['open_consultation_id']),
           askedAt: json['asked_at'] as String?,
+          consultedBefore: json['consulted_before'] as bool?,
         );
 
 Map<String, dynamic> _$$DoctorModelInConsultationModelResponseImplToJson(
@@ -58,6 +60,7 @@ Map<String, dynamic> _$$DoctorModelInConsultationModelResponseImplToJson(
       'phone': instance.phone,
       'specialty': instance.specialty,
       'workingplace': instance.workingplace,
+      'governorate': instance.governorate,
       'image': instance.image,
       'syndicate_card': instance.syndicateCard,
       'isSyndicateCardRequired': instance.isSyndicateCardRequired,
@@ -69,4 +72,5 @@ Map<String, dynamic> _$$DoctorModelInConsultationModelResponseImplToJson(
       'is_invited': instance.isInvited,
       'open_consultation_id': instance.openConsultationId,
       'asked_at': instance.askedAt,
+      'consulted_before': instance.consultedBefore,
     };

@@ -91,6 +91,7 @@ import 'features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'features/v4_patient_file/data/patient_file_repository.dart';
 import 'features/v4_form/data/national_id_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
+import 'features/community/data/community_api.dart';
 import 'features/community/data/polls_api.dart';
 
 GetIt sl = GetIt.instance;
@@ -419,7 +420,6 @@ Future<void> diInit() async {
   sl.registerFactory(() => GroupMembersCubit(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => AllGroupsInCommunityCubit(sl(), sl()));
   sl.registerLazySingleton(() => MyGroupsInCommunityCubit(sl(), sl()));
-  sl.registerFactory(() => InviteMemberToGroupInCommunityCubit());
   sl.registerFactory(
     () => CreateGroupInCommunityCubit(sl(), sl(), sl(), sl(), sl()),
   );
@@ -633,6 +633,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<PatientApiV4>(() => PatientApiV4(sl()));
   sl.registerLazySingleton<CasesApi>(() => DioCasesApi(sl()));
   sl.registerLazySingleton<PollsApi>(() => DioPollsApi(sl()));
+  sl.registerLazySingleton<CommunityApi>(() => DioCommunityApi(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
   sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));

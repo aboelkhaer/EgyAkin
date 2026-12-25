@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import '../../utilities/translation_extension.dart';
 
-String translateGroupStatus(String status, BuildContext context) {
+/// What the button beside a group says. An invitation that was declined is
+/// over: the doctor can ask again. A [private] group is asked, not joined.
+String translateGroupStatus(
+  String status,
+  BuildContext context, {
+  bool private = false,
+}) {
   switch (status.toLowerCase()) {
     case 'invited':
       return context.tr('Invited');
     case 'accepted':
       return context.tr('Accepted');
-    case 'declined':
-      return context.tr('Declined');
     case 'pending':
-      return context.tr('Pending');
+      return context.tr('Asked to join');
     case 'joined':
       return context.tr('Joined');
     default:
-      return context.tr('Join'); // Default fallback
+      return context.tr(private ? 'Ask to join' : 'Join');
   }
 } 

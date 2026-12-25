@@ -442,16 +442,6 @@ class AppRoutesArgs {
     };
   }
 
-  static Map<String, dynamic> inviteMemberToGroupInCommunityRouteArgs({
-    required DoctorModel currentDoctorModel,
-    required HomeModelResponse homeDataModel,
-  }) {
-    return {
-      'currentDoctorModel': currentDoctorModel,
-      'homeDataModel': homeDataModel,
-    };
-  }
-
   static Map<String, dynamic> createGroupInCommunityRouteArgs({
     required DoctorModel currentDoctorModel,
     required HomeModelResponse homeDataModel,

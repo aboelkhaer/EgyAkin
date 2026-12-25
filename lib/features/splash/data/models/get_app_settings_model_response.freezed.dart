@@ -32,6 +32,10 @@ mixin _$GetAppSettingsModelResponse {
   @JsonKey(name: 'patient_api_version')
   int? get patientApiVersion => throw _privateConstructorUsedError;
 
+  /// v4 only: where doctors write to for help.
+  @JsonKey(name: 'support_email')
+  String? get supportEmail => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetAppSettingsModelResponseCopyWith<GetAppSettingsModelResponse>
@@ -51,7 +55,8 @@ abstract class $GetAppSettingsModelResponseCopyWith<$Res> {
       @JsonKey(name: 'force_update') bool? forceUpdate,
       @JsonKey(name: 'registration_form_version')
       String? registrationFormVersion,
-      @JsonKey(name: 'patient_api_version') int? patientApiVersion});
+      @JsonKey(name: 'patient_api_version') int? patientApiVersion,
+      @JsonKey(name: 'support_email') String? supportEmail});
 }
 
 /// @nodoc
@@ -72,6 +77,7 @@ class _$GetAppSettingsModelResponseCopyWithImpl<$Res,
     Object? forceUpdate = freezed,
     Object? registrationFormVersion = freezed,
     Object? patientApiVersion = freezed,
+    Object? supportEmail = freezed,
   }) {
     return _then(_value.copyWith(
       appFreeze: freezed == appFreeze
@@ -90,6 +96,10 @@ class _$GetAppSettingsModelResponseCopyWithImpl<$Res,
           ? _value.patientApiVersion
           : patientApiVersion // ignore: cast_nullable_to_non_nullable
               as int?,
+      supportEmail: freezed == supportEmail
+          ? _value.supportEmail
+          : supportEmail // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -108,7 +118,8 @@ abstract class _$$GetAppSettingsModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'force_update') bool? forceUpdate,
       @JsonKey(name: 'registration_form_version')
       String? registrationFormVersion,
-      @JsonKey(name: 'patient_api_version') int? patientApiVersion});
+      @JsonKey(name: 'patient_api_version') int? patientApiVersion,
+      @JsonKey(name: 'support_email') String? supportEmail});
 }
 
 /// @nodoc
@@ -128,6 +139,7 @@ class __$$GetAppSettingsModelResponseImplCopyWithImpl<$Res>
     Object? forceUpdate = freezed,
     Object? registrationFormVersion = freezed,
     Object? patientApiVersion = freezed,
+    Object? supportEmail = freezed,
   }) {
     return _then(_$GetAppSettingsModelResponseImpl(
       appFreeze: freezed == appFreeze
@@ -146,6 +158,10 @@ class __$$GetAppSettingsModelResponseImplCopyWithImpl<$Res>
           ? _value.patientApiVersion
           : patientApiVersion // ignore: cast_nullable_to_non_nullable
               as int?,
+      supportEmail: freezed == supportEmail
+          ? _value.supportEmail
+          : supportEmail // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -158,7 +174,8 @@ class _$GetAppSettingsModelResponseImpl
       {@JsonKey(name: 'app_freeze') this.appFreeze,
       @JsonKey(name: 'force_update') this.forceUpdate,
       @JsonKey(name: 'registration_form_version') this.registrationFormVersion,
-      @JsonKey(name: 'patient_api_version') this.patientApiVersion});
+      @JsonKey(name: 'patient_api_version') this.patientApiVersion,
+      @JsonKey(name: 'support_email') this.supportEmail});
 
   factory _$GetAppSettingsModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -179,9 +196,14 @@ class _$GetAppSettingsModelResponseImpl
   @JsonKey(name: 'patient_api_version')
   final int? patientApiVersion;
 
+  /// v4 only: where doctors write to for help.
+  @override
+  @JsonKey(name: 'support_email')
+  final String? supportEmail;
+
   @override
   String toString() {
-    return 'GetAppSettingsModelResponse(appFreeze: $appFreeze, forceUpdate: $forceUpdate, registrationFormVersion: $registrationFormVersion, patientApiVersion: $patientApiVersion)';
+    return 'GetAppSettingsModelResponse(appFreeze: $appFreeze, forceUpdate: $forceUpdate, registrationFormVersion: $registrationFormVersion, patientApiVersion: $patientApiVersion, supportEmail: $supportEmail)';
   }
 
   @override
@@ -197,13 +219,15 @@ class _$GetAppSettingsModelResponseImpl
                     other.registrationFormVersion, registrationFormVersion) ||
                 other.registrationFormVersion == registrationFormVersion) &&
             (identical(other.patientApiVersion, patientApiVersion) ||
-                other.patientApiVersion == patientApiVersion));
+                other.patientApiVersion == patientApiVersion) &&
+            (identical(other.supportEmail, supportEmail) ||
+                other.supportEmail == supportEmail));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, appFreeze, forceUpdate,
-      registrationFormVersion, patientApiVersion);
+      registrationFormVersion, patientApiVersion, supportEmail);
 
   @JsonKey(ignore: true)
   @override
@@ -227,7 +251,8 @@ abstract class _GetAppSettingsModelResponse
           @JsonKey(name: 'force_update') final bool? forceUpdate,
           @JsonKey(name: 'registration_form_version')
           final String? registrationFormVersion,
-          @JsonKey(name: 'patient_api_version') final int? patientApiVersion}) =
+          @JsonKey(name: 'patient_api_version') final int? patientApiVersion,
+          @JsonKey(name: 'support_email') final String? supportEmail}) =
       _$GetAppSettingsModelResponseImpl;
 
   factory _GetAppSettingsModelResponse.fromJson(Map<String, dynamic> json) =
@@ -247,6 +272,11 @@ abstract class _GetAppSettingsModelResponse
   /// v4 only: which patient screens to open (3 old, 4 new). Absent → 3.
   @JsonKey(name: 'patient_api_version')
   int? get patientApiVersion;
+  @override
+
+  /// v4 only: where doctors write to for help.
+  @JsonKey(name: 'support_email')
+  String? get supportEmail;
   @override
   @JsonKey(ignore: true)
   _$$GetAppSettingsModelResponseImplCopyWith<_$GetAppSettingsModelResponseImpl>

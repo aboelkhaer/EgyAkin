@@ -220,6 +220,10 @@ class ChatMessageModel with _$ChatMessageModel {
     /// Doctors named in [content] (v4 only; live events leave it out).
     @JsonKey(fromJson: Mention.listFromJson, toJson: Mention.listToJson)
     List<Mention>? mentions,
+
+    /// I blocked the sender: a group folds this message (v4 only).
+    @JsonKey(name: 'sender_blocked', fromJson: _flexibleBoolFromJson)
+    bool? senderBlocked,
   }) = _ChatMessageModel;
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) =>
@@ -316,6 +320,9 @@ class ChatMessageSearchHit with _$ChatMessageSearchHit {
     ChatUserModel? sender,
     String? content,
     @JsonKey(name: 'created_at') String? createdAt,
+
+    /// Its files whose names match what was searched for (v4 only).
+    @JsonKey(name: 'file_names') List<String>? fileNames,
   }) = _ChatMessageSearchHit;
 
   factory ChatMessageSearchHit.fromJson(Map<String, dynamic> json) =>

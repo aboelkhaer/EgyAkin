@@ -41,6 +41,7 @@ class ConsultationDoctorCard extends StatelessWidget {
     );
     final email = doctor.email?.toString() ?? '';
     final specialty = doctor.specialty?.toString().trim() ?? '';
+    final place = doctor.placeLine(context.tr);
     final initial = (doctor.firstName?.isNotEmpty == true)
         ? doctor.firstName![0].toUpperCase()
         : 'D';
@@ -126,6 +127,18 @@ class ConsultationDoctorCard extends StatelessWidget {
                             fontSize: 10.sp,
                             fontWeight: FontWeight.w600,
                             color: primary,
+                          ),
+                        ),
+                      ],
+                      if (place.isNotEmpty) ...[
+                        SizedBox(height: 2.h),
+                        Text(
+                          place,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: HomeDashboardColors.subtitle(isDark),
                           ),
                         ),
                       ],

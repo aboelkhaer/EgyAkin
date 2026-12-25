@@ -137,6 +137,18 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
     );
   }
 
+  void _createGroup() {
+    navigatorKey.currentState?.pushNamed(
+      AppRoutes.createGroupInCommunity,
+      arguments: AppRoutesArgs.createGroupInCommunityRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        isCreateNewGroup: true,
+        groupModel: null,
+      ),
+    );
+  }
+
   void _openGroup(GroupModel group) {
     if (group.id == null) return;
     navigatorKey.currentState?.pushNamed(
@@ -200,6 +212,7 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
                 chromeInset: chromeInset,
                 isRefreshing: _isRefreshing,
                 onRefresh: _refresh,
+                onCreate: _createGroup,
                 onSeeYourGroups: _openAllGroups,
                 onSeeDiscover: () => _openAllGroups(initialTab: 2),
                 onOpenGroup: _openGroup,
@@ -291,6 +304,19 @@ class _GroupsTabViewState extends State<_GroupsTabView> {
                   padding: EdgeInsets.fromLTRB(
                       gutter, chromeInset + 8.h, gutter, 110.h),
                   children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                        child: TextButton.icon(
+                          key: const ValueKey('groups-tab-create'),
+                          onPressed: _createGroup,
+                          style: TextButton.styleFrom(foregroundColor: primary),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(context.tr(AppStrings.createGroup)),
+                        ),
+                      ),
+                    ),
                     _SectionHeader(
                       title: context.tr(AppStrings.yourGroups),
                       isDark: isDark,
@@ -625,7 +651,11 @@ class _DiscoverGroupRow extends StatelessWidget {
     final cardBg = isDark ? const Color(0xFF342E31) : Colors.white;
     final muted = HomeDashboardColors.subtitle(isDark);
     final statusLabel =
-        translateGroupStatus(group.userStatus.toString(), context);
+        translateGroupStatus(
+      group.userStatus.toString(),
+      context,
+      private: group.privacy == GroupStatus.private.name,
+    );
 
     return Material(
       color: Colors.transparent,

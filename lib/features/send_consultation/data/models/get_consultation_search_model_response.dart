@@ -28,6 +28,7 @@ class DoctorModelInConsultationModelResponse
     String? phone,
     String? specialty,
     String? workingplace,
+    String? governorate,
     String? image,
     @JsonKey(name: 'syndicate_card') String? syndicateCard,
     String? isSyndicateCardRequired,
@@ -44,10 +45,22 @@ class DoctorModelInConsultationModelResponse
     @JsonKey(name: 'open_consultation_id', fromJson: _parseId)
     int? openConsultationId,
     @JsonKey(name: 'asked_at') String? askedAt,
+
+    /// One of us asked the other before (only in the list of colleagues).
+    @JsonKey(name: 'consulted_before') bool? consultedBefore,
   }) = _DoctorModelInConsultationModelResponse;
   factory DoctorModelInConsultationModelResponse.fromJson(
           Map<String, dynamic> json) =>
       _$DoctorModelInConsultationModelResponseFromJson(json);
+}
+
+extension DoctorPickerLines on DoctorModelInConsultationModelResponse {
+  /// The hospital and the governorate, which tell two doctors with one name
+  /// apart. The governorate goes through [tr].
+  String placeLine(String Function(String) tr) => [
+    workingplace?.trim() ?? '',
+    if ((governorate ?? '').trim().isNotEmpty) tr(governorate!.trim()),
+  ].where((part) => part.isNotEmpty).join(' · ');
 }
 
 // Helper function to parse ID from string or int

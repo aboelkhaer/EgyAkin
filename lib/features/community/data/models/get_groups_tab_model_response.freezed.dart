@@ -423,6 +423,11 @@ mixin _$GroupModel {
   String? get userStatus => throw _privateConstructorUsedError;
   DoctorModel? get owner => throw _privateConstructorUsedError;
 
+  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+  /// (v4 invitations only).
+  @JsonKey(name: 'invited_by')
+  DoctorModel? get invitedBy => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GroupModelCopyWith<GroupModel> get copyWith =>
@@ -449,9 +454,11 @@ abstract class $GroupModelCopyWith<$Res> {
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(name: 'user_status') String? userStatus,
-      DoctorModel? owner});
+      DoctorModel? owner,
+      @JsonKey(name: 'invited_by') DoctorModel? invitedBy});
 
   $DoctorModelCopyWith<$Res>? get owner;
+  $DoctorModelCopyWith<$Res>? get invitedBy;
 }
 
 /// @nodoc
@@ -481,6 +488,7 @@ class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
     Object? updatedAt = freezed,
     Object? userStatus = freezed,
     Object? owner = freezed,
+    Object? invitedBy = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -539,6 +547,10 @@ class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
           ? _value.owner
           : owner // ignore: cast_nullable_to_non_nullable
               as DoctorModel?,
+      invitedBy: freezed == invitedBy
+          ? _value.invitedBy
+          : invitedBy // ignore: cast_nullable_to_non_nullable
+              as DoctorModel?,
     ) as $Val);
   }
 
@@ -551,6 +563,18 @@ class _$GroupModelCopyWithImpl<$Res, $Val extends GroupModel>
 
     return $DoctorModelCopyWith<$Res>(_value.owner!, (value) {
       return _then(_value.copyWith(owner: value) as $Val);
+    });
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $DoctorModelCopyWith<$Res>? get invitedBy {
+    if (_value.invitedBy == null) {
+      return null;
+    }
+
+    return $DoctorModelCopyWith<$Res>(_value.invitedBy!, (value) {
+      return _then(_value.copyWith(invitedBy: value) as $Val);
     });
   }
 }
@@ -577,10 +601,13 @@ abstract class _$$GroupModelImplCopyWith<$Res>
       @JsonKey(name: 'created_at') String? createdAt,
       @JsonKey(name: 'updated_at') String? updatedAt,
       @JsonKey(name: 'user_status') String? userStatus,
-      DoctorModel? owner});
+      DoctorModel? owner,
+      @JsonKey(name: 'invited_by') DoctorModel? invitedBy});
 
   @override
   $DoctorModelCopyWith<$Res>? get owner;
+  @override
+  $DoctorModelCopyWith<$Res>? get invitedBy;
 }
 
 /// @nodoc
@@ -608,6 +635,7 @@ class __$$GroupModelImplCopyWithImpl<$Res>
     Object? updatedAt = freezed,
     Object? userStatus = freezed,
     Object? owner = freezed,
+    Object? invitedBy = freezed,
   }) {
     return _then(_$GroupModelImpl(
       id: freezed == id
@@ -666,6 +694,10 @@ class __$$GroupModelImplCopyWithImpl<$Res>
           ? _value.owner
           : owner // ignore: cast_nullable_to_non_nullable
               as DoctorModel?,
+      invitedBy: freezed == invitedBy
+          ? _value.invitedBy
+          : invitedBy // ignore: cast_nullable_to_non_nullable
+              as DoctorModel?,
     ));
   }
 }
@@ -687,7 +719,8 @@ class _$GroupModelImpl implements _GroupModel {
       @JsonKey(name: 'created_at') this.createdAt,
       @JsonKey(name: 'updated_at') this.updatedAt,
       @JsonKey(name: 'user_status') this.userStatus,
-      this.owner});
+      this.owner,
+      @JsonKey(name: 'invited_by') this.invitedBy});
 
   factory _$GroupModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$GroupModelImplFromJson(json);
@@ -730,9 +763,15 @@ class _$GroupModelImpl implements _GroupModel {
   @override
   final DoctorModel? owner;
 
+  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+  /// (v4 invitations only).
+  @override
+  @JsonKey(name: 'invited_by')
+  final DoctorModel? invitedBy;
+
   @override
   String toString() {
-    return 'GroupModel(id: $id, name: $name, description: $description, headerPicture: $headerPicture, groupImage: $groupImage, isHasPendingInvitations: $isHasPendingInvitations, privacy: $privacy, ownerId: $ownerId, invitationId: $invitationId, memberCount: $memberCount, createdAt: $createdAt, updatedAt: $updatedAt, userStatus: $userStatus, owner: $owner)';
+    return 'GroupModel(id: $id, name: $name, description: $description, headerPicture: $headerPicture, groupImage: $groupImage, isHasPendingInvitations: $isHasPendingInvitations, privacy: $privacy, ownerId: $ownerId, invitationId: $invitationId, memberCount: $memberCount, createdAt: $createdAt, updatedAt: $updatedAt, userStatus: $userStatus, owner: $owner, invitedBy: $invitedBy)';
   }
 
   @override
@@ -763,7 +802,9 @@ class _$GroupModelImpl implements _GroupModel {
                 other.updatedAt == updatedAt) &&
             (identical(other.userStatus, userStatus) ||
                 other.userStatus == userStatus) &&
-            (identical(other.owner, owner) || other.owner == owner));
+            (identical(other.owner, owner) || other.owner == owner) &&
+            (identical(other.invitedBy, invitedBy) ||
+                other.invitedBy == invitedBy));
   }
 
   @JsonKey(ignore: true)
@@ -783,7 +824,8 @@ class _$GroupModelImpl implements _GroupModel {
       createdAt,
       updatedAt,
       userStatus,
-      owner);
+      owner,
+      invitedBy);
 
   @JsonKey(ignore: true)
   @override
@@ -801,21 +843,23 @@ class _$GroupModelImpl implements _GroupModel {
 
 abstract class _GroupModel implements GroupModel {
   const factory _GroupModel(
-      {final int? id,
-      final String? name,
-      final String? description,
-      @JsonKey(name: 'header_picture') final String? headerPicture,
-      @JsonKey(name: 'group_image') final String? groupImage,
-      @JsonKey(name: 'has_pending_invitations')
-      final bool? isHasPendingInvitations,
-      final String? privacy,
-      @JsonKey(name: 'owner_id') final int? ownerId,
-      @JsonKey(name: 'invitation_id') final int? invitationId,
-      @JsonKey(name: 'member_count') final int? memberCount,
-      @JsonKey(name: 'created_at') final String? createdAt,
-      @JsonKey(name: 'updated_at') final String? updatedAt,
-      @JsonKey(name: 'user_status') final String? userStatus,
-      final DoctorModel? owner}) = _$GroupModelImpl;
+          {final int? id,
+          final String? name,
+          final String? description,
+          @JsonKey(name: 'header_picture') final String? headerPicture,
+          @JsonKey(name: 'group_image') final String? groupImage,
+          @JsonKey(name: 'has_pending_invitations')
+          final bool? isHasPendingInvitations,
+          final String? privacy,
+          @JsonKey(name: 'owner_id') final int? ownerId,
+          @JsonKey(name: 'invitation_id') final int? invitationId,
+          @JsonKey(name: 'member_count') final int? memberCount,
+          @JsonKey(name: 'created_at') final String? createdAt,
+          @JsonKey(name: 'updated_at') final String? updatedAt,
+          @JsonKey(name: 'user_status') final String? userStatus,
+          final DoctorModel? owner,
+          @JsonKey(name: 'invited_by') final DoctorModel? invitedBy}) =
+      _$GroupModelImpl;
 
   factory _GroupModel.fromJson(Map<String, dynamic> json) =
       _$GroupModelImpl.fromJson;
@@ -857,6 +901,12 @@ abstract class _GroupModel implements GroupModel {
   String? get userStatus;
   @override
   DoctorModel? get owner;
+  @override
+
+  /// Who sent the invitation, with the whole name in [DoctorModel.firstName]
+  /// (v4 invitations only).
+  @JsonKey(name: 'invited_by')
+  DoctorModel? get invitedBy;
   @override
   @JsonKey(ignore: true)
   _$$GroupModelImplCopyWith<_$GroupModelImpl> get copyWith =>
