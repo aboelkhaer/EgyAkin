@@ -195,8 +195,14 @@ class CheckNotificationType extends StatelessWidget {
           homeDataModel: homeDataModel,
           currentDoctorModel: currentDoctorModel,
         );
-      // The study, the data requests or what waits for the committee.
-      case 'research_access' || 'research_review' || 'study':
+      // The study, the data requests, what waits for the committee or the
+      // medical reviewer, and what a registry's lead asked for.
+      case 'research_access' ||
+          'research_review' ||
+          'study' ||
+          'question_review' ||
+          'registry_question' ||
+          'registry_query':
         return () {
           if (!_v4.openNotice(
             context,

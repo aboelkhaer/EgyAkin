@@ -58,7 +58,11 @@ void main() {
     await sl.reset();
   });
 
-  Future<void> tap(WidgetTester tester, NotificationsModel row) async {
+  Future<void> tap(
+    WidgetTester tester,
+    NotificationsModel row, {
+    bool press = true,
+  }) async {
     // A second row starts on the list again, not on the page just opened.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
@@ -92,6 +96,7 @@ void main() {
         ),
       ),
     );
+    if (!press) return;
     await tester.tap(find.byType(NotificationTile));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -192,6 +197,23 @@ void main() {
     );
     expect(find.byType(MyResearchPage), findsOneWidget);
   });
+
+  for (final opens in [
+    'research_access',
+    'research_review',
+    'question_review',
+    'registry_question',
+    'registry_query',
+  ]) {
+    testWidgets('a notice that names $opens leads somewhere', (tester) async {
+      await tap(
+        tester,
+        NotificationsModel(id: 1, type: 'Other', typeId: 3, opens: opens),
+        press: false,
+      );
+      expect(find.byKey(const ValueKey('notification-arrow')), findsOneWidget);
+    });
+  }
 
   testWidgets('other rows, and v3 screens, stay where they are', (
     tester,
