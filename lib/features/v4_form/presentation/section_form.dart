@@ -25,6 +25,7 @@ import 'unsaved_changes_guard.dart';
 import 'widgets/auto_filled_pill.dart';
 import 'widgets/national_id_field.dart';
 import 'widgets/old_answers.dart';
+import 'widgets/changed_answer.dart';
 import 'widgets/v4_question_field.dart';
 
 /// Marks answers set by "All normal" until the doctor edits them.
@@ -83,10 +84,27 @@ class _SectionFormViewState extends State<SectionFormView> {
   final _focusKey = GlobalKey();
   late String? _focus = widget.focusQuestionId;
 
+  late final DataTabCubit _cubit;
+
   @override
   void initState() {
     super.initState();
     if (_focus != null) _scrollToFocus();
+    _cubit = context.read<DataTabCubit>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_cubit.isClosed) _cubit.onScreen.value = _key;
+    });
+  }
+
+  @override
+  void dispose() {
+    final cubit = _cubit, key = _key;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!cubit.isClosed && cubit.onScreen.value == key) {
+        cubit.onScreen.value = null;
+      }
+    });
+    super.dispose();
   }
 
   void _renew(Iterable<String> questionIds) => setState(() {
@@ -525,6 +543,20 @@ class _SectionFormViewState extends State<SectionFormView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             field,
+            if (state.messages[widget.episodeId]?[q.id]?.changed ?? false)
+              ChangedAnswer(
+                question: q,
+                mine: answer,
+                onKeepMine: state.saving.contains(_key)
+                    ? null
+                    : () => unawaited(cubit.keepMine(widget.episodeId, q.id)),
+                onUseTheirs: state.saving.contains(_key)
+                    ? null
+                    : () {
+                        cubit.useStored(widget.episodeId, q.id);
+                        _renew([q.id]);
+                      },
+              ),
             if (bornAge != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),

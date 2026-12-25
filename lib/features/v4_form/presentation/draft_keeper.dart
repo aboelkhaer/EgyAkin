@@ -2,15 +2,20 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:egy_akin/app/services/kept_drafts.dart';
-import 'package:egy_akin/app/utilities/text_fingerprint.dart';
 import 'package:flutter/widgets.dart';
 
+import '../domain/answer_mark.dart';
 import '../domain/form_models.dart';
 import 'data_tab_cubit.dart';
 
-/// What was put back in a form: how many answers, and how many were left out
-/// because the stored answer changed meanwhile.
-typedef PutBack = ({int count, int changed});
+/// What was put back in a form: how many answers, how many were left out
+/// because the stored answer changed meanwhile, and where the ones that are
+/// back are (the first question of each section).
+typedef PutBack = ({
+  int count,
+  int changed,
+  List<({String episodeId, FormSection section, String questionId})> places,
+});
 
 /// Keeps the unsaved answers of [cubit] on the device and puts them back when
 /// the form opens again: after a crash, a refresh, or a session that ended.
@@ -103,6 +108,9 @@ class DraftKeeper {
     _waiting = {};
     var changed = 0;
     final back = <String, Map<String, FormAnswer?>>{};
+    final seen = <String, Map<String, DateTime?>>{};
+    final places =
+        <String, ({String episodeId, FormSection section, String questionId})>{};
     waiting.forEach((episode, answers) {
       answers.forEach((id, entry) {
         // The patient's own answers belong to no episode.
@@ -120,8 +128,8 @@ class DraftKeeper {
             .firstOrNull;
         if (section == null || question == null) return;
         final answer = FormAnswer.fromJson(entry['a']);
-        final stored = _mark(question.answer);
-        if (stored == _mark(answer)) return; // It was saved after all.
+        final stored = answerMark(question.answer);
+        if (stored == answerMark(answer)) return; // It was saved after all.
         if (section.locked ||
             !cubit.isEditable(question) ||
             stored != entry['b']) {
@@ -129,6 +137,14 @@ class DraftKeeper {
           return;
         }
         (back[target] ??= {})[id] = answer;
+        if (entry.containsKey('s')) {
+          (seen[target] ??= {})[id] = DateTime.tryParse('${entry['s']}');
+        }
+        places['$target:${section.id}'] ??= (
+          episodeId: target,
+          section: section,
+          questionId: id,
+        );
       });
     });
     final count = back.values.fold(0, (n, answers) => n + answers.length);
@@ -138,8 +154,13 @@ class DraftKeeper {
       return;
     }
     _restored.addAll(back);
-    putBack.value = (count: count, changed: changed);
+    putBack.value = (
+      count: count,
+      changed: changed,
+      places: [...places.values],
+    );
     back.forEach(cubit.setAnswers);
+    seen.forEach(cubit.setSeen);
     _seen = null;
   }
 
@@ -178,7 +199,10 @@ class DraftKeeper {
         if (question == null) continue;
         (answers[episode] ??= {})[d.key] = {
           'a': d.value?.toJson(),
-          'b': _mark(question.answer),
+          'b': answerMark(question.answer),
+          // Which stored answer the doctor was looking at when typing.
+          if (cubit.seenOf(episode, d.key) case (:final at))
+            's': at?.toUtc().toIso8601String(),
         };
       }
     });
@@ -220,29 +244,5 @@ class DraftKeeper {
     unawaited(_states?.cancel());
     _lifecycle.dispose();
     putBack.dispose();
-  }
-
-  /// Tells whether two answers say the same, whatever form the server gives
-  /// them back in (5 or "5").
-  static String _mark(FormAnswer? a) {
-    Object? plain(Object? v) => switch (v) {
-      null => null,
-      final Map m => {
-        // A reading; the rest of it is the server's own.
-        for (final k in const ['timestamp', 'value'])
-          if (m[k] != null) k: '${m[k]}',
-      },
-      final List l => [for (final x in l) plain(x)],
-      _ => '$v',
-    };
-    if (a == null || (!a.hasValue && !a.isPickedState)) return '';
-    return textFingerprint(
-      jsonEncode([
-        a.isPickedState ? null : plain(a.value),
-        a.isPickedState ? null : a.other,
-        a.state,
-        a.isCarriedUnconfirmed,
-      ]),
-    );
   }
 }

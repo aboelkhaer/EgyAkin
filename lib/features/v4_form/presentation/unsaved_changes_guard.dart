@@ -4,6 +4,7 @@ import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import '../../../exports.dart';
 import '../data/browser_leave_warning.dart';
 import 'data_tab_cubit.dart';
+import 'widgets/unsaved_bar.dart';
 
 /// Asks before the route closes while [cubit] holds unsaved answers: all of
 /// them for the patient file, one section's for a section page. A null
@@ -96,17 +97,47 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
     }
   }
 
-  Future<bool> _confirm() async {
-    final leave = await askToLeave(
+  Future<bool> _confirm() {
+    final s = widget.section;
+    final forms = [widget.cubit!, ...widget.others];
+    final places = [
+      for (final form in forms)
+        for (final p in unsavedPlaces(form))
+          if (s == null ||
+              p.episodeId == s.episodeId && p.section.id == s.sectionId)
+            p,
+    ];
+    return askToSaveAndLeave(
       context,
-      message: context.tr(
-        widget.section == null
-            ? 'Some answers in this file are not saved. If you leave now, they are lost.'
-            : 'Some answers in this section are not saved. They stay here until you close the file.',
-      ),
+      message: [
+        '${unsavedText(context, places)}.',
+        context.tr(
+          s == null
+              ? 'If you leave without saving, they are lost.'
+              : 'They stay here until you close the file.',
+        ),
+      ].join(' '),
+      save: () => _save(forms),
+      onLeave: s == null ? widget.onLeave : null,
     );
-    if (leave && widget.section == null) widget.onLeave?.call();
-    return leave;
+  }
+
+  Future<bool> _save(List<DataTabCubit> forms) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final left = context.tr(
+      'Some answers were not saved. Check the marked fields.',
+    );
+    final s = widget.section;
+    var all = true;
+    for (final form in forms) {
+      if (form.isClosed) continue;
+      final saved = s == null
+          ? await form.saveAll()
+          : await form.saveSection(s.episodeId, s.sectionId);
+      all = saved && all;
+    }
+    if (!all) messenger?.showSnackBar(SnackBar(content: Text(left)));
+    return all;
   }
 
   @override

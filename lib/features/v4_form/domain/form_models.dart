@@ -1056,6 +1056,10 @@ const answerNotSavedMessage =
 const answerSaveFirstMessage =
     'Not saved yet: save “{section}” first, then save this section again.';
 
+/// Under a question that someone else answered after this form was opened.
+/// Nothing was written over theirs; the doctor chooses.
+const answerChangedMessage = 'This answer changed since you opened it.';
+
 /// The server no longer accepts this sign-in (401 on a save). The unsaved
 /// answers of a patient file wait for the same doctor to sign in again.
 const signInEndedOnSaveMessage =
@@ -1105,9 +1109,14 @@ class AnswersSaveResult {
     this.missingCount,
     this.joinedAs,
     this.addedDiagnoses = const [],
+    this.conflicts = const {},
   });
 
   final List<AddedDiagnosis> addedDiagnoses;
+
+  /// Questions left as they are, because another answer was saved since the
+  /// one this doctor was looking at.
+  final Set<String> conflicts;
 
   /// What was written; null when the response does not say.
   final Set<SavedAnswer>? saved;
@@ -1153,6 +1162,11 @@ class AnswersSaveResult {
           : null,
       joinedAs: _str(data['joined_as']),
       addedDiagnoses: _list(data['added_diagnoses'], AddedDiagnosis.fromJson),
+      conflicts: {
+        if (data['conflicts'] case final List list)
+          for (final c in list)
+            if (c is Map) '${c['question_id']}',
+      },
     );
   }
 }

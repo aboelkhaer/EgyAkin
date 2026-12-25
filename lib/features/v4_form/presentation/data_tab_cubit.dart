@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:flutter/widgets.dart' show BuildContext, ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
@@ -62,7 +62,12 @@ class EpisodeFormFailed extends EpisodeFormLoad {
 /// A server line under one field: a soft range warning (value kept) or a
 /// refusal (value not saved).
 class FieldMessage {
-  const FieldMessage(this.text, {this.refused = false, this.saveFirst});
+  const FieldMessage(
+    this.text, {
+    this.refused = false,
+    this.saveFirst,
+    this.changed = false,
+  });
 
   final String text;
   final bool refused;
@@ -70,6 +75,9 @@ class FieldMessage {
   /// The section whose unsaved answer shows this question: the server left
   /// this one out because it has not seen that answer yet.
   final FormSection? saveFirst;
+
+  /// The stored answer is someone else's newer one: the doctor chooses.
+  final bool changed;
 }
 
 enum SectionSaveError {
@@ -248,8 +256,13 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   StreamSubscription<bool>? _online;
 
+  /// `episodeId:sectionId` of the section the doctor is writing in; it tells
+  /// itself what is not saved, so the page above need not.
+  final ValueNotifier<String?> onScreen = ValueNotifier(null);
+
   @override
   Future<void> close() async {
+    onScreen.dispose();
     await _online?.cancel();
     return super.close();
   }
@@ -428,6 +441,81 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   void setQuery(String query) => emit(state.copyWith(query: query));
 
+  /// Episode → question → when the stored answer was saved that the doctor
+  /// saw when the edit began (null: there was none). An edit without an entry
+  /// is saved whatever is stored.
+  final Map<String, Map<String, DateTime?>> _seen = {};
+
+  /// Questions whose stored answer the loaded form does not know, because it
+  /// could not be read again after they were saved.
+  final Set<String> _unread = {};
+
+  ({DateTime? at})? seenOf(String episodeId, String questionId) {
+    final seen = _seen[episodeId];
+    return seen == null || !seen.containsKey(questionId)
+        ? null
+        : (at: seen[questionId]);
+  }
+
+  /// Edits kept from an earlier visit were typed over these answers.
+  void setSeen(String episodeId, Map<String, DateTime?> seen) =>
+      (_seen[episodeId] ??= {}).addAll(seen);
+
+  void _see(String episodeId, Iterable<String> questionIds) {
+    final drafts = state.drafts[episodeId] ?? const <String, FormAnswer?>{};
+    final fresh = {
+      for (final id in questionIds)
+        if (!drafts.containsKey(id)) id,
+    };
+    if (fresh.isEmpty) return;
+    _seeStored(episodeId, fresh);
+  }
+
+  void _seeStored(String episodeId, Set<String> questionIds) {
+    final questions = state.formOf(episodeId)?.allQuestions;
+    final seen = _seen[episodeId] ??= {};
+    questionIds.forEach(seen.remove);
+    for (final q in questions ?? const <FormQuestion>[]) {
+      if (questionIds.contains(q.id) &&
+          !_unread.contains('$episodeId:${q.id}')) {
+        seen[q.id] = q.answer?.updatedAt;
+      }
+    }
+  }
+
+  /// The answer someone else saved meanwhile stays, and the edit goes.
+  void useStored(String episodeId, String questionId) {
+    discard(episodeId, [questionId]);
+    _answered(episodeId, questionId);
+  }
+
+  /// The edit goes over the answer someone else saved meanwhile.
+  Future<void> keepMine(String episodeId, String questionId) async {
+    _seeStored(episodeId, {questionId});
+    _answered(episodeId, questionId);
+    final section = sectionWithQuestion(episodeId, questionId);
+    if (section != null) await saveSection(episodeId, section.id);
+  }
+
+  /// Takes the message under a question away, and the one under its section
+  /// when it was the last.
+  void _answered(String episodeId, String questionId) {
+    final messages = {...?state.messages[episodeId]}..remove(questionId);
+    final section = sectionWithQuestion(episodeId, questionId);
+    final done =
+        section != null &&
+        !section.allQuestions.any((q) => messages[q.id]?.refused ?? false);
+    emit(
+      state.copyWith(
+        messages: {...state.messages, episodeId: messages},
+        saveErrors: done
+            ? ({...state.saveErrors}
+                ..remove(DataTabState.sectionKey(episodeId, section.id)))
+            : null,
+      ),
+    );
+  }
+
   /// Edits one answer (null clears it). An edit drops the AI tag. A new
   /// Country clears the Governorate that was picked for the old one.
   void setAnswer(String episodeId, String questionId, FormAnswer? answer) {
@@ -437,12 +525,14 @@ class DataTabCubit extends Cubit<DataTabState> {
       for (final id in _staleDependents(episodeId, questionId, answer))
         id: null,
     };
+    _see(episodeId, episodeDrafts.keys);
     emit(state.copyWith(drafts: {...state.drafts, episodeId: episodeDrafts}));
   }
 
   /// Several answers at once ("All normal"), or clears them (Undo).
   void setAnswers(String episodeId, Map<String, FormAnswer?> answers) {
     final episodeDrafts = {...?state.drafts[episodeId], ...answers};
+    _see(episodeId, answers.keys);
     emit(state.copyWith(drafts: {...state.drafts, episodeId: episodeDrafts}));
   }
 
@@ -821,7 +911,15 @@ class DataTabCubit extends Cubit<DataTabState> {
       ),
     );
     try {
-      final (result, refused) = await _saveWhatIsAccepted(save, items);
+      final (result, refused) = await _saveWhatIsAccepted(save, [
+        for (final i in items)
+          if (i['confirmed'] == true)
+            i
+          else if (seenOf(episodeId, '${i['question_id']}') case (:final at))
+            {...i, 'seen_at': at?.toUtc().toIso8601String()}
+          else
+            i,
+      ]);
       final reloaded = await _refreshForms();
       if (isClosed) return true;
       final formFresh = reloaded.contains(episodeId);
@@ -843,7 +941,24 @@ class DataTabCubit extends Cubit<DataTabState> {
           drafts.remove(id);
         }
       });
+      // What was typed over an answer while it was being saved is typed over
+      // the saved one.
+      final written = {
+        for (final id in sent.keys)
+          if (!skipped.contains(id)) id,
+      };
+      if (!formFresh) _unread.addAll(written.map((id) => '$episodeId:$id'));
+      _seeStored(episodeId, written);
       final added = result.addedDiagnoses;
+      if (added.isNotEmpty) {
+        for (final e in state.episodes) {
+          _seeStored(e.id, {
+            for (final q
+                in state.formOf(e.id)?.allQuestions ?? const <FormQuestion>[])
+              if (q.code == kidneyDiagnosesCode) q.id,
+          });
+        }
+      }
       for (final a in added) {
         rememberDictionaryItem(
           DictionaryItem(code: a.code, label: a.label, labelAr: a.labelAr),
@@ -857,6 +972,14 @@ class DataTabCubit extends Cubit<DataTabState> {
         final reason = refused[id];
         if (reason != null) {
           messages[id] = FieldMessage(reason, refused: true);
+          continue;
+        }
+        if (result.conflicts.contains(id)) {
+          messages[id] = const FieldMessage(
+            answerChangedMessage,
+            refused: true,
+            changed: true,
+          );
           continue;
         }
         final first = _sectionToSaveFirst(episodeId, sectionId, id);
@@ -1084,6 +1207,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     );
     final read = {for (final f in fresh) ?f?.key};
     if (isClosed) return read;
+    _unread.removeWhere((key) => read.contains(key.split(':').first));
     final listed = {for (final e in state.episodes) e.id};
     final forms = {
       for (final f in fresh)

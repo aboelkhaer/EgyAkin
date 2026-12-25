@@ -64,6 +64,7 @@ import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 
 import '../../v4_form/presentation/draft_keeper.dart';
+import '../../v4_form/presentation/widgets/unsaved_bar.dart';
 import '../../v4_form/presentation/widgets/put_back_notice.dart';
 import '../../../exports.dart';
 import '../data/patient_file_repository.dart';
@@ -634,7 +635,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     if (mounted) setState(() => _aiTick++);
   }
 
-  Widget? _notice(BuildContext context, PatientFileState state) {
+  Widget _notice(BuildContext context, PatientFileState state) {
     final centers = _centers;
     final ai = state is PatientFileReady ? _aiEntryFor(state.overview) : null;
     final pending = ai == null
@@ -656,11 +657,27 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             // Known once the forms are open.
             valueListenable: _unsaved,
             builder: (_, _, _) => switch (_keeper) {
-              final keeper? => PutBackNotice(keeper: keeper),
+              final keeper? => PutBackNotice(
+                keeper: keeper,
+                onOpen: (episodeId, sectionId, questionId) => unawaited(
+                  _enterByHand(episodeId, sectionId, questionId),
+                ),
+              ),
               null => const SizedBox.shrink(),
             },
           )
         : null;
+    final notSaved = ValueListenableBuilder(
+      valueListenable: _unsaved,
+      builder: (context, data, _) => data == null
+          ? const SizedBox.shrink()
+          : UnsavedBar(
+              cubit: data,
+              putBack: _keeper?.putBack,
+              onOpen: (episodeId, sectionId, questionId) =>
+                  unawaited(_enterByHand(episodeId, sectionId, questionId)),
+            ),
+    );
     final until = state is PatientFileReady
         ? state.overview.consultationUntil
         : null;
@@ -676,17 +693,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                 )
                 .replaceAll('{date}', context.nlDates().format(until)),
           );
-    if (pending == null &&
-        kept == null &&
-        assistant == null &&
-        ending == null) {
-      return null;
-    }
     // Each of them is empty most of the time, and then takes no room.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final banner in [?ending, ?kept, ?assistant, ?pending])
+        for (final banner in [?ending, ?kept, notSaved, ?assistant, ?pending])
           GapAbove(gap: 12, child: banner),
       ],
     );

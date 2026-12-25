@@ -9,6 +9,7 @@ import '../domain/form_models.dart';
 import '../domain/form_status.dart';
 import '../domain/question_search.dart';
 import 'data_tab_cubit.dart';
+import 'widgets/unsaved_bar.dart';
 import 'section_form.dart';
 
 /// Opens a section: on the phone a page, on the desktop the middle column.
@@ -197,6 +198,7 @@ class _DataTabState extends State<DataTab> {
       DataFilter.aiFilled => sum.aiFilled > 0,
     };
 
+    final unsaved = {for (final p in unsavedPlaces(cubit)) p.key: p.count};
     final query = state.query.trim();
     final children = <Widget>[
       NLTextField(
@@ -276,6 +278,7 @@ class _DataTabState extends State<DataTab> {
                   title: s.nameFor(lang),
                   section: s,
                   summary: sum,
+                  unsaved: unsaved['$patientEpisode:${s.id}'] ?? 0,
                   onTap: () => _openSection(context, patientEpisode!, s),
                 ),
             ],
@@ -340,6 +343,7 @@ class _DataTabState extends State<DataTab> {
                   title: s.nameFor(lang),
                   section: s,
                   summary: sum,
+                  unsaved: unsaved['${e.id}:${s.id}'] ?? 0,
                   onTap: () => _openSection(context, e.id, s),
                 ),
             ],
@@ -559,7 +563,11 @@ class _SectionRow extends StatelessWidget {
     required this.section,
     required this.summary,
     required this.onTap,
+    this.unsaved = 0,
   });
+
+  /// Answers here that are not saved yet.
+  final int unsaved;
 
   final String title;
   final FormSection section;
@@ -650,9 +658,29 @@ class _SectionRow extends StatelessWidget {
                           : color,
                     ),
                   ),
+                  if (unsaved > 0)
+                    Text(
+                      context.tr('{n} not saved').replaceAll('{n}', '$unsaved'),
+                      style: context.nlType.small.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.warning,
+                      ),
+                    ),
                 ],
               ),
             ),
+            if (unsaved > 0)
+              Container(
+                key: const ValueKey('section-unsaved-dot'),
+                width: 9,
+                height: 9,
+                margin: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  color: c.warning,
+                  shape: BoxShape.circle,
+                ),
+              ),
             if (s.visible)
               Icon(
                 Icons.chevron_right_rounded,
