@@ -2,6 +2,8 @@
 // test/fixtures/api/v4/contract). Episodes and the overview are in
 // v4_patient_file/domain/patient_overview.dart.
 
+import '../v4_add_patient/domain/national_id_person.dart';
+import '../v4_form/domain/reading_moment.dart';
 import '../v4_patient_file/domain/patient_overview.dart';
 
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
@@ -503,7 +505,17 @@ class Observation {
     this.state,
     this.unitStatus,
     this.canEdit = false,
-  });
+    ReadingMoment? moment,
+  }) : _moment = moment;
+
+  final ReadingMoment? _moment;
+
+  /// The day (and time) the doctor chose, never moved by the time zone of
+  /// this device; null without a date.
+  ReadingMoment? get moment {
+    final at = observedAt;
+    return _moment ?? (at == null ? null : ReadingMoment.at(at.toLocal()));
+  }
 
   /// This doctor may correct or delete it.
   final bool canEdit;
@@ -557,6 +569,7 @@ class Observation {
       valueText: _str(raw['value_text']),
       unit: _str(raw['unit']),
       observedAt: _date(raw['observed_at']),
+      moment: ReadingMoment.fromJson(raw),
       source: _str(raw['source']),
       originalValue: _num(raw['original_value']),
       originalUnit: _str(raw['original_unit']),
@@ -692,6 +705,8 @@ class IdentifierType {
   bool isComplete(String value) {
     final v = value.trim();
     if (v.isEmpty) return false;
+    // 14 digits with a birth date that does not exist are no national ID.
+    if (key == nationalIdKey && NationalIdPerson.parse(v) == null) return false;
     if (minLength != null && v.length < minLength!) return false;
     if (maxLength != null && v.length > maxLength!) return false;
     final r = regex;

@@ -6,9 +6,12 @@ import '../../v4_case_team/presentation/ask_for_case.dart';
 import '../../v4_centers/presentation/widgets/center_tiles.dart';
 import '../../v4_form/presentation/widgets/auto_filled_pill.dart';
 import '../../v4_form/presentation/widgets/id_number_field.dart';
+import '../../v4_form/presentation/widgets/latin_digits_formatter.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart';
 import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
+import '../../v4_patient_file/presentation/consent_photo_sheet.dart'
+    show ConsentPhotoField;
 import 'add_patient_v4_cubit.dart';
 
 /// v4 add patient (specs 2.2, 2.20): on the phone three steps (who,
@@ -49,12 +52,15 @@ class AddPatientV4Screen extends StatelessWidget {
     return BlocConsumer<AddPatientV4Cubit, AddPatientV4State>(
       listenWhen: (a, b) =>
           a.createdId != b.createdId ||
-          (a.duplicate == null && b.duplicate != null),
+          (a.duplicate == null && b.duplicate != null) ||
+          (a.sameName == null && b.sameName != null),
       listener: (context, state) {
         final id = state.createdId;
         if (id != null) onCreated(id);
         final dup = state.duplicate;
         if (dup != null) _showDuplicate(context, dup);
+        final same = state.sameName;
+        if (same != null) _askSameName(context, same);
       },
       builder: (context, state) {
         final wide = MediaQuery.sizeOf(context).width >= wideWidth;
@@ -97,7 +103,7 @@ class AddPatientV4Screen extends StatelessWidget {
               notice: notice,
               titles: titles,
               steps: steps,
-              onCreate: cubit.create,
+              onCreate: () => cubit.create(),
             ),
           );
         }
@@ -138,7 +144,7 @@ class AddPatientV4Screen extends StatelessWidget {
                 loading: state.creating,
                 onPressed: !valid
                     ? null
-                    : (last ? cubit.create : () => cubit.next()),
+                    : (last ? () => cubit.create() : () => cubit.next()),
               ),
             ),
           ],
@@ -215,6 +221,75 @@ class AddPatientV4Screen extends StatelessWidget {
   void _openExisting(BuildContext context, String id) {
     context.read<AddPatientV4Cubit>().openedExisting();
     onOpenExisting(id);
+  }
+
+  /// Without an ID nothing else tells the doctor that this may be a patient
+  /// they already have.
+  Future<void> _askSameName(
+    BuildContext context,
+    v4.PatientListItem patient,
+  ) async {
+    final cubit = context.read<AddPatientV4Cubit>();
+    // True opens the patient there is; false makes another file.
+    final open = await showNLSheet<bool>(
+      context,
+      isScrollControlled: false,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          key: const ValueKey('same-name-sheet'),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                sheetContext.tr('Is this the same patient?'),
+                style: sheetContext.nlType.heading2.copyWith(
+                  fontSize: 18,
+                  color: sheetContext.nl.text,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                sheetContext.tr(
+                  'You already have a patient with this name and age.',
+                ),
+                style: sheetContext.nlType.small.copyWith(
+                  color: sheetContext.nl.muted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ExistingFileCard(
+                card: v4.PatientCard(
+                  patientId: patient.id,
+                  maskedName: patient.name,
+                  age: patient.age,
+                  gender: patient.gender?.toLowerCase(),
+                  isOwner: true,
+                ),
+              ),
+              const SizedBox(height: 16),
+              NLPrimaryButton(
+                key: const ValueKey('same-name-open'),
+                icon: Icons.folder_open_rounded,
+                label: sheetContext.tr('Yes, view the file'),
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+              ),
+              const SizedBox(height: 10),
+              NLSecondaryButton(
+                key: const ValueKey('same-name-another'),
+                icon: Icons.person_add_alt_rounded,
+                label: sheetContext.tr('No, create a new file'),
+                onPressed: () => Navigator.of(sheetContext).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    cubit.clearSameName();
+    if (open == false) return cubit.create(another: true);
+    if (open == true && context.mounted) _openExisting(context, patient.id);
   }
 
   Future<void> _showDuplicate(BuildContext context, v4.PatientCard card) async {
@@ -574,6 +649,41 @@ class _TopBar extends StatelessWidget {
   }
 }
 
+/// The search for an ID got no answer: said at once, with another try. The
+/// file can still be made, since the search runs again before it.
+class LookupFailedNotice extends StatelessWidget {
+  const LookupFailedNotice({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('add-lookup-failed'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      NLNotice(
+        text: context.tr("Couldn't check for an existing file."),
+        kind: NLNoticeKind.warning,
+        icon: Icons.warning_amber_rounded,
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: IntrinsicWidth(
+          child: NLSecondaryButton(
+            key: const ValueKey('add-lookup-retry'),
+            icon: Icons.refresh_rounded,
+            label: context.tr('Retry'),
+            height: NewLookMetrics.denseButtonHeight,
+            fontSize: 14,
+            onPressed: onRetry,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// A file found by ID, without identity (lookup, 409, Find patient). A file
 /// that is closed to the doctor has no "View file": they can ask for it.
 class ExistingFileCard extends StatelessWidget {
@@ -756,6 +866,10 @@ class _IdentityStep extends StatelessWidget {
           onOpen: () => onOpenExisting(s.card!.patientId),
         ),
       ],
+      if (s.lookup == LookupStatus.failed) ...[
+        gap(),
+        LookupFailedNotice(onRetry: cubit.retryLookup),
+      ],
       if (s.lookup == LookupStatus.throttled) ...[
         gap(),
         NLNotice(
@@ -770,7 +884,7 @@ class _IdentityStep extends StatelessWidget {
     ];
     final noIdNotice = NLNotice(
       text: context.tr(
-        'Without an ID we check name, age and governorate for a file that may be the same patient.',
+        'Without an ID we check your own patients for the same name and age.',
       ),
       kind: NLNoticeKind.info,
       icon: Icons.info_outline_rounded,
@@ -785,24 +899,72 @@ class _IdentityStep extends StatelessWidget {
       label: context.tr('Full name'),
       required: true,
       initialValue: s.name,
+      // What the server keeps of a name.
+      inputFormatters: [LengthLimitingTextInputFormatter(255)],
       onChanged: cubit.setName,
     );
     final nameError = s.errors['name'] == null
         ? null
         : NLFieldMessage(text: s.errors['name']!);
-    // A new field each time the ID fills the age: a field keeps its first
-    // value.
-    final age = KeyedSubtree(
-      key: ValueKey('add-age-${s.idFills}'),
-      child: NLTextField(
-        key: const ValueKey('add-age'),
-        label: context.tr('Age (years)'),
-        required: true,
-        initialValue: s.age,
-        ltr: true,
-        keyboardType: TextInputType.number,
-        onChanged: cubit.setAge,
-      ),
+    final born = NLDateField(
+      key: const ValueKey('add-born'),
+      label: context.tr('Date of birth'),
+      value: s.born,
+      birthDate: true,
+      onPicked: cubit.setBorn,
+    );
+    final ageProblem =
+        s.errors['age'] ??
+        s.errors['date_of_birth'] ??
+        (s.ageWrong
+            ? context.tr(
+                s.ageInMonths
+                    ? 'Write the months, from 0 to 23.'
+                    : 'Write an age from 0 to 120 years.',
+              )
+            : null);
+    // A new field each time the ID or the date fills the age: a field keeps
+    // its first value.
+    final age = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KeyedSubtree(
+          key: ValueKey('add-age-${s.idFills}'),
+          child: NLTextField(
+            key: const ValueKey('add-age'),
+            label: context.tr(s.ageInMonths ? 'Age (months)' : 'Age (years)'),
+            required: true,
+            initialValue: s.age,
+            ltr: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              const LatinDigitsFormatter(),
+              LengthLimitingTextInputFormatter(3),
+            ],
+            onChanged: cubit.setAge,
+          ),
+        ),
+        if (ageProblem != null)
+          NLFieldMessage(
+            key: const ValueKey('add-age-problem'),
+            text: ageProblem,
+          ),
+        gap(6),
+        NLSegmented(
+          key: const ValueKey('add-age-unit'),
+          options: [context.tr('Years'), context.tr('Under 2 years: months')],
+          selected: s.ageInMonths ? 1 : 0,
+          onSelect: (i) => cubit.setAgeInMonths(i == 1),
+        ),
+        if (s.isUnderOne) ...[
+          gap(6),
+          Text(
+            context.tr('No eGFR below 1 year in EGYAKIN.'),
+            key: const ValueKey('add-no-egfr'),
+            style: type.small.copyWith(color: c.muted),
+          ),
+        ],
+      ],
     );
     final sex = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -836,26 +998,30 @@ class _IdentityStep extends StatelessWidget {
       onChanged: cubit.setPhone,
       error: s.errors['phone'],
     );
+    final sharedCard = s.phoneIsId ? s.card : null;
     final phoneShared = !s.phoneShared
         ? null
-        : NLNotice(
-            key: const ValueKey('add-phone-shared'),
-            text: context.tr(
-              'Another file has this phone. Check it is not the same patient.',
-            ),
-            kind: NLNoticeKind.warning,
-            icon: Icons.warning_amber_rounded,
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NLNotice(
+                key: const ValueKey('add-phone-shared'),
+                text: context.tr(
+                  'Another file has this phone. Check it is not the same patient.',
+                ),
+                kind: NLNoticeKind.warning,
+                icon: Icons.warning_amber_rounded,
+              ),
+              // Another doctor's file is not shown for a phone alone.
+              if (sharedCard != null && sharedCard.isOwner) ...[
+                gap(8),
+                ExistingFileCard(
+                  card: sharedCard,
+                  onOpen: () => onOpenExisting(sharedCard.patientId),
+                ),
+              ],
+            ],
           );
-    final hospital = _PickOrType(
-      fieldKey: 'hospital',
-      label: context.tr('Hospital'),
-      value: s.hospital,
-      options: s.hospitalOptions,
-      other: s.hospitalOther,
-      remembered: s.remembered.contains('hospital'),
-      onPick: cubit.pickHospital,
-      onType: cubit.setHospital,
-    );
     final department = _PickOrType(
       fieldKey: 'department',
       label: context.tr('Department'),
@@ -910,6 +1076,7 @@ class _IdentityStep extends StatelessWidget {
                   )
                 : idField,
           ),
+          if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
           if (!s.noId) ...[gap(8), noIdBox],
           ...found,
           gap(20),
@@ -918,20 +1085,27 @@ class _IdentityStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [name, ?nameError],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                phone,
-                if (phoneShared != null) ...[gap(8), phoneShared],
-              ],
-            ),
+            sex,
           ),
           gap(),
-          pair(age, sex),
+          pair(born, age),
           if (fromId != null) ...[gap(6), fromId],
           gap(),
-          pair(hospital, department),
-          if (country != null) ...[gap(), pair(country, const SizedBox())],
+          if (s.phoneIsId)
+            pair(department, country ?? const SizedBox())
+          else ...[
+            pair(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  phone,
+                  if (phoneShared != null) ...[gap(8), phoneShared],
+                ],
+              ),
+              department,
+            ),
+            if (country != null) ...[gap(), pair(country, const SizedBox())],
+          ],
           gap(20),
           pair(
             s.noId ? noIdNotice : logged,
@@ -949,6 +1123,7 @@ class _IdentityStep extends StatelessWidget {
         idType,
         gap(),
         if (!s.noId) idField,
+        if (s.phoneIsId && phoneShared != null) ...[gap(8), phoneShared],
         gap(8),
         noIdBox,
         ...found,
@@ -959,21 +1134,18 @@ class _IdentityStep extends StatelessWidget {
         name,
         ?nameError,
         gap(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: age),
-            const SizedBox(width: 12),
-            Expanded(child: sex),
-          ],
-        ),
+        born,
+        gap(),
+        age,
         if (fromId != null) ...[gap(6), fromId],
         gap(),
-        phone,
-        if (phoneShared != null) ...[gap(8), phoneShared],
+        sex,
         gap(),
-        hospital,
-        gap(),
+        if (!s.phoneIsId) ...[
+          phone,
+          if (phoneShared != null) ...[gap(8), phoneShared],
+          gap(),
+        ],
         department,
         if (country != null) ...[gap(), country],
       ],
@@ -981,8 +1153,8 @@ class _IdentityStep extends StatelessWidget {
   }
 }
 
-/// Hospital or Department: picked from the question's options as in the
-/// old add patient, with a text field for the name when "Others" is picked.
+/// The Department: picked from the question's options as in the old add
+/// patient, with a text field for the name when "Others" is picked.
 /// Without options (not loaded) a plain text field.
 class _PickOrType extends StatelessWidget {
   const _PickOrType({
@@ -1285,6 +1457,17 @@ class _StageButtons extends StatelessWidget {
   final String? setBy;
   final ValueChanged<String> onTap;
 
+  /// The eGFR of each CKD stage (KDIGO 2024), under its name.
+  static const _egfrRanges = {
+    'ckd_g1': '90 or more',
+    'ckd_g2': '60 to 89',
+    'ckd_g3a': '45 to 59',
+    'ckd_g3b': '30 to 44',
+    'ckd_g4': '15 to 29',
+    'ckd_g5': 'below 15',
+    'ckd_g5d': 'on dialysis',
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -1313,6 +1496,25 @@ class _StageButtons extends StatelessWidget {
               ),
           ],
         ),
+        if (registry.children.any((s) => _egfrRanges.containsKey(s.key)))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.tr('The numbers are the eGFR in mL/min/1.73 m².'),
+              style: type.small.copyWith(fontSize: 12, color: c.muted),
+            ),
+          ),
+        if (selected.contains('ckd_g1') || selected.contains('ckd_g2'))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.tr(
+                'Only with kidney damage, such as protein in the urine.',
+              ),
+              key: const ValueKey('registry-stage-damage'),
+              style: type.small.copyWith(color: c.text),
+            ),
+          ),
         if (setBy != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -1356,12 +1558,25 @@ class _StageButtons extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              label,
-              style: context.nlType.label.copyWith(
-                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                color: locked && !on ? c.muted : c.text,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: context.nlType.label.copyWith(
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                    color: locked && !on ? c.muted : c.text,
+                  ),
+                ),
+                if (_egfrRanges[key] case final range?)
+                  Text(
+                    context.tr(range),
+                    style: context.nlType.small.copyWith(
+                      fontSize: 12,
+                      color: c.muted,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1443,40 +1658,38 @@ class _ConsentStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NLFieldLabel(context.tr('How did the patient agree?'), required: true),
+        NLFieldLabel(
+          context.tr(
+            s.isMinor
+                ? 'How did the parent or guardian agree?'
+                : 'How did the patient agree?',
+          ),
+          required: true,
+        ),
         const SizedBox(height: 8),
         radio(
           ConsentMethod.verbal,
           'Verbal consent',
-          'The patient agreed after you explained the registry.',
+          s.isMinor
+              ? 'The parent or guardian agreed after you explained the registry.'
+              : 'The patient agreed after you explained the registry.',
         ),
         radio(
           ConsentMethod.written,
           'Signed form',
-          'The patient signed the printed consent form.',
+          s.isMinor
+              ? 'The parent or guardian signed the printed consent form.'
+              : 'The patient signed the printed consent form.',
         ),
         if (s.errors['consent.method'] != null)
           NLFieldMessage(text: s.errors['consent.method']!),
         if (s.consent == ConsentMethod.written && pickConsentPhoto != null) ...[
           const SizedBox(height: 4),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: IntrinsicWidth(
-              child: NLSecondaryButton(
-                key: const ValueKey('consent-photo'),
-                label: context.tr(
-                  s.consentPhoto == null
-                      ? 'Add a photo of the signed form'
-                      : 'Photo added. Change it',
-                ),
-                height: NewLookMetrics.denseButtonHeight,
-                fontSize: 14,
-                onPressed: () async {
-                  final path = await pickConsentPhoto!();
-                  if (path != null) cubit.setConsentPhoto(path);
-                },
-              ),
-            ),
+          ConsentPhotoField(
+            path: s.consentPhoto,
+            pick: pickConsentPhoto,
+            optional: true,
+            onChanged: cubit.setConsentPhoto,
           ),
         ],
         if (onPrintConsent != null)
@@ -1524,7 +1737,23 @@ class _ConsentStep extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 20),
-        NLFieldLabel(context.tr('Case center'), required: true),
+        Row(
+          children: [
+            Expanded(
+              child: NLFieldLabel(context.tr('Case center'), required: true),
+            ),
+            if (s.remembered.contains('center'))
+              const AutoFilledPill(label: 'From your last case', muted: true),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          context.tr(
+            'The hospital in the file is this center. You can change it in Patient details.',
+          ),
+          key: const ValueKey('add-center-is-hospital'),
+          style: type.small.copyWith(color: c.muted),
+        ),
         const SizedBox(height: 8),
         if (s.centers.isEmpty)
           PickBox(
@@ -1544,7 +1773,7 @@ class _ConsentStep extends StatelessWidget {
                 style: type.small.copyWith(color: c.muted),
               ),
             ),
-          for (final center 
+          for (final center
               in pickCenter == null ? s.centers : s.shortCenters)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

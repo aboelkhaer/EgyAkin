@@ -2,7 +2,6 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../app/shared/functions/permission_refused.dart';
 import '../../../exports.dart';
 import '../../v4_centers/data/centers_api.dart';
 import '../../v4_centers/presentation/assistant_banner.dart';
@@ -43,6 +42,10 @@ class PatientApiAddPatient implements AddPatientApi {
 
   @override
   Future<v4.MyCenters> myCenters() => _api.myCenters();
+
+  @override
+  Future<List<v4.PatientListItem>> ownPatients(String name) async =>
+      (await _api.patients(filters: {'search': name})).items;
 
   @override
   Future<Map<String, List<String>>> registrationOptions() =>
@@ -135,9 +138,9 @@ class AddPatientV4Page extends StatelessWidget {
       create: (_) => AddPatientV4Cubit(
         api ?? PatientApiAddPatient(sl<PatientApiV4>()),
         remembered: {
-          if (text('2') != null) 'hospital': text('2')!,
           if (text('168') != null) 'department': text('168')!,
         },
+        lastCenterId: text(RememberedAnswers.centerId),
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
         // The server still asks for the training (stale local "done").
         onTrainingRequired: sl.isRegistered<ResearchMeApi>()
@@ -162,7 +165,7 @@ class AddPatientV4Page extends StatelessWidget {
           final s = cubit.state;
           unawaited(
             RememberedAnswers(sl<SharedPreferences>()).remember(doctorId, {
-              '2': s.hospital,
+              RememberedAnswers.centerId: s.centerId,
               '168': s.department,
             }),
           );
@@ -192,19 +195,7 @@ class AddPatientV4Page extends StatelessWidget {
           Uri.parse(PatientApiV4.consentFormUrl),
           mode: LaunchMode.externalApplication,
         ),
-        pickConsentPhoto: () async {
-          try {
-            return await pickConsentPhoto(context);
-          } catch (_) {
-            if (context.mounted) {
-              showPermissionRefused(
-                context,
-                "Couldn't open your files. Try again.",
-              );
-            }
-            return null;
-          }
-        },
+        pickConsentPhoto: () => pickConsentPhoto(context),
         // The server requires the case center: search or request one.
         pickCenter: centersApi != null || sl.isRegistered<CentersApi>()
             ? (currentId) => showCentersSheet<v4.Center>(

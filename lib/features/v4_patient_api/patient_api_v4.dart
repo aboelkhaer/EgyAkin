@@ -323,6 +323,15 @@ class PatientApiV4 {
     await _send('POST', '/patients/$patientId/observations', body: body),
   );
 
+  /// Every reading of one day (a lab sheet, a dialysis session): all are
+  /// saved, or none. A refusal names each by its place, `readings.2`.
+  Future<List<Observation>> addDayObservations(
+    String patientId,
+    Map<String, dynamic> body,
+  ) async => Observation.listFromResponse(
+    await _send('POST', '/patients/$patientId/observations/day', body: body),
+  );
+
   Future<Observation?> updateObservation(
     String patientId,
     String observationId,

@@ -223,6 +223,8 @@ class PatientOverview {
     this.episodes = const [],
     this.careTeam = const [],
     this.consentGiven,
+    this.consentFileUrl,
+    this.consentFileDate,
     this.studies = const [],
     this.studyIds = const [],
     this.followUpDate,
@@ -320,6 +322,10 @@ class PatientOverview {
 
   /// Null: no consent row (old cases).
   final bool? consentGiven;
+
+  /// The signed form (photo or PDF); only its owner gets the address.
+  final String? consentFileUrl;
+  final DateTime? consentFileDate;
   final List<String> studies;
 
   /// Ids of [studies], same order where the server sends objects.
@@ -415,6 +421,10 @@ class PatientOverview {
               'refused' => false,
               _ => null,
             }
+          : null,
+      consentFileUrl: consent is Map ? _str(consent['file_url']) : null,
+      consentFileDate: consent is Map
+          ? DateTime.tryParse('${consent['file_date'] ?? ''}')?.toLocal()
           : null,
       studyIds: _list(data['studies'], (s) => s is Map ? _str(s['id']) : null),
       studies: _list(

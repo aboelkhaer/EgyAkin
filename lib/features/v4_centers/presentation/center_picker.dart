@@ -3,7 +3,11 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
+import '../../v4_form/domain/form_models.dart' show OptionLabel;
+import '../../v4_form/presentation/widgets/v4_question_field.dart'
+    show LongOptionPicker;
 import '../data/centers_api.dart';
+import '../domain/egypt_governorates.dart';
 import 'widgets/center_tiles.dart';
 import 'widgets/choice_row.dart';
 
@@ -287,12 +291,25 @@ class _CenterPickerState extends State<CenterPicker> {
               onChanged: (v) => setState(() => _name = v),
             ),
             const SizedBox(height: 12),
-            NLTextField(
+            Row(
+              children: [
+                Expanded(child: NLFieldLabel(context.tr('Governorate'))),
+                const _Optional(),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LongOptionPicker(
               key: const ValueKey('center-request-governorate'),
-              label: context.tr('Governorate'),
-              trailing: const _Optional(),
-              initialValue: _governorate,
-              onChanged: (v) => _governorate = v,
+              pickerId: 'center-request-governorate',
+              labels: egyptGovernorates.keys.toList(),
+              names: {
+                for (final g in egyptGovernorates.entries)
+                  g.key: OptionLabel(en: g.key, ar: g.value),
+              },
+              selected: {if (_governorate.isNotEmpty) _governorate},
+              onPick: (g) => setState(
+                () => _governorate = g == _governorate ? '' : g,
+              ),
             ),
             const SizedBox(height: 12),
             NLTextField(
@@ -310,6 +327,7 @@ class _CenterPickerState extends State<CenterPicker> {
             const SizedBox(height: 16),
             NLPrimaryButton(
               key: const ValueKey('center-request-send'),
+              icon: Icons.send_rounded,
               label: context.tr('Send request'),
               arrow: false,
               loading: _saving,

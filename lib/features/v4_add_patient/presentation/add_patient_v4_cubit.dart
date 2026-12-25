@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart' show DayFirstDate;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -42,13 +43,15 @@ abstract class AddPatientApi {
   /// The doctor's own centers and main center.
   Future<MyCenters> myCenters();
 
-  /// The section that holds Hospital and Department (v3 section 1).
+  /// The doctor's own patients with this name.
+  Future<List<PatientListItem>> ownPatients(String name);
+
+  /// The section that holds Department (v3 section 1).
   static const registrationSectionId = '1';
-  static const hospitalQuestionId = '2';
   static const departmentQuestionId = '168';
 
   /// Options of the select questions of [registrationSectionId], by
-  /// question id (Hospital and Department are picked from them).
+  /// question id (Department is picked from them).
   Future<Map<String, List<String>>> registrationOptions();
 
   /// The patient's id; `existed` when an earlier try had already made the
@@ -80,12 +83,11 @@ class AddPatientV4State {
     this.phoneShared = false,
     this.name = '',
     this.age = '',
+    this.ageInMonths = false,
+    this.born,
     this.gender,
-    this.hospital = '',
     this.department = '',
-    this.hospitalOptions = const [],
     this.departmentOptions = const [],
-    this.hospitalOther = false,
     this.departmentOther = false,
     this.remembered = const {},
     this.tree = const [],
@@ -102,6 +104,7 @@ class AddPatientV4State {
     this.errors = const {},
     this.message,
     this.duplicate,
+    this.sameName,
     this.createdId,
     this.photoNotSaved = false,
     this.alreadyCreated = false,
@@ -137,17 +140,21 @@ class AddPatientV4State {
   final String name;
   final String age;
 
+  /// [age] is typed in months: patients under two years.
+  final bool ageInMonths;
+
+  /// The date of birth, picked or read from the national ID. The age then
+  /// comes from it.
+  final DateTime? born;
+
   /// male | female
   final String? gender;
-  final String hospital;
   final String department;
 
-  /// The Hospital and Department lists; empty (not loaded) keeps a text field.
-  final List<String> hospitalOptions;
+  /// The Department list; empty (not loaded) keeps a text field.
   final List<String> departmentOptions;
 
   /// "Others" was picked: the doctor types the name.
-  final bool hospitalOther;
   final bool departmentOther;
 
   /// Fields pre-filled "From your last case" (cleared when edited).
@@ -172,6 +179,10 @@ class AddPatientV4State {
 
   /// 409 on create: the file that already has this ID.
   final PatientCard? duplicate;
+
+  /// The doctor's own patient with this name and age: asked about before a
+  /// second file is made without an ID.
+  final PatientListItem? sameName;
   final String? createdId;
 
   /// The file was created, but the consent photo was not uploaded.
@@ -192,13 +203,44 @@ class AddPatientV4State {
 
   /// A national ID says its country; a passport, a phone and no ID do not.
   bool get asksCountry =>
-      noId || type.key == IdentifierType.phoneKey || type.countryCode == null;
+      noId || phoneIsId || type.countryCode == null;
+
+  /// The ID is the phone: it is asked for once.
+  bool get phoneIsId => !noId && type.key == IdentifierType.phoneKey;
+
+  /// No ID that belongs to one patient only, so the server can't tell that
+  /// the file is there already.
+  bool get hasNoUniqueId => noId || !type.unique;
 
   IdentifierType get type =>
       types.firstWhere((t) => t.key == typeKey, orElse: () => types.first);
 
-  /// Typed in any digits (٥٤, ۵۴ or 54).
-  int? get ageYears => int.tryParse(NumberNormalizer.normalize(age));
+  static const maxAge = 120;
+
+  /// The largest number of months: older patients have years.
+  static const maxMonths = 23;
+
+  /// What is in the age box, typed in any digits (٥٤, ۵۴ or 54).
+  int? get ageTyped => int.tryParse(NumberNormalizer.normalize(age));
+
+  /// Full years, as the file keeps them.
+  int? get ageYears {
+    final typed = ageTyped;
+    return typed != null && ageInMonths ? typed ~/ 12 : typed;
+  }
+
+  bool get ageValid {
+    final typed = ageTyped;
+    return typed != null &&
+        typed >= 0 &&
+        typed <= (ageInMonths ? maxMonths : maxAge);
+  }
+
+  /// Something is typed, and it is no age.
+  bool get ageWrong => age.trim().isNotEmpty && !ageValid;
+
+  /// EGYAKIN works out no eGFR in the first year of life.
+  bool get isUnderOne => ageValid && ageYears == 0;
 
   bool get isMinor {
     final a = ageYears;
@@ -212,14 +254,15 @@ class AddPatientV4State {
   );
 
   /// The phone may stay empty, but the server refuses a wrong one.
-  bool get phoneValid => phone.isEmpty || phoneType.isComplete(phone);
+  bool get phoneValid =>
+      phoneIsId || phone.isEmpty || phoneType.isComplete(phone);
 
   bool get identityValid =>
       (noId || type.isComplete(idValue)) &&
       phoneValid &&
       lookup != LookupStatus.found &&
       name.trim().isNotEmpty &&
-      (ageYears != null && ageYears! >= 0 && ageYears! < 130) &&
+      ageValid &&
       gender != null;
 
   bool get registriesValid => selected.isNotEmpty;
@@ -234,11 +277,12 @@ class AddPatientV4State {
       )
       .firstOrNull;
 
-  bool get consentValid =>
-      consent != null &&
-      (!isMinor ||
-          (guardianName.trim().isNotEmpty &&
-              guardianRelation.trim().isNotEmpty));
+  bool get consentValid => consent != null && !guardianMissing;
+
+  /// Under 18: a parent or guardian agrees, and the file says who.
+  bool get guardianMissing =>
+      isMinor &&
+      (guardianName.trim().isEmpty || guardianRelation.trim().isEmpty);
 
   /// The first few for the page itself; the rest are in the picker's search.
   /// The chosen one is always there.
@@ -257,6 +301,7 @@ class AddPatientV4State {
       (name.trim().isNotEmpty ||
           (age.trim().isNotEmpty && !fromId.contains('age')) ||
           (gender != null && !fromId.contains('gender')) ||
+          (born != null && !fromId.contains('age')) ||
           phone.trim().isNotEmpty ||
           selected.isNotEmpty ||
           consent != null);
@@ -265,13 +310,12 @@ class AddPatientV4State {
   List<AddPatientMissing> get missing => [
     if (!noId && !type.isComplete(idValue)) AddPatientMissing.id,
     if (name.trim().isEmpty) AddPatientMissing.name,
-    if (ageYears == null || ageYears! < 0 || ageYears! >= 130)
-      AddPatientMissing.age,
+    if (!ageValid) AddPatientMissing.age,
     if (gender == null) AddPatientMissing.sex,
     if (!phoneValid) AddPatientMissing.phone,
     if (!registriesValid) AddPatientMissing.registry,
     if (consent == null) AddPatientMissing.consent,
-    if (consent != null && !consentValid) AddPatientMissing.guardian,
+    if (guardianMissing) AddPatientMissing.guardian,
     if (!centerValid) AddPatientMissing.center,
   ];
 
@@ -307,12 +351,11 @@ class AddPatientV4State {
     bool? phoneShared,
     String? name,
     String? age,
+    bool? ageInMonths,
+    DateTime? Function()? born,
     String? Function()? gender,
-    String? hospital,
     String? department,
-    List<String>? hospitalOptions,
     List<String>? departmentOptions,
-    bool? hospitalOther,
     bool? departmentOther,
     Set<String>? remembered,
     List<ClassificationNode>? tree,
@@ -329,6 +372,7 @@ class AddPatientV4State {
     Map<String, String>? errors,
     String? Function()? message,
     PatientCard? Function()? duplicate,
+    PatientListItem? Function()? sameName,
     String? Function()? createdId,
     bool? photoNotSaved,
     bool? alreadyCreated,
@@ -350,12 +394,11 @@ class AddPatientV4State {
     phoneShared: phoneShared ?? this.phoneShared,
     name: name ?? this.name,
     age: age ?? this.age,
+    ageInMonths: ageInMonths ?? this.ageInMonths,
+    born: born == null ? this.born : born(),
     gender: gender == null ? this.gender : gender(),
-    hospital: hospital ?? this.hospital,
     department: department ?? this.department,
-    hospitalOptions: hospitalOptions ?? this.hospitalOptions,
     departmentOptions: departmentOptions ?? this.departmentOptions,
-    hospitalOther: hospitalOther ?? this.hospitalOther,
     departmentOther: departmentOther ?? this.departmentOther,
     remembered: remembered ?? this.remembered,
     tree: tree ?? this.tree,
@@ -372,6 +415,7 @@ class AddPatientV4State {
     errors: errors ?? this.errors,
     message: message == null ? this.message : message(),
     duplicate: duplicate == null ? this.duplicate : duplicate(),
+    sameName: sameName == null ? this.sameName : sameName(),
     createdId: createdId == null ? this.createdId : createdId(),
     photoNotSaved: photoNotSaved ?? this.photoNotSaved,
     alreadyCreated: alreadyCreated ?? this.alreadyCreated,
@@ -389,12 +433,12 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     this._api, {
     this.debounce = const Duration(milliseconds: 400),
     Map<String, String> remembered = const {},
+    this.lastCenterId,
     void Function(String event, Map<String, Object> props)? track,
     this.onTrainingRequired,
   }) : _track = track ?? ((_, __) {}),
        super(
          AddPatientV4State(
-           hospital: remembered['hospital'] ?? '',
            department: remembered['department'] ?? '',
            remembered: {
              for (final e in remembered.entries)
@@ -405,6 +449,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   final AddPatientApi _api;
   final Duration debounce;
+
+  /// The center of the doctor's last case, chosen again for them.
+  final String? lastCenterId;
   final void Function(String event, Map<String, Object> props) _track;
 
   /// 403 with `training` on create: open that training (P5-L8).
@@ -428,26 +475,22 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     ]);
   }
 
-  /// Hospital and Department lists; on failure the text fields stay.
+  /// The Department list; on failure the text field stays.
   Future<void> _loadOptions() async {
     try {
       final options = await _api.registrationOptions();
       if (isClosed) return;
-      final hospitals =
-          options[AddPatientApi.hospitalQuestionId] ?? const <String>[];
       final departments =
           options[AddPatientApi.departmentQuestionId] ?? const <String>[];
       emit(
         state.copyWith(
-          hospitalOptions: hospitals,
           departmentOptions: departments,
           // A remembered name that is not in the list was typed under Others.
-          hospitalOther: _typedOutside(state.hospital, hospitals),
           departmentOther: _typedOutside(state.department, departments),
         ),
       );
     } catch (_) {
-      // Text fields stay.
+      // The text field stays.
     }
   }
 
@@ -493,8 +536,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     }
   }
 
-  /// The doctor's own centers first, then the other centers. Only the
-  /// doctor's main center is chosen for them; without one they must choose.
+  /// The doctor's own centers first, then the other centers. The center of
+  /// their last case is chosen for them, else their main center; without
+  /// either they must choose.
   Future<void> loadCenters() async {
     final (mine, all) = await (
       _api.myCenters().then<MyCenters?>((m) => m).catchError((_) => null),
@@ -507,10 +551,22 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     for (final c in [?main, ...?mine?.centers, ...state.centers, ...all]) {
       byId.putIfAbsent(c.id, () => c);
     }
+    final last = byId[lastCenterId];
+    final chosen = last ?? main;
     emit(
       state.copyWith(
-        centers: byId.values.toList(),
-        centerId: state.centerId == null && main != null ? () => main.id : null,
+        centers: [
+          // Among the few that are listed, whatever its place was.
+          ?last,
+          for (final c in byId.values)
+            if (c.id != last?.id) c,
+        ],
+        centerId: state.centerId == null && chosen != null
+            ? () => chosen.id
+            : null,
+        remembered: state.centerId == null && last != null
+            ? {...state.remembered, 'center'}
+            : null,
       ),
     );
   }
@@ -525,6 +581,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         idValue: '',
         lookup: LookupStatus.idle,
         card: () => null,
+        phoneShared: false,
         errors: _without('identifier.value'),
       ),
     );
@@ -538,6 +595,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         idValue: value ? '' : state.idValue,
         lookup: LookupStatus.idle,
         card: () => null,
+        phoneShared: false,
       ),
     );
   }
@@ -554,6 +612,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         idValue: v,
         lookup: LookupStatus.idle,
         card: () => null,
+        phoneShared: state.phoneIsId ? false : null,
         errors: _without('identifier.value'),
       ),
     );
@@ -562,7 +621,13 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     _idTimer = Timer(debounce, () => _lookupId(state.type, v));
   }
 
-  /// Age and sex from an Egyptian national ID. What the doctor typed stays;
+  /// Searches again for the ID after a search that got no answer.
+  Future<void> retryLookup() async {
+    if (state.noId || !state.type.isComplete(state.idValue)) return;
+    await _lookupId(state.type, state.idValue);
+  }
+
+  /// Birth date, age and sex from an Egyptian national ID. What the doctor typed stays;
   /// what an earlier ID filled follows the new one.
   void _fillFromId(String value) {
     if (state.typeKey != IdentifierType.nationalIdKey) return;
@@ -573,13 +638,28 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     if (!fillAge && !fillGender) return;
     emit(
       state.copyWith(
-        age: fillAge ? '${person.age}' : null,
+        age: fillAge ? _ageText(person.born) : null,
+        ageInMonths: fillAge ? person.age < 2 : null,
+        born: fillAge ? () => person.born : null,
         gender: fillGender ? () => person.gender : null,
         fromId: {if (fillAge) 'age', if (fillGender) 'gender'},
         idFills: fillAge ? state.idFills + 1 : null,
         errors: fillAge ? _without('age') : null,
       ),
     );
+  }
+
+  /// The age box of a patient born on [born]: months under two years.
+  static String _ageText(DateTime born) {
+    final now = DateTime.now();
+    final years = NationalIdPerson.fullYears(born, now);
+    if (years >= 2) return '$years';
+    final months =
+        (now.year - born.year) * 12 +
+        now.month -
+        born.month -
+        (now.day < born.day ? 1 : 0);
+    return '$months';
   }
 
   Future<void> _lookupId(IdentifierType type, String value) async {
@@ -595,7 +675,14 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       _track('patient_lookup', {'found': result.exists});
       if (result.exists && !type.unique) {
         // Phone as the ID: several patients may share it; warn only.
-        emit(state.copyWith(lookup: LookupStatus.none, phoneShared: true));
+        emit(
+          state.copyWith(
+            lookup: LookupStatus.none,
+            phoneShared: true,
+            // The doctor's own patient can be opened from the warning.
+            card: () => result.card,
+          ),
+        );
         return;
       }
       emit(
@@ -649,10 +736,41 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
 
   void setName(String v) =>
       emit(state.copyWith(name: v, errors: _without('name')));
+
+  /// A typed age stands for itself: the date of birth that gave another one
+  /// is taken off.
   void setAge(String v) => emit(
     state.copyWith(
       age: v.trim(),
+      born: () => null,
       fromId: {...state.fromId}..remove('age'),
+      errors: _without('age'),
+    ),
+  );
+
+  void setAgeInMonths(bool months) {
+    if (months == state.ageInMonths) return;
+    emit(
+      state.copyWith(
+        ageInMonths: months,
+        // 2 years are no 2 months: the number is typed again.
+        age: '',
+        born: () => null,
+        fromId: {...state.fromId}..remove('age'),
+        idFills: state.idFills + 1,
+        errors: _without('age'),
+      ),
+    );
+  }
+
+  /// The date of birth gives the age.
+  void setBorn(DateTime day) => emit(
+    state.copyWith(
+      born: () => day,
+      age: _ageText(day),
+      ageInMonths: NationalIdPerson.fullYears(day, DateTime.now()) < 2,
+      fromId: {...state.fromId}..remove('age'),
+      idFills: state.idFills + 1,
       errors: _without('age'),
     ),
   );
@@ -662,25 +780,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       fromId: {...state.fromId}..remove('gender'),
     ),
   );
-  void setHospital(String v) => emit(
-    state.copyWith(
-      hospital: v,
-      remembered: {...state.remembered}..remove('hospital'),
-    ),
-  );
   void setDepartment(String v) => emit(
     state.copyWith(
       department: v,
       remembered: {...state.remembered}..remove('department'),
-    ),
-  );
-
-  /// A Hospital option; "Others" opens the text field for the name.
-  void pickHospital(String option) => emit(
-    state.copyWith(
-      hospital: isOthers(option) ? '' : option,
-      hospitalOther: isOthers(option),
-      remembered: {...state.remembered}..remove('hospital'),
     ),
   );
 
@@ -780,8 +883,13 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
       emit(state.copyWith(guardianRelation: v));
   void setConsentPhoto(String? path) =>
       emit(state.copyWith(consentPhoto: () => path));
-  void setCenter(String? id) =>
-      emit(state.copyWith(centerId: () => id, errors: _without('center_id')));
+  void setCenter(String? id) => emit(
+    state.copyWith(
+      centerId: () => id,
+      remembered: {...state.remembered}..remove('center'),
+      errors: _without('center_id'),
+    ),
+  );
 
   /// A center found or requested in the picker: listed (once) and chosen.
   void pickCenter(Center center) => emit(
@@ -792,6 +900,7 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           if (c.id != center.id) c,
       ],
       centerId: () => center.id,
+      remembered: {...state.remembered}..remove('center'),
       errors: _without('center_id'),
     ),
   );
@@ -830,10 +939,10 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
         },
       'name': s.name.trim(),
       'age': s.ageYears,
+      if (s.born case final born?) 'date_of_birth': DayFirstDate.stored(born),
       'gender': s.gender,
-      if (s.phone.isNotEmpty) 'phone': s.phone,
+      if (s.phone.isNotEmpty && !s.phoneIsId) 'phone': s.phone,
       if (s.asksCountry && s.country != null) 'country': s.country!.code,
-      if (s.hospital.trim().isNotEmpty) 'hospital': s.hospital.trim(),
       if (s.department.trim().isNotEmpty) 'department': s.department.trim(),
       'center_id': s.centerId,
       'classifications': [
@@ -848,17 +957,46 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     };
   }
 
-  /// Creates the file; on 409 shows the existing file's card.
-  Future<void> create() async {
+  /// Creates the file; on 409 shows the existing file's card. Without an ID
+  /// of their own a patient the doctor already has is asked about first;
+  /// [another] is the answer that this one is somebody else.
+  Future<void> create({bool another = false}) async {
     if (!state.canCreate) return;
+    // The search for this ID got no answer: it is asked again now.
+    if (!state.noId &&
+        const {
+          LookupStatus.failed,
+          LookupStatus.checking,
+          LookupStatus.idle,
+        }.contains(state.lookup)) {
+      _idTimer?.cancel();
+      emit(state.copyWith(creating: true));
+      await _lookupId(state.type, state.idValue);
+      if (isClosed) return;
+      if (state.lookup == LookupStatus.found) {
+        emit(
+          state.copyWith(creating: false, step: AddPatientV4Step.identity),
+        );
+        return;
+      }
+    }
     emit(
       state.copyWith(
         creating: true,
         errors: const {},
         message: () => null,
         duplicate: () => null,
+        sameName: () => null,
       ),
     );
+    if (state.hasNoUniqueId && !another) {
+      final same = await _ownWithSameName();
+      if (isClosed) return;
+      if (same != null) {
+        emit(state.copyWith(creating: false, sameName: () => same));
+        return;
+      }
+    }
     final body = requestBody;
     final earlier = _maybeSaved?['identifier'];
     final now = body['identifier'];
@@ -946,6 +1084,40 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
     }
   }
 
+  /// The doctor's own patient with this name and (within a year) this age;
+  /// null when there is none or the search got no answer.
+  Future<PatientListItem?> _ownWithSameName() async {
+    final name = _plainName(state.name);
+    final age = state.ageYears;
+    try {
+      final own = await _api.ownPatients(state.name.trim());
+      return own
+          .where(
+            (p) =>
+                p.isOwner &&
+                p.name != null &&
+                _plainName(p.name!) == name &&
+                (p.age == null || age == null || (p.age! - age).abs() <= 1),
+          )
+          .firstOrNull;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// A name as it is compared: one case, one space, and the letters that
+  /// are typed either way in Arabic (أحمد and احمد) made one.
+  static String _plainName(String name) => name
+      .trim()
+      .toLowerCase()
+      .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
+      .replaceAll(RegExp('[\u0623\u0625\u0622]'), '\u0627')
+      .replaceAll('\u0649', '\u064A')
+      .replaceAll('\u0629', '\u0647')
+      .replaceAll(RegExp(r'\s+'), ' ');
+
+  void clearSameName() => emit(state.copyWith(sameName: () => null));
+
   void _newFile() {
     _clientId = const Uuid().v4();
     _maybeSaved = null;
@@ -986,9 +1158,9 @@ class AddPatientV4Cubit extends Cubit<AddPatientV4State> {
           const {
             'name',
             'age',
+            'date_of_birth',
             'gender',
             'phone',
-            'hospital',
             'department',
           }.contains(k)) {
         return AddPatientV4Step.identity;

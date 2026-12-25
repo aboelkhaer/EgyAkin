@@ -61,15 +61,25 @@ class FindPatientScreen extends StatelessWidget {
           LookupStatus.none => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (s.phoneShared)
+              if (s.phoneShared) ...[
                 NLNotice(
                   key: const ValueKey('find-phone-shared'),
                   text: context.tr(
                     'Another file has this phone. Check it is not the same patient.',
                   ),
                   icon: Icons.warning_amber_rounded,
-                )
-              else
+                ),
+                if (s.card case final card? when card.isOwner) ...[
+                  const SizedBox(height: 10),
+                  ExistingFileCard(
+                    card: card,
+                    onOpen: () {
+                      cubit.openedExisting();
+                      onOpenFile(card.patientId);
+                    },
+                  ),
+                ],
+              ] else
                 _Line(
                   key: const ValueKey('find-none'),
                   icon: Icons.person_search_outlined,
@@ -100,11 +110,7 @@ class FindPatientScreen extends StatelessWidget {
             kind: NLNoticeKind.warning,
             icon: Icons.hourglass_bottom_rounded,
           ),
-          LookupStatus.failed => NLNotice(
-            text: context.tr("Couldn't load. Try again."),
-            kind: NLNoticeKind.warning,
-            icon: Icons.warning_amber_rounded,
-          ),
+          LookupStatus.failed => LookupFailedNotice(onRetry: cubit.retryLookup),
           _ => null,
         };
         final idle = _Line(
