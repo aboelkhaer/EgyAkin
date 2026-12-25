@@ -31,6 +31,9 @@ abstract final class WebAddress {
   /// A doctor's profile.
   static String doctor(String id) => '/doctor/$id';
 
+  /// A group of the community.
+  static String group(String id) => '/group/$id';
+
   static Route<T> tag<T>(Route<T> route, String? address) {
     if (address != null) _addresses[route] = address;
     return route;
@@ -54,6 +57,9 @@ abstract final class WebAddress {
       case AppRoutes.doctorInfoView:
         final id = _id(args['doctorId']);
         return id == null ? null : doctor(id);
+      case AppRoutes.groupDetailsInCommunity:
+        final id = _id(args['groupId']);
+        return id == null ? null : group(id);
     }
     return null;
   }

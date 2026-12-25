@@ -25,6 +25,10 @@ void main() {
     );
     expect(address(AppRoutes.showSingleFeed, {'feedId': '9'}), '/post/9');
     expect(address(AppRoutes.doctorInfoView, {'doctorId': '7'}), '/doctor/7');
+    expect(
+      address(AppRoutes.groupDetailsInCommunity, {'groupId': '8'}),
+      '/group/8',
+    );
     expect(address(AppRoutes.patientSections, {'patientId': 'x'}), isNull);
     expect(address(AppRoutes.search, const {}), isNull);
   });
@@ -34,6 +38,15 @@ void main() {
     expect(WebStartPage.takeSignedOutPage(), isNull);
     expect(WebStartPage.take().toString(), '/patient/12?tab=data');
     expect(WebStartPage.take(), isNull);
+  });
+
+  test('a group opened from a shared link is kept for home, on the web only',
+      () {
+    WebStartPage.remember('/group/8?fbclid=1', web: false);
+    expect(WebStartPage.isSet, isFalse);
+    WebStartPage.remember('/group/8?fbclid=1', web: true);
+    expect(WebStartPage.takeSignedOutPage(), isNull);
+    expect(WebStartPage.take()?.pathSegments, ['group', '8']);
   });
 
   test('home, the first-run pages and phones start as before', () {
@@ -74,14 +87,14 @@ void main() {
     final nav = GlobalKey<NavigatorState>();
     late BuildContext file;
     Route<void> page(String address, {bool isFile = false}) => WebAddress.tag(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          if (isFile) file = context;
-          return const SizedBox();
-        },
-      ),
-      address,
-    );
+          MaterialPageRoute<void>(
+            builder: (context) {
+              if (isFile) file = context;
+              return const SizedBox();
+            },
+          ),
+          address,
+        );
     WebStartPage.remember('/patient/12', web: true);
     await tester.pumpWidget(
       MaterialApp(
@@ -133,12 +146,12 @@ void main() {
     final nav = GlobalKey<NavigatorState>();
     // As the real patient route: the navigator reports its name itself.
     Route<void> named(String name, String? address) => WebAddress.tag(
-      MaterialPageRoute<void>(
-        settings: RouteSettings(name: name),
-        builder: (_) => const SizedBox(),
-      ),
-      address,
-    );
+          MaterialPageRoute<void>(
+            settings: RouteSettings(name: name),
+            builder: (_) => const SizedBox(),
+          ),
+          address,
+        );
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: nav,

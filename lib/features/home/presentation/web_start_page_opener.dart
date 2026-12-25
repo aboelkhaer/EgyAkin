@@ -53,6 +53,15 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
         DoctorProfileLinks(doctor: doctor, homeData: homeData)
             .openDoctor(int.parse(id)),
       );
+    } else if (segments.first == 'group' && RegExp(r'^\d+$').hasMatch(id)) {
+      navigatorKey.currentState?.pushNamed(
+        AppRoutes.groupDetailsInCommunity,
+        arguments: AppRoutesArgs.groupDetailsInCommunityRouteArgs(
+          groupId: id,
+          currentDoctorModel: doctor,
+          homeDataModel: homeData,
+        ),
+      );
     } else if (segments.first == 'tool' && PatientApiSwitch.useV4) {
       if (id == 'my-cases-due') {
         if (clinical) unawaited(v4.openCasesDue(context));
