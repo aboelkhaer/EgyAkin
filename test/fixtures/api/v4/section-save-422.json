@@ -1,12 +1,12 @@
 {
     "value": false,
-    "message": "Basal creatinine, if available: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
+    "message": "Basal creatinine: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
     "errors": {
         "72": [
-            "Basal creatinine, if available: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL."
+            "Basal creatinine: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL."
         ],
         "71": [
-            "Creatinine readings: 0.01 mg/dL is not possible. Enter a value within 0.05–40 mg/dL."
+            "Creatinine: 0.01 mg/dL is not possible. Enter a value within 0.05–40 mg/dL."
         ]
     },
     "out_of_range": [
@@ -14,7 +14,7 @@
             "question_id": 72,
             "reading_index": null,
             "value": "900",
-            "message": "Basal creatinine, if available: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
+            "message": "Basal creatinine: 900 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
             "hard_min": 0.05,
             "hard_max": 40,
             "unit": "mg/dL"
@@ -23,7 +23,7 @@
             "question_id": 71,
             "reading_index": 1,
             "value": "0.01",
-            "message": "Creatinine readings: 0.01 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
+            "message": "Creatinine: 0.01 mg/dL is not possible. Enter a value within 0.05–40 mg/dL.",
             "hard_min": 0.05,
             "hard_max": 40,
             "unit": "mg/dL"

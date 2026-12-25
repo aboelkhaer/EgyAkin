@@ -628,7 +628,11 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining('Stopped 24 Jan 2026 · Side effect'),
+          find.textContaining(
+            wide
+                ? '24 Jan 2026 · Side effect'
+                : 'Stopped 24 Jan 2026 · Side effect',
+          ),
           findsOneWidget,
         );
         expect(
@@ -783,6 +787,28 @@ void main() {
         expect(saved!.ongoing, isTrue);
       });
     }
+
+    testWidgets('a start date nobody knows can be cleared', (tester) async {
+      MedicationDraft? saved;
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: _Api(),
+          options: MedicationOptions.empty,
+          setting: MedicationSetting.current,
+          initial: Medication.fromJson(_med('1')),
+          save: (d) async => saved = d,
+        ),
+        look: const _Look(390),
+      );
+      for (final key in ['med-start-clear', 'med-save']) {
+        await tester.ensureVisible(find.byKey(ValueKey(key)));
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+      expect(saved!.startDate, isNull);
+      expect(saved!.toJson()['start_date'], isNull);
+    });
 
     testWidgets('one indication field: the name of the code, or own words', (
       tester,

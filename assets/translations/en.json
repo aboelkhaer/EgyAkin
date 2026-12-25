@@ -2710,5 +2710,6 @@
   "Already in the list: {name}. Accepting adds a second one.": "Already in the list: {name}. Accepting adds a second one.",
   "Did you mean?": "Did you mean?",
   "In the list already:": "In the list already:",
-  "Use {name}": "Use {name}"
+  "Use {name}": "Use {name}",
+  "Clear the start date": "Clear the start date"
 }

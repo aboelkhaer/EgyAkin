@@ -2724,5 +2724,6 @@
   "Already in the list: {name}. Accepting adds a second one.": "موجود بالفعل في القائمة: {name}. القبول يضيف دواءً ثانيًا.",
   "Did you mean?": "هل تقصد؟",
   "In the list already:": "موجود بالفعل في القائمة:",
-  "Use {name}": "استخدام {name}"
+  "Use {name}": "استخدام {name}",
+  "Clear the start date": "مسح تاريخ البداية"
 }

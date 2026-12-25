@@ -530,7 +530,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                     NLTextField(
                       key: const ValueKey('med-dose'),
                       label: '',
-                      hint: '5, 1/2, 5-10',
+                      hint: '1/2',
                       initialValue: _dose,
                       ltr: true,
                       // A part or a range needs "/" and "-".
@@ -606,7 +606,18 @@ class _MedicineEditorState extends State<MedicineEditor> {
                   onPressed: () => _pickDate(start: true),
                 ),
               ),
-              const SizedBox(width: 10),
+              if (_start != null)
+                IconButton(
+                  key: const ValueKey('med-start-clear'),
+                  tooltip: context.tr('Clear the start date'),
+                  onPressed: () => setState(() {
+                    _start = null;
+                    _startPicked = true;
+                  }),
+                  icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
+                )
+              else
+                const SizedBox(width: 10),
               Expanded(
                 child: _ongoing
                     ? const SizedBox.shrink()

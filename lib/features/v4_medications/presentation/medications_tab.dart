@@ -345,6 +345,7 @@ class _SettingCard extends StatelessWidget {
         ? [
             _Table(
               items: medicines,
+              together: items,
               options: options,
               canEdit: canEdit,
               actions: actions,
@@ -475,16 +476,23 @@ class _SettingCard extends StatelessWidget {
   }
 }
 
-/// "Stopped 24 Dec 2026 · Not effective".
-String _stoppedText(BuildContext context, Medication m, MedicationOptions o) {
+/// "Stopped 24 Dec 2026 · Not effective"; the day and the reason alone under
+/// a "Stopped" heading.
+String _stoppedText(
+  BuildContext context,
+  Medication m,
+  MedicationOptions o, {
+  bool underHeading = false,
+}) {
   final lang = context.currentLocale?.languageCode ?? 'en';
-  final end = m.endDate;
+  final end = m.endDate == null ? null : context.nlDates().format(m.endDate!);
+  final day = underHeading
+      ? end
+      : end == null
+      ? context.tr('Stopped')
+      : context.tr('Stopped {date}').replaceAll('{date}', end);
   return [
-    end == null
-        ? context.tr('Stopped')
-        : context
-              .tr('Stopped {date}')
-              .replaceAll('{date}', context.nlDates().format(end)),
+    ?day,
     if (m.stopReason != null) o.label('stop_reasons', m.stopReason, lang),
   ].join(' · ');
 }
@@ -665,6 +673,7 @@ class _Row extends StatelessWidget {
 class _Table extends StatelessWidget {
   const _Table({
     required this.items,
+    required this.together,
     required this.options,
     required this.canEdit,
     required this.actions,
@@ -672,6 +681,9 @@ class _Table extends StatelessWidget {
   });
 
   final List<Medication> items;
+
+  /// All of the card, stopped ones too: its tables have the same columns.
+  final List<Medication> together;
   final MedicationOptions options;
   final bool canEdit;
   final _LineActions actions;
@@ -697,7 +709,10 @@ class _Table extends StatelessWidget {
       ('Frequency', (m) => options.label('frequencies', m.frequency, lang)),
       ('Start', (m) => m.startDate == null ? null : f.format(m.startDate!)),
       stopped
-          ? ('Stopped', (m) => _stoppedText(context, m, options))
+          ? (
+              'Stopped',
+              (m) => _stoppedText(context, m, options, underHeading: true),
+            )
           : (
               'End',
               (m) => m.endDate != null
@@ -708,7 +723,7 @@ class _Table extends StatelessWidget {
             ),
       ('Indication', (m) => m.indication),
       ('Adherence', (m) => options.label('adherence', m.adherence, lang)),
-    ].where((c) => items.any((m) => (c.$2(m) ?? '').isNotEmpty)).toList();
+    ].where((c) => together.any((m) => (c.$2(m) ?? '').isNotEmpty)).toList();
     return Table(
       columnWidths: {
         0: const FlexColumnWidth(2.2),
@@ -770,14 +785,21 @@ class _Table extends StatelessWidget {
                         color: c.accent,
                       ),
                     ),
-                    if (m.isActive)
-                      TextButton.icon(
-                        key: ValueKey('med-stop-${m.id}'),
+                    // A stopped row keeps the room, so the columns of the two
+                    // tables stay in line.
+                    Visibility(
+                      visible: m.isActive,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: TextButton.icon(
+                        key: m.isActive ? ValueKey('med-stop-${m.id}') : null,
                         onPressed: () => actions.onStop(m),
                         icon: const Icon(Icons.stop_circle_outlined, size: 18),
                         style: TextButton.styleFrom(foregroundColor: c.danger),
                         label: Text(context.tr('Stop')),
                       ),
+                    ),
                     _LineMenu(medication: m, actions: actions),
                   ],
                 ),
