@@ -1,0 +1,18 @@
+{
+    "value": true,
+    "data": {
+        "id": "upload-91-1",
+        "kind": "upload",
+        "question_id": 145,
+        "reference": "medical_reports/5b1de0c97fa24468_CBC 12 Dec.pdf",
+        "name": "CBC 12 Dec.pdf",
+        "url": "https://api.egyakin.com/api/v3/medical-reports/5b1de0c97fa24468_CBC%2012%20Dec.pdf?expires=1767225600&signature=c04d",
+        "mime": null,
+        "size": null,
+        "created_at": "2026-12-12T07:30:00.000000Z",
+        "created_by": {
+            "id": 101,
+            "name": "Dr. Mona Saleh"
+        }
+    }
+}

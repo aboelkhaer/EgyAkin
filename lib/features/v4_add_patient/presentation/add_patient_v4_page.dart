@@ -1,8 +1,8 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
-import 'package:image_picker/image_picker.dart' as picker;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../app/shared/functions/permission_refused.dart';
 import '../../../exports.dart';
 import '../../v4_centers/data/centers_api.dart';
 import '../../v4_centers/presentation/assistant_banner.dart';
@@ -10,6 +10,8 @@ import '../../v4_centers/presentation/center_picker.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/data/remembered_answers.dart';
 import '../../v4_patient_api/patient_api_models.dart' as v4;
+import '../../v4_patient_file/presentation/consent_photo_sheet.dart'
+    show pickConsentPhoto;
 import '../../v4_research/data/research_me_api.dart';
 import '../../v4_research/presentation/training_page.dart';
 import 'add_patient_v4_cubit.dart';
@@ -191,12 +193,17 @@ class AddPatientV4Page extends StatelessWidget {
           mode: LaunchMode.externalApplication,
         ),
         pickConsentPhoto: () async {
-          final file = await picker.ImagePicker().pickImage(
-            source: picker.ImageSource.camera,
-            imageQuality: 80,
-          );
-          // Keeps the name and type of a photo picked in a browser.
-          return file == null ? null : LocalFiles.fromXFile(file).path;
+          try {
+            return await pickConsentPhoto(context);
+          } catch (_) {
+            if (context.mounted) {
+              showPermissionRefused(
+                context,
+                "Couldn't open your files. Try again.",
+              );
+            }
+            return null;
+          }
         },
         // The server requires the case center: search or request one.
         pickCenter: centersApi != null || sl.isRegistered<CentersApi>()

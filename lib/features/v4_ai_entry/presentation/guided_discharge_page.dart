@@ -4,17 +4,19 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
-import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_files/presentation/file_error_text.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
 import 'ai_draft_review_page.dart' show AiFullPage;
+import 'nothing_found.dart';
 import 'recording_panel.dart';
 
 /// Guided discharge (spec 4.3): the decision and outcome prompts as a
-/// checklist while the doctor records once. Pops the new draft.
+/// checklist while the doctor records once. The doctor ticks what was said;
+/// the time and Stop stay at the foot of the page. Pops the new draft.
 class GuidedDischargePage extends StatefulWidget {
   const GuidedDischargePage({
     super.key,
@@ -43,7 +45,7 @@ class GuidedDischargePage extends StatefulWidget {
 
 void _noTrack(String event, Map<String, Object> props) {}
 
-enum _G { loading, failed, ready, recording, sending, sendFailed }
+enum _G { loading, failed, ready, recording, sending, sendFailed, nothing }
 
 class _GuidedDischargePageState extends State<GuidedDischargePage> {
   _G _state = _G.loading;
@@ -51,7 +53,10 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   final Set<int> _ticked = {};
   File? _audio;
   bool _busy = false;
-  String? _error;
+  Object? _error;
+
+  /// The answer that found nothing, until the doctor decides.
+  AiDraft? _nothing;
 
   @override
   void initState() {
@@ -80,20 +85,30 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
 
   @override
   void dispose() {
+    _dropNothing();
     if (!_busy) unawaited(widget.deleteCopies([?_audio]));
     super.dispose();
   }
 
+  /// A draft with nothing in it is not left behind on the server.
+  void _dropNothing() {
+    final draft = _nothing;
+    _nothing = null;
+    if (draft == null) return;
+    unawaited(
+      widget.api.discard(widget.patientId, draft.id).catchError((_) {}),
+    );
+  }
+
   Future<void> _send(File audio) async {
+    _dropNothing();
     final previous = _audio;
     if (previous != null && previous.path != audio.path) {
       unawaited(widget.deleteCopies([previous]));
     }
     _audio = audio;
     _busy = true;
-    // No partial transcript yet: every prompt is ticked at the end.
     setState(() {
-      _ticked.addAll(List.generate(_prompts.length, (i) => i));
       _state = _G.sending;
       _error = null;
     });
@@ -114,13 +129,20 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
           language: context.currentLocale?.languageCode,
         ),
       );
+      if (mounted && draft.foundNothing) {
+        setState(() {
+          _nothing = draft;
+          _state = _G.nothing;
+        });
+        return;
+      }
       await store.write(widget.patientId, draft.id);
       if (mounted) Navigator.of(context).pop(draft);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _state = _G.sendFailed;
-        _error = centersErrorText(context, e);
+        _error = e;
       });
     } finally {
       _busy = false;
@@ -128,51 +150,20 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
     }
   }
 
+  void _record() {
+    _dropNothing();
+    setState(() {
+      _error = null;
+      _state = _G.recording;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    final lang = context.currentLocale?.languageCode ?? 'en';
-    final checklist = NLCard(
-      key: const ValueKey('guided-checklist'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.tr('Say these in one recording'),
-            style: type.label.copyWith(color: c.text),
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < _prompts.length; i++)
-            Padding(
-              key: ValueKey('guided-prompt-$i'),
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Icon(
-                    _ticked.contains(i)
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 20,
-                    color: _ticked.contains(i) ? c.success : c.muted,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _prompts[i].textFor(lang),
-                      style: type.body.copyWith(color: c.text),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-    final Widget body = switch (_state) {
+    final body = switch (_state) {
       _G.loading => const Center(child: CircularProgressIndicator()),
-      _G.failed => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      _G.failed => ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           NLNotice(
             key: const ValueKey('guided-failed'),
@@ -188,69 +179,199 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
           ),
         ],
       ),
-      _G.ready => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      _G.nothing => ListView(
+        key: const ValueKey('guided-nothing'),
+        padding: const EdgeInsets.all(16),
         children: [
-          if (_prompts.isNotEmpty) checklist,
-          const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('guided-start'),
-            icon: Icons.mic_none_rounded,
-            label: context.tr('Start recording'),
-            arrow: false,
-            onPressed: () => setState(() => _state = _G.recording),
+          NothingFound(
+            draft: _nothing!,
+            canKeepFiles: false,
+            onKeepFiles: () {},
+            onSendAgain: () => _send(_audio!),
+            onChange: _record,
+            changeLabel: 'Record again',
+            changeIcon: Icons.mic_none_rounded,
           ),
         ],
       ),
-      _G.recording => Column(
+      _ => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_prompts.isNotEmpty) checklist,
-          const SizedBox(height: 16),
-          RecordingPanel(recorder: widget.recorder, onDone: _send),
-        ],
-      ),
-      _G.sending => Column(
-        key: const ValueKey('guided-sending'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_prompts.isNotEmpty) checklist,
-          const SizedBox(height: 16),
-          LinearProgressIndicator(
-            color: c.accent,
-            backgroundColor: c.segmentTrack,
+          Expanded(
+            child: ListView(
+              key: const ValueKey('guided-checklist'),
+              padding: const EdgeInsets.all(16),
+              children: _checklist(context),
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            context.tr('The AI is reading…'),
-            style: type.label.copyWith(color: c.text),
-          ),
-        ],
-      ),
-      _G.sendFailed => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          NLNotice(
-            key: const ValueKey('guided-send-failed'),
-            kind: NLNoticeKind.warning,
-            text:
-                _error ??
-                context.tr("Couldn't read this. Nothing was changed."),
-          ),
-          const SizedBox(height: 12),
-          NLPrimaryButton(
-            key: const ValueKey('guided-send-retry'),
-            icon: Icons.refresh_rounded,
-            label: context.tr('Try again'),
-            onPressed: _audio == null ? null : () => _send(_audio!),
-          ),
+          _foot(context),
         ],
       ),
     };
     return AiFullPage(
       title: context.tr('Guided discharge'),
       desktopMaxWidth: ContentWidth.reading,
-      child: ListView(padding: const EdgeInsets.all(16), children: [body]),
+      child: body,
+    );
+  }
+
+  /// The points, one card for each section of the form.
+  List<Widget> _checklist(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    if (_prompts.isEmpty) return const [];
+    final groups = <String?, List<int>>{};
+    for (final (i, p) in _prompts.indexed) {
+      groups.putIfAbsent(p.sectionId, () => []).add(i);
+    }
+    return [
+      Text(
+        context.tr('Say these in one recording'),
+        style: type.label.copyWith(color: c.text),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        context.tr('Tap a point once you have said it.'),
+        style: type.small.copyWith(color: c.muted),
+      ),
+      for (final MapEntry(key: id, value: points) in groups.entries) ...[
+        const SizedBox(height: 12),
+        NLCard(
+          key: ValueKey('guided-section-${id ?? 'medicines'}'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        _prompts[points.first].section ??
+                            context.tr(id == null ? 'Medicines' : 'Section'),
+                        style: type.label.copyWith(color: c.text),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${points.where(_ticked.contains).length}/${points.length}',
+                    textDirection: TextDirection.ltr,
+                    style: type.small.copyWith(color: c.muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              for (final i in points) _point(context, i),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+
+  Widget _point(BuildContext context, int i) {
+    final c = context.nl;
+    final on = _ticked.contains(i);
+    final lang = context.currentLocale?.languageCode ?? 'en';
+    return Semantics(
+      checked: on,
+      child: InkWell(
+        key: ValueKey('guided-prompt-$i'),
+        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        onTap: () => setState(() => on ? _ticked.remove(i) : _ticked.add(i)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              Icon(
+                on
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: on ? c.success : c.muted,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _prompts[i].textFor(lang),
+                  style: context.nlType.body.copyWith(color: c.text),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Start, then the time and Stop, then what happens to the recording:
+  /// always in sight, however long the list is.
+  Widget _foot(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Container(
+      key: const ValueKey('guided-foot'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.hairline)),
+      ),
+      child: switch (_state) {
+        _G.recording => RecordingPanel(
+          recorder: widget.recorder,
+          onDone: _send,
+          bar: true,
+        ),
+        _G.sending => Column(
+          key: const ValueKey('guided-sending'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LinearProgressIndicator(
+              color: c.accent,
+              backgroundColor: c.segmentTrack,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              context.tr('The AI is reading…'),
+              style: type.label.copyWith(color: c.text),
+            ),
+          ],
+        ),
+        _G.sendFailed => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NLNotice(
+              key: const ValueKey('guided-send-failed'),
+              kind: NLNoticeKind.warning,
+              text: fileErrorText(context, _error ?? ''),
+            ),
+            const SizedBox(height: 12),
+            NLPrimaryButton(
+              key: const ValueKey('guided-send-retry'),
+              icon: Icons.refresh_rounded,
+              label: context.tr('Send it again'),
+              onPressed: _audio == null ? null : () => _send(_audio!),
+            ),
+            const SizedBox(height: 8),
+            NLSecondaryButton(
+              key: const ValueKey('guided-record-again'),
+              icon: Icons.mic_none_rounded,
+              label: context.tr('Record again'),
+              onPressed: _record,
+            ),
+          ],
+        ),
+        _ => NLPrimaryButton(
+          key: const ValueKey('guided-start'),
+          icon: Icons.mic_none_rounded,
+          label: context.tr('Start recording'),
+          arrow: false,
+          onPressed: _record,
+        ),
+      },
     );
   }
 }

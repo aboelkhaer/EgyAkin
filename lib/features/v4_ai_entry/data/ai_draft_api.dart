@@ -127,7 +127,7 @@ class DioAiDraftApi implements AiDraftApi {
     }
     // The server takes photos as images[] and PDFs as files[].
     for (final f in input.files) {
-      final pdf = f.path.toLowerCase().endsWith('.pdf');
+      final pdf = LocalFiles.isPdf(f);
       form.files.add(
         MapEntry(pdf ? 'files[]' : 'images[]', await LocalFiles.toMultipart(f)),
       );

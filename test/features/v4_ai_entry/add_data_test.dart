@@ -10,6 +10,7 @@ import 'package:egy_akin/features/v4_ai_entry/domain/ai_draft.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/guided_discharge_page.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _fixture() =>
@@ -20,6 +21,13 @@ class _Api implements AiDraftApi {
   final inputs = <AiDraftInput>[];
   final calls = <String>[];
   bool fail = false;
+
+  /// Thrown by [create] instead.
+  Object? refusal;
+
+  /// Answered by [create] instead of the fixture.
+  AiDraft? answer;
+  AiDraftDecision? applied;
   Completer<void>? hold;
   List<GuidedPrompt> prompts = GuidedPrompt.listFromResponse({
     'data': [
@@ -38,6 +46,8 @@ class _Api implements AiDraftApi {
     onSendProgress?.call(5, 10);
     if (hold != null) await hold!.future;
     if (fail) throw Exception('x');
+    if (refusal case final refusal?) throw refusal;
+    if (answer case final answer?) return answer;
     return AiDraft.fromResponse(_fixture());
   }
 
@@ -54,6 +64,7 @@ class _Api implements AiDraftApi {
     AiDraftDecision d,
   ) async {
     calls.add('apply $draftId');
+    applied = d;
     return AiApplyResult.unknown;
   }
 
@@ -109,6 +120,25 @@ class _Picker implements AiFilePicker {
     for (var i = 0; i < count; i++) File('report$i.pdf'),
   ];
 }
+
+/// The server read it and found nothing for the form.
+AiDraft _nothing(
+  String inputType, {
+  String? heard,
+  List<String> files = const [],
+}) => AiDraft.fromResponse({
+  'data': {
+    'id': 90,
+    'status': 'ready',
+    'input_type': inputType,
+    'transcript': heard,
+    'sections': const [],
+    'medications': const [],
+    'files': [
+      for (final f in files) {'id': f, 'name': '$f.jpg'},
+    ],
+  },
+});
 
 class _Look {
   const _Look(this.width, {this.dark = false, this.rtl = false});
@@ -248,7 +278,12 @@ void main() {
     expect(find.byKey(const ValueKey('add-data-files-step')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('add-data-more')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('add-data-too-many')), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-data-left-out')), findsOneWidget);
+    // Which ones, not only how many.
+    // Once chosen the first time, once left out the second.
+    expect(find.text('report1.pdf'), findsNWidgets(2));
+    expect(find.text('report7.pdf'), findsNWidgets(2));
+    expect(find.text('Up to 10 files at a time.'), findsNWidgets(6));
     expect(find.byKey(const ValueKey('add-data-file-9')), findsOneWidget);
     expect(find.byKey(const ValueKey('add-data-more')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('add-data-remove-0')));
@@ -410,7 +445,7 @@ void main() {
     expect(find.text('Allow the microphone to record.'), findsOneWidget);
   });
 
-  testWidgets('guided discharge: checklist, ticks at the end, review', (
+  testWidgets('guided discharge: checklist, Stop in sight, review', (
     tester,
   ) async {
     final api = _Api();
@@ -438,10 +473,22 @@ void main() {
     expect(api.calls, ['guided 7']);
     expect(find.text('Was the patient dialysed?'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+    // One card for each section, and the doctor ticks.
+    expect(find.byKey(const ValueKey('guided-section-50')), findsOneWidget);
+    expect(find.byKey(const ValueKey('guided-section-51')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('guided-start')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('guided-prompt-0')));
+    await tester.pump();
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
     expect(find.byKey(const ValueKey('recording-panel')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('recording-stop')));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('guided-foot')),
+        matching: find.byKey(const ValueKey('recording-stop')),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('recording-stop')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('guided-send-failed')), findsNothing);
@@ -449,7 +496,7 @@ void main() {
     final input = api.inputs.single;
     expect(input.inputType, 'guided');
     expect(input.sectionIds, ['50', '51']);
-    expect(events['guided_discharge_used'], {'questions_ticked': 2});
+    expect(events['guided_discharge_used'], {'questions_ticked': 1});
     expect(find.byKey(const ValueKey('ai-section-31')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('ai-accept-section-31')));
@@ -459,6 +506,237 @@ void main() {
     expect(api.calls, contains('apply 12'));
     expect(applied, isTrue);
     expect(store.ids, isEmpty);
+  });
+
+  testWidgets('guided discharge goes to the admission chosen in the sheet', (
+    tester,
+  ) async {
+    final api = _Api();
+    final entry = AiEntry(
+      api: api,
+      patientId: '45',
+      episodes: const [(id: '7', name: 'AKI'), (id: '8', name: 'CKD')],
+      episodeId: '7',
+      store: MemoryPendingAiDraftStore(),
+      recorder: _Recorder.new,
+      picker: _Picker(),
+    );
+    await _pump(tester, _Opener((context) => entry.addData(context)));
+    await tester.tap(find.byKey(const ValueKey('open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-episode')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CKD').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-guided')));
+    await tester.pumpAndSettle();
+    expect(api.calls, ['guided 8']);
+  });
+
+  testWidgets('guided discharge that found nothing keeps the recording', (
+    tester,
+  ) async {
+    final api = _Api()..answer = _nothing('guided', heard: 'He went home.');
+    final store = MemoryPendingAiDraftStore();
+    final deleted = <String>[];
+    await _pump(
+      tester,
+      GuidedDischargePage(
+        api: api,
+        patientId: '45',
+        recorder: _Recorder.new,
+        store: store,
+        deleteCopies: (files) async => deleted.addAll(files.map((f) => f.path)),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('guided-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-stop')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guided-nothing')), findsOneWidget);
+    expect(find.text('He went home.'), findsOneWidget);
+    // No "waiting for your review" for a draft with nothing in it.
+    expect(store.ids, isEmpty);
+    expect(deleted, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('ai-nothing-again')));
+    await tester.pumpAndSettle();
+    expect(api.inputs, hasLength(2));
+    expect(api.inputs.last.audio?.path, 'voice.m4a');
+    expect(api.calls.where((c) => c == 'discard 90'), hasLength(1));
+
+    await tester.tap(find.byKey(const ValueKey('ai-nothing-change')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('recording-stop')), findsOneWidget);
+  });
+
+  testWidgets('a photo with nothing to read can still be kept', (tester) async {
+    final api = _Api()..answer = _nothing('images', files: ['f1']);
+    final store = MemoryPendingAiDraftStore();
+    bool? changed;
+    final entry = AiEntry(
+      api: api,
+      patientId: '45',
+      store: store,
+      recorder: _Recorder.new,
+      picker: _Picker(),
+    );
+    await _pump(
+      tester,
+      _Opener(
+        (context) async => changed = await entry.addData(
+          context,
+          option: AddDataOption.photos,
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('open')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-send')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-nothing-found')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('ai-keep-files')));
+    await tester.pumpAndSettle();
+    expect(api.applied?.files, {'f1'});
+    expect(api.applied?.accepted, isEmpty);
+    // Kept, so not thrown away, and the file reads again.
+    expect(api.calls, ['apply 90']);
+    expect(changed, isTrue);
+    expect(store.ids, isEmpty);
+  });
+
+  testWidgets('closing after nothing was found leaves no draft behind', (
+    tester,
+  ) async {
+    final api = _Api()..answer = _nothing('images', files: ['f1']);
+    await _pump(
+      tester,
+      Scaffold(
+        body: AddDataSheet(
+          api: api,
+          patientId: '45',
+          option: AddDataOption.photos,
+          store: MemoryPendingAiDraftStore(),
+          recorder: _Recorder.new,
+          picker: _Picker(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-send')));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    expect(api.calls, ['discard 90']);
+  });
+
+  testWidgets("the server's reason is shown, and the files stay chosen", (
+    tester,
+  ) async {
+    final api = _Api()
+      ..refusal = const PatientApiException(
+        PatientApiFailure.invalid,
+        message: 'The page is not clear enough.',
+      );
+    await _pump(
+      tester,
+      Scaffold(
+        body: AddDataSheet(
+          api: api,
+          patientId: '45',
+          option: AddDataOption.photos,
+          store: MemoryPendingAiDraftStore(),
+          recorder: _Recorder.new,
+          picker: _Picker(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('The page is not clear enough.'), findsOneWidget);
+    // The same files would be refused again.
+    expect(find.byKey(const ValueKey('add-data-retry')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('add-data-change')));
+    await tester.pumpAndSettle();
+    expect(find.text('photo0.jpg'), findsOneWidget);
+    expect(find.text('photo1.jpg'), findsOneWidget);
+
+    // The options, and back to the files again.
+    await tester.tap(find.byKey(const ValueKey('add-data-back')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add-data-chosen')));
+    await tester.pumpAndSettle();
+    expect(find.text('photo1.jpg'), findsOneWidget);
+  });
+
+  testWidgets('a note over the limit says so and is not sent', (tester) async {
+    final api = _Api();
+    await _pump(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: SizedBox(
+            height: 1200,
+            child: AddDataSheet(
+              api: api,
+              patientId: '45',
+              option: AddDataOption.paste,
+              store: MemoryPendingAiDraftStore(),
+              recorder: _Recorder.new,
+              picker: _Picker(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('add-data-text')),
+      'a' * (kAiMaxNote + 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-data-too-long')), findsOneWidget);
+    final send = find.byKey(const ValueKey('add-data-send'));
+    expect(tester.widget<NLPrimaryButton>(send).enabled, isFalse);
+    await tester.enterText(
+      find.byKey(const ValueKey('add-data-text')),
+      'a' * kAiMaxNote,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add-data-too-long')), findsNothing);
+    expect(tester.widget<NLPrimaryButton>(send).enabled, isTrue);
+  });
+
+  testWidgets('one section: only its ids, its own admission, no guided', (
+    tester,
+  ) async {
+    final api = _Api();
+    final entry = AiEntry(
+      api: api,
+      patientId: '45',
+      episodes: const [(id: '7', name: 'AKI'), (id: '8', name: 'CKD')],
+      episodeId: '7',
+      store: MemoryPendingAiDraftStore(),
+      recorder: _Recorder.new,
+      picker: _Picker(),
+    );
+    await _pump(
+      tester,
+      _Opener(
+        (context) =>
+            entry.addData(context, sectionIds: ['31', '32'], episodeId: '8'),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('open')));
+    await tester.pumpAndSettle();
+    expect(find.text('AI fills this section only.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-data-episode')), findsNothing);
+    expect(find.byKey(const ValueKey('add-data-guided')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('add-data-record-option')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recording-stop')));
+    await tester.pumpAndSettle();
+    expect(api.inputs.single.sectionIds, ['31', '32']);
+    expect(api.inputs.single.episodeId, '8');
   });
 
   testWidgets('pending draft banner reopens the kept draft', (tester) async {

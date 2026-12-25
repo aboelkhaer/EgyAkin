@@ -290,11 +290,20 @@ class PatientFileItem {
     this.size,
     this.createdAt,
     this.createdBy,
+    this.questionId,
+    this.reference,
   });
 
   final String id;
   final String name;
+
+  /// Empty for who may add a file but not open it (an assistant).
   final String url;
+
+  /// The "files" question it answers, and how that answer names it; null
+  /// for a report.
+  final String? questionId;
+  final String? reference;
   final PatientFileKind kind;
   final String? mime;
   final int? size;
@@ -304,19 +313,28 @@ class PatientFileItem {
   bool get isPdf =>
       mime == 'application/pdf' || name.toLowerCase().endsWith('.pdf');
 
-  bool get isImage => mime?.startsWith('image/') ?? false;
+  bool get isImage =>
+      mime?.startsWith('image/') ??
+      RegExp(r'\.(jpe?g|png|webp)$').hasMatch(name.toLowerCase());
+
+  /// The doctor's name for a stored file, without the code the server puts
+  /// in front of it.
+  static String nameOf(String reference) =>
+      reference.split('/').last.replaceFirst(RegExp('^[0-9a-f]{16}_(?=.)'), '');
 
   static PatientFileItem? fromJson(dynamic raw) {
     if (raw is! Map) return null;
     final id = _str(raw['id']);
     final name = _str(raw['name']);
     final url = _str(raw['url']);
-    if (id == null || name == null || url == null) return null;
+    if (id == null || name == null) return null;
     final by = raw['created_by'];
     return PatientFileItem(
       id: id,
       name: name,
-      url: url,
+      url: url ?? '',
+      questionId: _str(raw['question_id']),
+      reference: _str(raw['reference']),
       kind: switch (raw['kind']) {
         'upload' => PatientFileKind.upload,
         'report' => PatientFileKind.report,
@@ -329,6 +347,9 @@ class PatientFileItem {
     );
   }
 
-  static List<PatientFileItem> listFromResponse(dynamic body) =>
-      _list(body is Map ? body['data'] : null, fromJson);
+  /// The files that can be opened.
+  static List<PatientFileItem> listFromResponse(dynamic body) => [
+    for (final f in _list(body is Map ? body['data'] : null, fromJson))
+      if (f.url.isNotEmpty) f,
+  ];
 }

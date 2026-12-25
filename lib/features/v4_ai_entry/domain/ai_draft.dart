@@ -458,6 +458,16 @@ class AiDraft {
       medications.isEmpty &&
       items.every((i) => i.state == AiItemState.duplicate);
 
+  /// Read to the end, and there is nothing to review: not even a value the
+  /// file already has.
+  bool get foundNothing =>
+      status == AiDraftStatus.ready && medications.isEmpty && items.isEmpty;
+
+  /// The photos and PDFs the doctor asked to keep on the patient.
+  Set<String> get keptFiles => {for (final f in files) ?f.id};
+
+  bool get isSpoken => inputType == 'audio' || inputType == 'guided';
+
   bool expiredAt(DateTime now) => expiresAt != null && !expiresAt!.isAfter(now);
 
   static AiDraft fromResponse(dynamic body) {
@@ -651,12 +661,16 @@ class GuidedPrompt {
     this.promptAr,
     this.questionId,
     this.sectionId,
+    this.section,
   });
 
   final String prompt;
   final String? promptAr;
   final String? questionId;
   final String? sectionId;
+
+  /// The section's name; null for the medicines.
+  final String? section;
 
   String textFor(String lang) =>
       lang == 'ar' && promptAr != null ? promptAr! : prompt;
@@ -678,6 +692,7 @@ class GuidedPrompt {
                     prompt: _str(p['prompt'])!,
                     questionId: _str(p['question_id']),
                     sectionId: _str(s['section_id']),
+                    section: _str(s['section']),
                   ),
         if (meds != null) GuidedPrompt(prompt: meds),
       ];

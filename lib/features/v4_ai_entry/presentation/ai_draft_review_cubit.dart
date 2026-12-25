@@ -62,6 +62,10 @@ class AiReviewState {
 
   int get acceptedCount => accepted.length + medications.length;
 
+  /// The photos and files can stay on the patient with no value accepted.
+  bool get canApply =>
+      acceptedCount > 0 || (draft?.keptFiles.isNotEmpty ?? false);
+
   AiReviewState copyWith({
     AiReviewPhase? phase,
     AiDraft? draft,
@@ -158,6 +162,8 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
       emit(state.copyWith(phase: AiReviewPhase.expired, draft: d));
       return;
     }
+    // Nothing in it to come back for: the file stops asking for a review.
+    if (d.isEmpty && d.keptFiles.isEmpty) unawaited(_store.clear(patientId));
     emit(state.copyWith(phase: AiReviewPhase.ready, draft: d));
   }
 
@@ -261,7 +267,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
   /// Writes what was accepted; false when it failed (nothing changed).
   Future<bool> apply() async {
     final d = state.draft;
-    if (d == null || state.applying || state.acceptedCount == 0) return false;
+    if (d == null || state.applying || !state.canApply) return false;
     emit(state.copyWith(applying: true, problem: AiReviewProblem.none));
     final accepted = {...state.accepted};
     final decision = AiDraftDecision(
@@ -281,7 +287,7 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
           if (i.state == AiItemState.conflict && accepted.contains(i.id)) i.id,
       },
       // The files were sent to be kept (save_files); keep them all.
-      files: {for (final f in d.files) ?f.id},
+      files: d.keptFiles,
     );
     try {
       final result = await _api.apply(patientId, d.id, decision);

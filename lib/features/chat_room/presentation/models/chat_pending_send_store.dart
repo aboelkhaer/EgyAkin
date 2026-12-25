@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/utilities/local_files.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -437,7 +438,7 @@ class ChatPendingSendEntry {
         (f) => ChatAttachmentItem(
           localFile: f,
           type: 'file',
-          originalName: f.path.split(RegExp(r'[\\/]')).last,
+          originalName: LocalFiles.name(f),
         ),
       ),
     ];

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_events/domain/event_record.dart';
+import '../../v4_files/presentation/report_files_controller.dart';
 import '../../v4_lookup/dictionary_lookup.dart' show rememberDictionaryItem;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart'
@@ -201,6 +202,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.saveReading,
     this.readingsApi,
     this.askReopen,
+    this.reportFiles,
   }) : _loadForm = loadForm,
        _saveAnswers = saveAnswers,
        _track = track,
@@ -230,6 +232,17 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   /// A saved reading was corrected or deleted.
   Future<void> readingsChanged() async {
+    onSaved?.call(const AnswersSaveResult());
+    await _refreshForms();
+  }
+
+  /// Adds and removes the files of a "files" question; null only counts them.
+  final ReportFilesController? reportFiles;
+
+  /// Files were added to or removed from this question on the server.
+  Future<void> reportFilesChanged(String episodeId, String questionId) async {
+    if (isClosed) return;
+    discard(episodeId, [questionId]);
     onSaved?.call(const AnswersSaveResult());
     await _refreshForms();
   }

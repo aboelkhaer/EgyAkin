@@ -194,6 +194,14 @@
             "provisional": true
         },
         {
+            "file": "patient-file-added.json",
+            "method": "POST",
+            "path": "/api/v4/patients/{id}/files",
+            "status": 201,
+            "built_by": "UX-6",
+            "provisional": false
+        },
+        {
             "file": "patient-journey.json",
             "method": "GET",
             "path": "/api/v4/patients/{id}/journey",

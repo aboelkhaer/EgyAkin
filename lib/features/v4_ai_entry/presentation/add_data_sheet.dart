@@ -4,12 +4,18 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
-import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_centers/presentation/widgets/choice_row.dart'
+    show showCentersSheet;
+import '../../v4_files/domain/report_file_check.dart';
+import '../../v4_files/presentation/file_error_text.dart';
+import '../../v4_files/presentation/file_thumb.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
+import 'nothing_found.dart';
 import 'recording_panel.dart';
 
 enum AddDataOption { paste, record, photos, files }
@@ -18,6 +24,9 @@ enum AddDataOption { paste, record, photos, files }
 typedef AiEpisodeChoice = ({String id, String name});
 
 const int kAiMaxFiles = 10;
+
+/// The longest note the server takes, in letters.
+const int kAiMaxNote = 30000;
 
 /// Opens the Add data sheet (spec 4.1). Returns the new draft once the AI
 /// answered, or null when the doctor left or it failed.
@@ -33,7 +42,8 @@ Future<AiDraft?> showAddDataSheet(
   AiRecorder Function()? recorder,
   AiFilePicker? picker,
   AiTrack track = _noTrack,
-  VoidCallback? onGuided,
+  ValueChanged<String?>? onGuided,
+  VoidCallback? onKept,
 }) => showCentersSheet<AiDraft>(
   context,
   titleBesideClose: true,
@@ -49,12 +59,13 @@ Future<AiDraft?> showAddDataSheet(
     picker: picker ?? const PluginAiFilePicker(),
     track: track,
     onGuided: onGuided,
+    onKept: onKept,
   ),
 );
 
 void _noTrack(String event, Map<String, Object> props) {}
 
-enum _Step { menu, paste, record, files, sending, failed }
+enum _Step { menu, paste, record, files, sending, failed, nothing }
 
 class AddDataSheet extends StatefulWidget {
   const AddDataSheet({
@@ -70,6 +81,7 @@ class AddDataSheet extends StatefulWidget {
     this.sectionIds = const [],
     this.track = _noTrack,
     this.onGuided,
+    this.onKept,
     this.deleteCopies = deleteTempCopies,
   });
 
@@ -88,8 +100,11 @@ class AddDataSheet extends StatefulWidget {
   final AiFilePicker picker;
   final AiTrack track;
 
-  /// Guided discharge (4.3); null hides the link.
-  final VoidCallback? onGuided;
+  /// Guided discharge (4.3) for the episode chosen here; null hides the link.
+  final ValueChanged<String?>? onGuided;
+
+  /// Nothing was found and only the photos and files were kept.
+  final VoidCallback? onKept;
   final Future<void> Function(Iterable<File> files) deleteCopies;
 
   @override
@@ -104,10 +119,17 @@ class _AddDataSheetState extends State<AddDataSheet> {
   bool _saveFiles = true;
   final _text = TextEditingController();
   final List<File> _files = [];
-  bool _tooMany = false;
+  final Map<String, int> _sizes = {};
+
+  /// Chosen files that are not going, each with the reason.
+  final List<({String name, String reason})> _leftOut = [];
   double? _progress;
-  String? _error;
+  Object? _error;
   AiDraftInput? _last;
+
+  /// The answer that found nothing, until the doctor decides.
+  AiDraft? _nothing;
+  bool _keeping = false;
 
   /// Recordings and picked copies of this sheet, for the clean-up.
   final Set<File> _copies = {};
@@ -133,6 +155,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   @override
   void dispose() {
+    _dropNothing();
     _dropCopies();
     _text.dispose();
     super.dispose();
@@ -159,17 +182,73 @@ class _AddDataSheetState extends State<AddDataSheet> {
       picked = const [];
     }
     _copies.addAll(picked);
+    final checked = [
+      for (final f in picked)
+        (
+          file: f,
+          problem: await checkReportFile(f),
+          size: await reportFileSize(f),
+        ),
+    ];
     if (!mounted) return _dropCopies();
     setState(() {
-      final room = kAiMaxFiles - _files.length;
-      _tooMany = picked.length > room;
-      _files.addAll(picked.take(room < 0 ? 0 : room));
-      if (_files.isNotEmpty) _step = _Step.files;
+      if (picked.isNotEmpty) _leftOut.clear();
+      for (final (:file, :problem, :size) in checked) {
+        final reason =
+            problem?.message ??
+            (_files.length >= kAiMaxFiles ? 'Up to 10 files at a time.' : null);
+        if (reason != null) {
+          _leftOut.add((name: LocalFiles.name(file), reason: reason));
+          continue;
+        }
+        _files.add(file);
+        if (size != null) _sizes[file.path] = size;
+      }
+      if (_files.isNotEmpty || _leftOut.isNotEmpty) _step = _Step.files;
     });
+  }
+
+  /// A draft with nothing in it is not left behind on the server.
+  void _dropNothing() {
+    final draft = _nothing;
+    _nothing = null;
+    if (draft == null) return;
+    unawaited(
+      widget.api.discard(widget.patientId, draft.id).catchError((_) {}),
+    );
+  }
+
+  Future<void> _keepFiles() async {
+    final draft = _nothing;
+    if (draft == null) return;
+    setState(() {
+      _keeping = true;
+      _error = null;
+    });
+    // The draft is closed by this, whether or not the sheet stays open.
+    _nothing = null;
+    try {
+      await widget.api.apply(
+        widget.patientId,
+        draft.id,
+        AiDraftDecision(files: draft.keptFiles),
+      );
+      if (!mounted) return;
+      widget.onKept?.call();
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _nothing = draft;
+        _keeping = false;
+        _error = e;
+      });
+    }
   }
 
   Future<void> _send(AiDraftInput input) async {
     _last = input;
+    _dropNothing();
     _copies.addAll([?input.audio, ...input.files]);
     _busy = true;
     setState(() {
@@ -193,13 +272,21 @@ class _AddDataSheetState extends State<AddDataSheet> {
           if (mounted && total > 0) setState(() => _progress = sent / total);
         },
       );
+      if (mounted && draft.foundNothing) {
+        setState(() {
+          _nothing = draft;
+          _keeping = false;
+          _step = _Step.nothing;
+        });
+        return;
+      }
       await store.write(patientId, draft.id);
       if (mounted) Navigator.of(context).pop(draft);
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _step = _Step.failed;
-        _error = centersErrorText(context, e);
+        _error = e;
       });
     } finally {
       _busy = false;
@@ -232,15 +319,32 @@ class _AddDataSheetState extends State<AddDataSheet> {
       ),
       _Step.files => _filesStep(context),
       _Step.sending => _sending(context),
+      _Step.nothing => NothingFound(
+        draft: _nothing ?? const AiDraft(id: ''),
+        canKeepFiles: _keeping || (_nothing?.keptFiles.isNotEmpty ?? false),
+        keeping: _keeping,
+        error: _error == null ? null : fileErrorText(context, _error!),
+        onKeepFiles: _keepFiles,
+        onSendAgain: () => _send(_last!),
+        onChange: _change,
+        changeLabel: switch (_origin) {
+          _Step.record => 'Record again',
+          _Step.files => 'Change the files',
+          _ => 'Change the note',
+        },
+        changeIcon: switch (_origin) {
+          _Step.record => Icons.mic_none_rounded,
+          _Step.files => Icons.attach_file_rounded,
+          _ => Icons.edit_outlined,
+        },
+      ),
       _Step.failed => Column(
         key: const ValueKey('add-data-failed'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NLNotice(
             kind: NLNoticeKind.warning,
-            text:
-                _error ??
-                context.tr("Couldn't read this. Nothing was changed."),
+            text: fileErrorText(context, _error ?? ''),
           ),
           const SizedBox(height: 4),
           Text(
@@ -248,12 +352,20 @@ class _AddDataSheetState extends State<AddDataSheet> {
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('add-data-retry'),
-            icon: Icons.refresh_rounded,
-            label: context.tr('Try again'),
-            onPressed: _last == null ? null : () => _send(_last!),
-          ),
+          if (_canRetry)
+            NLPrimaryButton(
+              key: const ValueKey('add-data-retry'),
+              icon: Icons.refresh_rounded,
+              label: context.tr('Try again'),
+              onPressed: _last == null ? null : () => _send(_last!),
+            )
+          else
+            NLSecondaryButton(
+              key: const ValueKey('add-data-change'),
+              icon: Icons.arrow_back_rounded,
+              label: context.tr('Go back'),
+              onPressed: _change,
+            ),
         ],
       ),
     };
@@ -262,7 +374,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
     final pinned = context.isDesktopLayout;
     final heading = Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: _Heading(back: _back),
+      child: _Heading(back: _back, oneSection: widget.sectionIds.isNotEmpty),
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -370,8 +482,19 @@ class _AddDataSheetState extends State<AddDataSheet> {
             hint: context.tr('A list of points to cover while you record'),
             onTap: () {
               Navigator.of(context).pop();
-              widget.onGuided!();
+              widget.onGuided!(_episodeId);
             },
+          ),
+        ],
+        if (_files.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _OptionCard(
+            key: const ValueKey('add-data-chosen'),
+            wide: true,
+            icon: Icons.folder_open_rounded,
+            title: context.tr('Your chosen files'),
+            hint: context.tr('{n} files').replaceAll('{n}', '${_files.length}'),
+            onTap: () => setState(() => _step = _Step.files),
           ),
         ],
         const SizedBox(height: 12),
@@ -396,12 +519,39 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   /// Back to the options from one that has not been sent; null hides it.
   VoidCallback? get _back => switch (_step) {
-    _Step.paste || _Step.files || _Step.failed => () => setState(() {
-      _files.clear();
-      _tooMany = false;
+    _Step.paste || _Step.files => () => setState(() {
+      _leftOut.clear();
       _step = _Step.menu;
     }),
+    _Step.failed => _change,
     _ => null,
+  };
+
+  /// Where the last thing sent was put together.
+  _Step get _origin => switch (_last) {
+    AiDraftInput(audio: _?) => _Step.record,
+    AiDraftInput(:final files) when files.isNotEmpty => _Step.files,
+    _ => _Step.paste,
+  };
+
+  /// Back to it, with the note and the files as they were.
+  void _change() {
+    final failed = _step == _Step.failed;
+    _dropNothing();
+    setState(() {
+      _error = null;
+      // The microphone starts by itself, so after a failure it waits.
+      _step = failed && _origin == _Step.record ? _Step.menu : _origin;
+    });
+  }
+
+  /// Sending the same again can't help when the server refused it.
+  bool get _canRetry => switch (_error) {
+    PatientApiException(code: PatientApiException.tooLarge) => false,
+    PatientApiException(:final failure) =>
+      failure != PatientApiFailure.invalid &&
+          failure != PatientApiFailure.forbidden,
+    _ => true,
   };
 
   Widget _saveSwitch(BuildContext context) {
@@ -428,6 +578,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
   Widget _paste(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final tooLong = _text.text.trim().length > kAiMaxNote;
     return Column(
       key: const ValueKey('add-data-paste-step'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,13 +601,22 @@ class _AddDataSheetState extends State<AddDataSheet> {
             ),
           ),
         ),
+        if (tooLong)
+          Padding(
+            key: const ValueKey('add-data-too-long'),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.tr('The note is too long. 30,000 letters at most.'),
+              style: type.small.copyWith(color: c.danger),
+            ),
+          ),
         const SizedBox(height: 16),
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
           icon: Icons.auto_awesome_rounded,
           label: context.tr('Read with AI'),
           missing: [if (_text.text.trim().isEmpty) context.tr('Note')],
-          onPressed: () => _send(_input(text: _text.text)),
+          onPressed: tooLong ? null : () => _send(_input(text: _text.text)),
         ),
       ],
     );
@@ -470,38 +630,51 @@ class _AddDataSheetState extends State<AddDataSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < _files.length; i++)
-          Row(
+          Padding(
             key: ValueKey('add-data-file-$i'),
-            children: [
-              Icon(Icons.insert_drive_file_outlined, color: c.muted, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  LocalFiles.name(_files[i]),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.body.copyWith(color: c.text),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                FileThumb(_files[i]),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NLOwnText(
+                        LocalFiles.name(_files[i]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.body.copyWith(color: c.text),
+                      ),
+                      if (_sizes[_files[i].path] case final size?)
+                        Text(
+                          fileSizeText(size),
+                          textDirection: TextDirection.ltr,
+                          style: type.small.copyWith(
+                            fontSize: 13,
+                            color: c.muted,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                key: ValueKey('add-data-remove-$i'),
-                tooltip: context.tr('Remove'),
-                icon: Icon(Icons.close_rounded, color: c.muted, size: 18),
-                onPressed: () => setState(() {
-                  _files.removeAt(i);
-                  _tooMany = false;
-                  if (_files.isEmpty) _step = _Step.menu;
-                }),
-              ),
-            ],
+                IconButton(
+                  key: ValueKey('add-data-remove-$i'),
+                  tooltip: context.tr('Remove'),
+                  icon: Icon(Icons.close_rounded, color: c.muted, size: 18),
+                  onPressed: () => setState(() {
+                    _files.removeAt(i);
+                    _leftOut.clear();
+                    if (_files.isEmpty) _step = _Step.menu;
+                  }),
+                ),
+              ],
+            ),
           ),
-        if (_tooMany) ...[
+        if (_leftOut.isNotEmpty) ...[
           const SizedBox(height: 4),
-          NLNotice(
-            key: const ValueKey('add-data-too-many'),
-            kind: NLNoticeKind.warning,
-            text: context.tr('Up to 10 files at a time.'),
-          ),
+          _LeftOut(key: const ValueKey('add-data-left-out'), files: _leftOut),
         ],
         if (_files.length < kAiMaxFiles)
           Align(
@@ -522,7 +695,9 @@ class _AddDataSheetState extends State<AddDataSheet> {
           key: const ValueKey('add-data-send'),
           icon: Icons.auto_awesome_rounded,
           label: context.tr('Read with AI'),
-          onPressed: () => _send(_input(files: List.of(_files))),
+          onPressed: _files.isEmpty
+              ? null
+              : () => _send(_input(files: List.of(_files))),
         ),
       ],
     );
@@ -565,9 +740,10 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
 /// "Add with AI" and what it does; a back arrow inside one of the options.
 class _Heading extends StatelessWidget {
-  const _Heading({this.back});
+  const _Heading({this.back, this.oneSection = false});
 
   final VoidCallback? back;
+  final bool oneSection;
 
   @override
   Widget build(BuildContext context) {
@@ -611,13 +787,71 @@ class _Heading extends StatelessWidget {
                   style: type.heading2.copyWith(fontSize: 20, color: c.text),
                 ),
                 Text(
-                  context.tr('Give it the case and AI fills the form.'),
+                  context.tr(
+                    oneSection
+                        ? 'AI fills this section only.'
+                        : 'Give it the case and AI fills the form.',
+                  ),
                   style: type.small.copyWith(color: c.muted),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Files the doctor chose that are not sent, and why.
+class _LeftOut extends StatelessWidget {
+  const _LeftOut({super.key, required this.files});
+
+  final List<({String name, String reason})> files;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: c.warningFill,
+          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 20, color: c.warning),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.tr('Not added:'),
+                    style: type.label.copyWith(color: c.text),
+                  ),
+                  for (final f in files) ...[
+                    const SizedBox(height: 4),
+                    NLOwnText(
+                      f.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.body.copyWith(color: c.text),
+                    ),
+                    Text(
+                      context.tr(f.reason),
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

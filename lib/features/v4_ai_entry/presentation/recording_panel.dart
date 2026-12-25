@@ -14,11 +14,15 @@ class RecordingPanel extends StatefulWidget {
     required this.recorder,
     required this.onDone,
     this.onStarted,
+    this.bar = false,
   });
 
   final AiRecorder Function() recorder;
   final ValueChanged<File> onDone;
   final VoidCallback? onStarted;
+
+  /// One row that stays at the foot of a page: time, level and Stop.
+  final bool bar;
 
   @override
   State<RecordingPanel> createState() => _RecordingPanelState();
@@ -137,6 +141,7 @@ class _RecordingPanelState extends State<RecordingPanel> {
         ],
       );
     }
+    if (widget.bar) return _bar(context);
     return Column(
       key: const ValueKey('recording-panel'),
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -150,28 +155,7 @@ class _RecordingPanelState extends State<RecordingPanel> {
           ),
         ),
         const SizedBox(height: 12),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: SizedBox(
-            height: 40,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                for (final v in _levels)
-                  Container(
-                    width: 4,
-                    height: 40 * v,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: c.accent,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        _bars(context, _levels),
         const SizedBox(height: 16),
         Semantics(
           button: true,
@@ -197,6 +181,70 @@ class _RecordingPanelState extends State<RecordingPanel> {
         ),
         const SizedBox(height: 8),
         Text(context.tr('Stop'), style: type.small.copyWith(color: c.muted)),
+      ],
+    );
+  }
+
+  Widget _bars(BuildContext context, List<double> levels) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: SizedBox(
+      height: 40,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          for (final v in levels)
+            Container(
+              width: 4,
+              height: 40 * v,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              decoration: BoxDecoration(
+                color: context.nl.accent,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _bar(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return Row(
+      key: const ValueKey('recording-panel'),
+      children: [
+        Icon(Icons.fiber_manual_record_rounded, size: 14, color: c.danger),
+        const SizedBox(width: 6),
+        Text(
+          _time,
+          key: const ValueKey('recording-time'),
+          style: type.label.copyWith(
+            fontSize: 18,
+            color: c.text,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: ClipRect(child: _bars(context, _levels.sublist(12)))),
+        const SizedBox(width: 12),
+        FilledButton.icon(
+          key: const ValueKey('recording-stop'),
+          onPressed: _state == _Rec.recording ? _stop : null,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            backgroundColor: c.destructive,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            ),
+          ),
+          icon: const Icon(Icons.stop_rounded, size: 22),
+          label: Text(
+            context.tr('Stop'),
+            style: type.label.copyWith(color: Colors.white),
+          ),
+        ),
       ],
     );
   }

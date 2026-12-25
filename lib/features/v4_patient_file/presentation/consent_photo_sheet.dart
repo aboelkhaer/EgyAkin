@@ -4,15 +4,25 @@ import 'package:image_picker/image_picker.dart' as picker;
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart'
     show centersErrorText;
+import '../../v4_files/presentation/pick_from_sheet.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 
 typedef ConsentPhotoSaver =
     Future<void> Function(Map<String, dynamic> fields, String filePath);
 
-/// The camera (a file chooser in a desktop browser); null when cancelled.
-Future<String?> pickConsentPhoto() async {
+/// The signed form, taken now or already among the photos (a file chooser in
+/// a browser); null when cancelled.
+Future<String?> pickConsentPhoto(BuildContext context) async {
+  final from = await askPickFrom(
+    context,
+    title: 'Signed consent photo',
+    withFiles: false,
+  );
+  if (from == null) return null;
   final file = await picker.ImagePicker().pickImage(
-    source: picker.ImageSource.camera,
+    source: from == PickFrom.camera
+        ? picker.ImageSource.camera
+        : picker.ImageSource.gallery,
     imageQuality: 80,
   );
   // Keeps the name and type of a photo picked in a browser.
@@ -27,14 +37,16 @@ class ConsentPhotoSheet extends StatefulWidget {
     super.key,
     required this.save,
     this.isMinor = false,
-    this.pick = pickConsentPhoto,
+    this.pick,
   });
 
   final ConsentPhotoSaver save;
 
   /// Under 18: a parent or guardian gives consent.
   final bool isMinor;
-  final Future<String?> Function() pick;
+
+  /// Tests pass a fake; [pickConsentPhoto] otherwise.
+  final Future<String?> Function()? pick;
 
   @override
   State<ConsentPhotoSheet> createState() => _ConsentPhotoSheetState();
@@ -51,17 +63,19 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
   bool get _canSave =>
       !_saving &&
       _photo != null &&
-      (!_guardian ||
-          (_name.trim().isNotEmpty && _relation.trim().isNotEmpty));
+      (!_guardian || (_name.trim().isNotEmpty && _relation.trim().isNotEmpty));
 
   Future<void> _pick() async {
     String? path;
     try {
-      path = await widget.pick();
+      final pick = widget.pick;
+      path = await (pick == null ? pickConsentPhoto(context) : pick());
     } catch (_) {
-      // The camera was refused or is missing.
+      // The camera or the photos were refused, or there is no camera.
       if (mounted) {
-        setState(() => _error = context.tr("Couldn't open the camera."));
+        setState(
+          () => _error = context.tr("Couldn't open your files. Try again."),
+        );
       }
       return;
     }
@@ -158,7 +172,7 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
                 _photo == null
                     ? (context.isDesktopLayout
                           ? Icons.upload_rounded
-                          : Icons.photo_camera_outlined)
+                          : Icons.add_a_photo_outlined)
                     : Icons.check_circle_outline_rounded,
                 size: 18,
                 color: c.primary,
@@ -169,7 +183,7 @@ class _ConsentPhotoSheetState extends State<ConsentPhotoSheet> {
                       ? 'Change photo'
                       : context.isDesktopLayout
                       ? 'Upload photo'
-                      : 'Take a photo',
+                      : 'Add a photo',
                 ),
                 style: type.small.copyWith(
                   fontWeight: FontWeight.w600,

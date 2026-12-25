@@ -5,6 +5,7 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
+import 'nothing_found.dart';
 
 /// AI draft review (spec 4.2). Needs an [AiDraftReviewCubit] above it.
 /// Pops true once applied (also after a list of what was not saved), false
@@ -302,6 +303,11 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           kind: NLNoticeKind.info,
           text: context.tr('Nothing new was found. Nothing was changed.'),
         ),
+      if (d.foundNothing)
+        if (AiHeardText.of(d) case final heard?) ...[
+          const SizedBox(height: 12),
+          AiHeardText(text: heard, spoken: d.isSpoken),
+        ],
       for (final section in d.sections)
         if (section.items.isNotEmpty) ...[
           NLCard(
@@ -413,32 +419,71 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
             ),
             const SizedBox(height: 8),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: NLSecondaryButton(
-                  key: const ValueKey('ai-discard'),
-                  icon: Icons.delete_outline_rounded,
-                  label: context.tr('Discard'),
-                  onPressed: s.applying ? null : cubit.discard,
+          if (d.isEmpty && s.canApply) ...[
+            NLPrimaryButton(
+              key: const ValueKey('ai-keep-files'),
+              icon: Icons.inventory_2_outlined,
+              arrow: false,
+              loading: s.applying,
+              label: context.tr('Keep the photos and files only'),
+              onPressed: cubit.apply,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (d.isEmpty)
+            NLSecondaryButton(
+              key: const ValueKey('ai-discard'),
+              icon: d.keptFiles.isEmpty
+                  ? Icons.close_rounded
+                  : Icons.delete_outline_rounded,
+              label: context.tr(d.keptFiles.isEmpty ? 'Close' : 'Discard'),
+              onPressed: s.applying ? null : cubit.discard,
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: NLSecondaryButton(
+                    key: const ValueKey('ai-discard'),
+                    icon: Icons.delete_outline_rounded,
+                    label: context.tr('Discard'),
+                    onPressed: s.applying ? null : cubit.discard,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: NLPrimaryButton(
+                    key: const ValueKey('ai-apply'),
+                    icon: Icons.check_rounded,
+                    arrow: false,
+                    loading: s.applying,
+                    label: context
+                        .tr('Apply {count} accepted')
+                        .replaceAll('{count}', '${s.acceptedCount}'),
+                    onPressed: s.acceptedCount == 0 ? null : cubit.apply,
+                  ),
+                ),
+              ],
+            ),
+          // Quiet while there are values to look at: it closes the draft.
+          if (!d.isEmpty && s.acceptedCount == 0 && s.canApply)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const ValueKey('ai-keep-files'),
+                onPressed: s.applying ? null : cubit.apply,
+                icon: Icon(
+                  Icons.inventory_2_outlined,
+                  size: 18,
+                  color: c.muted,
+                ),
+                label: Text(
+                  context.tr('Keep the photos and files only'),
+                  style: type.small.copyWith(color: c.muted),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: NLPrimaryButton(
-                  key: const ValueKey('ai-apply'),
-                  icon: Icons.check_rounded,
-                  arrow: false,
-                  loading: s.applying,
-                  label: context
-                      .tr('Apply {count} accepted')
-                      .replaceAll('{count}', '${s.acceptedCount}'),
-                  onPressed: s.acceptedCount == 0 ? null : cubit.apply,
-                ),
-              ),
-            ],
-          ),
+            ),
         ],
       ),
     );
@@ -450,7 +495,8 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
           padding: const EdgeInsets.all(16),
           children: list,
         );
-        final source = d.sourceText != null || d.files.isNotEmpty;
+        final source =
+            !d.foundNothing && (d.sourceText != null || d.files.isNotEmpty);
         return Column(
           children: [
             Expanded(

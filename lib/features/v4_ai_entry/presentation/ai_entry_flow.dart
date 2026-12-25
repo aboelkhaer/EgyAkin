@@ -40,40 +40,59 @@ class AiEntry {
   /// Offer guided discharge from the sheet.
   final bool guided;
 
-  /// Add data sheet → review. True once something was applied.
+  /// Add data sheet → review. True once something was applied. With
+  /// [sectionIds] only those sections of [episodeId] are filled.
   Future<bool> addData(
     BuildContext context, {
     AddDataOption? option,
     List<String> sectionIds = const [],
+    String? episodeId,
   }) async {
     if (!await Agreements.ensure(context, Agreement.ai) || !context.mounted) {
       return false;
     }
     var openGuided = false;
+    var kept = false;
+    String? guidedEpisode;
+    final fixed = sectionIds.isNotEmpty;
     final draft = await showAddDataSheet(
       context,
       api: api,
       patientId: patientId,
-      episodes: episodes,
-      episodeId: episodeId,
+      episodes: fixed ? const [] : episodes,
+      episodeId: episodeId ?? this.episodeId,
       option: option,
       sectionIds: sectionIds,
       store: store,
       recorder: recorder,
       picker: picker,
       track: track,
-      onGuided: guided && sectionIds.isEmpty ? () => openGuided = true : null,
+      onGuided: guided && !fixed
+          ? (episode) {
+              openGuided = true;
+              guidedEpisode = episode;
+            }
+          : null,
+      onKept: () => kept = true,
     );
     if (!context.mounted) return false;
-    if (openGuided) return guidedDischarge(context);
-    if (draft == null) return false;
-    return review(context, draft: draft);
+    if (openGuided) {
+      return guidedDischarge(context, episodeId: guidedEpisode);
+    }
+    if (draft == null) return kept;
+    return review(
+      context,
+      draft: draft,
+      startAgain: (context) =>
+          addData(context, sectionIds: sectionIds, episodeId: episodeId),
+    );
   }
 
   /// Guided discharge → review.
   Future<bool> guidedDischarge(
     BuildContext context, {
     String? sectionId,
+    String? episodeId,
   }) async {
     if (!await Agreements.ensure(context, Agreement.ai) || !context.mounted) {
       return false;
@@ -84,7 +103,7 @@ class AiEntry {
           child: GuidedDischargePage(
             api: api,
             patientId: patientId,
-            episodeId: episodeId,
+            episodeId: episodeId ?? this.episodeId,
             sectionId: sectionId,
             recorder: recorder,
             store: store,
@@ -102,6 +121,7 @@ class AiEntry {
     BuildContext context, {
     AiDraft? draft,
     String? draftId,
+    Future<bool> Function(BuildContext context)? startAgain,
   }) async {
     var again = false;
     final applied = await Navigator.of(context).push<bool>(
@@ -121,7 +141,9 @@ class AiEntry {
         ),
       ),
     );
-    if (again && context.mounted) return addData(context);
+    if (again && context.mounted) {
+      return (startAgain ?? addData)(context);
+    }
     return applied == true;
   }
 }

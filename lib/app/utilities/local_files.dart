@@ -23,11 +23,24 @@ abstract final class LocalFiles {
   /// Wraps an image_picker / recorder result.
   static File fromXFile(XFile file, {int? size}) {
     if (kIsWeb) {
-      _webFiles[file.path] =
-          (name: file.name, mimeType: file.mimeType, size: size);
+      remember(file.path, name: file.name, mimeType: file.mimeType, size: size);
     }
     return File(file.path);
   }
+
+  /// Keeps what the browser said about a picked file behind [path].
+  @visibleForTesting
+  static void remember(
+    String path, {
+    required String name,
+    String? mimeType,
+    int? size,
+  }) => _webFiles[path] = (
+    // The photo picker puts its own word in front of a photo it made smaller.
+    name: name.startsWith('scaled_') ? name.substring(7) : name,
+    mimeType: mimeType,
+    size: size,
+  );
 
   /// Web only: keeps downloaded [bytes] in memory behind a blob URL.
   static File fromBytes(Uint8List bytes, {String? name, String? mimeType}) {
@@ -77,6 +90,24 @@ abstract final class LocalFiles {
   /// The file's display name (the picked name on web).
   static String name(File file) =>
       _webFiles[file.path]?.name ?? file.path.split(RegExp(r'[/\\]')).last;
+
+  /// The ending of the file's own name, in small letters ('pdf'); on web, when
+  /// the name has none, the type the browser gave. Never read a type from
+  /// [File.path]: on web that is an address without an ending.
+  static String extension(File file) {
+    final fileName = name(file).toLowerCase();
+    final dot = fileName.lastIndexOf('.');
+    if (dot >= 0 && dot < fileName.length - 1) return fileName.substring(dot + 1);
+    return switch (_webFiles[file.path]?.mimeType) {
+      'application/pdf' => 'pdf',
+      'image/jpeg' => 'jpg',
+      'image/png' => 'png',
+      'image/webp' => 'webp',
+      _ => '',
+    };
+  }
+
+  static bool isPdf(File file) => extension(file) == 'pdf';
 
   static ImageProvider imageProvider(File file) =>
       kIsWeb ? NetworkImage(file.path) : FileImage(file);

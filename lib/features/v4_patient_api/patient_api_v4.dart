@@ -10,6 +10,7 @@ import '../v4_events/domain/event_record.dart';
 import '../v4_form/domain/form_models.dart';
 import '../v4_form/domain/patient_calculations.dart';
 import '../v4_patient_file/domain/patient_overview.dart';
+import '../v4_patient_file/domain/patient_summary.dart' show PatientFileItem;
 import 'patient_api_exception.dart';
 import 'patient_api_models.dart';
 
@@ -29,6 +30,7 @@ class PatientApiV4 {
     Map<String, dynamic>? query,
     Object? body,
     void Function(int? status)? onStatus,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final dio = await _dioFactory.getDio();
     try {
@@ -37,6 +39,7 @@ class PatientApiV4 {
         queryParameters: query,
         data: body,
         options: Options(method: method),
+        onSendProgress: onSendProgress,
       );
       onStatus?.call(response.statusCode);
       return response.data;
@@ -107,6 +110,45 @@ class PatientApiV4 {
 
   Future<PatientOverview> overview(String patientId) async =>
       PatientOverview.fromResponse(await _send('GET', '/patients/$patientId'));
+
+  /// One report on a "files" question; the stored file as listed under
+  /// Reports & files.
+  Future<PatientFileItem?> addFile(
+    String patientId,
+    File file, {
+    required String questionId,
+    String? episodeId,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final body = FormData.fromMap({
+      'question_id': questionId,
+      'episode_id': ?episodeId,
+      'file': await LocalFiles.toMultipart(file),
+    });
+    final answer = await _send(
+      'POST',
+      '/patients/$patientId/files',
+      body: body,
+      onSendProgress: onProgress,
+    );
+    return PatientFileItem.fromJson(answer is Map ? answer['data'] : null);
+  }
+
+  /// The doctor of the case or an admin (403 otherwise); the file is deleted.
+  Future<void> removeFile(
+    String patientId,
+    String reference, {
+    required String questionId,
+    String? episodeId,
+  }) => _send(
+    'DELETE',
+    '/patients/$patientId/files',
+    body: {
+      'question_id': questionId,
+      'episode_id': ?episodeId,
+      'reference': reference,
+    },
+  );
 
   Future<List<JourneyItem>> journey(String patientId) async =>
       JourneyItem.listFromResponse(

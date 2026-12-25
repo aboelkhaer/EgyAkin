@@ -32,6 +32,9 @@ class PatientApiException implements Exception {
     this.unanswered = false,
   });
 
+  /// [code] of a 413: the request was larger than the server takes.
+  static const tooLarge = 'too_large';
+
   final PatientApiFailure failure;
 
   /// The server's own message (already in the user's language).
@@ -94,7 +97,7 @@ class PatientApiException implements Exception {
       card: PatientCard.fromJson(map['card']),
       retryAfter: retry == null ? null : Duration(seconds: retry.toInt()),
       training: map['training']?.toString(),
-      code: map['code']?.toString(),
+      code: map['code']?.toString() ?? (status == 413 ? tooLarge : null),
     );
   }
 

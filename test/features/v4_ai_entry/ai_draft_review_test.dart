@@ -428,6 +428,69 @@ void main() {
     });
   });
 
+  testWidgets('nothing found: what was read, and the photo can stay', (
+    tester,
+  ) async {
+    Map<String, dynamic> empty({List<Object> files = const []}) => {
+      'data': {
+        'id': 90,
+        'status': 'ready',
+        'input_type': 'images',
+        'transcript': 'Hospital name only.',
+        'files': files,
+      },
+    };
+    final store = MemoryPendingAiDraftStore()..ids['45'] = '90';
+    final bare = AiDraftReviewCubit(_Api(body: empty()), '45', store: store);
+    await bare.open(draftId: '90');
+    // The banner has nothing to come back to.
+    expect(store.ids, isEmpty);
+    await _pump(
+      tester,
+      BlocProvider.value(value: bare, child: const AiDraftReviewPage()),
+    );
+    expect(find.text('Hospital name only.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-keep-files')), findsNothing);
+    expect(find.byKey(const ValueKey('ai-apply')), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+
+    final api = _Api(
+      body: empty(
+        files: [
+          {'id': 'f1', 'name': 'scan.jpg'},
+        ],
+      ),
+    );
+    final cubit = AiDraftReviewCubit(api, '45', store: store);
+    await cubit.open(draftId: '90');
+    await _pump(
+      tester,
+      BlocProvider.value(
+        key: const ValueKey('kept'),
+        value: cubit,
+        child: const AiDraftReviewPage(),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('ai-keep-files')));
+    await tester.pump();
+    expect(api.applied?.files, {'f1'});
+    expect(cubit.state.phase, AiReviewPhase.applied);
+  }, variant: _looks);
+
+  test('values found but none accepted: the files alone can stay', () async {
+    final body = _fixture();
+    (body['data'] as Map)['files'] = [
+      {'id': 'f1', 'name': 'scan.jpg'},
+    ];
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    expect(cubit.state.acceptedCount, 0);
+    expect(await cubit.apply(), isTrue);
+    expect(api.applied?.files, {'f1'});
+    expect(api.applied?.accepted, isEmpty);
+  });
+
   testWidgets('review screen: accept, conflict, date skip, apply', (
     tester,
   ) async {

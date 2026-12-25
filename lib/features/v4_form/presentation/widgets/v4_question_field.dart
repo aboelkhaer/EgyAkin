@@ -46,6 +46,7 @@ class V4QuestionField extends StatelessWidget {
     this.onManageReadings,
     this.actions = const [],
     this.compactOther = false,
+    this.filesField,
   });
 
   /// Finds a question of the same form (where an automatic code came from).
@@ -60,6 +61,10 @@ class V4QuestionField extends StatelessWidget {
 
   /// Opens the saved readings to correct or delete one; null hides it.
   final VoidCallback? onManageReadings;
+
+  /// The files of a "files" question, added and removed at once; null only
+  /// counts them.
+  final Widget? filesField;
 
   /// Small icons beside the question (desktop: History).
   final List<Widget> actions;
@@ -190,9 +195,10 @@ class V4QuestionField extends StatelessWidget {
         canEdit &&
         pickedState == null &&
         q.allowedStates.isNotEmpty &&
-        // "Not done" never removes saved readings: they are deleted one by
-        // one.
-        !(q.type == FormQuestionType.repeatable &&
+        // "Not done" never removes saved readings or files: they are deleted
+        // one by one.
+        !((q.type == FormQuestionType.repeatable ||
+                q.type == FormQuestionType.files) &&
             !FormValues.isEmpty(answer?.value));
     final otherButton = _OtherAnswerButton(
       questionId: q.id,
@@ -449,6 +455,7 @@ class V4QuestionField extends StatelessWidget {
           ),
         );
       case FormQuestionType.files:
+        if (filesField case final files?) return files;
         final count = value is List ? value.length : 0;
         return Text(
           count == 0

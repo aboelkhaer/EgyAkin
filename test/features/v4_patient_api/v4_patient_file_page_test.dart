@@ -10,6 +10,7 @@ import 'package:egy_akin/features/v4_labs/domain/lab_trends.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/ai_inputs.dart';
 import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
 import 'package:egy_akin/features/v4_completeness/presentation/pages/review_screen.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/pending_ai_draft.dart';
@@ -270,6 +271,56 @@ class _Api implements PatientApiV4 {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+}
+
+/// The form with a Medical Reports section that holds one file.
+class _ReportsApi extends _Api {
+  final added = <String>[];
+
+  @override
+  Future<PatientForm> form(String patientId, {String? episodeId}) async {
+    final body = _c('patient-form.json') as Map;
+    final sections = (body['data'] as Map)['sections'] as List;
+    sections.insert(0, {
+      'id': 9,
+      'name': 'Medical Reports',
+      'scope': 'episode',
+      'questions': [
+        {
+          'id': 146,
+          'question': 'Ultrasound',
+          'type': 'files',
+          'scope': 'episode',
+          'answer': {
+            'value': ['medical_reports/9f2c4e1ab07d3358_Ultrasound report.pdf'],
+          },
+        },
+      ],
+    });
+    return PatientForm.fromResponse(body);
+  }
+
+  @override
+  Future<PatientFileItem?> addFile(
+    String patientId,
+    File file, {
+    required String questionId,
+    String? episodeId,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    added.add('$patientId/$episodeId/$questionId ${file.path}');
+    return PatientFileItem.fromJson(
+      (_c('patient-file-added.json') as Map)['data'],
+    );
+  }
+}
+
+class _ReportPicker implements AiFilePicker {
+  @override
+  Future<List<File>> photos({bool camera = false}) => files();
+
+  @override
+  Future<List<File>> files() async => [File('CBC 12 Dec.pdf')];
 }
 
 /// The form's Labs section stands in for the AKI follow-up.
@@ -688,6 +739,92 @@ void main() {
     expect(menu, findsNothing);
     await pump(true);
     expect(menu, findsOneWidget);
+  }, variant: desktopWidths);
+
+  testWidgets('Medical Reports takes a file with AI off', (tester) async {
+    final api = _ReportsApi();
+    final opened = <String>[];
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(),
+        api: api,
+        reportFilePicker: _ReportPicker(),
+        openFileUrl: (f) => opened.add(f.name),
+        openSections: () {},
+        initialTab: 'data',
+      ),
+    );
+    await tester.pumpAndSettle();
+    final section = find.text('Medical Reports').first;
+    await tester.ensureVisible(section);
+    await tester.tap(section);
+    await tester.pumpAndSettle();
+
+    final add = find.byKey(const ValueKey('report-files-add-146'));
+    await tester.ensureVisible(add);
+    // No AI anywhere on it.
+    expect(find.byKey(const ValueKey('section-ai-9')), findsNothing);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(api.added.single, startsWith('45/'));
+    expect(api.added.single, endsWith('/146 CBC 12 Dec.pdf'));
+    final field = find.byKey(const ValueKey('report-files-146'));
+    expect(
+      find.descendant(of: field, matching: find.text('CBC 12 Dec.pdf')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: field, matching: find.text('Ultrasound report.pdf')),
+    );
+    expect(opened, ['Ultrasound report.pdf']);
+  }, variant: desktopWidths);
+
+  testWidgets('a section has its own Add with AI, a files one does not', (
+    tester,
+  ) async {
+    await pumpDesktop(
+      tester,
+      V4PatientFilePage(
+        patientId: '45',
+        repository: _Repo(features: {'ai_entry': true}),
+        api: _ReportsApi(),
+        aiEntry: (o) => AiEntry(
+          api: _Ai(),
+          patientId: '45',
+          store: MemoryPendingAiDraftStore(),
+        ),
+        openSections: () {},
+        initialTab: 'data',
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> open(String name) async {
+      final section = find.text(name).first;
+      await tester.ensureVisible(section);
+      await tester.tap(section);
+      await tester.pumpAndSettle();
+    }
+
+    await open('Laboratory results');
+    final ai = find.byKey(const ValueKey('section-ai-6'));
+    expect(ai, findsOneWidget);
+    await tester.tap(
+      find.descendant(of: ai, matching: find.text('Add with AI')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('AI fills this section only.'), findsOneWidget);
+    Navigator.of(tester.element(find.text('AI fills this section only.'))).pop();
+    await tester.pumpAndSettle();
+    if (find.byKey(const ValueKey('section-ai-9')).evaluate().isEmpty &&
+        find.text('Medical Reports').evaluate().isEmpty) {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    await open('Medical Reports');
+    expect(find.byKey(const ValueKey('report-files-146')), findsOneWidget);
+    expect(find.byKey(const ValueKey('section-ai-9')), findsNothing);
   }, variant: desktopWidths);
 
   testWidgets('Add data only with features.ai_entry', (tester) async {

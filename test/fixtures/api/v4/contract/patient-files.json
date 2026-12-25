@@ -4,6 +4,8 @@
         {
             "id": "upload-88-0",
             "kind": "upload",
+            "question_id": 146,
+            "reference": "medical_reports/9f2c4e1ab07d3358_Ultrasound report.pdf",
             "name": "Ultrasound report.pdf",
             "url": "https://api.egyakin.com/api/v3/medical-reports/abc123.pdf?expires=1767225600&signature=9a7e",
             "mime": "application/pdf",
@@ -17,6 +19,8 @@
         {
             "id": "report-12",
             "kind": "report",
+            "question_id": null,
+            "reference": null,
             "name": "Patient report",
             "url": "https://api.egyakin.com/api/v4/reports/12.pdf?expires=1767225600&signature=2f1c",
             "mime": "application/pdf",

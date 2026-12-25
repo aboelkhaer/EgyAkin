@@ -56,7 +56,8 @@ void main() {
       'center-counts.json',
       'dictionary-items.json', 'studies.json',
       // Provisional: modelled by their screen packages once final.
-      'patient-summary.json', 'patient-files.json', 'patient-form.json',
+      'patient-summary.json', 'patient-files.json', 'patient-file-added.json',
+      'patient-form.json',
       'patient-answers-save.json', 'patient-answers-out-of-range.json',
       // P3-L1: parsed in test/features/v4_registries (the app uses the
       // bulk accept/dismiss; the single-row ones share the same shape).

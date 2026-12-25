@@ -2403,7 +2403,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         (f) => ChatAttachmentItem(
           localFile: f,
           type: 'file',
-          originalName: f.path.split(RegExp(r'[\\/]')).last,
+          originalName: LocalFiles.name(f),
         ),
       ),
     ];

@@ -37,11 +37,16 @@ import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dar
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
 import 'package:egy_akin/features/v4_ai_entry/data/ai_draft_api.dart';
+import 'package:egy_akin/features/v4_ai_entry/data/ai_inputs.dart'
+    show AiFilePicker, PluginAiFilePicker;
+import 'package:egy_akin/features/v4_files/data/report_files_api.dart';
+import 'package:egy_akin/features/v4_files/presentation/report_files_controller.dart';
 import 'package:egy_akin/features/v4_insights/data/insights_api.dart';
 import 'package:egy_akin/features/v4_insights/presentation/insights_cubit.dart';
 import 'package:egy_akin/features/v4_insights/presentation/insights_widgets.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/add_data_sheet.dart';
 import 'package:egy_akin/features/v4_ai_entry/presentation/ai_entry_flow.dart';
+import 'package:egy_akin/features/v4_ai_entry/presentation/section_ai_button.dart';
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/overview_cards.dart'
     show SuggestionsCard;
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
@@ -102,7 +107,11 @@ class V4PatientFilePage extends StatefulWidget {
     this.insightsApi,
     this.viewer,
     this.marker,
+    this.reportFilePicker = const PluginAiFilePicker(),
   });
+
+  /// Chooses the photos and PDFs of Medical Reports; tests pass a fake.
+  final AiFilePicker reportFilePicker;
 
   /// The signed-in doctor: enables ask a doctor, ask AI, case chat, mark,
   /// delete and the discussion. Null hides them.
@@ -171,6 +180,7 @@ class V4PatientFilePage extends StatefulWidget {
 
 class _V4PatientFilePageState extends State<V4PatientFilePage> {
   DataTabCubit? _data;
+  ReportFilesController? _files;
   DraftKeeper? _keeper;
 
   /// [_data] for the leave warning (set after the frame that made it).
@@ -446,6 +456,51 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
+  /// What stands above a section's questions: "Add with AI" for this section
+  /// alone, and its insights; null when there is neither.
+  Widget Function(ValueChanged<String> focus)? _sectionHeader(
+    BuildContext context,
+    String episodeId,
+    String sectionId, {
+    bool canEdit = true,
+  }) {
+    final insights = _insightsHeader(
+      context,
+      episodeId,
+      sectionId,
+      canEdit: canEdit,
+    );
+    final file = context.read<PatientFileCubit>();
+    final state = file.state;
+    final section = _data?.sectionOf(episodeId, sectionId);
+    final ids = canEdit && section != null
+        ? SectionAiButton.idsOf(section)
+        : const <String>[];
+    final ai = ids.isNotEmpty && state is PatientFileReady
+        ? _aiEntryFor(state.overview)
+        : null;
+    if (ai == null) return insights;
+    return (focus) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionAiButton(
+          key: ValueKey('section-ai-$sectionId'),
+          onPressed: (context) async {
+            if (await ai.addData(
+              context,
+              sectionIds: ids,
+              episodeId: episodeId,
+            )) {
+              _afterAi(file);
+            }
+            if (mounted) setState(() => _aiTick++);
+          },
+        ),
+        ?insights?.call(focus),
+      ],
+    );
+  }
+
   /// Bumped after each AI flow so the pending-draft banner reads again.
   int _aiTick = 0;
 
@@ -533,6 +588,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     _unsaved.dispose();
     _keeper?.dispose();
     _data?.close();
+    _files?.dispose();
     _meds?.close();
     _trends?.close();
     _report?.close();
@@ -626,6 +682,15 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _unsaved.value = _data;
     });
+    final files = _files = ReportFilesController(
+      api: PatientReportFilesApi(client, patientId),
+      picker: widget.reportFilePicker,
+      onChanged: (episodeId, questionId) async =>
+          _data?.reportFilesChanged(episodeId, questionId),
+      onOpen: _openFile,
+      track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+    );
+    _showFiles(file.state);
     final data = _data = DataTabCubit(
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
@@ -639,6 +704,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       canSeeIdentity: o.isOwner,
       recordsApi: _RecordsApi(client, patientId),
+      reportFiles: files,
       askReopen: (at, episodeId) =>
           unawaited(_askReopen(at, file, episodeId)),
       answerHistory: sl.isRegistered<MyResearchApi>()
@@ -652,6 +718,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       _keeper = DraftKeeper(cubit: data, slot: _keptSlot());
     }
     return data..load();
+  }
+
+  void _showFiles(PatientFileState state) {
+    if (state is! PatientFileReady) return;
+    _files?.update(state.files, canRemove: state.overview.canDelete);
   }
 
   ({String name, int? age}) _patientOf(PatientOverview o) =>
@@ -743,6 +814,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _followEpisodes(state.overview);
             unawaited(_attention.load(state.overview));
             _data?.patient = _patientOf(state.overview);
+            _showFiles(state);
             unawaited(
               _data?.updateEpisodes(
                 _episodesOf(context, state.overview),
@@ -869,14 +941,18 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                         DataTab(
                           canEdit: state.overview.canEdit,
                           wide: constraints.maxWidth >= 900,
-                          sectionHeader: _insightsFor(state.overview) == null
-                              ? null
-                              : (episodeId, sectionId, focus) =>
-                                    _insightsHeader(
-                                      context,
-                                      episodeId,
-                                      sectionId,
-                                    )!(focus),
+                          sectionHeader: (episodeId, sectionId, focus) =>
+                              _sectionHeader(
+                                context,
+                                episodeId,
+                                sectionId,
+                                canEdit:
+                                    state.overview.canEdit &&
+                                    context
+                                        .read<DataTabCubit>()
+                                        .canEditSection(episodeId, sectionId),
+                              )?.call(focus) ??
+                              const SizedBox.shrink(),
                         ),
                         if (state.files.isNotEmpty)
                           FilesCard(files: state.files, onOpen: _openFile),
@@ -1136,7 +1212,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           sectionId: sectionId,
           title: section.nameFor(lang),
           canEdit: canEdit,
-          header: _insightsHeader(context, owner, sectionId, canEdit: canEdit),
+          header: _sectionHeader(context, owner, sectionId, canEdit: canEdit),
         ),
       ),
     );
@@ -1327,7 +1403,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
           title: section.nameFor(lang),
           focusQuestionId: field?.questionId ?? questionId,
           canEdit: editable,
-          header: _insightsHeader(
+          header: _sectionHeader(
             context,
             owner,
             section.id,
@@ -1383,7 +1459,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       context,
       builder: (_) => ConsentPhotoSheet(
         isMinor: age != null && age < 18,
-        pick: widget.pickConsent ?? pickConsentPhoto,
+        pick: widget.pickConsent,
         save: (fields, path) =>
             _client.uploadConsent(patientId, fields: fields, filePath: path),
       ),

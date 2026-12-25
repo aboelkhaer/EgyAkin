@@ -6,6 +6,7 @@ import '../../../exports.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
+import '../../v4_files/presentation/report_files_field.dart';
 import '../../v4_labs/domain/lab_table.dart' show LabRow;
 import '../../v4_labs/presentation/readings_sheet.dart';
 import '../../v4_patient_file/presentation/registry_names.dart'
@@ -330,6 +331,19 @@ class _SectionFormViewState extends State<SectionFormView> {
             cubit.readingsApi == null || q.scope == QuestionScope.studyVisit
             ? null
             : () => _manageReadings(context, q),
+        // A study visit's files wait for the visit itself.
+        filesField:
+            cubit.reportFiles == null ||
+                q.type != FormQuestionType.files ||
+                q.scope == QuestionScope.studyVisit
+            ? null
+            : ReportFilesField(
+                controller: cubit.reportFiles!,
+                questionId: q.id,
+                episodeId: widget.episodeId,
+                references: FormValues.texts(answer?.value),
+                canEdit: editable && cubit.isEditable(q),
+              ),
         compactOther: desktop,
         actions: [
           if (desktop && openHistory != null)
