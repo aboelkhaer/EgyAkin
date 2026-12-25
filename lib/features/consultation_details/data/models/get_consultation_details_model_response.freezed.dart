@@ -50,6 +50,14 @@ mixin _$GetConsultationDetailsModelResponse {
   @JsonKey(name: 'can_reply')
   bool? get canReply => throw _privateConstructorUsedError;
 
+  /// Whether the patient's file still opens for this doctor.
+  @JsonKey(name: 'file_open')
+  bool? get fileOpen => throw _privateConstructorUsedError;
+
+  /// The last day it does, after the consultation closed (yyyy-mm-dd).
+  @JsonKey(name: 'file_open_until')
+  String? get fileOpenUntil => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetConsultationDetailsModelResponseCopyWith<
@@ -79,7 +87,9 @@ abstract class $GetConsultationDetailsModelResponseCopyWith<$Res> {
       @JsonKey(name: 'patient_info') PatientHomeDataModel? patientModel,
       List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
       @JsonKey(name: 'is_open') bool? isOpen,
-      @JsonKey(name: 'can_reply') bool? canReply});
+      @JsonKey(name: 'can_reply') bool? canReply,
+      @JsonKey(name: 'file_open') bool? fileOpen,
+      @JsonKey(name: 'file_open_until') String? fileOpenUntil});
 }
 
 /// @nodoc
@@ -110,6 +120,8 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
     Object? consultationDoctors = freezed,
     Object? isOpen = freezed,
     Object? canReply = freezed,
+    Object? fileOpen = freezed,
+    Object? fileOpenUntil = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -168,6 +180,14 @@ class _$GetConsultationDetailsModelResponseCopyWithImpl<$Res,
           ? _value.canReply
           : canReply // ignore: cast_nullable_to_non_nullable
               as bool?,
+      fileOpen: freezed == fileOpen
+          ? _value.fileOpen
+          : fileOpen // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      fileOpenUntil: freezed == fileOpenUntil
+          ? _value.fileOpenUntil
+          : fileOpenUntil // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -195,7 +215,9 @@ abstract class _$$GetConsultationDetailsModelResponseImplCopyWith<$Res>
       @JsonKey(name: 'patient_info') PatientHomeDataModel? patientModel,
       List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
       @JsonKey(name: 'is_open') bool? isOpen,
-      @JsonKey(name: 'can_reply') bool? canReply});
+      @JsonKey(name: 'can_reply') bool? canReply,
+      @JsonKey(name: 'file_open') bool? fileOpen,
+      @JsonKey(name: 'file_open_until') String? fileOpenUntil});
 }
 
 /// @nodoc
@@ -225,6 +247,8 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
     Object? consultationDoctors = freezed,
     Object? isOpen = freezed,
     Object? canReply = freezed,
+    Object? fileOpen = freezed,
+    Object? fileOpenUntil = freezed,
   }) {
     return _then(_$GetConsultationDetailsModelResponseImpl(
       id: freezed == id
@@ -283,6 +307,14 @@ class __$$GetConsultationDetailsModelResponseImplCopyWithImpl<$Res>
           ? _value.canReply
           : canReply // ignore: cast_nullable_to_non_nullable
               as bool?,
+      fileOpen: freezed == fileOpen
+          ? _value.fileOpen
+          : fileOpen // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      fileOpenUntil: freezed == fileOpenUntil
+          ? _value.fileOpenUntil
+          : fileOpenUntil // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -305,7 +337,9 @@ class _$GetConsultationDetailsModelResponseImpl
       @JsonKey(name: 'patient_info') this.patientModel,
       final List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
       @JsonKey(name: 'is_open') this.isOpen,
-      @JsonKey(name: 'can_reply') this.canReply})
+      @JsonKey(name: 'can_reply') this.canReply,
+      @JsonKey(name: 'file_open') this.fileOpen,
+      @JsonKey(name: 'file_open_until') this.fileOpenUntil})
       : _consultationDoctors = consultationDoctors;
 
   factory _$GetConsultationDetailsModelResponseImpl.fromJson(
@@ -363,9 +397,19 @@ class _$GetConsultationDetailsModelResponseImpl
   @JsonKey(name: 'can_reply')
   final bool? canReply;
 
+  /// Whether the patient's file still opens for this doctor.
+  @override
+  @JsonKey(name: 'file_open')
+  final bool? fileOpen;
+
+  /// The last day it does, after the consultation closed (yyyy-mm-dd).
+  @override
+  @JsonKey(name: 'file_open_until')
+  final String? fileOpenUntil;
+
   @override
   String toString() {
-    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen, canReply: $canReply)';
+    return 'GetConsultationDetailsModelResponse(id: $id, doctorId: $doctorId, patientId: $patientId, consultMessage: $consultMessage, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, patientName: $patientName, doctorFirstName: $doctorFirstName, doctorLastName: $doctorLastName, patientModel: $patientModel, consultationDoctors: $consultationDoctors, isOpen: $isOpen, canReply: $canReply, fileOpen: $fileOpen, fileOpenUntil: $fileOpenUntil)';
   }
 
   @override
@@ -397,7 +441,11 @@ class _$GetConsultationDetailsModelResponseImpl
                 .equals(other._consultationDoctors, _consultationDoctors) &&
             (identical(other.isOpen, isOpen) || other.isOpen == isOpen) &&
             (identical(other.canReply, canReply) ||
-                other.canReply == canReply));
+                other.canReply == canReply) &&
+            (identical(other.fileOpen, fileOpen) ||
+                other.fileOpen == fileOpen) &&
+            (identical(other.fileOpenUntil, fileOpenUntil) ||
+                other.fileOpenUntil == fileOpenUntil));
   }
 
   @JsonKey(ignore: true)
@@ -417,7 +465,9 @@ class _$GetConsultationDetailsModelResponseImpl
       patientModel,
       const DeepCollectionEquality().hash(_consultationDoctors),
       isOpen,
-      canReply);
+      canReply,
+      fileOpen,
+      fileOpenUntil);
 
   @JsonKey(ignore: true)
   @override
@@ -451,8 +501,10 @@ abstract class _GetConsultationDetailsModelResponse
       @JsonKey(name: 'patient_info') final PatientHomeDataModel? patientModel,
       final List<DoctorsConsultationDetailsModelResponse>? consultationDoctors,
       @JsonKey(name: 'is_open') final bool? isOpen,
-      @JsonKey(name: 'can_reply')
-      final bool? canReply}) = _$GetConsultationDetailsModelResponseImpl;
+      @JsonKey(name: 'can_reply') final bool? canReply,
+      @JsonKey(name: 'file_open') final bool? fileOpen,
+      @JsonKey(name: 'file_open_until')
+      final String? fileOpenUntil}) = _$GetConsultationDetailsModelResponseImpl;
 
   factory _GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -499,6 +551,16 @@ abstract class _GetConsultationDetailsModelResponse
   /// Whether the server takes a reply from this doctor.
   @JsonKey(name: 'can_reply')
   bool? get canReply;
+  @override
+
+  /// Whether the patient's file still opens for this doctor.
+  @JsonKey(name: 'file_open')
+  bool? get fileOpen;
+  @override
+
+  /// The last day it does, after the consultation closed (yyyy-mm-dd).
+  @JsonKey(name: 'file_open_until')
+  String? get fileOpenUntil;
   @override
   @JsonKey(ignore: true)
   _$$GetConsultationDetailsModelResponseImplCopyWith<

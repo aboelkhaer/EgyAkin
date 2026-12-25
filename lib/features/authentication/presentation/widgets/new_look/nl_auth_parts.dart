@@ -90,6 +90,7 @@ class _NLOfflineLineState extends State<NLOfflineLine> {
         key: const ValueKey('nl-offline'),
         text: context.tr(widget.text),
         kind: NLNoticeKind.warning,
+        icon: Icons.wifi_off_rounded,
       ),
     );
   }

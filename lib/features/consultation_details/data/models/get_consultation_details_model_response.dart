@@ -24,6 +24,12 @@ class GetConsultationDetailsModelResponse
 
     /// Whether the server takes a reply from this doctor.
     @JsonKey(name: 'can_reply') bool? canReply,
+
+    /// Whether the patient's file still opens for this doctor.
+    @JsonKey(name: 'file_open') bool? fileOpen,
+
+    /// The last day it does, after the consultation closed (yyyy-mm-dd).
+    @JsonKey(name: 'file_open_until') String? fileOpenUntil,
   }) = _GetConsultationDetailsModelResponse;
   factory GetConsultationDetailsModelResponse.fromJson(
           Map<String, dynamic> json) =>

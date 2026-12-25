@@ -953,6 +953,9 @@ class _SaveBar extends StatelessWidget {
               kind: error == SectionSaveError.offline
                   ? NLNoticeKind.warning
                   : NLNoticeKind.danger,
+              icon: error == SectionSaveError.offline
+                  ? Icons.wifi_off_rounded
+                  : null,
               text: _saveProblem(context, state, key)!,
             ),
             if (error == SectionSaveError.signedOut) ...[

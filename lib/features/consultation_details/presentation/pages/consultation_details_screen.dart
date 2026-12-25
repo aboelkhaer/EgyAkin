@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
+import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_file_notice.dart';
 import 'package:egy_akin/features/consultation_details/presentation/widgets/consultation_patient_facts.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
@@ -273,8 +274,10 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
               isLocking,
               isLocked,
             ) {
-              final patient = consultDetails.patientModel;
-              final patientId = _patientIdOf(consultDetails);
+              // A closed consultation stops opening the file after a while.
+              final fileOpen = consultDetails.fileOpen != false;
+              final patient = fileOpen ? consultDetails.patientModel : null;
+              final patientId = fileOpen ? _patientIdOf(consultDetails) : null;
               return DesktopConsultationDetailsPane(
                 details: consultDetails,
                 patientName: widget.patientName,
@@ -471,7 +474,8 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                   consultDetails.patientModel?.name ??
                                   '',
                           isOpen: isOpen,
-                          showDoctorsAction: !isLocked,
+                          showDoctorsAction:
+                              !isLocked && consultDetails.fileOpen != false,
                           onBack: () => Navigator.of(context).maybePop(),
                           onDoctorsTap: () async {
                             await navigatorKey.currentState?.pushNamed(
@@ -540,7 +544,11 @@ class _ConsultationDetailsScreenState extends State<ConsultationDetailsScreen> {
                                     ConsultationPatientFacts(patient: patient),
                                     SizedBox(height: 8.h),
                                   ],
-                                  if (consultDetails.patientModel != null)
+                                  ConsultationFileNotice(
+                                    details: consultDetails,
+                                  ),
+                                  if (consultDetails.patientModel != null &&
+                                      consultDetails.fileOpen != false)
                                     HomePatientCard(
                                       isDark: isDark,
                                       patient: consultDetails.patientModel!,

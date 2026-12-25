@@ -414,6 +414,9 @@ class _RecordSheetState extends State<RecordSheet> {
                     kind: state.error == 'offline'
                         ? NLNoticeKind.warning
                         : NLNoticeKind.danger,
+                    icon: state.error == 'offline'
+                        ? Icons.wifi_off_rounded
+                        : null,
                     text: switch (state.error) {
                       'offline' => context.tr(
                         'Saving needs internet. Your answers stay here.',

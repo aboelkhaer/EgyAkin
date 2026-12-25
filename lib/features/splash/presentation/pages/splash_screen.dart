@@ -573,6 +573,7 @@ class _SplashScreenState extends State<SplashScreen>
                                             'nl-splash-offline',
                                           ),
                                           kind: NLNoticeKind.warning,
+                                          icon: Icons.wifi_off_rounded,
                                           text: context.tr(
                                             AppStrings.noInternetConnection,
                                           ),

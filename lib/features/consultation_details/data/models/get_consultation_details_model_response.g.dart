@@ -30,6 +30,8 @@ _$GetConsultationDetailsModelResponseImpl
               .toList(),
           isOpen: json['is_open'] as bool?,
           canReply: json['can_reply'] as bool?,
+          fileOpen: json['file_open'] as bool?,
+          fileOpenUntil: json['file_open_until'] as String?,
         );
 
 Map<String, dynamic> _$$GetConsultationDetailsModelResponseImplToJson(
@@ -49,6 +51,8 @@ Map<String, dynamic> _$$GetConsultationDetailsModelResponseImplToJson(
       'consultationDoctors': instance.consultationDoctors,
       'is_open': instance.isOpen,
       'can_reply': instance.canReply,
+      'file_open': instance.fileOpen,
+      'file_open_until': instance.fileOpenUntil,
     };
 
 _$DoctorsConsultationDetailsModelResponseImpl

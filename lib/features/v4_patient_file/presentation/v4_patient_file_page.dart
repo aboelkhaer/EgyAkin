@@ -620,12 +620,32 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             },
           )
         : null;
-    if (pending == null && kept == null && assistant == null) return null;
+    final until = state is PatientFileReady
+        ? state.overview.consultationUntil
+        : null;
+    final ending = until == null
+        ? null
+        : NLNotice(
+            key: const ValueKey('patient-consultation-until'),
+            kind: NLNoticeKind.info,
+            icon: Icons.lock_clock_outlined,
+            text: context
+                .tr(
+                  "The consultation is closed. You can open this file until {date}.",
+                )
+                .replaceAll('{date}', context.nlDates().format(until)),
+          );
+    if (pending == null &&
+        kept == null &&
+        assistant == null &&
+        ending == null) {
+      return null;
+    }
     // Each of them is empty most of the time, and then takes no room.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final banner in [?kept, ?assistant, ?pending])
+        for (final banner in [?ending, ?kept, ?assistant, ?pending])
           GapAbove(gap: 12, child: banner),
       ],
     );

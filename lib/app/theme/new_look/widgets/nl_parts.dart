@@ -390,7 +390,7 @@ class NLNotice extends StatelessWidget {
       NLNoticeKind.warning => (
           c.warning,
           c.warningFill,
-          Icons.wifi_off_rounded
+          Icons.warning_amber_rounded
         ),
       NLNoticeKind.success => (
           c.success,

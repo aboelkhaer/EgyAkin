@@ -545,7 +545,13 @@ class WebToolProblem extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         children: [
-          NLNotice(text: context.tr(message), kind: kind),
+          NLNotice(
+            text: context.tr(message),
+            kind: kind,
+            icon: failure == WebToolFailure.offline
+                ? Icons.wifi_off_rounded
+                : null,
+          ),
           if (canRetry) ...[
             const SizedBox(height: 16),
             NLSecondaryButton(

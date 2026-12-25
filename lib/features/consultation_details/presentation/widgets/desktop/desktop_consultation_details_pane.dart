@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/widgets/nl_page.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 
 import '../../../../../exports.dart';
+import '../consultation_file_notice.dart';
 import '../consultation_patient_facts.dart';
 
 /// Replies the phone hides: doctors invited to the consultation who have not
@@ -289,6 +290,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                 if (onOpenPatient != null)
                   AppButton.tinted(
                     label: context.tr(AppStrings.openPatient),
+                    icon: Icons.folder_open_rounded,
                     size: AppButtonSize.small,
                     onPressed: onOpenPatient,
                   ),
@@ -337,6 +339,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
             ConsultationPatientFacts(patient: patient),
             const SizedBox(height: AppSpace.md),
           ],
+          ConsultationFileNotice(details: details),
           SelectableText(
             (details.consultMessage ?? '').trim(),
             style: AppText.body.copyWith(color: t.ink),

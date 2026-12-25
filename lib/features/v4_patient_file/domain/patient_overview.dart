@@ -230,6 +230,7 @@ class PatientOverview {
     this.followUpDate,
     this.followUpDue = false,
     this.suggestions = const [],
+    this.consultationUntil,
     this.canEdit = true,
     this.canDelete = false,
     this.canSubmit = true,
@@ -249,6 +250,10 @@ class PatientOverview {
 
   final String id;
   final bool isOwner;
+
+  /// The last day a closed consultation still opens this file to the viewer;
+  /// null when nothing ends.
+  final DateTime? consultationUntil;
 
   /// `permissions.edit`: false makes the file read-only (no Review).
   final bool canEdit;
@@ -434,6 +439,7 @@ class PatientOverview {
       followUpDate: followUp is Map ? _date(followUp['date']) : null,
       followUpDue: followUp is Map && followUp['due'] == true,
       suggestions: _list(data['suggestions'], PatientSuggestion.fromJson),
+      consultationUntil: _date(data['consultation_until']),
       canEdit: data['permissions'] is Map
           ? (data['permissions'] as Map)['edit'] != false
           : true,
