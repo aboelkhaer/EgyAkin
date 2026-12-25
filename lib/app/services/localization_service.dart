@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:egy_akin/app/constants/local_storage_key.dart';
 import 'package:egy_akin/app/services/session_vault.dart';
+import 'package:egy_akin/app/services/site_arrival.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocalizationService {
   static const String _languageKey = 'selected_language';
   static const String _defaultLanguage = 'en';
+
+  /// True once the person picked a language in the app, false when the saved
+  /// one came from the website; missing in installs from before it existed.
+  static const String _chosenKey = 'language_chosen';
   
   static final LocalizationService _instance = LocalizationService._internal();
   factory LocalizationService() => _instance;
@@ -66,9 +71,27 @@ class LocalizationService {
           await prefs.setString(_languageKey, _currentLocale.languageCode);
         }
       }
+      await _followWebsite(prefs, savedLanguage);
     } catch (e) {
       _currentLocale = const Locale(_defaultLanguage);
     }
+  }
+
+  /// Someone who comes from the website keeps the language of the page they
+  /// were on, unless they picked another one in the app.
+  Future<void> _followWebsite(SharedPreferences prefs, String? saved) async {
+    final language = SiteArrival.language;
+    if (language == null) return;
+    final device = WidgetsBinding.instance.platformDispatcher.locale;
+    final deviceLanguage = device.languageCode == 'ar' ? 'ar' : _defaultLanguage;
+    // Before the choice was marked, a saved language other than the device's
+    // could only have been picked.
+    final chosen =
+        prefs.getBool(_chosenKey) ?? (saved != null && saved != deviceLanguage);
+    if (chosen) return;
+    _currentLocale = Locale(language);
+    await prefs.setString(_languageKey, language);
+    await prefs.setBool(_chosenKey, false);
   }
 
   /// Whether someone already passed the welcome screens or signed in here.
@@ -96,12 +119,13 @@ class LocalizationService {
 
   // Change language
   Future<void> changeLanguage(String languageCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_chosenKey, true);
     if (_currentLocale.languageCode == languageCode) return;
 
     _currentLocale = Locale(languageCode);
     
     // Save language preference
-    final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_languageKey, languageCode);
     
     // Load new translations

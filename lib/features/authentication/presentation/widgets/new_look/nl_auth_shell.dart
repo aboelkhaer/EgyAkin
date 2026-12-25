@@ -396,8 +396,18 @@ class _PhoneSignIn extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const NLBrandMark(logoSize: 32, fontSize: 16),
-                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      const NLBrandMark(logoSize: 32, fontSize: 16),
+                      const Spacer(),
+                      if (kIsWeb)
+                        NLPanelPill(
+                          label: 'egyakin.com',
+                          onTap: () => _openWebsite(context),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: kIsWeb ? 12 : 20),
                   // One line that shrinks at large text sizes, so it never
                   // runs under the form sheet.
                   FittedBox(

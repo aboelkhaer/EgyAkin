@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart' show Either, Left, Right;
+import 'package:egy_akin/app/services/site_arrival.dart';
 import 'package:egy_akin/app/shared/functions/store_version_lookup.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,5 +206,26 @@ void main() {
     expect(settings.calls, 1);
     await _run(tester, 4000);
     expect(settings.calls, 1);
+  }, variant: android);
+
+  testWidgets('a visitor from the website goes to sign-in, without the slides', (
+    tester,
+  ) async {
+    _store('2.0.0', Duration.zero);
+    SharedPreferences.setMockInitialValues({});
+    await _start(tester, _Settings(_open));
+    await _run(tester, 4000);
+    expect(find.text('page ${AppRoutes.welcome}'), findsOneWidget);
+
+    SiteArrival.read(
+      Uri.parse('https://egyakin.com/app/?lang=ar&from=site'),
+      web: true,
+    );
+    addTearDown(() => SiteArrival.read(Uri(), web: true));
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SizedBox());
+    await _start(tester, _Settings(_open));
+    await _run(tester, 4000);
+    expect(find.text('page ${AppRoutes.signIn}'), findsOneWidget);
   }, variant: android);
 }

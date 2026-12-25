@@ -115,7 +115,7 @@ class DioFactory {
         if (_isUserMeUnauthenticated(e)) {
           unawaited(_forceSignInFromUserMe());
         } else if (e.response?.statusCode == 401) {
-          getDio();
+          unawaited(_askWhetherSignedIn(dio, e.requestOptions));
         }
         return handler.next(e);
       },
@@ -123,7 +123,7 @@ class DioFactory {
         if (e.statusCode == 401 && _isUserMePath(e.requestOptions)) {
           unawaited(_forceSignInFromUserMe());
         } else if (e.statusCode == 401) {
-          getDio();
+          unawaited(_askWhetherSignedIn(dio, e.requestOptions));
         }
         return handler.next(e);
       },
@@ -142,6 +142,30 @@ class DioFactory {
     }
 
     return dio;
+  }
+
+  static bool _askingWhetherSignedIn = false;
+
+  /// Any page can be the first to be told "not signed in". One refusal does
+  /// not end the session (a wrong password answers 401 too), so `/user/me` is
+  /// asked once, and its own 401 signs the doctor out and says why.
+  Future<void> _askWhetherSignedIn(Dio dio, RequestOptions refused) async {
+    if (_askingWhetherSignedIn || _handlingUserMeUnauthorized) return;
+    _askingWhetherSignedIn = true;
+    try {
+      final current =
+          await appPreferences.getString(AppLocalStrings.keyToken) ?? '';
+      // Nobody is signed in, or the refusal is for a session that is over.
+      if (current.isEmpty ||
+          refused.headers[authorization] != 'Bearer $current') {
+        return;
+      }
+      await dio.get<dynamic>(ApiEndPoint.userMe);
+    } catch (_) {
+      // The interceptor above has already acted on a refusal.
+    } finally {
+      _askingWhetherSignedIn = false;
+    }
   }
 
   bool _isUserMePath(RequestOptions options) {

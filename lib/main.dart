@@ -11,6 +11,8 @@ import 'package:egy_akin/app/services/doctor_leftovers.dart';
 import 'package:egy_akin/app/services/idle_sign_out.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/services/pending_sign_outs.dart';
+import 'package:egy_akin/app/services/site_arrival.dart';
+import 'package:egy_akin/app/services/website_sign_out_watch.dart';
 import 'package:egy_akin/app/shared/functions/clean_old_temp_files.dart';
 import 'package:egy_akin/app/shared/widgets/failed_part.dart';
 import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
@@ -75,6 +77,8 @@ void main() async {
   // shared and opened directly. The server's .htaccess sends every unknown
   // path under /app/ to index.html. No effect on mobile.
   usePathUrlStrategy();
+  // Before the first page replaces the address the website opened.
+  SiteArrival.read(Uri.base);
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   // Keep the native splash up until Flutter splash is ready (avoids white flash).
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
@@ -194,7 +198,10 @@ class _MyAppState extends State<MyApp> {
       }
       unawaited(cleanOldTempFiles());
       unawaited(_checkLeftovers());
-      if (kIsWeb) _idleSignOut.start();
+      if (kIsWeb) {
+        _idleSignOut.start();
+        _websiteSignOutWatch.start();
+      }
     });
     // Locale is already loaded in main(); sync bloc state immediately
     // (don't wait for first frame or English keys flash on splash).
@@ -208,6 +215,12 @@ class _MyAppState extends State<MyApp> {
                 '')
             .isNotEmpty,
     signOut: _signOutIdle,
+  );
+
+  final _websiteSignOutWatch = WebsiteSignOutWatch(
+    token: () async =>
+        await di.sl<AppPreferences>().getString(AppLocalStrings.keyToken),
+    signOut: () => di.sl<HomeCubit>().signOutForUnUnauthenticated(ended: true),
   );
 
   static Future<void> _signOutIdle() async {
@@ -235,7 +248,10 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
-    if (kIsWeb) _idleSignOut.dispose();
+    if (kIsWeb) {
+      _idleSignOut.dispose();
+      _websiteSignOutWatch.dispose();
+    }
     super.dispose();
   }
 
