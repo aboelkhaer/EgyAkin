@@ -140,7 +140,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr('Export for SPSS (own cases)'),
+            context.tr('Export for SPSS (my patients)'),
             style: type.label.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
@@ -150,7 +150,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
           const SizedBox(height: 4),
           Text(
             context.tr(
-              'A zip with the data (.csv), the SPSS syntax (.sps) and a codebook. No names or IDs are in the file.',
+              'One file for SPSS with your patients’ answers and a list of what each column means. No names or IDs are in it.',
             ),
             style: type.small.copyWith(color: c.muted),
           ),
@@ -159,18 +159,25 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
             NLNotice(
               key: const ValueKey('spss-ready'),
               text: context
-                  .tr('Ready: {cases} cases, {variables} variables')
+                  .tr('Ready: {cases} patients, {variables} columns')
                   .replaceAll('{cases}', '${r.cases}')
                   .replaceAll('{variables}', '${r.variables}')
-                  // The dataset version to cite, e.g. "D12 v3".
-                  .followedBy(r.label),
+                  .followedBy(
+                    // The version to cite, e.g. "D12 v3".
+                    r.label == null
+                        ? null
+                        : context
+                              .tr('its number when you cite it: {n}')
+                              .replaceAll('{n}', r.label!),
+                  ),
               kind: NLNoticeKind.success,
             ),
             if (r.fileUrl != null) ...[
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(
+                  // A computer has no list of apps to share with.
+                  if (!context.isWideWindow) ...[                  Expanded(
                     child: NLSecondaryButton(
                       key: const ValueKey('spss-share'),
                       label: context.tr('Share'),
@@ -179,11 +186,12 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
                     ),
                   ),
                   const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: NLPrimaryButton(
                       key: const ValueKey('spss-open'),
-                      label: context.tr('Open'),
-                      icon: Icons.open_in_new_rounded,
+                      label: context.tr('Download'),
+                      icon: Icons.download_rounded,
                       arrow: false,
                       onPressed: () => _open(r.fileUrl!),
                     ),
@@ -208,7 +216,7 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
                 onSelect: (i) => setState(() => _filtered = i == 0),
               ),
             ],
-            title(context.tr('Variables')),
+            title(context.tr('Questions')),
             NLSegmented(
               key: const ValueKey('spss-variables'),
               options: [context.tr('All'), context.tr('Pick sections')],
@@ -317,10 +325,10 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
             const SizedBox(height: 18),
             NLPrimaryButton(
               key: const ValueKey('spss-build'),
-              label: context.tr('Build'),
+              label: context.tr('Prepare the file'),
               icon: Icons.table_view_outlined,
               loading: _building,
-              loadingLabel: context.tr('Building…'),
+              loadingLabel: context.tr('Preparing the file…'),
               missing: [
                 if (_pickSections && _picked.isEmpty) context.tr('Sections'),
               ],
