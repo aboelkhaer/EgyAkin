@@ -290,6 +290,10 @@ class ChatPendingSendStore extends ChangeNotifier {
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
   }
 
+  /// Whether any message has not reached the server: waiting, on its way, or
+  /// given back to the doctor.
+  bool get hasUnsent => _byChat.values.any((chat) => chat.isNotEmpty);
+
   /// The messages waiting to be sent by themselves, by chat, oldest first.
   Iterable<List<ChatPendingSend>> get waiting sync* {
     for (final chat in _byChat.entries.toList()) {

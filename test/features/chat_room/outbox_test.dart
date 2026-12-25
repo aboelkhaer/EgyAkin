@@ -197,6 +197,32 @@ void main() {
       expect(device.values, isEmpty);
     });
 
+    test('the browser asks before the tab closes while a message is unsent, '
+        'on its way or given back, not for a draft', () async {
+      ChatDrafts.instance.keep(_private, 3, const ChatDraft('Half'));
+      expect(queue.hasUnsent, isFalse);
+      network.online = false;
+      write('Hi');
+      await outbox.flush();
+      expect(queue.hasUnsent, isTrue);
+      network.online = true;
+      server.hold = Completer<void>();
+      final sending = outbox.flush();
+      await settle();
+      expect(server.sent, hasLength(1));
+      expect(queue.hasUnsent, isTrue);
+      server.hold!.complete();
+      await sending;
+      expect(queue.hasUnsent, isFalse);
+
+      server.failure = Failure(422, 'No.');
+      write('Refused');
+      await outbox.flush();
+      expect(queue.hasUnsent, isTrue);
+      outbox.discard(_private, 12, 'local_Refused');
+      expect(queue.hasUnsent, isFalse);
+    });
+
     test('the connection coming back sends them by itself', () async {
       network.online = false;
       write('Hi');

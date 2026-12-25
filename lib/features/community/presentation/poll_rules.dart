@@ -3,14 +3,17 @@ abstract final class PollRules {
   static const maxOptions = 6;
   static const maxOptionLength = 60;
 
-  static const secret = 'Votes are secret. Only the numbers show.';
+  /// Not "secret": the old apps and the admin panel can still see them.
+  static const secret =
+      'Names are not shown with the votes. Only the numbers show.';
   static const namesShow =
       'Names show in this poll: other doctors can see what you chose.';
   static const textOrQuestion = 'Text, or a question in the poll';
   static const showNames = 'Show names';
 
-  static String showNamesHint(bool on) =>
-      on ? 'Doctors see who chose what.' : 'Votes are secret, from you too.';
+  static String showNamesHint(bool on) => on
+      ? 'Doctors see who chose what.'
+      : 'Names are not shown with the votes.';
 
   static const alreadyThere = 'This choice is already there.';
   static const published =

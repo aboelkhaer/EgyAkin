@@ -10,6 +10,7 @@ import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.d
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_pending_send_store.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
+import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
@@ -60,7 +61,13 @@ class ChatOutbox {
     this._repository,
     this._network, {
     Future<int?> Function()? doctorId,
-  }) : _signedInDoctor = doctorId;
+  }) : _signedInDoctor = doctorId {
+    // In a browser the queue lives in the tab: a refresh keeps it, closing
+    // the tab does not. A draft alone does not ask.
+    _leaving = BrowserLeaveWarning(() => !_closed && _store.hasUnsent);
+  }
+
+  late final BrowserLeaveWarning _leaving;
 
   final ChatRoomRepository _repository;
   final NetworkInfo _network;
@@ -330,6 +337,7 @@ class ChatOutbox {
 
   Future<void> close() async {
     _closed = true;
+    _leaving.dispose();
     _quiet();
     await _events.close();
   }

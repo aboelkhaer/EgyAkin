@@ -13,7 +13,7 @@ class PollModel {
   final bool? allowMultipleChoices;
   final bool? allowAddOptions;
 
-  /// Doctors see who chose what. Otherwise the votes are secret.
+  /// Doctors see who chose what. Otherwise no names are shown.
   final bool? showNames;
 
   bool get hasQuestion => (question ?? '').trim().isNotEmpty;
