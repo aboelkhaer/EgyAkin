@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../exports.dart';
 
@@ -163,6 +164,14 @@ class SheetGuardState extends State<SheetGuard> {
   }
 
   void _compare() {
+    // A field given a new value from outside changes while it is being built.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _compare();
+      });
+      return;
+    }
     final typed = _before.entries.any(
       (e) => e.key.text.trim() != e.value.trim(),
     );

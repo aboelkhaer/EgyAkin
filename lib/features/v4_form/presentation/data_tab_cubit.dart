@@ -262,9 +262,22 @@ class DataTabCubit extends Cubit<DataTabState> {
 
   @override
   Future<void> close() async {
+    _closing = true;
     onScreen.dispose();
     await _online?.cancel();
     return super.close();
+  }
+
+  bool _closing = false;
+
+  /// [key] is the section on screen, or no longer is.
+  void sectionShown(String key, {required bool shown}) {
+    if (_closing) return;
+    if (shown) {
+      onScreen.value = key;
+    } else if (onScreen.value == key) {
+      onScreen.value = null;
+    }
   }
 
   static List<DataEpisode> _openFirst(List<DataEpisode> episodes) => [

@@ -230,9 +230,12 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
           loaded: (response, _) => response.data?.total,
           orElse: () => null,
         );
-        final markedCount = int.tryParse(
-          context.watch<HomeCubit>().homeDataModel.markedPatientsCount ?? '',
-        );
+        final markedCount =
+            context.watch<MarkedPatientsCubit>().state.maybeWhen(
+              loaded: (response, _) => response.data?.total,
+              orElse: () => null,
+            ) ??
+            int.tryParse(widget.homeDataModel.markedPatientsCount ?? '');
         final counts = {
           if (myTotal != null) DesktopPatientScope.my: myTotal,
           if (markedCount != null) DesktopPatientScope.marked: markedCount,

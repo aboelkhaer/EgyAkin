@@ -83,7 +83,9 @@ void main() {
     final (cubit, keeper) = await open();
     final back = cubit.state.drafts['7']![_q]!;
     expect((back.value, back.unit, back.source), ('2.4', 'mg/dL', 'manual'));
-    expect(keeper.putBack.value, (count: 1, changed: 0));
+    final put = keeper.putBack.value!;
+    expect((put.count, put.changed), (1, 0));
+    expect(put.places.single.questionId, _q);
     expect(cubit.hasUnsaved, isTrue);
 
     keeper.undoPutBack();
@@ -122,7 +124,8 @@ void main() {
     onServer = const FormAnswer(value: '9.9');
     final (cubit, keeper) = await open();
     expect(cubit.state.drafts['7']?[_q], isNull);
-    expect(keeper.putBack.value, (count: 0, changed: 1));
+    final put = keeper.putBack.value!;
+    expect((put.count, put.changed), (0, 1));
   });
 
   test('an answer that was saved after all says nothing', () async {

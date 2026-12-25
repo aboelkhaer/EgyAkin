@@ -92,18 +92,16 @@ class _SectionFormViewState extends State<SectionFormView> {
     if (_focus != null) _scrollToFocus();
     _cubit = context.read<DataTabCubit>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_cubit.isClosed) _cubit.onScreen.value = _key;
+      if (mounted) _cubit.sectionShown(_key, shown: true);
     });
   }
 
   @override
   void dispose() {
     final cubit = _cubit, key = _key;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!cubit.isClosed && cubit.onScreen.value == key) {
-        cubit.onScreen.value = null;
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => cubit.sectionShown(key, shown: false),
+    );
     super.dispose();
   }
 
