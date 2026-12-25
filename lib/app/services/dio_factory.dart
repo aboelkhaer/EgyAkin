@@ -34,7 +34,7 @@ class DioFactory {
   /// doctor's papers up in PubMed.
   static final _slowCalls = RegExp(
     '/(AIconsultation|ai-form|ai-draft|generatePDF|exportFilteredPatients|'
-    r'report|research/me/export|certificates|me/papers)(/|$)',
+    r'report|report\.pdf|research/me/export|certificates|me/papers)(/|$)',
   );
 
   static Duration _answerTimeout(RequestOptions options) {

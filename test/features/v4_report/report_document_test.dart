@@ -24,6 +24,7 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
     calls.add('report ${scope?.wire} ${lang?.wire}');
     final body = _fixture();
@@ -45,6 +46,7 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
     calls.add('share ${scope?.wire} ${lang?.wire}');
     return const ReportShare(url: 'https://egyakin.test/r/1');
@@ -57,10 +59,20 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
     calls.add('email $to ${scope?.wire} ${lang?.wire}');
     return null;
   }
+
+  @override
+  Future<Uint8List> pdf(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+    ReportAudience? audience,
+  }) => throw UnimplementedError();
 }
 
 void main() {
@@ -81,8 +93,9 @@ void main() {
 
     test('labs by date, medicines, records', () {
       expect(doc.labDates, hasLength(3));
-      expect(doc.labs.first.label, 'Potassium');
-      expect(doc.labs.first.values['2026-12-20']!.flag, 'high');
+      // The usual kidney labs first, whatever the form's order.
+      expect(doc.labs.map((l) => l.label).take(2), ['Creatinine', 'Potassium']);
+      expect(doc.labs[1].values['2026-12-20']!.flag, 'high');
       expect(doc.medicines.map((m) => m.name), ['Furosemide', 'Amlodipine']);
       final dialysis = doc.episodeBlocks
           .expand((b) => b.sections)

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Names of the files this app leaves in the temporary folder: push pictures,
-/// pictures made smaller before an upload, recordings, and chat downloads. A
-/// chat file is downloaded again when it is opened.
+/// pictures made smaller before an upload, recordings, patient reports and
+/// chat downloads. A chat file is downloaded again when it is opened.
 const _ownPrefixes = [
   'notif_',
   'optimized_image_',
@@ -18,6 +18,7 @@ const _ownPrefixes = [
   'record_',
   'ai_case_',
   'ai_read_',
+  'report_',
   // image_picker on iOS.
   'image_picker_',
 ];

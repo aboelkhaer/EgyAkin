@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:egy_akin/app/services/kept_drafts.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -24,6 +25,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_labs/data/lab_trends_api.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
 import 'package:egy_akin/features/v4_report/data/report_links_api.dart';
+import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:egy_akin/features/v4_labs/presentation/add_reading_sheet.dart';
@@ -264,6 +266,17 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       widget.reportApi ??
       (sl.isRegistered<ReportApi>() ? sl<ReportApi>() : null);
 
+  static const _reportLangKey = 'report_lang';
+
+  SharedPreferences? get _preferences =>
+      sl.isRegistered<SharedPreferences>() ? sl<SharedPreferences>() : null;
+
+  /// The language of the last report, else the app's own.
+  ReportLang _reportLang() =>
+      ReportLang.of(_preferences?.getString(_reportLangKey)) ??
+      ReportLang.of(context.currentLocale?.languageCode) ??
+      ReportLang.en;
+
   ReportCubit _reportCubit(ReportApi api, String? episodeId) {
     final current = _report;
     if (current == null) {
@@ -272,6 +285,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         api,
         patientId,
         episodeId: episodeId,
+        lang: _reportLang(),
+        onLang: (lang) => unawaited(
+          _preferences?.setString(_reportLangKey, lang.wire) ?? Future.value(),
+        ),
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       )..load();
     }

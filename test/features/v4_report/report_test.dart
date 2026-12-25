@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_report/data/report_api.dart';
@@ -45,6 +47,7 @@ class _Api implements ReportApi {
   Map<String, dynamic> body = _report();
   bool failShare = false;
   bool failEmail = false;
+  bool failPdf = false;
   bool failNote = false;
   bool refuseNote = false;
   PatientApiException? reportError;
@@ -58,8 +61,11 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
-    calls.add('report $episodeId ${scope?.wire} ${lang?.wire}');
+    calls.add(
+      'report $episodeId ${scope?.wire} ${lang?.wire} ${audience?.wire}',
+    );
     if (reportError case final error?) throw error;
     return PatientReport.fromResponse(body);
   }
@@ -91,8 +97,9 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
-    calls.add('share ${scope?.wire} ${lang?.wire}');
+    calls.add('share ${scope?.wire} ${lang?.wire} ${audience?.wire}');
     if (failShare) throw const PatientApiException(PatientApiFailure.forbidden);
     return ReportShare.fromResponse({
       'data': {
@@ -110,10 +117,29 @@ class _Api implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
-    calls.add('email $to ${scope?.wire} ${lang?.wire}');
+    calls.add('email $to ${scope?.wire} ${lang?.wire} ${audience?.wire}');
     if (failEmail) throw const PatientApiException(PatientApiFailure.offline);
     return DateTime(2026, 12, 25);
+  }
+
+  @override
+  Future<Uint8List> pdf(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+    ReportAudience? audience,
+  }) async {
+    calls.add('pdf $episodeId ${scope?.wire} ${lang?.wire} ${audience?.wire}');
+    if (failPdf) {
+      throw const PatientApiException(
+        PatientApiFailure.throttled,
+        message: 'Too many reports. Try again in a minute.',
+      );
+    }
+    return Uint8List.fromList(utf8.encode('%PDF-'));
   }
 }
 
@@ -169,7 +195,7 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       // The whole file, with the note of the episode.
-      expect(api.calls, ['report 7 file en']);
+      expect(api.calls, ['report 7 file en doctor']);
       await cubit.saveNote(' Check potassium. ');
       expect(api.calls.length, 1);
       await cubit.saveNote('Stop NSAIDs');
@@ -187,6 +213,24 @@ void main() {
       api.failNote = true;
       await cubit.saveNote('Again');
       expect(cubit.state.note, NoteSave.failed);
+    });
+
+    test('starts in the language given, and remembers a new one', () async {
+      final api = _Api();
+      final kept = <ReportLang>[];
+      final cubit = ReportCubit(
+        api,
+        '45',
+        lang: ReportLang.ar,
+        onLang: kept.add,
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(api.calls, ['report null file ar doctor']);
+      await cubit.choose(ReportLang.en);
+      expect(kept, [ReportLang.en]);
+      expect(ReportLang.of('ar'), ReportLang.ar);
+      expect(ReportLang.of('fr'), isNull);
     });
 
     test('ready only once saved as it stands', () async {
@@ -270,7 +314,7 @@ void main() {
       _Api api, {
       bool canEdit = true,
       List<String>? shared,
-      List<String>? opened,
+      List<String>? files,
       List<String>? copied,
     }) async {
       final (width, dark, rtl) = looks.currentValue!;
@@ -305,7 +349,8 @@ void main() {
                       canEdit: canEdit,
                       wide: width >= 900,
                       shareText: (t, _) async => shared?.add(t),
-                      openUrl: (u) => opened?.add(u),
+                      saveFile: (bytes, {required name, origin}) async =>
+                          files?.add('$name ${utf8.decode(bytes)}'),
                       copyText: (t) => copied?.add(t),
                     ),
                   ),
@@ -330,14 +375,9 @@ void main() {
     testWidgets('owner: a short preview, Save, then PDF, share and copy', (
       tester,
     ) async {
-      final shared = <String>[], opened = <String>[], copied = <String>[];
-      await pump(
-        tester,
-        _Api(),
-        shared: shared,
-        opened: opened,
-        copied: copied,
-      );
+      final shared = <String>[], files = <String>[], copied = <String>[];
+      final api = _Api();
+      await pump(tester, api, shared: shared, files: files, copied: copied);
       expect(tester.takeException(), isNull);
       expect(find.text('Lupus nephritis class IV'), findsOneWidget);
       expect(find.text('Tacrolimus 1 mg'), findsNothing);
@@ -353,8 +393,62 @@ void main() {
       await tap(tester, 'report-copy');
       expect(copied, ['https://egyakin.test/r/abc']);
       expect(find.text('Link copied'), findsOneWidget);
+      // The PDF is a file: no link is made for it.
+      final links = api.calls.where((c) => c.startsWith('share')).length;
       await tap(tester, 'report-pdf');
-      expect(opened, ['https://egyakin.test/r/abc']);
+      expect(files, ['report_45.pdf %PDF-']);
+      expect(api.calls.last, 'pdf null file en doctor');
+      expect(api.calls.where((c) => c.startsWith('share')), hasLength(links));
+    }, variant: looks);
+
+    testWidgets("a refused PDF shows the server's words", (tester) async {
+      final files = <String>[];
+      await pump(tester, _Api()..failPdf = true, files: files);
+      await tap(tester, 'report-save');
+      await tap(tester, 'report-pdf');
+      expect(files, isEmpty);
+      expect(
+        find.text('Too many reports. Try again in a minute.'),
+        findsOneWidget,
+      );
+    }, variant: looks);
+
+    testWidgets('for the patient: one choice sets the preview and every way '
+        'out', (tester) async {
+      final api = _Api();
+      final files = <String>[];
+      final cubit = await pump(tester, api, files: files);
+      await tap(tester, 'report-save');
+      await tester.ensureVisible(find.text('For the patient'));
+      await tester.tap(find.text('For the patient'));
+      await tester.pumpAndSettle();
+      expect(cubit.state.audience, ReportAudience.patient);
+      expect(api.calls.last, 'report null file en patient');
+      expect(find.byKey(const ValueKey('report-ready')), findsNothing);
+      await tap(tester, 'report-save');
+      await tap(tester, 'report-pdf');
+      expect(api.calls.last, 'pdf null file en patient');
+      await tap(tester, 'report-share');
+      expect(api.calls.last, 'share file en patient');
+    }, variant: looks);
+
+    testWidgets('the note shows in the preview as it is typed', (tester) async {
+      await pump(tester, _Api());
+      final preview = find.byKey(const ValueKey('report-note-preview'));
+      expect(
+        find.descendant(of: preview, matching: find.text('Check potassium.')),
+        findsOneWidget,
+      );
+      final field = find.byKey(const ValueKey('report-note'));
+      await tester.enterText(field, 'راجع البوتاسيوم');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: preview, matching: find.text('راجع البوتاسيوم')),
+        findsOneWidget,
+      );
+      await tester.enterText(field, ' ');
+      await tester.pumpAndSettle();
+      expect(preview, findsNothing);
     }, variant: looks);
 
     testWidgets('email: checks the address, sends, shows the expiry', (
@@ -383,7 +477,7 @@ void main() {
         'patient@example.com',
       );
       await tap(tester, 'report-email-send');
-      expect(api.calls.last, 'email patient@example.com file en');
+      expect(api.calls.last, 'email patient@example.com file en doctor');
       expect(find.byKey(const ValueKey('report-email-sent')), findsOneWidget);
       expect(findDated('Sent. The link expires on 25 Dec.'), findsOneWidget);
     }, variant: looks);
@@ -447,7 +541,10 @@ void main() {
       await tester.enterText(field, 'Ahmed is stable');
       await tap(tester, 'report-save');
       expect(find.text('Write the hidden name again.'), findsOneWidget);
-      expect(find.text('Ahmed is stable'), findsOneWidget);
+      expect(
+        find.descendant(of: field, matching: find.text('Ahmed is stable')),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('report-ready')), findsNothing);
 
       api.refuseNote = false;

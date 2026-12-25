@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../data/report_file.dart';
 import '../data/report_links_api.dart';
 import '../domain/patient_report.dart';
 import '../domain/report_document.dart';
@@ -22,10 +23,18 @@ String? reportErrorMessage(Object e) {
 /// Shares a report link through the system share sheet.
 typedef ShareReportText = Future<void> Function(String text, Rect? origin);
 
+/// Gives the doctor the PDF as a file of their own.
+typedef SaveReportFile =
+    Future<void> Function(
+      Uint8List bytes, {
+      required String name,
+      Rect? origin,
+    });
+
 /// The Report tab of the patient file (spec 4.9), for the case owner and
 /// administrators (who see it masked, G18). Needs a [ReportCubit] above it.
-/// A small preview, then the language, the note and Save, then the PDF, the
-/// link and the email.
+/// A small preview, then who it is for, the language, the note and Save, then
+/// the PDF, the link and the email.
 class ReportTab extends StatefulWidget {
   const ReportTab({
     super.key,
@@ -33,7 +42,7 @@ class ReportTab extends StatefulWidget {
     this.wide = false,
     this.linksApi,
     this.shareText,
-    this.openUrl,
+    this.saveFile,
     this.copyText,
   });
 
@@ -47,8 +56,8 @@ class ReportTab extends StatefulWidget {
   /// Defaults to the system share sheet.
   final ShareReportText? shareText;
 
-  /// Opens the PDF link; defaults to the system browser or viewer.
-  final ValueChanged<String>? openUrl;
+  /// Defaults to a download in the browser, the PDF viewer on a phone.
+  final SaveReportFile? saveFile;
 
   /// Defaults to the clipboard.
   final ValueChanged<String>? copyText;
@@ -61,6 +70,7 @@ class _ReportTabState extends State<ReportTab> {
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
   final _shareKey = GlobalKey();
+  final _pdfKey = GlobalKey();
   bool _noteFilled = false;
   bool _busy = false;
   bool _saving = false;
@@ -118,8 +128,8 @@ class _ReportTabState extends State<ReportTab> {
     return _links = links;
   }
 
-  Rect? _origin() {
-    final box = _shareKey.currentContext?.findRenderObject() as RenderBox?;
+  Rect? _origin(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
     return box.localToGlobal(Offset.zero) & box.size;
   }
@@ -157,7 +167,7 @@ class _ReportTabState extends State<ReportTab> {
         (t, origin) => SharePlus.instance.share(
           ShareParams(text: t, sharePositionOrigin: origin),
         );
-    await share(text, _origin());
+    await share(text, _origin(_shareKey));
   });
 
   Future<void> _copy() => _withLink('copy', (s) async {
@@ -168,17 +178,30 @@ class _ReportTabState extends State<ReportTab> {
     if (mounted) _problem(context.tr('Link copied'));
   });
 
-  Future<void> _pdf() => _withLink('pdf', (s) async {
-    final open =
-        widget.openUrl ??
-        (u) {
-          final uri = Uri.tryParse(u);
-          if (uri != null) {
-            unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
-          }
-        };
-    open(s.url);
-  });
+  /// The file itself: no link anyone could open is made for it.
+  Future<void> _pdf() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final cubit = context.read<ReportCubit>();
+    try {
+      final bytes = await cubit.pdf();
+      if (!mounted) return;
+      await (widget.saveFile ?? saveReportFile)(
+        bytes,
+        name: 'report_${cubit.patientId}.pdf',
+        origin: _origin(_pdfKey),
+      );
+    } catch (e) {
+      final message = reportErrorMessage(e);
+      if (mounted) {
+        _problem(
+          message ?? context.tr("Couldn't download the report. Try again."),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _email() async {
     final cubit = context.read<ReportCubit>();
@@ -218,12 +241,15 @@ class _ReportTabState extends State<ReportTab> {
           report: report,
           loading: s.loading,
           failed: s.failed,
+          note: _note,
           onRetry: cubit.load,
         );
         final side = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _CreateCard(
+              audience: s.audience,
+              onAudience: cubit.chooseAudience,
               lang: s.lang,
               onLang: cubit.choose,
               note: widget.canEdit ? _note : null,
@@ -238,7 +264,9 @@ class _ReportTabState extends State<ReportTab> {
             if (s.ready) ...[
               const SizedBox(height: 12),
               _ReadyCard(
+                audience: s.audience,
                 lang: s.lang,
+                pdfKey: _pdfKey,
                 shareKey: _shareKey,
                 busy: _busy,
                 onShare: _share,
@@ -291,6 +319,12 @@ String _langName(ReportLang lang) => switch (lang) {
   ReportLang.ar => 'العربية',
 };
 
+String _audienceName(BuildContext context, ReportAudience audience) =>
+    context.tr(switch (audience) {
+      ReportAudience.doctor => 'For a doctor',
+      ReportAudience.patient => 'For the patient',
+    });
+
 /// A card's title with its icon.
 class _CardTitle extends StatelessWidget {
   const _CardTitle(this.icon, this.text, {this.color});
@@ -326,10 +360,14 @@ class _Preview extends StatelessWidget {
     required this.report,
     required this.loading,
     required this.failed,
+    required this.note,
     required this.onRetry,
   });
 
   final PatientReport report;
+
+  /// The note as it is typed: it prints with the report.
+  final TextEditingController note;
   final bool loading;
 
   /// The last read failed: what shows is the one before it.
@@ -360,6 +398,11 @@ class _Preview extends StatelessWidget {
             ReportSummaryView(document: document)
           else
             _ShortSummary(report),
+          ValueListenableBuilder(
+            valueListenable: note,
+            builder: (context, value, _) =>
+                ReportNoteView(text: value.text, lang: document?.lang),
+          ),
           const SizedBox(height: 12),
           Text(
             context.tr(
@@ -414,9 +457,11 @@ class _ShortSummary extends StatelessWidget {
   }
 }
 
-/// The report's language and note, and Save.
+/// Who the report is for, its language and note, and Save.
 class _CreateCard extends StatelessWidget {
   const _CreateCard({
+    required this.audience,
+    required this.onAudience,
     required this.lang,
     required this.onLang,
     required this.note,
@@ -429,6 +474,8 @@ class _CreateCard extends StatelessWidget {
     this.error,
   });
 
+  final ReportAudience audience;
+  final ValueChanged<ReportAudience> onAudience;
   final ReportLang lang;
   final ValueChanged<ReportLang> onLang;
 
@@ -471,6 +518,32 @@ class _CreateCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CardTitle(Icons.edit_note_rounded, context.tr('Create the report')),
+          label(context.tr('Who is it for?')),
+          NLSegmented(
+            key: const ValueKey('report-audience'),
+            options: [
+              for (final a in ReportAudience.values) _audienceName(context, a),
+            ],
+            icons: const [
+              Icons.medical_services_outlined,
+              Icons.person_outline_rounded,
+            ],
+            selected: audience.index,
+            onSelect: (i) => onAudience(ReportAudience.values[i]),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.tr(switch (audience) {
+                ReportAudience.doctor =>
+                  'The whole file: answers, labs, medicines and calculations.',
+                ReportAudience.patient =>
+                  'One short page: the latest labs, the medicines and the next visit.',
+              }),
+              key: const ValueKey('report-audience-hint'),
+              style: type.small.copyWith(color: c.muted),
+            ),
+          ),
           label(context.tr('Report language')),
           NLSegmented(
             key: const ValueKey('report-lang'),
@@ -544,7 +617,9 @@ class _CreateCard extends StatelessWidget {
 /// What to do with the saved report: the PDF, a link, an email.
 class _ReadyCard extends StatelessWidget {
   const _ReadyCard({
+    required this.audience,
     required this.lang,
+    required this.pdfKey,
     required this.shareKey,
     required this.busy,
     required this.onShare,
@@ -553,7 +628,9 @@ class _ReadyCard extends StatelessWidget {
     required this.onPdf,
   });
 
+  final ReportAudience audience;
   final ReportLang lang;
+  final GlobalKey pdfKey;
   final GlobalKey shareKey;
   final bool busy;
   final VoidCallback onShare;
@@ -586,17 +663,24 @@ class _ReadyCard extends StatelessWidget {
         children: [
           _CardTitle(
             Icons.check_circle_outline_rounded,
-            '${context.tr('Report ready')} · ${_langName(lang)}',
+            [
+              context.tr('Report ready'),
+              _audienceName(context, audience),
+              _langName(lang),
+            ].join(' · '),
             color: c.success,
           ),
           const SizedBox(height: 12),
-          NLPrimaryButton(
-            key: const ValueKey('report-pdf'),
-            label: context.tr('Download PDF'),
-            icon: Icons.download_rounded,
-            arrow: false,
-            loading: busy,
-            onPressed: onPdf,
+          KeyedSubtree(
+            key: pdfKey,
+            child: NLPrimaryButton(
+              key: const ValueKey('report-pdf'),
+              label: context.tr('Download PDF'),
+              icon: Icons.download_rounded,
+              arrow: false,
+              loading: busy,
+              onPressed: onPdf,
+            ),
           ),
           KeyedSubtree(
             key: shareKey,
@@ -616,7 +700,9 @@ class _ReadyCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            context.tr('Links expire. Every share is logged.'),
+            context.tr(
+              'The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.',
+            ),
             style: context.nlType.small.copyWith(color: c.muted),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/is_arabic.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/material.dart';
 
@@ -17,13 +18,67 @@ const _words = <String, (String, String)>{
   'glance': ('At a glance', 'ملخص سريع'),
   'ai': ('AI answer, not reviewed', 'إجابة ذكاء اصطناعي لم تُراجع'),
   'carried': ('Carried over, not confirmed', 'منقولة وغير مؤكدة'),
+  'note': ("Doctor's note", 'ملاحظة الطبيب'),
   'masked': ('Identity hidden', 'الاسم مخفي'),
 };
 
-String _w(ReportDocument d, String key) {
+String _w(ReportDocument d, String key) => _word(d.lang, key);
+
+String _word(ReportLang lang, String key) {
   final w = _words[key];
   if (w == null) return key;
-  return d.lang == ReportLang.ar ? w.$2 : w.$1;
+  return lang == ReportLang.ar ? w.$2 : w.$1;
+}
+
+/// The doctor's note as the report prints it; nothing while it is empty.
+class ReportNoteView extends StatelessWidget {
+  const ReportNoteView({super.key, required this.text, this.lang});
+
+  final String text;
+
+  /// The language of the report, when it is known.
+  final ReportLang? lang;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = text.trim();
+    if (note.isEmpty) return const SizedBox.shrink();
+    final c = context.nl;
+    final type = context.nlType;
+    final language = lang ?? ReportLang.en;
+    return Directionality(
+      textDirection: language == ReportLang.ar
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      child: Padding(
+        key: const ValueKey('report-note-preview'),
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _word(language, 'note'),
+              style: type.small.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.muted,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              note,
+              maxLines: 6,
+              overflow: TextOverflow.ellipsis,
+              // The note may be written in either language.
+              textDirection: isArabic(note)
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              style: type.body.copyWith(color: c.text),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The top of the report as the PDF starts: whose it is, and the summary.

@@ -2677,5 +2677,12 @@
   "Send it again": "Send it again",
   "Change the files": "Change the files",
   "Change the note": "Change the note",
-  "Tap a point once you have said it.": "Tap a point once you have said it."
+  "Tap a point once you have said it.": "Tap a point once you have said it.",
+  "For a doctor": "For a doctor",
+  "For the patient": "For the patient",
+  "Who is it for?": "Who is it for?",
+  "The whole file: answers, labs, medicines and calculations.": "The whole file: answers, labs, medicines and calculations.",
+  "One short page: the latest labs, the medicines and the next visit.": "One short page: the latest labs, the medicines and the next visit.",
+  "Couldn't download the report. Try again.": "Couldn't download the report. Try again.",
+  "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.": "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged."
 }

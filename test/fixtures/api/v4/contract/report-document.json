@@ -30,6 +30,7 @@
             "generated_at": "2026-12-20T10:00:00+02:00",
             "locale": "en",
             "scope": "file",
+            "audience": "doctor",
             "masked": false,
             "patient": {
                 "id": 1,
@@ -237,7 +238,7 @@
                                 {
                                     "id": 16,
                                     "code": null,
-                                    "question": "Does the patient have DM?",
+                                    "question": "Diabetes mellitus (DM)",
                                     "type": "select",
                                     "kind": "text",
                                     "text": "No",
@@ -259,7 +260,7 @@
                                 {
                                     "id": 18,
                                     "code": null,
-                                    "question": "Does the patient have HTN?",
+                                    "question": "Hypertension (HTN)",
                                     "type": "select",
                                     "kind": "text",
                                     "text": "Yes",
@@ -687,27 +688,6 @@
                 ],
                 "rows": [
                     {
-                        "question_id": 30,
-                        "code": "30",
-                        "label": "Potassium",
-                        "group": "lab",
-                        "unit": "mmol/L",
-                        "ref_min": 3.5,
-                        "ref_max": 5.1,
-                        "values": {
-                            "2026-12-20": {
-                                "value": "5.9",
-                                "number": 5.9,
-                                "flag": "high"
-                            }
-                        },
-                        "latest": {
-                            "value": "5.9",
-                            "date": "2026-12-20",
-                            "flag": "high"
-                        }
-                    },
-                    {
                         "question_id": 71,
                         "code": "71",
                         "label": "Creatinine",
@@ -732,6 +712,27 @@
                             "date": "2026-11-10",
                             "flag": "high"
                         }
+                    },
+                    {
+                        "question_id": 30,
+                        "code": "30",
+                        "label": "Potassium",
+                        "group": "lab",
+                        "unit": "mmol/L",
+                        "ref_min": 3.5,
+                        "ref_max": 5.1,
+                        "values": {
+                            "2026-12-20": {
+                                "value": "5.9",
+                                "number": 5.9,
+                                "flag": "high"
+                            }
+                        },
+                        "latest": {
+                            "value": "5.9",
+                            "date": "2026-12-20",
+                            "flag": "high"
+                        }
                     }
                 ]
             },
@@ -749,6 +750,9 @@
                     "start_date": "2026-11-20",
                     "end_date": null,
                     "ongoing": false,
+                    "stopped": false,
+                    "stop_reason": null,
+                    "stop_reason_label": null,
                     "indication": null,
                     "episode_id": 1
                 },
@@ -765,6 +769,9 @@
                     "start_date": "2026-11-20",
                     "end_date": null,
                     "ongoing": true,
+                    "stopped": false,
+                    "stop_reason": null,
+                    "stop_reason_label": null,
                     "indication": null,
                     "episode_id": 1
                 }
@@ -782,18 +789,18 @@
                 "missing_required": 1,
                 "out_of_range": [
                     {
-                        "label": "Potassium",
-                        "value": "5.9",
-                        "unit": "mmol/L",
-                        "flag": "high",
-                        "date": "2026-12-20"
-                    },
-                    {
                         "label": "Creatinine",
                         "value": "2.9",
                         "unit": "mg/dL",
                         "flag": "high",
                         "date": "2026-11-10"
+                    },
+                    {
+                        "label": "Potassium",
+                        "value": "5.9",
+                        "unit": "mmol/L",
+                        "flag": "high",
+                        "date": "2026-12-20"
                     }
                 ],
                 "ai_unreviewed": 1,
@@ -803,7 +810,7 @@
                 "Open: CKD (since 20 Nov 2026), Hemodialysis (since 1 Dec 2026).",
                 "Creatinine 2.9 mg/dL on 10 Nov 2026, down from 4.8 on 2 Nov 2026.",
                 "Provisional diagnosis: Septic AKI, Zeyad Tarek Mahmoud admitted",
-                "4 items need attention: Potassium high, Creatinine high, 1 required answer missing, 1 AI answer not reviewed."
+                "3 items need attention: Creatinine high, Potassium high, 1 AI answer not reviewed."
             ]
         }
     }

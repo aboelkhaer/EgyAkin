@@ -17,6 +17,18 @@ enum ReportLang {
   ar;
 
   String get wire => name;
+
+  static ReportLang? of(String? wire) =>
+      values.where((l) => l.wire == wire).firstOrNull;
+}
+
+/// Who reads the report: a doctor gets the whole file, the patient a short
+/// page in plain words.
+enum ReportAudience {
+  doctor,
+  patient;
+
+  String get wire => name;
 }
 
 String? _str(dynamic v) {

@@ -94,6 +94,7 @@ class _Report implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async {
     reads++;
     return PatientReport.fromResponse({
@@ -114,6 +115,7 @@ class _Report implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) => throw UnimplementedError();
 
   @override
@@ -123,6 +125,16 @@ class _Report implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> pdf(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+    ReportAudience? audience,
   }) => throw UnimplementedError();
 }
 

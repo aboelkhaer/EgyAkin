@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../app/constants/api_end_point.dart';
@@ -14,6 +17,7 @@ abstract class ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   });
 
   /// Saves the doctor's note; returns the saved text and time.
@@ -29,6 +33,7 @@ abstract class ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   });
 
   /// Emails the link to [to] (owner only); returns when it expires.
@@ -38,6 +43,17 @@ abstract class ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
+  });
+
+  /// The PDF itself, for the doctor who asks: no link is made. The case
+  /// owner or an administrator.
+  Future<Uint8List> pdf(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+    ReportAudience? audience,
   });
 }
 
@@ -74,11 +90,17 @@ class DioReportApi implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async => PatientReport.fromResponse(
     await _send(
       'GET',
       '/patients/$patientId/report',
-      query: {'episode': ?episodeId, 'scope': ?scope?.wire, 'lang': ?lang?.wire},
+      query: {
+        'episode': ?episodeId,
+        'scope': ?scope?.wire,
+        'lang': ?lang?.wire,
+        'audience': ?audience?.wire,
+      },
     ),
   );
 
@@ -112,11 +134,17 @@ class DioReportApi implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async => ReportShare.fromResponse(
     await _send(
       'POST',
       '/patients/$patientId/report/share',
-      body: {'episode_id': ?episodeId, 'scope': ?scope?.wire, 'lang': ?lang?.wire},
+      body: {
+        'episode_id': ?episodeId,
+        'scope': ?scope?.wire,
+        'lang': ?lang?.wire,
+        'audience': ?audience?.wire,
+      },
     ),
   );
 
@@ -127,6 +155,7 @@ class DioReportApi implements ReportApi {
     String? episodeId,
     ReportScope? scope,
     ReportLang? lang,
+    ReportAudience? audience,
   }) async => reportEmailExpiry(
     await _send(
       'POST',
@@ -136,7 +165,51 @@ class DioReportApi implements ReportApi {
         'episode_id': ?episodeId,
         'scope': ?scope?.wire,
         'lang': ?lang?.wire,
+        'audience': ?audience?.wire,
       },
     ),
   );
+
+  @override
+  Future<Uint8List> pdf(
+    String patientId, {
+    String? episodeId,
+    ReportScope? scope,
+    ReportLang? lang,
+    ReportAudience? audience,
+  }) async {
+    final dio = await _dioFactory.getDio();
+    try {
+      final response = await dio.get<List<int>>(
+        '$_base/patients/$patientId/report.pdf',
+        queryParameters: {
+          'episode': ?episodeId,
+          'scope': ?scope?.wire,
+          'lang': ?lang?.wire,
+          'audience': ?audience?.wire,
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data ?? const <int>[];
+      if (bytes.isEmpty) {
+        throw const PatientApiException(PatientApiFailure.failed);
+      }
+      return Uint8List.fromList(bytes);
+    } on DioException catch (e) {
+      throw PatientApiException.fromDio(_readable(e));
+    }
+  }
+
+  /// A refusal comes as bytes too: read it, so the server's words show.
+  static DioException _readable(DioException e) {
+    final response = e.response;
+    final data = response?.data;
+    if (response == null || data is! List<int>) return e;
+    try {
+      response.data = jsonDecode(utf8.decode(data));
+    } catch (_) {
+      response.data = null;
+    }
+    return e;
+  }
 }

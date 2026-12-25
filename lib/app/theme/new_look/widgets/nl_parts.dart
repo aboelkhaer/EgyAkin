@@ -431,9 +431,13 @@ class NLSegmented extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelect,
+    this.icons,
   });
 
   final List<String> options;
+
+  /// One icon before each label, when given.
+  final List<IconData>? icons;
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -486,16 +490,32 @@ class NLSegmented extends StatelessWidget {
                               ]
                             : null,
                       ),
-                      child: Text(
-                        options[i],
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.label.copyWith(
-                          fontWeight:
-                              i == selected ? FontWeight.w600 : FontWeight.w500,
-                          color: i == selected ? c.text : c.muted,
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (icons case final icons?) ...[
+                            Icon(
+                              icons[i],
+                              size: 18,
+                              color: i == selected ? c.accent : c.muted,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            child: Text(
+                              options[i],
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.label.copyWith(
+                                fontWeight: i == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: i == selected ? c.text : c.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

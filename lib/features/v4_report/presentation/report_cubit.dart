@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -16,6 +18,7 @@ class ReportState {
     this.note = NoteSave.idle,
     this.noteError,
     this.lang = ReportLang.en,
+    this.audience = ReportAudience.doctor,
     this.ready = false,
   });
 
@@ -33,8 +36,11 @@ class ReportState {
   /// The language of the preview, PDF, link and e-mail.
   final ReportLang lang;
 
+  /// Who the report is for; it also decides what the report shows.
+  final ReportAudience audience;
+
   /// Saved as it stands: it can be downloaded and shared. Off again when the
-  /// language or the note changes.
+  /// reader, the language or the note changes.
   final bool ready;
 
   ReportState copyWith({
@@ -45,6 +51,7 @@ class ReportState {
     NoteSave? note,
     String? noteError,
     ReportLang? lang,
+    ReportAudience? audience,
     bool? ready,
   }) => ReportState(
     report: report ?? this.report,
@@ -54,12 +61,14 @@ class ReportState {
     note: note ?? this.note,
     noteError: note == null ? this.noteError : noteError,
     lang: lang ?? this.lang,
+    audience: audience ?? this.audience,
     ready: ready ?? this.ready,
   );
 }
 
-/// The Report tab (spec 4.9): the preview, the language and the doctor's note
-/// (kept on Save and on blur), and once saved the link, email and PDF. The
+/// The Report tab (spec 4.9): the preview, who it is for, the language and
+/// the doctor's note (kept on Save and on blur), and once saved the PDF, link
+/// and email. The
 /// report always covers the whole file; [episodeId] is the episode its note
 /// belongs to.
 class ReportCubit extends Cubit<ReportState> {
@@ -67,9 +76,12 @@ class ReportCubit extends Cubit<ReportState> {
     this._api,
     this.patientId, {
     this.episodeId,
+    ReportLang lang = ReportLang.en,
+    void Function(ReportLang lang)? onLang,
     void Function(String event, Map<String, Object> props)? track,
   }) : _track = track ?? ((_, _) {}),
-       super(const ReportState());
+       _onLang = onLang ?? ((_) {}),
+       super(ReportState(lang: lang));
 
   static const _scope = ReportScope.file;
 
@@ -77,6 +89,9 @@ class ReportCubit extends Cubit<ReportState> {
   final String patientId;
   final String? episodeId;
   final void Function(String event, Map<String, Object> props) _track;
+
+  /// Keeps the language for the next report.
+  final void Function(ReportLang lang) _onLang;
 
   /// The note on its way: Save right after a blur sends it once.
   String? _sendingNote;
@@ -86,7 +101,8 @@ class ReportCubit extends Cubit<ReportState> {
   int _edits = 0;
 
   Future<void> load() async {
-    final lang = state.lang;
+    final (lang, audience) = (state.lang, state.audience);
+    bool moved() => lang != state.lang || audience != state.audience;
     emit(state.copyWith(loading: true, failed: false, forbidden: false));
     try {
       final report = await _api.report(
@@ -94,12 +110,13 @@ class ReportCubit extends Cubit<ReportState> {
         episodeId: episodeId,
         scope: _scope,
         lang: lang,
+        audience: audience,
       );
-      // An answer in the language chosen before is not this preview.
-      if (isClosed || lang != state.lang) return;
+      // An answer to the choice made before is not this preview.
+      if (isClosed || moved()) return;
       emit(state.copyWith(report: report, loading: false));
     } catch (e) {
-      if (isClosed || lang != state.lang) return;
+      if (isClosed || moved()) return;
       emit(
         state.copyWith(
           loading: false,
@@ -115,7 +132,15 @@ class ReportCubit extends Cubit<ReportState> {
   /// Switches the report's language; reloads the preview.
   Future<void> choose(ReportLang lang) async {
     if (lang == state.lang) return;
+    _onLang(lang);
     emit(state.copyWith(lang: lang, ready: false));
+    await load();
+  }
+
+  /// Switches who the report is for; reloads the preview.
+  Future<void> chooseAudience(ReportAudience audience) async {
+    if (audience == state.audience) return;
+    emit(state.copyWith(audience: audience, ready: false));
     await load();
   }
 
@@ -193,7 +218,7 @@ class ReportCubit extends Cubit<ReportState> {
     }
   }
 
-  /// A fresh link for [channel] (`share`, `copy`, `pdf`). Throws the API
+  /// A fresh link for [channel] (`share`, `copy`). Throws the API
   /// error for the screen to show.
   Future<ReportShare> link(String channel) async {
     final share = await _api.share(
@@ -201,9 +226,24 @@ class ReportCubit extends Cubit<ReportState> {
       episodeId: episodeId,
       scope: _scope,
       lang: state.lang,
+      audience: state.audience,
     );
     _track('report_shared', {'channel': channel});
     return share;
+  }
+
+  /// The PDF for this doctor, without a link anyone could open. Throws the
+  /// API error.
+  Future<Uint8List> pdf() async {
+    final bytes = await _api.pdf(
+      patientId,
+      episodeId: episodeId,
+      scope: _scope,
+      lang: state.lang,
+      audience: state.audience,
+    );
+    _track('report_shared', {'channel': 'pdf'});
+    return bytes;
   }
 
   /// Emails the link; returns when it expires. Throws the API error.
@@ -214,6 +254,7 @@ class ReportCubit extends Cubit<ReportState> {
       episodeId: episodeId,
       scope: _scope,
       lang: state.lang,
+      audience: state.audience,
     );
     _track('report_shared', {'channel': 'email'});
     return expires;

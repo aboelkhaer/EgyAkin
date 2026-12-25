@@ -2691,5 +2691,12 @@
   "Send it again": "الإرسال مرة أخرى",
   "Change the files": "تغيير الملفات",
   "Change the note": "تعديل النص",
-  "Tap a point once you have said it.": "اضغط على النقطة بعد أن تقولها."
+  "Tap a point once you have said it.": "اضغط على النقطة بعد أن تقولها.",
+  "For a doctor": "لطبيب",
+  "For the patient": "للمريض",
+  "Who is it for?": "لمن هذا التقرير؟",
+  "The whole file: answers, labs, medicines and calculations.": "الملف كامل: الإجابات والتحاليل والأدوية والحسابات.",
+  "One short page: the latest labs, the medicines and the next visit.": "صفحة واحدة قصيرة: آخر التحاليل والأدوية وموعد المتابعة.",
+  "Couldn't download the report. Try again.": "تعذر تنزيل التقرير. حاول مرة أخرى.",
+  "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.": "ملف الـ PDF لك وحدك. أي شخص معه الرابط يمكنه فتح التقرير حتى تنتهي مدته. وتُسجل كل مشاركة."
 }
