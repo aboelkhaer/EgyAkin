@@ -1,6 +1,12 @@
 import '../../exports.dart';
 import '../shared/widgets/desktop/desktop.dart';
 
+/// How many open pages have a box to write in at their bottom. A note then
+/// shows above the box, never over it.
+int openMessageBoxes = 0;
+
+double get _overMessageBox => openMessageBoxes > 0 ? 96 : 0;
+
 DateTime? _lastSnackBarTime; // Track the last time a SnackBar was shown
 
 /// [message] may be a text of the app in English: it is translated here. Any
@@ -51,7 +57,14 @@ void customSnackBar({required BuildContext context, required String message}) {
     // Wide windows use the theme's floating, width-capped style.
     behavior: Theme.of(context).snackBarTheme.width != null
         ? null
+        : openMessageBoxes > 0
+        ? SnackBarBehavior.floating
         : SnackBarBehavior.fixed,
+    margin:
+        openMessageBoxes > 0 &&
+            Theme.of(context).snackBarTheme.width == null
+        ? EdgeInsets.fromLTRB(12, 0, 12, _overMessageBox)
+        : null,
     action: SnackBarAction(
       label: context.tr(AppStrings.ok),
       textColor: isDarkMode ? AppColors.darkPrimaryText : Colors.white,
@@ -131,7 +144,7 @@ class _DesktopToastState extends State<DesktopToast> {
     final maxWidth = (MediaQuery.sizeOf(context).width - 48).clamp(0.0, 480.0);
     return PositionedDirectional(
       start: 24,
-      bottom: 24,
+      bottom: 24 + _overMessageBox,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: const Duration(milliseconds: 200),

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
+import 'package:egy_akin/app/shared/functions/permission_refused.dart';
 import 'package:egy_akin/app/utilities/chat_voice_web_encode.dart';
 import 'package:egy_akin/features/chat/data/services/chat_audio_session.dart';
 import 'package:egy_akin/features/chat/data/services/chat_typing_sound.dart';
@@ -45,6 +46,10 @@ class ChatInputBar extends StatefulWidget {
   final VoidCallback? onRecordingStarted;
   final VoidCallback? onRecordingStopped;
 
+  /// Where the small windows of a wide window open.
+  final Key? attachButtonKey;
+  final Key? emojiButtonKey;
+
   const ChatInputBar({
     super.key,
     required this.controller,
@@ -63,6 +68,8 @@ class ChatInputBar extends StatefulWidget {
     this.focusNode,
     this.onRecordingStarted,
     this.onRecordingStopped,
+    this.attachButtonKey,
+    this.emojiButtonKey,
   });
 
   @override
@@ -281,9 +288,9 @@ class _ChatInputBarState extends State<ChatInputBar>
       final allowed = await _recorder.hasPermission();
       if (!allowed) {
         if (!mounted) return;
-        customSnackBar(
-          context: context,
-          message: context.tr(AppStrings.microphonePermissionRequired),
+        showPermissionRefused(
+          context,
+          AppStrings.microphonePermissionRequired,
         );
         return;
       }
@@ -557,12 +564,11 @@ class _ChatInputBarState extends State<ChatInputBar>
       builder: (context, themeState) {
         final isDarkMode = themeState is ThemeLoaded && themeState.isDarkMode;
         final borderColor =
-            (isDarkMode ? AppColors.darkBorder : Colors.grey.shade300)
-                .withOpacity(0.55);
+            isDarkMode ? AppColors.darkBorder : Colors.grey.shade400;
         final fieldBg = ChatRoomGlassSurface.fieldGlassColor(isDarkMode);
         final hintColor = isDarkMode
             ? AppColors.darkDescription
-            : Colors.grey.shade500;
+            : Colors.grey.shade600;
         final textColor = isDarkMode ? AppColors.darkTitle : AppColors.title;
 
         final controller = widget.controller;
@@ -634,6 +640,20 @@ class _ChatInputBarState extends State<ChatInputBar>
                   ],
                 ),
               ),
+              // Nobody is sure to read a message in time.
+              Padding(
+                key: const ValueKey('chat-emergency-line'),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                child: Text(
+                  context.tr("For an emergency, call. Don't rely on a message."),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: AppText.caption.copyWith(
+                    fontSize: 11,
+                    color: context.tokens.muted,
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -663,6 +683,7 @@ class _ChatInputBarState extends State<ChatInputBar>
           child: Opacity(
             opacity: widget.isEditing ? 0.35 : 1,
             child: _CircleIconButton(
+              key: widget.attachButtonKey,
               size: _barHeight,
               label: context.tr(
                 widget.attachmentPanelOpen ? 'Keyboard' : 'Attach',
@@ -828,7 +849,12 @@ class _ChatInputBarState extends State<ChatInputBar>
                                       focusedBorder: InputBorder.none,
                                       disabledBorder: InputBorder.none,
                                       filled: false,
-                                      hintText: null,
+                                      hintText: context.tr('Write a message'),
+                                      hintStyle: fieldStyle.copyWith(
+                                        color: hintColor,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      hintMaxLines: 1,
                                       // Equal top/bottom so glyphs sit centered
                                       // inside the fixed pill height.
                                       contentPadding: EdgeInsets.fromLTRB(
@@ -842,6 +868,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                                 ),
                               ),
                               SizedBox(
+                                key: widget.emojiButtonKey,
                                 width: _barHeight,
                                 height: _barHeight,
                                 child: IconButton(
@@ -1306,6 +1333,7 @@ class _CircleIconButton extends StatelessWidget {
   final Color? borderColor;
 
   const _CircleIconButton({
+    super.key,
     required this.label,
     required this.size,
     required this.onPressed,

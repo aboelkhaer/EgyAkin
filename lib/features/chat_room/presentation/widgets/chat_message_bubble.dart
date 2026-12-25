@@ -17,11 +17,9 @@ import 'package:egy_akin/features/chat_room/presentation/widgets/chat_voice_dura
 
 const _kBubbleBaseBottomPadding = 6.0;
 
-/// Extra space under the bubble when a reaction is present (animated in).
+/// Extra space under the bubble when a reaction is present (animated in). It
+/// is part of the bubble's own box: a press outside the box is not counted.
 const _kReactionReserve = 18.0;
-
-/// How far the badge hangs below the bubble into the reserved space.
-const _kReactionHang = 16.0;
 
 /// Reaction badge height (see [_AnimatedReactionBadge]).
 double get _kReactionBadgeSize => 26.r;
@@ -31,11 +29,6 @@ double get _kReactionBadgeSize => 26.r;
 double _reactionReserve(BuildContext context) => context.isDesktopLayout
     ? _kReactionBadgeSize + 4
     : _kReactionReserve.h;
-
-/// How far the badge's bottom sits below the bubble's bottom edge.
-double _reactionBottomOffset(BuildContext context) => context.isDesktopLayout
-    ? -_kReactionBadgeSize - 2
-    : -_kReactionHang.h - 2.h;
 
 String _localizedBubbleTime(BuildContext context, ChatMessageItem message) {
   final createdAt = message.createdAt;
@@ -693,7 +686,6 @@ class _LiveMessageBubbleBody extends StatelessWidget {
         hasAttachmentImages && !hasCaptionText && !hasVoice && !hasFiles;
     final linkUrlInText = hasCaptionText ? firstChatUrl(message.text) : null;
     final hasLinkPreview = linkUrlInText != null;
-    final urlOnlyLink = hasLinkPreview && isChatUrlOnlyMessage(message.text);
     // Full-bleed preview (image/title flush to bubble edges), like WhatsApp.
     final linkEdgeBleed =
         hasLinkPreview && !hasAttachmentImages && !hasVoice && !hasFiles;
@@ -708,7 +700,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
         ? 0.0
         : embedVoiceMeta
             ? 5.h
-            : (edgeBleed ? 3.h : (hasVoice || hasFiles ? 3.h : 2.h));
+            : 6.h;
     final hPad = edgeBleed ? 0.0 : (hasVoice || hasFiles ? 3.w : 12.w);
     final chromeH = padT +
         padB +
@@ -989,16 +981,8 @@ class _LiveMessageBubbleBody extends StatelessWidget {
             Builder(
               builder: (context) {
                 final linkUrl = linkUrlInText;
-                final urlOnly = urlOnlyLink;
-                // When preview is shown, hide the URL itself and drop the
-                // blank line from "paste link → Enter → hello".
-                final displayText = linkUrl != null
-                    ? chatCaptionWithoutPreviewUrl(
-                        message.text,
-                        previewUrl: linkUrl,
-                      )
-                    : message.text;
-                final showCaption = !urlOnly && displayText.isNotEmpty;
+                // As it was written: the address says where a link leads.
+                final displayText = message.text;
                 final jumboCount = _jumboEmojiCount(displayText);
                 // Same base type as the composer field (jumbo emoji scales up).
                 final fontSize = jumboCount == null
@@ -1014,7 +998,8 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                       : (isDarkMode ? AppColors.darkTitle : AppColors.title),
                   fontSize: fontSize,
                   height: jumboCount == null ? 1.2 : 1.1,
-                  fontWeight: FontWeight.w500,
+                  // White on red looks heavier than dark on white.
+                  fontWeight: isOutgoing ? FontWeight.w400 : FontWeight.w500,
                   fontFamily: 'IBMPlexSansArabic',
                   fontFamilyFallback: const [
                     'Apple Color Emoji',
@@ -1077,7 +1062,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                         edgeToEdge: linkEdgeBleed,
                         maxImageHeight: linkImageMaxHeight,
                       ),
-                    if (showCaption)
+                    if (displayText.isNotEmpty)
                       Padding(
                         padding: EdgeInsets.only(
                           left: textHPad,
@@ -1155,17 +1140,24 @@ class _LiveMessageBubbleBody extends StatelessWidget {
           : (useIntrinsicWidth ? IntrinsicWidth(child: rawCard) : rawCard),
     );
 
-    // Reaction hangs under the bubble into reserved bottom space (not inside card).
+    // The reaction sits under the card, on space of its own.
     // Keep the badge host mounted so a brief empty → restore (emoji change /
     // soft-reload) cannot dispose + re-enter-animate (hide → show flicker).
     final bubble = Stack(
       clipBehavior: Clip.none,
       children: [
-        card,
+        AnimatedPadding(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(
+            bottom: hasReaction ? _reactionReserve(context) : 0,
+          ),
+          child: card,
+        ),
         Positioned(
           left: isOutgoing ? null : 2.w,
           right: isOutgoing ? 2.w : null,
-          bottom: _reactionBottomOffset(context),
+          bottom: 0,
           child: _ReactionBadgeHost(
             visible: hasReaction,
             emojis: reactionEmojis.isNotEmpty
@@ -1179,6 +1171,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
                     ? reactionEmojis.length
                     : 1,
             isDarkMode: isDarkMode,
+            alignEnd: isOutgoing,
             onTap: onReactionTap,
           ),
         ),
@@ -1189,6 +1182,7 @@ class _LiveMessageBubbleBody extends StatelessWidget {
     if (onLongPress != null) {
       content = _BubbleLongPressTarget(
         onLongPress: onLongPress,
+        isOutgoing: isOutgoing,
         child: bubble,
       );
     }
@@ -1413,39 +1407,83 @@ class _SystemHintChip extends StatelessWidget {
   }
 }
 
-class _BubbleLongPressTarget extends StatelessWidget {
+class _BubbleLongPressTarget extends StatefulWidget {
   final void Function(Rect anchorRect)? onLongPress;
+  final bool isOutgoing;
   final Widget child;
 
   const _BubbleLongPressTarget({
     required this.child,
+    required this.isOutgoing,
     this.onLongPress,
   });
 
   @override
+  State<_BubbleLongPressTarget> createState() => _BubbleLongPressTargetState();
+}
+
+class _BubbleLongPressTargetState extends State<_BubbleLongPressTarget> {
+  final GlobalKey _bubbleKey = GlobalKey();
+  bool _hovered = false;
+  bool _focused = false;
+
+  void _open() {
+    final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    widget.onLongPress!(box.localToGlobal(Offset.zero) & box.size);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (onLongPress == null) return child;
+    if (widget.onLongPress == null) return widget.child;
 
-    return Builder(
-      builder: (targetContext) {
-        void open() {
-          final box = targetContext.findRenderObject() as RenderBox?;
-          if (box == null || !box.hasSize) return;
-          final offset = box.localToGlobal(Offset.zero);
-          onLongPress!(offset & box.size);
-        }
-
-        return GestureDetector(
-          onLongPress: () {
-            HapticFeedback.lightImpact();
-            open();
-          },
-          // Right-click opens the same menu with a mouse.
-          onSecondaryTap: open,
-          behavior: HitTestBehavior.opaque,
-          child: child,
-        );
+    final bubble = GestureDetector(
+      key: _bubbleKey,
+      onLongPress: () {
+        HapticFeedback.lightImpact();
+        _open();
       },
+      // Right-click opens the same menu with a mouse.
+      onSecondaryTap: _open,
+      behavior: HitTestBehavior.opaque,
+      child: widget.child,
+    );
+    if (!context.isDesktopLayout) return bubble;
+
+    // With a mouse nobody holds a message down: the menu has a button, beside
+    // the message so that it covers no word.
+    final menu = AnimatedOpacity(
+      opacity: _hovered || _focused ? 1 : 0,
+      duration: const Duration(milliseconds: 120),
+      alwaysIncludeSemantics: true,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        child: IconButton(
+          key: const ValueKey('message-menu'),
+          tooltip: context.tr('Message options'),
+          onPressed: _open,
+          iconSize: 18,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+          color: context.tokens.inkSoft,
+          icon: const Icon(Icons.more_horiz_rounded),
+        ),
+      ),
+    );
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
+        children: [
+          if (widget.isOutgoing) menu,
+          Flexible(child: bubble),
+          if (!widget.isOutgoing) menu,
+        ],
+      ),
     );
   }
 }
@@ -1471,19 +1509,11 @@ class _OutgoingBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasReaction = message.reactions.isNotEmpty ||
-        (message.reactionEmoji != null &&
-            message.reactionEmoji!.trim().isNotEmpty);
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
+    return Padding(
       padding: EdgeInsets.only(
         left: 48.w,
         right: 12.w,
-        bottom: hasReaction
-            ? _kBubbleBaseBottomPadding.h + _reactionReserve(context)
-            : _kBubbleBaseBottomPadding.h,
+        bottom: _kBubbleBaseBottomPadding.h,
       ),
       child: Align(
         alignment: Alignment.centerRight,
@@ -1542,15 +1572,11 @@ class _IncomingBubble extends StatelessWidget {
     final showSenderName =
         isGroup && message.showAvatar && message.senderName.trim().isNotEmpty;
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
+    return Padding(
       padding: EdgeInsets.only(
         left: 12.w,
         right: 48.w,
-        bottom: hasReaction
-            ? _kBubbleBaseBottomPadding.h + _reactionReserve(context)
-            : _kBubbleBaseBottomPadding.h,
+        bottom: _kBubbleBaseBottomPadding.h,
       ),
       // Keep peer bubbles on the physical left in Arabic (RTL) too — chat
       // sides are sender-based, not reading-direction-based.
@@ -1563,7 +1589,10 @@ class _IncomingBubble extends StatelessWidget {
             if (isGroup) ...[
               if (!hideOuterAvatar && message.showAvatar)
                 Padding(
-                  padding: EdgeInsets.only(right: 6.w, bottom: 4.h),
+                  padding: EdgeInsets.only(
+                    right: 6.w,
+                    bottom: 4.h + (hasReaction ? _reactionReserve(context) : 0),
+                  ),
                   child: CircleAvatar(
                     radius: 12.r,
                     backgroundColor: AppColors.brand(context).withValues(alpha: 0.15),
@@ -1657,6 +1686,9 @@ class _ReactionBadgeHost extends StatefulWidget {
   final List<String> emojis;
   final int count;
   final bool isDarkMode;
+
+  /// My message: the badge sits at the right.
+  final bool alignEnd;
   final VoidCallback? onTap;
 
   const _ReactionBadgeHost({
@@ -1664,6 +1696,7 @@ class _ReactionBadgeHost extends StatefulWidget {
     required this.emojis,
     required this.count,
     required this.isDarkMode,
+    required this.alignEnd,
     this.onTap,
   });
 
@@ -1685,14 +1718,34 @@ class _ReactionBadgeHostState extends State<_ReactionBadgeHost> {
     final animateEnter = !_hasEntered;
     _hasEntered = true;
 
-    return GestureDetector(
-      onTap: widget.onTap,
-      behavior: HitTestBehavior.opaque,
-      child: _AnimatedReactionBadge(
-        emojis: widget.emojis,
-        count: widget.count,
-        isDarkMode: widget.isDarkMode,
-        animateEnter: animateEnter,
+    return Semantics(
+      button: widget.onTap != null,
+      label: widget.onTap == null ? null : context.tr('See who reacted'),
+      child: GestureDetector(
+        key: const ValueKey('message-reactions'),
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: MouseRegion(
+          cursor: widget.onTap == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Align(
+              alignment: widget.alignEnd
+                  ? Alignment.bottomRight
+                  : Alignment.bottomLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: _AnimatedReactionBadge(
+                emojis: widget.emojis,
+                count: widget.count,
+                isDarkMode: widget.isDarkMode,
+                animateEnter: animateEnter,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

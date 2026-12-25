@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
@@ -35,7 +36,7 @@ import 'package:egy_akin/features/chat_room/presentation/widgets/chat_selection_
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_delete_messages_sheet.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_reactions_bottom_sheet.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_reply_banner.dart';
-import 'package:egy_akin/features/chat_room/presentation/widgets/chat_pending_images_banner.dart';
+import 'package:egy_akin/features/chat_room/presentation/widgets/chat_pending_files_banner.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_seen_by_sheet.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_typing_indicator.dart';
 import 'package:file_picker/file_picker.dart';
@@ -149,21 +150,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   bool _selectionMode = false;
   ChatSelectionIntent? _selectionIntent;
   final Set<String> _selectedMessageIds = {};
-  /// Images staged for send via the normal composer (reply-style banner).
-  final List<File> _pendingImages = [];
+  /// Pictures and documents that wait over the message box for Send.
+  final List<File> _pendingFiles = [];
 
-  // Demo peer until chat API provides recipient data.
-  static const _fallbackPeerFirstName = 'Mai';
-  static const _fallbackPeerLastName = 'Alaa';
+  /// How many messages came since this chat was last open, and the first one.
+  int _newCount = 0;
+  String? _firstNewMessageId;
+
+  /// Where the small windows of the box open on a wide window.
+  final GlobalKey _attachButtonKey = GlobalKey();
+  final GlobalKey _emojiButtonKey = GlobalKey();
+  bool _askedForRules = false;
 
   String get _peerDisplayName =>
       _headerDisplayName ??
       widget.peerDisplayName ??
-      doctorName(
-        firstName: _fallbackPeerFirstName,
-        lastName: _fallbackPeerLastName,
-        role: 'Verified',
-      );
+      context.tr('Chat');
 
   String? get _peerImageUrl => _headerImageUrl ?? widget.peerImageUrl;
 
@@ -182,10 +184,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     if (widget.peerInitials != null && widget.peerInitials!.isNotEmpty) {
       return widget.peerInitials!;
     }
-    final f =
-        _fallbackPeerFirstName.isNotEmpty ? _fallbackPeerFirstName[0] : '';
-    final l = _fallbackPeerLastName.isNotEmpty ? _fallbackPeerLastName[0] : '';
-    return '$f$l'.toUpperCase();
+    return ChatMappers.inboxAvatarInitials(
+      chatType: widget.chatType,
+      displayTitle: _peerDisplayName,
+    );
   }
 
   bool get _peerVerified {
@@ -204,6 +206,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     super.initState();
     // Right-click opens the message menu; the browser's menu would cover it.
     BrowserContextMenuLock.acquire();
+    openMessageBoxes++;
     WidgetsBinding.instance.addObserver(this);
     _messageFocusNode.addListener(_onComposerFocusChanged);
     _chromeController = AnimationController(
@@ -219,6 +222,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         members: () => cubit.participants,
         myId: widget.currentDoctorModel.id,
         onInserted: cubit.onComposerChanged,
+      );
+    }
+    if (widget.usesApi && GetIt.I.isRegistered<InboxCubit>()) {
+      _newCount = GetIt.I<InboxCubit>().newMessagesOnOpening(
+        chatType: widget.chatType!,
+        contextId: widget.contextId!,
       );
     }
     if (widget.usesApi) {
@@ -332,6 +341,40 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     });
   }
 
+  /// Finds where the new messages start and opens the chat there. More than
+  /// one page back is not looked for: the line then stands at the oldest one
+  /// that is loaded after a few tries.
+  Future<void> _openAtFirstNew() async {
+    if (_newCount == 0 || _firstNewMessageId != null) return;
+    final wanted = _newCount;
+    final cubit = context.read<ChatRoomCubit>();
+    List<ChatMessageItem> received() => [
+          for (final m in _messagesFromState(cubit.state))
+            if (!m.isOutgoing && !m.isSystem) m,
+        ];
+    var messages = received();
+    _firstNewMessageId = '';
+    for (var tries = 0; messages.length < wanted && tries < 5; tries++) {
+      final before = messages.length;
+      await cubit.loadOlderMessages();
+      if (!mounted) return;
+      messages = received();
+      if (messages.length == before) break;
+    }
+    if (messages.isEmpty) return;
+    final from = messages.length < wanted ? 0 : messages.length - wanted;
+    final first = messages[from].id;
+    setState(() => _firstNewMessageId = first);
+    // One or two are on the screen anyway, and a message that was asked for
+    // comes first.
+    if (wanted < 3 || (widget.focusMessageId?.trim().isNotEmpty ?? false)) {
+      return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await _messageListKey.currentState?.scrollToMessageId(first);
+  }
+
   void _onChromeAnimationTick() {
     if (!mounted || _chromeAnimation == null) return;
     setState(() => _chromeHeight = _chromeAnimation!.value);
@@ -349,6 +392,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   }
 
   void _onComposerFocusChanged() {
+    // The rules come before anything is written, not after.
+    if (_messageFocusNode.hasFocus && widget.usesApi && !_askedForRules) {
+      _askedForRules = true;
+      unawaited(Agreements.ensure(context, Agreement.communityRules));
+    }
     if (_messageFocusNode.hasFocus &&
         (_isBottomPanelOpen || _closingAttachmentPanel || _closingEmojiPanel)) {
       _chromeController.stop();
@@ -567,6 +615,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     ChatDrafts.instance.flush();
     _messageController.dispose();
     BrowserContextMenuLock.release();
+    openMessageBoxes--;
     super.dispose();
   }
 
@@ -638,6 +687,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   }
 
   void _onAttachButtonPressed() {
+    if (context.isDesktopLayout) {
+      unawaited(_openAttachMenu());
+      return;
+    }
     if (_attachmentPanelOpen) {
       _openKeyboardFromAttachment();
       return;
@@ -650,7 +703,84 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     _closePanelsAnimated();
   }
 
+  /// Wide window: a small menu over the button. Esc closes it.
+  Future<void> _openAttachMenu() async {
+    final button =
+        _attachButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    if (button == null) return;
+    final pick = await showAppMenu<VoidCallback>(
+      context: context,
+      // Three rows of 40 and the edges.
+      position: button.localToGlobal(const Offset(0, -148)),
+      items: [
+        AppMenuItem(
+          value: _pickPhotosFromGallery,
+          label: context.tr(AppStrings.gallery),
+          icon: Icons.photo_library_outlined,
+        ),
+        AppMenuItem(
+          value: _pickPhotoFromCamera,
+          label: context.tr(AppStrings.camera),
+          icon: Icons.photo_camera_outlined,
+        ),
+        AppMenuItem(
+          value: _pickDocument,
+          label: context.tr(AppStrings.document),
+          icon: Icons.insert_drive_file_outlined,
+        ),
+      ],
+    );
+    pick?.call();
+  }
+
+  /// Wide window: a small window over the button. Several can be chosen; Esc
+  /// or a press beside it closes it.
+  Future<void> _openEmojiWindow() async {
+    final button =
+        _emojiButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    if (button == null) return;
+    const width = 360.0;
+    const height = 300.0;
+    final corner = button.localToGlobal(button.size.topRight(Offset.zero));
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (windowContext, _, __) {
+        final right = MediaQuery.sizeOf(windowContext).width - corner.dx;
+        final bottom = MediaQuery.sizeOf(windowContext).height - corner.dy + 8;
+        return Stack(
+          children: [
+            Positioned(
+              right: right < 8 ? 8 : right,
+              bottom: bottom,
+              width: width,
+              child: Material(
+                key: const ValueKey('chat-emoji-window'),
+                elevation: 8,
+                clipBehavior: Clip.antiAlias,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                child: ChatEmojiPanel(
+                  height: height,
+                  onEmojiSelected: _insertEmoji,
+                  onBackspace: _emojiBackspace,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    if (mounted) _messageFocusNode.requestFocus();
+  }
+
   void _toggleEmojiPanel() {
+    if (context.isDesktopLayout) {
+      unawaited(_openEmojiWindow());
+      return;
+    }
     if (_emojiPanelOpen) {
       _showSystemKeyboardFromPanel();
       return;
@@ -748,8 +878,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       setState(() {
         for (final x in images) {
           final path = x.path;
-          if (_pendingImages.any((f) => f.path == path)) continue;
-          _pendingImages.add(LocalFiles.fromXFile(x));
+          if (_pendingFiles.any((f) => f.path == path)) continue;
+          _pendingFiles.add(LocalFiles.fromXFile(x));
         }
       });
       _messageFocusNode.requestFocus();
@@ -771,7 +901,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         requestFullMetadata: false,
       );
       if (!mounted || image == null) return;
-      setState(() => _pendingImages.add(LocalFiles.fromXFile(image)));
+      setState(() => _pendingFiles.add(LocalFiles.fromXFile(image)));
       _messageFocusNode.requestFocus();
     } catch (_) {
       if (!mounted) return;
@@ -782,9 +912,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     }
   }
 
-  void _clearPendingImages() {
-    if (_pendingImages.isEmpty) return;
-    setState(() => _pendingImages.clear());
+  void _clearPendingFiles() {
+    if (_pendingFiles.isEmpty) return;
+    setState(() => _pendingFiles.clear());
   }
 
   /// What the server accepts per field (`images[]`, `voices[]`, `files[]`).
@@ -811,13 +941,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         allowedExtensions: _documentExtensions,
       );
       if (!mounted || files.isEmpty) return;
-      final paths = files
+      final picked = files
           .map(LocalFiles.fromPlatformFile)
           .whereType<File>()
           .where((f) => f.path.isNotEmpty)
           .toList(growable: false);
-      if (paths.isEmpty) return;
-      await _sendAttachments(paths);
+      if (picked.isEmpty) return;
+      // It waits for Send, as photos do: the name can be checked first.
+      setState(() {
+        for (final file in picked) {
+          if (_pendingFiles.any((f) => f.path == file.path)) continue;
+          _pendingFiles.add(file);
+        }
+      });
+      _messageFocusNode.requestFocus();
     } catch (_) {
       if (!mounted) return;
       customSnackBar(
@@ -1019,22 +1156,27 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   Future<void> _confirmDeleteSelected(List<ChatMessageItem> all) async {
     final selected = _selectedMessagesFrom(all);
     if (selected.isEmpty) return;
-    // "For me only" copy only when every selected message is from someone else.
-    final deleteForMeOnly = selected.every((m) => !m.isOutgoing);
-    final confirmed = await showChatDeleteMessagesSheet(
+    final choice = await showChatDeleteMessagesSheet(
       context: context,
-      count: selected.length,
-      deleteForMeOnly: deleteForMeOnly,
+      messages: selected,
     );
-    if (!mounted || !confirmed) return;
-    unawaited(_deleteSelectedMessages(selected));
+    if (!mounted || choice == null) return;
+    unawaited(
+      _deleteSelectedMessages(
+        selected,
+        forMeOnly: choice == ChatDeleteChoice.forMe,
+      ),
+    );
   }
 
-  Future<void> _deleteSelectedMessages(List<ChatMessageItem> selected) async {
+  Future<void> _deleteSelectedMessages(
+    List<ChatMessageItem> selected, {
+    required bool forMeOnly,
+  }) async {
     final ids = selected.map((m) => m.id).toList();
     final outgoingIds = {
       for (final m in selected)
-        if (m.isOutgoing) m.id,
+        if (m.isOutgoing && !forMeOnly) m.id,
     };
     _exitSelectionMode();
     // Let selection chrome animate out before bubbles morph.
@@ -1055,7 +1197,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
           if (int.tryParse(idStr) != null) int.parse(idStr),
       ];
       if (messageIds.isEmpty) return;
-      final ok = await cubit.deleteMessages(messageIds);
+      final ok = await cubit.deleteMessages(
+        messageIds,
+        forMeOnly: forMeOnly,
+      );
       if (!mounted || ok) return;
       customSnackBar(
         context: context,
@@ -1279,14 +1424,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
 
     switch (action) {
       case ChatMessageAction.copy:
-        final copyText = _copyableText(message);
-        if (copyText == null) {
-          customSnackBar(
-            context: context,
-            message: context.tr(AppStrings.cannotForwardMedia),
-          );
-          break;
-        }
+        final copyText = message.typedWords;
+        if (copyText == null) break;
         Clipboard.setData(ClipboardData(text: copyText));
         if (mounted) {
           customSnackBar(
@@ -1352,23 +1491,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     _dismissMessageOverlay();
   }
 
-  String? _copyableText(ChatMessageItem message) {
-    final text = message.text.trim();
-    final placeholders = {
-      '[Image]',
-      '[Photo]',
-      '[Voice]',
-      '[Voice message]',
-      '[File]',
-      '[Attachment]',
-    };
-    if (text.isNotEmpty && !placeholders.contains(text)) return text;
-    if (message.hasVoice) return context.tr(AppStrings.voiceMessage);
-    if (message.hasImages) return context.tr(AppStrings.photo);
-    if (message.attachments.isNotEmpty) return context.tr(AppStrings.file);
-    return text.isEmpty ? null : text;
-  }
-
   /// Private messages follow the community rules too.
   Future<bool> _agreedToRules() async =>
       await Agreements.ensure(context, Agreement.communityRules) && mounted;
@@ -1384,17 +1506,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   Future<void> _sendMessage() async {
     final written = _messageController.written;
     final text = written.shown;
-    final hasPendingImages = _pendingImages.isNotEmpty;
-    if (!hasPendingImages && text.isEmpty) return;
+    final hasPendingFiles = _pendingFiles.isNotEmpty;
+    if (!hasPendingFiles && text.isEmpty) return;
     // [ChatLetterCount] says so over the box; the text stays in it.
     if (ChatOutbox.lettersOf(written.sent) > ChatOutbox.maxLetters) return;
     if (widget.usesApi && !await _agreedToRules()) return;
     if (!mounted) return;
 
     // Pictures picked before an edit wait for it to end.
-    if (hasPendingImages && !_isEditing) {
+    if (hasPendingFiles && !_isEditing) {
       if (!widget.usesApi) {
-        setState(() => _pendingImages.clear());
+        setState(() => _pendingFiles.clear());
         return;
       }
       final cubit = context.read<ChatRoomCubit>();
@@ -1405,15 +1527,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         );
         return;
       }
-      if (_pendingImages.length > ChatOutbox.maxFiles) {
+      if (_pendingFiles.length > ChatOutbox.maxFiles) {
         customSnackBar(
           context: context,
           message: context.tr(AppStrings.chatTooManyFiles),
         );
         return;
       }
-      final files = List<File>.from(_pendingImages);
-      setState(() => _pendingImages.clear());
+      final files = List<File>.from(_pendingFiles);
+      setState(() => _pendingFiles.clear());
       await _sendAttachments(files, captionOverride: written);
       return;
     }
@@ -1622,6 +1744,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
             (widget.focusMessageId?.trim().isNotEmpty ?? false) &&
             messages.isNotEmpty) {
           _scheduleFocusMessageJump();
+        }
+        if (_newCount > 0 && _firstNewMessageId == null && messages.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) unawaited(_openAtFirstNew());
+          });
         }
         final isLoading = widget.usesApi &&
             chatState.maybeWhen(
@@ -2035,6 +2162,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                     )
                                                   : ChatMessageList(
                                                   key: _messageListKey,
+                                                  firstNewMessageId:
+                                                      _firstNewMessageId,
+                                                  newCount: _newCount,
                                                   messages: messages,
                         peerInitials: _peerInitials,
                                                   peerImageUrl: resolvedPeerImage,
@@ -2268,23 +2398,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                         }
                       },
                     ),
-                                            if (_pendingImages.isNotEmpty &&
+                                            if (_pendingFiles.isNotEmpty &&
                                                 editingMessage == null)
-                                              ChatPendingImagesBanner(
-                                                files: _pendingImages,
-                                                onTap: _pickPhotosFromGallery,
+                                              ChatPendingFilesBanner(
+                                                files: _pendingFiles,
                                                 onRemoveAt: (i) {
                                                   if (i < 0 ||
                                                       i >=
-                                                          _pendingImages
+                                                          _pendingFiles
                                                               .length) {
                                                     return;
                                                   }
                                                   setState(() =>
-                                                      _pendingImages
+                                                      _pendingFiles
                                                           .removeAt(i));
                                                 },
-                                                onClose: _clearPendingImages,
+                                                onClose: _clearPendingFiles,
                                               ),
                                             ChatLetterCount(
                                               controller: _messageController,
@@ -2298,12 +2427,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
                                                     value.text
                                                             .trim()
                                                             .isNotEmpty ||
-                                                        _pendingImages
+                                                        _pendingFiles
                                                             .isNotEmpty;
                                                 return ChatInputBar(
                                                   controller:
                                                       _messageController,
                                                   mentions: _mentionPicker,
+                                                  attachButtonKey:
+                                                      _attachButtonKey,
+                                                  emojiButtonKey:
+                                                      _emojiButtonKey,
                                                   focusNode:
                                                       _messageFocusNode,
                                                   hasText:

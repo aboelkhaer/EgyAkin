@@ -36,35 +36,6 @@ String? firstChatUrl(String text) {
   return url.isEmpty ? null : url;
 }
 
-bool isChatUrlOnlyMessage(String text) {
-  final trimmed = text.trim();
-  if (trimmed.isEmpty) return false;
-  final url = firstChatUrl(trimmed);
-  if (url == null) return false;
-  return trimmed == url ||
-      trimmed.replaceAll(RegExp(r'\s+'), '') == url;
-}
-
-/// Caption shown under a link preview — drops the previewed URL and collapses
-/// blank lines left by "url + newline + hello" so the bubble matches WhatsApp.
-String chatCaptionWithoutPreviewUrl(String text, {String? previewUrl}) {
-  final url = (previewUrl ?? firstChatUrl(text))?.trim();
-  if (url == null || url.isEmpty) return text.trim();
-
-  var out = text;
-  final idx = out.indexOf(url);
-  if (idx >= 0) {
-    out = out.substring(0, idx) + out.substring(idx + url.length);
-  } else {
-    out = out.replaceFirst(chatUrlRegExp, '');
-  }
-
-  // "url\nhello" / "url\n\nhello" → "hello" (keep intentional mid-caption breaks).
-  out = out.replaceAll(RegExp(r'[ \t]*\n[ \t]*'), '\n');
-  out = out.replaceAll(RegExp(r'\n{2,}'), '\n');
-  return out.trim();
-}
-
 String chatLinkHost(String url) {
   try {
     final host = Uri.parse(url).host;

@@ -267,6 +267,9 @@ class ChatMessageItem {
   /// Doctors named in [text] (v4 only).
   final List<Mention>? mentions;
 
+  /// I blocked who wrote it: a group folds it until it is asked for.
+  final bool senderBlocked;
+
   const ChatMessageItem({
     required this.id,
     required this.text,
@@ -297,6 +300,7 @@ class ChatMessageItem {
     this.readsCount = 0,
     this.deliveryPeople = const [],
     this.mentions,
+    this.senderBlocked = false,
   });
 
   List<ChatDeliveryPerson> get seenByPeople => deliveryPeople
@@ -324,17 +328,11 @@ class ChatMessageItem {
   bool get needsMediaUploadRetry =>
       canResend && (hasImages || hasFiles);
 
-  /// WhatsApp-style: own text (or caption) within 15 minutes, not deleted.
-  bool get canEdit {
-    if (!isOutgoing || isDeleted || isSystem) return false;
-    if (status == ChatMessageStatus.sending ||
-        status == ChatMessageStatus.pending ||
-        status == ChatMessageStatus.failed) {
-      return false;
-    }
-    if (int.tryParse(id) == null) return false;
-    final text = this.text.trim();
-    final placeholders = {
+  /// The words that were typed; null for a picture, a file or a voice message
+  /// that was sent without any.
+  String? get typedWords {
+    final words = text.trim();
+    const standIns = {
       '[Image]',
       '[Photo]',
       '[Voice]',
@@ -342,14 +340,40 @@ class ChatMessageItem {
       '[File]',
       '[Attachment]',
     };
-    final isPlaceholder =
-        text.isEmpty || placeholders.contains(text) || text.startsWith('[File:');
-    if (isPlaceholder) return false;
-    if (createdAt != null) {
-      final age = DateTime.now().difference(createdAt!);
-      if (age > const Duration(minutes: 15)) return false;
+    if (words.isEmpty || isDeleted || standIns.contains(words)) return null;
+    if (attachments.isNotEmpty &&
+        (words.startsWith('[File:') || words.startsWith('[Voice'))) {
+      return null;
     }
-    return true;
+    return words;
+  }
+
+  /// How long a message can be edited, and taken back from everyone.
+  static const editTime = Duration(minutes: 15);
+  static const deleteForEveryoneTime = Duration(hours: 1);
+
+  bool _olderThan(Duration age) =>
+      createdAt != null && DateTime.now().difference(createdAt!) > age;
+
+  /// Mine and sent, but too old to take back from the others.
+  bool get canDeleteForEveryone =>
+      isOutgoing && !isDeleted && !_olderThan(deleteForEveryoneTime);
+
+  /// Own text (or caption), not deleted, in the first 15 minutes.
+  bool get canEdit => _hasOwnSentWords && !_olderThan(editTime);
+
+  /// It could be edited once; the menu says why it can't any more.
+  bool get editTimeOver => _hasOwnSentWords && _olderThan(editTime);
+
+  bool get _hasOwnSentWords {
+    if (!isOutgoing || isDeleted || isSystem) return false;
+    if (status == ChatMessageStatus.sending ||
+        status == ChatMessageStatus.pending ||
+        status == ChatMessageStatus.failed) {
+      return false;
+    }
+    if (int.tryParse(id) == null) return false;
+    return typedWords != null;
   }
 
   bool get hasImages => attachments.any((a) => a.isImage);
@@ -411,6 +435,7 @@ class ChatMessageItem {
     int? readsCount,
     List<ChatDeliveryPerson>? deliveryPeople,
     List<Mention>? mentions,
+    bool? senderBlocked,
   }) {
     final nextReactions = clearReaction
         ? const <ChatReactionGroupView>[]
@@ -457,6 +482,7 @@ class ChatMessageItem {
       readsCount: readsCount ?? this.readsCount,
       deliveryPeople: deliveryPeople ?? this.deliveryPeople,
       mentions: mentions ?? this.mentions,
+      senderBlocked: senderBlocked ?? this.senderBlocked,
     );
   }
 }

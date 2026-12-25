@@ -1,8 +1,11 @@
 import 'dart:ui';
 
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
 import 'package:egy_akin/features/chat_room/presentation/widgets/chat_message_bubble.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 
 class ChatMessageList extends StatefulWidget {
@@ -33,6 +36,11 @@ class ChatMessageList extends StatefulWidget {
   /// On a reverse list this is applied as [padding.top].
   final double topOverlayInset;
 
+  /// The first message that came since the chat was last open, with how many
+  /// there are: a line stands above it.
+  final String? firstNewMessageId;
+  final int newCount;
+
   const ChatMessageList({
     super.key,
     required this.messages,
@@ -57,6 +65,8 @@ class ChatMessageList extends StatefulWidget {
     this.onReplyQuoteTap,
     this.onFlashFinished,
     this.topOverlayInset = 0,
+    this.firstNewMessageId,
+    this.newCount = 0,
   });
 
   @override
@@ -82,10 +92,39 @@ class ChatMessageListState extends State<ChatMessageList> {
   bool _showScrollToBottom = false;
   static const double _scrollToBottomThreshold = 160;
 
+  /// Messages of blocked people that were asked for one by one.
+  final Set<String> _unfolded = {};
+  late final ValueNotifier<int>? _blocked =
+      GetIt.I.isRegistered<ChatBlockService>()
+      ? GetIt.I<ChatBlockService>().revision
+      : null;
+
+  void _onBlockedChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// A blocked person's messages in a shared group are folded, not lost: the
+  /// others may answer them.
+  bool _isFolded(ChatMessageItem message) {
+    if (!widget.isGroup ||
+        message.isOutgoing ||
+        message.isSystem ||
+        message.isDeleted ||
+        _unfolded.contains(message.id)) {
+      return false;
+    }
+    // The list on this device is newer than what came with the message.
+    if ((_blocked?.value ?? 0) > 0) {
+      return GetIt.I<ChatBlockService>().isBlocked(message.senderId);
+    }
+    return message.senderBlocked;
+  }
+
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
+    _blocked?.addListener(_onBlockedChanged);
     for (final m in widget.messages) {
       _markSeen(m);
     }
@@ -156,6 +195,7 @@ class ChatMessageListState extends State<ChatMessageList> {
   @override
   void dispose() {
     _pinHideTimer?.cancel();
+    _blocked?.removeListener(_onBlockedChanged);
     _scrollController.dispose();
     super.dispose();
   }
@@ -493,7 +533,12 @@ class ChatMessageListState extends State<ChatMessageList> {
                       messageIndex,
                     );
 
-                    final tile = _LongPressMessageTile(
+                    final tile = _isFolded(message)
+                        ? _FoldedMessage(
+                            onShow: () =>
+                                setState(() => _unfolded.add(message.id)),
+                          )
+                        : _LongPressMessageTile(
                       tileKey: widget.messageTileKeys?[messageIndex],
                       index: messageIndex,
                       message: message,
@@ -533,7 +578,8 @@ class ChatMessageListState extends State<ChatMessageList> {
                       child: widget.onSwipeToReply != null &&
                               !widget.selectionMode &&
                               !message.isDeleted &&
-                              !message.isSystem
+                              !message.isSystem &&
+                              !_isFolded(message)
                           ? _SwipeToReplyWrapper(
                               isOutgoing: message.isOutgoing,
                               onSwipe: () => widget.onSwipeToReply!(message),
@@ -546,18 +592,22 @@ class ChatMessageListState extends State<ChatMessageList> {
                     // so optimistic → sent does not remount the bubble.
                     return KeyedSubtree(
                       key: _keyForMessageId(identity),
-                      child: showDateChip
+                      child: showDateChip ||
+                              message.id == widget.firstNewMessageId
                           ? Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                _DateChip(
-                                  isDarkMode: isDarkMode,
-                                  label: _dateSeparatorLabel(
-                                    context,
-                                    message.createdAt ?? DateTime.now(),
+                                if (showDateChip)
+                                  _DateChip(
+                                    isDarkMode: isDarkMode,
+                                    label: _dateSeparatorLabel(
+                                      context,
+                                      message.createdAt ?? DateTime.now(),
+                                    ),
+                                    pinned: false,
                                   ),
-                                  pinned: false,
-                                ),
+                                if (message.id == widget.firstNewMessageId)
+                                  _NewMessagesLine(count: widget.newCount),
                                 messageTile,
                               ],
                             )
@@ -617,6 +667,71 @@ class ChatMessageListState extends State<ChatMessageList> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Where the messages that came since the last visit begin.
+class _NewMessagesLine extends StatelessWidget {
+  const _NewMessagesLine({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final line = Expanded(child: Divider(height: 1, color: t.primary));
+    return Padding(
+      key: const ValueKey('chat-new-messages'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          line,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              count == 1
+                  ? context.tr('1 new message')
+                  : context
+                        .tr('{count} new messages')
+                        .replaceAll('{count}', '$count'),
+              style: AppText.caption.copyWith(
+                color: t.primaryText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          line,
+        ],
+      ),
+    );
+  }
+}
+
+/// Stands for one message of a person the reader blocked.
+class _FoldedMessage extends StatelessWidget {
+  const _FoldedMessage({required this.onShow});
+
+  final VoidCallback onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        child: TextButton.icon(
+          key: const ValueKey('chat-folded-message'),
+          onPressed: onShow,
+          style: TextButton.styleFrom(foregroundColor: t.inkSoft),
+          icon: const Icon(Icons.visibility_outlined, size: 16),
+          label: Text(
+            context.tr('Message from someone you blocked. Show it.'),
+            style: AppText.caption,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1390,7 +1505,9 @@ class _LongPressMessageTile extends StatelessWidget {
         );
 
         Widget content = Opacity(
-          opacity: hideWhileSelected ? 0 : 1,
+          // On a phone the message is drawn again over the dimmed chat; on a
+          // wide window it stays where it is, lit up.
+          opacity: hideWhileSelected && !context.isDesktopLayout ? 0 : 1,
           child: KeyedSubtree(
             key: tileKey,
             child: _FlashHighlight(
@@ -1424,7 +1541,8 @@ class _LongPressMessageTile extends StatelessWidget {
             child: AnimatedContainer(
               duration: selectAnim,
               curve: selectCurve,
-              color: isSelected
+              color: isSelected ||
+                      (hideWhileSelected && context.isDesktopLayout)
                   ? AppColors.primary.withValues(alpha: isDarkMode ? 0.18 : 0.12)
                   : Colors.transparent,
               child: Row(

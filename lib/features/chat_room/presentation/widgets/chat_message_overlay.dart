@@ -202,6 +202,14 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
                   ),
                 ),
               ),
+            if (widget.message.editTimeOver)
+              _EditTimeOver(
+                color: t.muted,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.md,
+                  vertical: AppSpace.xs,
+                ),
+              ),
             const SizedBox(height: AppSpace.xs),
           ],
         ),
@@ -212,7 +220,10 @@ class _ChatMessageOverlayState extends State<ChatMessageOverlay>
       onKeyEvent: _onKey,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final menuHeight = 48.0 + items.length * 38 + 2 * AppSpace.xs;
+          final menuHeight = 48.0 +
+              items.length * 38 +
+              (widget.message.editTimeOver ? 44 : 0) +
+              2 * AppSpace.xs;
           final maxLeft = constraints.maxWidth - _desktopMenuWidth - 8;
           // Line the menu up with the bubble's outer edge: the end side
           // for my messages, the start side for theirs.
@@ -566,6 +577,11 @@ class _MessageActionMenu extends StatelessWidget {
               showTrailingCircle: items[i].$5,
               onTap: () => onAction(items[i].$1),
             ),
+          if (message.editTimeOver)
+            _EditTimeOver(
+              color: Colors.white70,
+              padding: EdgeInsets.fromLTRB(14.w, 2.h, 14.w, 9.h),
+            ),
         ],
       ),
     );
@@ -683,6 +699,23 @@ class _MenuRow extends StatelessWidget {
   }
 }
 
+/// Why there is no Edit under an own message that had one.
+class _EditTimeOver extends StatelessWidget {
+  const _EditTimeOver({required this.color, required this.padding});
+
+  final Color color;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: padding,
+        child: Text(
+          context.tr('A message can be edited for 15 minutes.'),
+          style: AppText.caption.copyWith(color: color),
+        ),
+      );
+}
+
 /// Actions for [message]: (action, label, icon, destructive, trailing circle).
 List<(ChatMessageAction, String, IconData, bool, bool)> _messageMenuItems(
 ChatMessageItem message,
@@ -711,7 +744,8 @@ bool isGroup,
       false,
       false,
     ),
-    (
+    if (message.typedWords != null)
+      (
       ChatMessageAction.copy,
       AppStrings.copy,
       Icons.copy_rounded,

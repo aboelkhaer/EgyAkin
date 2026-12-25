@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:egy_akin/features/chat/data/api/chat_v4_api.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat/data/models/chat_composer_activity.dart';
@@ -3537,7 +3538,12 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
   }
 
   /// Deletes many messages; each uses for-everyone or for-me based on ownership.
-  Future<bool> deleteMessages(List<int> messageIds) async {
+  /// [forMeOnly] takes own messages from this account alone too. An own one
+  /// that is too old to take back goes from this account in any case.
+  Future<bool> deleteMessages(
+    List<int> messageIds, {
+    bool forMeOnly = false,
+  }) async {
     final unique = <int>[];
     final seen = <int>{};
     for (final id in messageIds) {
@@ -3574,18 +3580,18 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
 
     final own = [
       for (final id in unique)
-        if (snapshots[id]?.isOutgoing ?? false) id,
+        if (!forMeOnly && (snapshots[id]?.canDeleteForEveryone ?? false)) id,
     ];
     final others = [
       for (final id in unique)
-        if (!(snapshots[id]?.isOutgoing ?? false)) id,
+        if (!own.contains(id)) id,
     ];
 
     final conversationId = _conversationId;
     // Own messages: one bulk request per 100 ids. Others': delete for me.
     final bulkFutures =
         <List<int>, Future<Either<Failure, ChatEnvelopeModel>>>{};
-    final mineFutures = <int, Future<Either<Failure, ChatEnvelopeModel>>>{};
+    final hideFutures = <List<int>, Future<bool>>{};
     if (conversationId != null) {
       for (var i = 0; i < own.length; i += _bulkDeleteMax) {
         final chunk = own.sublist(
@@ -3597,11 +3603,14 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
           messageIds: chunk,
         );
       }
-      for (final id in others) {
-        mineFutures[id] = _repository.deleteMessage(
-          conversationId: conversationId,
-          messageId: id,
+      for (var i = 0; i < others.length; i += _bulkDeleteMax) {
+        final chunk = others.sublist(
+          i,
+          i + _bulkDeleteMax > others.length
+              ? others.length
+              : i + _bulkDeleteMax,
         );
+        hideFutures[chunk] = _hideMessages(conversationId, chunk);
       }
     }
 
@@ -3646,27 +3655,22 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       }
     }
 
-    for (final entry in mineFutures.entries) {
-      final result = await entry.value;
+    for (final entry in hideFutures.entries) {
+      final hidden = await entry.value;
       if (_isDisposing || isClosed) return false;
-      final ok = result.fold(
-        (failure) {
-          debugPrint('Delete message failed: $failure');
-          return false;
-        },
-        (response) {
-          if (_isDeleteEnvelopeOk(response)) return true;
-          debugPrint('Delete message rejected: ${response.message}');
-          return false;
-        },
-      );
-      if (ok) {
-        _removeMessageLocally(entry.key);
-      } else {
-        restore(entry.key);
-      }
+      entry.key.forEach(hidden ? _removeMessageLocally : restore);
     }
     return !anyFailed;
+  }
+
+  Future<bool> _hideMessages(int conversationId, List<int> messageIds) async {
+    try {
+      await GetIt.I<ChatV4Api>().hideMessages(conversationId, messageIds);
+      return true;
+    } catch (e) {
+      debugPrint('Delete for me failed: $e');
+      return false;
+    }
   }
 
   static const _bulkDeleteMax = 100;
