@@ -5,6 +5,7 @@ import '../../v4_patient_file/presentation/reopen_request.dart'
     show ReopenRequestLine;
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
+import '../domain/question_search.dart';
 import 'data_tab_cubit.dart';
 import 'section_form.dart';
 
@@ -69,6 +70,7 @@ class _DataTabState extends State<DataTab> {
       );
     });
   }
+
   ({String episodeId, String sectionId, String? questionId})? _open;
 
   void _openSection(
@@ -119,9 +121,7 @@ class _DataTabState extends State<DataTab> {
       builder: (context, state) {
         if (state.isLoading) return const _Skeleton();
         if (state.allFailed) {
-          return _Problem(
-            onRetry: () => context.read<DataTabCubit>().load(),
-          );
+          return _Problem(onRetry: () => context.read<DataTabCubit>().load());
         }
         _showFocused(state);
         final list = _list(context, state);
@@ -137,13 +137,16 @@ class _DataTabState extends State<DataTab> {
                 key: ValueKey('data-open-${open.sectionId}'),
                 padding: const EdgeInsets.all(20),
                 child: SectionFormView(
-                  key: ValueKey('${open.episodeId}-${open.sectionId}-${open.questionId}'),
+                  key: ValueKey(
+                    '${open.episodeId}-${open.sectionId}-${open.questionId}',
+                  ),
                   pinSaveStatus: true,
                   episodeId: open.episodeId,
                   sectionId: open.sectionId,
                   focusQuestionId: open.questionId,
                   header: _header(open.episodeId, open.sectionId),
-                  canEdit: widget.canEdit &&
+                  canEdit:
+                      widget.canEdit &&
                       context.read<DataTabCubit>().canEditSection(
                         open.episodeId,
                         open.sectionId,
@@ -248,8 +251,7 @@ class _DataTabState extends State<DataTab> {
     if (patientReader != null) {
       final rows = [
         for (final s in patientReader.form.sections)
-          if (s.isPatientLevel)
-            (s, patientReader.summaryOf(s)),
+          if (s.isPatientLevel) (s, patientReader.summaryOf(s)),
       ].where((r) => passes(r.$1, r.$2)).toList();
       if (rows.isNotEmpty) {
         children.add(
@@ -343,7 +345,8 @@ class _DataTabState extends State<DataTab> {
     );
   }
 
-  /// Questions whose text or code holds the query; tap jumps to the field.
+  /// Questions found by the query, the best match first; tap jumps to the
+  /// field.
   Widget _results(
     BuildContext context,
     DataTabState state,
@@ -352,8 +355,8 @@ class _DataTabState extends State<DataTab> {
   ) {
     final c = context.nl;
     final cubit = context.read<DataTabCubit>();
-    final q = query.toLowerCase();
-    final hits = <Widget>[];
+    final search = QuestionSearch(query);
+    final found = <(DataEpisode, FormSection, FormQuestion)>[];
     final seen = <String>{};
     for (final e in state.episodes) {
       final reader = cubit.readerFor(e.id);
@@ -363,40 +366,45 @@ class _DataTabState extends State<DataTab> {
           continue;
         }
         for (final question in top.allQuestions) {
-          final match =
-              question.question.toLowerCase().contains(q) ||
-              (question.code?.toLowerCase().contains(q) ?? false);
-          if (!match || !seen.add('${e.id}-${question.id}')) continue;
+          if (search.match(question) == null ||
+              !seen.add('${e.id}-${question.id}')) {
+            continue;
+          }
           if (reader.statusOf(question) == QuestionStatus.notApplicable) {
             continue;
           }
-          hits.add(
-            ListTile(
-              key: ValueKey('search-hit-${e.id}-${question.id}'),
-              contentPadding: EdgeInsets.zero,
-              title: NLOwnText(
-                question.question,
-                style: context.nlType.label.copyWith(color: c.text),
-              ),
-              subtitle: Text(
-                top.isPatientLevel
-                    ? top.nameFor(lang)
-                    : '${e.name} · ${top.nameFor(lang)}',
-                style: context.nlType.small.copyWith(color: c.muted),
-              ),
-              trailing: Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
-                color: c.muted,
-              ),
-              onTap: () =>
-                  _openSection(context, e.id, top, questionId: question.id),
-            ),
-          );
+          found.add((e, top, question));
         }
       }
     }
+    final hits = [
+      for (final (e, top, question) in search.pick(
+        found,
+        (hit) => search.match(hit.$3),
+      ))
+        ListTile(
+          key: ValueKey('search-hit-${e.id}-${question.id}'),
+          contentPadding: EdgeInsets.zero,
+          title: NLOwnText(
+            question.question,
+            style: context.nlType.label.copyWith(color: c.text),
+          ),
+          subtitle: Text(
+            top.isPatientLevel
+                ? top.nameFor(lang)
+                : '${e.name} · ${top.nameFor(lang)}',
+            style: context.nlType.small.copyWith(color: c.muted),
+          ),
+          trailing: Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.chevron_left_rounded
+                : Icons.chevron_right_rounded,
+            color: c.muted,
+          ),
+          onTap: () =>
+              _openSection(context, e.id, top, questionId: question.id),
+        ),
+    ];
     if (hits.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
@@ -585,11 +593,7 @@ class _SectionRow extends StatelessWidget {
         c.muted,
         Icons.radio_button_unchecked_rounded,
       ),
-      _ => (
-        context.tr('Complete'),
-        c.success,
-        Icons.check_circle_rounded,
-      ),
+      _ => (context.tr('Complete'), c.success, Icons.check_circle_rounded),
     };
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return InkWell(

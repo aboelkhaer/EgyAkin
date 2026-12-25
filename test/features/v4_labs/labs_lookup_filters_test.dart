@@ -232,6 +232,30 @@ void main() {
       );
     });
 
+    test('the usual kidney labs first, the vital signs last', () {
+      FormQuestion q(int id, [int? rank]) => FormQuestion.fromJson({
+        'id': id,
+        'question': 'Q$id',
+        'type': 'repeatable',
+        'keyboard_type': 'number',
+        'lab_rank': rank,
+      })!;
+      final t = LabTable.build([
+        q(48), // heart rate
+        q(300),
+        q(107, 1),
+        q(200),
+        q(71, 0),
+      ], const []);
+      expect(t.rows.map((r) => r.questionId), [
+        '71',
+        '107',
+        '300',
+        '200',
+        '48',
+      ]);
+    });
+
     test('vital signs, plain names and rows answered in words', () {
       LabRow row(int id, String name, String? unit, [String? reading]) =>
           LabRow.of(
@@ -430,6 +454,45 @@ void main() {
       expect(api.posted.single['value'], '2.1');
     }, variant: _looks);
 
+    testWidgets('a misspelt or typed lab leads to the one in the list', (
+      tester,
+    ) async {
+      final api = _Api();
+      await _pump(
+        tester,
+        LabsTablePage(patientId: '45', api: api),
+        page: true,
+        look: const _Look(390),
+      );
+      await tester.tap(find.byKey(const ValueKey('labs-add')));
+      await tester.pumpAndSettle();
+      await _type(tester, 'add-lab-search', 'creatinin');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-lab-q71')), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-lab-q105')), findsNothing);
+      await _type(tester, 'add-lab-search', 'kreatinine');
+      await tester.pumpAndSettle();
+      expect(find.text('Did you mean?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-lab-q71')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('add-lab-extra-open')));
+      await tester.pumpAndSettle();
+      expect(find.text('Use Creatinine'), findsOneWidget);
+      await _type(tester, 'extra-name', 'Tacrolimus trough');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('extra-listed')), findsNothing);
+      await _type(tester, 'extra-name', 'creatinine');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('extra-use-q71')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('extra-name')), findsNothing);
+      await _type(tester, 'add-value', '2');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-save')));
+      await tester.pumpAndSettle();
+      expect(api.posted.single['question_id'].toString(), '71');
+    });
+
     testWidgets('several open episodes: the doctor says which one', (
       tester,
     ) async {
@@ -552,6 +615,36 @@ void main() {
       expect(events.single, 'dictionary_search {key: icd10, has_result: true}');
       await cubit.close();
     });
+
+    testWidgets('typed words are an answer where the field allows it', (
+      tester,
+    ) async {
+      final api = _Api();
+      var values = <DictionaryItem>[];
+      await _pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => DictionaryLookupField(
+            dictionaryKey: 'icd10',
+            label: 'Indication',
+            values: values,
+            freeText: true,
+            search: (k, s) => api.dictionaryItems(k, search: s),
+            onChanged: (v) => setState(() => values = v),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('lookup-field-icd10')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lookup-free')), findsNothing);
+      await _type(tester, 'lookup-search', 'swollen legs');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('lookup-free')));
+      await tester.pumpAndSettle();
+      expect(values.single.code, isEmpty);
+      expect(find.text('swollen legs'), findsOneWidget);
+    }, variant: _looks);
 
     testWidgets('field picks an item and clears it', (tester) async {
       final api = _Api();

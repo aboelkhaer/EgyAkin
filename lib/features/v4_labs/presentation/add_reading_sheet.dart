@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/domain/number_normalizer.dart';
+import '../../v4_form/domain/question_search.dart';
 import '../../v4_form/presentation/widgets/smart_number_field.dart'
     show NormalizingNumberFormatter;
 import '../../v4_patient_api/patient_api_exception.dart';
@@ -35,6 +36,18 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
   DateTime _date = DateTime.now();
   bool _saving = false;
   String? _error;
+
+  /// The labs of the form a number is typed for.
+  List<LabRow> _matching(LabTable table, QuestionSearch search) => search.pick(
+    table.rows.where((r) => !r.extra && r.isNumber),
+    (r) => r.matchFor(search),
+  );
+
+  void _pick(LabRow lab) => setState(() {
+    _extra = false;
+    _lab = lab;
+    _unit = lab.unitChoices.firstOrNull;
+  });
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -110,6 +123,34 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
     }
   }
 
+  /// The labs of the list that the typed name may stand for: one press takes
+  /// the listed one, which charts and calculations read.
+  List<Widget> _listedAlready(BuildContext context, LabTable table) {
+    final c = context.nl;
+    final labs = _matching(table, QuestionSearch(_name)).take(3).toList();
+    if (labs.isEmpty) return const [];
+    return [
+      const SizedBox(height: 8),
+      Text(
+        context.tr('In the list already:'),
+        key: const ValueKey('extra-listed'),
+        style: context.nlType.small.copyWith(color: c.muted),
+      ),
+      for (final r in labs)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: ValueKey('extra-use-${r.key}'),
+            onPressed: () => _pick(r),
+            icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+            label: Text(
+              context.tr('Use {name}').replaceAll('{name}', r.nameWithoutUnit),
+            ),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
@@ -130,15 +171,16 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
     );
 
     if (lab == null && !_extra) {
-      final q = _search.trim().toLowerCase();
-      final labs = [
-        for (final r in table.rows)
-          if (!r.extra && r.isNumber && (q.isEmpty || r.name.toLowerCase().contains(q))) r,
-      ];
-      final groups = [
-        (context.tr('Vital signs'), [...labs.where((r) => r.isVital)]),
-        (context.tr('Labs'), [...labs.where((r) => !r.isVital)]),
-      ];
+      final search = QuestionSearch(_search);
+      final labs = _matching(table, search);
+      final onlyClose =
+          labs.isNotEmpty && labs.first.matchFor(search) == SearchMatch.close;
+      final groups = onlyClose
+          ? [(context.tr('Did you mean?'), labs)]
+          : [
+              (context.tr('Labs'), [...labs.where((r) => !r.isVital)]),
+              (context.tr('Vital signs'), [...labs.where((r) => r.isVital)]),
+            ];
       return SingleChildScrollView(
         key: const ValueKey('add-reading-sheet'),
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -166,33 +208,30 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                     ),
                   ),
                 ),
-              for (final r in rows)
-                InkWell(
-                  key: ValueKey('add-lab-${r.key}'),
-                  onTap: () => setState(() {
-                    _lab = r;
-                    _unit = r.unitChoices.firstOrNull;
-                  }),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: NLOwnText(
-                            r.nameWithoutUnit,
-                            style: type.small.copyWith(color: c.text),
+                for (final r in rows)
+                  InkWell(
+                    key: ValueKey('add-lab-${r.key}'),
+                    onTap: () => _pick(r),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: NLOwnText(
+                              r.nameWithoutUnit,
+                              style: type.small.copyWith(color: c.text),
+                            ),
                           ),
-                        ),
-                        if (r.unit != null)
-                          Text(
-                            r.unit!,
-                            textDirection: TextDirection.ltr,
-                            style: type.small.copyWith(color: c.muted),
-                          ),
-                      ],
+                          if (r.unit != null)
+                            Text(
+                              r.unit!,
+                              textDirection: TextDirection.ltr,
+                              style: type.small.copyWith(color: c.muted),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             // The server files a typed lab without a question id (P2-L13),
             // so this is offered even when the form has no extra-lab field.
@@ -223,7 +262,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          heading(lab?.name ?? context.tr('Add a lab')),
+          heading(lab?.nameWithoutUnit ?? context.tr('Add a lab')),
           if (_extra) ...[
             NLTextField(
               key: const ValueKey('extra-name'),
@@ -232,6 +271,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               initialValue: _name,
               onChanged: (v) => setState(() => _name = v),
             ),
+            if (_name.trim().length >= 2) ..._listedAlready(context, table),
             const SizedBox(height: 10),
             NLTextField(
               key: const ValueKey('extra-unit'),

@@ -213,11 +213,7 @@ class FormAnswer {
     if (autoCodes.isNotEmpty)
       'auto_codes': [
         for (final c in autoCodes)
-          {
-            'code': c.code,
-            'question_id': ?c.questionId,
-            'option': ?c.option,
-          },
+          {'code': c.code, 'question_id': ?c.questionId, 'option': ?c.option},
       ],
     if (readingUnits case final units?)
       'reading_units': [
@@ -411,11 +407,19 @@ class FormQuestion {
     this.otherDictionaryKey,
     this.suggestions = const [],
     this.acceptsUnit = false,
+    this.searchTerms = const [],
+    this.labRank,
   });
 
   final String id;
   final String? code;
   final String question;
+
+  /// Other names it is searched by: full, short and Arabic.
+  final List<String> searchTerms;
+
+  /// Its place among the usual kidney labs, 0 first; null = after them.
+  final int? labRank;
   final String type;
   final String? keyboardType;
   final String? inputFormat;
@@ -537,6 +541,8 @@ class FormQuestion {
     otherDictionaryKey: otherDictionaryKey,
     suggestions: suggestions,
     acceptsUnit: takesUnit ?? acceptsUnit,
+    searchTerms: searchTerms,
+    labRank: labRank,
   );
 
   NormalValueQuestion get normalValueQuestion =>
@@ -588,6 +594,8 @@ class FormQuestion {
       suggestions: _list(raw['suggestions'], TypedSuggestion.fromJson),
       // The key came to the form together with `unit` in the save.
       acceptsUnit: raw.containsKey('option_labels'),
+      searchTerms: _list(raw['search_terms'], _str),
+      labRank: _num(raw['lab_rank'])?.toInt(),
     );
   }
 }
@@ -964,10 +972,7 @@ abstract final class FormValues {
     if (v is List) {
       return [
         for (final e in v)
-          if (e is Map)
-            ?_str(e['value'])
-          else
-            ?_str(e),
+          if (e is Map) ?_str(e['value']) else ?_str(e),
       ];
     }
     final s = _str(v);
@@ -987,7 +992,8 @@ abstract final class FormValues {
           latest = e;
         }
       }
-      if (latest != null) return _num('${latest['value']}'.replaceAll(',', '.'));
+      if (latest != null)
+        return _num('${latest['value']}'.replaceAll(',', '.'));
       return null;
     }
     if (v is num) return v;

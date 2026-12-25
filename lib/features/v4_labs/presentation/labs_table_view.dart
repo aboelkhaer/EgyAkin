@@ -212,7 +212,7 @@ class LabsTableView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     NLOwnText(
-                      r.name,
+                      r.nameWithoutUnit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.small.copyWith(

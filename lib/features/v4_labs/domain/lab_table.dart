@@ -1,5 +1,6 @@
 import '../../v4_form/domain/form_models.dart';
 import '../../v4_form/domain/number_range.dart';
+import '../../v4_form/domain/question_search.dart';
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 
 /// One row of the lab × date table: a listed lab (a repeatable form
@@ -17,7 +18,15 @@ class LabRow {
     this.episodeIds = const {},
     this.isNumber = true,
     this.isChoice = false,
+    this.searchTerms = const [],
+    this.labRank,
   });
+
+  /// Other names it is searched by: full, short and Arabic.
+  final List<String> searchTerms;
+
+  /// Its place among the usual kidney labs (the server's order).
+  final int? labRank;
 
   /// Answered from a list of options.
   final bool isChoice;
@@ -80,7 +89,23 @@ class LabRow {
         isChoice:
             q.readingType == FormQuestionType.select ||
             q.readingType == FormQuestionType.multiple,
+        searchTerms: q.searchTerms,
+        labRank: q.labRank,
       );
+
+  /// The usual kidney labs, the other labs, then the vital signs.
+  static int inOrder(LabRow a, LabRow b) {
+    int group(LabRow r) => r.labRank != null
+        ? 0
+        : r.isVital
+        ? 2
+        : 1;
+    final byGroup = group(a) - group(b);
+    return byGroup != 0 ? byGroup : (a.labRank ?? 0) - (b.labRank ?? 0);
+  }
+
+  SearchMatch? matchFor(QuestionSearch search) =>
+      search.matchNames([name, ?code, ...searchTerms]);
 
   /// The main unit first, then the accepted ones (G23).
   List<String> get unitChoices => UnitOption.choices(unit, units);
@@ -191,8 +216,14 @@ class LabTable {
     }
     final dates = days.values.whereType<DateTime>().toList()
       ..sort((a, b) => b.compareTo(a));
+    // List.sort may move equals, so their place in the form is compared too.
+    final ordered = [...rows, ...extras.values].indexed.toList()
+      ..sort((a, b) {
+        final byOrder = LabRow.inOrder(a.$2, b.$2);
+        return byOrder != 0 ? byOrder : a.$1 - b.$1;
+      });
     return LabTable(
-      rows: [...rows, ...extras.values],
+      rows: [for (final (_, row) in ordered) row],
       dates: [...dates, if (days.containsKey('')) null],
       cells: cells,
       extraQuestionId: extraId,

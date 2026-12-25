@@ -281,7 +281,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NLOwnText(
-            _lab.name,
+            _lab.nameWithoutUnit,
             style: type.label.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w700,
