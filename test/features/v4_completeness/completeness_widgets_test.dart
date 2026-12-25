@@ -209,7 +209,7 @@ void main() {
       find.byKey(const ValueKey('submitted-section-4')),
       desktop ? findsOneWidget : findsNothing,
     );
-    expect(find.text('All required answers are filled in.'), findsOneWidget);
+    expect(find.text('All required answers are in.'), findsOneWidget);
     if (desktop) {
       expect(find.text('3 of 5 answered'), findsOneWidget);
       // Only optional questions are empty: no section looks unfinished.
@@ -323,7 +323,8 @@ void main() {
     expect(tester.takeException(), isNull);
   }, variant: _widths);
 
-  testWidgets('alerts come before the missing answers, which start folded', (
+  testWidgets('critical alerts come before the missing answers, the others after'
+      ' them; missing ones start folded', (
     tester,
   ) async {
     await pumpDesktop(
@@ -342,7 +343,10 @@ void main() {
                 ],
               ),
           ],
-          insights: const [ReviewWarning(message: 'Potassium is high')],
+          insights: const [
+            ReviewWarning(message: 'No urine ACR this year', severity: 'info'),
+            ReviewWarning(message: 'Potassium is high', severity: 'critical'),
+          ],
         ),
         onGoToField: (_, __) {},
         onSubmit: ({required withMissing}) async {},
@@ -354,12 +358,70 @@ void main() {
       tester.getTopLeft(find.text('Potassium is high')).dy,
       lessThan(tester.getTopLeft(section).dy),
     );
+    expect(
+      tester.getTopLeft(find.text('No urine ACR this year')).dy,
+      greaterThan(tester.getTopLeft(section).dy),
+    );
+    expect(
+      find.text('Required answers missing: 8. Points to look at: 2.'),
+      findsOneWidget,
+    );
     expect(find.text('Q40'), findsNothing);
     await tester.ensureVisible(section);
     await tester.tap(section);
     await tester.pumpAndSettle();
     expect(find.text('Q40'), findsOneWidget);
     expect(find.text('Q60'), findsNothing);
+  }, variant: _widths);
+
+  testWidgets('what waits for the discharge is listed apart and never '
+      'counted as missing', (tester) async {
+    String? went;
+    await pumpDesktop(
+      tester,
+      ReviewScreen(
+        load: () async => CompletenessReport.fromResponse({
+          'data': {
+            'percent': 100,
+            'missing_count': 0,
+            'sections': <Object>[],
+            'after_discharge': [
+              {
+                'section_id': 8,
+                'name': 'Outcome',
+                'missing': [
+                  {'question_id': 79, 'question': 'Outcome of the patient'},
+                ],
+              },
+            ],
+            'discharge_points': [
+              {'label': 'AKI stage', 'value': 'Stage 2', 'done': true},
+              {
+                'label': 'Follow-up plan',
+                'done': false,
+                'question_id': 12,
+                'section_id': 8,
+              },
+            ],
+          },
+        }),
+        onGoToField: (s, q) => went = '$s/$q',
+        onSubmit: ({required withMissing}) async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All required answers are in.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('review-final-submit')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('review-after-discharge')),
+      findsOneWidget,
+    );
+    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('Stage 2'), findsOneWidget);
+    final plan = find.byKey(const ValueKey('discharge-point-1'));
+    await tester.ensureVisible(plan);
+    await tester.tap(plan);
+    expect(went, '8/12');
   }, variant: _widths);
 
   testWidgets('a long question is not squeezed into the button', (

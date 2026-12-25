@@ -34,6 +34,8 @@ class _Api implements InsightsApi {
     return InsightList.fromResponse(_fixture());
   }
 
+  final restored = <String>[];
+
   @override
   Future<void> dismiss(
     String patientId,
@@ -47,6 +49,21 @@ class _Api implements InsightsApi {
     }
     dismissed.add('$rule|${reason.value}|${note ?? ''}|$episodeId');
   }
+
+  @override
+  Future<void> restore(
+    String patientId,
+    String rule, {
+    String? episodeId,
+  }) async => restored.add('$rule|$episodeId');
+}
+
+/// Opens a folded alert.
+Future<void> unfold(WidgetTester tester, String rule) async {
+  final toggle = find.byKey(ValueKey('insight-toggle-$rule'));
+  await tester.ensureVisible(toggle);
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -116,6 +133,10 @@ void main() {
       'rule': 'aki_nephrotoxic_review',
       'reason': 'rule_looks_wrong',
     });
+
+      expect(await cubit.restore('7', first), isTrue);
+      expect(api.restored, ['aki_nephrotoxic_review|7']);
+      expect(cubit.state.forSection('7', '31'), hasLength(2));
       await cubit.close();
     },
   );
@@ -150,13 +171,20 @@ void main() {
     expect(find.text('Insights · 2'), findsOneWidget);
     expect(find.text('Dialysis started: record the access.'), findsNothing);
     expect(find.text('EgyAkin suggests; the doctor decides.'), findsOneWidget);
-    final kinds = tester
-        .widgetList<NLNotice>(find.byType(NLNotice))
-        .map((n) => n.kind)
-        .toList();
-    expect(kinds, [NLNoticeKind.warning, NLNoticeKind.info]);
+    final c = tester.element(find.byType(InsightsStrip)).nl;
+    Color? fill(String rule) => tester
+        .widget<Material>(find.byKey(ValueKey('insight-$rule')))
+        .color;
+    expect(fill('aki_nephrotoxic_review'), c.warningFill);
+    expect(fill('ckd_urine_acr'), c.infoFill);
     expect(events.where((e) => e == 'insight_shown'), hasLength(2));
 
+    // Only a critical one is open from the start.
+    expect(
+      find.byKey(const ValueKey('insight-go-aki_nephrotoxic_review')),
+      findsNothing,
+    );
+    await unfold(tester, 'aki_nephrotoxic_review');
     await tester.tap(
       find.byKey(const ValueKey('insight-go-aki_nephrotoxic_review')),
     );
@@ -233,9 +261,14 @@ void main() {
     String? went;
     final shown = <String?>[];
     final dismissed = <String>[];
+    final restored = <String?>[];
     await pumpDesktop(
       tester,
       ReviewScreen(
+        onRestoreInsight: (i) async {
+          restored.add(i.rule);
+          return true;
+        },
         load: () async => CompletenessReport(percent: 80, insights: items),
         onGoToField: (s, q) => went = '$s/$q',
         onSubmit: ({required withMissing}) async {},
@@ -252,6 +285,7 @@ void main() {
       find.byKey(const ValueKey('review-insights-footer')),
       findsOneWidget,
     );
+    await unfold(tester, 'dialysis_access');
     await tester.ensureVisible(
       find.byKey(const ValueKey('insight-go-dialysis_access')),
     );
@@ -259,6 +293,7 @@ void main() {
     expect(went, '40/q-access');
 
     final dismiss = find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr'));
+    await unfold(tester, 'ckd_urine_acr');
     await tester.ensureVisible(dismiss);
     await tester.tap(dismiss);
     await tester.pumpAndSettle();
@@ -269,5 +304,18 @@ void main() {
     expect(dismissed, ['ckd_urine_acr|already_done']);
     expect(find.text('No urine ACR in the last 12 months.'), findsNothing);
     expect(find.byKey(const ValueKey('review-insight-1')), findsOneWidget);
+    // What was dismissed stays in reach, with its reason and Undo.
+    final hidden = find.byKey(const ValueKey('dismissed-alerts-toggle'));
+    await tester.ensureVisible(hidden);
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    expect(find.text('No urine ACR in the last 12 months.'), findsOneWidget);
+    final undo = find.byKey(const ValueKey('dismissed-undo-ckd_urine_acr'));
+    await tester.ensureVisible(undo);
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    expect(restored, ['ckd_urine_acr']);
+    expect(find.byKey(const ValueKey('dismissed-alerts')), findsNothing);
+    expect(find.text('No urine ACR in the last 12 months.'), findsOneWidget);
   }, variant: desktopWidths);
 }

@@ -36,7 +36,8 @@
         "completeness": {
             "percent": 62,
             "missing_count": 9,
-            "minimum_complete": true
+            "minimum_complete": true,
+            "after_discharge_count": 0
         }
     }
 }

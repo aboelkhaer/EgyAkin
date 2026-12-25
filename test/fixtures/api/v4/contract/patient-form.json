@@ -6,7 +6,8 @@
         "completeness": {
             "percent": 62,
             "missing_count": 9,
-            "minimum_complete": true
+            "minimum_complete": true,
+            "after_discharge_count": 0
         },
         "sections": [
             {
@@ -20,6 +21,14 @@
                 "instance_label": null,
                 "allow_all_normal": false,
                 "locked": false,
+                "after_discharge": false,
+                "progress": {
+                    "questions": 0,
+                    "answered": 0,
+                    "required": 0,
+                    "missing": 0,
+                    "state": "empty"
+                },
                 "has_unconfirmed": true,
                 "conditions": [],
                 "instances": [],
@@ -63,6 +72,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": false,
+                        "required": true,
                         "normal_value": null,
                         "scope": "carried",
                         "allowed_states": [
@@ -119,6 +129,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "carried",
                         "allowed_states": [
@@ -170,6 +181,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": true,
+                        "required": true,
                         "normal_value": null,
                         "scope": "fixed",
                         "allowed_states": [
@@ -248,6 +260,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -317,6 +330,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": false,
+                        "required": true,
                         "normal_value": null,
                         "scope": "fixed",
                         "allowed_states": [
@@ -388,6 +402,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": false,
+                        "required": true,
                         "normal_value": null,
                         "scope": "fixed",
                         "allowed_states": [
@@ -442,6 +457,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "fixed",
                         "allowed_states": [
@@ -487,6 +503,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": false,
+                        "required": true,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -546,6 +563,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "carried",
                         "allowed_states": [
@@ -625,6 +643,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -694,6 +713,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "fixed",
                         "allowed_states": [
@@ -731,6 +751,14 @@
                 "instance_label": null,
                 "allow_all_normal": false,
                 "locked": false,
+                "after_discharge": false,
+                "progress": {
+                    "questions": 0,
+                    "answered": 0,
+                    "required": 0,
+                    "missing": 0,
+                    "state": "empty"
+                },
                 "has_unconfirmed": false,
                 "conditions": [],
                 "instances": [],
@@ -777,6 +805,7 @@
                         "future_dates": false,
                         "mandatory": true,
                         "is_core": true,
+                        "required": true,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -857,6 +886,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -945,6 +975,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -1015,6 +1046,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [
@@ -1069,6 +1101,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [],
@@ -1132,6 +1165,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [],
@@ -1175,6 +1209,14 @@
                 "instance_label": "Peritonitis episode",
                 "allow_all_normal": false,
                 "locked": false,
+                "after_discharge": false,
+                "progress": {
+                    "questions": 0,
+                    "answered": 0,
+                    "required": 0,
+                    "missing": 0,
+                    "state": "empty"
+                },
                 "has_unconfirmed": false,
                 "conditions": [
                     {
@@ -1223,6 +1265,7 @@
                         "future_dates": false,
                         "mandatory": false,
                         "is_core": false,
+                        "required": false,
                         "normal_value": null,
                         "scope": "new",
                         "allowed_states": [

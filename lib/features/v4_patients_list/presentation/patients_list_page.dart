@@ -6,7 +6,6 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_patient_api/patient_api_models.dart';
-import '../../v4_patient_file/domain/patient_overview.dart';
 import '../../v4_patient_file/presentation/registry_names.dart';
 import '../../v4_research/presentation/snapshot_study.dart' show StudyBadge;
 import 'patients_list_cubit.dart';
@@ -251,7 +250,11 @@ class PatientsTable extends StatelessWidget {
                 ].join(' · '),
               ),
               text(p.hospital),
-              text(p.episodes.map(PatientListRow._episode).join(', ')),
+              text(
+                p.episodes
+                    .map((e) => registryWithStage(context, p.episodes, e))
+                    .join(', '),
+              ),
               p.caseStatus == null
                   ? text(null)
                   : Align(

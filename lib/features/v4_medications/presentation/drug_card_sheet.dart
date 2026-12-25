@@ -79,7 +79,9 @@ class _DrugCardViewState extends State<DrugCardView> {
                   key: const ValueKey('drug-card-retry'),
                   icon: Icons.refresh_rounded,
                   label: context.tr('Retry'),
-                  onPressed: () => setState(() => _card = _load()),
+                  onPressed: () => setState(() {
+                    _card = _load();
+                  }),
                 ),
               ],
             ),

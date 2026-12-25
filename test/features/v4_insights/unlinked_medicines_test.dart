@@ -42,6 +42,13 @@ class _Api implements InsightsApi {
     String? note,
     String? episodeId,
   }) async {}
+
+  @override
+  Future<void> restore(
+    String patientId,
+    String rule, {
+    String? episodeId,
+  }) async {}
 }
 
 Future<void> _pump(

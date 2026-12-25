@@ -95,6 +95,7 @@ class _Report implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async {
     reads++;
     return PatientReport.fromResponse({
@@ -119,6 +120,7 @@ class _Report implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) => throw UnimplementedError();
 
   @override
@@ -131,6 +133,7 @@ class _Report implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) => throw UnimplementedError();
 
   @override
@@ -140,6 +143,7 @@ class _Report implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) => throw UnimplementedError();
 }
 
@@ -225,24 +229,41 @@ class _Insights implements InsightsApi {
     String? note,
     String? episodeId,
   }) async => dismissed.add('$rule|${reason.value}|$episodeId');
+
+  @override
+  Future<void> restore(
+    String patientId,
+    String rule, {
+    String? episodeId,
+  }) async => dismissed.clear();
 }
 
-/// Review with one open insight.
+/// Review with one insight, open until [insights] took its dismissal.
 class _InsightApi extends _Api {
+  _InsightApi(this.insights);
+
+  final _Insights insights;
+
   @override
   Future<CompletenessReport> review(
     String patientId, {
     String? episodeId,
-  }) async => const CompletenessReport(
-    percent: 60,
-    insights: [
-      ReviewWarning(
-        message: 'No urine ACR in the last 12 months.',
-        ruleKey: 'ckd_urine_acr',
-        severity: 'info',
-      ),
-    ],
-  );
+  }) async {
+    const acr = ReviewWarning(
+      message: 'No urine ACR in the last 12 months.',
+      ruleKey: 'ckd_urine_acr',
+      severity: 'info',
+    );
+    final hidden = insights.dismissed.isNotEmpty;
+    return CompletenessReport(
+      percent: 60,
+      insights: [if (!hidden) acr],
+      dismissed: [
+        if (hidden)
+          acr.dismissedWith(const AlertDismissal(reason: 'not_relevant')),
+      ],
+    );
+  }
 }
 
 class _Api implements PatientApiV4 {
@@ -483,7 +504,7 @@ void main() {
       V4PatientFilePage(
         patientId: '45',
         repository: _Repo(features: const {'insights': true}),
-        api: _InsightApi(),
+        api: _InsightApi(insights),
         insightsApi: insights,
         openSections: () {},
       ),
@@ -501,6 +522,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(insights.dismissed, ['ckd_urine_acr|not_relevant|7']);
     expect(find.text('No urine ACR in the last 12 months.'), findsNothing);
+
+    // A dismissed one is a line away, and Undo brings it back.
+    final hidden = find.byKey(const ValueKey('dismissed-alerts-toggle'));
+    await tester.ensureVisible(hidden);
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    final undo = find.byKey(const ValueKey('dismissed-undo-ckd_urine_acr'));
+    await tester.ensureVisible(undo);
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    expect(insights.dismissed, isEmpty);
+    expect(find.byKey(const ValueKey('dismissed-alerts')), findsNothing);
+    expect(find.text('No urine ACR in the last 12 months.'), findsOneWidget);
   }, variant: desktopWidths);
 
   testWidgets('Medications tab only with features.medications', (tester) async {
@@ -887,7 +921,7 @@ void main() {
           key: ValueKey(on),
           patientId: '45',
           repository: _Repo(features: {'insights': on}),
-          api: _InsightApi(),
+          api: _InsightApi(insights),
           insightsApi: insights,
           openSections: () {},
         ),
@@ -905,6 +939,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await pump(true);
+    final toggle = find.byKey(const ValueKey('insight-toggle-ckd_urine_acr'));
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(dismiss);
     await tester.tap(dismiss);
     await tester.pumpAndSettle();

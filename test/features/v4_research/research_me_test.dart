@@ -302,7 +302,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('7 of 10 complete cases at 80%'), findsOneWidget);
+    expect(find.text('Cases above 80%: 7 of 10'), findsOneWidget);
     expect(find.byKey(const ValueKey('certificate-request')), findsNothing);
 
     api.status = const CertificateStatus(completeCases: 12, eligible: true);

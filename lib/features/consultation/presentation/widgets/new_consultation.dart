@@ -3,7 +3,7 @@ import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dar
 import 'package:egy_akin/features/v4_patient_api/patient_api_models.dart'
     show PatientListItem;
 import 'package:egy_akin/features/v4_patient_file/presentation/registry_names.dart'
-    show patientLine;
+    show patientLine, registryWithStage;
 import 'package:egy_akin/features/v4_patients_list/presentation/patients_list_cubit.dart'
     show LoadPatientsPage;
 import 'package:egy_akin/features/v4_patients_list/presentation/v4_patient_details.dart'

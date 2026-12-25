@@ -85,7 +85,7 @@ void main() {
     expect(calls.single['ids'], '45');
     expect(find.text('38'), findsOneWidget);
     expect(find.text('62%'), findsOneWidget);
-    expect(find.textContaining('CKD G3b'), findsOneWidget);
+    expect(find.textContaining('CKD · G3b'), findsOneWidget);
     expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
     expect(find.text('Completeness'), findsOneWidget);
   });

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
+import 'package:egy_akin/features/v4_completeness/domain/completeness.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
 import 'package:egy_akin/features/v4_medications/domain/medication_models.dart';
 import 'package:egy_akin/features/v4_medications/presentation/drug_card_sheet.dart';
@@ -140,6 +141,7 @@ class _Api implements MedicationsApi {
       List.of(store),
       removed: List.of(removed),
       canRemove: canRemove,
+      alerts: listAlerts,
     );
   }
 
@@ -158,6 +160,22 @@ class _Api implements MedicationsApi {
       ],
       skipped: const ['Heparin'],
     );
+  }
+
+  /// What the rules say about the medicines of the list.
+  List<ReviewWarning> listAlerts = const [];
+
+  /// What the rules say about the medicine being saved.
+  List<ReviewWarning> alerts = const [];
+
+  @override
+  Future<List<ReviewWarning>> check(
+    String patientId,
+    MedicationDraft draft, {
+    String? medicationId,
+  }) async {
+    calls.add('check ${draft.name} $medicationId');
+    return alerts;
   }
 
   @override
@@ -295,6 +313,33 @@ Future<void> _pump(WidgetTester tester, Widget child, {_Look? look}) async {
 }
 
 void main() {
+  test('a medicine stopped on an unknown day is over, and stays without a '
+      'date', () {
+    final m = Medication.fromJson({
+      ..._med('4', ongoing: false),
+      'stopped_date_unknown': true,
+    })!;
+    expect(m.isActive, isFalse);
+    final json = MedicationDraft.of(m).toJson();
+    expect(json['end_date'], isNull);
+    expect(json['stopped_date_unknown'], isTrue);
+  });
+
+  test('a session frequency is offered only in its registry', () {
+    const options = MedicationOptions({
+      'frequencies': [
+        MedicationOption(value: 'daily', label: 'Daily'),
+        MedicationOption(value: 'each_hd', label: 'Each HD', registry: 'hd'),
+      ],
+    });
+    List<String> of(Set<String> r, {String? chosen}) => [
+      for (final o in options.frequenciesFor(r, chosen: chosen)) o.value,
+    ];
+    expect(of({'aki'}), ['daily']);
+    expect(of({'hd'}), ['daily', 'each_hd']);
+    expect(of({}, chosen: 'each_hd'), ['daily', 'each_hd']);
+  });
+
   group('models', () {
     test('medication list and draft', () {
       final list = Medication.listFromResponse({
@@ -594,7 +639,7 @@ void main() {
         final api = _Api();
         final cubit = await pumpTab(tester, api, wide: wide);
         await pick(tester, '1', 'med-to-hospital');
-        expect(api.calls.last, 'copy 1 in_hospital');
+        expect(api.calls, contains('copy 1 in_hospital'));
         expect(find.byKey(const ValueKey('med-row-20')), findsOneWidget);
         expect(
           find.textContaining('Added to In hospital: Copied 5 mg'),
@@ -609,6 +654,29 @@ void main() {
         await cubit.close();
       });
 
+      testWidgets('$on: an alert stands above the list and marks its '
+          'medicine', (tester) async {
+        final api = _Api()
+          ..listAlerts = const [
+            ReviewWarning(
+              message: 'Amlodipine: check the ankles.',
+              ruleKey: 'r1',
+              severity: 'warning',
+              medicineIds: [1],
+            ),
+          ];
+        final cubit = await pumpTab(tester, api, wide: wide);
+        expect(find.byKey(const ValueKey('meds-alert-r1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('med-mark-2')), findsNothing);
+        final mark = find.byKey(const ValueKey('med-mark-1'));
+        await tester.ensureVisible(mark);
+        await tester.tap(mark);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('med-alerts-sheet')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await cubit.close();
+      });
+
       testWidgets('$on: Discharge takes all home medicines at once', (
         tester,
       ) async {
@@ -618,7 +686,7 @@ void main() {
         await tester.ensureVisible(all);
         await tester.tap(all);
         await tester.pumpAndSettle();
-        expect(api.calls.last, 'copy 1 discharge');
+        expect(api.calls, contains('copy 1 discharge'));
         await cubit.close();
       });
 
@@ -917,6 +985,78 @@ void main() {
       expect(saved!.strength, '5 mg');
       expect(find.byKey(const ValueKey('medicine-editor')), findsNothing);
     }, variant: _looks);
+
+    testWidgets('an alert about the picked medicine shows at once, and is '
+        'asked before the save', (tester) async {
+      final api = _Api()
+        ..alerts = const [
+          ReviewWarning(
+            message: 'Two medicines of this list raise potassium.',
+            title: 'Amlodipine with potassium 6.6',
+            ruleKey: 'k_drugs',
+            severity: 'critical',
+            medicineIds: [0],
+          ),
+        ];
+      MedicationDraft? saved;
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: api,
+          options: MedicationOptions.empty,
+          setting: MedicationSetting.inHospital,
+          patientId: '5',
+          save: (d) async => saved = d,
+        ),
+      );
+      await pickDrug(tester, 'drug-product-70');
+      expect(find.byKey(const ValueKey('med-alert-k_drugs')), findsOneWidget);
+      expect(api.calls.where((c) => c.startsWith('check')), isNotEmpty);
+
+      Future<void> press(String key) async {
+        final it = find.byKey(ValueKey(key));
+        await tester.ensureVisible(it);
+        await tester.tap(it);
+        await tester.pumpAndSettle();
+      }
+
+      await press('med-save');
+      await press('med-ask-confirm');
+      expect(saved, isNull, reason: 'no dose first, then the alert');
+      expect(find.byKey(const ValueKey('med-ask-warned')), findsOneWidget);
+      expect(find.text('Save anyway'), findsOneWidget);
+      await press('med-ask-confirm');
+      expect(saved, isNotNull);
+    }, variant: _looks);
+
+    testWidgets('changing the dose of a listed medicine asks nothing', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..alerts = const [
+          ReviewWarning(message: 'Watch it.', ruleKey: 'x', severity: 'warning'),
+        ];
+      MedicationDraft? saved;
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: api,
+          options: MedicationOptions.empty,
+          setting: MedicationSetting.current,
+          patientId: '5',
+          initial: Medication.fromJson(_med('1')),
+          save: (d) async => saved = d,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('med-alert-x')), findsOneWidget);
+      final save = find.byKey(const ValueKey('med-save'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('med-ask-warned')), findsNothing);
+      expect(saved, isNotNull);
+    });
 
     Future<MedicationDraft?> editOld(
       WidgetTester tester, {

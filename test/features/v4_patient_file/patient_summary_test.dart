@@ -103,7 +103,7 @@ void main() {
     expect(on.aiEntry, isTrue);
   });
 
-  test('review insights never count as issues', () {
+  test('review insights are points to look at, never missing answers', () {
     final r = CompletenessReport.fromResponse({
       'value': true,
       'data': {
@@ -115,6 +115,7 @@ void main() {
       },
     });
     expect(r.insights.single.message, 'Potassium is high.');
-    expect(r.hasIssues, isFalse);
+    expect(r.missingCount, 0);
+    expect(r.pointsCount, 1);
   });
 }

@@ -25,6 +25,7 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async {
     calls.add('report ${scope?.wire} ${lang?.wire}');
     final body = _fixture();
@@ -50,6 +51,7 @@ class _Api implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async {
     calls.add('share ${scope?.wire} ${lang?.wire}');
     return const ReportShare(url: 'https://egyakin.test/r/1');
@@ -65,6 +67,7 @@ class _Api implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async {
     calls.add('email $to ${scope?.wire} ${lang?.wire}');
     return null;
@@ -77,6 +80,7 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) => throw UnimplementedError();
 }
 

@@ -21,7 +21,7 @@ void main() {
       expect(r.missingCount, 3);
       expect(r.firstMissing?.questionId, '7');
       expect(r.warnings, isEmpty);
-      expect(r.hasIssues, isTrue);
+      expect(r.pointsCount, 0);
     });
 
     test('drops full sections; counts when the server sends no count', () {
@@ -69,13 +69,12 @@ void main() {
       expect(rule.sectionId, '8');
       expect(r.warnings.last.severity, isNull);
       expect(r.warnings.last.questionIds, ['71']);
-      // Warnings still count as issues: "Submit anyway" is offered.
-      expect(r.hasIssues, isTrue);
+      expect(r.pointsCount, 2);
     });
 
     test('bad bodies give an empty report, percent clamped', () {
       expect(CompletenessReport.fromResponse(null).percent, 0);
-      expect(CompletenessReport.fromResponse('x').hasIssues, isFalse);
+      expect(CompletenessReport.fromResponse('x').pointsCount, 0);
       final r = CompletenessReport.fromResponse({
         'data': {'percent': '140', 'sections': 'nope'},
       });

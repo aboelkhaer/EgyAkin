@@ -64,6 +64,7 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async {
     calls.add(
       'report $episodeId ${scope?.wire} ${lang?.wire} ${audience?.wire}',
@@ -103,6 +104,7 @@ class _Api implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async {
     calls.add('share ${scope?.wire} ${lang?.wire} ${audience?.wire}');
     links.add((channel: channel, to: sentTo, hidden: hideName));
@@ -126,6 +128,7 @@ class _Api implements ReportApi {
     ReportAudience? audience,
     String? sentTo,
     bool hideName = false,
+    bool consultations = false,
   }) async {
     calls.add('email $to ${scope?.wire} ${lang?.wire} ${audience?.wire}');
     emailed = (to: sentTo, hidden: hideName);
@@ -140,6 +143,7 @@ class _Api implements ReportApi {
     ReportScope? scope,
     ReportLang? lang,
     ReportAudience? audience,
+    bool consultations = false,
   }) async {
     calls.add('pdf $episodeId ${scope?.wire} ${lang?.wire} ${audience?.wire}');
     if (failPdf) {

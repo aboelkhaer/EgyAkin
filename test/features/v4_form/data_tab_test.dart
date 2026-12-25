@@ -258,7 +258,7 @@ void main() {
       of: find.byKey(ValueKey('section-row-7-$id')),
       matching: find.text(text),
     );
-    expect(inRow('1', 'Nothing entered yet'), findsOneWidget);
+    expect(inRow('1', 'Not started'), findsOneWidget);
     expect(inRow('1', 'Complete'), findsNothing);
     expect(inRow('2', 'Complete'), findsOneWidget);
   }, variant: _looks);

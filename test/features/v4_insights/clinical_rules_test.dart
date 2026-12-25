@@ -43,6 +43,13 @@ class _Api implements InsightsApi {
     String? note,
     String? episodeId,
   }) async => dismissed.add('$rule|${reason.value}');
+
+  @override
+  Future<void> restore(
+    String patientId,
+    String rule, {
+    String? episodeId,
+  }) async => dismissed.remove(rule);
 }
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -56,11 +63,24 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpAndSettle();
 }
 
-NLNoticeKind _kindOf(WidgetTester tester, String message) => tester
-    .widget<NLNotice>(
-      find.ancestor(of: find.text(message), matching: find.byType(NLNotice)),
+/// The level of the alert that shows [message], by its fill.
+Color? _fillOf(WidgetTester tester, String message) => tester
+    .widget<Material>(
+      find
+          .ancestor(of: find.text(message), matching: find.byType(Material))
+          .first,
     )
-    .kind;
+    .color;
+
+NewLookColors _c(WidgetTester tester, String message) =>
+    tester.element(find.text(message)).nl;
+
+/// Only a critical alert is open from the start.
+Future<void> _unfold(WidgetTester tester, String rule) async {
+  if (_rule(rule).isCritical) return;
+  await tester.tap(find.byKey(ValueKey('insight-toggle-$rule')));
+  await tester.pumpAndSettle();
+}
 
 double _top(WidgetTester tester, String rule) =>
     tester.getTopLeft(find.byKey(ValueKey('insight-$rule'))).dy;
@@ -107,31 +127,25 @@ void main() {
       lessThan(_top(tester, 'aki_stage_warning')),
     );
     expect(
-      _kindOf(tester, 'Potassium is 6.8 mmol/L. Review now.'),
-      NLNoticeKind.danger,
+      _fillOf(tester, 'Potassium is 6.8 mmol/L. Review now.'),
+      _c(tester, 'Potassium is 6.8 mmol/L. Review now.').dangerFill,
     );
     expect(find.text('Critical'), findsOneWidget);
     expect(
-      _kindOf(tester, 'Creatinine more than doubled. Review the trend.'),
-      NLNoticeKind.warning,
+      _fillOf(tester, 'Creatinine more than doubled. Review the trend.'),
+      _c(tester, 'Creatinine more than doubled. Review the trend.').warningFill,
     );
     expect(
-      _kindOf(tester, 'A rule of a later server version.'),
-      NLNoticeKind.warning,
+      _fillOf(tester, 'A rule of a later server version.'),
+      _c(tester, 'A rule of a later server version.').warningFill,
     );
     expect(
-      _kindOf(tester, 'No urine ACR in the last 12 months.'),
-      NLNoticeKind.info,
+      _fillOf(tester, 'No urine ACR in the last 12 months.'),
+      _c(tester, 'No urine ACR in the last 12 months.').infoFill,
     );
 
-    final unit = find.text(
-      'Creatinine looks like it was typed in another unit.',
-    );
-    expect(unit, findsOneWidget);
-    expect(
-      find.ancestor(of: unit, matching: find.byType(NLNotice)),
-      findsNothing,
-    );
+    const unit = 'Creatinine looks like it was typed in another unit.';
+    expect(_fillOf(tester, unit), _c(tester, unit).segmentTrack);
     expect(find.text('Data quality'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await cubit.close();
@@ -149,7 +163,7 @@ void main() {
         ),
       ),
     );
-    expect(_kindOf(tester, 'Check this value.'), NLNoticeKind.danger);
+    expect(_fillOf(tester, 'Check this value.'), _c(tester, 'Check this value.').dangerFill);
     expect(find.text('Data quality'), findsNothing);
   }, variant: desktopWidths);
 
@@ -170,6 +184,7 @@ void main() {
           },
         ),
       );
+      await _unfold(tester, rule);
       await tester.tap(find.byKey(ValueKey('insight-dismiss-$rule')));
       await tester.pumpAndSettle();
       expect(
@@ -206,6 +221,7 @@ void main() {
 
   testWidgets('reference without a link shows the text only', (tester) async {
     await _pump(tester, InsightTile(insight: _rule('aki_stage_warning')));
+    await _unfold(tester, 'aki_stage_warning');
     await tester.tap(
       find.byKey(const ValueKey('insight-reference-aki_stage_warning')),
     );
@@ -233,8 +249,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_kindOf(tester, 'Answers clash.'), NLNoticeKind.danger);
-    expect(_kindOf(tester, 'Two answers differ.'), NLNoticeKind.warning);
+    expect(_fillOf(tester, 'Answers clash.'), _c(tester, 'Answers clash.').dangerFill);
+    expect(_fillOf(tester, 'Two answers differ.'), _c(tester, 'Two answers differ.').warningFill);
     expect(
       tester.getTopLeft(find.text('Answers clash.')).dy,
       lessThan(tester.getTopLeft(find.text('Two answers differ.')).dy),

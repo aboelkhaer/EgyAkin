@@ -139,6 +139,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return report;
   }
 
+  void _reload() => setState(() {
+    _report = _load();
+  });
+
   /// The submit locks the case for the doctor, so it is always asked first.
   Future<bool> _confirm(CompletenessReport report) async {
     final registry = widget.registryName;
@@ -257,7 +261,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 NLSecondaryButton(
                   icon: Icons.refresh_rounded,
                   label: context.tr('Retry'),
-                  onPressed: () => setState(() => _report = _load()),
+                  onPressed: () => _reload(),
                 ),
               ],
             );
@@ -288,7 +292,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ? null
                 : (insight) async {
                     final ok = await widget.onRestoreInsight!(insight);
-                    if (ok && mounted) setState(() => _report = _load());
+                    if (ok && mounted) _reload();
                     return ok;
                   },
             insightsFooter: widget.insightsFooter,

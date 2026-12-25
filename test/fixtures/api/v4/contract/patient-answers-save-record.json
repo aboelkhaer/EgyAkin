@@ -13,8 +13,10 @@
         "completeness": {
             "percent": 80,
             "missing_count": 2,
-            "minimum_complete": true
+            "minimum_complete": true,
+            "after_discharge_count": 0
         },
+        "progress": {},
         "joined_as": null,
         "added_diagnoses": []
     }

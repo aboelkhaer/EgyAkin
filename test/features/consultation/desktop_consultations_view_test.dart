@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/consultation/data/models/asked_doctor.dart';
 import 'package:egy_akin/features/consultation/presentation/widgets/desktop/desktop_consultations_view.dart';
 import 'package:egy_akin/features/consultation_details/data/models/lock_or_unlock_consultation_model_response.dart';
 import 'package:egy_akin/features/consultation_details/domain/usecases/lock_or_unlock_consultation_usecase.dart';
@@ -48,6 +49,10 @@ class _FakeDetailsRepo implements ConsultationDetailsRepository {
       consultMessage: 'Is it time to start dialysis?',
       isOpen: true,
       createdAt: DateTime.now().toIso8601String(),
+      asked: const [
+        AskedDoctor(id: '11', name: 'Sara Elhosary', answered: true),
+        AskedDoctor(id: '12', name: 'Omar Khaled'),
+      ],
       consultationDoctors: const [
         DoctorsConsultationDetailsModelResponse(
           doctorId: '11',
@@ -123,7 +128,7 @@ void main() {
     expect(find.text('Fatma El-Sayed'), findsOneWidget);
     expect(find.text(AppStrings.selectAConsultation), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.closed).first);
+    await tester.tap(find.text('consultation_closed').first);
     await tester.pump();
     expect(find.text('Mona Adel'), findsNothing);
 
@@ -196,7 +201,7 @@ void main() {
       of: find.byType(DesktopConsultationRow),
       matching: find.text(label),
     );
-    expect(rowLabel(AppStrings.open), findsOneWidget);
+    expect(rowLabel('consultation_open'), findsOneWidget);
 
     await tester.tap(find.text('Ahmed Samir'));
     await tester.pump();
@@ -206,22 +211,28 @@ void main() {
     // Both invited doctors are tagged; only the real answer is a reply.
     expect(find.textContaining('Omar'), findsOneWidget);
     expect(find.text('Start calcium gluconate now.'), findsOneWidget);
-    expect(find.text('1 ${AppStrings.replies}'.toUpperCase()), findsOneWidget);
+    expect(find.text('${AppStrings.replies} · 1'.toUpperCase()), findsOneWidget);
     expect(find.text(AppStrings.openPatient), findsNothing);
     expect(find.byKey(const ValueKey('consultation-reply-field')), findsOneWidget);
 
+    // Closing is under the three dots.
+    expect(find.text('Close consultation'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('consultation-menu')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('consultation-lock')));
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(details.locks, [false]);
-    expect(rowLabel(AppStrings.closed), findsOneWidget);
-    expect(rowLabel(AppStrings.open), findsNothing);
+    expect(rowLabel('consultation_closed'), findsOneWidget);
+    expect(rowLabel('consultation_open'), findsNothing);
     // Closed: no reply box and no Add doctors.
     expect(find.byKey(const ValueKey('consultation-reply-field')), findsNothing);
     expect(find.text(AppStrings.addDoctors), findsNothing);
-    expect(find.text(AppStrings.unlockConsultation), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('consultation-menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reopen'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     await cubit.close();
@@ -322,23 +333,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('narrow desktop: one card with the request above replies', (
+    testWidgets('narrow desktop: the request still stands beside the replies', (
       tester,
     ) async {
       await pumpDetails(tester, 960);
 
       expect(find.byKey(const ValueKey('consultation-back')), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('consultation-request-card')),
-        findsNothing,
-      );
+      final request = find.byKey(const ValueKey('consultation-request-card'));
       final replies = find.byKey(const ValueKey('consultation-replies-card'));
       expect(
-        find.descendant(
-          of: replies,
-          matching: find.text('Is it time to start dialysis?'),
-        ),
-        findsOneWidget,
+        tester.getTopRight(request).dx,
+        lessThan(tester.getTopLeft(replies).dx),
       );
       expect(tester.takeException(), isNull);
     });

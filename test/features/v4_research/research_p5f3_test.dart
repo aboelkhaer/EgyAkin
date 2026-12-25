@@ -5,13 +5,13 @@ import 'package:dio/dio.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
-import 'package:egy_akin/features/v4_form/presentation/data_tab.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/data/studies_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/study_form_page.dart';
 import 'package:egy_akin/features/v4_research/presentation/studies_tile.dart';
+import 'package:egy_akin/features/v4_research/presentation/study_questions_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final Map<String, dynamic> _fx =
@@ -600,7 +600,7 @@ void main() {
     }
 
     DataTabCubit cubit(WidgetTester tester) =>
-        BlocProvider.of<DataTabCubit>(tester.element(find.byType(DataTab)));
+        BlocProvider.of<DataTabCubit>(tester.element(find.byType(StudyQuestionsList)));
 
     Future<void> pick(WidgetTester tester, String id) async {
       await tester.tap(find.byKey(ValueKey('study-visit-pick-$id')));
@@ -663,7 +663,7 @@ void main() {
       await cubit(tester).saveSection('7', '1');
       await tester.pumpAndSettle();
       expect(find.text('The patient is not in this study.'), findsOneWidget);
-      expect(tester.widget<DataTab>(find.byType(DataTab)).canEdit, isFalse);
+      expect(tester.widget<StudyQuestionsList>(find.byType(StudyQuestionsList)).canEdit, isFalse);
       await tester
           .state<NavigatorState>(find.byType(Navigator).first)
           .maybePop();
@@ -685,7 +685,7 @@ void main() {
     ) async {
       await open(tester, status: 'completed');
       expect(find.byKey(const ValueKey('study-form-closed')), findsOneWidget);
-      expect(tester.widget<DataTab>(find.byType(DataTab)).canEdit, isFalse);
+      expect(tester.widget<StudyQuestionsList>(find.byType(StudyQuestionsList)).canEdit, isFalse);
     });
   });
 }
