@@ -336,6 +336,39 @@ void main() {
       expect(shown.length, 13);
     }, variant: desktopWidths);
 
+    testWidgets('two alerts about one reading say what differs', (
+      tester,
+    ) async {
+      ReviewWarning about(String key, String title) => ReviewWarning(
+        message: 'Why $key',
+        title: title,
+        ruleKey: key,
+        severity: 'review',
+        kind: 'trend_alert',
+        questionIds: const ['71'],
+        sectionId: '4',
+      );
+      await pump(
+        tester,
+        AttentionState(
+          data: _attention(
+            CompletenessReport(
+              percent: 50,
+              insights: [
+                about('graft', 'Creatinine 1.9'),
+                about('rise', 'Creatinine 1.9'),
+                about('lipids', 'No lipids'),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Creatinine 1.9'), findsNWidgets(2));
+      expect(find.text('Why graft'), findsOneWidget);
+      expect(find.text('Why rise'), findsOneWidget);
+      expect(find.text('Why lipids'), findsNothing);
+    });
+
     testWidgets('critical alerts are not cut at three', (tester) async {
       await pump(
         tester,

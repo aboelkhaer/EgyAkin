@@ -197,6 +197,10 @@ class _AttentionCardState extends State<AttentionCard> {
           _FindingRow(
             key: ValueKey('attention-alert-${f.rule ?? f.finding.message}'),
             finding: f,
+            sharesTitle:
+                all.where((a) => a.finding.headline == f.finding.headline)
+                    .length >
+                1,
             onTap: _open(f),
           ),
       ],
@@ -596,9 +600,18 @@ class _Group extends StatelessWidget {
 /// A critical finding is a filled red row with the word "Critical"; the
 /// rest are plain rows.
 class _FindingRow extends StatelessWidget {
-  const _FindingRow({super.key, required this.finding, this.onTap});
+  const _FindingRow({
+    super.key,
+    required this.finding,
+    this.sharesTitle = false,
+    this.onTap,
+  });
 
   final AttentionFinding finding;
+
+  /// Two rules can speak about one reading ("Creatinine 1.9 · 23 Dec"); the
+  /// first words of each say what differs.
+  final bool sharesTitle;
   final VoidCallback? onTap;
 
   @override
@@ -608,7 +621,9 @@ class _FindingRow extends StatelessWidget {
     // The whole text is a tap away; without a short title it is all shown.
     return _Line(
       text: w.headline,
-      detail: w.notes.firstOrNull,
+      detail:
+          w.notes.firstOrNull ??
+          (sharesTitle && w.title != null ? w.message : null),
       level: w.isCritical ? context.tr('Critical') : null,
       fill: w.isCritical ? look.fill : null,
       maxLines: w.title == null ? 8 : 3,
