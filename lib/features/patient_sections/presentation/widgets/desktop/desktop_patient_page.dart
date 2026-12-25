@@ -618,7 +618,11 @@ class _KidneyFunctionCard extends StatelessWidget {
     final rows = <(String, EquationModel?)>[
       (context.tr(AppStrings.ckdEpiShort), gfr?.ckd),
       (context.tr(AppStrings.sobhEquation), gfr?.sobh),
-      (context.tr(AppStrings.mdrdShort), gfr?.mdrd),
+      (
+        '${context.tr(AppStrings.mdrdShort)}\n'
+            '${context.tr('Older formula, for comparison')}',
+        gfr?.mdrd,
+      ),
     ];
 
     Widget value(String? raw, {bool current = false}) {

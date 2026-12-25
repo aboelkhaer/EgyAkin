@@ -815,7 +815,9 @@ class _PatientSectionsScreenState extends State<PatientSectionsScreen> {
                                     .localization,
                               ),
                               EquationImplementation(
-                                equationName: context.tr(AppStrings.mdrdShort),
+                                equationName:
+                                    '${context.tr(AppStrings.mdrdShort)}\n'
+                                    '${context.tr('Older formula, for comparison')}',
                                 currentCreatinineValue: response
                                     .gfr!.mdrd!.currentGFR!.value
                                     .toString(),
