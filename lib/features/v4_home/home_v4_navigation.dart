@@ -81,8 +81,12 @@ class HomeV4Navigation {
     onAppLink: openAppLink,
   );
 
-  /// A patient's link on a tool page: the file, at the answer it names.
+  /// A link on a tool page: the patient's file, at the answer it names, or
+  /// My research.
   void openAppLink(AppLink link) {
+    if (link is ResearchAppLink && sl.isRegistered<MyResearchApi>()) {
+      return openMyResearch();
+    }
     if (link is! PatientAppLink) return;
     if (link.questionId == null) return openFile(link.patientId);
     unawaited(
@@ -125,6 +129,33 @@ class HomeV4Navigation {
       case 'research_review':
         unawaited(
           openTool(context, tool: 'research', title: context.tr('Research')),
+        );
+      // A question a registry's lead asks for: the reviewer's page, or the
+      // lead's own with the answer.
+      case 'question_review':
+        unawaited(
+          openTool(
+            context,
+            path: '/tools/clinical-review?tab=questions',
+            title: context.tr('Medical review'),
+          ),
+        );
+      case 'registry_question' when typeId != null:
+        unawaited(
+          openTool(
+            context,
+            path: '/tools/registries/questions/$typeId/open',
+            title: context.tr('Manage registry'),
+          ),
+        );
+      // A doctor answered what the lead asked about a case.
+      case 'registry_query' when typeId != null:
+        unawaited(
+          openTool(
+            context,
+            path: '/tools/registries/queries/$typeId/open',
+            title: context.tr('Manage registry'),
+          ),
         );
       case 'study' when typeId != null && sl.isRegistered<StudiesApi>():
         unawaited(openStudy(typeId));

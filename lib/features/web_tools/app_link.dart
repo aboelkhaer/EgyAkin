@@ -2,7 +2,8 @@
 ///
 /// Accepted forms: `egyakin://patient/45` and `egyakin:///patient/45`. A
 /// patient's link may name the answer to open:
-/// `egyakin://patient/45?section_id=8&question_id=79`.
+/// `egyakin://patient/45?section_id=8&question_id=79`. `egyakin://research`
+/// is the doctor's own research page.
 sealed class AppLink {
   const AppLink();
 
@@ -12,6 +13,9 @@ sealed class AppLink {
       if (uri.host.isNotEmpty) uri.host,
       ...uri.pathSegments.where((s) => s.isNotEmpty),
     ];
+    if (segments.length == 1 && segments.first == 'research') {
+      return const ResearchAppLink();
+    }
     if (segments.length < 2) return null;
     final id = segments[1];
     if (int.tryParse(id) == null) return null;
@@ -44,4 +48,8 @@ class PatientAppLink extends AppLink {
 class PostAppLink extends AppLink {
   const PostAppLink(this.postId);
   final String postId;
+}
+
+class ResearchAppLink extends AppLink {
+  const ResearchAppLink();
 }

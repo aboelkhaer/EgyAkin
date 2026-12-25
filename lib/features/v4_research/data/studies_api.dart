@@ -72,12 +72,21 @@ class EligibilityRule {
     required this.label,
     required this.result,
     this.exclusion = false,
+    this.group = 0,
+    this.answer,
     this.place,
   });
 
   final String label;
   final RuleResult result;
   final bool exclusion;
+
+  /// The set the rule is in: every rule of a set counts together, and one
+  /// set is enough.
+  final int group;
+
+  /// The patient's own answer; null when there is none.
+  final String? answer;
 
   /// Where the missing answer is ("Go to the missing answer").
   final AnswerPlace? place;
@@ -99,7 +108,9 @@ class EligibilityRule {
               'fails' => RuleResult.fails,
               _ => RuleResult.missing,
             },
-      exclusion: raw['kind'] == 'exclusion',
+      exclusion: exclusion,
+      group: int.tryParse('${raw['group']}') ?? 0,
+      answer: _str(raw['answer']),
       place: AnswerPlace.fromJson({'patient_id': ?patientId, ...raw}),
     );
   }
@@ -115,6 +126,7 @@ class EligibilityRule {
       'lte' => '≤',
       'gt' => '>',
       'gte' => '≥',
+      'answered' || 'not_answered' => null,
       final o => _str(o),
     };
     final v = raw['value'];

@@ -712,58 +712,128 @@ class _EnrolSheetState extends State<EnrolSheet> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          for (final r in e.rules)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    switch (r.result) {
-                      RuleResult.meets => Icons.check_rounded,
-                      RuleResult.fails => Icons.close_rounded,
-                      RuleResult.missing => Icons.help_outline_rounded,
-                    },
-                    size: 16,
-                    color: switch (r.result) {
-                      RuleResult.meets => c.success,
-                      RuleResult.fails => c.danger,
-                      RuleResult.missing => c.warning,
-                    },
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          r.label,
-                          style: type.small.copyWith(color: c.text),
-                        ),
-                        if (r.result == RuleResult.missing &&
-                            r.place != null &&
-                            r.place!.isExact &&
-                            widget.onGoToAnswer != null)
-                          TextButton.icon(
-                            key: ValueKey('enrol-go-${r.place!.questionId}'),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                              widget.onGoToAnswer!(r.place!);
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: c.accent,
-                              padding: EdgeInsets.zero,
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            label: Text(context.tr('Go to the missing answer')),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+          for (final (title, exclusion) in [
+            (context.tr('Must have'), false),
+            (context.tr('Must not have'), true),
+          ])
+            if (e.rules.any((r) => r.exclusion == exclusion)) ...[
+              const SizedBox(height: 10),
+              Text(
+                title,
+                key: ValueKey(
+                  exclusion ? 'enrol-must-not-have' : 'enrol-must-have',
+                ),
+                style: type.small.copyWith(
+                  color: c.muted,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
+              ..._ruleSets(context, [
+                for (final r in e.rules)
+                  if (r.exclusion == exclusion) r,
+              ]),
+            ],
+        ],
+      ),
+    );
+  }
+
+  /// The rules of one kind, with "or" between the sets.
+  List<Widget> _ruleSets(BuildContext context, List<EligibilityRule> rules) {
+    final c = context.nl;
+    final type = context.nlType;
+    return [
+      for (final (i, r) in rules.indexed) ...[
+        if (i > 0 && rules[i - 1].group != r.group)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 22),
+            child: Text(
+              context.tr('or'),
+              style: type.small.copyWith(color: c.muted),
             ),
+          ),
+        _rule(context, r),
+      ],
+    ];
+  }
+
+  /// One rule, the patient's own answer and what follows from it.
+  Widget _rule(BuildContext context, EligibilityRule r) {
+    final c = context.nl;
+    final type = context.nlType;
+    final (icon, color, words) = switch ((r.result, r.exclusion)) {
+      (RuleResult.meets, false) => (Icons.check_rounded, c.success, 'Meets it'),
+      (RuleResult.fails, false) => (
+        Icons.close_rounded,
+        c.danger,
+        'Does not meet it',
+      ),
+      (RuleResult.meets, true) => (
+        Icons.check_rounded,
+        c.success,
+        'Not excluded',
+      ),
+      (RuleResult.fails, true) => (Icons.close_rounded, c.danger, 'Excluded'),
+      (RuleResult.missing, _) => (
+        Icons.help_outline_rounded,
+        c.warning,
+        'No answer yet',
+      ),
+    };
+    final answer = r.answer;
+    final canGo =
+        r.result == RuleResult.missing &&
+        (r.place?.isExact ?? false) &&
+        widget.onGoToAnswer != null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r.label, style: type.small.copyWith(color: c.text)),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: context.tr(words),
+                        style: TextStyle(color: color),
+                      ),
+                      // The answer keeps its own direction: a number stays
+                      // before its unit.
+                      if (answer != null)
+                        TextSpan(
+                          text:
+                              ' · ${context.tr("The patient's answer")}: '
+                              '\u2068$answer\u2069',
+                        ),
+                    ],
+                  ),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+                if (canGo)
+                  TextButton.icon(
+                    key: ValueKey('enrol-go-${r.place!.questionId}'),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onGoToAnswer!(r.place!);
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: c.accent,
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(context.tr('Go to the missing answer')),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

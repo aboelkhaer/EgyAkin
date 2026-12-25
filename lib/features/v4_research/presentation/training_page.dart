@@ -273,18 +273,21 @@ class _TrainingPageState extends State<TrainingPage> {
     final c = context.nl;
     final type = context.nlType;
     final url = widget.training.videoUrl;
+    final hasVideo = url != null && url.isNotEmpty;
     return Column(
       key: const ValueKey('training-video-step'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           context.tr(
-            'A 2-minute video on how to fill a case, then a few questions.',
+            hasVideo
+                ? 'A 2-minute video on how to fill a case, then a few questions.'
+                : 'A few questions on how to fill a case.',
           ),
           style: type.body.copyWith(color: c.text),
         ),
         const SizedBox(height: 12),
-        if (url != null && url.isNotEmpty)
+        if (hasVideo)
           ClipRRect(
             borderRadius: BorderRadius.circular(NewLookMetrics.radius),
             child: KeyedSubtree(
