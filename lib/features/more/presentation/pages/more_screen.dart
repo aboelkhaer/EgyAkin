@@ -15,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
+import '../../../chat/data/api/chat_v4_api.dart';
+import '../../../chat/presentation/pages/who_can_message_page.dart';
 import '../../../v4_medications/data/medications_api.dart';
 import '../../../v4_medications/data/templates_api.dart';
 import '../../../v4_medications/presentation/my_templates_page.dart';
@@ -92,6 +94,12 @@ class _MoreScreenState extends State<MoreScreen> {
             medicationsApi: sl<MedicationsApi>(),
           ),
         )
+      : null;
+
+  /// Only with the v4 patient API.
+  VoidCallback? _whoCanMessage(BuildContext context) =>
+      PatientApiSwitch.useV4 && sl.isRegistered<ChatV4Api>()
+      ? () => WhoCanMessagePage.open(context)
       : null;
 
   /// Settings → Notifications (spec 5.9).
@@ -206,6 +214,7 @@ class _MoreScreenState extends State<MoreScreen> {
         onTemplates: _templates,
         onTool: PatientApiSwitch.useV4 ? _openTool : null,
         onNotifications: _notifications(context),
+        onWhoCanMessage: _whoCanMessage(context),
         onAnalytics: () => _openAnalytics(
           context,
           Theme.of(context).brightness == Brightness.dark,
@@ -422,6 +431,23 @@ class _MoreScreenState extends State<MoreScreen> {
                               isDark: isDark,
                               primary: primary,
                             ),
+                          ],
+                          _MoreDivider(isDark: isDark),
+                          if (_whoCanMessage(context) case final open?) ...[
+                            KeyedSubtree(
+                              key: const ValueKey('more-who-can-message'),
+                              child: _MoreTile(
+                                isDark: isDark,
+                                iconBg: const Color(0xFFD2566A),
+                                icon: Icons.mark_chat_unread_outlined,
+                                title: context.tr('Who can message me'),
+                                subtitle: context.tr(
+                                  'Choose who may start a chat with you',
+                                ),
+                                onTap: open,
+                              ),
+                            ),
+                            _MoreDivider(isDark: isDark),
                           ],
                           _MoreTile(
                             isDark: isDark,

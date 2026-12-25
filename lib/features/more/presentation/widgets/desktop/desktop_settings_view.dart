@@ -33,6 +33,7 @@ class DesktopSettingsView extends StatelessWidget {
     this.onTemplates,
     this.onTool,
     this.onNotifications,
+    this.onWhoCanMessage,
     this.onCommunityRules,
     this.onDeleteAccount,
     this.onWebsite,
@@ -43,6 +44,9 @@ class DesktopSettingsView extends StatelessWidget {
 
   final VoidCallback? onCommunityRules;
   final VoidCallback? onDeleteAccount;
+
+  /// Settings → who may write to me (v4); null hides it.
+  final VoidCallback? onWhoCanMessage;
 
   /// Settings → Notifications (v4, spec 5.9); null hides it.
   final VoidCallback? onNotifications;
@@ -153,6 +157,15 @@ class DesktopSettingsView extends StatelessWidget {
             onTap: onEmailVerification,
           ),
         if (showSyndicate) const _SyndicateRow(),
+        if (onWhoCanMessage != null)
+          SettingsRow(
+            key: const ValueKey('settings-who-can-message'),
+            color: const Color(0xFFD2566A),
+            icon: Icons.mark_chat_unread_outlined,
+            title: context.tr('Who can message me'),
+            subtitle: context.tr('Choose who may start a chat with you'),
+            onTap: onWhoCanMessage!,
+          ),
         SettingsRow(
           color: const Color(0xFFD23A4E),
           icon: Icons.block_rounded,
