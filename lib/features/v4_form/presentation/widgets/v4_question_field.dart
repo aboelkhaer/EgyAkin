@@ -1413,6 +1413,22 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
   String _query = '';
   static const _rowHeight = 52.0;
 
+  /// The row that Enter picks, moved with the arrow keys; -1 = none yet.
+  int _active = -1;
+
+  void _move(int by, int count) {
+    if (count == 0) return;
+    setState(() => _active = (_active + by).clamp(0, count - 1));
+    if (!_scroll.hasClients) return;
+    final top = _active * _rowHeight;
+    final view = _scroll.position.viewportDimension;
+    if (top < _scroll.offset) {
+      _scroll.jumpTo(top);
+    } else if (top + _rowHeight > _scroll.offset + view) {
+      _scroll.jumpTo(top + _rowHeight - view);
+    }
+  }
+
   /// Opens scrolled to the first picked option so the answer is in view.
   late final ScrollController _scroll = ScrollController(
     initialScrollOffset: () {
@@ -1474,13 +1490,32 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  key: ValueKey('picker-search-${widget.questionId}'),
-                  onChanged: (t) => setState(() => _query = t),
-                  decoration: InputDecoration(
-                    hintText: context.tr('Search'),
-                    prefixIcon: const Icon(Icons.search),
-                    isDense: true,
+                child: CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                        _move(1, shown.length),
+                    const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                        _move(-1, shown.length),
+                  },
+                  child: TextField(
+                    key: ValueKey('picker-search-${widget.questionId}'),
+                    // A phone's keyboard would cover the list at once.
+                    autofocus: context.isWideWindow,
+                    onChanged: (t) => setState(() {
+                      _query = t;
+                      _active = t.trim().isEmpty ? -1 : 0;
+                    }),
+                    // Keeps the field active, for the next pick of several.
+                    onEditingComplete: () {
+                      if (_active >= 0 && _active < shown.length) {
+                        _toggle(shown[_active]);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      hintText: context.tr('Search'),
+                      prefixIcon: const Icon(Icons.search),
+                      isDense: true,
+                    ),
                   ),
                 ),
               ),
@@ -1513,6 +1548,10 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                                 ? Icon(Icons.check, color: c.primary)
                                 : null,
                             selected: on,
+                            tileColor: i == _active ? c.segmentTrack : null,
+                            selectedTileColor: i == _active
+                                ? c.segmentTrack
+                                : null,
                             onTap: () => _toggle(o),
                           );
                         },

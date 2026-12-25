@@ -453,7 +453,7 @@ class _SectionFormViewState extends State<SectionFormView> {
                 references: FormValues.texts(answer?.value),
                 canEdit: editable && cubit.isEditable(q),
               ),
-        compactOther: desktop,
+        compactOther: true,
         actions: [
           if (desktop && openHistory != null)
             QuestionIconButton(
@@ -826,7 +826,7 @@ String? _saveProblem(BuildContext context, DataTabState state, String key) =>
     };
 
 /// Whether the section's answers are saved, always in view at the top of
-/// the section; desktop gets a Save beside it.
+/// the section, with a Save beside it.
 class _SaveStatus extends StatelessWidget {
   const _SaveStatus({required this.episodeId, required this.section});
 
@@ -893,7 +893,7 @@ class _SaveStatus extends StatelessWidget {
               ),
             ),
           ),
-          if (context.isDesktopLayout && pending > 0 && !saving)
+          if (pending > 0 && !saving)
             FilledButton.icon(
               key: const ValueKey('section-save-top'),
               onPressed: () => _saveSection(context, episodeId, section.id),
