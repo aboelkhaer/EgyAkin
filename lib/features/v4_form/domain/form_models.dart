@@ -88,15 +88,23 @@ abstract final class UnitStatus {
 
 /// The unit of one reading of a repeatable answer (`reading_units`).
 class ReadingUnit {
-  const ReadingUnit({this.unit, this.status});
+  const ReadingUnit({this.unit, this.status, this.undated = false});
 
   final String? unit;
   final String? status;
 
+  /// The server knows that nobody wrote the day of this reading, whatever its
+  /// timestamp says.
+  final bool undated;
+
   bool get isUnknown => status == UnitStatus.unknown;
 
   static ReadingUnit fromJson(dynamic raw) => raw is Map
-      ? ReadingUnit(unit: _str(raw['unit']), status: _str(raw['unit_status']))
+      ? ReadingUnit(
+          unit: _str(raw['unit']),
+          status: _str(raw['unit_status']),
+          undated: raw['undated'] == true,
+        )
       : const ReadingUnit();
 }
 
@@ -222,7 +230,12 @@ class FormAnswer {
       ],
     if (readingUnits case final units?)
       'reading_units': [
-        for (final u in units) {'unit': u.unit, 'unit_status': u.status},
+        for (final u in units)
+          {
+            'unit': u.unit,
+            'unit_status': u.status,
+            'undated': u.undated,
+          },
       ],
   };
 

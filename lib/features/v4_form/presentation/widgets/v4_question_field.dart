@@ -1688,10 +1688,12 @@ class _Readings extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     // Newest first; the ones whose day is not known last.
+    bool hasDay(({Map<String, String> row, ReadingUnit? unit}) r) =>
+        ReadingMoment.isChosen(r.row['timestamp']) &&
+        !(r.unit?.undated ?? false);
     final rows = _rows
       ..sort((a, b) {
-        final x = ReadingMoment.isChosen(a.row['timestamp']),
-            y = ReadingMoment.isChosen(b.row['timestamp']);
+        final x = hasDay(a), y = hasDay(b);
         return x == y
             ? b.row['timestamp']!.compareTo(a.row['timestamp']!)
             : (x ? -1 : 1);
@@ -1706,7 +1708,7 @@ class _Readings extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  !ReadingMoment.isChosen(r.row['timestamp'])
+                  !hasDay(r)
                       ? context.tr('Date unknown')
                       : ReadingMoment.stored(
                               r.row['timestamp']!,

@@ -45,7 +45,8 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
   List<Map<dynamic, dynamic>> _readings = const [];
   int? _picked;
   String _reading = '';
-  DateTime _date = DateTime.now();
+  // The day alone: a stored time with seconds counts as nobody's choice.
+  DateTime _date = DateUtils.dateOnly(DateTime.now());
 
   /// Something was changed or typed that is not sent yet.
   bool _touched = false;
@@ -208,8 +209,11 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
   List<Widget> _readingFields(BuildContext context, FormQuestion q) {
     final c = context.nl;
     final type = context.nlType;
-    String day(Object? timestamp) {
-      final d = ReadingMoment.isChosen(timestamp)
+    final units = q.answer?.readingUnits;
+    String day(int i, Object? timestamp) {
+      final undated =
+          units != null && i < units.length && units[i].undated;
+      final d = !undated && ReadingMoment.isChosen(timestamp)
           ? DateTime.tryParse('$timestamp')
           : null;
       return d == null ? context.tr('Date unknown') : context.nlDates().format(d);
@@ -230,7 +234,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
         ChoiceRow(
           key: ValueKey('fix-reading-$i'),
           title: readingText(context, q, '${r['value'] ?? ''}', null),
-          detail: day(r['timestamp']),
+          detail: day(i, r['timestamp']),
           selected: _picked == i,
           onTap: () => pick(i),
         ),

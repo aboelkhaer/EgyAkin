@@ -103,7 +103,9 @@ void main() {
         value: [
           {'timestamp': '2026-12-01T10:00:00', 'value': '3'},
         ],
-        readingUnits: [ReadingUnit(unit: '%', status: UnitStatus.unknown)],
+        readingUnits: [
+          ReadingUnit(unit: '%', status: UnitStatus.unknown, undated: true),
+        ],
       ),
       FormAnswer(
         value: 'x',

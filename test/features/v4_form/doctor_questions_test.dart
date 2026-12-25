@@ -334,6 +334,9 @@ void main() {
       await _host(tester, _q('105'));
       expect(find.text('70 · unit unknown'), findsOneWidget);
       expect(find.text('5.1 ×10³/µL'), findsOneWidget);
+      // The server knows that nobody wrote the day of the old one.
+      expect(find.text('Date unknown'), findsOneWidget);
+      expect(find.textContaining('Mar 2025'), findsNothing);
     });
 
     testWidgets('a new number is saved at once with its unit', (tester) async {

@@ -665,7 +665,8 @@
                             "reading_units": [
                                 {
                                     "unit": null,
-                                    "unit_status": null
+                                    "unit_status": null,
+                                    "undated": false
                                 }
                             ],
                             "state": "answered",
@@ -827,7 +828,8 @@
                             "reading_units": [
                                 {
                                     "unit": "mg/dL",
-                                    "unit_status": "known"
+                                    "unit_status": "known",
+                                    "undated": false
                                 }
                             ],
                             "state": "answered",
@@ -912,11 +914,13 @@
                             "reading_units": [
                                 {
                                     "unit": null,
-                                    "unit_status": "unknown"
+                                    "unit_status": "unknown",
+                                    "undated": true
                                 },
                                 {
                                     "unit": "×10³/µL",
-                                    "unit_status": "known"
+                                    "unit_status": "known",
+                                    "undated": false
                                 }
                             ],
                             "state": "answered",

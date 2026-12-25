@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_form/domain/reading_moment.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
@@ -239,6 +240,28 @@ void main() {
         'value': '2.1',
       });
       expect((sent.last as Map)['value'], '3');
+      // The day shown is the day chosen, not the moment of saving.
+      final at = (sent.last as Map)['timestamp'];
+      expect(at, endsWith('T00:00:00.000'));
+      expect(ReadingMoment.isChosen(at), isTrue);
+    });
+
+    testWidgets('a reading whose day nobody wrote says so', (tester) async {
+      final api = _Api()
+        ..question = {
+          'answer': {
+            'value': [
+              {'timestamp': '2026-07-15T00:00:00.000', 'value': '9.5'},
+            ],
+            'reading_units': [
+              {'unit': 'mg/dL', 'unit_status': 'known', 'undated': true},
+            ],
+            'state': 'answered',
+          },
+        };
+      await openFix(tester, api);
+      expect(find.text('Date unknown'), findsOneWidget);
+      expect(find.textContaining('15 Jul 2026'), findsNothing);
     });
 
     testWidgets('a choice is picked from its options', (tester) async {
