@@ -16,6 +16,7 @@ import 'medications_labels.dart';
 /// Opens the medicine editor (spec 4.6). [save] sends the draft and
 /// throws on failure (the sheet shows the error and stays open). [remove]
 /// asks, then takes off a medicine added by mistake; null hides its button.
+/// [forTemplate] leaves out what a template does not keep: setting and dates.
 Future<bool?> showMedicineEditor(
   BuildContext context, {
   required MedicationsApi api,
@@ -26,6 +27,7 @@ Future<bool?> showMedicineEditor(
   String? patientId,
   num? egfr,
   Future<bool> Function()? remove,
+  bool forTemplate = false,
 }) => showCentersSheet<bool>(
   context,
   builder: (_) => MedicineEditor(
@@ -37,6 +39,7 @@ Future<bool?> showMedicineEditor(
     patientId: patientId,
     egfr: egfr,
     remove: remove,
+    forTemplate: forTemplate,
   ),
 );
 
@@ -51,6 +54,7 @@ class MedicineEditor extends StatefulWidget {
     this.patientId,
     this.egfr,
     this.remove,
+    this.forTemplate = false,
   });
 
   final MedicationsApi api;
@@ -65,6 +69,7 @@ class MedicineEditor extends StatefulWidget {
 
   /// True once it is taken off.
   final Future<bool> Function()? remove;
+  final bool forTemplate;
 
   @override
   State<MedicineEditor> createState() => _MedicineEditorState();
@@ -415,20 +420,22 @@ class _MedicineEditorState extends State<MedicineEditor> {
               color: c.text,
             ),
           ),
-          title(context.tr('Setting')),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final s in MedicationSetting.values)
-                OptionPill(
-                  key: ValueKey('med-setting-${s.value}'),
-                  label: settingLabel(context, s),
-                  selected: _setting == s,
-                  onTap: () => _pickSetting(s),
-                ),
-            ],
-          ),
+          if (!widget.forTemplate) ...[
+            title(context.tr('Setting')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final s in MedicationSetting.values)
+                  OptionPill(
+                    key: ValueKey('med-setting-${s.value}'),
+                    label: settingLabel(context, s),
+                    selected: _setting == s,
+                    onTap: () => _pickSetting(s),
+                  ),
+              ],
+            ),
+          ],
           title(context.tr('Drug'), required: true),
           InkWell(
             key: const ValueKey('med-drug'),
@@ -591,49 +598,51 @@ class _MedicineEditorState extends State<MedicineEditor> {
             (v) => setState(() => _frequency = v),
             stored: widget.initial?.frequency,
           ),
-          title(context.tr('Dates')),
-          Row(
-            children: [
-              Expanded(
-                child: NLSecondaryButton(
-                  key: const ValueKey('med-start'),
-                  icon: Icons.event_rounded,
-                  label: _start == null
-                      ? context.tr('Start date')
-                      : dates.format(_start!),
-                  height: NewLookMetrics.denseButtonHeight,
-                  fontSize: 14,
-                  onPressed: () => _pickDate(start: true),
+          if (!widget.forTemplate) ...[
+            title(context.tr('Dates')),
+            Row(
+              children: [
+                Expanded(
+                  child: NLSecondaryButton(
+                    key: const ValueKey('med-start'),
+                    icon: Icons.event_rounded,
+                    label: _start == null
+                        ? context.tr('Start date')
+                        : dates.format(_start!),
+                    height: NewLookMetrics.denseButtonHeight,
+                    fontSize: 14,
+                    onPressed: () => _pickDate(start: true),
+                  ),
                 ),
-              ),
-              if (_start != null)
-                IconButton(
-                  key: const ValueKey('med-start-clear'),
-                  tooltip: context.tr('Clear the start date'),
-                  onPressed: () => setState(() {
-                    _start = null;
-                    _startPicked = true;
-                  }),
-                  icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
-                )
-              else
-                const SizedBox(width: 10),
-              Expanded(
-                child: _ongoing
-                    ? const SizedBox.shrink()
-                    : NLSecondaryButton(
-                        key: const ValueKey('med-end'),
-                        icon: Icons.event_rounded,
-                        label: _end == null
-                            ? context.tr('End date')
-                            : dates.format(_end!),
-                        height: NewLookMetrics.denseButtonHeight,
-                        fontSize: 14,
-                        onPressed: () => _pickDate(start: false),
-                      ),
-              ),
-            ],
-          ),
+                if (_start != null)
+                  IconButton(
+                    key: const ValueKey('med-start-clear'),
+                    tooltip: context.tr('Clear the start date'),
+                    onPressed: () => setState(() {
+                      _start = null;
+                      _startPicked = true;
+                    }),
+                    icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
+                  )
+                else
+                  const SizedBox(width: 10),
+                Expanded(
+                  child: _ongoing
+                      ? const SizedBox.shrink()
+                      : NLSecondaryButton(
+                          key: const ValueKey('med-end'),
+                          icon: Icons.event_rounded,
+                          label: _end == null
+                              ? context.tr('End date')
+                              : dates.format(_end!),
+                          height: NewLookMetrics.denseButtonHeight,
+                          fontSize: 14,
+                          onPressed: () => _pickDate(start: false),
+                        ),
+                ),
+              ],
+            ),
+          ],
           SwitchListTile.adaptive(
             key: const ValueKey('med-ongoing'),
             contentPadding: EdgeInsets.zero,

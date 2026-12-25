@@ -6,6 +6,9 @@ import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
+import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
+import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
+import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:egy_akin/features/v4_registries/data/registries_api.dart';
 import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
@@ -117,6 +120,14 @@ void _open(BuildContext context, HomeCubit cubit, Uri address) {
       v4.openMyRegistries();
     case WebAddress.myResearch when useV4 && sl.isRegistered<MyResearchApi>():
       v4.openMyResearch();
+    case WebAddress.myTemplates when useV4 && sl.isRegistered<TemplatesApi>():
+      unawaited(
+        openMyTemplates(
+          navigatorKey.currentContext ?? context,
+          api: sl<TemplatesApi>(),
+          medicationsApi: sl<MedicationsApi>(),
+        ),
+      );
     case WebAddress.findPatient when useV4:
       v4.openFindPatient(context);
     case WebAddress.caseRequests when useV4:

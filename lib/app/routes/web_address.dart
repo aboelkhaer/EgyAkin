@@ -13,6 +13,7 @@ abstract final class WebAddress {
   static const String followUpDue = '/followUpDue';
   static const String myRegistries = '/myRegistries';
   static const String myResearch = '/myResearch';
+  static const String myTemplates = '/myTemplates';
   static const String findPatient = '/findPatient';
   static const String caseRequests = '/caseRequests';
   static const String calculators = '/calculators';

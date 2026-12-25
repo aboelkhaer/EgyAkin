@@ -15,6 +15,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../app/shared/functions/app_update_message_utils.dart';
 import '../../../../exports.dart';
+import '../../../v4_medications/data/medications_api.dart';
+import '../../../v4_medications/data/templates_api.dart';
+import '../../../v4_medications/presentation/my_templates_page.dart';
 import '../../../v4_patient_api/patient_api_switch.dart';
 import '../../../v4_research/presentation/notification_settings_page.dart';
 import '../../../v4_home/home_v4_navigation.dart';
@@ -76,6 +79,20 @@ class _MoreScreenState extends State<MoreScreen> {
       title: tool.titleFor(context.currentLocale?.languageCode),
     ),
   );
+
+  /// The doctor's own medicine templates: only with the v4 patient API.
+  VoidCallback? get _templates =>
+      PatientApiSwitch.useV4 &&
+          !signedInIsCommunityOnly() &&
+          sl.isRegistered<TemplatesApi>()
+      ? () => unawaited(
+          openMyTemplates(
+            navigatorKey.currentContext ?? context,
+            api: sl<TemplatesApi>(),
+            medicationsApi: sl<MedicationsApi>(),
+          ),
+        )
+      : null;
 
   /// Settings → Notifications (spec 5.9).
   VoidCallback? _notifications(BuildContext context) =>
@@ -183,6 +200,7 @@ class _MoreScreenState extends State<MoreScreen> {
         showEmailVerification: _showEmailVerification,
         showSyndicate: _showSyndicate,
         onCalculators: _openCalculators,
+        onTemplates: _templates,
         onTool: PatientApiSwitch.useV4 ? _openTool : null,
         onNotifications: _notifications(context),
         onAnalytics: () => _openAnalytics(
@@ -258,6 +276,20 @@ class _MoreScreenState extends State<MoreScreen> {
                             subtitle: context.tr(AppStrings.clinicalTools),
                             onTap: _openCalculators,
                           ),
+                          if (_templates case final open?) ...[
+                            _MoreDivider(isDark: isDark),
+                            _MoreTile(
+                              key: const ValueKey('more-templates'),
+                              isDark: isDark,
+                              iconBg: const Color(0xFFD2566A),
+                              icon: Icons.playlist_add_check_rounded,
+                              title: context.tr('My templates'),
+                              subtitle: context.tr(
+                                'Medicine lists to use again',
+                              ),
+                              onTap: open,
+                            ),
+                          ],
                           if (PatientApiSwitch.useV4)
                             SiteToolsLoader(
                               keys: SiteToolsLoader.moreKeys,

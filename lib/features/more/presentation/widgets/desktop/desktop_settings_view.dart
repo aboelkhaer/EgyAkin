@@ -29,6 +29,7 @@ class DesktopSettingsView extends StatelessWidget {
     required this.onShowPermissions,
     required this.versionLabel,
     required this.onCalculators,
+    this.onTemplates,
     this.onTool,
     this.onNotifications,
     this.onCommunityRules,
@@ -43,6 +44,9 @@ class DesktopSettingsView extends StatelessWidget {
 
   /// Every calculator on v4, the GFR calculator before it.
   final VoidCallback onCalculators;
+
+  /// The doctor's own medicine templates; null hides the row.
+  final VoidCallback? onTemplates;
 
   /// Opens research, registries or medical review (v4); null hides them.
   final void Function(SiteTool tool)? onTool;
@@ -95,6 +99,15 @@ class DesktopSettingsView extends StatelessWidget {
           subtitle: context.tr(AppStrings.clinicalTools),
           onTap: onCalculators,
         ),
+        if (onTemplates case final open?)
+          SettingsRow(
+            key: const ValueKey('more-templates'),
+            color: const Color(0xFFD2566A),
+            icon: Icons.playlist_add_check_rounded,
+            title: context.tr('My templates'),
+            subtitle: context.tr('Medicine lists to use again'),
+            onTap: open,
+          ),
         for (final tool in tools)
           SettingsRow(
             key: ValueKey('more-tool-${tool.key}'),

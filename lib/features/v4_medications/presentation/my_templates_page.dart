@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
@@ -8,8 +9,27 @@ import '../data/medications_api.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
 import '../domain/treatment_template.dart';
+import 'medications_labels.dart';
 import 'medicine_editor_sheet.dart';
 import 'templates_sheets.dart';
+
+/// The doctor's own templates, at their own address.
+Future<void> openMyTemplates(
+  BuildContext context, {
+  required TemplatesApi api,
+  required MedicationsApi medicationsApi,
+}) async {
+  await Navigator.of(context).push(
+    WebAddress.tag(
+      MaterialPageRoute<void>(
+        builder: (_) => NewLookTheme(
+          child: MyTemplatesPage(api: api, medicationsApi: medicationsApi),
+        ),
+      ),
+      WebAddress.myTemplates,
+    ),
+  );
+}
 
 /// "My templates" on the profile (spec 4.8): the entry shows only once the
 /// template list loads, so a server without templates hides it.
@@ -46,15 +66,10 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
   }
 
   Future<void> _open() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NewLookTheme(
-          child: MyTemplatesPage(
-            api: widget.api,
-            medicationsApi: widget.medicationsApi,
-          ),
-        ),
-      ),
+    await openMyTemplates(
+      context,
+      api: widget.api,
+      medicationsApi: widget.medicationsApi,
     );
     if (mounted) await _load();
   }
@@ -83,9 +98,7 @@ class _ProfileTemplatesCardState extends State<ProfileTemplatesCard> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    context
-                        .tr('{count} templates')
-                        .replaceAll('{count}', '$mine'),
+                    templatesCount(context, mine),
                     style: type.small.copyWith(color: c.muted),
                   ),
                 ],
@@ -191,20 +204,47 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   Future<void> _rename(TreatmentTemplate t) async {
     final name = await showCentersSheet<String>(
       context,
-      builder: (_) => _RenameSheet(initial: t.name),
+      builder: (_) => _NameSheet(title: context.tr('Rename'), initial: t.name),
     );
     if (name == null || name == t.name) return;
     await _save(t, name: name);
   }
 
-  Medication? _asMedication(Map<String, dynamic> item, int i) =>
-      Medication.fromJson({
-        ...item,
-        'id': 'item-$i',
-        'setting': MedicationSetting.discharge.value,
-      });
+  /// A name, then its first medicine: a template is never empty.
+  Future<void> _create() async {
+    final name = await showCentersSheet<String>(
+      context,
+      builder: (_) => _NameSheet(
+        title: context.tr('New template'),
+        hint: context.tr('Then add its first medicine.'),
+        yes: context.tr('Next'),
+      ),
+    );
+    if (name == null || !mounted) return;
+    await showMedicineEditor(
+      context,
+      api: widget.medicationsApi,
+      options: _options,
+      setting: MedicationSetting.discharge,
+      forTemplate: true,
+      save: (draft) async {
+        final made = await widget.api.create(
+          name: name,
+          items: [_asItem(draft)],
+        );
+        if (!mounted) return;
+        if (made == null) return _load();
+        setState(() => _templates = [made, ...?_templates]);
+      },
+    );
+  }
 
-  Map<String, dynamic> _asItem(MedicationDraft d) => {
+  /// [old] may hold what the app does not show, such as a duration.
+  Map<String, dynamic> _asItem(
+    MedicationDraft d, [
+    Map<String, dynamic>? old,
+  ]) => {
+    'duration_text': ?old?['duration_text'],
     ...d.toJson(),
     'start_date': null,
     'end_date': null,
@@ -212,19 +252,20 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   };
 
   Future<void> _editItem(TreatmentTemplate t, int? index) async {
-    final initial = index == null ? null : _asMedication(t.items[index], index);
+    final initial = index == null ? null : t.medicines[index];
     await showMedicineEditor(
       context,
       api: widget.medicationsApi,
       options: _options,
       setting: MedicationSetting.discharge,
       initial: initial,
+      forTemplate: true,
       save: (draft) async {
         final items = [...t.items];
         if (index == null) {
           items.add(_asItem(draft));
         } else {
-          items[index] = _asItem(draft);
+          items[index] = _asItem(draft, items[index]);
         }
         if (!await _save(t, items: items)) {
           throw Exception('template not saved');
@@ -234,7 +275,20 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   }
 
   Future<void> _removeItem(TreatmentTemplate t, int index) async {
-    final name = _asMedication(t.items[index], index)?.title ?? '';
+    if (t.items.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('template-last-medicine'),
+          content: Text(
+            context.tr(
+              'A template needs one medicine at least. Add another first, or delete the template.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    final name = t.medicines[index].title;
     final sure = await askToDelete(
       context,
       title: context.tr('Remove {name}?').replaceAll('{name}', name),
@@ -307,6 +361,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
 
   Widget _card(TreatmentTemplate t) => _TemplateCard(
     template: t,
+    options: _options,
     busy: _busyId == t.id,
     onRename: () => _rename(t),
     onDelete: () => _askDelete(t),
@@ -319,6 +374,12 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
     final c = context.nl;
     final type = context.nlType;
     final list = _templates;
+    final newTemplate = NLSecondaryButton(
+      key: const ValueKey('my-templates-new'),
+      icon: Icons.add_rounded,
+      label: context.tr('New template'),
+      onPressed: () => unawaited(_create()),
+    );
     Widget body;
     if (_failed) {
       body = Column(
@@ -345,10 +406,17 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
         ),
       );
     } else if (list.isEmpty) {
-      body = Text(
-        context.tr('Save a discharge list as a template to reuse it.'),
-        key: const ValueKey('my-templates-empty'),
-        style: type.body.copyWith(color: c.muted),
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.tr('Save a discharge list as a template to reuse it.'),
+            key: const ValueKey('my-templates-empty'),
+            style: type.body.copyWith(color: c.muted),
+          ),
+          const SizedBox(height: 12),
+          newTemplate,
+        ],
       );
     } else {
       body = Column(
@@ -362,6 +430,11 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
             ),
             const SizedBox(height: 12),
           ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: newTemplate,
+          ),
+          const SizedBox(height: 12),
           if (context.isDesktopLayout)
             NLCardGrid(
               key: const ValueKey('my-templates-grid'),
@@ -387,6 +460,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
 class _TemplateCard extends StatelessWidget {
   const _TemplateCard({
     required this.template,
+    required this.options,
     required this.busy,
     required this.onRename,
     required this.onDelete,
@@ -395,6 +469,7 @@ class _TemplateCard extends StatelessWidget {
   });
 
   final TreatmentTemplate template;
+  final MedicationOptions options;
   final bool busy;
   final VoidCallback onRename;
   final VoidCallback onDelete;
@@ -408,7 +483,7 @@ class _TemplateCard extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final t = template;
-    final titles = t.itemTitles;
+    final medicines = t.medicines;
     return NLCard(
       key: ValueKey('my-template-${t.id}'),
       child: Column(
@@ -446,7 +521,7 @@ class _TemplateCard extends StatelessWidget {
             ),
           ),
           Divider(color: c.hairline, height: 1),
-          for (var i = 0; i < titles.length; i++)
+          for (final (i, medicine) in medicines.indexed)
             InkWell(
               key: ValueKey('my-template-item-${t.id}-$i'),
               onTap: busy ? null : () => onEditItem(i),
@@ -455,20 +530,16 @@ class _TemplateCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        titles[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.body.copyWith(color: c.text),
+                      child: TemplateMedicine(
+                        medicine: medicine,
+                        options: options,
                       ),
                     ),
                     IconButton(
                       key: ValueKey('my-template-remove-${t.id}-$i'),
                       tooltip: context.tr('Remove'),
                       icon: Icon(Icons.close_rounded, color: c.muted, size: 18),
-                      onPressed: busy || titles.length < 2
-                          ? null
-                          : () => onRemoveItem(i),
+                      onPressed: busy ? null : () => onRemoveItem(i),
                     ),
                   ],
                 ),
@@ -492,16 +563,26 @@ class _TemplateCard extends StatelessWidget {
   }
 }
 
-class _RenameSheet extends StatefulWidget {
-  const _RenameSheet({required this.initial});
+class _NameSheet extends StatefulWidget {
+  const _NameSheet({
+    required this.title,
+    this.initial = '',
+    this.hint,
+    this.yes,
+  });
 
+  final String title;
   final String initial;
+  final String? hint;
+
+  /// The button's words, "Save" when null.
+  final String? yes;
 
   @override
-  State<_RenameSheet> createState() => _RenameSheetState();
+  State<_NameSheet> createState() => _NameSheetState();
 }
 
-class _RenameSheetState extends State<_RenameSheet> {
+class _NameSheetState extends State<_NameSheet> {
   late final _name = TextEditingController(text: widget.initial);
   String? _error;
 
@@ -531,9 +612,13 @@ class _RenameSheetState extends State<_RenameSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            context.tr('Rename'),
-            style: type.heading2.copyWith(color: c.text),
+            widget.title,
+            style: type.heading2.copyWith(fontSize: 18, color: c.text),
           ),
+          if (widget.hint case final hint?) ...[
+            const SizedBox(height: 4),
+            Text(hint, style: type.small.copyWith(color: c.muted)),
+          ],
           const SizedBox(height: 12),
           NLTextField(
             key: const ValueKey('template-rename-name'),
@@ -552,8 +637,10 @@ class _RenameSheetState extends State<_RenameSheet> {
             listenable: _name,
             builder: (context, _) => NLPrimaryButton(
               key: const ValueKey('template-rename-save'),
-              icon: Icons.check_rounded,
-              label: context.tr('Save'),
+              icon: widget.yes == null
+                  ? Icons.check_rounded
+                  : Icons.arrow_forward_rounded,
+              label: widget.yes ?? context.tr('Save'),
               missing: [
                 if (_name.text.trim().isEmpty) context.tr('Template name'),
               ],

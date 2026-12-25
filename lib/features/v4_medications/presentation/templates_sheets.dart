@@ -7,6 +7,7 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
 import '../domain/treatment_template.dart';
+import 'medications_labels.dart';
 import 'medicine_editor_sheet.dart' show MedicineQuestion;
 
 typedef TrackEvent = void Function(String event, Map<String, Object> props);
@@ -20,11 +21,18 @@ Future<bool?> showApplyTemplateSheet(
   BuildContext context, {
   required TemplatesApi api,
   required String patientId,
+  MedicationOptions options = MedicationOptions.empty,
+  VoidCallback? onManage,
   TrackEvent track = _defaultTrack,
 }) => showCentersSheet<bool>(
   context,
-  builder: (_) =>
-      ApplyTemplateSheet(api: api, patientId: patientId, track: track),
+  builder: (_) => ApplyTemplateSheet(
+    api: api,
+    patientId: patientId,
+    options: options,
+    onManage: onManage,
+    track: track,
+  ),
 );
 
 /// "Save as template" from the Discharge card. Returns true when saved.
@@ -33,6 +41,7 @@ Future<bool?> showSaveTemplateSheet(
   required TemplatesApi api,
   required String patientId,
   required List<Medication> medicines,
+  MedicationOptions options = MedicationOptions.empty,
   TrackEvent track = _defaultTrack,
 }) => showCentersSheet<bool>(
   context,
@@ -40,6 +49,7 @@ Future<bool?> showSaveTemplateSheet(
     api: api,
     patientId: patientId,
     medicines: medicines,
+    options: options,
     track: track,
   ),
 );
@@ -49,11 +59,17 @@ class ApplyTemplateSheet extends StatefulWidget {
     super.key,
     required this.api,
     required this.patientId,
+    this.options = MedicationOptions.empty,
+    this.onManage,
     this.track = _defaultTrack,
   });
 
   final TemplatesApi api;
   final String patientId;
+  final MedicationOptions options;
+
+  /// Opens "My templates" in place of this sheet; null hides the line.
+  final VoidCallback? onManage;
   final TrackEvent track;
 
   @override
@@ -145,21 +161,13 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
                 Expanded(child: title(picked.name)),
               ],
             ),
-            for (final (i, name) in picked.itemTitles.indexed)
+            for (final (i, medicine) in picked.medicines.indexed)
               Padding(
                 key: ValueKey('template-item-$i'),
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Icon(Icons.medication_outlined, size: 18, color: c.muted),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: type.body.copyWith(color: c.text),
-                      ),
-                    ),
-                  ],
+                child: TemplateMedicine(
+                  medicine: medicine,
+                  options: widget.options,
                 ),
               ),
             if (picked.noteText != null) ...[
@@ -185,9 +193,7 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
               NLPrimaryButton(
                 key: const ValueKey('template-add'),
                 icon: Icons.add_rounded,
-                label: context
-                    .tr('Add {count} medicines')
-                    .replaceAll('{count}', '${picked.items.length}'),
+                label: addMedicinesCount(context, picked.items.length),
                 loading: _applying,
                 onPressed: picked.items.isEmpty || _applying
                     ? null
@@ -260,6 +266,21 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
                 ),
             ],
           ],
+          if (widget.onManage case final manage? when list != null) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NLLink(
+                key: const ValueKey('templates-manage'),
+                icon: Icons.tune_rounded,
+                label: context.tr('Manage my templates'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  manage();
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -282,6 +303,53 @@ class _GroupLabel extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One medicine of a template: its name, and how it is taken under it.
+class TemplateMedicine extends StatelessWidget {
+  const TemplateMedicine({
+    super.key,
+    required this.medicine,
+    required this.options,
+  });
+
+  final Medication medicine;
+  final MedicationOptions options;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final how = howTaken(context, medicine, options);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(Icons.medication_outlined, size: 18, color: c.muted),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(medicine.title, style: type.body.copyWith(color: c.text)),
+              if (how.isEmpty)
+                Text(
+                  context.tr('No dose in the template'),
+                  style: type.small.copyWith(fontSize: 13, color: c.muted),
+                )
+              else
+                NLOwnText(
+                  how,
+                  style: type.small.copyWith(fontSize: 13, color: c.muted),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Name, number of medicines and the registry tag.
@@ -323,9 +391,7 @@ class TemplateRow extends StatelessWidget {
                   ),
                   Text(
                     [
-                      context
-                          .tr('{count} medicines')
-                          .replaceAll('{count}', '${t.items.length}'),
+                      medicinesCount(context, t.items.length),
                       ?t.registryName,
                     ].join(' · '),
                     style: type.small.copyWith(color: c.muted),
@@ -348,12 +414,14 @@ class SaveTemplateSheet extends StatefulWidget {
     required this.api,
     required this.patientId,
     required this.medicines,
+    this.options = MedicationOptions.empty,
     this.track = _defaultTrack,
   });
 
   final TemplatesApi api;
   final String patientId;
   final List<Medication> medicines;
+  final MedicationOptions options;
   final TrackEvent track;
 
   @override
@@ -418,9 +486,18 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            context
-                .tr('{count} medicines')
-                .replaceAll('{count}', '${widget.medicines.length}'),
+            medicinesCount(context, widget.medicines.length),
+            style: type.small.copyWith(color: c.muted),
+          ),
+          for (final m in widget.medicines)
+            Padding(
+              key: ValueKey('template-saves-${m.id}'),
+              padding: const EdgeInsets.only(top: 8),
+              child: TemplateMedicine(medicine: m, options: widget.options),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            context.tr('Dates are not kept.'),
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 12),
@@ -441,6 +518,12 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
             title: Text(
               context.tr('Include the report note'),
               style: type.body.copyWith(color: c.text),
+            ),
+            subtitle: Text(
+              context.tr(
+                'The note you wrote for this patient\'s report. You see it again each time you use the template, so it should not name the patient.',
+              ),
+              style: type.small.copyWith(color: c.muted),
             ),
           ),
           if (_error != null)

@@ -37,13 +37,19 @@ class TreatmentTemplate {
   final List<Map<String, dynamic>> items;
   final int usesCount;
 
-  /// "Tacrolimus 1 mg" for each row.
-  List<String> get itemTitles => [
-    for (final i in items)
-      medicineTitle(
-        _str(i['name_text']) ?? _str(i['name']) ?? '',
-        _str(i['strength']),
-      ).trim(),
+  /// The rows as medicines of the discharge list.
+  List<Medication> get medicines => [
+    for (final (n, i) in items.indexed)
+      Medication.fromJson({
+            ...i,
+            'id': 'item-$n',
+            'setting': MedicationSetting.discharge.value,
+          }) ??
+          Medication(
+            id: 'item-$n',
+            setting: MedicationSetting.discharge,
+            name: '',
+          ),
   ];
 
   TreatmentTemplate copyWith({

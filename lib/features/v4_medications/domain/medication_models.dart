@@ -468,10 +468,18 @@ class DrugProduct {
     this.pending = false,
     this.isMine = false,
     this.manufacturer,
+    this.brand,
+    this.brandAr,
+    this.formLabel,
+    this.routeLabel,
+    this.available = true,
   });
 
   final String id;
   final String? genericId;
+
+  /// The whole line of the list, "CONCOR 5 MG 30 F.C. TABS."; [brand] is the
+  /// name in it.
   final String? tradeNameEn;
   final String? tradeNameAr;
   final String? strength;
@@ -483,12 +491,26 @@ class DrugProduct {
   final bool pending;
   final bool isMine;
   final String? manufacturer;
+  final String? brand;
 
-  String nameFor(String lang) =>
-      (lang == 'ar'
-          ? tradeNameAr ?? tradeNameEn
-          : tradeNameEn ?? tradeNameAr) ??
-      '';
+  /// Only one that a person wrote.
+  final String? brandAr;
+
+  /// What [form] and [route] are called, in the app's language.
+  final String? formLabel;
+  final String? routeLabel;
+
+  /// False: hard to find in pharmacies now.
+  final bool available;
+
+  String nameFor(String lang) {
+    final english = brand ?? tradeNameEn;
+    final arabic = brand == null ? tradeNameAr : brandAr;
+    return (lang == 'ar' ? arabic ?? english : english ?? arabic) ?? '';
+  }
+
+  /// "Concor 5 mg".
+  String titleFor(String lang) => medicineTitle(nameFor(lang), strength);
 
   static DrugProduct? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -506,6 +528,11 @@ class DrugProduct {
       pending: raw['status'] == 'pending',
       isMine: raw['is_mine'] == true,
       manufacturer: _str(raw['manufacturer']),
+      brand: _str(raw['brand']),
+      brandAr: _str(raw['brand_ar']),
+      formLabel: _str(raw['form_label']),
+      routeLabel: _str(raw['route_label']),
+      available: raw['available'] != false,
     );
   }
 
@@ -561,6 +588,7 @@ class DrugSearchResult {
     this.unlinked = const [],
     this.hasMore = false,
     this.page = 1,
+    this.corrected,
   });
 
   final List<DrugGeneric> generics;
@@ -569,6 +597,9 @@ class DrugSearchResult {
   final List<DrugProduct> unlinked;
   final bool hasMore;
   final int page;
+
+  /// The name searched instead of the one typed, which nothing carries.
+  final String? corrected;
 
   bool get isEmpty => generics.isEmpty && unlinked.isEmpty;
 
@@ -584,6 +615,7 @@ class DrugSearchResult {
       ),
       hasMore: page < last,
       page: page,
+      corrected: meta is Map ? _str(meta['corrected_search']) : null,
     );
   }
 }

@@ -207,7 +207,10 @@ void main() {
     expect(list.map((t) => t.id), ['s1', 'm1']);
     expect(list.first.shared, isTrue);
     expect(list.first.registryName, 'CKD');
-    expect(list.first.itemTitles, ['Furosemide 40 mg', 'Bisoprolol 5 mg']);
+    expect(list.first.medicines.map((m) => m.title), [
+      'Furosemide 40 mg',
+      'Bisoprolol 5 mg',
+    ]);
     expect(list.first.usesCount, 3);
     final rows = TreatmentTemplate.itemsOf([
       Medication.fromJson({..._med('2'), 'drug_id': 70, 'generic_id': 7})!,

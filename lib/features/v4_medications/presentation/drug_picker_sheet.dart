@@ -137,6 +137,20 @@ class _DrugPickerState extends State<DrugPicker> {
               ),
             );
           }
+          if (s.result.corrected case final corrected?) {
+            rows.add(
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  context
+                      .tr('Nothing is written that way. Showing: {name}')
+                      .replaceAll('{name}', corrected),
+                  key: const ValueKey('drug-corrected'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              ),
+            );
+          }
           for (final g in s.result.generics) {
             rows.add(
               _GenericHeader(
@@ -148,11 +162,18 @@ class _DrugPickerState extends State<DrugPicker> {
                   genericId: g.id,
                   patientId: widget.patientId,
                 ),
-                onPick: g.products.isEmpty
-                    ? () => Navigator.of(
-                        context,
-                      ).pop(PickedDrug(name: g.nameFor(lang), generic: g))
-                    : null,
+              ),
+            );
+            rows.add(
+              _PickRow(
+                key: ValueKey('drug-any-${g.id}'),
+                icon: Icons.science_outlined,
+                title: context
+                    .tr('{name} (any brand)')
+                    .replaceAll('{name}', g.nameFor(lang)),
+                onTap: () => Navigator.of(
+                  context,
+                ).pop(PickedDrug(name: g.nameFor(lang), generic: g)),
               ),
             );
             for (final p in g.products) {
@@ -306,53 +327,48 @@ class _GenericHeader extends StatelessWidget {
     required this.generic,
     required this.lang,
     required this.onCard,
-    this.onPick,
   });
 
   final DrugGeneric generic;
   final String lang;
   final VoidCallback onCard;
-  final VoidCallback? onPick;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    return InkWell(
+    return Padding(
       key: ValueKey('drug-generic-${generic.id}'),
-      onTap: onPick,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    generic.nameFor(lang),
-                    style: type.label.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: c.text,
-                    ),
+      padding: const EdgeInsets.only(top: 10, bottom: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  generic.nameFor(lang),
+                  style: type.label.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.text,
                   ),
-                  if (generic.drugClass != null)
-                    NLOwnText(
-                      generic.drugClass!,
-                      style: type.small.copyWith(fontSize: 12, color: c.muted),
-                    ),
-                ],
-              ),
+                ),
+                if (generic.drugClass != null)
+                  NLOwnText(
+                    generic.drugClass!,
+                    style: type.small.copyWith(fontSize: 12, color: c.muted),
+                  ),
+              ],
             ),
-            TextButton.icon(
-              key: ValueKey('drug-card-${generic.id}'),
-              onPressed: onCard,
-              style: TextButton.styleFrom(foregroundColor: c.accent),
-              icon: const Icon(Icons.menu_book_outlined, size: 18),
-              label: Text(context.tr('Drug card')),
-            ),
-          ],
-        ),
+          ),
+          TextButton.icon(
+            key: ValueKey('drug-card-${generic.id}'),
+            onPressed: onCard,
+            style: TextButton.styleFrom(foregroundColor: c.accent),
+            icon: const Icon(Icons.menu_book_outlined, size: 18),
+            label: Text(context.tr('Drug card')),
+          ),
+        ],
       ),
     );
   }
@@ -371,12 +387,44 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = product;
+    return _PickRow(
+      key: ValueKey('drug-product-${p.id}'),
+      icon: Icons.medication_outlined,
+      title: p.titleFor(lang),
+      detail: [
+        ?p.formLabel ?? p.form,
+        // A tablet is taken by mouth: said only when it is not plain.
+        if (p.route != 'oral') ?p.routeLabel ?? p.route,
+        if (!p.available) context.tr('Hard to find now'),
+      ].join(' · '),
+      trailing: p.pending ? NLBadge(label: context.tr('Pending review')) : null,
+      onTap: onTap,
+    );
+  }
+}
+
+class _PickRow extends StatelessWidget {
+  const _PickRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.detail = '',
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final Widget? trailing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final p = product;
-    final detail = [?p.strength, ?p.form, ?p.route].join(' · ');
     return InkWell(
-      key: ValueKey('drug-product-${p.id}'),
       onTap: onTap,
       borderRadius: BorderRadius.circular(NewLookMetrics.radius),
       child: ConstrainedBox(
@@ -389,16 +437,13 @@ class _ProductRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.medication_outlined, size: 18, color: c.muted),
+              Icon(icon, size: 18, color: c.muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      p.nameFor(lang),
-                      style: type.small.copyWith(color: c.text),
-                    ),
+                    Text(title, style: type.small.copyWith(color: c.text)),
                     if (detail.isNotEmpty)
                       NLOwnText(
                         detail,
@@ -410,7 +455,7 @@ class _ProductRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (p.pending) NLBadge(label: context.tr('Pending review')),
+              ?trailing,
             ],
           ),
         ),

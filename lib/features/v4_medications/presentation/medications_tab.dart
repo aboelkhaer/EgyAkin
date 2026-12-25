@@ -12,6 +12,7 @@ import '../domain/medication_models.dart';
 import 'medicine_editor_sheet.dart';
 import 'medications_cubit.dart';
 import 'medications_labels.dart';
+import 'my_templates_page.dart';
 import 'templates_sheets.dart';
 
 /// The Medications tab of the patient file (spec 4.4). Needs a
@@ -137,6 +138,10 @@ class MedicationsTab extends StatelessWidget {
       context,
       api: templatesApi!,
       patientId: patientId,
+      options: cubit.state.options,
+      onManage: () => unawaited(
+        openMyTemplates(context, api: templatesApi!, medicationsApi: api),
+      ),
     );
     if (applied == true) await cubit.load();
   }
@@ -150,6 +155,7 @@ class MedicationsTab extends StatelessWidget {
       api: templatesApi!,
       patientId: patientId,
       medicines: medicines,
+      options: context.read<MedicationsCubit>().state.options,
     );
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(
@@ -616,12 +622,10 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
-    final lang = context.currentLocale?.languageCode ?? 'en';
     final m = medication;
     final detail = [
-      if (m.dose != null) [m.dose, ?m.doseUnit].join(' '),
-      if (m.route != null) options.label('routes', m.route, lang),
-      if (m.frequency != null) options.label('frequencies', m.frequency, lang),
+      if (howTaken(context, m, options) case final how when how.isNotEmpty)
+        how,
       ?m.indication,
     ].join(' · ');
     final dates = _dates(context, m, options);
@@ -721,7 +725,7 @@ class _Table extends StatelessWidget {
       child: w,
     );
     final columns = <(String, String? Function(Medication))>[
-      ('Dose', (m) => m.dose == null ? null : [m.dose, ?m.doseUnit].join(' ')),
+      ('Dose', (m) => doseWithUnit(m, options, lang)),
       ('Route', (m) => options.label('routes', m.route, lang)),
       ('Frequency', (m) => options.label('frequencies', m.frequency, lang)),
       ('Start', (m) => m.startDate == null ? null : f.format(m.startDate!)),
