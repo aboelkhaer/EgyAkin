@@ -499,8 +499,10 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
               children: [
                 if (_addDataFor(o) case final add?) ...[
                   Expanded(
+                    flex: 4,
                     child: NLSecondaryButton(
                       key: const ValueKey('patient-file-add-data'),
+                      shrink: true,
                       icon: Icons.auto_awesome_rounded,
                       fontSize: 15,
                       height: NewLookMetrics.buttonHeight,
@@ -511,6 +513,7 @@ class _PatientFileScreenState extends State<PatientFileScreen> {
                   const SizedBox(width: 12),
                 ],
                 Expanded(
+                  flex: 3,
                   child: NLPrimaryButton(
                     key: const ValueKey('patient-file-review'),
                     icon: Icons.fact_check_outlined,

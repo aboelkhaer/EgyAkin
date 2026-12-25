@@ -529,16 +529,6 @@ class _NotificationHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          context.tr(AppStrings.inboxUpper),
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.3,
-                            color: isDark ? AppColors.darkPrimaryText : accent,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
                           context.tr(AppStrings.notification),
                           style: TextStyle(
                             fontSize: 18.sp,

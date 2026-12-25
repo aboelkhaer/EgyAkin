@@ -192,6 +192,7 @@ class NLSecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.height = 52,
     this.icon,
+    this.shrink = false,
     this.leading,
     this.fontSize = 16,
     this.weight = FontWeight.w700,
@@ -205,6 +206,9 @@ class NLSecondaryButton extends StatelessWidget {
 
   /// What the button does, before the label.
   final IconData? icon;
+
+  /// The words get a little smaller where they don't fit, in place of "…".
+  final bool shrink;
 
   /// Any other mark in the icon's place (a logo).
   final Widget? leading;
@@ -221,6 +225,16 @@ class NLSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final words = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: type.label.copyWith(
+        fontSize: fontSize,
+        fontWeight: weight,
+        color: c.text,
+      ),
+    );
     final button = SizedBox(
       height: height,
       width: double.infinity,
@@ -251,18 +265,7 @@ class NLSecondaryButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.label.copyWith(
-                      fontSize: fontSize,
-                      fontWeight: weight,
-                      color: c.text,
-                    ),
-                  ),
-                ),
+                Flexible(child: shrink ? FittedBox(fit: BoxFit.scaleDown, child: words) : words),
               ],
             ),
           ),
