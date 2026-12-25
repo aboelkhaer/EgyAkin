@@ -73,6 +73,9 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
   String? _unit;
   ReadingMoment? _moment;
 
+  /// Said about the last change.
+  String? _doneLine;
+
   LabRow get _lab => widget.lab;
 
   @override
@@ -126,6 +129,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
   void _edit(_Reading r) => setState(() {
     _editing = r.shown.id;
     _error = null;
+    _doneLine = null;
     _value = _typedValue(r.shown);
     _unit = _typedUnit(r.shown);
     _moment = r.shown.moment;
@@ -201,13 +205,13 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
 
   Future<void> _run(String event, Future<String?> Function() change) async {
     if (_busy) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final done = context.tr(
       event == 'observation_deleted' ? 'Deleted' : 'Saved',
     );
     setState(() {
       _busy = true;
       _error = null;
+      _doneLine = null;
     });
     try {
       final warning = await change();
@@ -215,10 +219,9 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         AppAnalytics.track(event, {'code': _lab.code ?? _lab.questionId ?? ''}),
       );
       widget.onChanged();
-      messenger?.showSnackBar(
-        SnackBar(content: Text([done, ?warning].join('. '))),
-      );
       if (!mounted) return;
+      // Said inside the sheet: it stays open over the page's messages.
+      setState(() => _doneLine = [done, ?warning].join('. '));
       await _load();
       if (mounted) {
         setState(() {
@@ -285,6 +288,15 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
               text: _error!,
               kind: NLNoticeKind.danger,
               icon: Icons.error_outline_rounded,
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (_doneLine case final line?) ...[
+            NLNotice(
+              key: const ValueKey('readings-done'),
+              text: line,
+              kind: NLNoticeKind.success,
+              icon: Icons.check_circle_outline_rounded,
             ),
             const SizedBox(height: 8),
           ],
