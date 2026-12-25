@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_button.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +49,7 @@ Future<T?> showAppDialog<T>({
                 side: BorderSide(color: t.border),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Builder(builder: builder),
+              child: SheetGuard(child: Builder(builder: builder)),
             ),
           ),
         ),
@@ -75,7 +76,7 @@ Widget _dialogTransition(
 }
 
 /// A bottom sheet on phones: the arguments go straight to
-/// [showModalBottomSheet], over the home's floating bottom bar unless
+/// [showGuardedBottomSheet], over the home's floating bottom bar unless
 /// [useRootNavigator] is false. On desktop the same content opens centred, at
 /// most [desktopWidth] px wide, with rounded corners. The content keeps its
 /// own surface; hide its drag handle with `context.isDesktopLayout`.
@@ -92,7 +93,7 @@ Future<T?> showAppSheet<T>({
   Color? barrierColor,
 }) {
   if (!context.isDesktopLayout) {
-    return showModalBottomSheet<T>(
+    return showGuardedBottomSheet<T>(
       context: context,
       builder: builder,
       isScrollControlled: isScrollControlled,
@@ -124,7 +125,7 @@ Future<T?> showAppSheet<T>({
               borderRadius: BorderRadius.circular(AppRadius.card),
               child: Material(
                 type: MaterialType.transparency,
-                child: Builder(builder: builder),
+                child: SheetGuard(child: Builder(builder: builder)),
               ),
             ),
           ),
@@ -319,7 +320,9 @@ Future<T?> showAppSidePanel<T>({
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: EscapeCloses(child: Builder(builder: builder)),
+            child: EscapeCloses(
+              child: SheetGuard(child: Builder(builder: builder)),
+            ),
           ),
         ),
       );

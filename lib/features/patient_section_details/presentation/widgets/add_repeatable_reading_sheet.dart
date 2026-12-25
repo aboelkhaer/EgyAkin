@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/v4_form/presentation/widgets/smart_number_field.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/models/repeatable_reading_entry.dart';
 import 'package:intl/intl.dart';
@@ -994,7 +995,7 @@ Future<RepeatableReadingEntry?> showAddRepeatableReadingSheet({
       ),
     );
   }
-  return showModalBottomSheet<RepeatableReadingEntry>(
+  return showGuardedBottomSheet<RepeatableReadingEntry>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

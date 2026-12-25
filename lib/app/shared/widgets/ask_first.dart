@@ -39,6 +39,29 @@ Future<bool> askToLeave(
   noFirst: true,
 );
 
+/// [askToLeave] for a page that can save by itself: "Save and leave" is the
+/// main button. True when the page may close; [save] says whether everything
+/// was saved, and tells the doctor when not.
+Future<bool> askToSaveAndLeave(
+  BuildContext context, {
+  required String message,
+  required Future<bool> Function() save,
+  VoidCallback? onLeave,
+}) async {
+  final answer = await askNLLeave(
+    context,
+    title: context.tr('Leave without saving?'),
+    message: message,
+    save: context.tr('Save and leave'),
+    stay: context.tr('Keep editing'),
+    leave: context.tr('Leave without saving'),
+  );
+  if (answer == NLLeave.save) return save();
+  if (answer != NLLeave.leave) return false;
+  onLeave?.call();
+  return true;
+}
+
 /// Asks before the doctor signs out of this device.
 Future<bool> askToSignOut(BuildContext context) => askNLQuestion(
   context,

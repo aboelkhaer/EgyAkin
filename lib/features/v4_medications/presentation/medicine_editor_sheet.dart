@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../../app/shared/widgets/leave_guard.dart';
 import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_insights/presentation/insights_widgets.dart' show InsightTile;
 import '../../v4_lookup/dictionary_lookup.dart';
@@ -125,9 +126,31 @@ class _MedicineEditorState extends State<MedicineEditor> {
   Future<void>? _checking;
   int _checks = 0;
 
+  /// Everything a doctor can set here, to see whether there is something to
+  /// lose. The start date is ours until one is picked.
+  Object get _choices => (
+    _setting,
+    _name,
+    _drugId,
+    _strength,
+    _form,
+    _route,
+    _dose.trim(),
+    _doseUnit,
+    _frequency,
+    _startPicked ? _start : null,
+    _ongoing ? null : _end,
+    _ongoing,
+    _indication.trim(),
+    _adherence,
+    _endUnknown,
+  );
+  late final Object _opened;
+
   @override
   void initState() {
     super.initState();
+    _opened = _choices;
     if (widget.initial != null) _check();
   }
 
@@ -431,7 +454,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LeaveGuard(
+    unsaved: !_saving && _choices != _opened,
+    message: context.tr('This medicine is not saved yet.'),
+    child: _editor(context),
+  );
+
+  Widget _editor(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
@@ -655,7 +684,9 @@ class _MedicineEditorState extends State<MedicineEditor> {
               label: '',
               initialValue: _strength,
               ltr: true,
-              onChanged: (v) => _strength = v.trim().isEmpty ? null : v.trim(),
+              onChanged: (v) => setState(
+                () => _strength = v.trim().isEmpty ? null : v.trim(),
+              ),
             ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,7 +705,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                       ltr: true,
                       // A part or a range needs "/" and "-".
                       keyboardType: TextInputType.datetime,
-                      onChanged: (v) => _dose = v,
+                      onChanged: (v) => setState(() => _dose = v),
                     ),
                   ],
                 ),

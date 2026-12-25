@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/keyboard_dismisser.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:egy_akin/exports.dart';
 
 /// Opens [builder] as a bottom sheet on phones. On desktop (≥ 900px) it
@@ -25,7 +26,7 @@ void showCustomBottomSheet({
     );
     return;
   }
-  showModalBottomSheet(
+  showGuardedBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,

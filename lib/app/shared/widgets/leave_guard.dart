@@ -3,6 +3,7 @@ import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
 
 import '../../../exports.dart';
+import 'sheet_guard.dart';
 
 /// Asks before a page with typed, unsaved work closes: by back, from the
 /// desktop sidebar, or by closing the browser tab.
@@ -34,16 +35,24 @@ class LeaveGuard extends StatefulWidget {
 
 class _LeaveGuardState extends State<LeaveGuard> {
   late final BrowserLeaveWarning _browser;
+  SheetHold? _hold;
 
   @override
   void initState() {
     super.initState();
+    // In a sheet this question takes the place of the sheet's own.
+    _hold = SheetGuard.handOver(
+      context,
+      unsaved: () => widget.unsaved,
+      ask: _ask,
+    );
     _browser = BrowserLeaveWarning(() => mounted && widget.unsaved);
     DesktopShellController.instance.addLeaveGuard(_sidebarGuard);
   }
 
   @override
   void dispose() {
+    _hold?.dispose();
     _browser.dispose();
     DesktopShellController.instance.removeLeaveGuard(_sidebarGuard);
     super.dispose();

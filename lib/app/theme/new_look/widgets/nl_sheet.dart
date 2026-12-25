@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../responsive/breakpoints.dart';
+import '../../../shared/widgets/sheet_guard.dart';
 import '../new_look_theme.dart';
 
 /// Opens [builder] the way the screen size expects: a bottom sheet on
@@ -17,7 +18,9 @@ import '../new_look_theme.dart';
 /// [NLSheetSpace.close] free at the end of that line, so the desktop window
 /// has no empty row above it. What scrolls must start under that title.
 ///
-/// Escape closes only the one on top, also when two are open.
+/// Escape closes only the one on top, also when two are open. With typed
+/// text inside, every way out but the sheet's own buttons asks first
+/// ([SheetGuard]).
 Future<T?> showNLSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -27,7 +30,7 @@ Future<T?> showNLSheet<T>(
   bool titleBesideClose = false,
 }) {
   if (!context.isDesktopLayout) {
-    return showModalBottomSheet<T>(
+    return showGuardedBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
       // Each home tab has its own navigator, under the floating bottom bar:
@@ -49,13 +52,15 @@ Future<T?> showNLSheet<T>(
       transitionDuration: const Duration(milliseconds: 140),
       pageBuilder: (_, _, _) => themes.wrap(
         EscapeCloses(
-          child: anchor == null
-              ? _Window(
-                  width: desktopWidth,
-                  titleBesideClose: titleBesideClose,
-                  builder: builder,
-                )
-              : _Dropdown(anchor: anchor, builder: builder),
+          child: SheetGuard(
+            child: anchor == null
+                ? _Window(
+                    width: desktopWidth,
+                    titleBesideClose: titleBesideClose,
+                    builder: builder,
+                  )
+                : _Dropdown(anchor: anchor, builder: builder),
+          ),
         ),
       ),
     ),

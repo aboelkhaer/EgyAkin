@@ -30,6 +30,10 @@ class NLDialog extends StatelessWidget {
     this.onSecondary,
     this.secondaryKey,
     this.secondaryLeading,
+    this.thirdLabel,
+    this.onThird,
+    this.thirdKey,
+    this.thirdLeading,
     this.maxWidth = 420,
   });
 
@@ -61,6 +65,12 @@ class NLDialog extends StatelessWidget {
 
   /// Icon in front of the second button's label.
   final IconData? secondaryLeading;
+
+  /// A way out that is seldom meant, under the other two.
+  final String? thirdLabel;
+  final VoidCallback? onThird;
+  final Key? thirdKey;
+  final IconData? thirdLeading;
   final double maxWidth;
 
   @override
@@ -171,6 +181,16 @@ class NLDialog extends StatelessWidget {
                             ? null
                             : Icon(secondaryLeading, size: 18),
                         onPressed: onSecondary,
+                      ),
+                    ],
+                    if (thirdLabel != null) ...[
+                      const SizedBox(height: 6),
+                      TextButton.icon(
+                        key: thirdKey,
+                        onPressed: onThird,
+                        style: TextButton.styleFrom(foregroundColor: c.danger),
+                        icon: Icon(thirdLeading, size: 18),
+                        label: Text(thirdLabel!),
                       ),
                     ],
                   ],
