@@ -549,7 +549,9 @@ class _AddDataSheetState extends State<AddDataSheet> {
             wide: true,
             icon: Icons.folder_open_rounded,
             title: context.tr('Your chosen files'),
-            hint: context.tr('{n} files').replaceAll('{n}', '${_files.length}'),
+            hint: _files.length == 1
+                ? context.tr('1 file')
+                : context.tr('{n} files').replaceAll('{n}', '${_files.length}'),
             onTap: () => setState(() => _step = _Step.files),
           ),
         ],

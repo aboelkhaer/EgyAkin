@@ -72,14 +72,15 @@ class _PendingAiDraftBannerState extends State<PendingAiDraftBanner> {
 
   /// When it was sent and what is in it.
   String? _detail(BuildContext context, AiWaiting d) {
+    String count(int n, String one, String many) =>
+        n == 1 ? context.tr(one) : context.tr(many).replaceAll('{n}', '$n');
     final parts = [
       if (d.createdAt case final at?)
         context.nlDates('d MMM yyyy, HH:mm').format(at),
-      if (d.answers > 0)
-        context.tr('{n} values').replaceAll('{n}', '${d.answers}'),
+      if (d.answers > 0) count(d.answers, '1 value', '{n} values'),
       if (d.medications > 0)
-        context.tr('{n} medicines').replaceAll('{n}', '${d.medications}'),
-      if (d.files > 0) context.tr('{n} files').replaceAll('{n}', '${d.files}'),
+        count(d.medications, '1 medicine', '{n} medicines'),
+      if (d.files > 0) count(d.files, '1 file', '{n} files'),
     ];
     // A number and its word stay on one line.
     return parts.isEmpty
