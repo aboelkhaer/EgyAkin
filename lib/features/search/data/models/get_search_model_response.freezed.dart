@@ -514,6 +514,15 @@ mixin _$SearchDataForDosesModelResponse {
   @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
 
+  /// The doctor's own dose (v4): only they see it. The shared ones say
+  /// nothing here.
+  bool get mine => throw _privateConstructorUsedError;
+
+  /// Where the doctor's suggestion stands: own, suggested, added, sent_back.
+  String? get status => throw _privateConstructorUsedError;
+  @JsonKey(name: 'review_note')
+  String? get reviewNote => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $SearchDataForDosesModelResponseCopyWith<SearchDataForDosesModelResponse>
@@ -533,7 +542,10 @@ abstract class $SearchDataForDosesModelResponseCopyWith<$Res> {
       String? title,
       String? description,
       String? dose,
-      @JsonKey(name: 'created_at') String? createdAt});
+      @JsonKey(name: 'created_at') String? createdAt,
+      bool mine,
+      String? status,
+      @JsonKey(name: 'review_note') String? reviewNote});
 }
 
 /// @nodoc
@@ -555,6 +567,9 @@ class _$SearchDataForDosesModelResponseCopyWithImpl<$Res,
     Object? description = freezed,
     Object? dose = freezed,
     Object? createdAt = freezed,
+    Object? mine = null,
+    Object? status = freezed,
+    Object? reviewNote = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -577,6 +592,18 @@ class _$SearchDataForDosesModelResponseCopyWithImpl<$Res,
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      mine: null == mine
+          ? _value.mine
+          : mine // ignore: cast_nullable_to_non_nullable
+              as bool,
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String?,
+      reviewNote: freezed == reviewNote
+          ? _value.reviewNote
+          : reviewNote // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -595,7 +622,10 @@ abstract class _$$SearchDataForDosesModelResponseImplCopyWith<$Res>
       String? title,
       String? description,
       String? dose,
-      @JsonKey(name: 'created_at') String? createdAt});
+      @JsonKey(name: 'created_at') String? createdAt,
+      bool mine,
+      String? status,
+      @JsonKey(name: 'review_note') String? reviewNote});
 }
 
 /// @nodoc
@@ -616,6 +646,9 @@ class __$$SearchDataForDosesModelResponseImplCopyWithImpl<$Res>
     Object? description = freezed,
     Object? dose = freezed,
     Object? createdAt = freezed,
+    Object? mine = null,
+    Object? status = freezed,
+    Object? reviewNote = freezed,
   }) {
     return _then(_$SearchDataForDosesModelResponseImpl(
       id: freezed == id
@@ -638,6 +671,18 @@ class __$$SearchDataForDosesModelResponseImplCopyWithImpl<$Res>
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      mine: null == mine
+          ? _value.mine
+          : mine // ignore: cast_nullable_to_non_nullable
+              as bool,
+      status: freezed == status
+          ? _value.status
+          : status // ignore: cast_nullable_to_non_nullable
+              as String?,
+      reviewNote: freezed == reviewNote
+          ? _value.reviewNote
+          : reviewNote // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -651,7 +696,10 @@ class _$SearchDataForDosesModelResponseImpl
       this.title,
       this.description,
       this.dose,
-      @JsonKey(name: 'created_at') this.createdAt});
+      @JsonKey(name: 'created_at') this.createdAt,
+      this.mine = false,
+      this.status,
+      @JsonKey(name: 'review_note') this.reviewNote});
 
   factory _$SearchDataForDosesModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -669,9 +717,22 @@ class _$SearchDataForDosesModelResponseImpl
   @JsonKey(name: 'created_at')
   final String? createdAt;
 
+  /// The doctor's own dose (v4): only they see it. The shared ones say
+  /// nothing here.
+  @override
+  @JsonKey()
+  final bool mine;
+
+  /// Where the doctor's suggestion stands: own, suggested, added, sent_back.
+  @override
+  final String? status;
+  @override
+  @JsonKey(name: 'review_note')
+  final String? reviewNote;
+
   @override
   String toString() {
-    return 'SearchDataForDosesModelResponse(id: $id, title: $title, description: $description, dose: $dose, createdAt: $createdAt)';
+    return 'SearchDataForDosesModelResponse(id: $id, title: $title, description: $description, dose: $dose, createdAt: $createdAt, mine: $mine, status: $status, reviewNote: $reviewNote)';
   }
 
   @override
@@ -685,13 +746,17 @@ class _$SearchDataForDosesModelResponseImpl
                 other.description == description) &&
             (identical(other.dose, dose) || other.dose == dose) &&
             (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+                other.createdAt == createdAt) &&
+            (identical(other.mine, mine) || other.mine == mine) &&
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.reviewNote, reviewNote) ||
+                other.reviewNote == reviewNote));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, title, description, dose, createdAt);
+  int get hashCode => Object.hash(runtimeType, id, title, description, dose,
+      createdAt, mine, status, reviewNote);
 
   @JsonKey(ignore: true)
   @override
@@ -716,7 +781,10 @@ abstract class _SearchDataForDosesModelResponse
           final String? title,
           final String? description,
           final String? dose,
-          @JsonKey(name: 'created_at') final String? createdAt}) =
+          @JsonKey(name: 'created_at') final String? createdAt,
+          final bool mine,
+          final String? status,
+          @JsonKey(name: 'review_note') final String? reviewNote}) =
       _$SearchDataForDosesModelResponseImpl;
 
   factory _SearchDataForDosesModelResponse.fromJson(Map<String, dynamic> json) =
@@ -733,6 +801,18 @@ abstract class _SearchDataForDosesModelResponse
   @override
   @JsonKey(name: 'created_at')
   String? get createdAt;
+  @override
+
+  /// The doctor's own dose (v4): only they see it. The shared ones say
+  /// nothing here.
+  bool get mine;
+  @override
+
+  /// Where the doctor's suggestion stands: own, suggested, added, sent_back.
+  String? get status;
+  @override
+  @JsonKey(name: 'review_note')
+  String? get reviewNote;
   @override
   @JsonKey(ignore: true)
   _$$SearchDataForDosesModelResponseImplCopyWith<

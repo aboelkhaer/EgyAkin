@@ -4,6 +4,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:egy_akin/features/search/presentation/widgets/desktop/desktop_search_view.dart';
+import 'package:egy_akin/features/search/presentation/widgets/own_doses.dart';
 import 'package:egy_akin/features/search/presentation/widgets/search_parts.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
 import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
@@ -393,11 +394,20 @@ class _SearchScreenState extends State<SearchScreen>
                                   key: const ValueKey('empty'),
                                   isDark: isDark,
                                   primary: primary,
-                                  action: cubit.looksIn(SearchScope.patients)
-                                      ? FindByIdButton(
+                                  action: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (cubit.looksIn(SearchScope.patients))
+                                        FindByIdButton(
                                           text: cubit.searchController.text,
-                                        )
-                                      : null,
+                                        ),
+                                      if (cubit.scope == SearchScope.doses)
+                                        AddOwnDoseButton(
+                                          text: cubit.searchController.text,
+                                          onChanged: _runSearch,
+                                        ),
+                                    ],
+                                  ),
                                 );
                               }
                               return _SearchResults(
@@ -408,6 +418,8 @@ class _SearchScreenState extends State<SearchScreen>
                                 doses: doseList,
                                 doctors: doctorList,
                                 onOpenDoctor: _openDoctor,
+                                onDosesChanged: _runSearch,
+                                searched: cubit.searchController.text,
                                 scrollController: cubit.searchScrollController,
                                 accountVerification: widget.accountVerification,
                                 isSyndicateCardRequired:
@@ -936,6 +948,8 @@ class _SearchResults extends StatelessWidget {
   final Color primary;
   final List<PatientHomeDataModel> patients;
   final List<SearchDataForDosesModelResponse> doses;
+  final VoidCallback onDosesChanged;
+  final String searched;
   final List<DoctorModel> doctors;
   final ValueChanged<DoctorModel> onOpenDoctor;
   final ScrollController? scrollController;
@@ -952,6 +966,8 @@ class _SearchResults extends StatelessWidget {
     required this.primary,
     required this.patients,
     required this.doses,
+    required this.onDosesChanged,
+    required this.searched,
     required this.doctors,
     required this.onOpenDoctor,
     required this.scrollController,
@@ -1067,7 +1083,15 @@ class _SearchResults extends StatelessWidget {
             count: doses.length,
           ),
           SizedBox(height: 10.h),
-          _group(isDark, [for (final dose in doses) SearchDoseRow(dose: dose)]),
+          _group(isDark, [
+            for (final dose in doses)
+              SearchDoseRow(dose: dose, onChanged: onDosesChanged),
+          ]),
+          SizedBox(height: 10.h),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AddOwnDoseButton(text: searched, onChanged: onDosesChanged),
+          ),
         ],
       ],
     );

@@ -39,6 +39,14 @@ class SearchDataForDosesModelResponse with _$SearchDataForDosesModelResponse {
     String? description,
     String? dose,
     @JsonKey(name: 'created_at') String? createdAt,
+
+    /// The doctor's own dose (v4): only they see it. The shared ones say
+    /// nothing here.
+    @Default(false) bool mine,
+
+    /// Where the doctor's suggestion stands: own, suggested, added, sent_back.
+    String? status,
+    @JsonKey(name: 'review_note') String? reviewNote,
   }) = _SearchDataForDosesModelResponse;
   factory SearchDataForDosesModelResponse.fromJson(Map<String, dynamic> json) =>
       _$SearchDataForDosesModelResponseFromJson(json);

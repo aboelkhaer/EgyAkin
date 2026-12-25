@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:html/parser.dart' show parse;
 
 import '../../../../exports.dart';
+import 'own_doses.dart';
 
 /// Pieces of the main search shared by the phone page and the wide one.
 
@@ -130,18 +131,22 @@ class SearchDoctorRow extends StatelessWidget {
 
 /// The start of a dose; a press opens all of it.
 class SearchDoseRow extends StatelessWidget {
-  const SearchDoseRow({super.key, required this.dose});
+  const SearchDoseRow({super.key, required this.dose, this.onChanged});
 
   final SearchDataForDosesModelResponse dose;
+
+  /// The doctor changed a dose of their own: search again.
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final about = _plain(dose.description);
     final text = _plain(dose.dose);
+    final mine = ownDoseStatus(context, dose);
     return _Row(
-      key: ValueKey('search-dose-${dose.id}'),
-      onTap: () => showDose(context, dose),
+      key: ValueKey('search-${dose.mine ? 'own-dose' : 'dose'}-${dose.id}'),
+      onTap: () => showDose(context, dose, onChanged: onChanged),
       children: [
         Container(
           width: 36,
@@ -191,6 +196,18 @@ class SearchDoseRow extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.secondary.copyWith(color: t.inkSoft),
+                ),
+              ],
+              if (mine != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  mine,
+                  style: AppText.caption.copyWith(
+                    color: dose.status == 'sent_back'
+                        ? t.warningText
+                        : t.primaryText,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ],
@@ -251,19 +268,21 @@ String _plain(String? text) {
 /// in the middle on a wide screen.
 Future<void> showDose(
   BuildContext context,
-  SearchDataForDosesModelResponse dose,
-) =>
+  SearchDataForDosesModelResponse dose, {
+  VoidCallback? onChanged,
+}) =>
     showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _DoseDetails(dose: dose),
+      builder: (_) => _DoseDetails(dose: dose, onChanged: onChanged),
     );
 
 class _DoseDetails extends StatefulWidget {
-  const _DoseDetails({required this.dose});
+  const _DoseDetails({required this.dose, this.onChanged});
 
   final SearchDataForDosesModelResponse dose;
+  final VoidCallback? onChanged;
 
   @override
   State<_DoseDetails> createState() => _DoseDetailsState();
@@ -354,6 +373,17 @@ class _DoseDetailsState extends State<_DoseDetails> {
                 ),
               ),
             ),
+            if (dose.mine && dose.id != null && mayWriteOwnDoses())
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: OwnDoseActions(
+                  dose: dose,
+                  onDone: () {
+                    Navigator.of(context).pop();
+                    widget.onChanged?.call();
+                  },
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               child: AppButton(

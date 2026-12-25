@@ -2,6 +2,7 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:egy_akin/features/search/presentation/widgets/own_doses.dart';
 import 'package:egy_akin/features/search/presentation/widgets/search_parts.dart';
 import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
 
@@ -174,12 +175,20 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
                             action: widget.cubit.looksIn(SearchScope.patients) &&
                                     FindByIdButton.isFor(_text)
                                 ? FindByIdButton(text: _text)
-                                : null,
+                                : widget.cubit.scope == SearchScope.doses &&
+                                        mayWriteOwnDoses()
+                                    ? AddOwnDoseButton(
+                                        text: _text,
+                                        onChanged: widget.onSearch,
+                                      )
+                                    : null,
                           );
                         }
                         return _Results(
                           patients: patients,
                           doses: doses,
+                          onDosesChanged: widget.onSearch,
+                          searched: _text,
                           doctors: doctors,
                           onOpenPatient: widget.onOpenPatient,
                           onOutcome: widget.onOutcome,
@@ -332,6 +341,8 @@ class _Results extends StatelessWidget {
   const _Results({
     required this.patients,
     required this.doses,
+    required this.onDosesChanged,
+    required this.searched,
     required this.doctors,
     required this.onOpenPatient,
     required this.onOutcome,
@@ -341,6 +352,8 @@ class _Results extends StatelessWidget {
 
   final List<PatientHomeDataModel> patients;
   final List<SearchDataForDosesModelResponse> doses;
+  final VoidCallback onDosesChanged;
+  final String searched;
   final List<DoctorModel> doctors;
   final ValueChanged<DoctorModel> onOpenDoctor;
   final ValueChanged<PatientHomeDataModel> onOpenPatient;
@@ -391,7 +404,22 @@ class _Results extends StatelessWidget {
             title: context.tr(AppStrings.doses),
             trailing: _Count(doses.length),
             child: Column(
-              children: [for (final dose in doses) SearchDoseRow(dose: dose)],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final dose in doses)
+                  SearchDoseRow(dose: dose, onChanged: onDosesChanged),
+                if (mayWriteOwnDoses())
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 14),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AddOwnDoseButton(
+                        text: searched,
+                        onChanged: onDosesChanged,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
       ],

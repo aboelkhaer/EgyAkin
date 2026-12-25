@@ -64,6 +64,9 @@ _$SearchDataForDosesModelResponseImpl
           description: json['description'] as String?,
           dose: json['dose'] as String?,
           createdAt: json['created_at'] as String?,
+          mine: json['mine'] as bool? ?? false,
+          status: json['status'] as String?,
+          reviewNote: json['review_note'] as String?,
         );
 
 Map<String, dynamic> _$$SearchDataForDosesModelResponseImplToJson(
@@ -74,4 +77,7 @@ Map<String, dynamic> _$$SearchDataForDosesModelResponseImplToJson(
       'description': instance.description,
       'dose': instance.dose,
       'created_at': instance.createdAt,
+      'mine': instance.mine,
+      'status': instance.status,
+      'review_note': instance.reviewNote,
     };
