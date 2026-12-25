@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
@@ -368,7 +370,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
               ),
               onLoadMore: cubit.loadMoreMarkedPatients,
               emptyMessage: state.maybeWhen(
-                error: (message) => message,
+                error: (message) => patientsWaitFor(context) ?? message,
                 orElse: () => context.tr(AppStrings.noMarkedPatients),
               ),
               failed: state.maybeWhen(error: (_) => true, orElse: () => false),
@@ -637,6 +639,10 @@ class _MyPatientsTab extends StatelessWidget {
                     ],
                   );
                 },
+                error: (message) => _ListFailed(
+                  message: message,
+                  onRetry: () => cubit.getProfilePatients(doctorId),
+                ),
                 loaded: (data, isSeeMore) {
                   final patients = data.data?.data ?? [];
                   if (patients.isEmpty) {
@@ -740,15 +746,7 @@ class _MarkedPatientsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = MarkedPatientsCubit.get(context);
-    return BlocConsumer<MarkedPatientsCubit, MarkedPatientsState>(
-      listener: (context, state) {
-        state.maybeWhen(
-          orElse: () {},
-          error: (message) {
-            customSnackBar(context: context, message: message);
-          },
-        );
-      },
+    return BlocBuilder<MarkedPatientsCubit, MarkedPatientsState>(
       builder: (context, state) {
         return Column(
           children: [
@@ -762,6 +760,10 @@ class _MarkedPatientsTab extends StatelessWidget {
                     ],
                   );
                 },
+                error: (message) => _ListFailed(
+                  message: message,
+                  onRetry: cubit.getMarkedPatients,
+                ),
                 loaded: (response, isSeeMore) {
                   final patients = response.data?.data ?? [];
                   if (patients.isEmpty) {
@@ -950,5 +952,20 @@ class _ProfilePatientsHeader extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The list was not read: why the account can't have it, or trying again.
+class _ListFailed extends StatelessWidget {
+  const _ListFailed({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final closed = NoAccessView.ofAccount(context);
+    if (closed == null) return LoadErrorView(message: message, onRetry: onRetry);
+    return ListView(padding: const EdgeInsets.all(16), children: [closed]);
   }
 }

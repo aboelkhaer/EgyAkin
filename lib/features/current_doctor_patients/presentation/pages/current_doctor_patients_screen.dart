@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/pages/widgets/build_filter_widget.dart';
@@ -216,6 +217,10 @@ class _CurrentDoctorPatientsScreenState
                       ],
                     );
                   },
+                  error: (message) => LoadErrorView(
+                    message: message,
+                    onRetry: cubit.getCurrentDoctorPatients,
+                  ),
                   loaded: (
                     data,
                     isSeeMore,

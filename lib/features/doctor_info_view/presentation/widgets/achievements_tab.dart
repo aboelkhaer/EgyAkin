@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -321,6 +322,15 @@ class _AchievementsTabState extends State<AchievementsTab> {
                   orElse: () => _wrapBody(
                     nested: nested,
                     child: _LoadingBody(isDark: isDark),
+                  ),
+                  error: (message) => _wrapBody(
+                    nested: nested,
+                    child: LoadErrorView(
+                      message: message,
+                      onRetry: () => context
+                          .read<DoctorInfoViewCubit>()
+                          .getAchievementsV2(widget.currentDoctorId),
+                    ),
                   ),
                   loaded: (
                     doctorInfo,

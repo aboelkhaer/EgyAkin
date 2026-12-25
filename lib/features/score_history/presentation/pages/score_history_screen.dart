@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/score_history/presentation/cubit/score_history_state.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
@@ -182,6 +183,10 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                     return state.maybeWhen(
                       orElse: () => Center(
                         child: CircularProgressIndicator(color: primary),
+                      ),
+                      error: (message) => LoadErrorView(
+                        message: message,
+                        onRetry: () => cubit.getScoreHistory(widget.doctorId),
                       ),
                       loaded: (scoreHistory, isSeeMore) {
                         final entries = scoreHistory.data ?? [];

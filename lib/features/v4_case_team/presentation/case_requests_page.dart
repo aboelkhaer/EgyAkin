@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
@@ -141,6 +142,8 @@ class _CaseRequestsPageState extends State<CaseRequestsPage> {
   Widget _body(BuildContext context) {
     final requests = _requests;
     if (requests == null) {
+      final closed = _error == null ? null : NoAccessView.ofAccount(context);
+      if (closed != null) return closed;
       return _error == null
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 48),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/routes/page_steps.dart';
 import 'package:egy_akin/app/shared/widgets/page_trail.dart';
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
@@ -263,7 +264,10 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                   children: [
                     if (doctorInfo == null)
                       state.maybeWhen(
-                        error: (message) => AppEmptyState(message: message),
+                        error: (message) => LoadErrorView(
+                          message: message,
+                          onRetry: () => cubit.getDoctorInfo(widget.doctorId),
+                        ),
                         orElse: () => const Padding(
                           padding: EdgeInsets.all(48),
                           child: Center(child: CircularProgressIndicator()),
@@ -379,6 +383,17 @@ class _DoctorInfoViewScreenState extends State<DoctorInfoViewScreen>
                 );
               },
               builder: (context, state) {
+                final failed = state.maybeWhen(
+                  error: (message) => message,
+                  orElse: () => null,
+                );
+                if (failed != null) {
+                  return LoadErrorView(
+                    message: failed,
+                    showBack: true,
+                    onRetry: () => cubit.getDoctorInfo(widget.doctorId),
+                  );
+                }
                 return CustomScrollView(
                   controller: cubit.doctorInfoViewScrollController,
                   physics: const BouncingScrollPhysics(

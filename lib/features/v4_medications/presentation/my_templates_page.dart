@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -383,7 +384,10 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
       ),
     );
     Widget body;
-    if (_failed) {
+    final closed = _failed ? NoAccessView.ofAccount(context) : null;
+    if (closed != null) {
+      body = closed;
+    } else if (_failed) {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

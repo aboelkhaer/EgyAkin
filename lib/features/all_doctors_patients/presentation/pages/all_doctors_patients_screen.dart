@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/app/shared/functions/hospital_text.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
 import 'package:egy_akin/features/all_doctors_patients/presentation/cubit/all_doctors_patients_state.dart';
@@ -276,6 +277,11 @@ class _AllDoctorsPatientsScreenState extends State<AllDoctorsPatientsScreen> {
                     return const ShimmerLoadingPatientsCards(
                         ishorizontal: false);
                   },
+                  error: (message) => LoadErrorView(
+                    message: message,
+                    onRetry: AllDoctorsPatientsCubit.get(context)
+                        .getCurrentDoctorPatients,
+                  ),
                   loaded: (
                     response,
                     isSeeMore,

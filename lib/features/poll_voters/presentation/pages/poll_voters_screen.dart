@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_cubit.dart';
 import 'package:egy_akin/features/poll_voters/presentation/cubit/poll_voters_state.dart';
@@ -126,6 +127,12 @@ class _PollVotersScreenState extends State<PollVotersScreen> {
                     return state.maybeWhen(
                       orElse: () => Center(
                         child: CircularProgressIndicator(color: primary),
+                      ),
+                      error: (message) => LoadErrorView(
+                        message: message,
+                        onRetry: () => context
+                            .read<PollVotersCubit>()
+                            .getPollVoters(widget.pollId, widget.optionId),
                       ),
                       loaded: (
                         response,

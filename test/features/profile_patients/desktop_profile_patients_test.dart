@@ -40,6 +40,28 @@ class _Marked extends Fake implements GetMarkedPatientsUsecase {
   );
 }
 
+class _MarkedFailsOnce extends _Marked {
+  bool _asked = false;
+
+  @override
+  Future<Either<Failure, GetMarkedPatientsModelResponse>> execute(int page) {
+    if (_asked) return super.execute(page);
+    _asked = true;
+    return Future.value(Left(Failure(500, 'No connection')));
+  }
+}
+
+class _Home extends Fake implements HomeCubit {
+  @override
+  final HomeState state = const HomeState.initial();
+  @override
+  Stream<HomeState> get stream => const Stream.empty();
+  @override
+  final HomeModelResponse homeDataModel = const HomeModelResponse();
+  @override
+  final String? doctorPatientCount = null;
+}
+
 Future<void> _pump(
   WidgetTester tester, {
   required String doctorId,
@@ -104,4 +126,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
+
+  testWidgets('phone: a list that was not read says so and loads again', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final usecase = _MarkedFailsOnce();
+    final marked = MarkedPatientsCubit(usecase);
+    final profile = ProfilePatientsCubit(_Profile());
+    final home = _Home();
+    addTearDown(marked.close);
+    addTearDown(profile.close);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, __) => MultiBlocProvider(
+          providers: [
+            BlocProvider<ThemeBloc>(create: (_) => ThemeBloc()),
+            BlocProvider<LocalizationBloc>(create: (_) => LocalizationBloc()),
+            BlocProvider<HomeCubit>.value(value: home),
+            BlocProvider<ProfilePatientsCubit>.value(value: profile),
+            BlocProvider<MarkedPatientsCubit>.value(value: marked),
+          ],
+          child: const MaterialApp(
+            home: ProfilePatientsScreen(
+              doctorId: '7',
+              currentDoctorModel: DoctorModel(id: 7),
+              accountVerification: true,
+              isSyndicateCardRequired: 'Verified',
+              doctorFirstName: 'sara',
+              currentDoctorRole: 'doctor',
+              currentDoctorPoints: 0,
+              homeDataModel: HomeModelResponse(verified: true),
+              initialShowMarked: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('load-error-view')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('load-error-retry')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Mona Adel'), findsWidgets);
+    expect(find.byKey(const ValueKey('load-error-view')), findsNothing);
+  });
 }
