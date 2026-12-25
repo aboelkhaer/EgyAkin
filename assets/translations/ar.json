@@ -2914,6 +2914,8 @@
   "Couldn't download the report. Try again.": "تعذر تنزيل التقرير. حاول مرة أخرى.",
   "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.": "ملف الـ PDF لك وحدك. أي شخص معه الرابط يمكنه فتح التقرير حتى تنتهي مدته. وتُسجل كل مشاركة.",
   "Stopped {date}": "أُوقف في {date}",
+  "Stopped, date unknown": "متوقف، التاريخ غير معروف",
+  "Date unknown": "التاريخ غير معروف",
   "Stopped ({n})": "متوقفة ({n})",
   "From {date}": "من {date}",
   "Continue in hospital": "الاستمرار في المستشفى",

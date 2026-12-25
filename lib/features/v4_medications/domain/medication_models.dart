@@ -75,6 +75,7 @@ class Medication {
     this.startDate,
     this.endDate,
     this.ongoing = false,
+    this.stoppedUndated = false,
     this.indicationCode,
     this.indicationLabel,
     this.indicationText,
@@ -101,6 +102,9 @@ class Medication {
   final DateTime? startDate;
   final DateTime? endDate;
   final bool ongoing;
+
+  /// Not taken any more, on a day nobody knows; [endDate] stays empty.
+  final bool stoppedUndated;
   final String? indicationCode;
 
   /// What [indicationCode] stands for.
@@ -118,6 +122,7 @@ class Medication {
   /// that ends later is not yet.
   bool get isActive {
     final end = endDate;
+    if (stoppedUndated) return false;
     if (end == null) return stopReason == null;
     final today = DateTime.now();
     return end.isAfter(DateTime(today.year, today.month, today.day));
@@ -150,6 +155,7 @@ class Medication {
       startDate: _date(raw['start_date']),
       endDate: _date(raw['end_date']),
       ongoing: raw['ongoing'] == true,
+      stoppedUndated: raw['stopped_undated'] == true,
       indicationCode: _str(raw['indication_icd10']),
       indicationLabel: _str(raw['indication_label']),
       indicationText: _str(raw['indication_text']),

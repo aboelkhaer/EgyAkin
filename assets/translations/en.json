@@ -2900,6 +2900,8 @@
   "Couldn't download the report. Try again.": "Couldn't download the report. Try again.",
   "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.": "The PDF is a file for you. Anyone with a link can open the report until the link expires. Every share is logged.",
   "Stopped {date}": "Stopped {date}",
+  "Stopped, date unknown": "Stopped, date unknown",
+  "Date unknown": "Date unknown",
   "Stopped ({n})": "Stopped ({n})",
   "From {date}": "From {date}",
   "Continue in hospital": "Continue in hospital",

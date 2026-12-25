@@ -501,7 +501,9 @@ String _stoppedText(
 }) {
   final lang = context.currentLocale?.languageCode ?? 'en';
   final end = m.endDate == null ? null : context.nlDates().format(m.endDate!);
-  final day = underHeading
+  final day = m.stoppedUndated
+      ? context.tr(underHeading ? 'Date unknown' : 'Stopped, date unknown')
+      : underHeading
       ? end
       : end == null
       ? context.tr('Stopped')
