@@ -1,6 +1,8 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
+import '../../v4_insights/presentation/insights_widgets.dart' show InsightTile;
 import '../../v4_lookup/dictionary_lookup.dart';
 import '../../v4_form/presentation/widgets/v4_question_field.dart'
     show LongOptionPicker;
@@ -26,6 +28,7 @@ Future<bool?> showMedicineEditor(
   Medication? initial,
   String? patientId,
   num? egfr,
+  Set<String> registries = const {},
   Future<bool> Function()? remove,
   bool forTemplate = false,
 }) => showCentersSheet<bool>(
@@ -38,6 +41,7 @@ Future<bool?> showMedicineEditor(
     initial: initial,
     patientId: patientId,
     egfr: egfr,
+    registries: registries,
     remove: remove,
     forTemplate: forTemplate,
   ),
@@ -53,6 +57,7 @@ class MedicineEditor extends StatefulWidget {
     this.initial,
     this.patientId,
     this.egfr,
+    this.registries = const {},
     this.remove,
     this.forTemplate = false,
   });
@@ -67,6 +72,9 @@ class MedicineEditor extends StatefulWidget {
   /// The patient's latest eGFR, shown with the drug card link.
   final num? egfr;
 
+  /// The keys of the open registries: some choices belong to one of them.
+  final Set<String> registries;
+
   /// True once it is taken off.
   final Future<bool> Function()? remove;
   final bool forTemplate;
@@ -76,7 +84,7 @@ class MedicineEditor extends StatefulWidget {
 }
 
 /// What the editor asks before it saves.
-enum _Ask { noDose, alreadyListed }
+enum _Ask { noDose, warned, alreadyListed }
 
 class _MedicineEditorState extends State<MedicineEditor> {
   late MedicationSetting _setting = widget.initial?.setting ?? widget.setting;
@@ -109,6 +117,85 @@ class _MedicineEditorState extends State<MedicineEditor> {
   bool _saving = false;
   String? _error;
   _Ask? _ask;
+  late bool _endUnknown = widget.initial?.stoppedUndated ?? false;
+
+  /// What the rules say about this medicine for this patient. Asked again when
+  /// what they read changes; [_checking] is the latest question.
+  List<ReviewWarning> _alerts = const [];
+  Future<void>? _checking;
+  int _checks = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initial != null) _check();
+  }
+
+  /// Not for a medicine that is over, nor in a template.
+  void _check() {
+    final patientId = widget.patientId;
+    final name = _name;
+    if (patientId == null || name == null || name.isEmpty) return;
+    final asked = ++_checks;
+    _checking = widget.api
+        .check(
+          patientId,
+          MedicationDraft(
+            setting: _setting,
+            name: name,
+            drugId: _drugId,
+            genericId: _genericId,
+            form: _form,
+            route: _route,
+            startDate: _start,
+          ),
+          medicationId: widget.initial?.id,
+        )
+        .timeout(const Duration(seconds: 6))
+        .then((alerts) {
+          if (mounted && asked == _checks) setState(() => _alerts = alerts);
+        })
+        // The check is a help: without it the medicine saves as before.
+        .catchError((Object _) {
+          if (mounted && asked == _checks) setState(() => _alerts = const []);
+        });
+  }
+
+  /// The end is behind us (a single dose ends today, and is given today).
+  bool get _isOver {
+    if (_ongoing || _frequency == MedicationOptions.singleDose) return false;
+    if (_endUnknown) return true;
+    final end = _end;
+    return end != null && end.isBefore(DateTime.now());
+  }
+
+  List<ReviewWarning> get _shownAlerts => _isOver ? const [] : _alerts;
+
+  /// Asked before a new medicine, or another one in place of it, is saved:
+  /// not each time the dose of a listed one changes.
+  List<ReviewWarning> get _askedAlerts {
+    final initial = widget.initial;
+    final same =
+        initial != null &&
+        initial.isActive &&
+        initial.name == _name &&
+        initial.genericId == _genericId &&
+        initial.route == _route;
+    return [
+      if (!same)
+        for (final a in _shownAlerts)
+          if (a.isCritical || a.severity == 'warning') a,
+    ];
+  }
+
+  void _pickFrequency(String? value) => setState(() {
+    _frequency = value;
+    if (value != MedicationOptions.singleDose) return;
+    // Given once: it ends on the day it starts.
+    _ongoing = false;
+    _endUnknown = false;
+    _end = _start ??= DateTime.now();
+  });
 
   /// The server's words of [_Ask.alreadyListed].
   String? _askText;
@@ -164,7 +251,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
         for (final q in picked.generic?.products ?? const <DrugProduct>[])
           ?q.strength,
       }.toList();
+      _alerts = const [];
+      if (_ask == _Ask.warned) _ask = null;
     });
+    _check();
   }
 
   /// Another strength is another product: its own name and link, or the
@@ -191,6 +281,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
       _drugForm = same?.form;
       _drugRoute = same?.route;
     });
+    _check();
   }
 
   Future<void> _pickDate({required bool start}) async {
@@ -206,10 +297,13 @@ class _MedicineEditorState extends State<MedicineEditor> {
       if (start) {
         _start = d;
         _startPicked = true;
+        if (_frequency == MedicationOptions.singleDose) _end = d;
       } else {
         _end = d;
+        _endUnknown = false;
       }
     });
+    if (start) _check();
   }
 
   Future<void> _remove() async {
@@ -217,7 +311,11 @@ class _MedicineEditorState extends State<MedicineEditor> {
     if (removed && mounted) Navigator.of(context).pop(true);
   }
 
-  Future<void> _save({bool noDose = false, bool addAnyway = false}) async {
+  Future<void> _save({
+    bool noDose = false,
+    bool warned = false,
+    bool addAnyway = false,
+  }) async {
     final name = _name;
     if (_saving || name == null || name.isEmpty) return;
     final dose = _dose.trim();
@@ -244,6 +342,17 @@ class _MedicineEditorState extends State<MedicineEditor> {
       _error = null;
       _fieldErrors = const {};
     });
+    if (!warned) {
+      await _checking;
+      if (!mounted) return;
+      if (_askedAlerts.isNotEmpty) {
+        setState(() {
+          _saving = false;
+          _ask = _Ask.warned;
+        });
+        return;
+      }
+    }
     final o = widget.options;
     final initial = widget.initial;
     try {
@@ -279,6 +388,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
           adherence: _adherence,
           episodeId: initial?.episodeId,
           addAnyway: addAnyway,
+          stoppedUndated: _endUnknown,
         ),
       );
       if (mounted) Navigator.of(context).pop(true);
@@ -494,6 +604,14 @@ class _MedicineEditorState extends State<MedicineEditor> {
                 ],
               ),
             ),
+          for (final alert in _shownAlerts) ...[
+            const SizedBox(height: 8),
+            InsightTile(
+              key: ValueKey('med-alert-${alert.rule}'),
+              insight: alert,
+              open: alert.isCritical || alert.severity == 'warning',
+            ),
+          ],
           title(context.tr('Strength')),
           if (_strengths.length > LongOptionPicker.threshold)
             LongOptionPicker(
@@ -573,7 +691,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
             'form',
             o.forms,
             _form,
-            (v) => setState(() => _form = v),
+            (v) {
+              setState(() => _form = v);
+              _check();
+            },
             stored: widget.initial?.form,
             own: _drugForm,
           ),
@@ -584,7 +705,10 @@ class _MedicineEditorState extends State<MedicineEditor> {
             'route',
             o.routes,
             _route,
-            (v) => setState(() => _route = v),
+            (v) {
+              setState(() => _route = v);
+              _check();
+            },
             stored: widget.initial?.route,
             own: _drugRoute,
           ),
@@ -593,9 +717,9 @@ class _MedicineEditorState extends State<MedicineEditor> {
           title(context.tr('Frequency')),
           options(
             'frequency',
-            o.frequencies,
+            o.frequenciesFor(widget.registries, chosen: _frequency),
             _frequency,
-            (v) => setState(() => _frequency = v),
+            _pickFrequency,
             stored: widget.initial?.frequency,
           ),
           if (!widget.forTemplate) ...[
@@ -627,7 +751,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                 else
                   const SizedBox(width: 10),
                 Expanded(
-                  child: _ongoing
+                  child: _ongoing || _endUnknown
                       ? const SizedBox.shrink()
                       : NLSecondaryButton(
                           key: const ValueKey('med-end'),
@@ -649,12 +773,31 @@ class _MedicineEditorState extends State<MedicineEditor> {
             dense: true,
             secondary: Icon(Icons.all_inclusive_rounded, color: c.muted),
             value: _ongoing,
-            onChanged: (v) => setState(() => _ongoing = v),
+            onChanged: (v) => setState(() {
+              _ongoing = v;
+              if (v) _endUnknown = false;
+            }),
             title: Text(
               context.tr('Ongoing'),
               style: type.body.copyWith(color: c.text),
             ),
           ),
+          if (!_ongoing && !widget.forTemplate)
+            SwitchListTile.adaptive(
+              key: const ValueKey('med-end-unknown'),
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              secondary: Icon(Icons.event_busy_outlined, color: c.muted),
+              value: _endUnknown,
+              onChanged: (v) => setState(() {
+                _endUnknown = v;
+                if (v) _end = null;
+              }),
+              title: Text(
+                context.tr('Stopped, date unknown'),
+                style: type.body.copyWith(color: c.text),
+              ),
+            ),
           title(context.tr('Indication')),
           DictionaryLookupField(
             key: const ValueKey('med-indication-icd10'),
@@ -723,13 +866,28 @@ class _MedicineEditorState extends State<MedicineEditor> {
               onConfirm: () => _save(noDose: true),
               onCancel: () => setState(() => _ask = null),
             ),
+            _Ask.warned => MedicineQuestion(
+              key: const ValueKey('med-ask-warned'),
+              text: [
+                for (final a in _askedAlerts)
+                  a.title == null || a.title == a.message
+                      ? a.message
+                      : '${a.title}\n${a.message}',
+              ].join('\n\n'),
+              confirmLabel: context.tr('Save anyway'),
+              cancelLabel: context.tr('Go back'),
+              confirmIcon: Icons.check_rounded,
+              onConfirm: () => _save(noDose: true, warned: true),
+              onCancel: () => setState(() => _ask = null),
+            ),
             _Ask.alreadyListed => MedicineQuestion(
               key: const ValueKey('med-ask-listed'),
               text: _askText ?? context.tr('Already in the list'),
               confirmLabel: context.tr('Add anyway'),
               cancelLabel: context.tr('Go back'),
               confirmIcon: Icons.add_rounded,
-              onConfirm: () => _save(noDose: true, addAnyway: true),
+              onConfirm: () =>
+                  _save(noDose: true, warned: true, addAnyway: true),
               onCancel: () => setState(() => _ask = null),
             ),
             null => NLPrimaryButton(
@@ -848,7 +1006,9 @@ class OptionPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? context.nlSelected.fill : c.surface,
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: selected ? context.nlSelected.line : c.border),
+            border: Border.all(
+              color: selected ? context.nlSelected.line : c.border,
+            ),
           ),
           child: Text(
             label,

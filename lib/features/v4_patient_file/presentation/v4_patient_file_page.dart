@@ -1149,6 +1149,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                         canEdit: state.overview.canEdit,
                         wide: constraints.maxWidth >= 900,
                         egfr: state.overview.lastEgfr,
+                        registries: {
+                          for (final e in state.overview.episodes)
+                            if (e.isOpen) ?e.classificationKey,
+                        },
                         templatesApi: state.overview.treatmentTemplates
                             ? _templatesApi
                             : null,

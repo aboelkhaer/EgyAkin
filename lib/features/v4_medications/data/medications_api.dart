@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../app/constants/api_end_point.dart';
 import '../../../app/services/dio_factory.dart';
+import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/medication_models.dart';
 
@@ -25,6 +26,14 @@ abstract class MedicationsApi {
     MedicationSetting to,
   );
   Future<MedicationOptions> options();
+
+  /// What the rules would say about [draft] on this patient's list, worst
+  /// first. Nothing is saved.
+  Future<List<ReviewWarning>> check(
+    String patientId,
+    MedicationDraft draft, {
+    String? medicationId,
+  });
 
   Future<DrugSearchResult> searchDrugs(String search, {int page = 1});
   Future<DrugCardData> drugCard(String genericId, {String? patientId});
@@ -109,6 +118,23 @@ class DioMedicationsApi implements MedicationsApi {
       },
     ),
   );
+
+  @override
+  Future<List<ReviewWarning>> check(
+    String patientId,
+    MedicationDraft draft, {
+    String? medicationId,
+  }) async {
+    final body = await _send(
+      'POST',
+      '/patients/$patientId/medications/check',
+      body: draft.toCheckJson(medicationId: medicationId),
+    );
+    final data = body is Map ? body['data'] : null;
+    return data is List
+        ? data.map(ReviewWarning.fromJson).whereType<ReviewWarning>().toList()
+        : const [];
+  }
 
   @override
   Future<MedicationOptions> options() async =>

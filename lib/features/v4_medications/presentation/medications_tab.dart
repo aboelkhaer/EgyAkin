@@ -3,8 +3,11 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../../v4_form/presentation/widgets/v4_question_field.dart'
     show LongOptionPicker;
+import '../../v4_insights/presentation/insights_widgets.dart'
+    show InsightTile, alertLook;
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/medications_api.dart';
 import '../data/templates_api.dart';
@@ -25,8 +28,12 @@ class MedicationsTab extends StatelessWidget {
     this.canEdit = true,
     this.wide = false,
     this.egfr,
+    this.registries = const {},
     this.templatesApi,
   });
+
+  /// The keys of the open registries.
+  final Set<String> registries;
 
   /// Discharge templates (spec 4.8); null hides Apply / Save as template.
   final TemplatesApi? templatesApi;
@@ -53,6 +60,7 @@ class MedicationsTab extends StatelessWidget {
       initial: initial,
       patientId: patientId,
       egfr: egfr,
+      registries: registries,
       save: (draft) =>
           initial == null ? cubit.add(draft) : cubit.edit(initial.id, draft),
       remove: initial == null || !cubit.state.canRemove
@@ -260,6 +268,15 @@ class MedicationsTab extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
+            for (final alert in s.alerts)
+              if (alert.isCritical || alert.severity == 'warning')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: InsightTile(
+                    key: ValueKey('meds-alert-${alert.rule}'),
+                    insight: alert,
+                  ),
+                ),
             for (final setting in MedicationSetting.values) ...[
               _SettingCard(
                 setting: setting,
@@ -274,6 +291,7 @@ class MedicationsTab extends StatelessWidget {
                   onCopy: (m, to) => _copy(context, [m], to),
                   onRemove: s.canRemove ? (m) => _remove(context, m) : null,
                 ),
+                alertsOf: s.alertsOf,
                 copyFrom: canEdit && setting == MedicationSetting.discharge
                     ? s.activeIn(MedicationSetting.current)
                     : const [],
@@ -327,6 +345,7 @@ class _SettingCard extends StatelessWidget {
     required this.onAdd,
     required this.actions,
     required this.onCopyAll,
+    required this.alertsOf,
     this.copyFrom = const [],
     this.onApplyTemplate,
     this.onSaveTemplate,
@@ -341,6 +360,7 @@ class _SettingCard extends StatelessWidget {
   final bool canEdit;
   final VoidCallback onAdd;
   final _LineActions actions;
+  final List<ReviewWarning> Function(Medication medicine) alertsOf;
 
   /// The home medicines that can be copied here in one press.
   final List<Medication> copyFrom;
@@ -370,6 +390,7 @@ class _SettingCard extends StatelessWidget {
               options: options,
               canEdit: canEdit,
               actions: actions,
+              alertsOf: alertsOf,
               stopped: stopped,
             ),
           ]
@@ -380,6 +401,7 @@ class _SettingCard extends StatelessWidget {
                 options: options,
                 canEdit: canEdit,
                 actions: actions,
+                alerts: alertsOf(m),
               ),
           ];
     return NLCard(
@@ -605,13 +627,80 @@ class _LineMenu extends StatelessWidget {
   }
 }
 
+/// The mark beside a medicine that an alert names; a press shows the alert.
+class _MedicineMark extends StatelessWidget {
+  const _MedicineMark({super.key, required this.alerts});
+
+  /// Worst first, never empty.
+  final List<ReviewWarning> alerts;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = alertLook(context, alerts.first);
+    final text = alerts.length == 1
+        ? alerts.first.message
+        : '${alerts.first.message} (+${alerts.length - 1})';
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Material(
+        color: look.fill,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => showCentersSheet<void>(
+            context,
+            builder: (_) => SingleChildScrollView(
+              key: const ValueKey('med-alerts-sheet'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final a in alerts)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: InsightTile(insight: a, open: true),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(look.icon, size: 16, color: look.color),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.nlType.small.copyWith(
+                      fontSize: 12,
+                      color: context.nl.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   const _Row({
     required this.medication,
     required this.options,
     required this.canEdit,
     required this.actions,
+    this.alerts = const [],
   });
+
+  final List<ReviewWarning> alerts;
 
   final Medication medication;
   final MedicationOptions options;
@@ -666,6 +755,11 @@ class _Row extends StatelessWidget {
                       dates,
                       style: type.small.copyWith(fontSize: 12, color: c.muted),
                     ),
+                  if (alerts.isNotEmpty)
+                    _MedicineMark(
+                      key: ValueKey('med-mark-${m.id}'),
+                      alerts: alerts,
+                    ),
                 ],
               ),
             ),
@@ -698,8 +792,11 @@ class _Table extends StatelessWidget {
     required this.options,
     required this.canEdit,
     required this.actions,
+    required this.alertsOf,
     this.stopped = false,
   });
+
+  final List<ReviewWarning> Function(Medication medicine) alertsOf;
 
   final List<Medication> items;
 
@@ -769,18 +866,29 @@ class _Table extends StatelessWidget {
               KeyedSubtree(
                 key: ValueKey('med-row-${m.id}'),
                 child: pad(
-                  InkWell(
-                    onTap: canEdit ? () => actions.onEdit(m) : null,
-                    child: NLOwnText(
-                      m.title,
-                      style: cell.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: m.isActive ? c.text : c.muted,
-                        decoration: m.isActive
-                            ? null
-                            : TextDecoration.lineThrough,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      InkWell(
+                        onTap: canEdit ? () => actions.onEdit(m) : null,
+                        child: NLOwnText(
+                          m.title,
+                          style: cell.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: m.isActive ? c.text : c.muted,
+                            decoration: m.isActive
+                                ? null
+                                : TextDecoration.lineThrough,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (alertsOf(m) case final alerts
+                          when alerts.isNotEmpty)
+                        _MedicineMark(
+                          key: ValueKey('med-mark-${m.id}'),
+                          alerts: alerts,
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -898,7 +1006,9 @@ class StopMedicineSheet extends StatefulWidget {
 
   final Medication medication;
   final List<MedicationOption> reasons;
-  final Future<void> Function(DateTime date, String? reason) stop;
+
+  /// A null date is one that nobody knows.
+  final Future<void> Function(DateTime? date, String? reason) stop;
 
   @override
   State<StopMedicineSheet> createState() => _StopMedicineSheetState();
@@ -906,6 +1016,7 @@ class StopMedicineSheet extends StatefulWidget {
 
 class _StopMedicineSheetState extends State<StopMedicineSheet> {
   DateTime _date = DateTime.now();
+  bool _unknown = false;
   String? _reason;
   bool _saving = false;
   String? _error;
@@ -917,7 +1028,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
       _error = null;
     });
     try {
-      await widget.stop(_date, _reason);
+      await widget.stop(_unknown ? null : _date, _reason);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -953,7 +1064,9 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
           NLSecondaryButton(
             key: const ValueKey('stop-date'),
             icon: Icons.event_rounded,
-            label: context.nlDates().format(_date),
+            label: _unknown
+                ? context.tr('Choose the date')
+                : context.nlDates().format(_date),
             onPressed: () async {
               final now = DateTime.now();
               final d = await showNLDatePicker(
@@ -962,8 +1075,24 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
                 firstDate: DateTime(now.year - 30),
                 lastDate: DateTime(now.year + 1),
               );
-              if (d != null && mounted) setState(() => _date = d);
+              if (d == null || !mounted) return;
+              setState(() {
+                _date = d;
+                _unknown = false;
+              });
             },
+          ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('stop-date-unknown'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            secondary: Icon(Icons.event_busy_outlined, color: c.muted),
+            value: _unknown,
+            onChanged: (v) => setState(() => _unknown = v),
+            title: Text(
+              context.tr('Date unknown'),
+              style: type.body.copyWith(color: c.text),
+            ),
           ),
           if (widget.reasons.isNotEmpty) ...[
             const SizedBox(height: 14),

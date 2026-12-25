@@ -21,7 +21,8 @@ Future<void> showDrugCard(
 );
 
 /// Native drug card (spec 4.7): class, forms, strengths, ingredients, the
-/// approved renal reference with its source, and the patient's eGFR and
+/// kidney words of its label or a reviewer with their source (left out while
+/// there are none), and the patient's eGFR and
 /// CrCl. Reference only, never a verdict.
 class DrugCardView extends StatefulWidget {
   const DrugCardView({super.key, required this.load, this.openLink});
@@ -166,7 +167,9 @@ class _Body extends StatelessWidget {
             icon: Icons.info_outline_rounded,
           ),
           const SizedBox(height: 14),
-          if (card.egfr != null || card.crcl != null) ...[
+          if (card.egfr != null ||
+              card.crcl != null ||
+              card.kidneyNote != null) ...[
             Text(
               context.tr("This patient's numbers"),
               style: type.label.copyWith(
@@ -202,22 +205,50 @@ class _Body extends StatelessWidget {
                         .replaceAll('{kg}', '${card.crcl!.weightKg}'),
                 ].join(' · '),
               ),
-            const SizedBox(height: 14),
+            for (final note in [?card.kidneyNote, ?card.doseNote])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: NLNotice(
+                  text: note,
+                  kind: NLNoticeKind.warning,
+                  icon: Icons.warning_amber_rounded,
+                ),
+              ),
+            const SizedBox(height: 6),
           ],
-          Text(
-            context.tr('Kidney dosing reference'),
-            style: type.label.copyWith(
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
-          const SizedBox(height: 6),
           if (reference != null) ...[
+            Text(
+              context.tr('Kidney dosing reference'),
+              style: type.label.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.text,
+              ),
+            ),
+            const SizedBox(height: 6),
             NLOwnText(
               reference,
               key: const ValueKey('drug-card-reference'),
               style: type.small.copyWith(color: c.text),
             ),
+            if (card.referenceSource case final source?) ...[
+              const SizedBox(height: 6),
+              NLOwnText(
+                source,
+                key: const ValueKey('drug-card-label'),
+                style: type.small.copyWith(fontSize: 12, color: c.muted),
+              ),
+            ],
+            if (card.referenceNote case final note?) ...[
+              const SizedBox(height: 6),
+              Text(
+                note,
+                key: const ValueKey('drug-card-not-reviewed'),
+                style: type.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.warning,
+                ),
+              ),
+            ],
             if (card.referenceUrl != null) ...[
               const SizedBox(height: 6),
               Align(
@@ -230,13 +261,8 @@ class _Body extends StatelessWidget {
                 ),
               ),
             ],
-          ] else
-            Text(
-              context.tr('No approved reference yet.'),
-              key: const ValueKey('drug-card-no-reference'),
-              style: type.small.copyWith(color: c.muted),
-            ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
+          ],
           if (g.ingredients.isNotEmpty && card.shows('ingredients'))
             line(context.tr('Ingredients'), g.ingredients.join(', ')),
           if (card.forms.isNotEmpty && card.shows('form'))

@@ -3,6 +3,8 @@
 // `/drugs/generics/{id}`). Read leniently: a field the admin hides is
 // simply absent.
 
+import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
+
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
 String? _str(dynamic v) {
@@ -103,8 +105,6 @@ class Medication {
   final DateTime? endDate;
   final bool ongoing;
 
-  /// Not taken any more, on a day nobody knows; [endDate] stays empty.
-  final bool stoppedUndated;
   final String? indicationCode;
 
   /// What [indicationCode] stands for.
@@ -117,6 +117,9 @@ class Medication {
 
   /// `patient_classification_id`; null at patient level.
   final String? episodeId;
+
+  /// Not taken any more, and nobody knows since when.
+  final bool stoppedUndated;
 
   /// Still taken, as the server counts it: one that ends today is stopped, one
   /// that ends later is not yet.
@@ -212,9 +215,13 @@ class MedicationList {
     this.items, {
     this.removed = const [],
     this.canRemove = false,
+    this.alerts = const [],
   });
 
   final List<Medication> items;
+
+  /// What the rules say about medicines of this list, by their ids.
+  final List<ReviewWarning> alerts;
 
   /// Newest first.
   final List<RemovedMedicine> removed;
@@ -229,6 +236,10 @@ class MedicationList {
       RemovedMedicine.fromJson,
     ),
     canRemove: body is Map && body['can_remove'] == true,
+    alerts: _list(
+      body is Map ? body['alerts'] : null,
+      ReviewWarning.fromJson,
+    ),
   );
 }
 
@@ -271,6 +282,7 @@ class MedicationDraft {
     this.adherence,
     this.episodeId,
     this.addAnyway = false,
+    this.stoppedUndated = false,
   });
 
   final MedicationSetting setting;
@@ -295,6 +307,7 @@ class MedicationDraft {
 
   /// The doctor was told that it is in the list already.
   final bool addAnyway;
+  final bool stoppedUndated;
 
   factory MedicationDraft.of(Medication m) => MedicationDraft(
     setting: m.setting,
@@ -314,6 +327,7 @@ class MedicationDraft {
     indicationText: m.indicationText,
     adherence: m.adherence,
     episodeId: m.episodeId,
+    stoppedUndated: m.stoppedUndated,
   );
 
   Map<String, dynamic> toJson() => {
@@ -330,11 +344,24 @@ class MedicationDraft {
     'start_date': startDate == null ? null : _day(startDate!),
     'end_date': ongoing || endDate == null ? null : _day(endDate!),
     'ongoing': ongoing,
+    'stopped_undated':
+        stoppedUndated && !ongoing && endDate == null,
     'indication_icd10': indicationCode,
     'indication_text': indicationText,
     'adherence': adherence,
     'patient_classification_id': episodeId,
     if (addAnyway) 'add_anyway': true,
+  };
+
+  /// What `…/medications/check` reads.
+  Map<String, dynamic> toCheckJson({String? medicationId}) => {
+    'medication_id': ?medicationId,
+    'name_text': name,
+    'drug_id': ?drugId,
+    'generic_id': ?genericId,
+    'form': ?form,
+    'route': ?route,
+    'start_date': ?(startDate == null ? null : _day(startDate!)),
   };
 }
 
@@ -343,11 +370,15 @@ class MedicationOption {
     required this.value,
     required this.label,
     this.labelAr,
+    this.registry,
   });
 
   final String value;
   final String label;
   final String? labelAr;
+
+  /// Offered only while this registry (`hd`) is open.
+  final String? registry;
 
   String labelFor(String lang) =>
       lang == 'ar' && labelAr != null ? labelAr! : label;
@@ -361,6 +392,7 @@ class MedicationOption {
       value: value,
       label: _str(raw['label_en']) ?? _str(raw['label']) ?? value,
       labelAr: _str(raw['label_ar']),
+      registry: _str(raw['registry']),
     );
   }
 }
@@ -407,6 +439,22 @@ class MedicationOptions {
 
   List<MedicationOption> get routes => of('routes');
   List<MedicationOption> get frequencies => of('frequencies');
+
+  /// The frequency that ends on the day it starts.
+  static const singleDose = 'single_dose';
+
+  /// The frequencies that fit a patient with these open [registries], and the
+  /// one chosen before.
+  List<MedicationOption> frequenciesFor(
+    Set<String> registries, {
+    String? chosen,
+  }) => [
+    for (final o in frequencies)
+      if (o.registry == null ||
+          registries.contains(o.registry) ||
+          o.value == chosen)
+        o,
+  ];
   List<MedicationOption> get forms => of('forms');
   List<MedicationOption> get doseUnits => of('dose_units');
   List<MedicationOption> get adherence => of('adherence');
@@ -666,6 +714,11 @@ class DrugCardData {
     this.referenceEn,
     this.referenceAr,
     this.referenceUrl,
+    this.referenceQuote,
+    this.referenceSource,
+    this.referenceNote,
+    this.kidneyNote,
+    this.doseNote,
     this.egfr,
     this.crcl,
     this.visibleFields,
@@ -678,6 +731,19 @@ class DrugCardData {
   final String? referenceEn;
   final String? referenceAr;
   final String? referenceUrl;
+
+  /// The label's own words, and the line that names the label.
+  final String? referenceQuote;
+  final String? referenceSource;
+
+  /// "Quoted from the official label. Not reviewed by a doctor yet."
+  final String? referenceNote;
+
+  /// Why the eGFR can't be trusted, or isn't there (AKI, pregnancy).
+  final String? kidneyNote;
+
+  /// Doses are not to be worked out from a changing creatinine.
+  final String? doseNote;
   final DrugPatientValue? egfr;
   final DrugPatientValue? crcl;
 
@@ -686,8 +752,10 @@ class DrugCardData {
 
   bool get hasReference => referenceEn != null || referenceAr != null;
 
-  String? referenceFor(String lang) =>
-      lang == 'ar' ? referenceAr ?? referenceEn : referenceEn ?? referenceAr;
+  String? referenceFor(String lang) {
+    final en = referenceQuote ?? referenceEn;
+    return lang == 'ar' ? referenceAr ?? en : en ?? referenceAr;
+  }
 
   bool shows(String field) => visibleFields?.contains(field) ?? true;
 
@@ -709,6 +777,11 @@ class DrugCardData {
       referenceEn: ref is Map ? _str(ref['text_en']) : null,
       referenceAr: ref is Map ? _str(ref['text_ar']) : null,
       referenceUrl: ref is Map ? _str(ref['url']) : null,
+      referenceQuote: ref is Map ? _str(ref['quote']) : null,
+      referenceSource: ref is Map ? _str(ref['source']) : null,
+      referenceNote: ref is Map ? _str(ref['note']) : null,
+      kidneyNote: patient is Map ? _str(patient['note']) : null,
+      doseNote: patient is Map ? _str(patient['dose_note']) : null,
       egfr: patient is Map ? DrugPatientValue.fromJson(patient['egfr']) : null,
       crcl: patient is Map
           ? DrugPatientValue.fromJson(patient['crcl_cg'])

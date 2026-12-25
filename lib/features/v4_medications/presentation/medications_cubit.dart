@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../v4_completeness/domain/completeness.dart' show ReviewWarning;
 import '../data/medications_api.dart';
 import '../domain/medication_models.dart';
 
@@ -17,6 +18,7 @@ class MedicationsState {
     this.failed = false,
     this.filter = MedicationsFilter.all,
     this.busy = false,
+    this.alerts = const [],
   });
 
   final List<Medication> items;
@@ -33,6 +35,15 @@ class MedicationsState {
 
   /// A save, stop or delete is on its way.
   final bool busy;
+
+  /// What the rules say about medicines of the list, worst first.
+  final List<ReviewWarning> alerts;
+
+  /// The ones that name the medicine [m].
+  List<ReviewWarning> alertsOf(Medication m) => [
+    for (final a in alerts)
+      if (a.medicineIds.contains(int.tryParse(m.id))) a,
+  ];
 
   /// The discharge medicines in use, whatever the filter shows: what a
   /// template is made of.
@@ -66,6 +77,7 @@ class MedicationsState {
     bool? failed,
     MedicationsFilter? filter,
     bool? busy,
+    List<ReviewWarning>? alerts,
   }) => MedicationsState(
     items: items ?? this.items,
     removed: removed ?? this.removed,
@@ -75,6 +87,7 @@ class MedicationsState {
     failed: failed ?? this.failed,
     filter: filter ?? this.filter,
     busy: busy ?? this.busy,
+    alerts: alerts ?? this.alerts,
   );
 }
 
@@ -111,6 +124,7 @@ class MedicationsCubit extends Cubit<MedicationsState> {
     items: list.items,
     removed: list.removed,
     canRemove: list.canRemove,
+    alerts: list.alerts,
   );
 
   void setFilter(MedicationsFilter f) => emit(state.copyWith(filter: f));
@@ -127,7 +141,7 @@ class MedicationsCubit extends Cubit<MedicationsState> {
         'setting': draft.setting.value,
         'source': source,
       });
-      if (saved == null) await _reload();
+      saved == null ? await _reload() : unawaited(_readAlerts());
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false));
       rethrow;
@@ -139,12 +153,17 @@ class MedicationsCubit extends Cubit<MedicationsState> {
       _update(id, draft.toJson()..remove('patient_classification_id'));
 
   /// Stop with a date (default today) and a reason from the options.
-  Future<void> stop(String id, DateTime date, String? reason) async {
+  /// A null [date] is one that nobody knows.
+  Future<void> stop(String id, DateTime? date, String? reason) async {
     await _update(id, {
-      'end_date':
-          '${date.year.toString().padLeft(4, '0')}-'
-          '${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}',
+      if (date == null) ...{
+        'end_date': null,
+        'stopped_undated': true,
+      } else
+        'end_date':
+            '${date.year.toString().padLeft(4, '0')}-'
+            '${date.month.toString().padLeft(2, '0')}-'
+            '${date.day.toString().padLeft(2, '0')}',
       'stop_reason': reason,
       'ongoing': false,
     });
@@ -192,6 +211,7 @@ class MedicationsCubit extends Cubit<MedicationsState> {
           'setting': to.value,
           'count': copied.added.length,
         });
+        unawaited(_readAlerts());
       }
       return copied;
     } catch (_) {
@@ -216,9 +236,20 @@ class MedicationsCubit extends Cubit<MedicationsState> {
           busy: false,
         ),
       );
+      unawaited(_readAlerts());
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false));
       rethrow;
+    }
+  }
+
+  /// The alerts after a change; the medicines on the screen stay as they are.
+  Future<void> _readAlerts() async {
+    try {
+      final list = await _api.medications(patientId);
+      if (!isClosed) emit(state.copyWith(alerts: list.alerts));
+    } catch (_) {
+      // Keep what is shown.
     }
   }
 
