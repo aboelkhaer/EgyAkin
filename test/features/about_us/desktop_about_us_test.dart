@@ -34,10 +34,9 @@ void main() {
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
 
-  testWidgets('links and developer emails open', (tester) async {
+  testWidgets('links open and no private address is shown', (tester) async {
     final opened = await _pump(tester);
     for (final key in [
-      'about-dev-1',
       'about-privacy',
       'about-email',
       'about-website',
@@ -45,9 +44,10 @@ void main() {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       await tester.tap(find.byKey(ValueKey(key)));
     }
+    expect(find.byKey(const ValueKey('about-dev-1')), findsNothing);
+    expect(find.textContaining('@gmail.com'), findsNothing);
     expect(opened, [
-      'mailto:mohamedco215@gmail.com',
-      'https://egyakin.com/policy',
+      'https://egyakin.com/policy?utm_source=egyakin_app',
       'mailto:${AppStrings.contactUsSupportEmail}',
       AppStrings.contactUsWebsiteUrl,
     ]);

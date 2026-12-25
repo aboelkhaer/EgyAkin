@@ -207,9 +207,9 @@ void main() {
     await tapKey(tester, 'profile-more');
     await tester.tap(byKey('profile-menu-share'));
     await tester.pumpAndSettle();
+    // The older page is for administrators only.
     await tapKey(tester, 'profile-more');
-    await tester.tap(byKey('profile-menu-details'));
-    await tester.pumpAndSettle();
+    expect(byKey('profile-menu-details'), findsNothing);
     expect(links.calls, [
       'photo',
       'chat 71',
@@ -222,7 +222,6 @@ void main() {
       'post 310',
       'posts',
       'share https://egyakin.com/doctors/mona-fathy',
-      'doctor 71 details',
     ]);
   });
 

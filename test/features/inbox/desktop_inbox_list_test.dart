@@ -130,11 +130,11 @@ void main() {
       ),
     );
     await _pump(tester, list());
-    expect(find.text('No Data'), findsOneWidget);
+    expect(find.text(AppStrings.noMessages), findsOneWidget);
     expect(find.textContaining('Archived'), findsNothing);
 
     await _pump(tester, list(loading: true));
-    expect(find.text('No Data'), findsNothing);
+    expect(find.text(AppStrings.noMessages), findsNothing);
 
     var retried = false;
     await _pump(

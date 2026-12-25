@@ -110,8 +110,9 @@ void main() {
     expect(find.byKey(const ValueKey('doctor-message')), findsOneWidget);
     expect(find.byKey(const ValueKey('doctor-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('doctor-edit')), findsNothing);
-    // Patients, score, saved posts and posts for a verified doctor.
-    expect(find.byKey(const ValueKey('doctor-metric-3')), findsOneWidget);
+    // Patients, score and posts; what someone saved is theirs alone.
+    expect(find.byKey(const ValueKey('doctor-metric-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('doctor-metric-3')), findsNothing);
     expect(find.text('128'), findsOneWidget);
     expect(find.text(AppStrings.information), findsOneWidget);
     expect(find.text(AppStrings.achievements), findsOneWidget);
@@ -124,8 +125,8 @@ void main() {
     await _pump(tester, doctorId: '42', patientCount: null);
     expect(find.text(AppStrings.patients), findsNothing);
     expect(find.text('92'), findsOneWidget);
-    expect(find.byKey(const ValueKey('doctor-metric-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('doctor-metric-3')), findsNothing);
+    expect(find.byKey(const ValueKey('doctor-metric-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('doctor-metric-2')), findsNothing);
   }, variant: _widths);
 
   testWidgets('own profile shows Edit instead of Message', (tester) async {

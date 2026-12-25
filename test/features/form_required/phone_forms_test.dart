@@ -154,19 +154,19 @@ void main() {
       find.byKey(const ValueKey('group-submit'), skipOffstage: false),
     );
 
-    testWidgets('a new one needs a title and both pictures', (tester) async {
+    testWidgets('a new one needs a title, the pictures can wait', (
+      tester,
+    ) async {
       await pump(tester);
       expect(submit(tester).onPressed, isNull);
       expect(
-        find.text('Still needed: Title, Cover image, Group image'),
+        find.text('Still needed: Title'),
         findsOneWidget,
       );
       await tester.enterText(find.byType(EditableText).first, 'AKI team');
       await tester.pump();
-      expect(
-        find.text('Still needed: Cover image, Group image'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Still needed'), findsNothing);
+      expect(submit(tester).onPressed, isNotNull);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 1));
     }, variant: _directions);

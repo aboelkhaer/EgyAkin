@@ -118,6 +118,12 @@ void main() {
     expect(find.byKey(const ValueKey('poll-submit')), findsNothing);
     expect(find.text('Which diuretic?'), findsOneWidget);
     expect(find.text('Choice 2'), findsOneWidget);
-    expect(find.byKey(const ValueKey('composer-gallery')), findsNothing);
+    // The photo button stays in its place, switched off.
+    expect(
+      tester
+          .widget<AppButton>(find.byKey(const ValueKey('composer-gallery')))
+          .onPressed,
+      isNull,
+    );
   }, variant: _widths);
 }

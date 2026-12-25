@@ -125,7 +125,7 @@ class DesktopGroupMembers extends StatelessWidget {
     final columns = [
       AppTableColumn(context.tr(AppStrings.doctorLabel), minWidth: 200),
       AppTableColumn(context.tr(AppStrings.roleLabel), width: 130),
-      const AppTableColumn('', width: 240, alignEnd: true),
+      const AppTableColumn('', width: 290, alignEnd: true),
     ];
     Widget sectionLabel(String label, int count) => Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),

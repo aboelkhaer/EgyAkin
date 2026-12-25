@@ -142,7 +142,7 @@ void main() {
       ),
       providers: [BlocProvider<AllDoctorPostsCubit>.value(value: cubit)],
     );
-    expect(find.text('Dr. Sara ${AppStrings.posts}'), findsWidgets);
+    expect(find.text('Posts by \u2068Dr. Sara\u2069'), findsWidgets);
     expect(find.text(AppStrings.thisDoctorHasntPostedYet), findsOneWidget);
     expectSide();
   }, variant: desktopWidths);

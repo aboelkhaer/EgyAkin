@@ -120,7 +120,7 @@ void main() {
     expect(api.sent, isEmpty);
 
     await tap(tester, _box);
-    expect(find.textContaining('Still needed'), findsNothing);
+    expect(find.textContaining('Still needed').hitTestable(), findsNothing);
     await tap(tester, _button);
     expect(api.sent, [('secret', null)]);
     expect(left, [true]);

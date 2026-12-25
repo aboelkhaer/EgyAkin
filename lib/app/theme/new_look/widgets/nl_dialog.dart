@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
 import 'nl_buttons.dart';
+import 'nl_required.dart';
 
 enum NLDialogTone { danger, warning, info, success, neutral }
 
@@ -135,6 +136,11 @@ class NLDialog extends StatelessWidget {
                     ],
                     if (primaryLabel != null) ...[
                       const SizedBox(height: 24),
+                      if (primaryLeading != null && !primaryLoading)
+                        NLMissingLine(
+                          missing,
+                          padding: const EdgeInsets.only(bottom: 8),
+                        ),
                       primaryLeading == null
                           ? NLPrimaryButton(
                               key: primaryKey,
@@ -152,7 +158,7 @@ class NLDialog extends StatelessWidget {
                               icon: primaryLeading!,
                               loading: primaryLoading,
                               destructive: primaryDestructive,
-                              onPressed: onPrimary,
+                              onPressed: missing.isEmpty ? onPrimary : null,
                             ),
                     ],
                     if (secondaryLabel != null) ...[
@@ -199,6 +205,8 @@ class _LeadingPrimary extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final off = onPressed == null && !loading;
+    final ink = off ? c.muted : c.onPrimary;
     return Semantics(
       button: true,
       enabled: onPressed != null && !loading,
@@ -213,8 +221,12 @@ class _LeadingPrimary extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Ink(
             decoration: BoxDecoration(
-              color: destructive ? c.destructive : null,
-              gradient: destructive ? null : c.primaryGradient,
+              color: off
+                  ? c.segmentTrack
+                  : destructive
+                  ? c.destructive
+                  : null,
+              gradient: off || destructive ? null : c.primaryGradient,
             ),
             child: InkWell(
             onTap: loading ? null : onPressed,
@@ -232,14 +244,14 @@ class _LeadingPrimary extends StatelessWidget {
                     ),
                   )
                 else
-                  Icon(icon, size: 20, color: c.onPrimary),
+                  Icon(icon, size: 20, color: ink),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: type.button.copyWith(color: c.onPrimary),
+                    style: type.button.copyWith(color: ink),
                   ),
                 ),
               ],
