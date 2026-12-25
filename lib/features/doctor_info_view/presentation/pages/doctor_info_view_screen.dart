@@ -1149,23 +1149,25 @@ class _MetricsRail extends StatelessWidget {
                 );
               },
             ),
-          _MetricItem(
-            icon: Icons.bookmark_rounded,
-            accent: const Color(0xFF3B78E0),
-            value: doctorInfo?.savedPostsCount?.toString() ?? '0',
-            label: context.tr(AppStrings.savedPosts),
-            onTap: () {
-              navigatorKey.currentState?.pushNamed(
-                AppRoutes.savedPosts,
-                arguments: AppRoutesArgs.savedPostsRouteArgs(
-                  currentDoctorModel: currentDoctorModel,
-                  homeDataModel: homeDataModel,
-                  doctorId: doctorId,
-                  doctorName: doctorNameValue,
-                ),
-              );
-            },
-          ),
+          // What a doctor saved is theirs alone.
+          if (doctorId == currentDoctorModel.id?.toString())
+            _MetricItem(
+              icon: Icons.bookmark_rounded,
+              accent: const Color(0xFF3B78E0),
+              value: doctorInfo?.savedPostsCount?.toString() ?? '0',
+              label: context.tr(AppStrings.savedPosts),
+              onTap: () {
+                navigatorKey.currentState?.pushNamed(
+                  AppRoutes.savedPosts,
+                  arguments: AppRoutesArgs.savedPostsRouteArgs(
+                    currentDoctorModel: currentDoctorModel,
+                    homeDataModel: homeDataModel,
+                    doctorId: doctorId,
+                    doctorName: doctorNameValue,
+                  ),
+                );
+              },
+            ),
           _MetricItem(
             icon: Icons.dynamic_feed_rounded,
             accent: const Color(0xFF2E8F5A),

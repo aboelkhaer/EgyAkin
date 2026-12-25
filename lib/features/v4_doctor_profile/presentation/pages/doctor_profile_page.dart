@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:egy_akin/app/constants/app_strings.dart';
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -281,20 +283,26 @@ class _ProfileScreenState extends State<_ProfileScreen> {
             p.withFollow(result.follow, followers: result.followers),
           ),
         ),
-      NLSecondaryButton(
-        key: const ValueKey('profile-message'),
-        label: context.tr('Send a message'),
-        height: NewLookMetrics.denseButtonHeight,
-        fontSize: 15,
-        onPressed: () => _links.openChat(p),
-      ),
+      if (follow?.canMessage ?? true)
+        NLSecondaryButton(
+          key: const ValueKey('profile-message'),
+          label: context.tr('Send a message'),
+          leading: _buttonIcon(context, Icons.chat_bubble_outline_rounded),
+          height: NewLookMetrics.denseButtonHeight,
+          fontSize: 15,
+          onPressed: () => _links.openChat(p),
+        ),
     ];
   }
+
+  Widget _buttonIcon(BuildContext context, IconData icon) =>
+      Icon(icon, size: 18, color: context.nl.text);
 
   List<Widget> _myButtons(BuildContext context, DoctorProfile p) => [
     NLPrimaryButton(
       key: const ValueKey('profile-visibility'),
       label: context.tr('Privacy'),
+      icon: Icons.visibility_outlined,
       arrow: false,
       height: NewLookMetrics.denseButtonHeight,
       fontSize: 15,
@@ -303,6 +311,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     NLSecondaryButton(
       key: const ValueKey('profile-account'),
       label: context.tr('Account'),
+      leading: _buttonIcon(context, Icons.manage_accounts_outlined),
       height: NewLookMetrics.denseButtonHeight,
       fontSize: 15,
       onPressed: _editAccount,
@@ -311,6 +320,16 @@ class _ProfileScreenState extends State<_ProfileScreen> {
 
   List<ProfileMenuAction> _menu(BuildContext context, DoctorProfile p) {
     final url = p.publicUrl;
+    final reviews =
+        !p.isMe &&
+        PermissionHelper.canPermission(AppPermissions.viewAdminSideInProfiles);
+    void moderate(String choice) => unawaited(
+      onModerationSelected(
+        context,
+        choice,
+        ModerationTarget.ofDoctor(p.id, p.header.fullName),
+      ),
+    );
     return [
       if (url != null)
         ProfileMenuAction(
@@ -319,7 +338,8 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           label: context.tr('Share profile'),
           onTap: () => unawaited(_links.share(url)),
         ),
-      if (!p.isMe)
+      // The card review is only on the older page, and only for administrators.
+      if (reviews)
         ProfileMenuAction(
           key: 'details',
           icon: Icons.badge_outlined,
@@ -331,13 +351,14 @@ class _ProfileScreenState extends State<_ProfileScreen> {
           key: 'report',
           icon: Icons.flag_outlined,
           label: context.tr(AppStrings.reportDoctor),
-          onTap: () => unawaited(
-            onModerationSelected(
-              context,
-              kReportMenuValue,
-              ModerationTarget.ofDoctor(p.id, p.header.fullName),
-            ),
-          ),
+          onTap: () => moderate(kReportMenuValue),
+        ),
+      if (!p.isMe)
+        ProfileMenuAction(
+          key: 'block',
+          icon: Icons.block_rounded,
+          label: context.tr(AppStrings.block),
+          onTap: () => moderate(kBlockMenuValue),
         ),
     ];
   }

@@ -425,10 +425,14 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                   );
   }
 
+  String _title(BuildContext context) => context
+      .tr('Posts by {name}')
+      .replaceAll('{name}', '\u2068${widget.doctorName}\u2069');
+
   Widget _buildDesktop(AllDoctorPostsCubit cubit, bool isDark) {
     return Scaffold(
       body: DesktopPostsPage(
-        title: '${widget.doctorName} ${context.tr(AppStrings.posts)}',
+        title: _title(context),
         homeDataModel: widget.homeDataModel,
         currentDoctorModel: widget.currentDoctorModel,
         posts: _buildPosts(cubit, isDark),
@@ -462,8 +466,7 @@ class _AllDoctorPostsScreenState extends State<AllDoctorPostsScreen> {
                   scaffold: scaffold,
                   primary: primary,
                   titleColor: titleColor,
-                  title:
-                      '${widget.doctorName} ${context.tr(AppStrings.posts)}',
+                  title: _title(context),
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(

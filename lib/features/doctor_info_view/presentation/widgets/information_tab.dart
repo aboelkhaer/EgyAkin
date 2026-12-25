@@ -138,6 +138,20 @@ class InformationTab extends StatelessWidget {
     );
   }
 
+  static IconData _iconFor(String key) => switch (key) {
+    'specialty' => Icons.medical_services_outlined,
+    'job' => Icons.work_outline_rounded,
+    'workingplace' || 'center_id' => Icons.apartment_rounded,
+    'highestdegree' => Icons.school_outlined,
+    'email' => Icons.mail_outline_rounded,
+    'phone' => Icons.phone_outlined,
+    'age' || 'birth_date' => Icons.cake_outlined,
+    'gender' => Icons.person_outline_rounded,
+    'registration_number' => Icons.badge_outlined,
+    'governorate' || 'country' => Icons.place_outlined,
+    _ => Icons.info_outline_rounded,
+  };
+
   List<_InfoRowData> _rowsFromProfileFields(
     BuildContext context,
     List<RegistrationFieldModel> fields,
@@ -153,17 +167,6 @@ class InformationTab extends StatelessWidget {
       Color(0xFFD23A4E),
       Color(0xFF6A6470),
     ];
-    const icons = <IconData>[
-      Icons.work_outline_rounded,
-      Icons.apartment_rounded,
-      Icons.biotech_outlined,
-      Icons.school_outlined,
-      Icons.mail_outline_rounded,
-      Icons.phone_outlined,
-      Icons.badge_outlined,
-      Icons.info_outline_rounded,
-    ];
-
     final rows = <_InfoRowData>[];
     var i = 0;
     for (final field in fields) {
@@ -205,7 +208,7 @@ class InformationTab extends StatelessWidget {
 
       rows.add(
         _InfoRowData(
-          icon: icons[i % icons.length],
+          icon: _iconFor(key),
           accent: accents[i % accents.length],
           label: field.labelFor(lang),
           value: display,

@@ -437,11 +437,15 @@ class FollowState {
     this.isFollowing = false,
     this.followsMe = false,
     this.canFollow = true,
+    this.canMessage = true,
   });
 
   final bool isFollowing;
   final bool followsMe;
   final bool canFollow;
+
+  /// False when this doctor takes messages only from the people they chose.
+  final bool canMessage;
 
   /// An existing follow can always be undone.
   bool get showsButton => canFollow || isFollowing;
@@ -450,6 +454,7 @@ class FollowState {
     isFollowing: value,
     followsMe: followsMe,
     canFollow: canFollow,
+    canMessage: canMessage,
   );
 
   static FollowState? fromJson(dynamic raw) => raw is Map
@@ -457,6 +462,7 @@ class FollowState {
           isFollowing: raw['is_following'] == true,
           followsMe: raw['follows_me'] == true,
           canFollow: raw['can_follow'] != false,
+          canMessage: raw['can_message'] != false,
         )
       : null;
 }

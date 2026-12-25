@@ -93,6 +93,7 @@ class _FollowButtonState extends State<FollowButton> {
       return NLPrimaryButton(
         key: const ValueKey('follow-button'),
         label: context.tr('Follow'),
+        icon: Icons.person_add_alt_1_outlined,
         arrow: false,
         height: NewLookMetrics.denseButtonHeight,
         fontSize: widget.dense ? 14 : 15,
