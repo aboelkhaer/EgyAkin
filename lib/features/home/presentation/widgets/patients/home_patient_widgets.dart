@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
@@ -418,9 +419,10 @@ class HomePatientCard extends StatelessWidget {
                                   Text(
                                     [
                                       if (patient.age != null)
-                                        context
-                                            .tr('{n} y')
-                                            .replaceAll('{n}', _formatCompactNum(patient.age!)),
+                                        patient.age! % 1 == 0
+                                            ? context.trCount('{n} y', patient.age!.toInt())
+                                            // An age such as 0.5 has no word of its own.
+                                            : context.tr('{n} years').replaceAll('{n}', _formatCompactNum(patient.age!)),
                                       if (patient.id != null) '#${patient.id}',
                                       if (hospital.isNotEmpty) hospital,
                                     ].join(' · '),

@@ -177,7 +177,8 @@ class _SpssExportSheetState extends State<SpssExportSheet> {
               Row(
                 children: [
                   // A computer has no list of apps to share with.
-                  if (!context.isWideWindow) ...[                  Expanded(
+                  if (!context.isWideWindow) ...[
+                    Expanded(
                     child: NLSecondaryButton(
                       key: const ValueKey('spss-share'),
                       label: context.tr('Share'),

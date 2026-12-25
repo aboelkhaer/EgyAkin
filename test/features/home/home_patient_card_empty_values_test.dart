@@ -76,8 +76,9 @@ void main() {
     );
     await pump('5');
     expect(find.text('Shared by Mona Samir'), findsOneWidget);
+    // The doctor's own case says nothing about its doctor.
     await pump('9');
-    expect(find.text('Mona Samir'), findsOneWidget);
+    expect(find.textContaining('Mona Samir'), findsNothing);
     await pump(null);
     expect(find.text('Mona Samir'), findsOneWidget);
   }, variant: desktopWidths);

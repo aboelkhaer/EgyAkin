@@ -107,8 +107,13 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
     emit(const ResetPasswordState.initial());
   }
 
+  /// The fourth digit and the button can both ask; one question is enough.
+  bool _verifying = false;
+
   verifyOTP() async {
-    if (secondStepFormKey.currentState!.validate()) {
+    if (_verifying) return;
+    if (secondStepFormKey.currentState?.validate() ?? false) {
+      _verifying = true;
       // Pause timer during verification to prevent it from overriding loading state
       if (_timer?.isActive == true) {
         _timer?.cancel();
@@ -122,6 +127,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
           otp: '$pin1$pin2$pin3$pin4',
         ),
       );
+      _verifying = false;
       result.fold(
         (l) {
           // If verification fails, restart the timer with current countdown
@@ -141,7 +147,8 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
   }
 
   changePassword(context) async {
-    if (thirdStepFormKey.currentState!.validate()) {
+    // A press can fall on the button before the page has its boxes.
+    if (thirdStepFormKey.currentState?.validate() ?? false) {
       emit(const ResetPasswordState.loading());
 
       final result = await _changePasswordForResetPasswordUsecase.execute(

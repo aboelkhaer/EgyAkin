@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
@@ -646,12 +647,18 @@ void main() {
         'dates': 'relative',
       });
       expect(events['spss_export_built'], {'cases': 214, 'variables': 312});
-      expect(find.text('Ready: 214 cases, 312 variables'), findsOneWidget);
+      expect(find.text('Ready: 214 patients, 312 columns'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('spss-share')));
+      // Sharing is for phones; a computer downloads the file.
+      final share = find.byKey(const ValueKey('spss-share'));
+      final wide = tester
+          .element(find.byType(SpssExportSheet))
+          .isWideWindow;
+      expect(share, wide ? findsNothing : findsOneWidget);
+      if (!wide) await tester.tap(share);
       await tester.tap(find.byKey(const ValueKey('spss-open')));
       await tester.pumpAndSettle();
-      expect(shared.single, contains('me-214.zip'));
+      expect(shared, wide ? isEmpty : [contains('me-214.zip')]);
       expect(opened.single, contains('me-214.zip'));
     }, variant: desktopWidths);
 

@@ -129,25 +129,6 @@ class _NotificationScreenState extends State<NotificationScreen>
             backgroundColor: canvas,
             body: Stack(
               children: [
-                Positioned(
-                  top: -90.h,
-                  right: -50.w,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 220.w,
-                      height: 220.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            accent.withOpacity(isDark ? 0.28 : 0.16),
-                            accent.withOpacity(0),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
                 Column(
                   children: [
                     FadeInDown(
@@ -465,24 +446,7 @@ class _NotificationHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF8E0E23),
-                  const Color(0xFF342E31),
-                  canvas,
-                ]
-              : [
-                  accent.withOpacity(0.28),
-                  accent.withOpacity(0.14),
-                  canvas,
-                ],
-          stops: const [0.0, 0.55, 1.0],
-        ),
-      ),
+      color: canvas,
       child: SafeArea(
         bottom: false,
         child: Padding(

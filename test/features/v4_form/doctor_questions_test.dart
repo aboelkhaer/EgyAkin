@@ -674,13 +674,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('phone: one column, no icons', (tester) async {
+    testWidgets('phone: one column, and only the small button for other answers', (tester) async {
       await open(tester, const Size(390, 1400));
       expect(
         tester.getTopLeft(_key('v4-question-105')).dy,
         greaterThan(tester.getTopLeft(_key('v4-question-71')).dy),
       );
-      expect(find.byType(QuestionIconButton), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is QuestionIconButton && w.icon != Icons.more_horiz_rounded,
+        ),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
     });
 

@@ -165,8 +165,7 @@ void main() {
       await tester.enterText(boxes.at(i), '​${i + 1}');
       await tester.pump();
     }
-    await tester.tap(find.byKey(const ValueKey('nl-reset-button')));
-    await tester.pump();
+    // The fourth digit goes on by itself.
     await tester.pump(const Duration(milliseconds: 400));
     expect(verify.otps, ['1234']);
     expect(find.text(AppStrings.nlStep3Of3Password), findsOneWidget);

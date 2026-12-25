@@ -343,9 +343,11 @@ void main() {
         isDestructive: true,
       ),
     );
-    final ink = tester.widget<Ink>(find.descendant(
-        of: find.byType(NLPrimaryButton), matching: find.byType(Ink)));
-    final nl = tester.element(find.byType(NLPrimaryButton)).nl;
+    final delete = find.byIcon(Icons.delete_outline_rounded);
+    expect(delete, findsOneWidget);
+    final ink = tester.widget<Ink>(
+        find.ancestor(of: delete, matching: find.byType(Ink)).first);
+    final nl = tester.element(delete).nl;
     final box = ink.decoration! as BoxDecoration;
     expect(box.color, nl.destructive);
     expect(box.gradient, isNull);

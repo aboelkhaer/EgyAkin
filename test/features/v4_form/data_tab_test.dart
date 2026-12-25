@@ -278,7 +278,8 @@ void main() {
         ),
       ],
     );
-    expect(find.text('Missing (0)'), findsOneWidget);
+    // A filter that would show nothing is not offered.
+    expect(find.textContaining('Missing ('), findsNothing);
     cubit.showEpisode('7');
     await tester.pumpAndSettle();
     expect(find.text('1 left empty'), findsOneWidget);
@@ -499,11 +500,9 @@ void main() {
     expect(find.byKey(const ValueKey('old-answers-1')), findsOneWidget);
     expect(find.text('Smoking before 2020'), findsOneWidget);
     expect(find.byKey(const ValueKey('other-answer-331')), findsNothing);
-    final option = find.byKey(const ValueKey('option-331-No'));
-    await tester.ensureVisible(option);
-    await tester.pumpAndSettle();
-    await tester.tap(option);
-    await tester.pumpAndSettle();
+    // The answer is a line of text: there is nothing to press.
+    expect(find.byKey(const ValueKey('option-331-No')), findsNothing);
+    expect(find.byKey(const ValueKey('read-only-331')), findsOneWidget);
     expect(cubit.state.drafts['7'] ?? const {}, isEmpty);
 
     final section = cubit.state.formOf('7')!.sections.first;

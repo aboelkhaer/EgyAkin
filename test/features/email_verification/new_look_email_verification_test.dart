@@ -100,7 +100,7 @@ void main() {
             await tester.enterText(boxes.at(i), '\u200b${i + 1}');
             await tester.pump();
           }
-          await tester.tap(confirm);
+          // The fourth digit confirms by itself.
           expect(cubit.confirms, 1);
           expect(tester.takeException(), isNull);
         },

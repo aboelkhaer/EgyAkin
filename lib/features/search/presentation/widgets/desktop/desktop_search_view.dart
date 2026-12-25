@@ -525,16 +525,26 @@ class _PatientRow extends StatelessWidget {
                   child: CaseStatusPill(sections: patient.sections),
                 ),
               ),
-              AppLink(
-                label: context.tr(AppStrings.outcome),
-                icon: Icons.assignment_turned_in_outlined,
-                onTap: onOutcome,
-              ),
-              const SizedBox(width: 14),
-              AppLink(
-                label: context.tr(AppStrings.addComment),
-                icon: Icons.add_comment_outlined,
-                onTap: onAddComment,
+              // One under the other where the row has no room for both.
+              Flex(
+                direction: MediaQuery.sizeOf(context).width < 760
+                    ? Axis.vertical
+                    : Axis.horizontal,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  AppLink(
+                    label: context.tr(AppStrings.outcome),
+                    icon: Icons.assignment_turned_in_outlined,
+                    onTap: onOutcome,
+                  ),
+                  AppLink(
+                    label: context.tr(AppStrings.addComment),
+                    icon: Icons.add_comment_outlined,
+                    onTap: onAddComment,
+                  ),
+                ],
               ),
               const SizedBox(width: 6),
               Icon(Icons.chevron_right_rounded, color: t.muted, size: 20),

@@ -47,7 +47,11 @@ class PageArrows extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final page = controller.positions.length == 1
+        // Before the first layout the controller has no page to tell.
+        final laidOut =
+            controller.positions.length == 1 &&
+            controller.position.haveDimensions;
+        final page = laidOut
             ? (controller.page ?? controller.initialPage.toDouble()).round()
             : controller.initialPage;
         final rtl = Directionality.of(context) == TextDirection.rtl;
