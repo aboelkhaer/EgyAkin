@@ -19,6 +19,7 @@
             "ongoing": true,
             "duration_text": null,
             "indication_icd10": "I10",
+            "indication_label": "Essential (primary) hypertension",
             "indication_text": "Hypertension",
             "adherence": "good",
             "stop_reason": null,
@@ -46,6 +47,7 @@
             "ongoing": true,
             "duration_text": null,
             "indication_icd10": "Z94.0",
+            "indication_label": "Kidney transplant status",
             "indication_text": null,
             "adherence": null,
             "stop_reason": null,
@@ -73,6 +75,7 @@
             "ongoing": false,
             "duration_text": "2 weeks",
             "indication_icd10": null,
+            "indication_label": null,
             "indication_text": null,
             "adherence": null,
             "stop_reason": null,
@@ -100,6 +103,7 @@
             "ongoing": false,
             "duration_text": null,
             "indication_icd10": "N39.0",
+            "indication_label": "Urinary tract infection, site not specified",
             "indication_text": "UTI",
             "adherence": null,
             "stop_reason": "course_completed",
@@ -109,5 +113,19 @@
                 "name": "Dr. Mona Adel"
             }
         }
-    ]
+    ],
+    "removed": [
+        {
+            "id": 5,
+            "setting": "discharge",
+            "name_text": "Metformin",
+            "strength": "500 mg",
+            "removed_by": {
+                "id": 12,
+                "name": "Dr. Mona Adel"
+            },
+            "removed_at": "2026-12-16T09:30:00.000000Z"
+        }
+    ],
+    "can_remove": true
 }

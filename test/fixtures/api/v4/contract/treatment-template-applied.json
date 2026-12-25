@@ -19,6 +19,7 @@
             "ongoing": true,
             "duration_text": null,
             "indication_icd10": "Z94.0",
+            "indication_label": "Kidney transplant status",
             "indication_text": null,
             "adherence": null,
             "stop_reason": null,

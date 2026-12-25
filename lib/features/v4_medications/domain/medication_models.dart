@@ -22,6 +22,24 @@ String _day(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
+/// The name with its strength, once: a directory name often holds it already
+/// ("CIDOPHAGE 1000MG 20 F.C. TABS", "1000 mg").
+String medicineTitle(String name, String? strength) {
+  if (strength == null) return name;
+  // "1000 mg" and "1000MG" are one.
+  String plain(String s) =>
+      s.toLowerCase().replaceAll(RegExp(r'(?<=[0-9])\s+(?=[a-z])'), '').trim();
+  final said = RegExp(
+    '(?<![0-9.,])${RegExp.escape(plain(strength))}(?![0-9a-z])',
+  ).hasMatch(plain(name));
+  return said ? name : '$name $strength';
+}
+
+/// Whether [dose] can be a dose: it starts with a number, a part ("1/2") or a
+/// range ("5-10"). The server also knows the units that may follow.
+bool isDoseText(String dose) =>
+    RegExp(r'^\s*[0-9\u0660-\u0669\u06F0-\u06F9½¼¾]').hasMatch(dose);
+
 /// Where the medicine is taken. Order is the order of the cards.
 enum MedicationSetting {
   current('current'),
@@ -58,6 +76,7 @@ class Medication {
     this.endDate,
     this.ongoing = false,
     this.indicationCode,
+    this.indicationLabel,
     this.indicationText,
     this.adherence,
     this.stopReason,
@@ -83,6 +102,9 @@ class Medication {
   final DateTime? endDate;
   final bool ongoing;
   final String? indicationCode;
+
+  /// What [indicationCode] stands for.
+  final String? indicationLabel;
   final String? indicationText;
   final String? adherence;
   final String? stopReason;
@@ -92,16 +114,19 @@ class Medication {
   /// `patient_classification_id`; null at patient level.
   final String? episodeId;
 
-  /// Stopped when it has a stop reason or an end date in the past.
+  /// Still taken, as the server counts it: one that ends today is stopped, one
+  /// that ends later is not yet.
   bool get isActive {
-    if (stopReason != null) return false;
     final end = endDate;
-    if (end == null) return true;
+    if (end == null) return stopReason == null;
     final today = DateTime.now();
-    return !end.isBefore(DateTime(today.year, today.month, today.day));
+    return end.isAfter(DateTime(today.year, today.month, today.day));
   }
 
-  String get title => strength == null ? name : '$name $strength';
+  String get title => medicineTitle(name, strength);
+
+  /// The doctor's own words first, then the name of the code.
+  String? get indication => indicationText ?? indicationLabel ?? indicationCode;
 
   static Medication? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -126,6 +151,7 @@ class Medication {
       endDate: _date(raw['end_date']),
       ongoing: raw['ongoing'] == true,
       indicationCode: _str(raw['indication_icd10']),
+      indicationLabel: _str(raw['indication_label']),
       indicationText: _str(raw['indication_text']),
       adherence: _str(raw['adherence']),
       stopReason: _str(raw['stop_reason']),
@@ -140,6 +166,83 @@ class Medication {
   static List<Medication> listFromResponse(dynamic body) =>
       _list(_data(body), fromJson);
 }
+
+/// A medicine taken off the list because it was added by mistake.
+class RemovedMedicine {
+  const RemovedMedicine({
+    required this.name,
+    this.strength,
+    this.setting,
+    this.by,
+    this.at,
+  });
+
+  final String name;
+  final String? strength;
+  final MedicationSetting? setting;
+  final String? by;
+  final DateTime? at;
+
+  String get title => medicineTitle(name, strength);
+
+  static RemovedMedicine? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    final name = _str(raw['name_text']);
+    if (name == null) return null;
+    final by = raw['removed_by'];
+    return RemovedMedicine(
+      name: name,
+      strength: _str(raw['strength']),
+      setting: MedicationSetting.parse(raw['setting']),
+      by: by is Map ? _str(by['name']) : null,
+      at: _date(raw['removed_at'])?.toLocal(),
+    );
+  }
+}
+
+/// `GET v4/patients/{id}/medications`.
+class MedicationList {
+  const MedicationList(
+    this.items, {
+    this.removed = const [],
+    this.canRemove = false,
+  });
+
+  final List<Medication> items;
+
+  /// Newest first.
+  final List<RemovedMedicine> removed;
+
+  /// The doctor of the case (or an administrator).
+  final bool canRemove;
+
+  factory MedicationList.fromResponse(dynamic body) => MedicationList(
+    Medication.listFromResponse(body),
+    removed: _list(
+      body is Map ? body['removed'] : null,
+      RemovedMedicine.fromJson,
+    ),
+    canRemove: body is Map && body['can_remove'] == true,
+  );
+}
+
+/// `POST …/medications/copy`.
+class CopiedMedicines {
+  const CopiedMedicines({this.added = const [], this.skipped = const []});
+
+  final List<Medication> added;
+
+  /// Names that were in the other list already.
+  final List<String> skipped;
+
+  factory CopiedMedicines.fromResponse(dynamic body) => CopiedMedicines(
+    added: Medication.listFromResponse(body),
+    skipped: _list(body is Map ? body['skipped'] : null, _str),
+  );
+}
+
+/// The server's reason when a medicine is still taken in the same list (409).
+const medicineAlreadyListed = 'medicine_already_listed';
 
 /// What the editor sends (POST, or PUT for an edit).
 class MedicationDraft {
@@ -161,6 +264,7 @@ class MedicationDraft {
     this.indicationText,
     this.adherence,
     this.episodeId,
+    this.addAnyway = false,
   });
 
   final MedicationSetting setting;
@@ -182,6 +286,9 @@ class MedicationDraft {
 
   /// `patient_classification_id`; null for current/home medicines.
   final String? episodeId;
+
+  /// The doctor was told that it is in the list already.
+  final bool addAnyway;
 
   factory MedicationDraft.of(Medication m) => MedicationDraft(
     setting: m.setting,
@@ -221,6 +328,7 @@ class MedicationDraft {
     'indication_text': indicationText,
     'adherence': adherence,
     'patient_classification_id': episodeId,
+    if (addAnyway) 'add_anyway': true,
   };
 }
 

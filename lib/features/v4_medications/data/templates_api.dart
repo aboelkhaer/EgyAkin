@@ -6,6 +6,9 @@ import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/medication_models.dart';
 import '../domain/treatment_template.dart';
 
+/// What to do with the rows that are in the discharge list already.
+enum AlreadyListed { skip, add }
+
 /// Discharge templates (Phase 4 task 25). Throws [PatientApiException].
 abstract class TemplatesApi {
   /// Shared and mine.
@@ -26,8 +29,14 @@ abstract class TemplatesApi {
 
   Future<void> delete(String id);
 
-  /// Adds the template's rows to the patient's discharge medicines.
-  Future<List<Medication>> apply(String patientId, String templateId);
+  /// Adds the template's rows to the patient's discharge medicines. When some
+  /// are there already the server asks first (409, [medicineAlreadyListed]):
+  /// [alreadyListed] is the answer.
+  Future<List<Medication>> apply(
+    String patientId,
+    String templateId, {
+    AlreadyListed? alreadyListed,
+  });
 }
 
 class DioTemplatesApi implements TemplatesApi {
@@ -93,11 +102,15 @@ class DioTemplatesApi implements TemplatesApi {
   Future<void> delete(String id) => _send('DELETE', '/treatment-templates/$id');
 
   @override
-  Future<List<Medication>> apply(String patientId, String templateId) async =>
-      Medication.listFromResponse(
-        await _send(
-          'POST',
-          '/patients/$patientId/treatment-templates/$templateId/apply',
-        ),
-      );
+  Future<List<Medication>> apply(
+    String patientId,
+    String templateId, {
+    AlreadyListed? alreadyListed,
+  }) async => Medication.listFromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/treatment-templates/$templateId/apply',
+      body: {'already_listed': ?alreadyListed?.name},
+    ),
+  );
 }

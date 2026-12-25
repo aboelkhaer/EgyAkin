@@ -40,10 +40,10 @@ class TreatmentTemplate {
   /// "Tacrolimus 1 mg" for each row.
   List<String> get itemTitles => [
     for (final i in items)
-      [
+      medicineTitle(
         _str(i['name_text']) ?? _str(i['name']) ?? '',
-        ?_str(i['strength']),
-      ].where((s) => s.isNotEmpty).join(' '),
+        _str(i['strength']),
+      ).trim(),
   ];
 
   TreatmentTemplate copyWith({

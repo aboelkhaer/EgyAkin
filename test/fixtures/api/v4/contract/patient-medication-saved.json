@@ -18,6 +18,7 @@
         "ongoing": true,
         "duration_text": null,
         "indication_icd10": "I10",
+        "indication_label": "Essential (primary) hypertension",
         "indication_text": "Hypertension",
         "adherence": "good",
         "stop_reason": null,

@@ -109,7 +109,10 @@ final _cardBody = {
 };
 
 class _Api implements MedicationsApi {
-  _Api({this.fail = false});
+  _Api({this.fail = false, this.canRemove = false});
+
+  final bool canRemove;
+  final List<RemovedMedicine> removed = [];
 
   bool fail;
   final List<Medication> store = [
@@ -129,10 +132,31 @@ class _Api implements MedicationsApi {
   MedicationDraft? lastAdd;
 
   @override
-  Future<List<Medication>> medications(String patientId) async {
+  Future<MedicationList> medications(String patientId) async {
     calls.add('list $patientId');
     if (fail) throw Exception('x');
-    return List.of(store);
+    return MedicationList(
+      List.of(store),
+      removed: List.of(removed),
+      canRemove: canRemove,
+    );
+  }
+
+  @override
+  Future<CopiedMedicines> copy(
+    String patientId,
+    List<String> ids,
+    MedicationSetting setting,
+  ) async {
+    calls.add('copy ${ids.join(',')} ${setting.value}');
+    return CopiedMedicines(
+      added: [
+        Medication.fromJson(
+          _med('20', setting: setting.value, name: 'Copied'),
+        )!,
+      ],
+      skipped: const ['Heparin'],
+    );
   }
 
   @override
@@ -158,8 +182,20 @@ class _Api implements MedicationsApi {
   }
 
   @override
-  Future<void> delete(String patientId, String medicationId) async =>
-      calls.add('delete $medicationId');
+  Future<void> delete(String patientId, String medicationId) async {
+    calls.add('delete $medicationId');
+    final gone = store.firstWhere((m) => m.id == medicationId);
+    store.remove(gone);
+    removed.add(
+      RemovedMedicine(
+        name: gone.name,
+        strength: gone.strength,
+        setting: gone.setting,
+        by: 'Dr Busy',
+        at: DateTime(2026, 12, 24),
+      ),
+    );
+  }
 
   @override
   Future<MedicationOptions> options() async => MedicationOptions.fromResponse({
@@ -271,6 +307,38 @@ void main() {
         _med('1', end: '2020-01-01', ongoing: false),
       )!;
       expect(m.isActive, isFalse);
+    });
+
+    test('stopped today is stopped; an end still to come is not', () {
+      String day(DateTime d) => d.toIso8601String().substring(0, 10);
+      Medication ending(DateTime d) =>
+          Medication.fromJson(_med('1', end: day(d), ongoing: false))!;
+      final now = DateTime.now();
+      expect(ending(DateTime(now.year, now.month, now.day)).isActive, isFalse);
+      expect(
+        ending(DateTime(now.year, now.month, now.day + 1)).isActive,
+        isTrue,
+      );
+    });
+
+    test('the strength is not said twice', () {
+      expect(
+        medicineTitle('CIDOPHAGE 1000MG 20 F.C. TABS', '1000 mg'),
+        'CIDOPHAGE 1000MG 20 F.C. TABS',
+      );
+      expect(medicineTitle('Amlodipine', '5 mg'), 'Amlodipine 5 mg');
+      expect(medicineTitle('Drug 15 mg', '5 mg'), 'Drug 15 mg 5 mg');
+      expect(medicineTitle('Drug 0.5 mg', '5 mg'), 'Drug 0.5 mg 5 mg');
+      expect(medicineTitle('Drug', null), 'Drug');
+    });
+
+    test('what a dose looks like', () {
+      for (final ok in ['5', '1/2', '5-10', ' 2.5', '٥', '½', '1 tab']) {
+        expect(isDoseText(ok), isTrue, reason: ok);
+      }
+      for (final no in ['abc', '-5', 'half', '.']) {
+        expect(isDoseText(no), isFalse, reason: no);
+      }
     });
 
     test('options read a map or a flat list', () {
@@ -425,6 +493,324 @@ void main() {
       await cubit.close();
     }, variant: _looks);
 
+    Future<void> pickDrug(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(const ValueKey('med-drug')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('drug-search')),
+          matching: find.byType(EditableText),
+        ),
+        'aml',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    Future<MedicationsCubit> pumpTab(
+      WidgetTester tester,
+      _Api api, {
+      bool wide = false,
+      bool canEdit = true,
+    }) async {
+      final cubit = MedicationsCubit(api, '5')..load();
+      await _pump(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: MedicationsTab(
+            api: api,
+            patientId: '5',
+            wide: wide,
+            canEdit: canEdit,
+          ),
+        ),
+        look: _Look(wide ? 1280 : 390),
+      );
+      return cubit;
+    }
+
+    Future<void> pick(WidgetTester tester, String id, String item) async {
+      final menu = find.byKey(ValueKey('med-menu-$id'));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('$item-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final wide in [false, true]) {
+      final on = wide ? 'computer' : 'phone';
+
+      testWidgets('$on: a medicine added by mistake is removed after a '
+          'question and leaves a trace', (tester) async {
+        final api = _Api(canRemove: true);
+        final cubit = await pumpTab(tester, api, wide: wide);
+        await pick(tester, '1', 'med-remove');
+        expect(find.byKey(const ValueKey('remove-sheet')), findsOneWidget);
+        expect(find.text('Remove Amlodipine 5 mg?'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('med-ask-cancel')));
+        await tester.pumpAndSettle();
+        expect(api.calls, isNot(contains('delete 1')));
+
+        await pick(tester, '1', 'med-remove');
+        await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
+        await tester.pumpAndSettle();
+        expect(api.calls, contains('delete 1'));
+        expect(find.byKey(const ValueKey('med-row-1')), findsNothing);
+        expect(find.byKey(const ValueKey('meds-removed')), findsOneWidget);
+        expect(find.textContaining('Dr Busy'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await cubit.close();
+      });
+
+      testWidgets('$on: only the doctor of the case is offered Remove', (
+        tester,
+      ) async {
+        final cubit = await pumpTab(tester, _Api(), wide: wide);
+        await tester.tap(find.byKey(const ValueKey('med-menu-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('med-edit-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('med-remove-1')), findsNothing);
+        await cubit.close();
+      });
+
+      testWidgets('$on: a home medicine goes on in hospital and home', (
+        tester,
+      ) async {
+        final api = _Api();
+        final cubit = await pumpTab(tester, api, wide: wide);
+        await pick(tester, '1', 'med-to-hospital');
+        expect(api.calls.last, 'copy 1 in_hospital');
+        expect(find.byKey(const ValueKey('med-row-20')), findsOneWidget);
+        expect(
+          find.textContaining('Added to In hospital: Copied 5 mg'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Already there: Heparin'), findsOneWidget);
+        // A stopped one is not carried on.
+        await tester.tap(find.byKey(const ValueKey('med-menu-2')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('med-to-hospital-2')), findsNothing);
+        expect(find.byKey(const ValueKey('med-to-discharge-2')), findsNothing);
+        await cubit.close();
+      });
+
+      testWidgets('$on: Discharge takes all home medicines at once', (
+        tester,
+      ) async {
+        final api = _Api();
+        final cubit = await pumpTab(tester, api, wide: wide);
+        final all = find.byKey(const ValueKey('meds-copy-all'));
+        await tester.ensureVisible(all);
+        await tester.tap(all);
+        await tester.pumpAndSettle();
+        expect(api.calls.last, 'copy 1 discharge');
+        await cubit.close();
+      });
+
+      testWidgets('$on: a stopped one stands apart with its day and reason', (
+        tester,
+      ) async {
+        final api = _Api()
+          ..store.add(
+            Medication.fromJson({
+              ..._med('3', name: 'Ramipril', end: '2026-01-24', ongoing: false),
+              'stop_reason': 'side_effect',
+            })!,
+          );
+        final cubit = await pumpTab(tester, api, wide: wide);
+        expect(find.text('Stopped (2)'), findsOneWidget, reason: 'the filter');
+        expect(
+          find.byKey(const ValueKey('meds-stopped-current')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Stopped 24 Jan 2026 · Side effect'),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('med-row-1'))).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const ValueKey('med-row-3'))).dy,
+          ),
+        );
+        await cubit.close();
+      });
+    }
+
+    testWidgets('computer: empty columns go, a pencil edits', (tester) async {
+      final api = _Api();
+      final cubit = await pumpTab(tester, api, wide: true);
+      expect(find.text('Dose'), findsWidgets);
+      expect(find.text('Indication'), findsNothing);
+      expect(find.text('Adherence'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('med-pencil-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('medicine-editor')), findsOneWidget);
+      expect(find.byKey(const ValueKey('med-remove')), findsNothing);
+      await cubit.close();
+    });
+
+    testWidgets('the edit form removes it too', (tester) async {
+      final api = _Api(canRemove: true);
+      final cubit = await pumpTab(tester, api);
+      await tester.tap(find.byKey(const ValueKey('med-row-1')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('med-remove')));
+      await tester.tap(find.byKey(const ValueKey('med-remove')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
+      await tester.pumpAndSettle();
+      expect(api.calls, contains('delete 1'));
+      expect(find.byKey(const ValueKey('medicine-editor')), findsNothing);
+      await cubit.close();
+    });
+
+    group('editor asks', () {
+      Future<List<MedicationDraft>> open(
+        WidgetTester tester, {
+        Map<String, dynamic>? row,
+        MedicationSetting setting = MedicationSetting.current,
+        bool listed = false,
+      }) async {
+        final saved = <MedicationDraft>[];
+        await _pump(
+          tester,
+          MedicineEditor(
+            api: _Api(),
+            options: MedicationOptions.empty,
+            setting: setting,
+            initial: Medication.fromJson(row ?? _med('1')),
+            save: (d) async {
+              if (listed && !d.addAnyway) {
+                throw const PatientApiException(
+                  PatientApiFailure.duplicate,
+                  message: 'Already in the list: Amlodipine.',
+                  code: medicineAlreadyListed,
+                );
+              }
+              saved.add(d);
+            },
+          ),
+          look: const _Look(390),
+        );
+        return saved;
+      }
+
+      Future<void> press(WidgetTester tester, String key) async {
+        await tester.ensureVisible(find.byKey(ValueKey(key)));
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> dose(WidgetTester tester, String text) => tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('med-dose')),
+          matching: find.byType(EditableText),
+        ),
+        text,
+      );
+
+      testWidgets('words are no dose', (tester) async {
+        final saved = await open(tester);
+        await dose(tester, 'abc');
+        await press(tester, 'med-save');
+        expect(find.byKey(const ValueKey('med-dose-error')), findsOneWidget);
+        expect(saved, isEmpty);
+        await dose(tester, '5-10');
+        await press(tester, 'med-save');
+        expect(saved.single.dose, '5-10');
+      });
+
+      testWidgets('without a dose: go back, or save', (tester) async {
+        final saved = await open(tester);
+        await dose(tester, '');
+        await press(tester, 'med-save');
+        expect(find.byKey(const ValueKey('med-ask-dose')), findsOneWidget);
+        await press(tester, 'med-ask-cancel');
+        expect(saved, isEmpty);
+        await press(tester, 'med-save');
+        await press(tester, 'med-ask-confirm');
+        expect(saved.single.dose, isNull);
+      });
+
+      testWidgets('an old row without a dose is not asked about it', (
+        tester,
+      ) async {
+        final saved = await open(tester, row: {..._med('1'), 'dose': null});
+        await press(tester, 'med-save');
+        expect(saved, hasLength(1));
+      });
+
+      testWidgets('already in the list: only by "Add anyway"', (tester) async {
+        final saved = await open(tester, listed: true);
+        await press(tester, 'med-save');
+        expect(find.text('Already in the list: Amlodipine.'), findsOneWidget);
+        expect(saved, isEmpty);
+        await press(tester, 'med-ask-confirm');
+        expect(saved.single.addAnyway, isTrue);
+      });
+    });
+
+    for (final setting in [
+      MedicationSetting.current,
+      MedicationSetting.inHospital,
+    ]) {
+      final home = setting == MedicationSetting.current;
+      testWidgets('${setting.value}: start date and adherence', (tester) async {
+        MedicationDraft? saved;
+        await _pump(
+          tester,
+          MedicineEditor(
+            api: _Api(),
+            options: MedicationOptions.empty,
+            setting: setting,
+            save: (d) async => saved = d,
+          ),
+          look: const _Look(390),
+        );
+        expect(find.text('Adherence'), home ? findsOneWidget : findsNothing);
+        await pickDrug(tester, 'drug-product-70');
+        for (final key in ['med-save', 'med-ask-confirm']) {
+          await tester.ensureVisible(find.byKey(ValueKey(key)));
+          await tester.tap(find.byKey(ValueKey(key)));
+          await tester.pumpAndSettle();
+        }
+        expect(saved!.startDate, home ? isNull : isNotNull);
+        expect(saved!.ongoing, isTrue);
+      });
+    }
+
+    testWidgets('one indication field: the name of the code, or own words', (
+      tester,
+    ) async {
+      MedicationDraft? saved;
+      await _pump(
+        tester,
+        MedicineEditor(
+          api: _Api(),
+          options: MedicationOptions.empty,
+          setting: MedicationSetting.current,
+          initial: Medication.fromJson({
+            ..._med('1'),
+            'indication_icd10': 'E11',
+            'indication_label': 'Type 2 diabetes mellitus',
+          }),
+          save: (d) async => saved = d,
+        ),
+        look: const _Look(390),
+      );
+      expect(find.textContaining('Type 2 diabetes mellitus'), findsOneWidget);
+      expect(find.text('E11'), findsNothing);
+      await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
+      await tester.tap(find.byKey(const ValueKey('med-save')));
+      await tester.pumpAndSettle();
+      expect(saved!.indicationCode, 'E11');
+    });
+
     testWidgets('read-only tab hides the add buttons', (tester) async {
       final api = _Api();
       final cubit = MedicationsCubit(api, '5')..load();
@@ -485,6 +871,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
       await tester.tap(find.byKey(const ValueKey('med-save')));
       await tester.pumpAndSettle();
+      expect(saved, isNull, reason: 'asked: no dose yet');
+      await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
+      await tester.pumpAndSettle();
       expect(saved, isNotNull);
       expect(saved!.setting, MedicationSetting.inHospital);
       expect(saved!.drugId, '70');
@@ -515,22 +904,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('med-save')));
       await tester.pumpAndSettle();
       return saved;
-    }
-
-    Future<void> pickDrug(WidgetTester tester, String key) async {
-      await tester.tap(find.byKey(const ValueKey('med-drug')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(const ValueKey('drug-search')),
-          matching: find.byType(EditableText),
-        ),
-        'aml',
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey(key)));
-      await tester.pumpAndSettle();
     }
 
     final old = {
@@ -595,10 +968,7 @@ void main() {
         row: old,
         act: () async {
           await pickDrug(tester, 'drug-product-70');
-          expect(
-            find.byKey(const ValueKey('med-route-other')),
-            findsOneWidget,
-          );
+          expect(find.byKey(const ValueKey('med-route-other')), findsOneWidget);
           expect(find.byKey(const ValueKey('med-form-other')), findsNothing);
         },
       );
@@ -647,8 +1017,10 @@ void main() {
         tester,
         options: lists,
         row: old,
-        act: () async =>
-            expect(find.byKey(const ValueKey('med-form-other')), findsOneWidget),
+        act: () async => expect(
+          find.byKey(const ValueKey('med-form-other')),
+          findsOneWidget,
+        ),
       );
       expect(saved!.form, 'vial');
       expect(saved.route, 'iv');
@@ -659,10 +1031,7 @@ void main() {
       final cubit = MedicationsCubit(api, '5');
       await cubit.load();
       await cubit.edit('1', MedicationDraft.of(cubit.state.items.first));
-      expect(
-        api.lastUpdate!.containsKey('patient_classification_id'),
-        isFalse,
-      );
+      expect(api.lastUpdate!.containsKey('patient_classification_id'), isFalse);
       await cubit.close();
     });
 
@@ -722,12 +1091,16 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('med-form-picker')));
       await tester.tap(find.byKey(const ValueKey('med-form-picker')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('picker-option-med-form-Form 7')));
+      await tester.tap(
+        find.byKey(const ValueKey('picker-option-med-form-Form 7')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Form 7'), findsOneWidget);
 
       await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
       await tester.tap(find.byKey(const ValueKey('med-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
       await tester.pumpAndSettle();
       expect(saved?.form, 'f7');
     });

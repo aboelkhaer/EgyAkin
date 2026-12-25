@@ -1,0 +1,36 @@
+{
+    "value": true,
+    "data": [
+        {
+            "id": 305,
+            "setting": "discharge",
+            "patient_classification_id": null,
+            "drug_id": null,
+            "generic_id": null,
+            "name_text": "Amlodipine",
+            "strength": "5 mg",
+            "form": "tablet",
+            "route": "oral",
+            "dose": "1",
+            "dose_unit": "tablet",
+            "frequency": "daily",
+            "start_date": "2026-06-01",
+            "end_date": null,
+            "ongoing": true,
+            "duration_text": null,
+            "indication_icd10": "I10",
+            "indication_label": "Essential (primary) hypertension",
+            "indication_text": "Hypertension",
+            "adherence": null,
+            "stop_reason": null,
+            "source": "manual",
+            "entered_by": {
+                "id": 12,
+                "name": "Dr. Mona Adel"
+            }
+        }
+    ],
+    "skipped": [
+        "Prograf"
+    ]
+}

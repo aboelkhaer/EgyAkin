@@ -3,9 +3,11 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../data/templates_api.dart';
 import '../domain/medication_models.dart';
 import '../domain/treatment_template.dart';
+import 'medicine_editor_sheet.dart' show MedicineQuestion;
 
 typedef TrackEvent = void Function(String event, Map<String, Object> props);
 
@@ -64,6 +66,9 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
   bool _applying = false;
   TreatmentTemplate? _picked;
 
+  /// The server's words when some are in the discharge list already.
+  String? _alreadyListed;
+
   @override
   void initState() {
     super.initState();
@@ -80,17 +85,33 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
     }
   }
 
-  Future<void> _apply(TreatmentTemplate t) async {
-    setState(() => _applying = true);
+  Future<void> _apply(TreatmentTemplate t, [AlreadyListed? answer]) async {
+    setState(() {
+      _applying = true;
+      _alreadyListed = null;
+    });
     try {
-      await widget.api.apply(widget.patientId, t.id);
+      await widget.api.apply(widget.patientId, t.id, alreadyListed: answer);
       widget.track('template_applied', {'shared': t.shared});
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _applying = false);
+      final listed =
+          e is PatientApiException && e.code == medicineAlreadyListed;
+      setState(() {
+        _applying = false;
+        if (listed) {
+          _alreadyListed = e.message ?? context.tr('Already in the list');
+        }
+      });
+      if (listed) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr("Couldn't add. Try again."))),
+        SnackBar(
+          content: Text(
+            (e is PatientApiException ? e.message : null) ??
+                context.tr("Couldn't add. Try again."),
+          ),
+        ),
       );
     }
   }
@@ -115,7 +136,10 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
                 IconButton(
                   key: const ValueKey('template-back'),
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => setState(() => _picked = null),
+                  onPressed: () => setState(() {
+                    _picked = null;
+                    _alreadyListed = null;
+                  }),
                   icon: Icon(Icons.arrow_back_rounded, color: c.text),
                 ),
                 Expanded(child: title(picked.name)),
@@ -146,17 +170,29 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
               ),
             ],
             const SizedBox(height: 16),
-            NLPrimaryButton(
-              key: const ValueKey('template-add'),
-              icon: Icons.add_rounded,
-              label: context
-                  .tr('Add {count} medicines')
-                  .replaceAll('{count}', '${picked.items.length}'),
-              loading: _applying,
-              onPressed: picked.items.isEmpty || _applying
-                  ? null
-                  : () => _apply(picked),
-            ),
+            if (_alreadyListed case final text?)
+              MedicineQuestion(
+                key: const ValueKey('template-already-listed'),
+                text: text,
+                confirmLabel: context.tr('Add the rest only'),
+                cancelLabel: context.tr('Add anyway'),
+                confirmIcon: Icons.playlist_add_rounded,
+                cancelIcon: Icons.add_rounded,
+                onConfirm: () => _apply(picked, AlreadyListed.skip),
+                onCancel: () => _apply(picked, AlreadyListed.add),
+              )
+            else
+              NLPrimaryButton(
+                key: const ValueKey('template-add'),
+                icon: Icons.add_rounded,
+                label: context
+                    .tr('Add {count} medicines')
+                    .replaceAll('{count}', '${picked.items.length}'),
+                loading: _applying,
+                onPressed: picked.items.isEmpty || _applying
+                    ? null
+                    : () => _apply(picked),
+              ),
             const SizedBox(height: 6),
             Text(
               context.tr('They are added to Discharge. Edit them after.'),

@@ -281,6 +281,12 @@ class AiDraftReviewCubit extends Cubit<AiReviewState> {
           if (accepted.contains(e.key)) e.key: e.value,
       },
       medications: state.medications,
+      // The text says it was stopped and it is in the list: stop that one.
+      stopListed: {
+        for (final m in d.medications)
+          if (m.stopped && m.listed != null && state.medications.contains(m.id))
+            m.id,
+      },
       // A conflict the doctor accepted takes the new value.
       replace: {
         for (final i in d.items)

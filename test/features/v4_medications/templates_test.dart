@@ -49,9 +49,9 @@ class _Meds implements MedicationsApi {
   int lists = 0;
 
   @override
-  Future<List<Medication>> medications(String patientId) async {
+  Future<MedicationList> medications(String patientId) async {
     lists++;
-    return [
+    return MedicationList([
       Medication.fromJson(_med('1', setting: 'current'))!,
       if (discharge) Medication.fromJson(_med('2'))!,
       if (stopped)
@@ -62,7 +62,7 @@ class _Meds implements MedicationsApi {
           'end_date': '2026-02-01',
           'stop_reason': 'side_effect',
         })!,
-    ];
+    ]);
   }
 
   @override
@@ -122,8 +122,13 @@ class _Templates implements TemplatesApi {
   Future<void> delete(String id) async => calls.add('delete $id');
 
   @override
-  Future<List<Medication>> apply(String patientId, String templateId) async {
-    calls.add('apply $patientId $templateId');
+  Future<List<Medication>> apply(
+    String patientId,
+    String templateId, {
+    AlreadyListed? alreadyListed,
+  }) async {
+    calls.add(['apply $patientId $templateId', ?alreadyListed?.name].join(' '));
+    if (refuse != null && alreadyListed == null) throw refuse!;
     return const [];
   }
 }
@@ -253,6 +258,44 @@ void main() {
     expect(tester.takeException(), isNull);
     await cubit.close();
   }, variant: _looks);
+
+  for (final (key, answer) in [
+    ('med-ask-confirm', 'skip'),
+    ('med-ask-cancel', 'add'),
+  ]) {
+    testWidgets('a template with a medicine already there asks: $answer', (
+      tester,
+    ) async {
+      final meds = _Meds();
+      final api = _Templates()
+        ..refuse = const PatientApiException(
+          PatientApiFailure.duplicate,
+          message: 'Already in the list: Furosemide.',
+          code: medicineAlreadyListed,
+        );
+      final cubit = MedicationsCubit(meds, '5')..load();
+      await _pump(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: MedicationsTab(api: meds, patientId: '5', templatesApi: api),
+        ),
+      );
+      await _openMenu(tester);
+      await tester.tap(find.byKey(const ValueKey('meds-apply-template')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('template-s1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('template-add')));
+      await tester.pumpAndSettle();
+      expect(find.text('Already in the list: Furosemide.'), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      expect(api.calls.last, 'apply 5 s1 $answer');
+      expect(find.byKey(const ValueKey('template-preview')), findsNothing);
+      await cubit.close();
+    });
+  }
 
   testWidgets('Save as template needs a name and sends the rows', (
     tester,

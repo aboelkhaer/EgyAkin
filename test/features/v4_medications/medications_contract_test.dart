@@ -24,6 +24,25 @@ void main() {
     );
   });
 
+  test('the trace of a removed one, a copy and the already listed answer', () {
+    final list = MedicationList.fromResponse(_c('patient-medications.json'));
+    expect(list.items, hasLength(4));
+    expect(list.canRemove, isTrue);
+    expect(list.removed, isNotEmpty);
+    expect(list.removed.first.by, isNotNull);
+    expect(list.removed.first.at, isNotNull);
+    expect(list.removed.first.setting, isNotNull);
+
+    final copied = CopiedMedicines.fromResponse(
+      _c('patient-medications-copied.json'),
+    );
+    expect(copied.added.single.setting, MedicationSetting.discharge);
+    expect(copied.skipped, isNotEmpty);
+
+    final listed = _c('patient-medication-already-listed.json') as Map;
+    expect(listed['code'], medicineAlreadyListed);
+  });
+
   test('options and templates', () {
     final o = MedicationOptions.fromResponse(_c('medication-options.json'));
     for (final list in [

@@ -173,14 +173,14 @@ class _Trends implements LabTrendsApi {
 
 class _Meds implements MedicationsApi {
   @override
-  Future<List<Medication>> medications(String patientId) async => [
+  Future<MedicationList> medications(String patientId) async => MedicationList([
     Medication.fromJson({
       'id': 1,
       'setting': 'current',
       'name_text': 'Amlodipine',
       'ongoing': true,
     })!,
-  ];
+  ]);
 
   @override
   Future<MedicationOptions> options() async => MedicationOptions.empty;
@@ -486,11 +486,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('No urine ACR in the last 12 months.'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr')));
-    await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const ValueKey('insight-reason-not_relevant')),
+      find.byKey(const ValueKey('insight-dismiss-ckd_urine_acr')),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('insight-reason-not_relevant')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('insight-dismiss-send')));
     await tester.pumpAndSettle();

@@ -110,7 +110,27 @@
                 "setting": "discharge",
                 "stopped": false,
                 "end_date": null,
-                "evidence": "lasix 40 twice"
+                "evidence": "lasix 40 twice",
+                "already_listed": null
+            },
+            {
+                "id": "m2",
+                "name_text": "Amlodipine",
+                "strength": null,
+                "form": null,
+                "route": null,
+                "dose": null,
+                "frequency": null,
+                "setting": "current",
+                "stopped": true,
+                "end_date": null,
+                "evidence": "amlodipine was stopped",
+                "already_listed": {
+                    "id": 301,
+                    "name_text": "Amlodipine",
+                    "strength": "5 mg",
+                    "setting": "current"
+                }
             }
         ],
         "files": [

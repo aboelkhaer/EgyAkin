@@ -7,14 +7,23 @@ import '../domain/medication_models.dart';
 
 /// Medicines of one patient and the drug directory (P4-L2, P4-L3).
 abstract class MedicationsApi {
-  Future<List<Medication>> medications(String patientId);
+  Future<MedicationList> medications(String patientId);
   Future<Medication?> add(String patientId, MedicationDraft draft);
   Future<Medication?> update(
     String patientId,
     String medicationId,
     Map<String, dynamic> body,
   );
+
+  /// Takes off a medicine added by mistake; the list keeps its trace.
   Future<void> delete(String patientId, String medicationId);
+
+  /// Starts [ids] today in the list [to] as well.
+  Future<CopiedMedicines> copy(
+    String patientId,
+    List<String> ids,
+    MedicationSetting to,
+  );
   Future<MedicationOptions> options();
 
   Future<DrugSearchResult> searchDrugs(String search, {int page = 1});
@@ -53,8 +62,8 @@ class DioMedicationsApi implements MedicationsApi {
   }
 
   @override
-  Future<List<Medication>> medications(String patientId) async =>
-      Medication.listFromResponse(
+  Future<MedicationList> medications(String patientId) async =>
+      MedicationList.fromResponse(
         await _send('GET', '/patients/$patientId/medications'),
       );
 
@@ -84,6 +93,22 @@ class DioMedicationsApi implements MedicationsApi {
   @override
   Future<void> delete(String patientId, String medicationId) =>
       _send('DELETE', '/patients/$patientId/medications/$medicationId');
+
+  @override
+  Future<CopiedMedicines> copy(
+    String patientId,
+    List<String> ids,
+    MedicationSetting to,
+  ) async => CopiedMedicines.fromResponse(
+    await _send(
+      'POST',
+      '/patients/$patientId/medications/copy',
+      body: {
+        'ids': [for (final id in ids) int.tryParse(id) ?? id],
+        'setting': to.value,
+      },
+    ),
+  );
 
   @override
   Future<MedicationOptions> options() async =>

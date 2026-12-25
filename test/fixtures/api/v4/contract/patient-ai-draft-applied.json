@@ -11,6 +11,9 @@
         "medications": [
             "m1"
         ],
+        "medications_stopped": [
+            "m2"
+        ],
         "files": [
             "f1"
         ],

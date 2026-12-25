@@ -18,6 +18,8 @@
 // the draft's `warnings` (reading_incomplete: a photo or PDF was not read to
 // its end).
 
+import '../../v4_medications/domain/medication_models.dart' show medicineTitle;
+
 String? _str(dynamic v) {
   final s = v?.toString().trim();
   return s == null || s.isEmpty ? null : s;
@@ -342,6 +344,7 @@ class AiDraftMedication {
     this.evidence,
     this.stopped = false,
     this.endDate,
+    this.listed,
   });
 
   final String id;
@@ -362,7 +365,10 @@ class AiDraftMedication {
   /// saves the day before Apply.
   final DateTime? endDate;
 
-  String get title => strength == null ? name : '$name $strength';
+  /// The same medicine, which the patient is on already: its title.
+  final String? listed;
+
+  String get title => medicineTitle(name, strength);
 
   String get detail => [
     if (dose != null) [dose, ?doseUnit].join(' '),
@@ -375,6 +381,8 @@ class AiDraftMedication {
     final id = _str(raw['id']);
     final name = _str(raw['name_text']) ?? _str(raw['name']);
     if (id == null || name == null) return null;
+    final listed = raw['already_listed'];
+    final listedName = listed is Map ? _str(listed['name_text']) : null;
     return AiDraftMedication(
       id: id,
       name: name,
@@ -387,6 +395,9 @@ class AiDraftMedication {
       evidence: _str(raw['evidence']),
       stopped: raw['stopped'] == true,
       endDate: _date(raw['end_date']),
+      listed: listedName == null
+          ? null
+          : medicineTitle(listedName, _str((listed as Map)['strength'])),
     );
   }
 }
@@ -523,6 +534,7 @@ class AiDraftDecision {
     this.edited = const {},
     this.dates = const {},
     this.medications = const {},
+    this.stopListed = const {},
     this.replace = const {},
     this.files = const {},
   });
@@ -534,6 +546,10 @@ class AiDraftDecision {
   /// Reading key → the date the doctor gave.
   final Map<String, DateTime> dates;
   final Set<String> medications;
+
+  /// Draft medicines that stop the one already in the list instead of adding
+  /// a second.
+  final Set<String> stopListed;
 
   /// Conflicts where the doctor took the new value (item ids).
   final Set<String> replace;
@@ -560,6 +576,7 @@ class AiDraftDecision {
     'replace': {for (final id in replace) _qid(id)}.toList(),
     'reading_dates': {for (final e in dates.entries) e.key: dayText(e.value)},
     'accepted_medications': medications.toList(),
+    if (stopListed.isNotEmpty) 'stop_listed': stopListed.toList(),
     'accepted_files': files.toList(),
   };
 }
@@ -592,7 +609,10 @@ class AiApplyResult {
     return AiApplyResult(
       answers: _codes(d['answers']).toSet(),
       readings: _codes(d['readings']).toSet(),
-      medications: _codes(d['medications']).toSet(),
+      medications: {
+        ..._codes(d['medications']),
+        ..._codes(d['medications_stopped']),
+      },
       skipped: {
         if (skipped is List)
           for (final s in skipped)

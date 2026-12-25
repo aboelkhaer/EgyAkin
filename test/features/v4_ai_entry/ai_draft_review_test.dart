@@ -585,10 +585,10 @@ void main() {
         medications: {'m1', 'm2'},
       ),
     );
-    expect({for (final i in left) i.id: i.reason}, {
-      '22': 'conflict',
-      '71.1': 'needs_date',
-    });
+    expect(
+      {for (final i in left) i.id: i.reason},
+      {'22': 'conflict', '71.1': 'needs_date'},
+    );
     // Not accepted: not missed.
     expect(
       result.notSaved(contractDraft(), const AiDraftDecision(accepted: {'20'})),
@@ -604,10 +604,9 @@ void main() {
     expect(quiet.first.reason, isNull);
     // An answer without the lists reports nothing.
     expect(
-      AiApplyResult.fromResponse({'value': true}).notSaved(
-        contractDraft(),
-        const AiDraftDecision(accepted: {'20'}),
-      ),
+      AiApplyResult.fromResponse({
+        'value': true,
+      }).notSaved(contractDraft(), const AiDraftDecision(accepted: {'20'})),
       isEmpty,
     );
   });
@@ -646,10 +645,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('ai-apply')));
       await tester.pumpAndSettle();
       expect(cubit.state.phase, AiReviewPhase.partlyApplied);
-      expect(
-        find.byKey(const ValueKey('ai-not-saved-71.0')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('ai-not-saved-71.0')), findsOneWidget);
       expect(
         find.text('This section is locked because the case was submitted.'),
         findsOneWidget,
@@ -681,12 +677,57 @@ void main() {
     await _pump(
       tester,
       Scaffold(
-        body: BlocProvider.value(value: cubit, child: const AiDraftReviewView()),
+        body: BlocProvider.value(
+          value: cubit,
+          child: const AiDraftReviewView(),
+        ),
       ),
     );
     expect(find.text('Stopped on 2 Nov 2026'), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-med-stopped-b')), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-med-stopped-c')), findsNothing);
+    await cubit.close();
+  }, variant: _looks);
+
+  testWidgets('a medicine already in the list: stop that one, or say so', (
+    tester,
+  ) async {
+    final body = _fixture();
+    final first = ((body['data'] as Map)['medications'] as List).first as Map;
+    final listed = {
+      'id': 301,
+      'name_text': 'Amlodipine',
+      'strength': '5 mg',
+      'setting': 'current',
+    };
+    (body['data'] as Map)['medications'] = [
+      {...first, 'id': 'a', 'stopped': true, 'already_listed': listed},
+      {...first, 'id': 'b', 'stopped': false, 'already_listed': listed},
+      {...first, 'id': 'c', 'stopped': true, 'already_listed': null},
+    ];
+    final api = _Api(body: body);
+    final cubit = AiDraftReviewCubit(api, '45');
+    await cubit.open(draft: AiDraft.fromResponse(body));
+    await _pump(
+      tester,
+      Scaffold(
+        body: BlocProvider.value(
+          value: cubit,
+          child: const AiDraftReviewView(),
+        ),
+      ),
+    );
+    expect(
+      find.text('Stops the Amlodipine 5 mg already in the list.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('ai-med-listed-b')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-med-listed-c')), findsNothing);
+    for (final id in ['a', 'b', 'c']) {
+      cubit.toggleMedication(id, true);
+    }
+    await cubit.apply();
+    expect(api.applied!.toJson()['stop_listed'], ['a']);
     await cubit.close();
   }, variant: _looks);
 

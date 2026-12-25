@@ -10,6 +10,8 @@ enum MedicationsFilter { all, active, stopped }
 class MedicationsState {
   const MedicationsState({
     this.items = const [],
+    this.removed = const [],
+    this.canRemove = false,
     this.options = MedicationOptions.empty,
     this.loading = true,
     this.failed = false,
@@ -18,6 +20,12 @@ class MedicationsState {
   });
 
   final List<Medication> items;
+
+  /// Taken off as added by mistake, newest first.
+  final List<RemovedMedicine> removed;
+
+  /// This doctor may take one off.
+  final bool canRemove;
   final MedicationOptions options;
   final bool loading;
   final bool failed;
@@ -28,9 +36,11 @@ class MedicationsState {
 
   /// The discharge medicines in use, whatever the filter shows: what a
   /// template is made of.
-  List<Medication> get activeDischarge => [
+  List<Medication> get activeDischarge => activeIn(MedicationSetting.discharge);
+
+  List<Medication> activeIn(MedicationSetting setting) => [
     for (final m in items)
-      if (m.setting == MedicationSetting.discharge && m.isActive) m,
+      if (m.setting == setting && m.isActive) m,
   ];
 
   List<Medication> inSetting(MedicationSetting s) => [
@@ -45,9 +55,12 @@ class MedicationsState {
   ];
 
   int get activeCount => items.where((m) => m.isActive).length;
+  int get stoppedCount => items.length - activeCount;
 
   MedicationsState copyWith({
     List<Medication>? items,
+    List<RemovedMedicine>? removed,
+    bool? canRemove,
     MedicationOptions? options,
     bool? loading,
     bool? failed,
@@ -55,6 +68,8 @@ class MedicationsState {
     bool? busy,
   }) => MedicationsState(
     items: items ?? this.items,
+    removed: removed ?? this.removed,
+    canRemove: canRemove ?? this.canRemove,
     options: options ?? this.options,
     loading: loading ?? this.loading,
     failed: failed ?? this.failed,
@@ -83,14 +98,20 @@ class MedicationsCubit extends Cubit<MedicationsState> {
       (Object _) => MedicationOptions.empty,
     );
     try {
-      final items = await _api.medications(patientId);
+      final list = await _api.medications(patientId);
       final opts = await options;
       if (isClosed) return;
-      emit(state.copyWith(items: items, options: opts, loading: false));
+      emit(_with(list).copyWith(options: opts, loading: false));
     } catch (_) {
       if (!isClosed) emit(state.copyWith(loading: false, failed: true));
     }
   }
+
+  MedicationsState _with(MedicationList list) => state.copyWith(
+    items: list.items,
+    removed: list.removed,
+    canRemove: list.canRemove,
+  );
 
   void setFilter(MedicationsFilter f) => emit(state.copyWith(filter: f));
 
@@ -130,10 +151,13 @@ class MedicationsCubit extends Cubit<MedicationsState> {
     _track('medication_stopped', {'reason': reason ?? ''});
   }
 
+  /// Takes off a medicine added by mistake, then reads the list again for its
+  /// trace. Throws the API error.
   Future<void> delete(String id) async {
     emit(state.copyWith(busy: true));
     try {
       await _api.delete(patientId, id);
+      _track('medication_removed', const {});
       if (isClosed) return;
       emit(
         state.copyWith(
@@ -141,6 +165,35 @@ class MedicationsCubit extends Cubit<MedicationsState> {
           busy: false,
         ),
       );
+      await _reload();
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(busy: false));
+      rethrow;
+    }
+  }
+
+  /// Copies [medicines] into the list [to]. Throws the API error.
+  Future<CopiedMedicines> copy(
+    List<Medication> medicines,
+    MedicationSetting to,
+  ) async {
+    emit(state.copyWith(busy: true));
+    try {
+      final copied = await _api.copy(patientId, [
+        for (final m in medicines) m.id,
+      ], to);
+      if (!isClosed) {
+        emit(
+          state.copyWith(items: [...state.items, ...copied.added], busy: false),
+        );
+      }
+      if (copied.added.isNotEmpty) {
+        _track('medication_copied', {
+          'setting': to.value,
+          'count': copied.added.length,
+        });
+      }
+      return copied;
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false));
       rethrow;
@@ -171,8 +224,8 @@ class MedicationsCubit extends Cubit<MedicationsState> {
 
   Future<void> _reload() async {
     try {
-      final items = await _api.medications(patientId);
-      if (!isClosed) emit(state.copyWith(items: items));
+      final list = await _api.medications(patientId);
+      if (!isClosed) emit(_with(list));
     } catch (_) {
       // Keep what is shown.
     }

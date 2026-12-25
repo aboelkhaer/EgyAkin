@@ -370,6 +370,22 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                           m.detail,
                           style: type.small.copyWith(color: c.muted),
                         ),
+                      if (m.listed case final listed?)
+                        Text(
+                          (m.stopped
+                                  ? context.tr(
+                                      'Stops the {name} already in the list.',
+                                    )
+                                  : context.tr(
+                                      'Already in the list: {name}. Accepting adds a second one.',
+                                    ))
+                              .replaceAll('{name}', listed),
+                          key: ValueKey('ai-med-listed-${m.id}'),
+                          style: type.small.copyWith(
+                            color: m.stopped ? c.text : c.warning,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       if (m.stopped)
                         Text(
                           m.endDate == null
@@ -414,8 +430,7 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
             NLNotice(
               key: const ValueKey('ai-apply-failed'),
               kind: NLNoticeKind.danger,
-              text:
-                  s.problemMessage ?? context.tr("Couldn't save. Try again."),
+              text: s.problemMessage ?? context.tr("Couldn't save. Try again."),
             ),
             const SizedBox(height: 8),
           ],

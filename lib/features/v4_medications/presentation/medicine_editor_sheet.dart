@@ -6,6 +6,7 @@ import '../../v4_form/presentation/widgets/v4_question_field.dart'
     show LongOptionPicker;
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../../v4_patient_api/patient_api_models.dart' show DictionaryItem;
 import '../data/medications_api.dart';
 import '../domain/medication_models.dart';
 import 'drug_card_sheet.dart';
@@ -13,7 +14,8 @@ import 'drug_picker_sheet.dart';
 import 'medications_labels.dart';
 
 /// Opens the medicine editor (spec 4.6). [save] sends the draft and
-/// throws on failure (the sheet shows the error and stays open).
+/// throws on failure (the sheet shows the error and stays open). [remove]
+/// asks, then takes off a medicine added by mistake; null hides its button.
 Future<bool?> showMedicineEditor(
   BuildContext context, {
   required MedicationsApi api,
@@ -23,6 +25,7 @@ Future<bool?> showMedicineEditor(
   Medication? initial,
   String? patientId,
   num? egfr,
+  Future<bool> Function()? remove,
 }) => showCentersSheet<bool>(
   context,
   builder: (_) => MedicineEditor(
@@ -33,6 +36,7 @@ Future<bool?> showMedicineEditor(
     initial: initial,
     patientId: patientId,
     egfr: egfr,
+    remove: remove,
   ),
 );
 
@@ -46,6 +50,7 @@ class MedicineEditor extends StatefulWidget {
     this.initial,
     this.patientId,
     this.egfr,
+    this.remove,
   });
 
   final MedicationsApi api;
@@ -58,9 +63,15 @@ class MedicineEditor extends StatefulWidget {
   /// The patient's latest eGFR, shown with the drug card link.
   final num? egfr;
 
+  /// True once it is taken off.
+  final Future<bool> Function()? remove;
+
   @override
   State<MedicineEditor> createState() => _MedicineEditorState();
 }
+
+/// What the editor asks before it saves.
+enum _Ask { noDose, alreadyListed }
 
 class _MedicineEditorState extends State<MedicineEditor> {
   late MedicationSetting _setting = widget.initial?.setting ?? widget.setting;
@@ -75,7 +86,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
   late String? _frequency = widget.initial?.frequency;
   late DateTime? _start =
       widget.initial?.startDate ??
-      (widget.initial == null ? DateTime.now() : null);
+      (widget.initial == null ? _usualStart(_setting) : null);
   late DateTime? _end = widget.initial?.endDate;
   late bool _ongoing =
       widget.initial?.ongoing ?? widget.initial?.endDate == null;
@@ -92,6 +103,33 @@ class _MedicineEditorState extends State<MedicineEditor> {
   String? _drugRoute;
   bool _saving = false;
   String? _error;
+  _Ask? _ask;
+
+  /// The server's words of [_Ask.alreadyListed].
+  String? _askText;
+
+  /// A home medicine was started before today, on a day nobody may know.
+  static DateTime? _usualStart(MedicationSetting setting) =>
+      setting == MedicationSetting.current ? null : DateTime.now();
+
+  void _pickSetting(MedicationSetting setting) => setState(() {
+    // The date is ours until the doctor picks one.
+    final ours = widget.initial == null && !_startPicked;
+    _setting = setting;
+    if (ours) _start = _usualStart(setting);
+  });
+
+  bool _startPicked = false;
+
+  bool get _incomplete => _dose.trim().isEmpty || _frequency == null;
+
+  /// Left out now, not on the row that was opened.
+  bool get _asksForDose {
+    final initial = widget.initial;
+    return _incomplete &&
+        (initial == null ||
+            (initial.dose != null && initial.frequency != null));
+  }
 
   /// 422 lines under the fields, by the server's key (`form`, `route`).
   Map<String, String> _fieldErrors = const {};
@@ -159,14 +197,45 @@ class _MedicineEditorState extends State<MedicineEditor> {
       lastDate: DateTime(now.year + 2),
     );
     if (d == null || !mounted) return;
-    setState(() => start ? _start = d : _end = d);
+    setState(() {
+      if (start) {
+        _start = d;
+        _startPicked = true;
+      } else {
+        _end = d;
+      }
+    });
   }
 
-  Future<void> _save() async {
+  Future<void> _remove() async {
+    final removed = await widget.remove!();
+    if (removed && mounted) Navigator.of(context).pop(true);
+  }
+
+  Future<void> _save({bool noDose = false, bool addAnyway = false}) async {
     final name = _name;
     if (name == null || name.isEmpty) return;
+    final dose = _dose.trim();
+    // An old text on the row stays; the server keeps it too.
+    if (dose.isNotEmpty && dose != widget.initial?.dose && !isDoseText(dose)) {
+      setState(() {
+        _ask = null;
+        _error = null;
+        _fieldErrors = {
+          'dose': context.tr(
+            'Write the dose as a number, such as 5, 1/2 or 5-10.',
+          ),
+        };
+      });
+      return;
+    }
+    if (_asksForDose && !noDose) {
+      setState(() => _ask = _Ask.noDose);
+      return;
+    }
     setState(() {
       _saving = true;
+      _ask = null;
       _error = null;
       _fieldErrors = const {};
     });
@@ -192,7 +261,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
             stored: initial?.route,
             own: _drugRoute,
           ),
-          dose: _dose.trim().isEmpty ? null : _dose.trim(),
+          dose: dose.isEmpty ? null : dose,
           doseUnit: _doseUnit,
           frequency: _frequency,
           startDate: _start,
@@ -204,16 +273,25 @@ class _MedicineEditorState extends State<MedicineEditor> {
           indicationCode: _indicationCode,
           adherence: _adherence,
           episodeId: initial?.episodeId,
+          addAnyway: addAnyway,
         ),
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
+      if (e is PatientApiException && e.code == medicineAlreadyListed) {
+        setState(() {
+          _saving = false;
+          _ask = _Ask.alreadyListed;
+          _askText = e.message;
+        });
+        return;
+      }
       setState(() {
         _saving = false;
         _fieldErrors = {
           if (e is PatientApiException)
-            for (final key in const ['form', 'route'])
+            for (final key in const ['dose', 'form', 'route'])
               key: ?e.errors[key]?.firstOrNull,
         };
         _error = e is PatientApiException && e.message != null
@@ -347,7 +425,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
                   key: ValueKey('med-setting-${s.value}'),
                   label: settingLabel(context, s),
                   selected: _setting == s,
-                  onTap: () => setState(() => _setting = s),
+                  onTap: () => _pickSetting(s),
                 ),
             ],
           ),
@@ -440,36 +518,49 @@ class _MedicineEditorState extends State<MedicineEditor> {
               ltr: true,
               onChanged: (v) => _strength = v.trim().isEmpty ? null : v.trim(),
             ),
-          title(context.tr('Dose')),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: 110,
-                child: NLTextField(
-                  key: const ValueKey('med-dose'),
-                  label: '',
-                  initialValue: _dose,
-                  ltr: true,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (v) => _dose = v,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    title(context.tr('Dose')),
+                    NLTextField(
+                      key: const ValueKey('med-dose'),
+                      label: '',
+                      hint: '5, 1/2, 5-10',
+                      initialValue: _dose,
+                      ltr: true,
+                      // A part or a range needs "/" and "-".
+                      keyboardType: TextInputType.datetime,
+                      onChanged: (v) => _dose = v,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: options(
-                  'unit',
-                  o.doseUnits,
-                  _doseUnit,
-                  (v) => setState(() => _doseUnit = v),
-                  freeLabel: context.tr('Unit'),
-                  stored: widget.initial?.doseUnit,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    title(context.tr('Unit')),
+                    options(
+                      'unit',
+                      o.doseUnits,
+                      _doseUnit,
+                      (v) => setState(() => _doseUnit = v),
+                      freeLabel: '',
+                      stored: widget.initial?.doseUnit,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          if (_fieldErrors['dose'] case final text?)
+            NLFieldMessage(key: const ValueKey('med-dose-error'), text: text),
           title(context.tr('Form')),
           options(
             'form',
@@ -518,12 +609,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
               const SizedBox(width: 10),
               Expanded(
                 child: _ongoing
-                    ? OptionPill(
-                        key: const ValueKey('med-ongoing'),
-                        label: context.tr('Ongoing'),
-                        selected: true,
-                        onTap: () => setState(() => _ongoing = false),
-                      )
+                    ? const SizedBox.shrink()
                     : NLSecondaryButton(
                         key: const ValueKey('med-end'),
                         icon: Icons.event_rounded,
@@ -537,44 +623,65 @@ class _MedicineEditorState extends State<MedicineEditor> {
               ),
             ],
           ),
-          if (!_ongoing)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const ValueKey('med-make-ongoing'),
-                onPressed: () => setState(() => _ongoing = true),
-                icon: const Icon(Icons.all_inclusive_rounded, size: 18),
-                label: Text(context.tr('Ongoing')),
-              ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('med-ongoing'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            secondary: Icon(Icons.all_inclusive_rounded, color: c.muted),
+            value: _ongoing,
+            onChanged: (v) => setState(() => _ongoing = v),
+            title: Text(
+              context.tr('Ongoing'),
+              style: type.body.copyWith(color: c.text),
             ),
+          ),
           title(context.tr('Indication')),
           DictionaryLookupField(
             key: const ValueKey('med-indication-icd10'),
             dictionaryKey: 'icd10',
             label: '',
+            hint: context.tr('Search, or write it in your words'),
+            freeText: true,
             values: [
-              if (_indicationCode != null) dictionaryItemFor(_indicationCode!),
+              if (_indicationCode case final code?)
+                DictionaryItem(
+                  code: code,
+                  label: code == widget.initial?.indicationCode
+                      ? widget.initial?.indicationLabel ?? code
+                      : code,
+                )
+              else if (_indication.isNotEmpty)
+                DictionaryItem(code: '', label: _indication),
             ],
-            onChanged: (items) =>
-                setState(() => _indicationCode = items.firstOrNull?.code),
+            onChanged: (items) => setState(() {
+              final item = items.firstOrNull;
+              final coded = item != null && item.code.isNotEmpty;
+              _indicationCode = coded ? item.code : null;
+              _indication = item == null || coded ? '' : item.label;
+            }),
           ),
-          const SizedBox(height: 8),
-          NLTextField(
-            key: const ValueKey('med-indication'),
-            label: '',
-            hint: context.tr('e.g. Hypertension'),
-            initialValue: _indication,
-            onChanged: (v) => _indication = v,
-          ),
-          title(context.tr('Adherence')),
-          options(
-            'adherence',
-            o.adherence,
-            _adherence,
-            (v) => setState(() => _adherence = v),
-            stored: widget.initial?.adherence,
-            freeLabel: '',
-          ),
+          // An old row may hold a code and the doctor's own words.
+          if (_indicationCode != null && _indication.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: NLOwnText(
+                _indication,
+                key: const ValueKey('med-indication-words'),
+                style: type.small.copyWith(color: c.muted),
+              ),
+            ),
+          // Whether they take it at home; staff give it anywhere else.
+          if (_setting == MedicationSetting.current || _adherence != null) ...[
+            title(context.tr('Adherence')),
+            options(
+              'adherence',
+              o.adherence,
+              _adherence,
+              (v) => setState(() => _adherence = v),
+              stored: widget.initial?.adherence,
+              freeLabel: '',
+            ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 12),
             NLNotice(
@@ -584,18 +691,113 @@ class _MedicineEditorState extends State<MedicineEditor> {
             ),
           ],
           const SizedBox(height: 16),
-          NLPrimaryButton(
-            key: const ValueKey('med-save'),
-            icon: Icons.check_rounded,
-            label: context.tr('Save'),
-            loading: _saving,
-            missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],
-            onPressed: _save,
-          ),
+          switch (_ask) {
+            _Ask.noDose => MedicineQuestion(
+              key: const ValueKey('med-ask-dose'),
+              text: context.tr(
+                'The dose or how often it is taken is empty. Save without it?',
+              ),
+              confirmLabel: context.tr('Save without it'),
+              cancelLabel: context.tr('Go back'),
+              confirmIcon: Icons.check_rounded,
+              onConfirm: () => _save(noDose: true),
+              onCancel: () => setState(() => _ask = null),
+            ),
+            _Ask.alreadyListed => MedicineQuestion(
+              key: const ValueKey('med-ask-listed'),
+              text: _askText ?? context.tr('Already in the list'),
+              confirmLabel: context.tr('Add anyway'),
+              cancelLabel: context.tr('Go back'),
+              confirmIcon: Icons.add_rounded,
+              onConfirm: () => _save(noDose: true, addAnyway: true),
+              onCancel: () => setState(() => _ask = null),
+            ),
+            null => NLPrimaryButton(
+              key: const ValueKey('med-save'),
+              icon: Icons.check_rounded,
+              label: context.tr('Save'),
+              loading: _saving,
+              missing: [if ((_name ?? '').isEmpty) context.tr('Drug')],
+              onPressed: _save,
+            ),
+          },
+          if (widget.remove != null) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const ValueKey('med-remove'),
+              onPressed: _saving ? null : _remove,
+              style: TextButton.styleFrom(
+                foregroundColor: c.danger,
+                minimumSize: const Size(44, 44),
+              ),
+              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+              label: Text(context.tr('Added by mistake? Remove it')),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// A question in place of the button that asked it.
+class MedicineQuestion extends StatelessWidget {
+  const MedicineQuestion({
+    super.key,
+    required this.text,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.confirmIcon,
+    required this.onConfirm,
+    required this.onCancel,
+    this.cancelIcon = Icons.arrow_back_rounded,
+    this.busy = false,
+  });
+
+  final String text;
+  final String confirmLabel;
+  final String cancelLabel;
+  final IconData confirmIcon;
+  final IconData cancelIcon;
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      NLNotice(
+        text: text,
+        kind: NLNoticeKind.warning,
+        icon: Icons.help_outline_rounded,
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: NLSecondaryButton(
+              key: const ValueKey('med-ask-cancel'),
+              icon: cancelIcon,
+              label: cancelLabel,
+              onPressed: busy ? null : onCancel,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: NLPrimaryButton(
+              key: const ValueKey('med-ask-confirm'),
+              icon: confirmIcon,
+              label: confirmLabel,
+              arrow: false,
+              loading: busy,
+              onPressed: busy ? null : onConfirm,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 }
 
 /// A small selectable pill.
@@ -626,7 +828,9 @@ class OptionPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? context.nlSelected.fill : c.surface,
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: selected ? context.nlSelected.line : c.border),
+            border: Border.all(
+              color: selected ? context.nlSelected.line : c.border,
+            ),
           ),
           child: Text(
             label,

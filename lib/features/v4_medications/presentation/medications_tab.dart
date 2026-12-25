@@ -53,7 +53,55 @@ class MedicationsTab extends StatelessWidget {
       egfr: egfr,
       save: (draft) =>
           initial == null ? cubit.add(draft) : cubit.edit(initial.id, draft),
+      remove: initial == null || !cubit.state.canRemove
+          ? null
+          : () => _remove(context, initial),
     );
+  }
+
+  /// Asks first; true once it is off the list.
+  Future<bool> _remove(BuildContext context, Medication m) async {
+    final cubit = context.read<MedicationsCubit>();
+    final removed = await showCentersSheet<bool>(
+      context,
+      builder: (_) =>
+          RemoveMedicineSheet(medication: m, remove: () => cubit.delete(m.id)),
+    );
+    return removed == true;
+  }
+
+  Future<void> _copy(
+    BuildContext context,
+    List<Medication> medicines,
+    MedicationSetting to,
+  ) async {
+    final cubit = context.read<MedicationsCubit>();
+    String text;
+    try {
+      final copied = await cubit.copy(medicines, to);
+      if (!context.mounted) return;
+      text = [
+        if (copied.added.isNotEmpty)
+          context
+              .tr('Added to {list}: {names}')
+              .replaceAll('{list}', settingLabel(context, to))
+              .replaceAll(
+                '{names}',
+                copied.added.map((m) => m.title).join(', '),
+              ),
+        if (copied.skipped.isNotEmpty)
+          context
+              .tr('Already there: {names}')
+              .replaceAll('{names}', copied.skipped.join(', ')),
+      ].join('\n');
+    } catch (e) {
+      if (!context.mounted) return;
+      text = _errorText(context, e);
+    }
+    if (text.isEmpty) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _stop(BuildContext context, Medication m) async {
@@ -89,9 +137,9 @@ class MedicationsTab extends StatelessWidget {
       medicines: medicines,
     );
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Template saved'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.tr('Template saved'))));
     }
   }
 
@@ -157,7 +205,12 @@ class MedicationsTab extends StatelessWidget {
                                 .tr('Active ({n})')
                                 .replaceAll('{n}', '${s.activeCount}'),
                           ),
-                          (MedicationsFilter.stopped, context.tr('Stopped')),
+                          (
+                            MedicationsFilter.stopped,
+                            context
+                                .tr('Stopped ({n})')
+                                .replaceAll('{n}', '${s.stoppedCount}'),
+                          ),
                         ]) ...[
                           OptionPill(
                             key: ValueKey('meds-filter-${f.name}'),
@@ -194,8 +247,16 @@ class MedicationsTab extends StatelessWidget {
                 wide: wide,
                 canEdit: canEdit,
                 onAdd: () => _edit(context, setting),
-                onEdit: (m) => _edit(context, setting, initial: m),
-                onStop: (m) => _stop(context, m),
+                actions: _LineActions(
+                  onEdit: (m) => _edit(context, setting, initial: m),
+                  onStop: (m) => _stop(context, m),
+                  onCopy: (m, to) => _copy(context, [m], to),
+                  onRemove: s.canRemove ? (m) => _remove(context, m) : null,
+                ),
+                copyFrom: canEdit && setting == MedicationSetting.discharge
+                    ? s.activeIn(MedicationSetting.current)
+                    : const [],
+                onCopyAll: (all) => _copy(context, all, setting),
                 onApplyTemplate:
                     templatesApi != null &&
                         canEdit &&
@@ -210,6 +271,10 @@ class MedicationsTab extends StatelessWidget {
                     ? () => _saveTemplate(context, s.activeDischarge)
                     : null,
               ),
+              const SizedBox(height: 12),
+            ],
+            if (s.removed.isNotEmpty) ...[
+              _RemovedCard(removed: s.removed),
               const SizedBox(height: 12),
             ],
             if (canEdit && !wide)
@@ -239,8 +304,9 @@ class _SettingCard extends StatelessWidget {
     required this.wide,
     required this.canEdit,
     required this.onAdd,
-    required this.onEdit,
-    required this.onStop,
+    required this.actions,
+    required this.onCopyAll,
+    this.copyFrom = const [],
     this.onApplyTemplate,
     this.onSaveTemplate,
   });
@@ -253,13 +319,47 @@ class _SettingCard extends StatelessWidget {
   final bool wide;
   final bool canEdit;
   final VoidCallback onAdd;
-  final ValueChanged<Medication> onEdit;
-  final ValueChanged<Medication> onStop;
+  final _LineActions actions;
+
+  /// The home medicines that can be copied here in one press.
+  final List<Medication> copyFrom;
+  final ValueChanged<List<Medication>> onCopyAll;
 
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
+    final active = [
+      for (final m in items)
+        if (m.isActive) m,
+    ];
+    final stopped = [
+      for (final m in items)
+        if (!m.isActive) m,
+    ];
+    final copyAll = context
+        .tr('Copy all current ({n})')
+        .replaceAll('{n}', '${copyFrom.length}');
+    List<Widget> lines(List<Medication> medicines, {bool stopped = false}) =>
+        wide
+        ? [
+            _Table(
+              items: medicines,
+              options: options,
+              canEdit: canEdit,
+              actions: actions,
+              stopped: stopped,
+            ),
+          ]
+        : [
+            for (final m in medicines)
+              _Row(
+                medication: m,
+                options: options,
+                canEdit: canEdit,
+                actions: actions,
+              ),
+          ];
     return NLCard(
       key: ValueKey('meds-setting-${setting.value}'),
       padding: EdgeInsets.fromLTRB(16, canEdit ? 6 : 16, 16, 16),
@@ -289,11 +389,20 @@ class _SettingCard extends StatelessWidget {
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: Text(context.tr('Add')),
                 ),
-              if (onApplyTemplate != null || onSaveTemplate != null)
+              if (onApplyTemplate != null ||
+                  onSaveTemplate != null ||
+                  (copyFrom.isNotEmpty && items.isNotEmpty))
                 NLMenuButton(
                   key: ValueKey('meds-templates-${setting.value}'),
-                  tooltip: context.tr('Templates'),
+                  tooltip: context.tr('More'),
                   items: [
+                    if (copyFrom.isNotEmpty && items.isNotEmpty)
+                      NLMenuItem(
+                        key: const ValueKey('meds-copy-all-menu'),
+                        icon: Icons.copy_all_rounded,
+                        label: copyAll,
+                        onTap: () => onCopyAll(copyFrom),
+                      ),
                     if (onApplyTemplate case final apply?)
                       NLMenuItem(
                         key: const ValueKey('meds-apply-template'),
@@ -312,47 +421,157 @@ class _SettingCard extends StatelessWidget {
                 ),
             ],
           ),
-          if (items.isEmpty)
+          if (items.isEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 context.tr('No medicines.'),
                 style: type.small.copyWith(color: c.muted),
               ),
-            )
-          else if (wide)
-            _Table(
-              items: items,
-              options: options,
-              canEdit: canEdit,
-              onEdit: onEdit,
-              onStop: onStop,
-            )
-          else
-            for (final m in items)
-              _Row(
-                medication: m,
-                options: options,
-                canEdit: canEdit,
-                onEdit: () => onEdit(m),
-                onStop: () => onStop(m),
+            ),
+            if (copyFrom.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: IntrinsicWidth(
+                  child: NLSecondaryButton(
+                    key: const ValueKey('meds-copy-all'),
+                    icon: Icons.copy_all_rounded,
+                    label: copyAll,
+                    height: NewLookMetrics.denseButtonHeight,
+                    fontSize: 14,
+                    onPressed: () => onCopyAll(copyFrom),
+                  ),
+                ),
               ),
+            ],
+          ],
+          if (active.isNotEmpty) ...lines(active),
+          if (stopped.isNotEmpty) ...[
+            Padding(
+              key: ValueKey('meds-stopped-${setting.value}'),
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.stop_circle_outlined, size: 16, color: c.muted),
+                  const SizedBox(width: 6),
+                  Text(
+                    context
+                        .tr('Stopped ({n})')
+                        .replaceAll('{n}', '${stopped.length}'),
+                    style: type.small.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ...lines(stopped, stopped: true),
+          ],
         ],
       ),
     );
   }
 }
 
-String _dates(BuildContext context, Medication m) {
+/// "Stopped 24 Dec 2026 · Not effective".
+String _stoppedText(BuildContext context, Medication m, MedicationOptions o) {
+  final lang = context.currentLocale?.languageCode ?? 'en';
+  final end = m.endDate;
+  return [
+    end == null
+        ? context.tr('Stopped')
+        : context
+              .tr('Stopped {date}')
+              .replaceAll('{date}', context.nlDates().format(end)),
+    if (m.stopReason != null) o.label('stop_reasons', m.stopReason, lang),
+  ].join(' · ');
+}
+
+String _dates(BuildContext context, Medication m, MedicationOptions options) {
   final f = context.nlDates();
   final start = m.startDate == null ? '' : f.format(m.startDate!);
+  if (!m.isActive) {
+    return [
+      if (start.isNotEmpty)
+        context.tr('From {date}').replaceAll('{date}', start),
+      _stoppedText(context, m, options),
+    ].join(' · ');
+  }
   final end = m.ongoing && m.endDate == null
       ? context.tr('Ongoing')
       : m.endDate == null
       ? ''
       : f.format(m.endDate!);
-  if (start.isEmpty && end.isEmpty) return '';
-  return '$start → $end';
+  if (start.isEmpty) return end;
+  return end.isEmpty ? start : '$start → $end';
+}
+
+/// What can be done with one medicine besides Edit and Stop.
+class _LineActions {
+  const _LineActions({
+    required this.onEdit,
+    required this.onStop,
+    required this.onCopy,
+    this.onRemove,
+  });
+
+  final ValueChanged<Medication> onEdit;
+  final ValueChanged<Medication> onStop;
+  final void Function(Medication medicine, MedicationSetting to) onCopy;
+
+  /// Null for a doctor who may not take one off.
+  final ValueChanged<Medication>? onRemove;
+}
+
+class _LineMenu extends StatelessWidget {
+  const _LineMenu({required this.medication, required this.actions});
+
+  final Medication medication;
+  final _LineActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = medication;
+    final setting = m.setting;
+    return NLMenuButton(
+      key: ValueKey('med-menu-${m.id}'),
+      tooltip: context.tr('More'),
+      items: [
+        NLMenuItem(
+          key: ValueKey('med-edit-${m.id}'),
+          icon: Icons.edit_outlined,
+          label: context.tr('Edit'),
+          onTap: () => actions.onEdit(m),
+        ),
+        if (m.isActive &&
+            (setting == MedicationSetting.current ||
+                setting == MedicationSetting.icu))
+          NLMenuItem(
+            key: ValueKey('med-to-hospital-${m.id}'),
+            icon: settingIcon(MedicationSetting.inHospital),
+            label: context.tr('Continue in hospital'),
+            onTap: () => actions.onCopy(m, MedicationSetting.inHospital),
+          ),
+        if (m.isActive && setting != MedicationSetting.discharge)
+          NLMenuItem(
+            key: ValueKey('med-to-discharge-${m.id}'),
+            icon: settingIcon(MedicationSetting.discharge),
+            label: context.tr('Copy to discharge'),
+            onTap: () => actions.onCopy(m, MedicationSetting.discharge),
+          ),
+        if (actions.onRemove case final remove?)
+          NLMenuItem(
+            key: ValueKey('med-remove-${m.id}'),
+            icon: Icons.delete_outline_rounded,
+            label: context.tr('Remove (added by mistake)'),
+            destructive: true,
+            onTap: () => remove(m),
+          ),
+      ],
+    );
+  }
 }
 
 class _Row extends StatelessWidget {
@@ -360,15 +579,13 @@ class _Row extends StatelessWidget {
     required this.medication,
     required this.options,
     required this.canEdit,
-    required this.onEdit,
-    required this.onStop,
+    required this.actions,
   });
 
   final Medication medication;
   final MedicationOptions options;
   final bool canEdit;
-  final VoidCallback onEdit;
-  final VoidCallback onStop;
+  final _LineActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -380,12 +597,12 @@ class _Row extends StatelessWidget {
       if (m.dose != null) [m.dose, ?m.doseUnit].join(' '),
       if (m.route != null) options.label('routes', m.route, lang),
       if (m.frequency != null) options.label('frequencies', m.frequency, lang),
-      ?m.indicationText,
+      ?m.indication,
     ].join(' · ');
-    final dates = _dates(context, m);
+    final dates = _dates(context, m, options);
     return InkWell(
       key: ValueKey('med-row-${m.id}'),
-      onTap: canEdit ? onEdit : null,
+      onTap: canEdit ? () => actions.onEdit(m) : null,
       borderRadius: BorderRadius.circular(NewLookMetrics.radius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -415,13 +632,9 @@ class _Row extends StatelessWidget {
                       detail,
                       style: type.small.copyWith(fontSize: 13, color: c.muted),
                     ),
-                  if (dates.isNotEmpty || m.stopReason != null)
+                  if (dates.isNotEmpty)
                     Text(
-                      [
-                        if (dates.isNotEmpty) dates,
-                        if (m.stopReason != null)
-                          options.label('stop_reasons', m.stopReason, lang),
-                      ].join(' · '),
+                      dates,
                       style: type.small.copyWith(fontSize: 12, color: c.muted),
                     ),
                 ],
@@ -430,14 +643,16 @@ class _Row extends StatelessWidget {
             if (canEdit && m.isActive)
               TextButton.icon(
                 key: ValueKey('med-stop-${m.id}'),
-                onPressed: onStop,
+                onPressed: () => actions.onStop(m),
                 icon: const Icon(Icons.stop_circle_outlined, size: 18),
                 style: TextButton.styleFrom(
                   foregroundColor: c.danger,
                   minimumSize: const Size(44, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 label: Text(context.tr('Stop')),
               ),
+            if (canEdit) _LineMenu(medication: m, actions: actions),
           ],
         ),
       ),
@@ -445,20 +660,24 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// The medicines of one setting on a wide screen: a column shows only when a
+/// medicine has something in it.
 class _Table extends StatelessWidget {
   const _Table({
     required this.items,
     required this.options,
     required this.canEdit,
-    required this.onEdit,
-    required this.onStop,
+    required this.actions,
+    this.stopped = false,
   });
 
   final List<Medication> items;
   final MedicationOptions options;
   final bool canEdit;
-  final ValueChanged<Medication> onEdit;
-  final ValueChanged<Medication> onStop;
+  final _LineActions actions;
+
+  /// These are over: when and why, in place of the end.
+  final bool stopped;
 
   @override
   Widget build(BuildContext context) {
@@ -466,14 +685,35 @@ class _Table extends StatelessWidget {
     final type = context.nlType;
     final lang = context.currentLocale?.languageCode ?? 'en';
     final f = context.nlDates();
-    TextStyle head = type.small.copyWith(fontSize: 12, color: c.muted);
-    TextStyle cell = type.small.copyWith(color: c.text);
+    final head = type.small.copyWith(fontSize: 12, color: c.muted);
+    final cell = type.small.copyWith(color: c.text);
     Widget pad(Widget w) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
       child: w,
     );
+    final columns = <(String, String? Function(Medication))>[
+      ('Dose', (m) => m.dose == null ? null : [m.dose, ?m.doseUnit].join(' ')),
+      ('Route', (m) => options.label('routes', m.route, lang)),
+      ('Frequency', (m) => options.label('frequencies', m.frequency, lang)),
+      ('Start', (m) => m.startDate == null ? null : f.format(m.startDate!)),
+      stopped
+          ? ('Stopped', (m) => _stoppedText(context, m, options))
+          : (
+              'End',
+              (m) => m.endDate != null
+                  ? f.format(m.endDate!)
+                  : m.ongoing
+                  ? context.tr('Ongoing')
+                  : null,
+            ),
+      ('Indication', (m) => m.indication),
+      ('Adherence', (m) => options.label('adherence', m.adherence, lang)),
+    ].where((c) => items.any((m) => (c.$2(m) ?? '').isNotEmpty)).toList();
     return Table(
-      columnWidths: const {0: FlexColumnWidth(2.2), 8: IntrinsicColumnWidth()},
+      columnWidths: {
+        0: const FlexColumnWidth(2.2),
+        if (canEdit) columns.length + 1: const IntrinsicColumnWidth(),
+      },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         TableRow(
@@ -481,18 +721,10 @@ class _Table extends StatelessWidget {
             border: Border(bottom: BorderSide(color: c.hairline)),
           ),
           children: [
-            for (final h in [
-              'Medicine',
-              'Dose',
-              'Route',
-              'Frequency',
-              'Start',
-              'End',
-              'Indication',
-              'Adherence',
-            ])
-              pad(Text(context.tr(h), style: head)),
-            const SizedBox.shrink(),
+            pad(Text(context.tr('Medicine'), style: head)),
+            for (final (name, _) in columns)
+              pad(Text(context.tr(name), style: head)),
+            if (canEdit) const SizedBox.shrink(),
           ],
         ),
         for (final m in items)
@@ -502,7 +734,7 @@ class _Table extends StatelessWidget {
                 key: ValueKey('med-row-${m.id}'),
                 child: pad(
                   InkWell(
-                    onTap: canEdit ? () => onEdit(m) : null,
+                    onTap: canEdit ? () => actions.onEdit(m) : null,
                     child: NLOwnText(
                       m.title,
                       style: cell.copyWith(
@@ -516,54 +748,184 @@ class _Table extends StatelessWidget {
                   ),
                 ),
               ),
-              pad(Text([?m.dose, ?m.doseUnit].join(' '), style: cell)),
-              pad(Text(options.label('routes', m.route, lang), style: cell)),
-              pad(
-                Text(
-                  options.label('frequencies', m.frequency, lang),
-                  style: cell,
+              for (final (_, text) in columns)
+                pad(
+                  NLOwnText(
+                    text(m) ?? '',
+                    style: stopped ? cell.copyWith(color: c.muted) : cell,
+                  ),
                 ),
-              ),
-              pad(
-                Text(
-                  m.startDate == null ? '' : f.format(m.startDate!),
-                  style: cell,
+              if (canEdit)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      key: ValueKey('med-pencil-${m.id}'),
+                      tooltip: context.tr('Edit'),
+                      onPressed: () => actions.onEdit(m),
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: c.accent,
+                      ),
+                    ),
+                    if (m.isActive)
+                      TextButton.icon(
+                        key: ValueKey('med-stop-${m.id}'),
+                        onPressed: () => actions.onStop(m),
+                        icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                        style: TextButton.styleFrom(foregroundColor: c.danger),
+                        label: Text(context.tr('Stop')),
+                      ),
+                    _LineMenu(medication: m, actions: actions),
+                  ],
                 ),
-              ),
-              pad(
-                Text(
-                  m.endDate != null
-                      ? f.format(m.endDate!)
-                      : m.ongoing
-                      ? context.tr('Ongoing')
-                      : '',
-                  style: cell,
-                ),
-              ),
-              pad(
-                Text(m.indicationText ?? m.indicationCode ?? '', style: cell),
-              ),
-              pad(
-                Text(
-                  options.label('adherence', m.adherence, lang),
-                  style: cell,
-                ),
-              ),
-              canEdit && m.isActive
-                  ? TextButton.icon(
-                      key: ValueKey('med-stop-${m.id}'),
-                      onPressed: () => onStop(m),
-                      icon: const Icon(Icons.stop_circle_outlined, size: 18),
-                      style: TextButton.styleFrom(foregroundColor: c.danger),
-                      label: Text(context.tr('Stop')),
-                    )
-                  : const SizedBox.shrink(),
             ],
           ),
       ],
     );
   }
 }
+
+/// The trace of the medicines taken off as added by mistake.
+class _RemovedCard extends StatelessWidget {
+  const _RemovedCard({required this.removed});
+
+  final List<RemovedMedicine> removed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    final dates = context.nlDates();
+    return NLCard(
+      key: const ValueKey('meds-removed'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NLCardTitle(
+            '${context.tr('Removed, added by mistake')} (${removed.length})',
+            icon: Icons.history_rounded,
+          ),
+          for (final m in removed)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NLOwnText(
+                    m.title,
+                    style: type.small.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: c.text,
+                    ),
+                  ),
+                  Text(
+                    [
+                      if (m.setting != null) settingLabel(context, m.setting!),
+                      ?m.by,
+                      if (m.at != null) dates.format(m.at!),
+                    ].join(' · '),
+                    style: type.small.copyWith(fontSize: 12, color: c.muted),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks, then takes off a medicine added by mistake. Pops true once it is.
+class RemoveMedicineSheet extends StatefulWidget {
+  const RemoveMedicineSheet({
+    super.key,
+    required this.medication,
+    required this.remove,
+  });
+
+  final Medication medication;
+  final Future<void> Function() remove;
+
+  @override
+  State<RemoveMedicineSheet> createState() => _RemoveMedicineSheetState();
+}
+
+class _RemoveMedicineSheetState extends State<RemoveMedicineSheet> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _remove() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.remove();
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = _errorText(context, e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final type = context.nlType;
+    return SingleChildScrollView(
+      key: const ValueKey('remove-sheet'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context
+                .tr('Remove {name}?')
+                .replaceAll('{name}', widget.medication.title),
+            style: type.label.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (_error case final error?) ...[
+            NLNotice(
+              text: error,
+              kind: NLNoticeKind.danger,
+              icon: Icons.error_outline_rounded,
+            ),
+            const SizedBox(height: 12),
+          ],
+          MedicineQuestion(
+            text: context.tr(
+              'Only for a medicine added by mistake: it leaves the list and the report. If the patient took it and it was stopped, press Stop instead.',
+            ),
+            confirmLabel: context.tr('Remove'),
+            cancelLabel: context.tr('Cancel'),
+            confirmIcon: Icons.delete_outline_rounded,
+            cancelIcon: Icons.close_rounded,
+            busy: _busy,
+            onConfirm: _remove,
+            onCancel: () => Navigator.of(context).pop(false),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _errorText(BuildContext context, Object e) =>
+    e is PatientApiException && e.message != null
+    ? e.message!
+    : centersErrorText(context, e);
 
 /// Stop: date (default today) and a reason from the options.
 class StopMedicineSheet extends StatefulWidget {
@@ -600,9 +962,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e is PatientApiException && e.message != null
-            ? e.message
-            : centersErrorText(context, e);
+        _error = _errorText(context, e);
       });
     }
   }
@@ -667,19 +1027,19 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
                 }),
               )
             else
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final r in widget.reasons)
-                  OptionPill(
-                    key: ValueKey('stop-reason-${r.value}'),
-                    label: r.labelFor(lang),
-                    selected: _reason == r.value,
-                    onTap: () => setState(() => _reason = r.value),
-                  ),
-              ],
-            ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final r in widget.reasons)
+                    OptionPill(
+                      key: ValueKey('stop-reason-${r.value}'),
+                      label: r.labelFor(lang),
+                      selected: _reason == r.value,
+                      onTap: () => setState(() => _reason = r.value),
+                    ),
+                ],
+              ),
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),

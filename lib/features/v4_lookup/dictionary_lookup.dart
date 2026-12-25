@@ -61,6 +61,8 @@ String dictionaryItemText(
   String lang,
 ) {
   if (item.label == item.code) return item.code;
+  // The doctor's own words, with no code.
+  if (item.code.isEmpty) return item.label;
   final label = dictionaryLabel(item, lang);
   return dictionaryKey == 'countries' ? label : '${item.code} · $label';
 }
@@ -68,12 +70,14 @@ String dictionaryItemText(
 String dictionaryLabel(DictionaryItem item, String lang) =>
     lang == 'ar' && item.labelAr != null ? item.labelAr! : item.label;
 
-/// Opens the search sheet; returns the picked item (single) or null.
+/// Opens the search sheet; returns the picked item (single) or null. With
+/// [freeText] the typed words can be used as they are: an item with no code.
 Future<DictionaryItem?> showDictionaryLookup(
   BuildContext context, {
   required String dictionaryKey,
   DictionarySearch? search,
   Set<String> exclude = const {},
+  bool freeText = false,
 }) => showCentersSheet<DictionaryItem>(
   context,
   builder: (_) => BlocProvider(
@@ -82,15 +86,22 @@ Future<DictionaryItem?> showDictionaryLookup(
       dictionaryKey,
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     ),
-    child: DictionaryLookupSheet(exclude: exclude),
+    child: DictionaryLookupSheet(exclude: exclude, freeText: freeText),
   ),
 );
 
 class DictionaryLookupSheet extends StatelessWidget {
-  const DictionaryLookupSheet({super.key, this.exclude = const {}});
+  const DictionaryLookupSheet({
+    super.key,
+    this.exclude = const {},
+    this.freeText = false,
+  });
 
   /// Codes already chosen (multi-select).
   final Set<String> exclude;
+
+  /// The typed words are an answer too.
+  final bool freeText;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +112,7 @@ class DictionaryLookupSheet extends StatelessWidget {
       builder: (context, s) {
         final cubit = context.read<LookupCubit>();
         final items = s.items.where((i) => !exclude.contains(i.code)).toList();
+        final words = s.query.trim();
         return SingleChildScrollView(
           key: const ValueKey('lookup-sheet'),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -116,6 +128,33 @@ class DictionaryLookupSheet extends StatelessWidget {
                 suffixIcon: const Icon(Icons.search_rounded, size: 20),
               ),
               const SizedBox(height: 12),
+              if (freeText && words.isNotEmpty)
+                InkWell(
+                  key: const ValueKey('lookup-free'),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pop(DictionaryItem(code: '', label: words)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(Icons.edit_outlined, size: 18, color: c.accent),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context
+                                .tr('Write it as “{words}”')
+                                .replaceAll('{words}', words),
+                            style: type.small.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: c.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (s.status == LookupStatus.searching)
                 const Padding(
                   padding: EdgeInsets.all(16),
@@ -199,9 +238,14 @@ class DictionaryLookupField extends StatefulWidget {
     this.search,
     this.hint,
     this.automatic = const {},
+    this.freeText = false,
   });
 
   final String dictionaryKey;
+
+  /// The doctor may write words that are not in the dictionary: they come as
+  /// an item with no code.
+  final bool freeText;
 
   /// In place of "Search name or code".
   final String? hint;
@@ -237,7 +281,7 @@ class _DictionaryLookupFieldState extends State<DictionaryLookupField> {
   /// A saved code comes without its title.
   void _loadTitles() {
     for (final v in widget.values) {
-      if (v.label != v.code) continue;
+      if (v.label != v.code || v.code.isEmpty) continue;
       unawaited(
         loadDictionaryItem(
           widget.dictionaryKey,
@@ -258,9 +302,10 @@ class _DictionaryLookupFieldState extends State<DictionaryLookupField> {
       exclude: widget.multiple
           ? {for (final v in widget.values) v.code}
           : const {},
+      freeText: widget.freeText,
     );
     if (item == null) return;
-    _picked[item.code] = item;
+    if (item.code.isNotEmpty) _picked[item.code] = item;
     widget.onChanged(widget.multiple ? [...widget.values, item] : [item]);
   }
 
