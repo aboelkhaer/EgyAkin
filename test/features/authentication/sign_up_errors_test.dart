@@ -233,7 +233,10 @@ void main() {
   ) async {
     await pump(tester, const SignInScreen());
     // The plugin does not exist here, so the sign-in fails.
-    await _tap(tester, 'nl-google');
+    await tester.runAsync(() async {
+      await _tap(tester, 'nl-google');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
     await tester.pumpAndSettle();
     final line = find.byKey(const ValueKey('nl-social-error'));
     expect(line, findsOneWidget);
@@ -245,17 +248,25 @@ void main() {
   });
 
   testWidgets('the language can be changed before sign-in', (tester) async {
-    await LocalizationService.instance.initialize();
-    addTearDown(() => LocalizationService.instance.changeLanguage('en'));
+    await tester.runAsync(LocalizationService.instance.initialize);
+    addTearDown(
+      () => tester.runAsync(
+        () => LocalizationService.instance.changeLanguage('en'),
+      ),
+    );
     await pump(tester, const SignInScreen());
     expect(find.text('العربية'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('nl-language')));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
+    await tester.tap(find.byKey(const ValueKey('nl-language')));
+    // The Arabic texts are read from disk between the frames.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
-    expect(find.text('إنشاء حساب'), findsWidgets);
+    expect(find.text('حساب جديد'), findsWidgets);
     expect(LocalizationService.instance.pickedSignedOut, isTrue);
     LocalizationService.instance.pickedSignedOut = false;
   });

@@ -4,6 +4,19 @@ import 'package:egy_akin/features/notification/presentation/widgets/desktop/desk
 import 'package:egy_akin/features/notification/presentation/widgets/notification_category.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Only the number on the bell.
+class _Home extends Cubit<HomeState> implements HomeCubit {
+  _Home() : super(const HomeState.initial());
+
+  int? unread;
+
+  @override
+  void setUnreadNotifications(int count) => unread = count;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
 class _FakeRepo implements NotificationRepository {
   _FakeRepo(this.data);
 
@@ -112,12 +125,16 @@ void main() {
         GetAllNotificationUsecase(repo),
       );
       await cubit.getAllNotifications();
+      final home = _Home();
 
       await tester.pumpWidget(
         BlocProvider<LocalizationBloc>(
           create: (_) => LocalizationBloc(),
-          child: BlocProvider<NotificationCubit>.value(
-            value: cubit,
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<NotificationCubit>.value(value: cubit),
+              BlocProvider<HomeCubit>.value(value: home),
+            ],
             child: const MaterialApp(
               home: Scaffold(
                 body: DesktopNotificationsView(
@@ -178,6 +195,7 @@ void main() {
         findsNothing,
       );
       expect(find.byKey(const ValueKey('notices-mark-all')), findsNothing);
+      expect(home.unread, 0);
 
       await cubit.close();
     });

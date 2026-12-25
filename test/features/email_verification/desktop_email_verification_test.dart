@@ -24,7 +24,10 @@ Future<List<String>> _pump(
         isBusy: false,
         formattedTime: '00:42',
         error: error,
-        onChangeEmail: () => calls.add('change'),
+        onSaveEmail: (email) async {
+          calls.add('save $email');
+          return null;
+        },
         onConfirm: () => calls.add('confirm'),
         onResend: () => calls.add('resend'),
       ),
@@ -112,10 +115,24 @@ void main() {
 
   testWidgets('buttons call the phone actions', (tester) async {
     final calls = await _pump(tester, canResend: true);
-    await tester.tap(find.byKey(const ValueKey('change-email')));
     await tester.tap(find.byKey(const ValueKey('email-verification-confirm')));
     await tester.tap(find.byKey(const ValueKey('email-verification-resend')));
-    expect(calls, ['change', 'confirm', 'resend']);
+    expect(calls, ['confirm', 'resend']);
+
+    // A mistyped address is put right in place.
+    await tester.tap(find.byKey(const ValueKey('change-email')));
+    await tester.pump();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('verify-new-email')),
+        matching: find.byType(EditableText),
+      ),
+      'right@example.com',
+    );
+    await tester.tap(find.byKey(const ValueKey('verify-save-email')));
+    await tester.pumpAndSettle();
+    expect(calls.last, 'save right@example.com');
+    expect(find.byKey(const ValueKey('verify-new-email')), findsNothing);
   }, variant: desktopWidths);
 
   testWidgets('a server error shows above Confirm', (tester) async {

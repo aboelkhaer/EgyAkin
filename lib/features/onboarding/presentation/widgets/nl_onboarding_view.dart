@@ -237,8 +237,14 @@ class _PhoneSlide extends StatelessWidget {
                   height: NewLookMetrics.minTap,
                   child: Row(
                     children: [
-                      const NLBrandMark(logoSize: 28, fontSize: 15),
-                      const Spacer(),
+                      const Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: NLBrandMark(logoSize: 28, fontSize: 15),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       const NLLanguageSwitch(),
                       if (!slide.isLast) const SizedBox(width: 12),
                       if (!slide.isLast)

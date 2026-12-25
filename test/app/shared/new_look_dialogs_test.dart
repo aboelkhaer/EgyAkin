@@ -174,6 +174,8 @@ void main() {
         page = context;
         showUpdateDialog(context: context, onOpen: opened.add);
       });
+      await tester.ensureVisible(find.text('My registries'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('My registries'));
       await tester.pumpAndSettle();
       expect(opened, [WhatsNewPlace.registries]);

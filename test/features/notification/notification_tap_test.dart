@@ -8,7 +8,16 @@ import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
 import 'package:egy_akin/features/v4_research/presentation/my_research_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Home extends Fake implements HomeCubit {}
+class _Home extends Fake implements HomeCubit {
+  @override
+  bool get isClosed => false;
+  @override
+  DoctorModel get currentDoctorModel => const DoctorModel(id: 5);
+  @override
+  HomeModelResponse get homeDataModel => const HomeModelResponse();
+  @override
+  bool get hideClinicalTabs => false;
+}
 
 class _Notifications extends Cubit<NotificationState>
     implements NotificationCubit {
@@ -50,6 +59,8 @@ void main() {
   });
 
   Future<void> tap(WidgetTester tester, NotificationsModel row) async {
+    // A second row starts on the list again, not on the page just opened.
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
