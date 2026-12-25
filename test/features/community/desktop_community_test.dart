@@ -131,7 +131,7 @@ void main() {
     expect(find.text('#AKI'), findsOneWidget);
     expect(find.text('#Dialysis'), findsOneWidget);
     expect(find.text('#'), findsNothing);
-    expect(find.text('40 Members'), findsOneWidget);
+    expect(find.text('40 members'), findsOneWidget);
     expect(find.text('2 Saved'), findsOneWidget);
 
     await tester.tap(find.text('#AKI'));

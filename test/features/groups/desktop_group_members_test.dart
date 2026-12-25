@@ -85,7 +85,7 @@ void main() {
     expect(find.byKey(const ValueKey('accept-10')), findsOneWidget);
     expect(find.byKey(const ValueKey('remove-8')), findsOneWidget);
     expect(find.byKey(const ValueKey('remove-7')), findsNothing);
-    expect(find.textContaining('3 ${AppStrings.members}'), findsOneWidget);
+    expect(find.textContaining('3 members'), findsOneWidget);
 
     // A short first page doesn't scroll, so See more loads the next one.
     await tester.tap(find.byKey(const ValueKey('members-more')));

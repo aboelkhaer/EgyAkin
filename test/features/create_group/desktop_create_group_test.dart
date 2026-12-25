@@ -45,6 +45,7 @@ void main() {
 
   testWidgets('new group: fields and privacy reach the cubit', (tester) async {
     final cubit = await pump(tester);
+    expect(find.textContaining('Still needed'), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('group-title')),
       'Mansoura Nephrology',
@@ -60,16 +61,8 @@ void main() {
     expect(cubit.privacy, GroupPrivacy.private);
     expect(find.text('12 / 500'), findsOneWidget);
 
-    // No pictures yet: the button is off and says so.
-    expect(
-      find.text('Still needed: Cover image, Group image'),
-      findsOneWidget,
-    );
-    final submit = find.byKey(const ValueKey('group-submit'));
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.pump();
-    expect(cubit.state.toString(), isNot(contains('required')));
+    // The pictures are optional: nothing is missing any more.
+    expect(find.textContaining('Still needed'), findsNothing);
   }, variant: desktopWidths);
 
   testWidgets('update group starts from the saved values', (tester) async {

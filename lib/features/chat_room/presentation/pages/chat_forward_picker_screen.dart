@@ -495,36 +495,50 @@ class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
     final c = context.nl;
     final type = context.nlType;
     final subtitle = target.subtitle?.trim() ?? '';
-    return CheckboxListTile(
-      key: ValueKey('forward-${target.key}'),
-      value: _chosen.containsKey(target.key),
-      onChanged: _sending ? null : (_) => _toggle(target),
-      activeColor: c.primary,
-      secondary: ProfileAvatar(name: target.title, image: target.image),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(
-              target.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.label.copyWith(color: c.text),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: NLOptionRow(
+        key: ValueKey('forward-${target.key}'),
+        multiple: true,
+        selected: _chosen.containsKey(target.key),
+        onTap: _sending ? null : () => _toggle(target),
+        child: Row(
+          children: [
+            ProfileAvatar(name: target.title, image: target.image),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          target.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.label.copyWith(color: c.text),
+                        ),
+                      ),
+                      if (target.verified) ...[
+                        const SizedBox(width: 4),
+                        const VerificationIcon(duration: 0, isSmaller: true),
+                      ],
+                    ],
+                  ),
+                  if (subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.small.copyWith(color: c.muted),
+                    ),
+                ],
+              ),
             ),
-          ),
-          if (target.verified) ...[
-            const SizedBox(width: 4),
-            const VerificationIcon(duration: 0, isSmaller: true),
           ],
-        ],
+        ),
       ),
-      subtitle: subtitle.isEmpty
-          ? null
-          : Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.small.copyWith(color: c.muted),
-            ),
     );
   }
 
