@@ -102,7 +102,12 @@ class PatientListItem {
     this.ownerId,
     this.ownerName,
     this.lastEgfr,
+    this.nextSectionId,
   });
+
+  /// Where "Resume" goes on: the first section with a required answer
+  /// missing; null when none is.
+  final int? nextSectionId;
 
   /// On the viewer's Marked list.
   final bool isMarked;
@@ -141,6 +146,7 @@ class PatientListItem {
     final followUp = raw['follow_up'];
     final owner = raw['owner'];
     final egfr = raw['last_egfr'];
+    final next = raw['next_section'];
     return PatientListItem(
       isMarked: raw['is_marked'] == true,
       submitted: raw['submitted'] == true,
@@ -150,6 +156,7 @@ class PatientListItem {
       ownerId: owner is Map ? _str(owner['id']) : null,
       ownerName: owner is Map ? _str(owner['name']) : null,
       lastEgfr: egfr is Map ? _num(egfr['value']) : null,
+      nextSectionId: next is Map ? _num(next['id'])?.toInt() : null,
       id: id,
       isOwner: raw['is_owner'] == true,
       name: _str(raw['name']),

@@ -221,6 +221,9 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
       completenessPercent: d.completeness?.percent ?? p.completenessPercent,
       missingCount: d.completeness?.missingCount ?? p.missingCount,
       minimumComplete: d.completeness?.minimumComplete ?? p.minimumComplete,
+      nextSection: d.nextSectionId == null
+          ? p.nextSection
+          : NextSectionModel(id: d.nextSectionId),
     );
   }
 
@@ -247,6 +250,9 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
     completenessPercent: item.completeness?.percent,
     missingCount: item.completeness?.missingCount,
     minimumComplete: item.completeness?.minimumComplete,
+    nextSection: item.nextSectionId == null
+        ? null
+        : NextSectionModel(id: item.nextSectionId),
   );
 
   @override

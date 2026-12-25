@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_research/data/my_research_api.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
@@ -372,6 +374,22 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         homeDataModel: homeData,
         isAllDataOpen: _canViewAllPatients && !_showMyOnly && !_showMarked,
       ),
+    );
+  }
+
+  /// v4: at the section to fill next, as on Home.
+  void _resumeDraft(PatientHomeDataModel patient) {
+    final next = patient.nextSection?.id;
+    if (!PatientApiSwitch.useV4 || next == null || patient.missingCount == 0) {
+      _openPatientSections(patient);
+      return;
+    }
+    unawaited(
+      HomeV4Navigation(
+        homeCubit: widget.cubit,
+        doctor: widget.cubit.currentDoctorModel,
+        homeData: widget.cubit.homeDataModel,
+      ).openPlace(AnswerPlace(patientId: '${patient.id}', sectionId: '$next')),
     );
   }
 
@@ -1460,6 +1478,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
     ];
     final rowActions = DesktopPatientRowActions(
       onOpen: _openPatientSections,
+      onResume: _resumeDraft,
       onOutcome: _openOutcome,
       onComment: _openComments,
       onDoctor: _openDoctorProfile,

@@ -411,12 +411,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   String _doctorInitials() {
-    final first = cubit?.currentDoctorModel.firstName;
-    final last = cubit?.currentDoctorModel.lastName;
-    final a = (first != null && first.isNotEmpty) ? first[0] : '';
-    final b = (last != null && last.isNotEmpty) ? last[0] : '';
-    final initials = ('$a$b').toUpperCase();
-    return initials.isEmpty ? 'DR' : initials;
+    return doctorInitials(cubit?.currentDoctorModel);
   }
 
   /// Side effects of opening a tab, shared by the bottom bar and the rail.

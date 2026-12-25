@@ -484,6 +484,17 @@ class _HomeTabState extends State<HomeTab> {
                   },
                 ),
                 SizedBox(height: 12.h),
+                // v4 only: the patient tools, in reach at the top.
+                if (v4Entries.isNotEmpty) ...[
+                  HomeToolsSection(
+                    isDark: isDarkMode,
+                    tools: const [],
+                    currentDoctorModel: currentDoctor,
+                    homeDataModel: homeData,
+                    extraEntries: v4Entries,
+                  ),
+                  SizedBox(height: 12.h),
+                ],
                 ?limitedNotice,
                 banners,
                 // v4 only: open snapshot studies (spec 5.1).
@@ -637,7 +648,6 @@ class _HomeTabState extends State<HomeTab> {
                   tools: HomeDashboardFakeData.tools,
                   currentDoctorModel: currentDoctor,
                   homeDataModel: homeData,
-                  extraEntries: v4Entries,
                 ),
                 if (assistantHome == null &&
                     !startsEmpty &&

@@ -155,7 +155,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                         context.tr(AppStrings.updatedLabel),
                         width: 112,
                       ),
-                    AppTableColumn('', width: 150, alignEnd: true),
+                    AppTableColumn('', width: 200, alignEnd: true),
                   ],
                   onRowTap: (i) => widget.actions.onPatientTap(
                     patients[i],
@@ -243,6 +243,10 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
             Opacity(
               opacity: submitted || outcomeDone || v4 ? 1 : 0.4,
               child: AppLink(
+                minHeight: 44,
+                icon: v4
+                    ? Icons.folder_open_rounded
+                    : Icons.assignment_turned_in_outlined,
                 label: context.tr(v4 ? 'Open' : AppStrings.outcome),
                 onTap: v4
                     ? () => widget.actions.onPatientTap(
@@ -257,11 +261,10 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
                     : null,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text('·', style: TextStyle(color: t.muted)),
-            ),
+            const SizedBox(width: 16),
             AppLink(
+              minHeight: 44,
+              icon: Icons.add_comment_outlined,
               label: context.tr(AppStrings.commentLabel),
               onTap: () =>
                   widget.actions.onCommentTap(patient, isAllDataOpen: _isAll),

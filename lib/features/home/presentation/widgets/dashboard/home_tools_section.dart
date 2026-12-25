@@ -21,8 +21,8 @@ class HomeToolsSection extends StatelessWidget {
     this.extraEntries = const [],
   });
 
-  /// v4 entries (P2-F6), drawn in the same tile style in rows of 4 under
-  /// today's tools. Empty (v3) leaves the section as it was.
+  /// v4 entries, drawn in the same tile style in rows of 4. On their own
+  /// (no [tools]) they have no title and stand under the search box.
   final List<HomeV4Entry> extraEntries;
 
   IconData _iconFor(String name) {
@@ -194,6 +194,7 @@ class HomeToolsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (tools.isNotEmpty) ...[
         Text(
           context.tr(AppStrings.tools),
           style: TextStyle(
@@ -224,8 +225,9 @@ class HomeToolsSection extends StatelessWidget {
             ],
           ),
         ),
+        ],
         for (var r = 0; r < extraEntries.length; r += 4) ...[
-          SizedBox(height: 10.h),
+          if (r > 0 || tools.isNotEmpty) SizedBox(height: 10.h),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
@@ -175,12 +176,4 @@ class _OutcomeCard extends StatelessWidget {
   }
 }
 
-String _initialsFromName(String name) {
-  final parts =
-      name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return 'P';
-  if (parts.length == 1) {
-    return parts.first.substring(0, 1).toUpperCase();
-  }
-  return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
-}
+String _initialsFromName(String name) => nameInitials(name, fallback: 'P');

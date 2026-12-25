@@ -25,10 +25,15 @@ class DesktopPatientRowActions {
     required this.onOutcome,
     required this.onComment,
     required this.onDoctor,
+    this.onResume,
   });
 
-  /// Opens the patient page (also "Resume" for drafts).
+  /// Opens the patient page.
   final ValueChanged<PatientHomeDataModel> onOpen;
+
+  /// "Resume" of a draft: goes on at the next unfinished section. Without it
+  /// the patient page opens.
+  final ValueChanged<PatientHomeDataModel>? onResume;
   final ValueChanged<PatientHomeDataModel> onOutcome;
   final ValueChanged<PatientHomeDataModel> onComment;
   final ValueChanged<PatientHomeDataModel> onDoctor;
@@ -305,7 +310,11 @@ class DesktopPatientsList extends StatelessWidget {
           ),
           for (final chip in filterChips) _FilterChip(data: chip),
           if (onResetFilters != null)
-            AppLink(label: context.tr(AppStrings.reset), onTap: onResetFilters),
+            AppLink(
+              label: context.tr(AppStrings.reset),
+              icon: Icons.filter_alt_off_outlined,
+              onTap: onResetFilters,
+            ),
         ],
       ),
     );
@@ -398,7 +407,7 @@ class DesktopPatientsList extends StatelessWidget {
           AppTableColumn(context.tr(AppStrings.updatedLabel), width: 112),
         AppTableColumn(
           context.tr(AppStrings.actionsLabel),
-          width: 150,
+          width: 210,
           alignEnd: true,
         ),
       ],
@@ -542,6 +551,12 @@ class DesktopPatientsList extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             AppLink(
+              minHeight: 44,
+              icon: showOutcome
+                  ? Icons.assignment_turned_in_outlined
+                  : v4 != null && submitted
+                  ? Icons.folder_open_rounded
+                  : Icons.play_arrow_rounded,
               label: showOutcome
                   ? context.tr(AppStrings.outcome)
                   : context.tr(
@@ -549,13 +564,14 @@ class DesktopPatientsList extends StatelessWidget {
                     ),
               onTap: () => showOutcome
                   ? rowActions.onOutcome(patient)
-                  : rowActions.onOpen(patient),
+                  : v4 != null && submitted
+                  ? rowActions.onOpen(patient)
+                  : (rowActions.onResume ?? rowActions.onOpen)(patient),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text('·', style: TextStyle(color: t.inputBorder)),
-            ),
+            const SizedBox(width: 16),
             AppLink(
+              minHeight: 44,
+              icon: Icons.add_comment_outlined,
               label: context.tr(AppStrings.commentLabel),
               onTap: () => rowActions.onComment(patient),
             ),

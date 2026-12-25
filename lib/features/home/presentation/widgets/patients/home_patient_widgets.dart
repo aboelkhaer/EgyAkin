@@ -1,9 +1,9 @@
+import 'package:egy_akin/app/shared/functions/name_initials.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/exports.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../dashboard/home_dashboard_shared.dart';
 
@@ -344,6 +344,13 @@ class HomePatientCard extends StatelessWidget {
     final canOpenDoctor = doctorName.isNotEmpty &&
         (onDoctorTap != null ||
             (patient.doctor?.id?.toString().isNotEmpty ?? false));
+    // My own name on every one of my cases says nothing.
+    final isMine = myDoctorId != null && !isShared;
+    final showDoctor = doctorName.isNotEmpty && !isMine;
+    // An outcome opens once the case is submitted, or to read the one it has.
+    final canOpenOutcome = showOutcome &&
+        (patient.sections?.submitStatus == true ||
+            patient.sections?.outcomeStatus == true);
     final hospital = patient.hospital?.trim() ?? '';
     final updatedRaw = (patient.updatedAt?.trim().isNotEmpty ?? false)
         ? patient.updatedAt
@@ -411,7 +418,9 @@ class HomePatientCard extends StatelessWidget {
                                   Text(
                                     [
                                       if (patient.age != null)
-                                        '${_formatCompactNum(patient.age!)}y',
+                                        context
+                                            .tr('{n} y')
+                                            .replaceAll('{n}', _formatCompactNum(patient.age!)),
                                       if (patient.id != null) '#${patient.id}',
                                       if (hospital.isNotEmpty) hospital,
                                     ].join(' · '),
@@ -461,127 +470,61 @@ class HomePatientCard extends StatelessWidget {
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                        SizedBox(height: 12.h),
-                          Container(
-                            padding: EdgeInsets.all(10.w),
-                            decoration: BoxDecoration(
-                              color: HomeLook.of(context).surfaceBg,
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            child: _PatientMetricsRow(
-                              isDark: isDark,
-                              egfr: patient.egfr,
-                              egfrDelta: patient.egfrDelta,
-                              egfrPrevious: patient.egfrPrevious,
-                              bmi: patient.bmi,
-                            ),
-                          ),
-                        SizedBox(height: 10.h),
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: canOpenDoctor
-                              ? () => _openDoctorProfile(context)
-                              : null,
-                          child: Row(
-                            children: [
-                              Icon(
-                                isShared
-                                    ? Icons.group_outlined
-                                    : Icons.medical_services_outlined,
-                                size: 14.sp,
-                                color: canOpenDoctor
-                                    ? primary
-                                    : HomeLook.of(context).subtitle,
-                              ),
-                              SizedBox(width: 4.w),
-                              Flexible(
-                                child: Text(
-                                  isShared
-                                      ? context
-                                          .tr('Shared by {name}')
-                                          .replaceAll('{name}', doctorName)
-                                      : doctorName.isEmpty
-                                          ? '—'
-                                          : doctorName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: canOpenDoctor
-                                        ? primary
-                                        : HomeLook.of(context).title,
-                                  ),
-                                ),
-                              ),
-                              if (patient.doctor?.isSyndicateCardRequired ==
-                                  'Verified')
-                                const VerificationIcon(
-                                  duration: 0,
-                                  isSmaller: true,
-                                ),
-                              if (updatedLabel.isNotEmpty)
-                                Text(
-                                  ' · $updatedLabel',
-                                  style: TextStyle(
-                                    fontSize: 10.sp,
-                                    color:
-                                        HomeLook.of(context).subtitle,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        Row(
-                          children: [
-                            if (showOutcome) ...[
-                              Expanded(
-                                child: SizedBox(
-                                  height: 34.h,
-                                  child: _OutcomeButton(
-                                    isDark: isDark,
-                                    isOutcomeCompleted:
-                                        patient.sections?.outcomeStatus == true,
-                                    isSectionsSubmitted:
-                                        patient.sections?.submitStatus == true,
-                                    onPressed: onOutcomeTap ?? onTap,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                            ],
-                            Expanded(
-                              child: SizedBox(
-                                height: 34.h,
-                                child: ElevatedButton(
-                                  onPressed: onAddCommentTap ?? onTap,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: HomeLook.of(context).primaryFill,
-                                    foregroundColor: HomeLook.of(context).onPrimaryFill,
-                                    backgroundBuilder: nlGradientBackground(
-                                      context.nl.primaryGradient,
-                                      radius: 12.r,
+                            SizedBox(
+                              width: 36.r,
+                              height: 32.r,
+                              child: NLMenuButton(
+                                key: ValueKey('patient-menu-${patient.id}'),
+                                tooltip: context.tr('More'),
+                                items: [
+                                  if (canOpenOutcome)
+                                    NLMenuItem(
+                                      label: context.tr(AppStrings.outcome),
+                                      icon: Icons.assignment_turned_in_outlined,
+                                      onTap: onOutcomeTap ?? onTap ?? () {},
                                     ),
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12.r),
-                                    ),
+                                  NLMenuItem(
+                                    label: context.tr(AppStrings.addComment),
+                                    icon: Icons.add_comment_outlined,
+                                    onTap: onAddCommentTap ?? onTap ?? () {},
                                   ),
-                                  child: NLIconLabel(icon: Icons.add_comment_outlined, child: Text(
-                                    context.tr(AppStrings.addComment),
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w700,
+                                  if (canOpenDoctor && !isMine)
+                                    NLMenuItem(
+                                      label: context.tr('Doctor profile'),
+                                      icon: Icons.person_outline_rounded,
+                                      onTap: () => _openDoctorProfile(context),
                                     ),
-                                  )),
-                                ),
+                                ],
                               ),
                             ),
                           ],
                         ),
+                        SizedBox(height: 8.h),
+                        _PatientMetricsRow(
+                          egfr: patient.egfr,
+                          egfrDelta: patient.egfrDelta,
+                          egfrPrevious: patient.egfrPrevious,
+                          bmi: patient.bmi,
+                          updatedLabel: updatedLabel,
+                        ),
+                        if (showDoctor) ...[
+                          SizedBox(height: 6.h),
+                          _DoctorLine(
+                            name: isShared
+                                ? context
+                                      .tr('Shared by {name}')
+                                      .replaceAll('{name}', doctorName)
+                                : doctorName,
+                            icon: isShared
+                                ? Icons.group_outlined
+                                : Icons.medical_services_outlined,
+                            verified: patient.doctor?.isSyndicateCardRequired ==
+                                'Verified',
+                            onTap: canOpenDoctor
+                                ? () => _openDoctorProfile(context)
+                                : null,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -595,62 +538,46 @@ class HomePatientCard extends StatelessWidget {
   }
 }
 
-class _OutcomeButton extends StatelessWidget {
-  final bool isDark;
-  final bool isOutcomeCompleted;
-  final bool isSectionsSubmitted;
-  final VoidCallback? onPressed;
-
-  const _OutcomeButton({
-    required this.isDark,
-    required this.isOutcomeCompleted,
-    required this.isSectionsSubmitted,
-    required this.onPressed,
+/// Whose case it is; the name opens the doctor's page.
+class _DoctorLine extends StatelessWidget {
+  const _DoctorLine({
+    required this.name,
+    required this.icon,
+    required this.verified,
+    required this.onTap,
   });
+
+  final String name;
+  final IconData icon;
+  final bool verified;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = TextStyle(
-      fontSize: 12.sp,
-      fontWeight: FontWeight.w700,
-    );
-
-    // Completed outcome → outline. Incomplete → filled primary (disabled until
-    // sections are submitted), matching the classic patient card.
-    if (isOutcomeCompleted) {
-      return OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: HomeLook.of(context).title,
-          side: BorderSide(color: HomeLook.of(context).border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
+    final look = HomeLook.of(context);
+    final color = onTap == null ? look.subtitle : look.primary;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 14.sp, color: color),
+          SizedBox(width: 4.w),
+          Flexible(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
           ),
-        ),
-        child: NLIconLabel(icon: Icons.assignment_turned_in_outlined, child: Text(context.tr(AppStrings.outcome), style: labelStyle)),
-      );
-    }
-
-    final enabled = isSectionsSubmitted;
-    return ElevatedButton(
-      onPressed: enabled ? onPressed : null,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: HomeLook.of(context).primaryFill,
-        foregroundColor: HomeLook.of(context).onPrimaryFill,
-        backgroundBuilder: nlGradientBackground(
-          context.nl.primaryGradient,
-          radius: 12.r,
-        ),
-        disabledBackgroundColor:
-            HomeLook.of(context).primaryFill.withOpacity(0.35),
-        disabledForegroundColor:
-            HomeLook.of(context).onPrimaryFill.withOpacity(0.85),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.r),
-        ),
+          if (verified) const VerificationIcon(duration: 0, isSmaller: true),
+        ],
       ),
-      child: NLIconLabel(icon: Icons.assignment_turned_in_outlined, child: Text(context.tr(AppStrings.outcome), style: labelStyle)),
     );
   }
 }
@@ -667,9 +594,8 @@ String _formatCompactNum(num value) {
   return value.toStringAsFixed(1);
 }
 
+/// "eGFR 16 ↓ was 80 · BMI 24" and, at the end, when the file last changed.
 class _PatientMetricsRow extends StatelessWidget {
-  final bool isDark;
-
   /// Null (v4: an input is missing) shows "—", never 0.
   final num? egfr;
   final num? egfrDelta;
@@ -677,151 +603,93 @@ class _PatientMetricsRow extends StatelessWidget {
   /// The first eGFR of the same case, for "was 80".
   final num? egfrPrevious;
   final num? bmi;
+  final String updatedLabel;
 
   const _PatientMetricsRow({
-    required this.isDark,
     required this.egfr,
     required this.egfrDelta,
     required this.egfrPrevious,
     required this.bmi,
+    required this.updatedLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    final muted = HomeLook.of(context).subtitle;
+    final look = HomeLook.of(context);
     // Without two readings there is no change to show, not a change of 0.
     final delta = egfr == null ? 0 : egfrDelta ?? 0;
     final egfrUp = delta > 0;
     final egfrFlat = delta == 0;
     final rowColor = egfrFlat
-        ? HomeLook.of(context).title
-        : (egfrUp
-            ? HomeLook.of(context).success
-            : HomeLook.of(context).danger);
+        ? look.title
+        : (egfrUp ? look.success : look.danger);
     final previous = egfrPrevious;
     final deltaLabel = previous == null
         ? '${delta.abs().round()}'
-        : context
-              .tr('was {n}')
-              .replaceAll('{n}', '${previous.round()}');
-    final bmiValue = bmi;
+        : context.tr('was {n}').replaceAll('{n}', '${previous.round()}');
+    final label = TextStyle(
+      fontSize: 10.sp,
+      fontWeight: FontWeight.w600,
+      color: look.subtitle,
+    );
+    final value = TextStyle(
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w800,
+      color: look.title,
+    );
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          flex: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Wrap(
+            spacing: 12.w,
+            runSpacing: 4.h,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                'BMI',
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                  color: muted,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(context.tr(AppStrings.egfrLabel), style: label),
+                  SizedBox(width: 5.w),
+                  Text(
+                    egfr == null ? '—' : '${egfr!.round()}',
+                    style: value.copyWith(color: rowColor),
+                  ),
+                  if (!egfrFlat) ...[
+                    SizedBox(width: 4.w),
+                    Icon(
+                      egfrUp
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded,
+                      size: 13.sp,
+                      color: rowColor,
+                    ),
+                    Text(
+                      deltaLabel,
+                      key: const ValueKey('egfr-change'),
+                      style: label.copyWith(color: rowColor),
+                    ),
+                  ],
+                ],
               ),
-              SizedBox(height: 4.h),
-              Text(
-                bmiValue == null ? '—' : _formatCompactNum(bmiValue),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w800,
-                  color: HomeLook.of(context).title,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(context.tr(AppStrings.bmiUpper), style: label),
+                  SizedBox(width: 5.w),
+                  Text(
+                    bmi == null ? '—' : _formatCompactNum(bmi!),
+                    style: value,
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        Expanded(
-          flex: 3,
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.tr(AppStrings.egfrLabel),
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                    color: muted,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: egfr == null ? '—' : '${egfr!.round()}',
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
-                          color: rowColor,
-                        ),
-                      ),
-                      if (egfr != null)
-                        TextSpan(
-                          text: ' mL/min',
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
-                            color: muted,
-                          ),
-                        ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!egfrFlat) ...[
-                  Transform.flip(
-                    flipY: !egfrUp,
-                    child: SvgPicture.asset(
-                      AppImages.arrowTrend,
-                      width: 18.r,
-                      height: 18.r,
-                      colorFilter: ColorFilter.mode(
-                        rowColor,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 3.w),
-                  Flexible(
-                    child: Text(
-                      deltaLabel,
-                      key: const ValueKey('egfr-change'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: rowColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+        if (updatedLabel.isNotEmpty) ...[
+          SizedBox(width: 8.w),
+          Text(updatedLabel, style: label.copyWith(fontWeight: FontWeight.w400)),
+        ],
       ],
     );
   }
@@ -833,15 +701,7 @@ String _doctorName(PatientHomeDataModel patient) {
   return '$first $last'.trim();
 }
 
-String _initialsFromName(String name) {
-  final parts =
-      name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (parts.isEmpty) return 'P';
-  if (parts.length == 1) {
-    return parts.first.substring(0, 1).toUpperCase();
-  }
-  return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
-}
+String _initialsFromName(String name) => nameInitials(name, fallback: 'P');
 
 class PatientsListEmptyState extends StatelessWidget {
   final bool isDark;

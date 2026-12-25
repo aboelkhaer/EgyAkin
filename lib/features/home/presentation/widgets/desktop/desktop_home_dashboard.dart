@@ -83,16 +83,17 @@ class DesktopHomeDashboard extends StatelessWidget {
             homeData.followUpDueCount ?? data?.followUpDueCount ?? 0,
         consultationCount: homeData.pendingConsultationCount ?? 0,
       ),
-      const SizedBox(height: AppSpace.xl),
-      DesktopPatientsTable(
-        myPatients: data?.currentPatients ?? const [],
-        allPatients: data?.allPatients ?? const [],
-        myCount: _parseInt(homeData.doctorPatientCount),
-        allCount: _parseInt(homeData.allPatientCount),
-        showAllTab: canViewAll,
-        actions: actions,
-      ),
     ];
+
+    // Over the whole page: under the two columns it has room for every column.
+    final patients = DesktopPatientsTable(
+      myPatients: data?.currentPatients ?? const [],
+      allPatients: data?.allPatients ?? const [],
+      myCount: _parseInt(homeData.doctorPatientCount),
+      allCount: _parseInt(homeData.allPatientCount),
+      showAllTab: canViewAll,
+      actions: actions,
+    );
 
     final week = recap == null ? null : DesktopWeekCard(summary: recap);
     final rest = <Widget>[
@@ -176,8 +177,11 @@ class DesktopHomeDashboard extends StatelessWidget {
                           ),
                         ],
                       ],
-                    )
-                  else ...[
+                    ),
+                  if (twoColumn) ...[
+                    const SizedBox(height: AppSpace.xl),
+                    patients,
+                  ] else ...[
                     // One column: This week stays in view under the KPIs;
                     // the other side cards follow the patients table.
                     if (week != null) ...[
@@ -185,6 +189,8 @@ class DesktopHomeDashboard extends StatelessWidget {
                       const SizedBox(height: AppSpace.xl),
                     ],
                     ...main,
+                    const SizedBox(height: AppSpace.xl),
+                    patients,
                     if (rest.isNotEmpty) ...[
                       const SizedBox(height: AppSpace.xl),
                       ...spaced(rest),
