@@ -14,6 +14,7 @@ import 'package:egy_akin/features/create_post_in_community/domain/usecases/creat
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/edit_post_with_image_in_community_usecase.dart';
 import 'package:egy_akin/features/create_post_in_community/domain/usecases/edit_post_with_text_in_community_usecase.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/v4_mentions/data/mention.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -170,14 +171,25 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         return;
       }
 
-      imagesPicked.addAll(pickedFiles.map(LocalFiles.fromXFile));
-      emit(loadedState());
+      addPictures(pickedFiles);
     } catch (e) {
       debugPrint('Error picking images: $e');
       emit(loadedState(
           errorMessage: LocalizationService.instance
               .translate(AppStrings.failedToPickImages)));
     }
+  }
+
+  /// Adds [picked] up to what one post takes, and says when some are left out.
+  void addPictures(List<XFile> picked) {
+    final free = PostLimits.pictures -
+        imagesPicked.length -
+        (editableFeed?.mediaPath?.length ?? 0);
+    imagesPicked
+        .addAll(picked.take(free < 0 ? 0 : free).map(LocalFiles.fromXFile));
+    emit(loadedState(
+      errorMessage: picked.length > free ? PostLimits.tooManyPictures() : null,
+    ));
   }
 
   Future<List<XFile>> _pickImages(ImageSource source, bool isCamera) async {
@@ -438,6 +450,11 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
 
     try {
       final files = await _filesForUpload();
+      final tooLarge = await PostLimits.tooLarge(files);
+      if (tooLarge != null) {
+        emit(loadedState(errorMessage: tooLarge));
+        return;
+      }
       final multipartFiles = await convertFilesToMultipart(files);
       final result = await _createPostInCommunityUsecase.execute(
         CreatePostWithImageInCommunityUsecaseInput(
@@ -460,7 +477,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
                 false,
                 false,
                 false,
-                l.message,
+                PostLimits.notSaved(l),
               ),
             ),
           );
@@ -495,8 +512,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
             false,
             false,
             false,
-            LocalizationService.instance
-                .translate(AppStrings.somethingWentWrong),
+            AppStrings.postNotSaved,
           ),
         ),
       );
@@ -538,6 +554,11 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
 
     try {
       final files = await _filesForUpload();
+      final tooLarge = await PostLimits.tooLarge(files);
+      if (tooLarge != null) {
+        emit(loadedState(errorMessage: tooLarge));
+        return;
+      }
       final multipartFiles = await convertFilesToMultipart(files);
 
       final result = await _editPostWithImageInCommunityUsecase.execute(
@@ -563,7 +584,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
                 false,
                 false,
                 false,
-                failure.message,
+                PostLimits.notSaved(failure),
               ),
             ),
           );
@@ -596,7 +617,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
             false,
             false,
             false,
-            'Something went wrong. Try again.',
+            AppStrings.postNotSaved,
           ),
         ),
       );
@@ -643,7 +664,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
               false,
               false,
               false,
-              l.message,
+              PostLimits.notSaved(l),
             ),
           ),
         );
@@ -704,7 +725,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
               false,
               false,
               false,
-              l.message,
+              PostLimits.notSaved(l),
             ),
           ),
         );

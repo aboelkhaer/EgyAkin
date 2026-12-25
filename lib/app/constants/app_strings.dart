@@ -1942,4 +1942,12 @@ class AppStrings {
       'Report this doctor';
   static const String reportMessageHint =
       'Our team will see this message. The doctor will not know who reported it.';
+  static const String postNotSaved =
+      'The post was not saved. Your text is still here.';
+  static const String postTakesTenPictures =
+      'A post takes up to {count} pictures. The rest were not added.';
+  static const String pictureTooLargeForPost =
+      '{name} is larger than {size} MB. Remove it or choose a smaller picture.';
+  static const String picturesTooLargeTogether =
+      'The pictures are too large to send together. Remove some of them. Your text is still here.';
 }

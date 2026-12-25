@@ -2800,5 +2800,9 @@
   "Your patient": "Your patient",
   "{name} asks to join your case": "{name} asks to join your case",
   "{name} invites you to work on this case": "{name} invites you to work on this case",
-  "{name} wants to hand this case to you": "{name} wants to hand this case to you"
+  "{name} wants to hand this case to you": "{name} wants to hand this case to you",
+  "The post was not saved. Your text is still here.": "The post was not saved. Your text is still here.",
+  "A post takes up to {count} pictures. The rest were not added.": "A post takes up to {count} pictures. The rest were not added.",
+  "{name} is larger than {size} MB. Remove it or choose a smaller picture.": "{name} is larger than {size} MB. Remove it or choose a smaller picture.",
+  "The pictures are too large to send together. Remove some of them. Your text is still here.": "The pictures are too large to send together. Remove some of them. Your text is still here."
 }

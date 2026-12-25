@@ -2814,5 +2814,9 @@
   "Your patient": "مريضك",
   "{name} asks to join your case": "{name} يطلب الانضمام إلى حالتك",
   "{name} invites you to work on this case": "{name} يدعوك للعمل على هذه الحالة",
-  "{name} wants to hand this case to you": "{name} يريد تسليم هذه الحالة إليك"
+  "{name} wants to hand this case to you": "{name} يريد تسليم هذه الحالة إليك",
+  "The post was not saved. Your text is still here.": "لم يُحفظ المنشور. النص الذي كتبته ما زال هنا.",
+  "A post takes up to {count} pictures. The rest were not added.": "يتسع المنشور لعدد {count} صور كحد أقصى. لم تُضف الصور الباقية.",
+  "{name} is larger than {size} MB. Remove it or choose a smaller picture.": "حجم {name} أكبر من {size} ميجابايت. احذفها أو اختر صورة أصغر.",
+  "The pictures are too large to send together. Remove some of them. Your text is still here.": "حجم الصور معًا أكبر من المسموح به. احذف بعضها. النص الذي كتبته ما زال هنا."
 }
