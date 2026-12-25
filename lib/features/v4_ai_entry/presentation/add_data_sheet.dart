@@ -4,17 +4,21 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
+import '../../v4_ai/data/ai_api.dart' show AiRefusal;
+import '../../v4_ai/presentation/ai_credits_widgets.dart' show AiRefusalCard;
 import '../../v4_centers/presentation/widgets/choice_row.dart'
     show showCentersSheet;
 import '../../v4_files/domain/report_file_check.dart';
 import '../../v4_files/presentation/file_error_text.dart';
 import '../../v4_files/presentation/file_thumb.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
+import '../data/ai_activity.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
+import 'ai_price_line.dart';
 import 'nothing_found.dart';
 import 'recording_panel.dart';
 
@@ -39,6 +43,7 @@ Future<AiDraft?> showAddDataSheet(
   AddDataOption? option,
   List<String> sectionIds = const [],
   PendingAiDraftStore? store,
+  AiActivity? activity,
   AiRecorder Function()? recorder,
   AiFilePicker? picker,
   AiTrack track = _noTrack,
@@ -55,6 +60,7 @@ Future<AiDraft?> showAddDataSheet(
     option: option,
     sectionIds: sectionIds,
     store: store ?? const PrefsPendingAiDraftStore(),
+    activity: activity,
     recorder: recorder ?? PluginAiRecorder.new,
     picker: picker ?? const PluginAiFilePicker(),
     track: track,
@@ -79,6 +85,7 @@ class AddDataSheet extends StatefulWidget {
     this.episodeId,
     this.option,
     this.sectionIds = const [],
+    this.activity,
     this.track = _noTrack,
     this.onGuided,
     this.onKept,
@@ -96,6 +103,9 @@ class AddDataSheet extends StatefulWidget {
   /// Only these sections (a section's own Record / Photo / File).
   final List<String> sectionIds;
   final PendingAiDraftStore store;
+
+  /// Told what is being read, so the file can say it after this closes.
+  final AiActivity? activity;
   final AiRecorder Function() recorder;
   final AiFilePicker picker;
   final AiTrack track;
@@ -135,6 +145,28 @@ class _AddDataSheetState extends State<AddDataSheet> {
   final Set<File> _copies = {};
   bool _busy = false;
 
+  /// What the next reading takes; null until the server said it.
+  AiNextPrice? _next;
+
+  /// Runs for a moment after sending: the second press of a double press
+  /// falls on the close button or beside the window, and must not close it.
+  Timer? _justSent;
+
+  Future<void> _readPrice() async {
+    final episode = _episodeId;
+    try {
+      final queue = await widget.api.waiting(
+        widget.patientId,
+        episodeId: episode,
+      );
+      if (mounted && episode == _episodeId) {
+        setState(() => _next = queue.next);
+      }
+    } catch (_) {
+      // Sending still works; the price is then not shown.
+    }
+  }
+
   /// Not before a retry could still need them, nor while they are being sent.
   void _dropCopies() {
     if (_busy) return;
@@ -145,6 +177,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
   @override
   void initState() {
     super.initState();
+    unawaited(_readPrice());
     final o = widget.option;
     if (o != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -155,6 +188,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   @override
   void dispose() {
+    _justSent?.cancel();
     _dropNothing();
     _dropCopies();
     _text.dispose();
@@ -247,10 +281,17 @@ class _AddDataSheetState extends State<AddDataSheet> {
   }
 
   Future<void> _send(AiDraftInput input) async {
+    if (_busy) return;
+    _busy = true;
+    _justSent?.cancel();
+    _justSent = Timer(const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+    });
     _last = input;
     _dropNothing();
     _copies.addAll([?input.audio, ...input.files]);
-    _busy = true;
+    final activity = widget.activity?..started();
+    Object? unseen;
     setState(() {
       _step = _Step.sending;
       _progress = 0;
@@ -283,13 +324,17 @@ class _AddDataSheetState extends State<AddDataSheet> {
       await store.write(patientId, draft.id);
       if (mounted) Navigator.of(context).pop(draft);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        unseen = e;
+        return;
+      }
       setState(() {
         _step = _Step.failed;
         _error = e;
       });
     } finally {
       _busy = false;
+      activity?.finished(unseenFailure: unseen);
       if (!mounted) _dropCopies();
     }
   }
@@ -316,6 +361,8 @@ class _AddDataSheetState extends State<AddDataSheet> {
         key: const ValueKey('add-data-record'),
         recorder: widget.recorder,
         onDone: (file) => _send(_input(audio: file)),
+        onPasteInstead: () => setState(() => _step = _Step.paste),
+        price: AiPriceLine(next: _next),
       ),
       _Step.files => _filesStep(context),
       _Step.sending => _sending(context),
@@ -342,10 +389,13 @@ class _AddDataSheetState extends State<AddDataSheet> {
         key: const ValueKey('add-data-failed'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NLNotice(
-            kind: NLNoticeKind.warning,
-            text: fileErrorText(context, _error ?? ''),
-          ),
+          if (_error case final AiRefusal refusal)
+            AiRefusalCard(refusal: refusal)
+          else
+            NLNotice(
+              kind: NLNoticeKind.warning,
+              text: fileErrorText(context, _error ?? ''),
+            ),
           const SizedBox(height: 4),
           Text(
             context.tr('Nothing was changed.'),
@@ -376,29 +426,32 @@ class _AddDataSheetState extends State<AddDataSheet> {
       padding: const EdgeInsets.only(bottom: 16),
       child: _Heading(back: _back, oneSection: widget.sectionIds.isNotEmpty),
     );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (pinned) heading,
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                key: const ValueKey('add-data-sheet'),
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [if (!pinned) heading, body],
+    return PopScope<Object?>(
+      canPop: !(_justSent?.isActive ?? false),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (pinned) heading,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  key: const ValueKey('add-data-sheet'),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [if (!pinned) heading, body],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -412,7 +465,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
       children: [
         if (widget.episodes.length > 1) ...[
           Text(
-            context.tr('Episode'),
+            context.tr('Admission'),
             style: type.small.copyWith(color: c.muted),
           ),
           const SizedBox(height: 4),
@@ -427,7 +480,10 @@ class _AddDataSheetState extends State<AddDataSheet> {
                   child: Text(e.name, style: type.body.copyWith(color: c.text)),
                 ),
             ],
-            onChanged: (v) => setState(() => _episodeId = v),
+            onChanged: (v) {
+              setState(() => _episodeId = v);
+              unawaited(_readPrice());
+            },
           ),
           const SizedBox(height: 12),
         ],
@@ -498,8 +554,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
           ),
         ],
         const SizedBox(height: 12),
-        _saveSwitch(context),
-        const SizedBox(height: 10),
+        AiPriceLine(next: _next),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -547,6 +602,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
 
   /// Sending the same again can't help when the server refused it.
   bool get _canRetry => switch (_error) {
+    AiRefusal() => false,
     PatientApiException(code: PatientApiException.tooLarge) => false,
     PatientApiException(:final failure) =>
       failure != PatientApiFailure.invalid &&
@@ -611,6 +667,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
             ),
           ),
         const SizedBox(height: 16),
+        AiPriceLine(next: _next),
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
           icon: Icons.auto_awesome_rounded,
@@ -691,6 +748,7 @@ class _AddDataSheetState extends State<AddDataSheet> {
           ),
         _saveSwitch(context),
         const SizedBox(height: 12),
+        AiPriceLine(next: _next),
         NLPrimaryButton(
           key: const ValueKey('add-data-send'),
           icon: Icons.auto_awesome_rounded,

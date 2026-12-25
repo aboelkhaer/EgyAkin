@@ -2,6 +2,7 @@ import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
+import '../data/ai_activity.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
@@ -10,6 +11,8 @@ import 'add_data_sheet.dart';
 import 'ai_draft_review_cubit.dart';
 import 'ai_draft_review_page.dart';
 import 'guided_discharge_page.dart';
+
+export 'ai_waiting_banner.dart';
 
 /// Everything the Add data entry points share (patient file, quick
 /// buttons, section headers).
@@ -24,7 +27,10 @@ class AiEntry {
     AiFilePicker? picker,
     this.track = _noTrack,
     this.guided = true,
-  }) : store = store ?? const PrefsPendingAiDraftStore(),
+    this.goToField,
+    AiActivity? activity,
+  }) : activity = activity ?? AiActivity.of(patientId),
+       store = store ?? const PrefsPendingAiDraftStore(),
        recorder = recorder ?? PluginAiRecorder.new,
        picker = picker ?? const PluginAiFilePicker();
 
@@ -39,6 +45,17 @@ class AiEntry {
 
   /// Offer guided discharge from the sheet.
   final bool guided;
+
+  /// Opens a question of the file, for what Apply could not save.
+  final Future<void> Function(
+    String? episodeId,
+    String? sectionId,
+    String questionId,
+  )?
+  goToField;
+
+  /// What is being read for this patient now.
+  final AiActivity activity;
 
   /// Add data sheet → review. True once something was applied. With
   /// [sectionIds] only those sections of [episodeId] are filled.
@@ -64,6 +81,7 @@ class AiEntry {
       option: option,
       sectionIds: sectionIds,
       store: store,
+      activity: activity,
       recorder: recorder,
       picker: picker,
       track: track,
@@ -107,6 +125,7 @@ class AiEntry {
             sectionId: sectionId,
             recorder: recorder,
             store: store,
+            activity: activity,
             track: track,
           ),
         ),
@@ -124,6 +143,8 @@ class AiEntry {
     Future<bool> Function(BuildContext context)? startAgain,
   }) async {
     var again = false;
+    AiNotSaved? enter;
+    String? episode;
     final applied = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (page) => NewLookTheme(
@@ -131,11 +152,24 @@ class AiEntry {
             create: (_) =>
                 AiDraftReviewCubit(api, patientId, store: store, track: track)
                   ..open(draft: draft, draftId: draftId),
-            child: AiDraftReviewPage(
-              onStartAgain: () {
-                again = true;
-                Navigator.of(page).pop(false);
-              },
+            child: Builder(
+              builder: (review) => AiDraftReviewPage(
+                onStartAgain: () {
+                  again = true;
+                  Navigator.of(page).pop(false);
+                },
+                onGoToField: goToField == null
+                    ? null
+                    : (item) {
+                        enter = item;
+                        episode = review
+                            .read<AiDraftReviewCubit>()
+                            .state
+                            .draft
+                            ?.episodeId;
+                        Navigator.of(page).pop(true);
+                      },
+              ),
             ),
           ),
         ),
@@ -144,84 +178,12 @@ class AiEntry {
     if (again && context.mounted) {
       return (startAgain ?? addData)(context);
     }
+    if (enter case AiNotSaved(:final questionId?, :final sectionId)) {
+      // After the caller has started to read the file again.
+      unawaited(Future(() => goToField?.call(episode, sectionId, questionId)));
+    }
     return applied == true;
   }
 }
 
 void _noTrack(String event, Map<String, Object> props) {}
-
-/// "An AI draft is waiting for review" on the patient file, while a kept
-/// draft exists (spec 4.1: the doctor can leave and come back).
-class PendingAiDraftBanner extends StatefulWidget {
-  const PendingAiDraftBanner({
-    super.key,
-    required this.store,
-    required this.patientId,
-    required this.onReview,
-  });
-
-  final PendingAiDraftStore store;
-  final String patientId;
-  final Future<void> Function(String draftId) onReview;
-
-  @override
-  State<PendingAiDraftBanner> createState() => _PendingAiDraftBannerState();
-}
-
-class _PendingAiDraftBannerState extends State<PendingAiDraftBanner> {
-  String? _id;
-
-  @override
-  void initState() {
-    super.initState();
-    _read();
-  }
-
-  Future<void> _read() async {
-    final id = await widget.store.read(widget.patientId);
-    if (mounted) setState(() => _id = id);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final id = _id;
-    if (id == null) return const SizedBox.shrink();
-    final c = context.nl;
-    final type = context.nlType;
-    return Container(
-      key: const ValueKey('ai-pending-banner'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: c.infoFill,
-        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.auto_awesome_outlined, color: c.info, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.tr('An AI draft is waiting for your review.'),
-              style: type.body.copyWith(color: c.text),
-            ),
-          ),
-          TextButton.icon(
-            key: const ValueKey('ai-pending-review'),
-            onPressed: () async {
-              await widget.onReview(id);
-              await _read();
-            },
-            icon: const Icon(Icons.fact_check_outlined, size: 18),
-            label: Text(
-              context.tr('Review'),
-              style: type.body.copyWith(
-                color: c.accent,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

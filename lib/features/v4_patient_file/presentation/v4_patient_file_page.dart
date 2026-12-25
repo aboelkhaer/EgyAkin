@@ -573,8 +573,31 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       ],
       episodeId: o.mainEpisode?.id,
       track: (event, props) => unawaited(AppAnalytics.track(event, props)),
+      goToField: _enterByHand,
     );
   }
+
+  /// The place for something Apply could not save, once the forms it may
+  /// have changed are read again.
+  Future<void> _enterByHand(
+    String? episodeId,
+    String? sectionId,
+    String questionId,
+  ) async {
+    final file = _fileContext;
+    if (file == null || !file.mounted) return;
+    await _goToField(
+      file,
+      Navigator.of(file),
+      episodeId,
+      sectionId,
+      questionId,
+    );
+  }
+
+  /// A context under the file's cubits, for what comes back after a page
+  /// above this one closed.
+  BuildContext? _fileContext;
 
   /// After Apply: everything the draft may have filled reloads.
   void _afterAi(PatientFileCubit file) {
@@ -603,6 +626,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
         : PendingAiDraftBanner(
             key: ValueKey('ai-pending-$_aiTick'),
             store: ai.store,
+            api: ai.api,
+            activity: ai.activity,
             patientId: patientId,
             onReview: (id) async {
               final file = context.read<PatientFileCubit>();
@@ -631,7 +656,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             icon: Icons.lock_clock_outlined,
             text: context
                 .tr(
-                  "The consultation is closed. You can open this file until {date}.",
+                  'The consultation is closed. You can open this file until {date}.',
                 )
                 .replaceAll('{date}', context.nlDates().format(until)),
           );
@@ -954,7 +979,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
 
   Widget _buildFile(BuildContext context) {
     return Builder(
-      builder: (context) => BlocBuilder<PatientFileCubit, PatientFileState>(
+      builder: (context) {
+        _fileContext = context;
+        return BlocBuilder<PatientFileCubit, PatientFileState>(
         buildWhen: (a, b) =>
             _medsOn(a) != _medsOn(b) ||
             _trendsOn(a) != _trendsOn(b) ||
@@ -1161,7 +1188,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               ),
           ],
         ),
-      ),
+      );
+      },
     );
   }
 

@@ -14,12 +14,20 @@ class RecordingPanel extends StatefulWidget {
     required this.recorder,
     required this.onDone,
     this.onStarted,
+    this.onPasteInstead,
+    this.price,
     this.bar = false,
   });
 
   final AiRecorder Function() recorder;
   final ValueChanged<File> onDone;
   final VoidCallback? onStarted;
+
+  /// The way on where the microphone is refused; null hides it.
+  final VoidCallback? onPasteInstead;
+
+  /// What the reading takes, above Stop (which also sends it).
+  final Widget? price;
 
   /// One row that stays at the foot of a page: time, level and Stop.
   final bool bar;
@@ -128,7 +136,11 @@ class _RecordingPanelState extends State<RecordingPanel> {
             key: const ValueKey('recording-problem'),
             kind: NLNoticeKind.warning,
             text: _state == _Rec.denied
-                ? context.tr('Allow the microphone to record.')
+                ? context.tr(
+                    kIsWeb
+                        ? 'The microphone is closed for this site. Press the lock beside the address, allow the microphone, then try again.'
+                        : 'The microphone is closed for this app. Open the phone settings, then EGYAKIN, allow the microphone, then try again.',
+                  )
                 : context.tr('Nothing was recorded. Try again.'),
           ),
           const SizedBox(height: 12),
@@ -138,6 +150,15 @@ class _RecordingPanelState extends State<RecordingPanel> {
             label: context.tr('Try again'),
             onPressed: _start,
           ),
+          if (widget.onPasteInstead case final paste?) ...[
+            const SizedBox(height: 8),
+            NLSecondaryButton(
+              key: const ValueKey('recording-paste'),
+              icon: Icons.content_paste_rounded,
+              label: context.tr('Paste text instead'),
+              onPressed: paste,
+            ),
+          ],
         ],
       );
     }
@@ -157,6 +178,7 @@ class _RecordingPanelState extends State<RecordingPanel> {
         const SizedBox(height: 12),
         _bars(context, _levels),
         const SizedBox(height: 16),
+        ?widget.price,
         Semantics(
           button: true,
           label: context.tr('Stop'),

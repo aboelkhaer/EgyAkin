@@ -6,6 +6,11 @@ import '../../v4_patient_api/patient_api_exception.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 int? _intOrNull(Object? v) => v == null ? null : _int(v);
+String? _strOrNull(Object? v) {
+  final s = v?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}
+
 DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse('$v');
 
 /// One AI feature's state for this doctor (`GET v4/me/ai-credits`).
@@ -56,6 +61,7 @@ class AiLedgerRow {
     required this.kind,
     required this.reason,
     this.feature,
+    this.patientName,
     this.createdAt,
   });
 
@@ -65,6 +71,7 @@ class AiLedgerRow {
     kind: '${j['kind'] ?? ''}',
     reason: '${j['reason'] ?? ''}',
     feature: j['feature']?.toString(),
+    patientName: j['patient_name']?.toString(),
     createdAt: _date(j['created_at']),
   );
 
@@ -77,6 +84,10 @@ class AiLedgerRow {
   /// monthly_allowance | spend | refund | admin_grant | complete_case …
   final String reason;
   final String? feature;
+
+  /// The case it was used for, hidden by the server where the doctor may
+  /// not see the name.
+  final String? patientName;
   final DateTime? createdAt;
 }
 
@@ -199,6 +210,9 @@ class AiSection {
     body: '${j['body'] ?? ''}',
   );
 
+  /// The answer to the doctor's own question, first when one was asked.
+  static const answer = 'answer';
+
   static const keys = [
     'summary',
     'possible_causes',
@@ -208,6 +222,7 @@ class AiSection {
 
   /// The English titles the server writes into the stored text answer.
   static const titles = {
+    answer: 'Answer to your question',
     'summary': 'Summary',
     'possible_causes': 'Possible causes to consider',
     'tests_to_consider': 'Tests to consider',
@@ -239,9 +254,9 @@ class AiSection {
         return null;
       }
     }
-    if (found.length != keys.length) return null;
+    if (!keys.every(found.containsKey)) return null;
     return [
-      for (final k in keys)
+      for (final k in [if (found.containsKey(answer)) answer, ...keys])
         AiSection(key: k, title: titles[k]!, body: found[k]!.join('\n').trim()),
     ];
   }
@@ -253,6 +268,7 @@ class AiConsultation {
     this.id,
     required this.cached,
     required this.sections,
+    this.asked,
     this.createdAt,
   });
 
@@ -272,6 +288,7 @@ class AiConsultation {
       id: _intOrNull(c['id']),
       cached: c['cached'] == true,
       sections: sections,
+      asked: _strOrNull(c['asked']),
       createdAt: _date(c['created_at']),
     );
   }
@@ -281,14 +298,19 @@ class AiConsultation {
   /// Served from the saved answer: no credit spent.
   final bool cached;
   final List<AiSection> sections;
+
+  /// The question the doctor typed, if any.
+  final String? asked;
   final DateTime? createdAt;
 }
 
 abstract class AiApi {
   Future<AiCredits> credits();
 
-  /// Throws [AiRefusal] when refused, [PatientApiException] otherwise.
-  Future<AiConsultation> consult(String patientId);
+  /// The AI's view of the case, and its answer to [question] when the
+  /// doctor typed one. Throws [AiRefusal] when refused,
+  /// [PatientApiException] otherwise.
+  Future<AiConsultation> consult(String patientId, {String? question});
 }
 
 class DioAiApi implements AiApi {
@@ -298,11 +320,16 @@ class DioAiApi implements AiApi {
 
   static String get _base => '${ApiEndPoint.baseUrl}/api/v4';
 
-  Future<dynamic> _send(String method, String path) async {
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
     final dio = await _dioFactory.getDio();
     try {
       final response = await dio.request<dynamic>(
         '$_base$path',
+        data: body,
         options: Options(method: method),
       );
       return response.data;
@@ -318,11 +345,12 @@ class DioAiApi implements AiApi {
       AiCredits.fromResponse(await _send('GET', '/me/ai-credits'));
 
   @override
-  Future<AiConsultation> consult(String patientId) async =>
+  Future<AiConsultation> consult(String patientId, {String? question}) async =>
       AiConsultation.fromResponse(
         await _send(
           'POST',
           '/AIconsultation/${Uri.encodeComponent(patientId)}',
+          body: question == null ? null : {'question': question},
         ),
       );
 }

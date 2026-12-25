@@ -4,13 +4,17 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../app/shared/functions/clean_old_temp_files.dart';
 import '../../../exports.dart';
+import '../../v4_ai/data/ai_api.dart' show AiRefusal;
+import '../../v4_ai/presentation/ai_credits_widgets.dart' show AiRefusalCard;
 import '../../v4_files/presentation/file_error_text.dart';
+import '../data/ai_activity.dart';
 import '../data/ai_draft_api.dart';
 import '../data/ai_inputs.dart';
 import '../data/pending_ai_draft.dart';
 import '../domain/ai_draft.dart';
 import 'ai_draft_review_cubit.dart';
 import 'ai_draft_review_page.dart' show AiFullPage;
+import 'ai_price_line.dart';
 import 'nothing_found.dart';
 import 'recording_panel.dart';
 
@@ -26,6 +30,7 @@ class GuidedDischargePage extends StatefulWidget {
     this.episodeId,
     this.sectionId,
     this.store,
+    this.activity,
     this.track = _noTrack,
     this.deleteCopies = deleteTempCopies,
   });
@@ -36,6 +41,7 @@ class GuidedDischargePage extends StatefulWidget {
   final String? sectionId;
   final AiRecorder Function() recorder;
   final PendingAiDraftStore? store;
+  final AiActivity? activity;
   final AiTrack track;
   final Future<void> Function(Iterable<File> files) deleteCopies;
 
@@ -55,6 +61,9 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   bool _busy = false;
   Object? _error;
 
+  /// What this recording takes; null until the server said it.
+  AiNextPrice? _next;
+
   /// The answer that found nothing, until the doctor decides.
   AiDraft? _nothing;
 
@@ -62,6 +71,19 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   void initState() {
     super.initState();
     _load();
+    unawaited(_readPrice());
+  }
+
+  Future<void> _readPrice() async {
+    try {
+      final queue = await widget.api.waiting(
+        widget.patientId,
+        episodeId: widget.episodeId,
+      );
+      if (mounted) setState(() => _next = queue.next);
+    } catch (_) {
+      // The price is then not shown.
+    }
   }
 
   Future<void> _load() async {
@@ -101,13 +123,16 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
   }
 
   Future<void> _send(File audio) async {
+    if (_busy) return;
+    _busy = true;
     _dropNothing();
+    final activity = widget.activity?..started();
+    Object? unseen;
     final previous = _audio;
     if (previous != null && previous.path != audio.path) {
       unawaited(widget.deleteCopies([previous]));
     }
     _audio = audio;
-    _busy = true;
     setState(() {
       _state = _G.sending;
       _error = null;
@@ -139,13 +164,17 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
       await store.write(widget.patientId, draft.id);
       if (mounted) Navigator.of(context).pop(draft);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        unseen = e;
+        return;
+      }
       setState(() {
         _state = _G.sendFailed;
         _error = e;
       });
     } finally {
       _busy = false;
+      activity?.finished(unseenFailure: unseen);
       if (!mounted) unawaited(widget.deleteCopies([audio]));
     }
   }
@@ -337,24 +366,32 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
               context.tr('The AI is reading…'),
               style: type.label.copyWith(color: c.text),
             ),
+            Text(
+              context.tr('You can leave. The draft is kept for you.'),
+              style: type.small.copyWith(color: c.muted),
+            ),
           ],
         ),
         _G.sendFailed => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NLNotice(
-              key: const ValueKey('guided-send-failed'),
-              kind: NLNoticeKind.warning,
-              text: fileErrorText(context, _error ?? ''),
-            ),
-            const SizedBox(height: 12),
-            NLPrimaryButton(
-              key: const ValueKey('guided-send-retry'),
-              icon: Icons.refresh_rounded,
-              label: context.tr('Send it again'),
-              onPressed: _audio == null ? null : () => _send(_audio!),
-            ),
+            if (_error case final AiRefusal refusal)
+              AiRefusalCard(refusal: refusal)
+            else ...[
+              NLNotice(
+                key: const ValueKey('guided-send-failed'),
+                kind: NLNoticeKind.warning,
+                text: fileErrorText(context, _error ?? ''),
+              ),
+              const SizedBox(height: 12),
+              NLPrimaryButton(
+                key: const ValueKey('guided-send-retry'),
+                icon: Icons.refresh_rounded,
+                label: context.tr('Send it again'),
+                onPressed: _audio == null ? null : () => _send(_audio!),
+              ),
+            ],
             const SizedBox(height: 8),
             NLSecondaryButton(
               key: const ValueKey('guided-record-again'),
@@ -364,12 +401,19 @@ class _GuidedDischargePageState extends State<GuidedDischargePage> {
             ),
           ],
         ),
-        _ => NLPrimaryButton(
-          key: const ValueKey('guided-start'),
-          icon: Icons.mic_none_rounded,
-          label: context.tr('Start recording'),
-          arrow: false,
-          onPressed: _record,
+        _ => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AiPriceLine(next: _next),
+            NLPrimaryButton(
+              key: const ValueKey('guided-start'),
+              icon: Icons.mic_none_rounded,
+              label: context.tr('Start recording'),
+              arrow: false,
+              onPressed: _record,
+            ),
+          ],
         ),
       },
     );

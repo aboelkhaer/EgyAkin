@@ -9,9 +9,6 @@ typedef AiTrack = void Function(String event, Map<String, Object> props);
 void _defaultTrack(String e, Map<String, Object> p) =>
     unawaited(AppAnalytics.track(e, p));
 
-String _plain(DateTime d) =>
-    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
 /// Spec AI.1 messages: warning or info, never danger. Manual entry is
 /// never blocked, so the line says so when the server's message does not.
 class AiRefusalNotice extends StatelessWidget {
@@ -43,6 +40,106 @@ class AiRefusalNotice extends StatelessWidget {
         AiRefusal.paused => Icons.pause_circle_outline_rounded,
         _ => Icons.info_outline_rounded,
       },
+    );
+  }
+}
+
+/// The one card for a refused AI request, wherever it was asked: why, how
+/// many credits are left, when the free ones come back, how to earn more,
+/// and the way to the credits window. Reads the credits itself when the page
+/// has not.
+class AiRefusalCard extends StatefulWidget {
+  const AiRefusalCard({
+    super.key,
+    required this.refusal,
+    this.credits,
+    this.api,
+  });
+
+  final AiRefusal refusal;
+  final AiCredits? credits;
+  final AiApi? api;
+
+  @override
+  State<AiRefusalCard> createState() => _AiRefusalCardState();
+}
+
+class _AiRefusalCardState extends State<AiRefusalCard> {
+  AiCredits? _loaded;
+
+  AiCredits? get _credits => widget.credits ?? _loaded;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.credits == null) unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final api = widget.api ?? (sl.isRegistered<AiApi>() ? sl<AiApi>() : null);
+    if (api == null) return;
+    try {
+      final credits = await api.credits();
+      if (mounted) setState(() => _loaded = credits);
+    } catch (_) {
+      // The reason still shows without the numbers.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final credits = _credits;
+    final renews = credits?.renewsAt?.toLocal();
+    final lines = credits == null
+        ? const <String>[]
+        : [
+            context
+                .tr('AI credits: {n}')
+                .replaceAll('{n}', '${credits.balance}'),
+            if (renews != null)
+              context
+                  .tr('Your {n} free credits come back on {date}.')
+                  .replaceAll('{n}', '${credits.allowance}')
+                  .replaceAll('{date}', context.nlDates().format(renews)),
+            if (credits.perCompleteCase > 0)
+              context
+                  .tr('Each complete case earns {n}.')
+                  .replaceAll('{n}', '${credits.perCompleteCase}'),
+          ];
+    return Column(
+      key: const ValueKey('ai-refusal-card'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AiRefusalNotice(refusal: widget.refusal),
+        if (credits != null) ...[
+          const SizedBox(height: 10),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                line,
+                style: context.nlType.small.copyWith(color: c.text),
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('ai-refusal-credits'),
+              onPressed: () => unawaited(showAiCreditsSheet(context, credits)),
+              icon: Icon(
+                Icons.receipt_long_outlined,
+                size: 18,
+                color: c.accent,
+              ),
+              label: Text(
+                context.tr('My AI credits'),
+                style: context.nlType.small.copyWith(color: c.accent),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -194,6 +291,24 @@ class AiCreditsSheet extends StatelessWidget {
 
   final AiCredits credits;
 
+  /// What was used and for whom: "Ask AI · Mahmoud Ali Hassan".
+  String _title(BuildContext context, AiLedgerRow r) {
+    final feature = switch (r.feature) {
+      null => null,
+      'case_consultation' => context.tr(AppStrings.askAi),
+      'case_entry' => context.tr('Add with AI'),
+      final key => credits.feature(key)?.name,
+    };
+    final what = r.reason == 'spend' && feature != null
+        ? feature
+        : [_reason(context, r), if (r.reason == 'refund') ?feature].join(' · ');
+    return [
+      what,
+      // A name in the other language must not turn the line around.
+      if (r.patientName case final name?) '\u2068$name\u2069',
+    ].join(' · ');
+  }
+
   String _reason(BuildContext context, AiLedgerRow r) => switch (r.reason) {
     'monthly_allowance' => context.tr('Monthly free credits'),
     'spend' => context.tr('Used'),
@@ -247,7 +362,10 @@ class AiCreditsSheet extends StatelessWidget {
                   ? null
                   : context
                         .tr('Renew on {date}')
-                        .replaceAll('{date}', _plain(renews.toLocal())),
+                        .replaceAll(
+                          '{date}',
+                          context.nlDates().format(renews.toLocal()),
+                        ),
             ),
             _Line(
               key: const ValueKey('ai-credits-earned'),
@@ -279,11 +397,11 @@ class AiCreditsSheet extends StatelessWidget {
               for (final r in rows)
                 _Line(
                   key: ValueKey('ai-ledger-${r.id}'),
-                  title: _reason(context, r),
+                  title: _title(context, r),
                   value: r.delta > 0 ? '+${r.delta}' : '${r.delta}',
                   note: r.createdAt == null
                       ? null
-                      : _plain(r.createdAt!.toLocal()),
+                      : context.nlDates().format(r.createdAt!.toLocal()),
                 ),
           ],
         ),
