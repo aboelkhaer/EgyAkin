@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../exports.dart';
@@ -89,7 +90,7 @@ class _WeeksDaysFieldState extends State<WeeksDaysField> {
           enabled: widget.enabled,
           keyboardType: TextInputType.number,
           inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
+            const LatinDigitsFormatter(),
             LengthLimitingTextInputFormatter(2),
             _MaxFormatter(max),
           ],

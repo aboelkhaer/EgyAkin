@@ -52,6 +52,13 @@ String? validateRegistrationField(
   return null;
 }
 
+/// Whether [field] takes digits only, typed in English or Arabic.
+bool isDigitsField(RegistrationFieldModel field) {
+  const keys = {'phone', 'age', 'registration_number'};
+  final kind = (field.keyboardType ?? field.type ?? '').toLowerCase();
+  return keys.contains(field.key) || kind == 'phone' || kind == 'number';
+}
+
 int? maxLengthForField(RegistrationFieldModel field) {
   final max = field.validation?['max_length'];
   if (max is num) return max.toInt();

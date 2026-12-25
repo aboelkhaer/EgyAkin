@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
@@ -20,7 +21,7 @@ final List<TextInputFormatter> gfrAgeInputFormatters = [
     (_, value) =>
         value.copyWith(text: NumberNormalizer.latinDigits(value.text)),
   ),
-  FilteringTextInputFormatter.digitsOnly,
+  const LatinDigitsFormatter(),
   LengthLimitingTextInputFormatter(kGfrAgeMaxLength),
 ];
 

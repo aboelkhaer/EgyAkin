@@ -2,6 +2,7 @@ import 'package:egy_akin/app/services/app_analytics.dart';
 
 import '../../../../exports.dart';
 import '../../data/national_id_repository.dart';
+import '../../../v4_add_patient/domain/national_id_person.dart';
 import '../../domain/national_id.dart';
 import 'id_number_field.dart';
 
@@ -52,13 +53,14 @@ class _NationalIdFieldState extends State<NationalIdField> {
     widget.onChanged(text);
     if (_error != null) setState(() => _error = null);
     if (!NationalIdFill.isComplete(text) || text == _lastParsed) return;
+    if (NationalIdPerson.parse(text) == null) return;
     _lastParsed = text;
     final result = await widget.repository.parse(text);
     if (!mounted || result == null || _controller.text != text) return;
     if (!result.valid) {
       setState(() => _error = result.message?.isNotEmpty == true
           ? result.message
-          : context.tr('This national ID is not valid.'));
+          : context.tr(IdNumberField.wrongNationalId));
       return;
     }
     final fills = NationalIdFill.fillsFor(
@@ -80,6 +82,8 @@ class _NationalIdFieldState extends State<NationalIdField> {
     minLength: NationalIdFill.length,
     maxLength: NationalIdFill.length,
     error: _error,
+    isValid: (id) => NationalIdPerson.parse(id) != null,
+    invalidText: IdNumberField.wrongNationalId,
     onChanged: _onChanged,
   );
 }

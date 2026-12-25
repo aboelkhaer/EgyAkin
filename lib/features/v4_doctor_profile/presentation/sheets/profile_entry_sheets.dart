@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,7 @@ class ProfileYearField extends StatelessWidget {
     hint: context.tr('Year'),
     keyboardType: TextInputType.number,
     inputFormatters: [
-      FilteringTextInputFormatter.digitsOnly,
+      const LatinDigitsFormatter(),
       LengthLimitingTextInputFormatter(4),
     ],
   );

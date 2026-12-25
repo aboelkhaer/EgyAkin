@@ -2,6 +2,7 @@ import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
+import 'nl_own_text.dart';
 
 /// The label over a field or a choice, with a red star when the form cannot
 /// be sent without it. Screen readers hear "required" instead of the star.
@@ -19,12 +20,12 @@ class NLFieldLabel extends StatelessWidget {
     final c = context.nl;
     final style =
         this.style ?? context.nlType.label.copyWith(color: c.text);
-    if (!required) return Text(label, style: style);
+    if (!required) return NLOwnText(label, style: style);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Flexible(
-          child: Text(
+          child: NLOwnText(
             label,
             semanticsLabel: '$label, ${context.tr('required')}',
             style: style,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
@@ -166,11 +167,12 @@ class DynamicProfileEditFields extends StatelessWidget {
           readOnly: true,
           onTextClick: () async {
             final now = DateTime.now();
-            final picked = await showDatePicker(
+            final picked = await showNLDatePicker(
               context: context,
               initialDate: DateTime.tryParse(current) ?? now,
               firstDate: DateTime(1900),
-              lastDate: DateTime(now.year + 1),
+              lastDate: key == 'birth_date' ? now : DateTime(now.year + 1),
+              birthDate: key == 'birth_date',
             );
             if (picked == null) return;
             final formatted =
@@ -193,8 +195,7 @@ class DynamicProfileEditFields extends StatelessWidget {
           obscureText: obscure,
           textInputType: _keyboard(field),
           inputFormatters: [
-            if (_keyboard(field) == TextInputType.phone)
-              const LatinDigitsFormatter(),
+            if (isDigitsField(field)) const LatinDigitsFormatter(),
             if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
           ],
           onChanged: (v) => cubit.setProfileValue(key, v),
@@ -473,7 +474,10 @@ class _LegacyResearchFallback extends StatelessWidget {
             onChanged: (v) => cubit.setProfileValue('age', v),
             validator: (_) => null,
             textInputAction: TextInputAction.next,
-            inputFormatters: [LengthLimitingTextInputFormatter(2)],
+            inputFormatters: [
+              const LatinDigitsFormatter(),
+              LengthLimitingTextInputFormatter(2),
+            ],
           ),
         ),
         card(
@@ -510,6 +514,10 @@ class _LegacyResearchFallback extends StatelessWidget {
             style: titleStyle,
             initialValue: cubit.registrationNumber,
             textInputType: TextInputType.number,
+            inputFormatters: [
+              const LatinDigitsFormatter(),
+              LengthLimitingTextInputFormatter(10),
+            ],
             onChanged: (v) =>
                 cubit.setProfileValue('registration_number', v),
             validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),

@@ -950,7 +950,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
             label: context.nlDates().format(_date),
             onPressed: () async {
               final now = DateTime.now();
-              final d = await showDatePicker(
+              final d = await showNLDatePicker(
                 context: context,
                 initialDate: _date,
                 firstDate: DateTime(now.year - 30),

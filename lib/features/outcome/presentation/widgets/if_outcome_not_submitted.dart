@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/initial_value_in_question.dart';
@@ -753,7 +755,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                 textInputType: TextInputType.number,
                 contentPadding: EdgeInsets.zero,
                 maxLength: 2,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [const LatinDigitsFormatter()],
                 textAlign: TextAlign.center,
                 initialValue: initialWhole,
                 onChanged: (wholeValue) {
@@ -791,7 +793,7 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
                 textInputType: TextInputType.number,
                 contentPadding: EdgeInsets.zero,
                 inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
+                  const LatinDigitsFormatter(),
                   LengthLimitingTextInputFormatter(2),
                 ],
                 maxLength: 2,
@@ -1094,11 +1096,10 @@ class _IfOutcomeNotSubmittedState extends State<IfOutcomeNotSubmitted> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(12.r),
                 onTap: () async {
-                  final picked = await showDatePicker(
+                  final picked = await showNLDatePicker(
                     context: context,
                     initialDate: selectedDate,
                     firstDate: DateTime(1900),
-                    lastDate: DateTime(2100),
                     builder: (context, child) {
                       return Theme(
                         data: Theme.of(context).copyWith(

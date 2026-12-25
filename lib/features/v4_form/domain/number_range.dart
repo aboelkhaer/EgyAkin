@@ -9,6 +9,7 @@ class NumberRange {
     this.warnMax,
     this.hardMin,
     this.hardMax,
+    this.wholeOnly = false,
   });
 
   final String? unit;
@@ -18,6 +19,9 @@ class NumberRange {
   final num? warnMax;
   final num? hardMin;
   final num? hardMax;
+
+  /// Counted, not measured: 72 beats, never 72.5.
+  final bool wholeOnly;
 
   static num? _num(dynamic v) {
     if (v == null) return null;
@@ -35,6 +39,7 @@ class NumberRange {
       warnMax: _num(json['warn_max']),
       hardMin: _num(json['hard_min']),
       hardMax: _num(json['hard_max']),
+      wholeOnly: json['whole_number'] == true,
     );
   }
 
@@ -50,7 +55,12 @@ class NumberRange {
     return null;
   }
 
+  /// A temperature typed in °F where °C is asked.
+  bool looksFahrenheit(double value) =>
+      unit == '°C' && value >= 80 && value <= 115;
+
   RangeCheck check(double value) {
+    if (wholeOnly && value != value.roundToDouble()) return RangeCheck.hard;
     if ((hardMin != null && value < hardMin!) ||
         (hardMax != null && value > hardMax!)) {
       return RangeCheck.hard;

@@ -1113,7 +1113,7 @@ class _NLDateFieldState extends State<_NLDateField> {
       ),
       onTap: () async {
         final now = DateTime.now();
-        final picked = await showDatePicker(
+        final picked = await showNLDatePicker(
           context: context,
           initialDate: DateTime.tryParse(widget.value) ?? now,
           firstDate: DateTime(1900),

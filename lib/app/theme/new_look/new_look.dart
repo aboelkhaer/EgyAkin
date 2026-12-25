@@ -7,6 +7,7 @@ export 'new_look_theme.dart';
 export 'widgets/nl_buttons.dart';
 export 'widgets/nl_choice.dart';
 export 'widgets/nl_code_parts.dart';
+export 'widgets/nl_date_picker.dart';
 export 'widgets/nl_dialog.dart';
 export 'widgets/nl_illustrations.dart';
 export 'widgets/nl_menu.dart';

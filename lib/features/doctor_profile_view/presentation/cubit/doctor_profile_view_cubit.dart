@@ -423,8 +423,20 @@ class DoctorProfileViewCubit extends SafeCubit<DoctorProfileViewState> {
       'user_type': isMedicalStatistics ? 'medical_statistics' : 'normal',
     };
 
-    void putIfNotEmpty(String key, String value) {
-      if (value.trim().isNotEmpty) body[key] = value.trim();
+    // An emptied field is sent empty, so the server clears it too.
+    void put(String key, String value, String original) {
+      final text = value.trim();
+      if (text.isNotEmpty || original.trim().isNotEmpty) body[key] = text;
+    }
+
+    void putResearch() {
+      put('phone', phone, originalPhone);
+      put('age', age, originalAge);
+      put('job', job, originalJob);
+      put('workingplace', workplace, originalWorkplace);
+      put('registration_number', registrationNumber, originalRegistrationNumber);
+      put('specialty', specialty, originalSpecialty);
+      put('highestdegree', highestDegree, originalHighestDegree);
     }
 
     if (hasDynamicProfileFields) {
@@ -439,18 +451,13 @@ class DoctorProfileViewCubit extends SafeCubit<DoctorProfileViewState> {
         if (nowText.isEmpty) {
           // Required fields cannot be sent empty — skip; validator blocks save.
           if (field.isRequired) continue;
+          body[key] = '';
           continue;
         }
         body[key] = now is String ? now.trim() : now;
       }
       if (needsLegacyResearchFields) {
-        putIfNotEmpty('phone', phone);
-        putIfNotEmpty('age', age);
-        putIfNotEmpty('job', job);
-        putIfNotEmpty('workingplace', workplace);
-        putIfNotEmpty('registration_number', registrationNumber);
-        putIfNotEmpty('specialty', specialty);
-        putIfNotEmpty('highestdegree', highestDegree);
+        putResearch();
       }
       return body;
     }
@@ -459,13 +466,7 @@ class DoctorProfileViewCubit extends SafeCubit<DoctorProfileViewState> {
     body['lname'] = lastName;
     body['email'] = email;
 
-    putIfNotEmpty('phone', phone);
-    putIfNotEmpty('age', age);
-    putIfNotEmpty('job', job);
-    putIfNotEmpty('workingplace', workplace);
-    putIfNotEmpty('registration_number', registrationNumber);
-    putIfNotEmpty('specialty', specialty);
-    putIfNotEmpty('highestdegree', highestDegree);
+    putResearch();
     return body;
   }
 

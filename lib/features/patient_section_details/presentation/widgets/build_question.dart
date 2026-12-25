@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 
 import 'package:egy_akin/app/shared/functions/country_field_validation.dart';
@@ -607,11 +609,10 @@ class _SectionDateQuestionFieldState extends State<_SectionDateQuestionField> {
     cubit.clearInvalidHighlight(qidDate);
     setState(() => _isSelected = true);
     try {
-      final picked = await showDatePicker(
+      final picked = await showNLDatePicker(
         context: context,
         initialDate: selectedDate,
         firstDate: DateTime(1900),
-        lastDate: DateTime(2100),
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
@@ -833,7 +834,7 @@ class _CompactDoubleQuestionFieldState
       textAlignVertical: TextAlignVertical.center,
       maxLength: 2,
       inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
+        const LatinDigitsFormatter(),
         LengthLimitingTextInputFormatter(2),
       ],
       style: TextStyle(

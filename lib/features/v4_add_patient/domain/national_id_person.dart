@@ -1,16 +1,29 @@
 import '../../v4_form/domain/number_normalizer.dart';
 
-/// Age and sex read from an Egyptian national ID, `C YYMMDD GG SSSS X`, with
+/// Birth date, age and sex read from an Egyptian national ID, `C YYMMDD GG SSSS X`, with
 /// the server's rules (`EgyptianNationalId`). Read on the device, so the ID
 /// is not sent anywhere for it.
 class NationalIdPerson {
-  const NationalIdPerson({required this.age, required this.gender});
+  const NationalIdPerson({
+    required this.born,
+    required this.age,
+    required this.gender,
+  });
+
+  final DateTime born;
 
   /// Full years.
   final int age;
 
   /// male | female
   final String gender;
+
+  /// Governorate of birth, digits 8 and 9; 88 is "born outside Egypt".
+  static const governorates = {
+    ...['01', '02', '03', '04', '11', '12', '13', '14', '15', '16', '17'],
+    ...['18', '19', '21', '22', '23', '24', '25', '26', '27', '28', '29'],
+    ...['31', '32', '33', '34', '35', '88'],
+  };
 
   /// Null when the ID cannot be an Egyptian one.
   static NationalIdPerson? parse(String value, {DateTime? today}) {
@@ -25,11 +38,17 @@ class NationalIdPerson {
     if (born.month != month || born.day != day) return null;
     final now = today ?? DateTime.now();
     if (born.isAfter(now)) return null;
-    final hadBirthday =
-        now.month > month || (now.month == month && now.day >= day);
+    if (!governorates.contains(digits.substring(7, 9))) return null;
     return NationalIdPerson(
-      age: now.year - year - (hadBirthday ? 0 : 1),
+      born: born,
+      age: fullYears(born, now),
       gender: int.parse(digits[12]).isOdd ? 'male' : 'female',
     );
+  }
+
+  static int fullYears(DateTime born, DateTime on) {
+    final hadBirthday =
+        on.month > born.month || (on.month == born.month && on.day >= born.day);
+    return on.year - born.year - (hadBirthday ? 0 : 1);
   }
 }

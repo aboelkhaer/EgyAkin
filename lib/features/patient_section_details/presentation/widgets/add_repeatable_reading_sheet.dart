@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/smart_number_field.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:flutter/cupertino.dart';
@@ -180,7 +181,10 @@ class _AddRepeatableReadingSheetState extends State<AddRepeatableReadingSheet> {
   List<TextInputFormatter>? get _valueFormatters {
     final kt = widget.keyboardType.toLowerCase();
     if (kt == 'number' || kt == 'numeric' || kt == 'decimal') {
-      return [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))];
+      return [
+        const NormalizingNumberFormatter(),
+        FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+      ];
     }
     return null;
   }

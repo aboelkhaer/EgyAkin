@@ -355,6 +355,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                             textInputAction:
                                                 TextInputAction.next,
                                             inputFormatters: [
+                                              const LatinDigitsFormatter(),
                                               LengthLimitingTextInputFormatter(
                                                   2)
                                             ],
@@ -443,6 +444,10 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                               .registrationNumber ??
                                           '',
                                       textInputType: TextInputType.number,
+                                      inputFormatters: [
+                                        const LatinDigitsFormatter(),
+                                        LengthLimitingTextInputFormatter(10),
+                                      ],
                                       validator: (value) =>
                                           AppValidators.fieldsIsEmptyValidation(
                                               value ?? ''),

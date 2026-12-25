@@ -287,6 +287,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           _cubit.registrationNumber,
           (v) => store('registration_number', v),
           keyboard: TextInputType.number,
+          maxLength: 10,
           validator: notEmpty,
         ),
         _text(
@@ -330,7 +331,9 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
         enableSuggestions: true,
         textInputAction: TextInputAction.next,
         inputFormatters: [
-          if (keyboard == TextInputType.phone) const LatinDigitsFormatter(),
+          if (keyboard == TextInputType.phone ||
+              keyboard == TextInputType.number)
+            const LatinDigitsFormatter(),
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
         validator: validator ?? (_) => null,
@@ -504,11 +507,12 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           validateRegistrationField(field, _cubit.profileValues[key]),
       onTextClick: () async {
         final now = DateTime.now();
-        final picked = await showDatePicker(
+        final picked = await showNLDatePicker(
           context: context,
           initialDate: DateTime.tryParse(current) ?? now,
           firstDate: DateTime(1900),
-          lastDate: DateTime(now.year + 1),
+          lastDate: key == 'birth_date' ? now : DateTime(now.year + 1),
+          birthDate: key == 'birth_date',
         );
         if (picked == null || !mounted) return;
         String two(int n) => n.toString().padLeft(2, '0');
@@ -536,7 +540,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
       },
       textInputAction: TextInputAction.next,
       inputFormatters: [
-        if (kind == 'phone') const LatinDigitsFormatter(),
+        if (isDigitsField(field)) const LatinDigitsFormatter(),
         if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
       ],
       onChanged: (value) => _cubit.setProfileValue(key, value),

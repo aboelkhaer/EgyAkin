@@ -13,6 +13,7 @@ class NLOwnText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.textAlign,
+    this.semanticsLabel,
   });
 
   final String text;
@@ -20,6 +21,7 @@ class NLOwnText extends StatelessWidget {
   final int? maxLines;
   final TextOverflow? overflow;
   final TextAlign? textAlign;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class NLOwnText extends StatelessWidget {
       style: style,
       maxLines: maxLines,
       overflow: overflow,
+      semanticsLabel: semanticsLabel,
       textDirection: own == page ? null : own,
       textAlign: own == page || (textAlign ?? TextAlign.start) != TextAlign.start
           ? textAlign
@@ -45,8 +48,18 @@ class NLOwnText extends StatelessWidget {
   }
 }
 
-/// Dates on the v4 screens: one format in both languages, kept in its own
-/// order inside Arabic text too.
+/// Numbers with their unit, doses and ranges inside an Arabic sentence.
+extension NLNumbers on BuildContext {
+  /// "5 mg", "0.6–1.3" or "2.1 mg/dL" kept in its own order on an Arabic
+  /// page, where it would read "mg 5" and "1.3–0.6". As it is in English.
+  String ltr(String text) =>
+      text.isEmpty || Directionality.of(this) != TextDirection.rtl
+      ? text
+      : '\u2066$text\u2069';
+}
+
+/// Dates on the v4 screens: day, month in letters, year, in both languages,
+/// kept in their own order inside the sentence around them.
 extension NLDates on BuildContext {
   NLDateFormat nlDates([String pattern = 'd MMM yyyy']) => NLDateFormat._(
     intl.DateFormat(pattern, 'en_US'),
@@ -55,14 +68,51 @@ extension NLDates on BuildContext {
 }
 
 class NLDateFormat {
-  const NLDateFormat._(this._format, this._isolate);
+  const NLDateFormat._(this._format, this._arabic);
 
   final intl.DateFormat _format;
-  final bool _isolate;
+  final bool _arabic;
+
+  static const _months = {
+    'Jan': 'يناير',
+    'Feb': 'فبراير',
+    'Mar': 'مارس',
+    'Apr': 'أبريل',
+    'May': 'مايو',
+    'Jun': 'يونيو',
+    'Jul': 'يوليو',
+    'Aug': 'أغسطس',
+    'Sep': 'سبتمبر',
+    'Oct': 'أكتوبر',
+    'Nov': 'نوفمبر',
+    'Dec': 'ديسمبر',
+  };
+
+  static const _days = {
+    'Sat': 'السبت',
+    'Sun': 'الأحد',
+    'Mon': 'الاثنين',
+    'Tue': 'الثلاثاء',
+    'Wed': 'الأربعاء',
+    'Thu': 'الخميس',
+    'Fri': 'الجمعة',
+  };
 
   String format(DateTime date) {
     final text = _format.format(date);
-    // Marks one left-to-right piece for the sentence around it.
-    return _isolate ? '\u2066$text\u2069' : text;
+    if (!_arabic) return text;
+    var letters = false;
+    final arabic = text.replaceAllMapped(RegExp('[A-Za-z]+'), (m) {
+      final word = m[0]!;
+      if (word == 'AM') return 'ص';
+      if (word == 'PM') return 'م';
+      final short = word.length < 3 ? word : word.substring(0, 3);
+      final own = _months[short] ?? _days[short];
+      letters |= own != null;
+      return own ?? word;
+    });
+    // One piece for the sentence around it: a date with a month's name reads
+    // from right to left, one of numbers only from left to right.
+    return '${letters ? '\u2067' : '\u2066'}${arabic.replaceAll(',', '،')}\u2069';
   }
 }

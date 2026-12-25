@@ -195,7 +195,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final d = await showDatePicker(
+    final d = await showNLDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(1900),

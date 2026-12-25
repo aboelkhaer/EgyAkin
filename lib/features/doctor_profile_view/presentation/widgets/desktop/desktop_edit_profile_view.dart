@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
+import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
@@ -298,6 +300,10 @@ class _DesktopLegacyResearchCard extends StatelessWidget {
                 title: context.tr(AppStrings.phone),
                 initialValue: cubit.phone,
                 textInputType: TextInputType.phone,
+                inputFormatters: [
+                  const LatinDigitsFormatter(),
+                  LengthLimitingTextInputFormatter(11),
+                ],
                 onChanged: (v) => cubit.setProfileValue('phone', v),
                 validator: (_) => null,
                 textInputAction: TextInputAction.next,
@@ -313,6 +319,7 @@ class _DesktopLegacyResearchCard extends StatelessWidget {
                 validator: (_) => null,
                 textInputAction: TextInputAction.next,
                 inputFormatters: [
+                  const LatinDigitsFormatter(),
                   LengthLimitingTextInputFormatter(2),
                 ],
               ),
@@ -355,6 +362,10 @@ class _DesktopLegacyResearchCard extends StatelessWidget {
               title: context.tr(AppStrings.registrationNumber),
               initialValue: cubit.registrationNumber,
               textInputType: TextInputType.number,
+              inputFormatters: [
+                const LatinDigitsFormatter(),
+                LengthLimitingTextInputFormatter(10),
+              ],
               onChanged: (v) =>
                   cubit.setProfileValue('registration_number', v),
               validator: (v) =>
@@ -597,11 +608,12 @@ class _DesktopDynamicInput extends StatelessWidget {
         readOnly: true,
         onTextClick: () async {
           final now = DateTime.now();
-          final picked = await showDatePicker(
+          final picked = await showNLDatePicker(
             context: context,
             initialDate: DateTime.tryParse(current) ?? now,
             firstDate: DateTime(1900),
-            lastDate: DateTime(now.year + 1),
+            lastDate: key == 'birth_date' ? now : DateTime(now.year + 1),
+            birthDate: key == 'birth_date',
           );
           if (picked == null) return;
           final formatted =
@@ -628,6 +640,7 @@ class _DesktopDynamicInput extends StatelessWidget {
         _ => TextInputType.text,
       },
       inputFormatters: [
+        if (isDigitsField(field)) const LatinDigitsFormatter(),
         if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
       ],
       onChanged: (v) => cubit.setProfileValue(key, v),

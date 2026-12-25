@@ -25,6 +25,7 @@ class IdNumberField extends StatefulWidget {
     this.initialValue,
     this.keyboardType = TextInputType.number,
     this.suffixIcon,
+    this.enabled = true,
   });
 
   /// The rules of [type], which come from the server.
@@ -37,6 +38,7 @@ class IdNumberField extends StatefulWidget {
     bool required = false,
     String? initialValue,
     Widget? suffixIcon,
+    bool enabled = true,
   }) {
     final letters = type.key == IdentifierType.passportKey;
     return IdNumberField(
@@ -46,7 +48,7 @@ class IdNumberField extends StatefulWidget {
       maxLength: type.maxLength,
       isValid: type.isComplete,
       invalidText: type.key == IdentifierType.nationalIdKey
-          ? 'This national ID is not valid.'
+          ? wrongNationalId
           : null,
       error: error,
       digitsOnly: !letters,
@@ -58,9 +60,13 @@ class IdNumberField extends StatefulWidget {
           ? TextInputType.phone
           : TextInputType.number,
       suffixIcon: suffixIcon,
+      enabled: enabled,
       onChanged: onChanged,
     );
   }
+
+  static const wrongNationalId =
+      "This ID isn't right. Check the birth date digits.";
 
   final String label;
   final int? minLength;
@@ -83,6 +89,7 @@ class IdNumberField extends StatefulWidget {
   final String? initialValue;
   final TextInputType keyboardType;
   final Widget? suffixIcon;
+  final bool enabled;
 
   @override
   State<IdNumberField> createState() => _IdNumberFieldState();
@@ -157,6 +164,7 @@ class _IdNumberFieldState extends State<IdNumberField> {
             required: widget.required,
             controller: _controller,
             focusNode: _focus,
+            enabled: widget.enabled,
             ltr: true,
             keyboardType: widget.keyboardType,
             enableSuggestions: false,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/widgets/nl_date_picker.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/routes/desktop_route_overlay.dart';
@@ -1272,11 +1273,10 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     } else {
       dateTime0 = DateTime.now();
     }
-    return await showDatePicker(
+    return await showNLDatePicker(
       context: context,
       initialDate: dateTime0,
       firstDate: DateTime(1900),
-      lastDate: DateTime(2100),
     );
   }
 
