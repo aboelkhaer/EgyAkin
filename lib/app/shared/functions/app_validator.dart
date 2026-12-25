@@ -2,60 +2,38 @@ import '../../../exports.dart';
 
 class AppValidators {
   static String? emailValidator(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return LocalizationService.instance
           .translate(AppStrings.pleaseEnterYourEmail);
     }
-    if (!_isValidEmail(value)) {
+    if (!AccountRules.isEmail(value)) {
       return LocalizationService.instance
           .translate(AppStrings.pleaseEnterAVlidEmail);
     }
     return null;
   }
 
+  /// A password that already exists: only asked to be there.
   static String? passwordValidator(String? value) {
     if (value == null || value.isEmpty) {
       return LocalizationService.instance
           .translate(AppStrings.pleaseEnterYourPassword);
     }
-    if (value.length <= 6) {
-      return LocalizationService.instance
-          .translate(AppStrings.pleaseEnterAVlidPassword);
-    }
     return null;
   }
 
-  static bool _isValidEmail(String email) {
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    return emailRegex.hasMatch(email);
-  }
-
+  /// A new password (sign-up, reset, change).
   static String? passwordValidateForRegister(
       String value, BuildContext context) {
-    if (!RegExp(r'[A-Z]').hasMatch(value)) {
+    if (value.isEmpty) {
       return LocalizationService.instance
           .translate(AppStrings.pleaseEnterYourPassword);
     }
-
-    // Password must contain at least one numeric number
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
+    if (!AccountRules.acceptsNewPassword(value)) {
       return LocalizationService.instance
-          .translate(AppStrings.pleaseEnterAVlidPassword);
+          .translate(AppStrings.newPasswordRule)
+          .replaceAll('{n}', '${AccountRules.passwordMinLength}');
     }
-
-    // Password must contain at least one special character
-    if (!RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').hasMatch(value)) {
-      return LocalizationService.instance
-          .translate(AppStrings.pleaseEnterAVlidPassword);
-    }
-
-    // Password must have a minimum length of 6 characters
-    if (value.length < 6) {
-      // return 'Password must have a minimum length of 6 characters';
-      return LocalizationService.instance
-          .translate(AppStrings.pleaseEnterAVlidPassword);
-    }
-
     return null;
   }
 

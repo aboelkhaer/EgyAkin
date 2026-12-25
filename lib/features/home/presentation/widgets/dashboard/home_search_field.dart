@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import '../../../../../exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 
@@ -31,11 +32,19 @@ class HomeSearchField extends StatelessWidget {
               color: HomeLook.of(context).subtitle,
             ),
             SizedBox(width: 8.w),
-            Text(
-              context.tr(AppStrings.searchPatientsAndDoses),
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: HomeLook.of(context).subtitle,
+            Expanded(
+              child: Text(
+                context.tr(
+                  signedInIsCommunityOnly()
+                      ? AppStrings.searchDoctorsAndDoses
+                      : AppStrings.searchPatientsDoctorsAndDoses,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: HomeLook.of(context).subtitle,
+                ),
               ),
             ),
           ],

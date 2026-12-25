@@ -21,6 +21,7 @@ import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../exports.dart';
+import 'find_by_id_button.dart';
 import 'home_v4_entries.dart';
 
 /// Where the v4 home Tools entries go (P2-F6). Only built when the
@@ -76,9 +77,13 @@ class HomeV4Navigation {
     },
   );
 
-  void openFindPatient(BuildContext context) => _push(
+  /// [id] is already typed there, e.g. in a search that found nothing.
+  void openFindPatient(BuildContext context, {String? typeKey, String? id}) =>
+      _push(
     WebAddress.findPatient,
     (_) => FindPatientV4Page(
+      initialTypeKey: typeKey,
+      initialId: id,
       openFile: openFile,
       onNewPatient: (type, value) => HomeActions.openAddPatient(
         context: context,
@@ -93,8 +98,12 @@ class HomeV4Navigation {
 
   /// Under an empty list that filters or a search made empty.
   Widget _clearFilters(GlobalKey<PatientFiltersBarState> bar) => Builder(
-    builder: (context) =>
-        context.watch<PatientsListCubit>().state.filters.keys.any(
+    builder: (context) {
+      final filters = context.watch<PatientsListCubit>().state.filters;
+      return Column(
+        children: [
+          FindByIdButton(text: '${filters['q'] ?? ''}'),
+          filters.keys.any(
           (key) =>
               !const {'sort', 'direction'}.contains(key) &&
               !(bar.currentState?.widget.base ?? const {}).containsKey(key),
@@ -106,6 +115,9 @@ class HomeV4Navigation {
             onTap: () => bar.currentState?.clear(),
           )
         : const SizedBox.shrink(),
+        ],
+      );
+    },
   );
 
   void openFollowUpDue() {

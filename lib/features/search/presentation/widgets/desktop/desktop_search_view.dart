@@ -2,41 +2,39 @@ import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
+import 'package:egy_akin/features/search/presentation/widgets/search_parts.dart';
+import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
 
 import '../../../../../exports.dart';
 
-enum _SearchScope { all, patients, doses }
-
 /// Desktop search: a centred 1040px column with a large field, All /
-/// Patients / Doses pills and the results grouped in a Patients card and a
-/// Doses card. Runs the same [SearchCubit] requests as the phone page.
+/// Patients / Doctors / Doses pills and the results in a card per group. Runs the same [SearchCubit] requests as the phone page.
 class DesktopSearchView extends StatefulWidget {
   const DesktopSearchView({
     super.key,
     required this.cubit,
-    required this.patientsOnly,
-    required this.showFilters,
+    required this.scopes,
     required this.hint,
+    required this.subtitle,
     required this.onSearch,
-    this.onSearchTyping,
+    required this.onScope,
+    required this.onOpenDoctor,
     required this.onOpenPatient,
     required this.onOutcome,
     required this.onAddComment,
   });
 
   final SearchCubit cubit;
-  final bool patientsOnly;
 
-  /// All / Patients / Doses pills; only for doctors who may search patients.
-  final bool showFilters;
+  /// The pills offered; empty on the patients-only page.
+  final List<SearchScope> scopes;
   final String hint;
+  final String subtitle;
 
-  /// Runs the search, with the same dose permission check as the phone.
+  /// Runs the search, also a moment after the last key.
   final VoidCallback onSearch;
-
-  /// Runs the search while the doctor types: like [onSearch], but never
-  /// opens a dialog over the field. Defaults to [onSearch].
-  final VoidCallback? onSearchTyping;
+  final ValueChanged<SearchScope> onScope;
+  final ValueChanged<DoctorModel> onOpenDoctor;
   final ValueChanged<PatientHomeDataModel> onOpenPatient;
   final ValueChanged<PatientHomeDataModel> onOutcome;
   final ValueChanged<PatientHomeDataModel> onAddComment;
@@ -83,8 +81,8 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
     if (text.trim().isEmpty) {
       widget.cubit.showHint();
     } else {
-      _typing = Timer(const Duration(milliseconds: 400), () {
-        if (mounted) (widget.onSearchTyping ?? widget.onSearch)();
+      _typing = Timer(SearchCubit.typingDelay, () {
+        if (mounted) widget.onSearch();
       });
     }
     setState(() {});
@@ -102,25 +100,6 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
         TextSelection(baseOffset: 0, extentOffset: controller.text.length);
   }
 
-  _SearchScope? get _scope {
-    final patients = widget.cubit.patientOrDoctorOrHospital;
-    final doses = widget.cubit.dose;
-    if (patients && doses) return _SearchScope.all;
-    if (patients) return _SearchScope.patients;
-    if (doses) return _SearchScope.doses;
-    return null;
-  }
-
-  void _setScope(_SearchScope scope) {
-    setState(() {
-      widget.cubit.patientOrDoctorOrHospital = scope != _SearchScope.doses;
-      widget.cubit.dose = scope != _SearchScope.patients;
-    });
-    if (widget.cubit.searchController.text.trim().isNotEmpty) {
-      widget.onSearch();
-    }
-  }
-
   void _clear() {
     widget.cubit.clearSearchResults();
     setState(() {});
@@ -136,11 +115,10 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
         bloc: widget.cubit,
         builder: (context, state) {
           final loaded = state.maybeWhen(
-            loaded: (patients, doses) => (
+            loaded: (patients, doses, doctors) => (
               patients ?? const <PatientHomeDataModel>[],
-              widget.patientsOnly
-                  ? const <SearchDataForDosesModelResponse>[]
-                  : doses ?? const <SearchDataForDosesModelResponse>[],
+              doses ?? const <SearchDataForDosesModelResponse>[],
+              doctors ?? const <DoctorModel>[],
             ),
             orElse: () => null,
           );
@@ -158,11 +136,7 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      widget.patientsOnly
-                          ? context.tr(AppStrings.searchPatientsByNameOrId)
-                          : context.tr(
-                              AppStrings.searchAcrossPatientsAndMedicationDoses,
-                            ),
+                      widget.subtitle,
                       style: AppText.secondary.copyWith(color: t.muted),
                     ),
                     const SizedBox(height: 20),
@@ -173,60 +147,44 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
                       onSubmit: _submit,
                       onClear: _clear,
                     ),
-                    if (widget.showFilters) ...[
+                    if (widget.scopes.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      Wrap(
-                        spacing: AppSpace.sm,
-                        runSpacing: AppSpace.sm,
-                        children: [
-                          AppFilterPill(
-                            key: const ValueKey('search-scope-all'),
-                            label: context.tr(AppStrings.all),
-                            selected: _scope == _SearchScope.all,
-                            onTap: () => _setScope(_SearchScope.all),
-                          ),
-                          AppFilterPill(
-                            key: const ValueKey('search-scope-patients'),
-                            label: _withCount(
-                              context.tr(AppStrings.patients),
-                              loaded?.$1.length,
-                            ),
-                            selected: _scope == _SearchScope.patients,
-                            onTap: () => _setScope(_SearchScope.patients),
-                          ),
-                          AppFilterPill(
-                            key: const ValueKey('search-scope-doses'),
-                            label: _withCount(
-                              context.tr(AppStrings.doses),
-                              loaded?.$2.length,
-                            ),
-                            selected: _scope == _SearchScope.doses,
-                            onTap: () => _setScope(_SearchScope.doses),
-                          ),
-                        ],
+                      SearchScopePills(
+                        scopes: widget.scopes,
+                        cubit: widget.cubit,
+                        state: state,
+                        onScope: widget.onScope,
                       ),
                     ],
                     const SizedBox(height: 24),
                     state.maybeWhen(
                       loading: () => const _Loading(),
-                      error: (message) => AppEmptyState(
-                        message:
-                            '$message\n${context.tr(AppStrings.tryDifferentSearchTerms)}',
+                      error: (message) => SearchFailed(
+                        message: message,
+                        onRetry: _submit,
                       ),
-                      loaded: (_, __) {
-                        final (patients, doses) = loaded!;
-                        if (patients.isEmpty && doses.isEmpty) {
+                      loaded: (_, __, ___) {
+                        final (patients, doses, doctors) = loaded!;
+                        if (patients.isEmpty &&
+                            doses.isEmpty &&
+                            doctors.isEmpty) {
                           return AppEmptyState(
                             message:
                                 '${context.tr(AppStrings.noResultsFound)}\n${context.tr(AppStrings.tryDifferentSearchTerms)}',
+                            action: widget.cubit.looksIn(SearchScope.patients) &&
+                                    FindByIdButton.isFor(_text)
+                                ? FindByIdButton(text: _text)
+                                : null,
                           );
                         }
                         return _Results(
                           patients: patients,
                           doses: doses,
+                          doctors: doctors,
                           onOpenPatient: widget.onOpenPatient,
                           onOutcome: widget.onOutcome,
                           onAddComment: widget.onAddComment,
+                          onOpenDoctor: widget.onOpenDoctor,
                         );
                       },
                       orElse: () => _text.trim().isNotEmpty
@@ -246,8 +204,6 @@ class _DesktopSearchViewState extends State<DesktopSearchView> {
     );
   }
 
-  String _withCount(String label, int? count) =>
-      count == null ? label : '$label $count';
 }
 
 class _BigSearchField extends StatelessWidget {
@@ -281,6 +237,9 @@ class _BigSearchField extends StatelessWidget {
       autofocus: true,
       textInputAction: TextInputAction.search,
       onSubmitted: (_) => onSubmit(),
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(SearchCubit.maxLength),
+      ],
       style: AppText.body.copyWith(color: t.ink, fontSize: 17),
       decoration: InputDecoration(
         hintText: hint,
@@ -326,6 +285,7 @@ class _BigSearchField extends StatelessWidget {
               AppButton(
                 key: const ValueKey('desktop-search-submit'),
                 label: context.tr(AppStrings.search),
+                icon: Icons.search_rounded,
                 size: AppButtonSize.small,
                 onPressed: onSubmit,
               ),
@@ -372,13 +332,17 @@ class _Results extends StatelessWidget {
   const _Results({
     required this.patients,
     required this.doses,
+    required this.doctors,
     required this.onOpenPatient,
     required this.onOutcome,
     required this.onAddComment,
+    required this.onOpenDoctor,
   });
 
   final List<PatientHomeDataModel> patients;
   final List<SearchDataForDosesModelResponse> doses;
+  final List<DoctorModel> doctors;
+  final ValueChanged<DoctorModel> onOpenDoctor;
   final ValueChanged<PatientHomeDataModel> onOpenPatient;
   final ValueChanged<PatientHomeDataModel> onOutcome;
   final ValueChanged<PatientHomeDataModel> onAddComment;
@@ -387,6 +351,7 @@ class _Results extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
       children: [
         if (patients.isNotEmpty)
           AppSectionCard(
@@ -405,15 +370,28 @@ class _Results extends StatelessWidget {
               ],
             ),
           ),
-        if (patients.isNotEmpty && doses.isNotEmpty)
-          const SizedBox(height: 20),
+        if (doctors.isNotEmpty)
+          AppSectionCard(
+            key: const ValueKey('search-doctors-card'),
+            title: context.tr(AppStrings.doctors),
+            trailing: _Count(doctors.length),
+            child: Column(
+              children: [
+                for (final doctor in doctors)
+                  SearchDoctorRow(
+                    doctor: doctor,
+                    onTap: () => onOpenDoctor(doctor),
+                  ),
+              ],
+            ),
+          ),
         if (doses.isNotEmpty)
           AppSectionCard(
             key: const ValueKey('search-doses-card'),
             title: context.tr(AppStrings.doses),
             trailing: _Count(doses.length),
             child: Column(
-              children: [for (final dose in doses) _DoseRow(dose: dose)],
+              children: [for (final dose in doses) SearchDoseRow(dose: dose)],
             ),
           ),
       ],
@@ -539,80 +517,6 @@ class _PatientRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DoseRow extends StatelessWidget {
-  const _DoseRow({required this.dose});
-
-  final SearchDataForDosesModelResponse dose;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final title = dose.title?.trim() ?? '';
-    final description = dose.description?.trim() ?? '';
-    final text = dose.dose?.trim() ?? '';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: t.divider)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: t.primarySoft,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-            ),
-            child: Text(
-              'Rx',
-              style: AppText.secondary.copyWith(
-                color: t.primaryText,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpace.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: title,
-                        style: AppText.table.copyWith(
-                          color: t.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (description.isNotEmpty)
-                        TextSpan(
-                          text: '  ·  $description',
-                          style: AppText.secondary.copyWith(color: t.muted),
-                        ),
-                    ],
-                  ),
-                ),
-                if (text.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  SelectableText(
-                    text,
-                    style: AppText.secondary.copyWith(color: t.inkSoft),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

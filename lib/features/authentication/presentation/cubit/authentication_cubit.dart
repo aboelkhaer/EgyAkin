@@ -85,7 +85,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
       debugPrint(deviceId);
       final result = await _signInUsecase.execute(
         SignInUseCaseInput(
-          email: signInEmail,
+          email: signInEmail.trim(),
           password: signInPassword,
           fcmToken: fcmToken == 'No fcmToken' ? null : fcmToken,
           deviceId: deviceId,

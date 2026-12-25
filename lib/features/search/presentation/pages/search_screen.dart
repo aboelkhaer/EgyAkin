@@ -4,6 +4,9 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/patients/home_patient_widgets.dart';
 import 'package:egy_akin/features/search/presentation/widgets/desktop/desktop_search_view.dart';
+import 'package:egy_akin/features/search/presentation/widgets/search_parts.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
+import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
 
 import '../../../../exports.dart';
 
@@ -137,39 +140,67 @@ class _SearchScreenState extends State<SearchScreen>
       isVerifiedUser(widget.isSyndicateCardRequired) &&
       !signedInIsCommunityOnly();
 
-  Future<void> _runSearch(SearchCubit cubit, {bool typing = false}) async {
-    if (!widget.patientsOnly &&
-        cubit.dose &&
-        cubit.searchController.text.trim().isNotEmpty) {
-      final hasPermission = await PermissionHelper.hasPermission(
-        AppPermissions.searchDoses,
-      );
-      if (!mounted) return;
-      if (!hasPermission) {
-        // Asked for with Enter or the button only.
-        if (typing) {
-          cubit.showHint();
-          return;
-        }
-        showCustomDialog(
-          context: context,
-          title: context.tr(AppStrings.attention),
-          description:
-              context.tr(AppStrings.youDontHavePermissionToSearchDoses),
-          coloredButtonText: context.tr(AppStrings.ok),
-          coloredButtonOnTap: () => Navigator.of(context).pop(),
-          isNoColorShow: false,
-        );
-        return;
-      }
-    }
+  /// The pills; the page opened from Patients looks in patients only.
+  List<SearchScope> get _scopes => widget.patientsOnly
+      ? const []
+      : [
+          SearchScope.all,
+          if (_canSearchPatients) SearchScope.patients,
+          SearchScope.doctors,
+          SearchScope.doses,
+        ];
 
-    cubit.getSearchHome(_patientsOpen);
+  void _runSearch() {
+    cubit?.getSearchHome(
+      canSeePatients: widget.patientsOnly ? _patientsOpen : _canSearchPatients,
+      // Without the permission "All" leaves doses out.
+      canSeeDoses: PermissionHelper.canPermission(AppPermissions.searchDoses),
+    );
   }
 
-  String _hint(BuildContext context) => widget.patientsOnly
-      ? context.tr(AppStrings.searchPatientsEllipsis)
-      : '${_patientsOpen ? context.tr(AppStrings.search) : context.tr(AppStrings.searchForDoses)}...';
+  void _pickScope(SearchScope scope) {
+    if (scope == SearchScope.doses &&
+        !PermissionHelper.canPermission(AppPermissions.searchDoses)) {
+      showCustomDialog(
+        context: context,
+        title: context.tr(AppStrings.attention),
+        description: context.tr(AppStrings.youDontHavePermissionToSearchDoses),
+        coloredButtonText: context.tr(AppStrings.ok),
+        coloredButtonOnTap: () => Navigator.of(context).pop(),
+        isNoColorShow: false,
+      );
+      return;
+    }
+    setState(() => cubit!.scope = scope);
+    _runSearch();
+  }
+
+  String _hint(BuildContext context) => context.tr(
+        widget.patientsOnly
+            ? 'Name, hospital, case number or ID'
+            : _canSearchPatients
+                ? 'Patient, case number, doctor or dose'
+                : 'Doctor or dose',
+      );
+
+  String _subtitle(BuildContext context) => context.tr(
+        widget.patientsOnly
+            ? AppStrings.searchPatientsByNameOrId
+            : _canSearchPatients
+                ? AppStrings.searchPatientsDoctorsAndDoses
+                : AppStrings.searchDoctorsAndDoses,
+      );
+
+  void _openDoctor(DoctorModel doctor) {
+    final id = doctor.id;
+    if (id == null) return;
+    unawaited(
+      DoctorProfileLinks(
+        doctor: widget.currentDoctorModel,
+        homeData: widget.homeDataModel,
+      ).openDoctor(id),
+    );
+  }
 
   void _openOutcome(PatientHomeDataModel patient) {
     navigatorKey.currentState?.pushNamed(
@@ -226,11 +257,12 @@ class _SearchScreenState extends State<SearchScreen>
       return Scaffold(
         body: DesktopSearchView(
           cubit: cubit,
-          patientsOnly: widget.patientsOnly,
-          showFilters: _canSearchPatients && !widget.patientsOnly,
+          scopes: _scopes,
           hint: _hint(context),
-          onSearch: () => _runSearch(cubit),
-          onSearchTyping: () => _runSearch(cubit, typing: true),
+          subtitle: _subtitle(context),
+          onSearch: _runSearch,
+          onScope: _pickScope,
+          onOpenDoctor: _openDoctor,
           onOpenPatient: _openPatient,
           onOutcome: _openOutcome,
           onAddComment: _openComments,
@@ -263,7 +295,7 @@ class _SearchScreenState extends State<SearchScreen>
                       isDark: isDark,
                       primary: primary,
                       topInset: topInset,
-                      patientsOnly: widget.patientsOnly,
+                      subtitle: _subtitle(context),
                       onBack: () => Navigator.of(context).pop(),
                     ),
                   ),
@@ -277,41 +309,31 @@ class _SearchScreenState extends State<SearchScreen>
                       child: _SearchField(
                         isDark: isDark,
                         primary: primary,
-                        controller: cubit.searchController,
+                        cubit: cubit,
                         hintText: _hint(context),
-                        onClear: () {
-                          cubit.clearSearchResults();
-                          setState(() {});
-                        },
-                        onSubmit: () => _runSearch(cubit),
-                        onSearchTap: () => _runSearch(cubit),
+                        onSearch: _runSearch,
                         pulse: _pulseController,
                       ),
                     ),
                   ),
                 ),
-                if (_canSearchPatients && !widget.patientsOnly)
+                if (_scopes.isNotEmpty)
                   FadeTransition(
                     opacity: _filtersFade,
                     child: SlideTransition(
                       position: _filtersSlide,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
-                        child: _SearchFilters(
-                          isDark: isDark,
-                          primary: primary,
-                          patientSelected: cubit.patientOrDoctorOrHospital,
-                          doseSelected: cubit.dose,
-                          onPatientChanged: (value) {
-                            setState(() {
-                              cubit.patientOrDoctorOrHospital = value;
-                            });
-                          },
-                          onDoseChanged: (value) {
-                            setState(() {
-                              cubit.dose = value;
-                            });
-                          },
+                        child: BlocBuilder<SearchCubit, SearchState>(
+                          builder: (context, state) => Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SearchScopePills(
+                              scopes: _scopes,
+                              cubit: cubit,
+                              state: state,
+                              onScope: _pickScope,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -339,25 +361,43 @@ class _SearchScreenState extends State<SearchScreen>
                             );
                           },
                           child: state.maybeWhen(
-                            orElse: () => _SearchIdleState(
+                            // From the first key on, never "start typing".
+                            orElse: () => ListenableBuilder(
                               key: const ValueKey('idle'),
-                              isDark: isDark,
-                              primary: primary,
-                              patientsOnly: widget.patientsOnly,
+                              listenable: cubit.searchController,
+                              builder: (context, _) =>
+                                  cubit.searchController.text.trim().isEmpty
+                                      ? _SearchIdleState(
+                                          isDark: isDark,
+                                          primary: primary,
+                                          subtitle: _subtitle(context),
+                                        )
+                                      : _SearchLoadingState(
+                                          isDark: isDark,
+                                          primary: primary,
+                                        ),
                             ),
                             loading: () => _SearchLoadingState(
                               key: const ValueKey('loading'),
                               isDark: isDark,
                               primary: primary,
                             ),
-                            loaded: (patients, doses) {
+                            loaded: (patients, doses, doctors) {
                               final patientList = patients ?? [];
                               final doseList = doses ?? [];
-                              if (patientList.isEmpty && doseList.isEmpty) {
+                              final doctorList = doctors ?? [];
+                              if (patientList.isEmpty &&
+                                  doseList.isEmpty &&
+                                  doctorList.isEmpty) {
                                 return _SearchEmptyState(
                                   key: const ValueKey('empty'),
                                   isDark: isDark,
                                   primary: primary,
+                                  action: cubit.looksIn(SearchScope.patients)
+                                      ? FindByIdButton(
+                                          text: cubit.searchController.text,
+                                        )
+                                      : null,
                                 );
                               }
                               return _SearchResults(
@@ -365,10 +405,9 @@ class _SearchScreenState extends State<SearchScreen>
                                 isDark: isDark,
                                 primary: primary,
                                 patients: patientList,
-                                doses: widget.patientsOnly
-                                    ? const []
-                                    : doseList,
-                                patientsOnly: widget.patientsOnly,
+                                doses: doseList,
+                                doctors: doctorList,
+                                onOpenDoctor: _openDoctor,
                                 scrollController: cubit.searchScrollController,
                                 accountVerification: widget.accountVerification,
                                 isSyndicateCardRequired:
@@ -379,13 +418,12 @@ class _SearchScreenState extends State<SearchScreen>
                                 homeDataModel: widget.homeDataModel,
                               );
                             },
-                            error: (message) => _SearchEmptyState(
+                            error: (message) => SingleChildScrollView(
                               key: const ValueKey('error'),
-                              isDark: isDark,
-                              primary: primary,
-                              title: message,
-                              subtitle: context.tr(
-                                AppStrings.tryDifferentSearchTerms,
+                              padding: EdgeInsets.fromLTRB(16.w, 24, 16.w, 24),
+                              child: SearchFailed(
+                                message: message,
+                                onRetry: _runSearch,
                               ),
                             ),
                           ),
@@ -408,14 +446,14 @@ class _SearchHeader extends StatelessWidget {
   final Color primary;
   final double topInset;
   final VoidCallback onBack;
-  final bool patientsOnly;
+  final String subtitle;
 
   const _SearchHeader({
     required this.isDark,
     required this.primary,
     required this.topInset,
     required this.onBack,
-    this.patientsOnly = false,
+    required this.subtitle,
   });
 
   @override
@@ -465,9 +503,7 @@ class _SearchHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  patientsOnly
-                      ? context.tr(AppStrings.findPatients)
-                      : context.tr(AppStrings.findPatientsAndDoses),
+                  subtitle,
                   style: TextStyle(
                     fontSize: 11.5.sp,
                     fontWeight: FontWeight.w500,
@@ -531,21 +567,20 @@ class _RoundIconButton extends StatelessWidget {
 class _SearchField extends StatefulWidget {
   final bool isDark;
   final Color primary;
-  final TextEditingController controller;
+  final SearchCubit cubit;
   final String hintText;
-  final VoidCallback onClear;
-  final VoidCallback onSubmit;
-  final VoidCallback onSearchTap;
+
+  /// Runs the search: a moment after the last key, or at once from the
+  /// keyboard and the arrow.
+  final VoidCallback onSearch;
   final Animation<double> pulse;
 
   const _SearchField({
     required this.isDark,
     required this.primary,
-    required this.controller,
+    required this.cubit,
     required this.hintText,
-    required this.onClear,
-    required this.onSubmit,
-    required this.onSearchTap,
+    required this.onSearch,
     required this.pulse,
   });
 
@@ -555,6 +590,7 @@ class _SearchField extends StatefulWidget {
 
 class _SearchFieldState extends State<_SearchField> {
   late final FocusNode _focusNode;
+  Timer? _typing;
 
   @override
   void initState() {
@@ -562,8 +598,29 @@ class _SearchFieldState extends State<_SearchField> {
     _focusNode = FocusNode()..addListener(() => setState(() {}));
   }
 
+  void _onChanged(String text) {
+    _typing?.cancel();
+    if (text.trim().isEmpty) {
+      widget.cubit.showHint();
+      return;
+    }
+    _typing = Timer(SearchCubit.typingDelay, widget.onSearch);
+  }
+
+  void _searchNow() {
+    _typing?.cancel();
+    widget.onSearch();
+  }
+
+  void _clear() {
+    _typing?.cancel();
+    widget.cubit.clearSearchResults();
+    _focusNode.requestFocus();
+  }
+
   @override
   void dispose() {
+    _typing?.cancel();
     _focusNode.dispose();
     super.dispose();
   }
@@ -571,9 +628,9 @@ class _SearchFieldState extends State<_SearchField> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([widget.controller, widget.pulse]),
+      animation: Listenable.merge([widget.cubit.searchController, widget.pulse]),
       builder: (context, _) {
-        final hasText = widget.controller.text.trim().isNotEmpty;
+        final hasText = widget.cubit.searchController.text.trim().isNotEmpty;
         final isFocused = _focusNode.hasFocus;
         final highlighted = hasText || isFocused;
         final glow = 0.12 + (widget.pulse.value * 0.1);
@@ -623,14 +680,18 @@ class _SearchFieldState extends State<_SearchField> {
                     ),
                   ),
                   child: TextField(
-                    controller: widget.controller,
+                    controller: widget.cubit.searchController,
                     focusNode: _focusNode,
                     autofocus: true,
                     cursorColor: widget.primary,
                     textInputAction: TextInputAction.search,
                     onTapOutside: (_) =>
                         FocusManager.instance.primaryFocus?.unfocus(),
-                    onSubmitted: (_) => widget.onSubmit(),
+                    onChanged: _onChanged,
+                    onSubmitted: (_) => _searchNow(),
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(SearchCubit.maxLength),
+                    ],
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
@@ -659,7 +720,7 @@ class _SearchFieldState extends State<_SearchField> {
               ),
               if (hasText)
                 IconButton(tooltip: context.tr(AppStrings.clear), 
-                  onPressed: widget.onClear,
+                  onPressed: _clear,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
                     Icons.close_rounded,
@@ -675,7 +736,7 @@ class _SearchFieldState extends State<_SearchField> {
                     button: true,
                     label: context.tr('Search'),
                     child: InkWell(
-                    onTap: widget.onSearchTap,
+                    onTap: _searchNow,
                     borderRadius: BorderRadius.circular(14.r),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
@@ -713,181 +774,15 @@ class _SearchFieldState extends State<_SearchField> {
   }
 }
 
-class _SearchFilters extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final bool patientSelected;
-  final bool doseSelected;
-  final ValueChanged<bool> onPatientChanged;
-  final ValueChanged<bool> onDoseChanged;
-
-  const _SearchFilters({
-    required this.isDark,
-    required this.primary,
-    required this.patientSelected,
-    required this.doseSelected,
-    required this.onPatientChanged,
-    required this.onDoseChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<SearchCubit, SearchState>(
-      builder: (context, state) {
-        final patientCount = state.maybeWhen(
-          loaded: (patients, doses) => patients?.length ?? 0,
-          orElse: () => 0,
-        );
-        final doseCount = state.maybeWhen(
-          loaded: (patients, doses) => doses?.length ?? 0,
-          orElse: () => 0,
-        );
-
-        return Row(
-          children: [
-            Expanded(
-              child: _FilterChipCard(
-                isDark: isDark,
-                primary: primary,
-                selected: patientSelected,
-                icon: Icons.person_outline_rounded,
-                label: context.tr(AppStrings.patient),
-                count: patientCount,
-                onTap: () => onPatientChanged(!patientSelected),
-              ),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _FilterChipCard(
-                isDark: isDark,
-                primary: primary,
-                selected: doseSelected,
-                icon: Icons.medication_outlined,
-                label: context.tr(AppStrings.dose),
-                count: doseCount,
-                onTap: () => onDoseChanged(!doseSelected),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _FilterChipCard extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final bool selected;
-  final IconData icon;
-  final String label;
-  final int count;
-  final VoidCallback onTap;
-
-  const _FilterChipCard({
-    required this.isDark,
-    required this.primary,
-    required this.selected,
-    required this.icon,
-    required this.label,
-    required this.count,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: selected
-                ? primary.withOpacity(isDark ? 0.2 : 0.1)
-                : HomeDashboardColors.cardBg(isDark),
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: selected
-                  ? primary.withOpacity(0.45)
-                  : HomeDashboardColors.border(isDark).withOpacity(0.75),
-              width: selected ? 1.4 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 32.r,
-                height: 32.r,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? primary.withOpacity(isDark ? 0.28 : 0.16)
-                      : HomeDashboardColors.surfaceBg(isDark),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Icon(
-                  icon,
-                  size: 16.sp,
-                  color:
-                      selected ? primary : HomeDashboardColors.subtitle(isDark),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5.sp,
-                    fontWeight: FontWeight.w700,
-                    color:
-                        selected ? primary : HomeDashboardColors.title(isDark),
-                  ),
-                ),
-              ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3),
-                decoration: BoxDecoration(
-                  color: count > 0
-                      ? HomeDashboardColors.success.withOpacity(0.15)
-                      : HomeDashboardColors.surfaceBg(isDark),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    fontSize: 10.5.sp,
-                    fontWeight: FontWeight.w800,
-                    color: count > 0
-                        ? HomeDashboardColors.success
-                        : HomeDashboardColors.subtitle(isDark),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SearchIdleState extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final bool patientsOnly;
+  final String subtitle;
 
   const _SearchIdleState({
-    super.key,
     required this.isDark,
     required this.primary,
-    this.patientsOnly = false,
+    required this.subtitle,
   });
 
   @override
@@ -897,9 +792,7 @@ class _SearchIdleState extends StatelessWidget {
       primary: primary,
       icon: Icons.manage_search_rounded,
       title: context.tr(AppStrings.typeAtLeastOneCharacterToSearch),
-      subtitle: patientsOnly
-          ? context.tr(AppStrings.searchPatientsByNameOrId)
-          : context.tr(AppStrings.searchAcrossPatientsAndMedicationDoses),
+      subtitle: subtitle,
     );
   }
 }
@@ -907,15 +800,13 @@ class _SearchIdleState extends StatelessWidget {
 class _SearchEmptyState extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final String? title;
-  final String? subtitle;
+  final Widget? action;
 
   const _SearchEmptyState({
     super.key,
     required this.isDark,
     required this.primary,
-    this.title,
-    this.subtitle,
+    this.action,
   });
 
   @override
@@ -924,8 +815,9 @@ class _SearchEmptyState extends StatelessWidget {
       isDark: isDark,
       primary: primary,
       icon: Icons.search_off_rounded,
-      title: title ?? context.tr(AppStrings.noResultsFound),
-      subtitle: subtitle ?? context.tr(AppStrings.tryDifferentSearchTerms),
+      title: context.tr(AppStrings.noResultsFound),
+      subtitle: context.tr(AppStrings.tryDifferentSearchTerms),
+      action: action,
     );
   }
 }
@@ -975,6 +867,7 @@ class _StatusPanel extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final Widget? action;
 
   const _StatusPanel({
     required this.isDark,
@@ -982,12 +875,13 @@ class _StatusPanel extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.action,
   });
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 28.w),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1029,6 +923,7 @@ class _StatusPanel extends StatelessWidget {
                 color: HomeDashboardColors.subtitle(isDark),
               ),
             ),
+            if (action != null) ...[SizedBox(height: 16.h), action!],
           ],
         ),
       ),
@@ -1041,7 +936,8 @@ class _SearchResults extends StatelessWidget {
   final Color primary;
   final List<PatientHomeDataModel> patients;
   final List<SearchDataForDosesModelResponse> doses;
-  final bool patientsOnly;
+  final List<DoctorModel> doctors;
+  final ValueChanged<DoctorModel> onOpenDoctor;
   final ScrollController? scrollController;
   final bool accountVerification;
   final String isSyndicateCardRequired;
@@ -1056,7 +952,8 @@ class _SearchResults extends StatelessWidget {
     required this.primary,
     required this.patients,
     required this.doses,
-    this.patientsOnly = false,
+    required this.doctors,
+    required this.onOpenDoctor,
     required this.scrollController,
     required this.accountVerification,
     required this.isSyndicateCardRequired,
@@ -1143,35 +1040,46 @@ class _SearchResults extends StatelessWidget {
             );
           }),
         ],
-        if (!patientsOnly &&
-            patients.isNotEmpty &&
-            doses.isNotEmpty) SizedBox(height: 8.h),
-        if (!patientsOnly && doses.isNotEmpty) ...[
+        if (doctors.isNotEmpty) ...[
+          _SectionLabel(
+            isDark: isDark,
+            primary: primary,
+            icon: Icons.badge_outlined,
+            label: context.tr(AppStrings.doctors),
+            count: doctors.length,
+          ),
+          SizedBox(height: 10.h),
+          _group(isDark, [
+            for (final doctor in doctors)
+              SearchDoctorRow(
+                doctor: doctor,
+                onTap: () => onOpenDoctor(doctor),
+              ),
+          ]),
+          SizedBox(height: 16.h),
+        ],
+        if (doses.isNotEmpty) ...[
           _SectionLabel(
             isDark: isDark,
             primary: primary,
             icon: Icons.medication_liquid_outlined,
-            label: context.tr(AppStrings.dose),
+            label: context.tr(AppStrings.doses),
             count: doses.length,
           ),
           SizedBox(height: 10.h),
-          ...List.generate(doses.length, (index) {
-            return _StaggeredItem(
-              index: patients.length + index,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 10.h),
-                child: _DoseResultCard(
-                  isDark: isDark,
-                  primary: primary,
-                  dose: doses[index],
-                ),
-              ),
-            );
-          }),
+          _group(isDark, [for (final dose in doses) SearchDoseRow(dose: dose)]),
         ],
       ],
     );
   }
+
+  static Widget _group(bool isDark, List<Widget> rows) => Container(
+        decoration: HomeDashboardDecor.card(isDark).copyWith(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: rows),
+      );
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -1220,141 +1128,6 @@ class _SectionLabel extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DoseResultCard extends StatelessWidget {
-  final bool isDark;
-  final Color primary;
-  final SearchDataForDosesModelResponse dose;
-
-  const _DoseResultCard({
-    required this.isDark,
-    required this.primary,
-    required this.dose,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: HomeDashboardDecor.card(isDark).copyWith(
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: AppColors.brandGradientColors(context),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 30.r,
-                  height: 30.r,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(9.r),
-                  ),
-                  child: Icon(
-                    Icons.medication_outlined,
-                    size: 16.sp,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    dose.title.toString(),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5.sp,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 14.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (dose.description != null) ...[
-                  Text(
-                    context.tr(AppStrings.description),
-                    style: TextStyle(
-                      fontSize: 10.5.sp,
-                      fontWeight: FontWeight.w700,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  HtmlWidget(
-                    dose.description.toString(),
-                    textStyle: TextStyle(
-                      color: HomeDashboardColors.title(isDark),
-                      fontWeight: FontWeight.w500,
-                      fontSize: 12.5.sp,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                ],
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    color: primary.withOpacity(isDark ? 0.14 : 0.08),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: primary.withOpacity(0.2)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.science_outlined,
-                            size: 14.sp,
-                            color: primary,
-                          ),
-                          SizedBox(width: 6.w),
-                          Text(
-                            context.tr(AppStrings.dose),
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w800,
-                              color: primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 6.h),
-                      HtmlWidget(
-                        dose.dose.toString(),
-                        textStyle: TextStyle(
-                          color: HomeDashboardColors.title(isDark),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.5.sp,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

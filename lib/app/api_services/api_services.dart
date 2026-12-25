@@ -75,6 +75,7 @@ abstract class ApiServices {
   Future<GetSearchModelResponse> searchHome(
     @Field('patient') String patient,
     @Field('dose') String dose,
+    @Field('doctor') String? doctor,
     @Field('sort') String? sort,
     @Field('direction') String? direction,
   );

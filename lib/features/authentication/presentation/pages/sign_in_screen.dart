@@ -111,9 +111,37 @@ class _SignInForm extends StatefulWidget {
 class _SignInFormState extends State<_SignInForm> {
   final _emailFocus = FocusNode(debugLabel: 'signin-email');
   final _passwordFocus = FocusNode(debugLabel: 'signin-password');
+  late final _email = TextEditingController(
+    text: AuthenticationCubit.get(context).signInEmail,
+  );
+  late final _password = TextEditingController(
+    text: AuthenticationCubit.get(context).signInPassword,
+  );
+
+  /// The typed e-mail goes along and comes back, so it is typed once.
+  Future<void> _resetPassword() async {
+    final cubit = AuthenticationCubit.get(context);
+    final result = await Navigator.of(context).pushNamed(
+      AppRoutes.resetPassword,
+      arguments: cubit.signInEmail.trim(),
+    );
+    if (!mounted || result is! ResetPasswordResult) return;
+    setState(() {
+      if (result.email.isNotEmpty) {
+        cubit.signInEmail = _email.text = result.email;
+      }
+      if (result.changed) cubit.signInPassword = _password.text = '';
+    });
+    if (result.changed) {
+      widget.onEdited();
+      _passwordFocus.requestFocus();
+    }
+  }
 
   @override
   void dispose() {
+    _email.dispose();
+    _password.dispose();
     _emailFocus.dispose();
     _passwordFocus.dispose();
     super.dispose();
@@ -174,7 +202,7 @@ class _SignInFormState extends State<_SignInForm> {
                   key: const ValueKey('nl-signin-email'),
                   label: context.tr(AppStrings.email),
                   required: true,
-                  initialValue: cubit.signInEmail,
+                  controller: _email,
                   focusNode: _emailFocus,
                   keyboardType: TextInputType.emailAddress,
                   ltr: true,
@@ -197,12 +225,10 @@ class _SignInFormState extends State<_SignInForm> {
                     child: NLLink(
                       label: context.tr(AppStrings.nlForgotIt),
                       minHeight: 24,
-                      onTap: () => Navigator.of(
-                        context,
-                      ).pushNamed(AppRoutes.resetPassword),
+                      onTap: _resetPassword,
                     ),
                   ),
-                  initialValue: cubit.signInPassword,
+                  controller: _password,
                   focusNode: _passwordFocus,
                   keyboardType: TextInputType.visiblePassword,
                   obscureText: cubit.signInObscureText,

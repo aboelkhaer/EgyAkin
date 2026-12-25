@@ -44,13 +44,43 @@ class _FakeUsecase extends Fake implements GetSearchHomeUsecase {
                     dose: '7.5 mg/kg every 24 to 48 h',
                   ),
                 ],
+          doctors: input.doctor.isEmpty
+              ? const []
+              : const [
+                  DoctorModel(
+                    id: 9,
+                    firstName: 'Amira',
+                    lastName: 'Saleh',
+                    specialty: 'Nephrology',
+                  ),
+                ],
         ),
       ),
     );
   }
 }
 
+class _Home extends Fake implements HomeCubit {
+  @override
+  DoctorModel currentDoctorModel = const DoctorModel(id: 1);
+  @override
+  HomeModelResponse homeDataModel = const HomeModelResponse();
+  @override
+  bool get hideClinicalTabs => false;
+  @override
+  bool get isClosed => false;
+  @override
+  Stream<HomeState> get stream => const Stream.empty();
+  @override
+  HomeState get state => const HomeState.initial();
+  @override
+  Future<void> close() async {}
+}
+
 void main() {
+  setUp(() => sl.registerSingleton<HomeCubit>(_Home()));
+  tearDown(sl.reset);
+
   testWidgets('desktop search: pills, grouped results, Ctrl K focus', (
     tester,
   ) async {
@@ -61,6 +91,7 @@ void main() {
     final cubit = SearchCubit(usecase);
     addTearDown(cubit.close);
     final opened = <int?>[];
+    final openedDoctors = <int?>[];
 
     await _pumpDesktop(tester, 
       MultiBlocProvider(
@@ -74,10 +105,15 @@ void main() {
             home: Scaffold(
               body: DesktopSearchView(
                 cubit: cubit,
-                patientsOnly: false,
-                showFilters: true,
+                scopes: SearchScope.values,
                 hint: 'Search...',
-                onSearch: () => cubit.getSearchHome(true),
+                subtitle: '',
+                onSearch: () => cubit.getSearchHome(canSeePatients: true),
+                onScope: (scope) {
+                  cubit.scope = scope;
+                  cubit.getSearchHome(canSeePatients: true);
+                },
+                onOpenDoctor: (d) => openedDoctors.add(d.id),
                 onOpenPatient: (p) => opened.add(p.id),
                 onOutcome: (_) {},
                 onAddComment: (_) {},
@@ -101,7 +137,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
     expect(usecase.inputs.map((i) => i.dose), ['ami']);
+    // Everything at once: patients, doctors and doses.
+    expect(usecase.inputs.single.patient, 'ami');
+    expect(usecase.inputs.single.doctor, 'ami');
     expect(find.byKey(const ValueKey('search-doses-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('search-doctors-card')), findsOneWidget);
+    await tester.tap(find.textContaining('Amira'));
+    expect(openedDoctors, [9]);
     await tester.enterText(field0, '');
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch),
@@ -144,10 +186,11 @@ void main() {
         find.byKey(const ValueKey('desktop-search-field')));
     expect(field.focusNode!.hasFocus, isTrue);
 
-    // Clear resets to the idle state.
+    // Clear resets to the idle state and keeps the choice.
     await tester.tap(find.byTooltip(AppStrings.clear));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.typeAtLeastOneCharacterToSearch),
         findsOneWidget);
+    expect(cubit.scope, SearchScope.patients);
   }, variant: _widths);
 }

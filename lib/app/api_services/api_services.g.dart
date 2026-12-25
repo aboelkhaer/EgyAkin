@@ -293,6 +293,7 @@ class _ApiServices implements ApiServices {
   Future<GetSearchModelResponse> searchHome(
     String patient,
     String dose,
+    String? doctor,
     String? sort,
     String? direction,
   ) async {
@@ -303,6 +304,7 @@ class _ApiServices implements ApiServices {
     final _data = {
       'patient': patient,
       'dose': dose,
+      'doctor': doctor,
       'sort': sort,
       'direction': direction,
     };

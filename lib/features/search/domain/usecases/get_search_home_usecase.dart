@@ -11,7 +11,7 @@ class GetSearchHomeUsecase
   Future<Either<Failure, GetSearchModelResponse>> execute(
       GetSearchHomeUsecaseInput input) async {
     return await repository.getSearchHome(
-        patient: input.patient, dose: input.dose);
+        patient: input.patient, dose: input.dose, doctor: input.doctor);
   }
 }
 
@@ -19,5 +19,12 @@ class GetSearchHomeUsecaseInput {
   final String patient;
   final String dose;
 
-  GetSearchHomeUsecaseInput({required this.patient, required this.dose});
+  /// A colleague's name; empty leaves doctors out.
+  final String doctor;
+
+  GetSearchHomeUsecaseInput({
+    required this.patient,
+    required this.dose,
+    this.doctor = '',
+  });
 }

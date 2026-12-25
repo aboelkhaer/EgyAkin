@@ -11,11 +11,7 @@ class PendingExternalInvite {
   });
 }
 
-bool isValidDoctorEmail(String value) {
-  final email = value.trim();
-  return email.isNotEmpty &&
-      RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email);
-}
+bool isValidDoctorEmail(String value) => AccountRules.isEmail(value);
 
 /// Shown when search finds no in-app doctor for a typed email.
 class InviteFromSearchPanel extends StatelessWidget {

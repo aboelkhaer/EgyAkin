@@ -96,27 +96,26 @@ List<String> nlRegisterMissing(
   ];
 }
 
-/// Live rules for a new password outside register (reset and change
-/// password), where the dynamic form is not loaded: the server's rules,
-/// 8+ characters, an uppercase letter, a number and a special character.
-/// Display only; the fields keep their own validators.
+/// Live rules for a new password where the dynamic form is not loaded (reset
+/// and change password): [AccountRules], which the fields check too.
 List<NLRule> nlAccountPasswordRules(BuildContext context, String password) => [
       NLRule(
-        context.tr(AppStrings.nlRuleMinChars).replaceAll('{n}', '8'),
-        password.length >= 8,
+        context
+            .tr(AppStrings.nlRuleMinChars)
+            .replaceAll('{n}', '${AccountRules.passwordMinLength}'),
+        AccountRules.isLongEnough(password),
       ),
       NLRule(
         context.tr(AppStrings.passwordValidationUppercase),
-        RegExp(r'[A-Z]').hasMatch(password),
+        AccountRules.hasCapital(password),
       ),
       NLRule(
         context.tr(AppStrings.nlRuleOneNumber),
-        RegExp(r'[0-9]').hasMatch(password),
+        AccountRules.hasNumber(password),
       ),
       NLRule(
         context.tr(AppStrings.passwordValidationSpecial),
-        // Same set as AppValidators.passwordValidateForRegister.
-        RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').hasMatch(password),
+        AccountRules.hasSymbol(password),
       ),
     ];
 
@@ -124,34 +123,15 @@ List<NLRule> nlAccountPasswordRules(BuildContext context, String password) => [
 ///
 /// With the dynamic form, the rules come from the server's validation for
 /// the password field (min length and the `(?=.*[...])` parts of its regex),
-/// so the ticks match what the field will accept. Without it, the four rules
-/// of the legacy form (`TranslatablePasswordValidator`) are shown.
+/// so the ticks match what the field will accept. Without it, the app's own
+/// rule is shown.
 List<NLRule> nlPasswordRules(
   BuildContext context,
   String password, {
   RegistrationFieldModel? field,
 }) {
   final validation = field?.validation;
-  if (validation == null) {
-    return [
-      NLRule(
-        context.tr(AppStrings.passwordValidationMinLength),
-        password.length >= 6,
-      ),
-      NLRule(
-        context.tr(AppStrings.passwordValidationUppercase),
-        RegExp(r'[A-Z]').allMatches(password).isNotEmpty,
-      ),
-      NLRule(
-        context.tr(AppStrings.passwordValidationNumeric),
-        RegExp(r'[0-9]').allMatches(password).length >= 2,
-      ),
-      NLRule(
-        context.tr(AppStrings.passwordValidationSpecial),
-        RegExp(r'[!@#$%^&*()\-_=+{}|:;<>,.?~]').allMatches(password).isNotEmpty,
-      ),
-    ];
-  }
+  if (validation == null) return nlAccountPasswordRules(context, password);
 
   final rules = <NLRule>[];
   final min = validation['min_length'];

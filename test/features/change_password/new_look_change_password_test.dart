@@ -102,6 +102,28 @@ void main() {
     expect(usecase.sent, [('Old@pass12', 'New@pass34')]);
   });
 
+  testWidgets('an old weak password can be changed, a new weak one is refused', (
+    tester,
+  ) async {
+    final usecase = await _pump(tester);
+    await tester.enterText(_input('old-password'), 'abc123');
+    await tester.enterText(_input('new-password'), 'Abc12!');
+    await tester.pump();
+    final save = find.byKey(const ValueKey('change-password-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(usecase.sent, isEmpty);
+    expect(find.textContaining('at least 8 characters'), findsOneWidget);
+    await tester.enterText(_input('new-password'), 'Abcdef1!');
+    await tester.pump();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pump();
+    expect(usecase.sent, [('abc123', 'Abcdef1!')]);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
   testWidgets('a server error shows under the form', (tester) async {
     final usecase = await _pump(tester);
     usecase.fail = 'The current password is wrong';

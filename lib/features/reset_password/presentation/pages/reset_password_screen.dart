@@ -4,6 +4,16 @@ import 'package:egy_akin/features/authentication/presentation/widgets/new_look/n
 
 import '../../../../exports.dart';
 
+/// What the page gives back to the sign-in page.
+class ResetPasswordResult {
+  const ResetPasswordResult(this.email, {required this.changed});
+
+  final String email;
+
+  /// A new password was set.
+  final bool changed;
+}
+
 /// Reset password in three steps (email, code, new password), in the new
 /// look. Same cubit calls as before; only the screen changed.
 class ResetPasswordScreen extends StatefulWidget {
@@ -30,7 +40,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         listener: (context, state) {
           state.maybeWhen(
             passwordChagedSuccessfully: () {
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(
+                ResetPasswordResult(cubit.email.trim(), changed: true),
+              );
               customSnackBar(
                 message: context.tr(AppStrings.passwordUpdatedSuccessfully),
                 context: context,
@@ -170,7 +182,9 @@ class _ResetForm extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: _BackLink(
             label: context.tr(AppStrings.nlBackToSignIn),
-            onTap: () => Navigator.of(context).maybePop(),
+            onTap: () => Navigator.of(context).maybePop(
+              ResetPasswordResult(cubit.email.trim(), changed: false),
+            ),
           ),
         ),
         const SizedBox(height: 12),

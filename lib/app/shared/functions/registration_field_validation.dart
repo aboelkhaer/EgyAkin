@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/account_rules.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 
 /// Client-side validation for a dynamic registration / profile field.
@@ -41,8 +42,7 @@ String? validateRegistrationField(
   }
 
   if (key == 'email' && text.isNotEmpty) {
-    final emailOk = RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(text);
-    if (!emailOk) return 'Invalid email';
+    if (!AccountRules.isEmail(text)) return 'Invalid email';
   }
 
   if (key == 'password_confirmation' && confirmPassword != null) {

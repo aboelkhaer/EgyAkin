@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -321,6 +322,9 @@ class DesktopPatientsList extends StatelessWidget {
                 message: searching
                     ? context.tr('No patients match this search')
                     : emptyMessage ?? context.tr(AppStrings.noPatientsToShow),
+                action: searching && FindByIdButton.isFor(v4!.controller.text)
+                    ? FindByIdButton(text: v4.controller.text)
+                    : null,
               ),
       );
     }

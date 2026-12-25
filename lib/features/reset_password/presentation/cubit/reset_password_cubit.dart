@@ -74,7 +74,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
     isResendBottonShow = false;
     countdown = AppStrings.resendTimer;
     startCountdown();
-    final result = await _sendEmailForResetPasswordUsecase.execute(email);
+    final result = await _sendEmailForResetPasswordUsecase.execute(email.trim());
     result.fold(
       (l) => emit(ResetPasswordState.error(l.message)),
       (r) {
@@ -87,7 +87,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
     if (firstStepFormKey.currentState!.validate()) {
       emit(const ResetPasswordState.loading());
 
-      final result = await _sendEmailForResetPasswordUsecase.execute(email);
+      final result = await _sendEmailForResetPasswordUsecase.execute(email.trim());
       result.fold(
         (l) => emit(ResetPasswordState.error(l.message)),
         (r) {
@@ -118,7 +118,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
 
       final result = await _verifyOTPForResetPasswordUsecase.execute(
         VerifyOTPForResetPasswordUseCaseInput(
-          email: email,
+          email: email.trim(),
           otp: '$pin1$pin2$pin3$pin4',
         ),
       );
@@ -146,7 +146,7 @@ class ResetPasswordCubit extends SafeCubit<ResetPasswordState> {
 
       final result = await _changePasswordForResetPasswordUsecase.execute(
         ChangePasswordForResetPasswordUseCaseInput(
-          email: email,
+          email: email.trim(),
           password: newPasswordController.text,
         ),
       );

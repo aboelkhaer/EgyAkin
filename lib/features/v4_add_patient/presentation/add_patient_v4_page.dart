@@ -224,7 +224,7 @@ class AddPatientV4Page extends StatelessWidget {
   }
 }
 
-/// Fills the ID once (Find patient → new patient with this ID).
+/// Fills the ID once (search → Find patient → new patient with this ID).
 class _Prefill extends StatefulWidget {
   const _Prefill({required this.child, this.typeKey, this.id});
 
@@ -259,7 +259,13 @@ class FindPatientV4Page extends StatelessWidget {
     required this.onNewPatient,
     this.api,
     this.centersApi,
+    this.initialTypeKey,
+    this.initialId,
   });
+
+  /// Typed already in a search that found nothing.
+  final String? initialTypeKey;
+  final String? initialId;
 
   final ValueChanged<String> openFile;
   final void Function(String typeKey, String value) onNewPatient;
@@ -273,12 +279,16 @@ class FindPatientV4Page extends StatelessWidget {
         api ?? PatientApiAddPatient(sl<PatientApiV4>()),
         track: (event, props) => unawaited(AppAnalytics.track(event, props)),
       )..load(),
-      child: FindPatientScreen(
-        onOpenFile: openFile,
-        onNewPatient: onNewPatient,
-        notice: centersApi != null || sl.isRegistered<CentersApi>()
-            ? AssistantBanner(api: centersApi ?? sl<CentersApi>())
-            : null,
+      child: _Prefill(
+        typeKey: initialTypeKey,
+        id: initialId,
+        child: FindPatientScreen(
+          onOpenFile: openFile,
+          onNewPatient: onNewPatient,
+          notice: centersApi != null || sl.isRegistered<CentersApi>()
+              ? AssistantBanner(api: centersApi ?? sl<CentersApi>())
+              : null,
+        ),
       ),
     );
   }

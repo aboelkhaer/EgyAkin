@@ -311,7 +311,10 @@ class RouteGenerator {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<ResetPasswordCubit>(
-            create: (context) => di.sl<ResetPasswordCubit>(),
+            create: (context) => di.sl<ResetPasswordCubit>()
+              ..email = settings.arguments is String
+                  ? settings.arguments as String
+                  : '',
             child: const ResetPasswordScreen(),
           ),
         );

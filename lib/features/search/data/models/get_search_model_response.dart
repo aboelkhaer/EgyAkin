@@ -24,6 +24,8 @@ class GetSearchDataModelResponse with _$GetSearchDataModelResponse {
   const factory GetSearchDataModelResponse({
     List<PatientHomeDataModel>? patients,
     List<SearchDataForDosesModelResponse>? doses,
+    /// Colleagues whose name matches; only the v4 search sends them.
+    List<DoctorModel>? doctors,
   }) = _GetSearchDataModelResponse;
   factory GetSearchDataModelResponse.fromJson(Map<String, dynamic> json) =>
       _$GetSearchDataModelResponseFromJson(json);

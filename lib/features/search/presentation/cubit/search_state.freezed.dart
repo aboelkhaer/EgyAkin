@@ -20,8 +20,10 @@ mixin _$SearchState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)
+    required TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)
         loaded,
     required TResult Function(String message) error,
   }) =>
@@ -30,8 +32,10 @@ mixin _$SearchState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult? Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult? Function(String message)? error,
   }) =>
@@ -40,8 +44,10 @@ mixin _$SearchState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -132,8 +138,10 @@ class _$InitialImpl implements _Initial {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)
+    required TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -145,8 +153,10 @@ class _$InitialImpl implements _Initial {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult? Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -158,8 +168,10 @@ class _$InitialImpl implements _Initial {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -252,8 +264,10 @@ class _$LoadingImpl implements _Loading {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)
+    required TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -265,8 +279,10 @@ class _$LoadingImpl implements _Loading {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult? Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -278,8 +294,10 @@ class _$LoadingImpl implements _Loading {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
@@ -340,7 +358,8 @@ abstract class _$$LoadedImplCopyWith<$Res> {
   @useResult
   $Res call(
       {List<PatientHomeDataModel>? patients,
-      List<SearchDataForDosesModelResponse>? doses});
+      List<SearchDataForDosesModelResponse>? doses,
+      List<DoctorModel>? doctors});
 }
 
 /// @nodoc
@@ -356,6 +375,7 @@ class __$$LoadedImplCopyWithImpl<$Res>
   $Res call({
     Object? patients = freezed,
     Object? doses = freezed,
+    Object? doctors = freezed,
   }) {
     return _then(_$LoadedImpl(
       freezed == patients
@@ -366,6 +386,10 @@ class __$$LoadedImplCopyWithImpl<$Res>
           ? _value._doses
           : doses // ignore: cast_nullable_to_non_nullable
               as List<SearchDataForDosesModelResponse>?,
+      freezed == doctors
+          ? _value._doctors
+          : doctors // ignore: cast_nullable_to_non_nullable
+              as List<DoctorModel>?,
     ));
   }
 }
@@ -373,10 +397,13 @@ class __$$LoadedImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$LoadedImpl implements _Loaded {
-  const _$LoadedImpl(final List<PatientHomeDataModel>? patients,
-      final List<SearchDataForDosesModelResponse>? doses)
+  const _$LoadedImpl(
+      final List<PatientHomeDataModel>? patients,
+      final List<SearchDataForDosesModelResponse>? doses,
+      final List<DoctorModel>? doctors)
       : _patients = patients,
-        _doses = doses;
+        _doses = doses,
+        _doctors = doctors;
 
   final List<PatientHomeDataModel>? _patients;
   @override
@@ -398,9 +425,19 @@ class _$LoadedImpl implements _Loaded {
     return EqualUnmodifiableListView(value);
   }
 
+  final List<DoctorModel>? _doctors;
+  @override
+  List<DoctorModel>? get doctors {
+    final value = _doctors;
+    if (value == null) return null;
+    if (_doctors is EqualUnmodifiableListView) return _doctors;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'SearchState.loaded(patients: $patients, doses: $doses)';
+    return 'SearchState.loaded(patients: $patients, doses: $doses, doctors: $doctors)';
   }
 
   @override
@@ -409,14 +446,16 @@ class _$LoadedImpl implements _Loaded {
         (other.runtimeType == runtimeType &&
             other is _$LoadedImpl &&
             const DeepCollectionEquality().equals(other._patients, _patients) &&
-            const DeepCollectionEquality().equals(other._doses, _doses));
+            const DeepCollectionEquality().equals(other._doses, _doses) &&
+            const DeepCollectionEquality().equals(other._doctors, _doctors));
   }
 
   @override
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_patients),
-      const DeepCollectionEquality().hash(_doses));
+      const DeepCollectionEquality().hash(_doses),
+      const DeepCollectionEquality().hash(_doctors));
 
   @JsonKey(ignore: true)
   @override
@@ -429,12 +468,14 @@ class _$LoadedImpl implements _Loaded {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)
+    required TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)
         loaded,
     required TResult Function(String message) error,
   }) {
-    return loaded(patients, doses);
+    return loaded(patients, doses, doctors);
   }
 
   @override
@@ -442,12 +483,14 @@ class _$LoadedImpl implements _Loaded {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult? Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult? Function(String message)? error,
   }) {
-    return loaded?.call(patients, doses);
+    return loaded?.call(patients, doses, doctors);
   }
 
   @override
@@ -455,14 +498,16 @@ class _$LoadedImpl implements _Loaded {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),
   }) {
     if (loaded != null) {
-      return loaded(patients, doses);
+      return loaded(patients, doses, doctors);
     }
     return orElse();
   }
@@ -506,11 +551,14 @@ class _$LoadedImpl implements _Loaded {
 }
 
 abstract class _Loaded implements SearchState {
-  const factory _Loaded(final List<PatientHomeDataModel>? patients,
-      final List<SearchDataForDosesModelResponse>? doses) = _$LoadedImpl;
+  const factory _Loaded(
+      final List<PatientHomeDataModel>? patients,
+      final List<SearchDataForDosesModelResponse>? doses,
+      final List<DoctorModel>? doctors) = _$LoadedImpl;
 
   List<PatientHomeDataModel>? get patients;
   List<SearchDataForDosesModelResponse>? get doses;
+  List<DoctorModel>? get doctors;
   @JsonKey(ignore: true)
   _$$LoadedImplCopyWith<_$LoadedImpl> get copyWith =>
       throw _privateConstructorUsedError;
@@ -582,8 +630,10 @@ class _$ErrorImpl implements _Error {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)
+    required TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)
         loaded,
     required TResult Function(String message) error,
   }) {
@@ -595,8 +645,10 @@ class _$ErrorImpl implements _Error {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult? Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult? Function(String message)? error,
   }) {
@@ -608,8 +660,10 @@ class _$ErrorImpl implements _Error {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<PatientHomeDataModel>? patients,
-            List<SearchDataForDosesModelResponse>? doses)?
+    TResult Function(
+            List<PatientHomeDataModel>? patients,
+            List<SearchDataForDosesModelResponse>? doses,
+            List<DoctorModel>? doctors)?
         loaded,
     TResult Function(String message)? error,
     required TResult orElse(),

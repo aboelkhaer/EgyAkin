@@ -301,6 +301,8 @@ class V4PatientsSearchField extends StatelessWidget {
         key: const ValueKey('patients-search'),
         controller: view.controller,
         onChanged: view.onSearchChanged,
+        // The server refuses a longer text.
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
         style: AppText.table.copyWith(color: t.ink),
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
@@ -308,7 +310,7 @@ class V4PatientsSearchField extends StatelessWidget {
           filled: true,
           fillColor: t.surface,
           contentPadding: EdgeInsets.zero,
-          hintText: context.tr('Name, hospital or case number'),
+          hintText: context.tr('Name, hospital, case number or ID'),
           hintStyle: AppText.table.copyWith(color: t.muted),
           prefixIcon: Icon(Icons.search_rounded, size: 18, color: t.muted),
           suffixIcon: view.searching

@@ -480,10 +480,12 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
                 key: const ValueKey('patients-list-search'),
                 controller: _search,
                 onChanged: _onSearch,
+                // The server refuses a longer text.
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
                 style: type.small.copyWith(color: c.text),
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: context.tr('Name, hospital or case number'),
+                  hintText: context.tr('Name, hospital, case number or ID'),
                   prefixIcon: Icon(
                     Icons.search_rounded,
                     size: 18,

@@ -1,116 +1,73 @@
 import '../../../../exports.dart';
 
+/// Where the main search looks.
+enum SearchScope { all, patients, doctors, doses }
+
 class SearchCubit extends SafeCubit<SearchState> {
   SearchCubit(this._getSearchHomeUsecase) : super(const SearchState.initial());
   final GetSearchHomeUsecase _getSearchHomeUsecase;
   static SearchCubit get(context) => BlocProvider.of(context);
 
+  /// Longer than any name; the server refuses more than 255.
+  static const int maxLength = 100;
+
+  /// The search runs this long after the last key.
+  static const Duration typingDelay = Duration(milliseconds: 400);
+
   TextEditingController searchController = TextEditingController();
   ScrollController? searchScrollController;
 
-  bool patientOrDoctorOrHospital = false;
-  bool dose = true;
+  /// The doctor's choice; clearing the text keeps it.
+  SearchScope scope = SearchScope.all;
   bool patientsOnlyMode = false;
 
   void configurePatientsOnlyMode() {
     patientsOnlyMode = true;
-    patientOrDoctorOrHospital = true;
-    dose = false;
+    scope = SearchScope.patients;
   }
+
+  bool looksIn(SearchScope group) =>
+      scope == SearchScope.all || scope == group;
 
   int _request = 0;
 
-  /// The field is empty again: back to the hint. The filters stay.
+  /// The field is empty again: back to the hint. The scope stays.
   void showHint() {
     _request++;
     emit(const SearchState.initial());
   }
 
-  getSearchHome(bool isVerifiedUser) async {
-    if (searchController.text.trim().isNotEmpty) {
-      final request = ++_request;
-      emit(const SearchState.loading());
-      // _currentPage = 1;
-      String patientValue = '';
-      String doseValue = '';
-      if (patientOrDoctorOrHospital) {
-        patientValue = searchController.text;
-      }
-      if (dose && !patientsOnlyMode) {
-        doseValue = searchController.text;
-      }
+  /// Looks in [scope], leaving out what this account may not see.
+  Future<void> getSearchHome({
+    required bool canSeePatients,
+    bool canSeeDoses = true,
+  }) async {
+    final text = searchController.text.trim();
+    if (text.isEmpty) return;
+    final request = ++_request;
+    emit(const SearchState.loading());
+    String textFor(SearchScope group, {bool allowed = true}) =>
+        allowed && looksIn(group) ? text : '';
 
-      final result = await _getSearchHomeUsecase.execute(
-        GetSearchHomeUsecaseInput(
-            patient: isVerifiedUser ? patientValue : '', dose: doseValue),
-      );
-      // The doctor typed on: only the last search shows.
-      if (isClosed || request != _request) return;
-      result.fold(
-        (l) => emit(SearchState.error(l.message)),
-        (r) {
-          emit(SearchState.loaded(
-            r.data!.patients,
-            patientsOnlyMode ? const [] : r.data!.doses,
-          ));
-        },
-      );
-    }
+    final result = await _getSearchHomeUsecase.execute(
+      GetSearchHomeUsecaseInput(
+        patient: textFor(SearchScope.patients, allowed: canSeePatients),
+        dose: textFor(SearchScope.doses, allowed: canSeeDoses),
+        doctor: textFor(SearchScope.doctors),
+      ),
+    );
+    // The doctor typed on: only the last search shows.
+    if (isClosed || request != _request) return;
+    result.fold(
+      (l) => emit(SearchState.error(l.message)),
+      (r) => emit(
+        SearchState.loaded(r.data?.patients, r.data?.doses, r.data?.doctors),
+      ),
+    );
   }
 
   void clearSearchResults() {
-    _request++;
     searchController.clear();
-    if (patientsOnlyMode) {
-      patientOrDoctorOrHospital = true;
-      dose = false;
-    } else {
-      patientOrDoctorOrHospital = false;
-      dose = true;
-    }
-    emit(const SearchState.initial());
+    showHint();
   }
-
-  // void loadMorePatients() async {
-  //   _currentPage++;
-  //   emit(state.maybeMap(
-  //     orElse: () => state,
-  //     loaded: (value) => SearchState.loaded(value.response, true),
-  //   ));
-  //   final result = await _getSearchHomeUsecase.excute(
-  //     GetSearchHomeUsecaseInput(
-  //         searchContent: searchController.text, page: _currentPage),
-  //   );
-  //   result.fold(
-  //     (l) {
-  //       _currentPage--;
-  //       emit(SearchState.error(l.message));
-  //     },
-  //     (loadMorePatients) async {
-  //       final currentState = state;
-  //       currentState.when(
-  //         initial: () {},
-  //         loading: () {},
-  //         loaded: (responseData, isSeeMore) {
-  //           final updatedData = responseData!.copyWith(
-  //             data: responseData.data!.copyWith(
-  //               data: [
-  //                 ...responseData.data!.data!,
-  //                 ...loadMorePatients.data!.data!
-  //               ],
-  //             ),
-  //           );
-  //           if (_currentPage >= responseData.data!.lastPage!) {
-  //             isLastPage = true;
-  //           } else {
-  //             isLastPage = false;
-  //           }
-  //           isLoadingMoreForScroll = false;
-  //           emit(SearchState.loaded(updatedData, false));
-  //         },
-  //         error: (error) {},
-  //       );
-  //     },
-  //   );
-  // }
 }

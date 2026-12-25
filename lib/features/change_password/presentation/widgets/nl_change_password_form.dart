@@ -70,11 +70,7 @@ class _NLChangePasswordFormState extends State<NLChangePasswordForm> {
                   showObscureToggle: true,
                   enableSuggestions: false,
                   autofillHints: const [AutofillHints.password],
-                  validator: (value) =>
-                      AppValidators.passwordValidateForRegister(
-                        value!,
-                        context,
-                      ),
+                  validator: AppValidators.passwordValidator,
                   onChanged: (value) =>
                       setState(() => cubit.oldPassword = value),
                 ),

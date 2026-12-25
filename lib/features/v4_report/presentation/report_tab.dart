@@ -639,8 +639,6 @@ class _EmailSheetState extends State<_EmailSheet> {
   bool _sending = false;
   String? _error;
 
-  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   @override
   void dispose() {
     _to.dispose();
@@ -649,7 +647,7 @@ class _EmailSheetState extends State<_EmailSheet> {
 
   Future<void> _send() async {
     final to = _to.text.trim();
-    if (!_email.hasMatch(to)) {
+    if (!AccountRules.isEmail(to)) {
       setState(() => _error = context.tr('Enter a valid email address.'));
       return;
     }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:intl/intl.dart';
@@ -98,7 +99,11 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final label = context.tr(AppStrings.searchPatientsAndDoses);
+    final label = context.tr(
+                signedInIsCommunityOnly()
+                    ? AppStrings.searchDoctorsAndDoses
+                    : AppStrings.searchPatientsDoctorsAndDoses,
+              );
     return Semantics(
       button: true,
       label: label,

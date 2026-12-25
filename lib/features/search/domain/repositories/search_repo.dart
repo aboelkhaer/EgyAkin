@@ -5,5 +5,6 @@ abstract class SearchRepository {
   Future<Either<Failure, GetSearchModelResponse>> getSearchHome({
     required String patient,
     required String dose,
+    String doctor = '',
   });
 }

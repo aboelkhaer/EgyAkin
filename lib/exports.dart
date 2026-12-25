@@ -66,6 +66,7 @@ export 'package:egy_akin/features/authentication/data/models/authentication_mode
 export 'package:egy_akin/features/authentication/domain/repositories/authentication_repo.dart';
 export 'package:egy_akin/injection_container.dart';
 export 'package:egy_akin/features/authentication/data/datasources/authentication_datasource.dart';
+export 'package:egy_akin/app/shared/functions/account_rules.dart';
 export 'package:egy_akin/app/shared/functions/app_validator.dart';
 export 'package:egy_akin/app/shared/functions/translate_group_status.dart';
 export 'package:egy_akin/features/authentication/presentation/cubit/authentication_cubit.dart';
@@ -548,7 +549,6 @@ export 'package:egy_akin/features/community/presentation/cubit/community_state.d
 export 'package:egy_akin/features/community/presentation/widgets/images_in_post_card.dart';
 export 'package:egy_akin/features/community/presentation/widgets/view_poll_widget.dart';
 export 'package:egy_akin/app/shared/widgets/language_selector.dart';
-export 'package:egy_akin/app/shared/widgets/translatable_password_validator.dart';
 export 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 export 'package:egy_akin/app/shared/permissions/permission_guard.dart';
 export 'package:egy_akin/app/shared/functions/whole_number.dart';

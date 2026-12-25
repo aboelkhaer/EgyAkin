@@ -187,7 +187,7 @@ void main() {
 
   testWidgets('header buttons open search and notifications', (tester) async {
     final log = await _pump(tester);
-    await tester.tap(find.text(AppStrings.searchPatientsAndDoses));
+    await tester.tap(find.text(AppStrings.searchPatientsDoctorsAndDoses));
     await tester.tap(find.byIcon(Icons.notifications_none_rounded));
     expect(log.calls, ['search', 'notifications']);
   });

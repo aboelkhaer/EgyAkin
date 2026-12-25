@@ -315,12 +315,11 @@ class AppStrings {
   static const String newPassword = 'New Password';
 
   // Password validation messages
-  static const String passwordValidationMinLength =
-      'password_validation_min_length';
   static const String passwordValidationUppercase =
       'password_validation_uppercase';
-  static const String passwordValidationNumeric = 'password_validation_numeric';
   static const String passwordValidationSpecial = 'password_validation_special';
+  static const String newPasswordRule =
+      'Use at least {n} characters, with a capital letter (A-Z), a number and a symbol.';
 
   // About Us page translations
   static const String welcomeToEgyAkin = 'Welcome to EgyAkin';
@@ -555,7 +554,6 @@ class AppStrings {
   static const String choosingFiles = 'Choosing files...';
   static const String thisOptionAlreadyExistsForThePoll =
       'This option already exists for the poll';
-  static const String searchForDoses = 'Search for doses';
   static const String sOutcome = 's Outcome';
   static const String toAddOutcomeYouMustVerifyYourSyndicateCard =
       'To add outcome you must verify your syndicate card.';
@@ -612,7 +610,7 @@ class AppStrings {
   static const String createMedicine = 'Create Medicine';
   static const String searching = 'Searching...';
   static const String typeAtLeastOneCharacterToSearch =
-      'Type at least one character to search...';
+      'Start typing: the results show here';
   static const String noMedicationsFound = 'No medications found';
   static const String createNewDose = 'Create New Dose';
   static const String loadingMore = 'Loading more...';
@@ -852,14 +850,11 @@ class AppStrings {
   static const String goodMorning = 'Good morning';
   static const String goodAfternoon = 'Good afternoon';
   static const String goodEvening = 'Good evening';
-  static const String searchPatientsAndDoses = 'Search patients and doses';
-  static const String searchPatientsEllipsis = 'Search patients...';
-  static const String findPatients = 'Find patients';
-  static const String findPatientsAndDoses = 'Find patients & doses';
   static const String searchPatientsByNameOrId =
-      'Search patients by name or ID';
-  static const String searchAcrossPatientsAndMedicationDoses =
-      'Search across patients and medication doses';
+      'Search patients by name, case number or ID';
+  static const String searchPatientsDoctorsAndDoses =
+      'Search patients, doctors and doses';
+  static const String searchDoctorsAndDoses = 'Search doctors and doses';
   static const String tools = 'Tools';
   static const String gfrCalc = 'GFR Calc';
   static const String consults = 'Consults';

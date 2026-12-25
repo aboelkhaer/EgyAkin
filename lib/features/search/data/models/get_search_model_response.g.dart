@@ -43,6 +43,9 @@ _$GetSearchDataModelResponseImpl _$$GetSearchDataModelResponseImplFromJson(
           ?.map((e) => SearchDataForDosesModelResponse.fromJson(
               e as Map<String, dynamic>))
           .toList(),
+      doctors: (json['doctors'] as List<dynamic>?)
+          ?.map((e) => DoctorModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$$GetSearchDataModelResponseImplToJson(
@@ -50,6 +53,7 @@ Map<String, dynamic> _$$GetSearchDataModelResponseImplToJson(
     <String, dynamic>{
       'patients': instance.patients,
       'doses': instance.doses,
+      'doctors': instance.doctors,
     };
 
 _$SearchDataForDosesModelResponseImpl

@@ -2,18 +2,21 @@ import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_card.dart';
 import 'package:flutter/material.dart';
 
-/// Dashed box with one line of text and at most one action.
+/// Dashed box with one line of text and at most one action: a link
+/// ([actionLabel]) or a button of its own ([action]).
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.action,
   });
 
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,10 @@ class AppEmptyState extends StatelessWidget {
                 if (actionLabel != null) ...[
                   const SizedBox(height: AppSpace.sm),
                   AppLink(label: actionLabel!, onTap: onAction),
+                ],
+                if (action != null) ...[
+                  const SizedBox(height: AppSpace.md),
+                  action!,
                 ],
               ],
             ),

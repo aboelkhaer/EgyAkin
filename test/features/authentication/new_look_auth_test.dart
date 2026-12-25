@@ -103,7 +103,7 @@ void main() {
         Builder(
           builder: (context) {
             weak = nlPasswordRules(context, 'abc');
-            strong = nlPasswordRules(context, 'Abc12!x');
+            strong = nlPasswordRules(context, 'Abcd12!x');
             return NLPasswordRules(rules: strong);
           },
         ),

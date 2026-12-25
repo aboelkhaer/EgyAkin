@@ -284,6 +284,9 @@ mixin _$GetSearchDataModelResponse {
   List<SearchDataForDosesModelResponse>? get doses =>
       throw _privateConstructorUsedError;
 
+  /// Colleagues whose name matches; only the v4 search sends them.
+  List<DoctorModel>? get doctors => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $GetSearchDataModelResponseCopyWith<GetSearchDataModelResponse>
@@ -299,7 +302,8 @@ abstract class $GetSearchDataModelResponseCopyWith<$Res> {
   @useResult
   $Res call(
       {List<PatientHomeDataModel>? patients,
-      List<SearchDataForDosesModelResponse>? doses});
+      List<SearchDataForDosesModelResponse>? doses,
+      List<DoctorModel>? doctors});
 }
 
 /// @nodoc
@@ -318,6 +322,7 @@ class _$GetSearchDataModelResponseCopyWithImpl<$Res,
   $Res call({
     Object? patients = freezed,
     Object? doses = freezed,
+    Object? doctors = freezed,
   }) {
     return _then(_value.copyWith(
       patients: freezed == patients
@@ -328,6 +333,10 @@ class _$GetSearchDataModelResponseCopyWithImpl<$Res,
           ? _value.doses
           : doses // ignore: cast_nullable_to_non_nullable
               as List<SearchDataForDosesModelResponse>?,
+      doctors: freezed == doctors
+          ? _value.doctors
+          : doctors // ignore: cast_nullable_to_non_nullable
+              as List<DoctorModel>?,
     ) as $Val);
   }
 }
@@ -343,7 +352,8 @@ abstract class _$$GetSearchDataModelResponseImplCopyWith<$Res>
   @useResult
   $Res call(
       {List<PatientHomeDataModel>? patients,
-      List<SearchDataForDosesModelResponse>? doses});
+      List<SearchDataForDosesModelResponse>? doses,
+      List<DoctorModel>? doctors});
 }
 
 /// @nodoc
@@ -361,6 +371,7 @@ class __$$GetSearchDataModelResponseImplCopyWithImpl<$Res>
   $Res call({
     Object? patients = freezed,
     Object? doses = freezed,
+    Object? doctors = freezed,
   }) {
     return _then(_$GetSearchDataModelResponseImpl(
       patients: freezed == patients
@@ -371,6 +382,10 @@ class __$$GetSearchDataModelResponseImplCopyWithImpl<$Res>
           ? _value._doses
           : doses // ignore: cast_nullable_to_non_nullable
               as List<SearchDataForDosesModelResponse>?,
+      doctors: freezed == doctors
+          ? _value._doctors
+          : doctors // ignore: cast_nullable_to_non_nullable
+              as List<DoctorModel>?,
     ));
   }
 }
@@ -380,9 +395,11 @@ class __$$GetSearchDataModelResponseImplCopyWithImpl<$Res>
 class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
   const _$GetSearchDataModelResponseImpl(
       {final List<PatientHomeDataModel>? patients,
-      final List<SearchDataForDosesModelResponse>? doses})
+      final List<SearchDataForDosesModelResponse>? doses,
+      final List<DoctorModel>? doctors})
       : _patients = patients,
-        _doses = doses;
+        _doses = doses,
+        _doctors = doctors;
 
   factory _$GetSearchDataModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -408,9 +425,22 @@ class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
     return EqualUnmodifiableListView(value);
   }
 
+  /// Colleagues whose name matches; only the v4 search sends them.
+  final List<DoctorModel>? _doctors;
+
+  /// Colleagues whose name matches; only the v4 search sends them.
+  @override
+  List<DoctorModel>? get doctors {
+    final value = _doctors;
+    if (value == null) return null;
+    if (_doctors is EqualUnmodifiableListView) return _doctors;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'GetSearchDataModelResponse(patients: $patients, doses: $doses)';
+    return 'GetSearchDataModelResponse(patients: $patients, doses: $doses, doctors: $doctors)';
   }
 
   @override
@@ -419,7 +449,8 @@ class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
         (other.runtimeType == runtimeType &&
             other is _$GetSearchDataModelResponseImpl &&
             const DeepCollectionEquality().equals(other._patients, _patients) &&
-            const DeepCollectionEquality().equals(other._doses, _doses));
+            const DeepCollectionEquality().equals(other._doses, _doses) &&
+            const DeepCollectionEquality().equals(other._doctors, _doctors));
   }
 
   @JsonKey(ignore: true)
@@ -427,7 +458,8 @@ class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
   int get hashCode => Object.hash(
       runtimeType,
       const DeepCollectionEquality().hash(_patients),
-      const DeepCollectionEquality().hash(_doses));
+      const DeepCollectionEquality().hash(_doses),
+      const DeepCollectionEquality().hash(_doctors));
 
   @JsonKey(ignore: true)
   @override
@@ -447,9 +479,9 @@ class _$GetSearchDataModelResponseImpl implements _GetSearchDataModelResponse {
 abstract class _GetSearchDataModelResponse
     implements GetSearchDataModelResponse {
   const factory _GetSearchDataModelResponse(
-          {final List<PatientHomeDataModel>? patients,
-          final List<SearchDataForDosesModelResponse>? doses}) =
-      _$GetSearchDataModelResponseImpl;
+      {final List<PatientHomeDataModel>? patients,
+      final List<SearchDataForDosesModelResponse>? doses,
+      final List<DoctorModel>? doctors}) = _$GetSearchDataModelResponseImpl;
 
   factory _GetSearchDataModelResponse.fromJson(Map<String, dynamic> json) =
       _$GetSearchDataModelResponseImpl.fromJson;
@@ -458,6 +490,10 @@ abstract class _GetSearchDataModelResponse
   List<PatientHomeDataModel>? get patients;
   @override
   List<SearchDataForDosesModelResponse>? get doses;
+  @override
+
+  /// Colleagues whose name matches; only the v4 search sends them.
+  List<DoctorModel>? get doctors;
   @override
   @JsonKey(ignore: true)
   _$$GetSearchDataModelResponseImplCopyWith<_$GetSearchDataModelResponseImpl>
