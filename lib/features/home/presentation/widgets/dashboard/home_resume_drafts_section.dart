@@ -90,8 +90,9 @@ class _PrimaryDraftCard extends StatelessWidget {
         .toDouble();
     final primary = HomeLook.of(context).primary;
     final name = _patientName(draft);
-    final lastSaved = _relativeLabel(context, draft.sectionsLastUpdatedAt) ??
-        _relativeLabel(context, draft.updatedAt);
+    // The same time as in the file and in the lists.
+    final lastSaved = _relativeLabel(context, draft.updatedAt) ??
+        _relativeLabel(context, draft.sectionsLastUpdatedAt);
 
     return Container(
       padding: EdgeInsets.all(12.w),

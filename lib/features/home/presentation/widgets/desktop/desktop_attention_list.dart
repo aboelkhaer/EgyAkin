@@ -104,7 +104,7 @@ class _DesktopAttentionListState extends State<DesktopAttentionList> {
       ].where((words) => words.isNotEmpty).join(' · '),
       meta: desktopTimeAgo(
         context,
-        patient.sectionsLastUpdatedAt ?? patient.updatedAt,
+        patient.updatedAt ?? patient.sectionsLastUpdatedAt,
       ),
       onTap: () => widget.actions.onResumeDraft(patient),
       action: AppButton.tinted(
