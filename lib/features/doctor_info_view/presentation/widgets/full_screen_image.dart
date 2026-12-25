@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/page_arrows.dart';
 import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -388,7 +389,22 @@ class _FullScreenImageState extends State<FullScreenImage>
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Listener(
+        body: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): _close,
+            for (final toRight in [true, false])
+              SingleActivator(
+                toRight
+                    ? LogicalKeyboardKey.arrowRight
+                    : LogicalKeyboardKey.arrowLeft,
+              ): () => turnPage(
+                context,
+                _pageController,
+                widget.imageUrls.length,
+                toRight: toRight,
+              ),
+          },
+          child: Focus(autofocus: true, child: Listener(
           onPointerDown: (_) {
             _pointers++;
             _prevMoveStamp = null;
@@ -510,6 +526,16 @@ class _FullScreenImageState extends State<FullScreenImage>
                   ),
                 ),
                 if (_isGallery)
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: bgOpacity,
+                      child: PageArrows(
+                        controller: _pageController,
+                        count: urls.length,
+                      ),
+                    ),
+                  ),
+                if (_isGallery)
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + 16,
                     left: 0,
@@ -538,7 +564,7 @@ class _FullScreenImageState extends State<FullScreenImage>
               ],
             ),
           ),
-        ),
+        ))),
       ),
     );
   }

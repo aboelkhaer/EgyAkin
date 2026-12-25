@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/shared/widgets/page_arrows.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../../../exports.dart';
@@ -89,6 +90,13 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
                             },
                           );
                         },
+                      ),
+                      Positioned.fill(
+                        child: PageArrows(
+                          controller: _pageController,
+                          count: feed.mediaPath!.length,
+                          size: 18,
+                        ),
                       ),
                       if (feed.mediaPath!.length > 1)
                         Positioned(
