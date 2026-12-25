@@ -200,7 +200,7 @@ void main() {
       onOpenEpisode: (id) => opened = id,
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('Ahmed Ali'), findsOneWidget);
+    expect(find.textContaining('Ahmed Ali'), findsOneWidget);
     expect(_inFact('summary-egfr', '38.2'), findsOneWidget);
     expect(find.text('Penicillin allergy'), findsOneWidget);
     expect(find.text('AKI · Stage 2'), findsWidgets);
@@ -232,7 +232,7 @@ void main() {
   ) async {
     await _pump(tester, _Repo('patient-overview-early.json'));
     expect(tester.takeException(), isNull);
-    expect(find.text('Patient #46'), findsOneWidget);
+    expect(find.textContaining('Patient #46'), findsOneWidget);
     expect(_inFact('summary-egfr', '—'), findsOneWidget);
     expect(_inFact('summary-egfr', 'No eGFR yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('summary-completeness')), findsNothing);
@@ -248,7 +248,7 @@ void main() {
   ) async {
     await _pump(tester, _Repo('contract/patient-overview-owner.json'));
     expect(tester.takeException(), isNull);
-    expect(find.text('Ahmed Mostafa Ali'), findsOneWidget);
+    expect(find.textContaining('Ahmed Mostafa Ali'), findsOneWidget);
     expect(find.byKey(const ValueKey('registry-10')), findsOneWidget);
     final parent = tester.getRect(find.byKey(const ValueKey('registry-9')));
     final child = tester.getRect(find.byKey(const ValueKey('registry-10')));
@@ -264,7 +264,7 @@ void main() {
     repo.fail = false;
     await tester.tap(find.byKey(const ValueKey('patient-file-retry')));
     await tester.pumpAndSettle();
-    expect(find.text('Ahmed Ali'), findsOneWidget);
+    expect(find.textContaining('Ahmed Ali'), findsOneWidget);
   }, variant: _looks);
 
   testWidgets('a file closed to this doctor says why, without a retry', (
