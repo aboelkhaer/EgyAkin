@@ -179,7 +179,18 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
               context.tr('No changes yet.'),
               style: type.body.copyWith(color: c.muted),
             )
-          else
+          else ...[
+            // The list keeps names and IDs hidden for everybody, also the
+            // doctor of the case, who would take the stars for the answer.
+            if (items.any((r) => '${r.value ?? ''}'.contains('**')))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  context.tr('Names and IDs are partly hidden here.'),
+                  key: const ValueKey('answer-history-hidden'),
+                  style: type.small.copyWith(color: c.muted),
+                ),
+              ),
             for (final r in items)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -218,6 +229,7 @@ class _AnswerHistorySheetState extends State<AnswerHistorySheet> {
                   ],
                 ),
               ),
+          ],
         ],
       ),
     );

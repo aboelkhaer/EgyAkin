@@ -25,6 +25,7 @@ import 'package:egy_akin/app/utilities/release_log.dart';
 import 'package:egy_akin/app/services/deep_link_navigation_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,6 +79,11 @@ Future<void> _initAnalytics() async {
 
 void main() async {
   silenceReleaseLogs();
+  // One kind of digits: the numbers of the Arabic app are 1, 2, 3 everywhere,
+  // so its times and dates are too.
+  for (final arabic in const ['ar', 'ar_EG']) {
+    DateFormat.useNativeDigitsByDefaultFor(arabic, false);
+  }
   // Web: real paths (egyakin.com/app/post/46) instead of #/ so links can be
   // shared and opened directly. The server's .htaccess sends every unknown
   // path under /app/ to index.html. No effect on mobile.
