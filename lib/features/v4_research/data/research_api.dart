@@ -34,6 +34,7 @@ class OpenStudy {
     this.targetN,
     this.extraQuestions = 0,
     this.joined = false,
+    this.daysLeftNow,
   });
 
   final String id;
@@ -66,11 +67,17 @@ class OpenStudy {
   String? registryFor(String lang) =>
       lang == 'ar' && registryNameAr != null ? registryNameAr : registryName;
 
-  /// Whole days until the end date (0 on the last day), or null.
+  /// The server's own count, the same everywhere the study is shown.
+  final int? daysLeftNow;
+
+  /// Days left with the last day counted (1 on the last day, 0 after it),
+  /// or null.
   int? daysLeft([DateTime? now]) {
+    if (daysLeftNow != null) return daysLeftNow;
     if (endsAt == null) return null;
     final today = _day(now ?? DateTime.now());
-    final d = _day(endsAt!).difference(today).inDays;
+    // Rounded: a day is 23 hours when the clocks change.
+    final d = (_day(endsAt!).difference(today).inHours / 24).round() + 1;
     return d < 0 ? 0 : d;
   }
 
@@ -101,6 +108,7 @@ class OpenStudy {
       description: _str(raw['description']),
       descriptionAr: _str(raw['description_ar']),
       targetN: _int(raw['target_n'] ?? raw['target']),
+      daysLeftNow: _int(raw['days_left']),
       extraQuestions: extra is List
           ? extra.length
           : _int(raw['extra_questions_count'] ?? extra) ?? 0,
