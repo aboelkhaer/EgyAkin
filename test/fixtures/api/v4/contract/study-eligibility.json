@@ -19,7 +19,9 @@
                 "value": [
                     "Male"
                 ],
-                "holds": true
+                "holds": true,
+                "label": "\"Gender\" is Male",
+                "answer": "Male"
             },
             {
                 "kind": "exclusion",
@@ -28,7 +30,9 @@
                 "question": "eGFR",
                 "operator": "lt",
                 "value": "15",
-                "holds": null
+                "holds": null,
+                "label": "\"eGFR\" is less than 15",
+                "answer": null
             }
         ]
     }

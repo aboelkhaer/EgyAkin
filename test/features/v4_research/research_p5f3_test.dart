@@ -164,9 +164,11 @@ void main() {
     final el = Eligibility.fromResponse(_contract('study-eligibility'), '45');
     expect(el.result, 'pending');
     expect(el.eligible, isFalse);
-    expect(el.rules.first.label, 'Gender = Male');
+    expect(el.rules.first.label, '"Gender" is Male');
     expect(el.rules.first.result, RuleResult.meets);
-    expect(el.rules.last.label, 'eGFR < 15');
+    expect(el.rules.last.label, '"eGFR" is less than 15');
+    expect(el.rules.first.answer, 'Male');
+    expect(el.rules.last.answer, isNull);
     expect(el.rules.last.exclusion, isTrue);
     expect(el.rules.last.result, RuleResult.missing);
     expect(el.rules.last.place?.questionId, '602');
@@ -334,6 +336,20 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('enrol-study-7')));
       await tester.pumpAndSettle();
       expect(find.text('Missing data to check'), findsOneWidget);
+      // What the patient must have stands apart from what keeps them out.
+      for (final (key, exclusion) in [
+        ('enrol-must-have', false),
+        ('enrol-must-not-have', true),
+      ]) {
+        expect(
+          find.byKey(ValueKey(key)),
+          Eligibility.fromResponse(
+                _fx['eligibility_unknown'],
+              ).rules.any((r) => r.exclusion == exclusion)
+              ? findsOneWidget
+              : findsNothing,
+        );
+      }
 
       // Consent required.
       NLPrimaryButton button() => tester.widget<NLPrimaryButton>(

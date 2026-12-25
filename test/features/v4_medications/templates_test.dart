@@ -69,6 +69,12 @@ class _Meds implements MedicationsApi {
   Future<MedicationOptions> options() async => MedicationOptions.empty;
 
   @override
+  Future<DrugSearchResult> searchDrugs(String search, {int page = 1}) async =>
+      const DrugSearchResult(
+        generics: [DrugGeneric(id: '7', name: 'Bisoprolol')],
+      );
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -103,7 +109,11 @@ class _Templates implements TemplatesApi {
       'include_note': includeNote,
       'patient_id': patientId,
     };
-    return TreatmentTemplate.fromJson({'id': 'n', 'name': name});
+    return TreatmentTemplate.fromJson({
+      'id': 'n',
+      'name': name,
+      'items': items,
+    });
   }
 
   @override
@@ -412,11 +422,67 @@ void main() {
       (api.lastUpdate!['items'] as List).single['name_text'],
       'Bisoprolol',
     );
-    // The last medicine cannot be removed.
-    final last = tester.widget<IconButton>(
-      find.byKey(const ValueKey('my-template-remove-m1-0')),
+    // The last medicine stays, and the page says why.
+    api.lastUpdate = null;
+    await tester.tap(find.byKey(const ValueKey('my-template-remove-m1-0')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      find.byKey(const ValueKey('template-last-medicine')),
+      findsOneWidget,
     );
-    expect(last.onPressed, isNull);
+    expect(api.lastUpdate, isNull);
+    expect(tester.takeException(), isNull);
+  }, variant: _looks);
+
+  testWidgets('New template: a name, then its first medicine', (tester) async {
+    final api = _Templates(list: []);
+    await _pump(
+      tester,
+      MyTemplatesPage(api: api, medicationsApi: _Meds()),
+      scroll: false,
+    );
+    expect(find.byKey(const ValueKey('my-templates-empty')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('my-templates-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('template-rename-name')),
+        matching: find.byType(EditableText),
+      ),
+      'After transplant',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('template-rename-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('medicine-editor')), findsOneWidget);
+    // A template has no days of its own.
+    expect(find.byKey(const ValueKey('med-start')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('med-drug')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('drug-search')),
+        matching: find.byType(EditableText),
+      ),
+      'bis',
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('drug-any-7')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('med-save')));
+    await tester.tap(find.byKey(const ValueKey('med-save')));
+    await tester.pumpAndSettle();
+    final ask = find.byKey(const ValueKey('med-ask-confirm'));
+    if (ask.evaluate().isNotEmpty) {
+      await tester.tap(ask);
+      await tester.pumpAndSettle();
+    }
+    expect(api.lastCreate!['name'], 'After transplant');
+    final item = (api.lastCreate!['items'] as List).single as Map;
+    expect(item['name_text'], 'Bisoprolol');
+    expect(item['start_date'], isNull);
+    expect(find.byKey(const ValueKey('my-template-n')), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, variant: _looks);
 

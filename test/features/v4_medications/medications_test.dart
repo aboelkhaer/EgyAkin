@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
@@ -217,6 +218,16 @@ class _Api implements MedicationsApi {
     calls.add('search $search');
     if (fail) throw Exception('x');
     if (search == 'zzz') return const DrugSearchResult();
+    if (search == 'amlodpine') {
+      return DrugSearchResult.fromResponse({
+        ..._searchBody,
+        'meta': {
+          'current_page': 1,
+          'last_page': 1,
+          'corrected_search': 'amlodipine',
+        },
+      });
+    }
     return DrugSearchResult.fromResponse(_searchBody);
   }
 
@@ -994,10 +1005,7 @@ void main() {
         row: old,
         act: () async {
           await pickDrug(tester, 'drug-product-70');
-          expect(
-            find.byKey(const ValueKey('med-route-other')),
-            findsOneWidget,
-          );
+          expect(find.byKey(const ValueKey('med-route-other')), findsOneWidget);
           expect(find.byKey(const ValueKey('med-form-other')), findsNothing);
         },
       );
@@ -1046,8 +1054,10 @@ void main() {
         tester,
         options: lists,
         row: old,
-        act: () async =>
-            expect(find.byKey(const ValueKey('med-form-other')), findsOneWidget),
+        act: () async => expect(
+          find.byKey(const ValueKey('med-form-other')),
+          findsOneWidget,
+        ),
       );
       expect(saved!.form, 'vial');
       expect(saved.route, 'iv');
@@ -1058,10 +1068,7 @@ void main() {
       final cubit = MedicationsCubit(api, '5');
       await cubit.load();
       await cubit.edit('1', MedicationDraft.of(cubit.state.items.first));
-      expect(
-        api.lastUpdate!.containsKey('patient_classification_id'),
-        isFalse,
-      );
+      expect(api.lastUpdate!.containsKey('patient_classification_id'), isFalse);
       await cubit.close();
     });
 
@@ -1121,7 +1128,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('med-form-picker')));
       await tester.tap(find.byKey(const ValueKey('med-form-picker')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('picker-option-med-form-Form 7')));
+      await tester.tap(
+        find.byKey(const ValueKey('picker-option-med-form-Form 7')),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Form 7'), findsOneWidget);
 
@@ -1158,6 +1167,55 @@ void main() {
       expect(find.byKey(const ValueKey('drug-none')), findsOneWidget);
       expect(find.byKey(const ValueKey('drug-add-open')), findsOneWidget);
     });
+
+    testWidgets(
+      'a misspelt name says what is shown, and any brand can be taken',
+      (tester) async {
+        final api = _Api();
+        PickedDrug? picked;
+        await _pump(
+          tester,
+          Builder(
+            builder: (context) => TextButton(
+              key: const ValueKey('open'),
+              onPressed: () async => picked = await showDialog<PickedDrug>(
+                context: context,
+                builder: (_) => Dialog(
+                  child: BlocProvider(
+                    create: (_) =>
+                        DrugPickerCubit(api, debounce: Duration.zero),
+                    child: NewLookTheme(child: DrugPicker(api: api)),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          look: const _Look(390),
+        );
+        await tester.tap(find.byKey(const ValueKey('open')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const ValueKey('drug-search')),
+            matching: find.byType(EditableText),
+          ),
+          'amlodpine',
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Nothing is written that way. Showing: amlodipine'),
+          findsOneWidget,
+        );
+        expect(find.text('Amlodipine (any brand)'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('drug-any-7')));
+        await tester.pumpAndSettle();
+        expect(picked?.name, 'Amlodipine');
+        expect(picked?.generic?.id, '7');
+        expect(picked?.product, isNull);
+      },
+    );
 
     testWidgets('drug card shows the patient numbers and reference', (
       tester,

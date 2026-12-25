@@ -157,6 +157,10 @@ void main() {
 
     test('post links', () {
       expect(AppLink.parse(Uri.parse('egyakin://post/9')), isA<PostAppLink>());
+      expect(
+        AppLink.parse(Uri.parse('egyakin://research')),
+        isA<ResearchAppLink>(),
+      );
     });
 
     test('unknown, non-numeric or other schemes are ignored', () {
