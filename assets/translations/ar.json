@@ -2670,7 +2670,6 @@
   "It is in a unit this field does not take.": "مكتوبة بوحدة لا يقبلها هذا الحقل.",
   "Outside the possible range.": "خارج النطاق الممكن.",
   "This question is not asked in this file now.": "هذا السؤال غير مطلوب في هذا الملف حالياً.",
-  "Stopped. No date in the text, so yesterday is saved. You can correct it in Medicines.": "موقوف. لا يوجد تاريخ في النص، لذلك يُحفظ تاريخ أمس. يمكنك تصحيحه من الأدوية.",
   "The rest is saved, but {n} of what you accepted is not. Enter it yourself in the file.": "تم حفظ الباقي، لكن {n} مما قبلته لم يُحفظ. أدخله بنفسك في الملف.",
   "Enter a number, for example 1.5": "أدخل رقماً، مثل 1.5",
   "Correct or delete": "تصحيح أو حذف",
