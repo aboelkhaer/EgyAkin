@@ -137,6 +137,32 @@ class _ApiServices implements ApiServices {
   }
 
   @override
+  Future<Map<String, dynamic>> checkEmail(String email) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = {'email': email};
+    final _options = _setStreamType<Map<String, dynamic>>(Options(
+      method: 'POST',
+      headers: _headers,
+      extra: _extra,
+    )
+        .compose(
+          _dio.options,
+          'https://api.egyakin.com/api/v4/email-check',
+          queryParameters: queryParameters,
+          data: _data,
+        )
+        .copyWith(
+            baseUrl: _combineBaseUrls(
+          _dio.options.baseUrl,
+          baseUrl,
+        )));
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    return _result.data ?? <String, dynamic>{};
+  }
+
+  @override
   Future<Map<String, dynamic>> getRegistrationQuestions() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

@@ -20,6 +20,8 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
   /// moves on to the countdown right after an error.
   String? _error;
 
+  late String _email = widget.currentDoctorModel.email ?? '';
+
   @override
   void initState() {
     super.initState();
@@ -54,14 +56,11 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
     ].every((pin) => pin != null && pin.isNotEmpty);
   }
 
-  void _changeEmail() {
-    Future.delayed(Duration.zero, () {
-      navigatorKey.currentState?.pushReplacementNamed(
-        AppRoutes.home,
-        arguments: 4,
-      );
-      navigatorKey.currentState?.pushReplacementNamed(AppRoutes.doctorProfile);
-    });
+  Future<String?> _saveEmail(EmailVerificationCubit cubit, String email) async {
+    _clearError();
+    final reason = await cubit.changeEmail(email);
+    if (mounted && reason == null) setState(() => _email = email);
+    return reason;
   }
 
   void _onState(BuildContext context, EmailVerificationState state) {
@@ -99,7 +98,8 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
       orElse: () => cubit.countdown,
     );
     return NLEmailVerificationForm(
-      email: widget.currentDoctorModel.email ?? '',
+      showTitle: context.isDesktopLayout,
+      email: _email,
       codeField: _CodeFields(
         cubit: cubit,
         onPinChanged: (i, v) => setState(() => _updatePin(cubit, i, v)),
@@ -114,7 +114,7 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
       isBusy: isLoading || cubit.isConfirmingOtp,
       formattedTime: cubit.getFormattedTime(remainingSeconds),
       error: _error,
-      onChangeEmail: _changeEmail,
+      onSaveEmail: (email) => _saveEmail(cubit, email),
       onConfirm: () {
         _clearError();
         cubit.sendOTPForEmailVerification();
@@ -140,7 +140,7 @@ class _EmailVerifciationScreenState extends State<EmailVerifciationScreen> {
     return NewLookTheme(
       child: Builder(
         builder: (context) => NLPageScaffold(
-          title: context.tr(AppStrings.emailVerification),
+          title: context.tr(AppStrings.verifyYourEmail),
           child: BlocConsumer<EmailVerificationCubit, EmailVerificationState>(
             listener: _onState,
             builder: (context, state) => _form(context, cubit, state),

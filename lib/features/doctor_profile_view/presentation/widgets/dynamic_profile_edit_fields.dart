@@ -202,6 +202,7 @@ class DynamicProfileEditFields extends StatelessWidget {
           validator: (v) => validateRegistrationField(
             field,
             (v == null || v.isEmpty) ? cubit.profileValues[key] : v,
+            saved: cubit.originalProfileValues[key]?.toString(),
           ),
           textInputAction: TextInputAction.next,
         );
@@ -514,13 +515,11 @@ class _LegacyResearchFallback extends StatelessWidget {
             style: titleStyle,
             initialValue: cubit.registrationNumber,
             textInputType: TextInputType.number,
-            inputFormatters: [
-              const LatinDigitsFormatter(),
-              LengthLimitingTextInputFormatter(10),
-            ],
+            inputFormatters: syndicateNumberFormatters,
             onChanged: (v) =>
                 cubit.setProfileValue('registration_number', v),
-            validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
+            validator: (v) =>
+                syndicateNumberError(v, saved: cubit.originalRegistrationNumber),
             textInputAction: TextInputAction.next,
           ),
         ),

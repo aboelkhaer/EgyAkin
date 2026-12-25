@@ -35,6 +35,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final cubit = ResetPasswordCubit.get(context);
+    // The language button is on this page.
+    context.watch<LocalizationBloc>();
     return NewLookTheme(
       child: BlocConsumer<ResetPasswordCubit, ResetPasswordState>(
         listener: (context, state) {
@@ -206,6 +208,7 @@ class _ResetForm extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         intro,
+        if (step == 1) ...[const SizedBox(height: 10), const NLCodeHint()],
         const SizedBox(height: 20),
         const NLOfflineLine(),
         AnimatedSwitcher(
@@ -219,13 +222,17 @@ class _ResetForm extends StatelessWidget {
             key: const ValueKey('nl-reset-error'),
             text: error!,
             icon: Icons.warning_amber_rounded,
-          ),
-        const SizedBox(height: 24),
+          )
+        else
+          const NLFieldMessageSpace(),
+        const SizedBox(height: 4),
         ListenableBuilder(
           listenable: cubit.newPasswordController,
           builder: (context, _) => NLPrimaryButton(
             key: const ValueKey('nl-reset-button'),
             label: context.tr(button),
+            icon: step == 0 ? null : Icons.check_rounded,
+            keepLine: true,
             loadingLabel: context.tr(loadingLabel),
             loading: loading,
             missing: [

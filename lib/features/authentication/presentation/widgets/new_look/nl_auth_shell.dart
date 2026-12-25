@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/open_website.dart';
+import 'package:egy_akin/features/authentication/presentation/widgets/new_look/nl_auth_parts.dart';
 
 import '../../../../../exports.dart';
 
@@ -149,11 +150,14 @@ class NLAuthPanelContent extends StatelessWidget {
               children: [
                 const NLBrandMark(logoSize: 40, fontSize: 20, mono: false),
                 const Spacer(),
-                if (kIsWeb)
+                const NLLanguageSwitch(),
+                if (kIsWeb) ...[
+                  const SizedBox(width: 10),
                   NLPanelPill(
                     label: 'egyakin.com',
                     onTap: () => _openWebsite(context),
                   ),
+                ],
               ],
             ),
             const SizedBox(height: 64),
@@ -367,9 +371,35 @@ class _HeaderBar extends StatelessWidget {
       children: [
         NLBrandMark(logoSize: logoSize, fontSize: fontSize, mono: false),
         const Spacer(),
-        if (kIsWeb)
+        const NLLanguageSwitch(),
+        if (kIsWeb) ...[
+          const SizedBox(width: 10),
           NLPanelPill(label: 'egyakin.com', onTap: () => _openWebsite(context)),
+        ],
       ],
+    );
+  }
+}
+
+/// "egyakin.com" before the language button in a phone's browser, when both
+/// fit beside the brand.
+class _PhoneWebsiteLink extends StatelessWidget {
+  const _PhoneWebsiteLink();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kIsWeb || MediaQuery.sizeOf(context).width < 360) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 10),
+      child: NLLink(
+        label: 'egyakin.com',
+        fontSize: 13,
+        weight: FontWeight.w400,
+        color: context.nl.panelMuted,
+        onTap: () => _openWebsite(context),
+      ),
     );
   }
 }
@@ -400,11 +430,8 @@ class _PhoneSignIn extends StatelessWidget {
                     children: [
                       const NLBrandMark(logoSize: 32, fontSize: 16),
                       const Spacer(),
-                      if (kIsWeb)
-                        NLPanelPill(
-                          label: 'egyakin.com',
-                          onTap: () => _openWebsite(context),
-                        ),
+                      const _PhoneWebsiteLink(),
+                      const NLLanguageSwitch(),
                     ],
                   ),
                   const SizedBox(height: kIsWeb ? 12 : 20),
@@ -449,7 +476,6 @@ class _PhoneRegister extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.nl;
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     return SingleChildScrollView(
@@ -464,19 +490,8 @@ class _PhoneRegister extends StatelessWidget {
                 children: [
                   const NLBrandMark(logoSize: 28, fontSize: 15),
                   const Spacer(),
-                  if (kIsWeb)
-                    NLLink(
-                      label: 'egyakin.com',
-                      fontSize: 13,
-                      weight: FontWeight.w400,
-                      color: c.panelMuted,
-                      onTap: () => _openWebsite(context),
-                    )
-                  else
-                    Text(
-                      'egyakin.com',
-                      style: TextStyle(fontSize: 13, color: c.panelMuted),
-                    ),
+                  const _PhoneWebsiteLink(),
+                  const NLLanguageSwitch(),
                 ],
               ),
             ),

@@ -3,10 +3,46 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../../../exports.dart';
 
+/// "العربية" while the app is in English, "English" while it is in Arabic: on
+/// the dark header of the welcome and account pages, where nobody has reached
+/// the settings yet. The choice stays after sign-in.
+class NLLanguageSwitch extends StatelessWidget {
+  const NLLanguageSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = context.watch<LocalizationBloc>().state is LocalizationLoaded
+        ? context.isRTL
+        : LocalizationService.instance.isRTL;
+    return NLPanelPill(
+      key: const ValueKey('nl-language'),
+      label: arabic ? 'English' : 'العربية',
+      icon: Icons.language_rounded,
+      onTap: () {
+        LocalizationService.instance.pickedSignedOut = true;
+        context.read<LocalizationBloc>().add(
+          ChangeLanguage(arabic ? 'en' : 'ar'),
+        );
+      },
+    );
+  }
+}
+
 /// Shows "No internet…" while the device is offline. Uses the app's
 /// [NetworkInfo]; shows nothing when it is not registered (tests).
 class NLOfflineLine extends StatefulWidget {
-  const NLOfflineLine({super.key, this.networkInfo});
+  const NLOfflineLine({
+    super.key,
+    this.networkInfo,
+    this.text = AppStrings.nlOffline,
+    this.onChanged,
+  });
+
+  /// What to do when it is back, as the page's button is named.
+  final String text;
+
+  /// Told each time the connection goes or comes back.
+  final ValueChanged<bool>? onChanged;
 
   /// For tests; defaults to [connectionProbe].
   final NetworkInfo? networkInfo;
@@ -27,13 +63,15 @@ class _NLOfflineLineState extends State<NLOfflineLine> {
         (sl.isRegistered<NetworkInfo>() ? connectionProbe() : null);
     if (info == null) return;
     info.isConnected
-        .then((online) {
-          if (mounted) setState(() => _offline = !online);
-        })
+        .then(_set)
         .catchError((_) {});
-    _sub = info.onConnectivityChanged.listen((online) {
-      if (mounted) setState(() => _offline = !online);
-    }, onError: (_) {});
+    _sub = info.onConnectivityChanged.listen(_set, onError: (_) {});
+  }
+
+  void _set(bool online) {
+    if (!mounted || _offline == !online) return;
+    setState(() => _offline = !online);
+    widget.onChanged?.call(online);
   }
 
   @override
@@ -44,19 +82,27 @@ class _NLOfflineLineState extends State<NLOfflineLine> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LocalizationBloc>();
     if (!_offline) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: NLNotice(
         key: const ValueKey('nl-offline'),
-        text: context.tr(AppStrings.nlOffline),
+        text: context.tr(widget.text),
         kind: NLNoticeKind.warning,
       ),
     );
   }
 }
 
-enum NLSocialProvider { google, apple }
+enum NLSocialProvider {
+  google('Google'),
+  apple('Apple');
+
+  const NLSocialProvider(this.label);
+
+  final String label;
+}
 
 /// Remembers which social sign-in was used last, in the app's preferences.
 abstract final class NLLastUsedStore {
@@ -95,6 +141,8 @@ class NLSocialButtons extends StatelessWidget {
     required this.lastUsed,
     required this.onStart,
     this.showApple,
+    this.failed,
+    this.error,
   });
 
   final bool isDark;
@@ -103,6 +151,10 @@ class NLSocialButtons extends StatelessWidget {
 
   /// Called with the provider just before its sign-in starts.
   final ValueChanged<NLSocialProvider> onStart;
+
+  /// The one that did not work, and why: said under the buttons, by name.
+  final NLSocialProvider? failed;
+  final String? error;
 
   /// Defaults to iOS or web, as before. No Apple button on Android.
   final bool? showApple;
@@ -153,6 +205,15 @@ class NLSocialButtons extends StatelessWidget {
             },
     );
 
+    final reason = error;
+    final failure = failed == null || reason == null || reason.isEmpty
+        ? const NLFieldMessageSpace()
+        : NLFieldMessage(
+            key: const ValueKey('nl-social-error'),
+            text: '${failed!.label}: ${context.tr(reason)}',
+            icon: Icons.warning_amber_rounded,
+          );
+
     // An account made this way has no "I agree" tick, so the line says it.
     final privacy = Wrap(
       alignment: WrapAlignment.center,
@@ -180,7 +241,7 @@ class NLSocialButtons extends StatelessWidget {
     if (!apple) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [google, const SizedBox(height: 12), privacy],
+        children: [google, failure, privacy],
       );
     }
 
@@ -225,7 +286,7 @@ class NLSocialButtons extends StatelessWidget {
         appleButton,
         const SizedBox(height: 12),
         google,
-        const SizedBox(height: 12),
+        failure,
         privacy,
       ],
     );

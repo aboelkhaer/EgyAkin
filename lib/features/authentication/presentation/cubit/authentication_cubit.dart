@@ -96,6 +96,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
           emit(AuthenticationState.error(l.message));
         },
         (response) async {
+          _tellServerLanguage();
           // Save permissions to local storage
           if (response.permissions != null &&
               response.permissions!.isNotEmpty) {
@@ -109,7 +110,23 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
           emit(AuthenticationState.loaded(response, true, false));
         },
       );
+    } else {
+      // From now on a field is checked again as it is corrected.
+      signInErrorValidCounter += 1;
+      refreshScreen();
     }
+  }
+
+  /// The language picked on the welcome or account pages is the account's
+  /// too, so its e-mails follow it. Sign-up sends it by itself.
+  void _tellServerLanguage() {
+    if (!LocalizationService.instance.pickedSignedOut) return;
+    LocalizationService.instance.pickedSignedOut = false;
+    unawaited(
+      sl<ApiServices>()
+          .changeLanguage(LocalizationService.instance.currentLanguageCode)
+          .then<void>((_) {}, onError: (Object _) {}),
+    );
   }
   //! ---------------
 
@@ -380,6 +397,35 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
     return body;
   }
 
+  /// True while step 1 asks the server about the e-mail.
+  bool isCheckingEmail = false;
+
+  /// Whether the e-mail can have a new account. It is asked on leaving step
+  /// 1, so nobody fills step 2 for nothing. No answer (offline) lets the
+  /// person go on: sign-up itself says the same.
+  Future<bool> isRegisterEmailFree() async {
+    if (isCheckingEmail) return false;
+    final email = registerEmail.trim();
+    isCheckingEmail = true;
+    refreshScreen();
+    var free = true;
+    try {
+      final answer = await sl<ApiServices>().checkEmail(email);
+      final data = answer['data'];
+      free = !(data is Map && data['available'] == false);
+    } catch (e) {
+      debugPrint('checkEmail failed: ${e.runtimeType}');
+    }
+    isCheckingEmail = false;
+    if (!free && registerEmail.trim() == email) {
+      registerFieldErrors['email'] = LocalizationService.instance.translate(
+        AppStrings.emailHasAccount,
+      );
+    }
+    refreshScreen();
+    return free;
+  }
+
   Future register(context) async {
     if (isConfirmationChecked) {
       registerErrorValid = 1;
@@ -442,13 +488,19 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
     }
   }
 
+  /// The server's own words for each field, shown under it.
   void _applyRegisterFieldErrors(Failure failure) {
     registerFieldErrors.clear();
     final errors = failure.data?['errors'];
-    final code = errors is Map ? errors['invite_code'] : null;
-    if (code != null) {
-      registerFieldErrors['invite_code'] =
-          code is List && code.isNotEmpty ? '${code.first}' : '$code';
+    if (errors is Map) {
+      errors.forEach((key, value) {
+        final text = value is List
+            ? (value.isEmpty ? '' : '${value.first}')
+            : value is String
+            ? value
+            : '';
+        if (text.isNotEmpty) registerFieldErrors['$key'] = text;
+      });
     }
     refreshScreen();
   }
@@ -566,6 +618,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
             await PermissionHelper.refreshPermissions();
           }
 
+          _tellServerLanguage();
           // Convert AuthenticationWithGoogleModelResponse to AuthenticationModelResponse
           // since they have the same structure
           final authenticationResponse = AuthenticationModelResponse(
@@ -690,6 +743,7 @@ class AuthenticationCubit extends SafeCubit<AuthenticationState> {
             await PermissionHelper.refreshPermissions();
           }
 
+          _tellServerLanguage();
           // Convert AuthenticationWithGoogleModelResponse to AuthenticationModelResponse
           // since they have the same structure
           final authenticationResponse = AuthenticationModelResponse(

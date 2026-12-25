@@ -118,6 +118,24 @@ class EmailVerificationCubit extends SafeCubit<EmailVerificationState>
     );
   }
 
+  /// Puts the account's e-mail right from this page and sends a code to the
+  /// new one. Answers the reason when it can't, null when it did.
+  Future<String?> changeEmail(String email) async {
+    try {
+      final response = await sl<ApiServices>().updateProfile({'email': email});
+      if (response.value == false) {
+        return response.message ?? AppStrings.somethingWentWrong;
+      }
+    } catch (error) {
+      return ErrorHandler.handle(error).failure.message;
+    }
+    if (sl.isRegistered<HomeCubit>()) {
+      unawaited(sl<HomeCubit>().refreshAccountState());
+    }
+    resendOtp();
+    return null;
+  }
+
   sendOTPForEmailVerification() async {
     if (isConfirmingOtp) return;
     isConfirmingOtp = true;

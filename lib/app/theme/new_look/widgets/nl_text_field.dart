@@ -39,9 +39,18 @@ class NLTextField extends StatefulWidget {
     this.enableSuggestions = true,
     this.onFieldSubmitted,
     this.autofocus = false,
+    this.reserveError = false,
+    this.below,
   });
 
   final String label;
+
+  /// Keeps the place of one error line under the field, so nothing below
+  /// jumps when it comes.
+  final bool reserveError;
+
+  /// A line in that place while the field itself has no error.
+  final Widget? below;
 
   /// Draws a red star after the label. Only a mark: the form decides what
   /// it needs.
@@ -83,39 +92,7 @@ class NLTextField extends StatefulWidget {
 }
 
 class _NLTextFieldState extends State<NLTextField> {
-  FocusNode? _ownFocus;
-  bool _focused = false;
   bool? _localObscure;
-
-  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(_onFocus);
-  }
-
-  @override
-  void didUpdateWidget(covariant NLTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _ownFocus)?.removeListener(_onFocus);
-      _focus.addListener(_onFocus);
-    }
-  }
-
-  void _onFocus() {
-    if (mounted && _focused != _focus.hasFocus) {
-      setState(() => _focused = _focus.hasFocus);
-    }
-  }
-
-  @override
-  void dispose() {
-    _focus.removeListener(_onFocus);
-    _ownFocus?.dispose();
-    super.dispose();
-  }
 
   bool get _obscure => widget.onToggleObscure != null
       ? widget.obscureText
@@ -158,7 +135,7 @@ class _NLTextFieldState extends State<NLTextField> {
       key: widget.fieldKey,
       controller: widget.controller,
       initialValue: widget.controller == null ? widget.initialValue : null,
-      focusNode: _focus,
+      focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onChanged: widget.onChanged,
       validator: widget.validator,
@@ -190,12 +167,22 @@ class _NLTextFieldState extends State<NLTextField> {
         suffixIcon: suffix,
         suffixIconConstraints:
             const BoxConstraints(minWidth: 44, minHeight: 44),
+        helper: widget.below ??
+            (widget.reserveError ? const NLFieldMessageSpace() : null),
         border: border(c.fieldBorder),
         enabledBorder: border(c.fieldBorder),
         disabledBorder: border(c.border),
-        focusedBorder: border(context.nlFocus),
+        focusedBorder: _RingBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: context.nlFocus),
+          ring: context.nlFocus.withValues(alpha: .2),
+        ),
         errorBorder: border(c.danger),
-        focusedErrorBorder: border(c.danger),
+        focusedErrorBorder: _RingBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: c.danger),
+          ring: c.danger.withValues(alpha: .2),
+        ),
       ),
     );
 
@@ -215,26 +202,74 @@ class _NLTextFieldState extends State<NLTextField> {
           ),
           const SizedBox(height: 6),
         ],
-        AnimatedContainer(
-          duration: NewLookMetrics.reduceMotion(context)
-              ? Duration.zero
-              : NewLookMetrics.tap,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: _focused
-                ? [
-                    BoxShadow(
-                      color: context.nlFocus.withValues(alpha: .2),
-                      spreadRadius: 3,
-                    ),
-                  ]
-                : const [],
-          ),
-          child: field,
-        ),
+        field,
       ],
     );
   }
+}
+
+/// The field's border with a soft ring around it. Drawn by the border itself,
+/// so it stays around the box and leaves out the line under it.
+class _RingBorder extends OutlineInputBorder {
+  const _RingBorder({
+    super.borderRadius,
+    super.borderSide,
+    required this.ring,
+  });
+
+  final Color ring;
+
+  static const double _width = 3;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) {
+    canvas.drawRRect(
+      borderRadius
+          .resolve(textDirection)
+          .toRRect(rect)
+          .inflate(_width / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _width
+        ..color = ring,
+    );
+    super.paint(
+      canvas,
+      rect,
+      gapStart: gapStart,
+      gapExtent: gapExtent,
+      gapPercentage: gapPercentage,
+      textDirection: textDirection,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is _RingBorder && other.ring == ring;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, ring);
+}
+
+/// The empty place of one [NLFieldMessage].
+class NLFieldMessageSpace extends StatelessWidget {
+  const NLFieldMessageSpace({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: NLFieldMessage(text: ' '),
+      );
 }
 
 /// Error (or other status) line under a field: icon + text in danger color.

@@ -20,6 +20,7 @@ class ApiEndPoint {
   static const home = '$baseUrl/api/$versioning/homeNew';
   static const signIn = '$baseUrl/api/$versioning/login';
   static const register = '$baseUrl/api/$versioning/register';
+  static const emailCheck = '$baseUrl/api/$versioning/email-check';
   static const registrationQuestions =
       '$baseUrl/api/$versioning/registration/questions';
   static const signOut = '$baseUrl/api/$versioning/logout';

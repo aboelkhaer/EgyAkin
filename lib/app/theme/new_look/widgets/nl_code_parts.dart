@@ -1,3 +1,5 @@
+import 'package:egy_akin/app/constants/app_strings.dart';
+import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
@@ -71,6 +73,17 @@ class NLCodeSentTo extends StatelessWidget {
   }
 }
 
+/// How long a code works and where else to look for it.
+class NLCodeHint extends StatelessWidget {
+  const NLCodeHint({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        context.tr(AppStrings.nlCodeHint),
+        style: context.nlType.small.copyWith(color: context.nl.muted),
+      );
+}
+
 /// Under a code: "Resend the code in 0:42" while waiting, then a Resend link.
 class NLResendRow extends StatelessWidget {
   const NLResendRow({
@@ -107,6 +120,7 @@ class NLResendRow extends StatelessWidget {
           child: NLLink(
             key: resendKey,
             label: resendLabel,
+            icon: Icons.refresh_rounded,
             weight: FontWeight.w600,
             onTap: busy ? () {} : onResend,
           ),

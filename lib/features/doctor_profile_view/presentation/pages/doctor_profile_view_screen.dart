@@ -1,4 +1,6 @@
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
+import 'package:egy_akin/app/shared/functions/first_form_error.dart';
+import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
@@ -59,8 +61,19 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
     }
   }
 
+  /// Why the last Save did not go through, shown beside the button.
+  String? _saveError;
+
   Future<void> _save(DoctorProfileViewCubit cubit) async {
-    if (!(cubit.formKey.currentState?.validate() ?? false)) return;
+    if (!(cubit.formKey.currentState?.validate() ?? false)) {
+      setState(() => _saveError = 'Some fields need a correction. See above.');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final form = cubit.formKey.currentContext;
+        if (form != null && form.mounted) showFirstFormError(form);
+      });
+      return;
+    }
+    setState(() => _saveError = null);
     if (cubit.isMedicalStatistics != cubit.originalIsMedicalStatistics) {
       final confirmed = await confirmAccountTypeChange(
         context,
@@ -114,6 +127,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                   loaded: (currentDoctorModel, isProfileHasChanged, message,
                       isUpdating, isSubmit, isMedicalStatistics) async {
                     if (message.isNotEmpty) {
+                      setState(() => _saveError = isSubmit ? null : message);
                       customSnackBar(
                         context: context,
                         message: context.tr(message),
@@ -171,6 +185,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         onSave: () => _save(cubit),
                         onCancel: _leave,
                         onDeleteAccount: _openDeleteAccount,
+                        saveError: _saveError,
                       );
                     }
                     if (isUpdating) {
@@ -444,13 +459,12 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                               .registrationNumber ??
                                           '',
                                       textInputType: TextInputType.number,
-                                      inputFormatters: [
-                                        const LatinDigitsFormatter(),
-                                        LengthLimitingTextInputFormatter(10),
-                                      ],
-                                      validator: (value) =>
-                                          AppValidators.fieldsIsEmptyValidation(
-                                              value ?? ''),
+                                      inputFormatters:
+                                          syndicateNumberFormatters,
+                                      validator: (value) => syndicateNumberError(
+                                        value,
+                                        saved: cubit.originalRegistrationNumber,
+                                      ),
                                       textInputAction: TextInputAction.next,
                                     ),
                                   ),
@@ -560,6 +574,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         _SaveFooter(
                           isDark: isDark,
                           enabled: isProfileHasChanged,
+                          error: _saveError,
                           onSave: () => _save(cubit),
                         ),
                       ],
@@ -1065,10 +1080,14 @@ class _SaveFooter extends StatelessWidget {
   final bool enabled;
   final VoidCallback onSave;
 
+  /// Why the last Save did not go through.
+  final String? error;
+
   const _SaveFooter({
     required this.isDark,
     required this.enabled,
     required this.onSave,
+    this.error,
   });
 
   @override
@@ -1097,7 +1116,22 @@ class _SaveFooter extends StatelessWidget {
         minimum: EdgeInsets.only(bottom: 8.h),
         child: Padding(
           padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 2.h),
-          child: Opacity(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (error case final reason?)
+                Padding(
+                  padding: EdgeInsets.only(bottom: 8.h),
+                  child: NewLookTheme(
+                    isDark: isDark,
+                    child: NLFieldMessage(
+                      key: const ValueKey('profile-save-line'),
+                      text: context.tr(reason),
+                    ),
+                  ),
+                ),
+              Opacity(
             opacity: enabled ? 1 : 0.45,
             child: Container(
               height: 48.h,
@@ -1173,6 +1207,8 @@ class _SaveFooter extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+            ],
           ),
         ),
       ),

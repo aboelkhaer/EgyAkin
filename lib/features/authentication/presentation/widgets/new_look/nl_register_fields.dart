@@ -165,6 +165,9 @@ List<NLRule> nlPasswordRules(
   return rules;
 }
 
+/// Between two fields that keep the place of their error line.
+const double _fieldGap = 2;
+
 /// Lays [children] two per row from 600px wide, one per row below.
 class _Pairs extends StatelessWidget {
   const _Pairs({required this.children});
@@ -176,7 +179,8 @@ class _Pairs extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.medium;
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i += wide ? 2 : 1) {
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 16));
+      // Each field keeps the place of its error line.
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: _fieldGap));
       if (wide && i + 1 < children.length) {
         rows.add(
           Row(
@@ -314,17 +318,19 @@ class _PasswordPairState extends State<_PasswordPair> {
           showObscureToggle: true,
           keyboardType: TextInputType.visiblePassword,
           enableSuggestions: false,
+          reserveError: true,
+          below: !showLive
+              ? null
+              : NLFieldMessage(
+                  key: const ValueKey('nl-register-mismatch'),
+                  text: context.tr(AppStrings.nlPasswordsDoNotMatch),
+                ),
           onChanged: (value) {
             setState(() => _confirm = value);
             widget.onConfirmChanged(value);
           },
           validator: widget.validateConfirm,
         ),
-        if (showLive)
-          NLFieldMessage(
-            key: const ValueKey('nl-register-mismatch'),
-            text: context.tr(AppStrings.nlPasswordsDoNotMatch),
-          ),
       ],
     );
   }
@@ -361,6 +367,7 @@ class _InviteCodeState extends State<_InviteCode> {
     return NLTextField(
       key: const ValueKey('nl-register-invite'),
       label: context.tr(AppStrings.inviteCodeOptional),
+      reserveError: true,
       hint: context.tr('The 4 digits in the invitation e-mail'),
       initialValue: cubit.registerInviteCode.isEmpty
           ? null
@@ -374,6 +381,42 @@ class _InviteCodeState extends State<_InviteCode> {
       inputFormatters: const [LatinDigitsFormatter()],
       ltr: true,
       validator: (_) => cubit.registerFieldErrors['invite_code'],
+    );
+  }
+}
+
+/// Under an e-mail that already has an account: the two ways into it, with
+/// the address filled in there.
+class _HaveAccount extends StatelessWidget {
+  const _HaveAccount(this.cubit);
+
+  final AuthenticationCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final email = cubit.registerEmail.trim();
+    return Wrap(
+      spacing: 20,
+      children: [
+        NLLink(
+          key: const ValueKey('nl-register-sign-in-instead'),
+          label: context.tr(AppStrings.nlSignInTab),
+          icon: Icons.login_rounded,
+          weight: FontWeight.w600,
+          onTap: () => Navigator.of(
+            context,
+          ).pushReplacementNamed(AppRoutes.signIn, arguments: email),
+        ),
+        NLLink(
+          key: const ValueKey('nl-register-forgot'),
+          label: context.tr('Forgot password?'),
+          icon: Icons.lock_reset_rounded,
+          weight: FontWeight.w600,
+          onTap: () => Navigator.of(
+            context,
+          ).pushNamed(AppRoutes.resetPassword, arguments: email),
+        ),
+      ],
     );
   }
 }
@@ -394,7 +437,7 @@ class NLRegisterStep1 extends StatelessWidget {
   /// Nothing to type when the invitation's link was opened: it says it all.
   List<Widget> _invite(BuildContext context) => [
     if (cubit.registerInviteToken == null) ...[
-      const SizedBox(height: 16),
+      const SizedBox(height: _fieldGap),
       _InviteCode(cubit: cubit),
     ],
   ];
@@ -436,18 +479,19 @@ class NLRegisterStep1 extends StatelessWidget {
       children: [
         if (names.isNotEmpty) _Pairs(children: names),
         if (email != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: _fieldGap),
           // Made again when the invitation fills it in.
           KeyedSubtree(
             key: ValueKey('email-${cubit.inviteEmail}'),
             child: NLDynamicField(cubit: cubit, field: email, lang: lang),
           ),
+          if (cubit.registerFieldErrors['email'] != null) _HaveAccount(cubit),
         ],
         // Invite code stays outside the schema.
         ..._invite(context),
-        for (final w in others) ...[const SizedBox(height: 16), w],
+        for (final w in others) ...[const SizedBox(height: _fieldGap), w],
         if (password != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: _fieldGap),
           _PasswordPair(
             cubit: cubit,
             passwordLabel: password.labelFor(lang),
@@ -508,6 +552,7 @@ class NLRegisterStep1 extends StatelessWidget {
         _Pairs(
           children: [
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.firstName),
               required: true,
               initialValue: cubit.registerFirstName.isEmpty
@@ -522,6 +567,7 @@ class NLRegisterStep1 extends StatelessWidget {
                   AppValidators.firstAndLastNameValidation(value!, context),
             ),
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.lastName),
               required: true,
               initialValue: cubit.registerLastName.isEmpty
@@ -537,9 +583,10 @@ class NLRegisterStep1 extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: _fieldGap),
         NLTextField(
           key: ValueKey('email-${cubit.inviteEmail}'),
+          reserveError: true,
           label: context.tr(AppStrings.email),
           required: true,
           initialValue: cubit.registerEmail.isEmpty
@@ -553,15 +600,19 @@ class NLRegisterStep1 extends StatelessWidget {
               ? null
               : (value) {
                   cubit.registerEmail = value;
+                  cubit.registerFieldErrors.remove('email');
                   cubit.refreshScreen();
                 },
           keyboardType: TextInputType.emailAddress,
-          validator: (value) => AppValidators.emailValidator(
-            (value == null || value.isEmpty) ? cubit.registerEmail : value,
-          ),
+          validator: (value) =>
+              cubit.registerFieldErrors['email'] ??
+              AppValidators.emailValidator(
+                (value == null || value.isEmpty) ? cubit.registerEmail : value,
+              ),
         ),
+        if (cubit.registerFieldErrors['email'] != null) _HaveAccount(cubit),
         ..._invite(context),
-        const SizedBox(height: 16),
+        const SizedBox(height: _fieldGap),
         _PasswordPair(
           cubit: cubit,
           passwordLabel: context.tr(AppStrings.password),
@@ -663,7 +714,7 @@ class NLRegisterStep2 extends StatelessWidget {
     final widgets = <Widget>[];
     void flush() {
       if (singles.isEmpty) return;
-      widgets.add(const SizedBox(height: 16));
+      widgets.add(SizedBox(height: widgets.isEmpty ? 16 : _fieldGap));
       widgets.add(_Pairs(children: List.of(singles)));
       singles.clear();
     }
@@ -673,7 +724,7 @@ class NLRegisterStep2 extends StatelessWidget {
       if ((field.type ?? '').toLowerCase() == 'multiple') {
         flush();
         widgets
-          ..add(const SizedBox(height: 16))
+          ..add(SizedBox(height: widgets.isEmpty ? 16 : _fieldGap))
           ..add(widget);
       } else {
         singles.add(widget);
@@ -699,6 +750,7 @@ class NLRegisterStep2 extends StatelessWidget {
         _Pairs(
           children: [
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.phone),
               initialValue: cubit.registerPhone.isEmpty
                   ? null
@@ -715,6 +767,7 @@ class NLRegisterStep2 extends StatelessWidget {
               ],
             ),
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.age),
               initialValue: cubit.registerAge.isEmpty
                   ? null
@@ -728,6 +781,7 @@ class NLRegisterStep2 extends StatelessWidget {
               inputFormatters: [LengthLimitingTextInputFormatter(2)],
             ),
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.job),
               required: true,
               initialValue: cubit.registerJop.isEmpty
@@ -741,6 +795,7 @@ class NLRegisterStep2 extends StatelessWidget {
                   AppValidators.fieldsIsEmptyValidation(value ?? ''),
             ),
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.workplace),
               required: true,
               initialValue: cubit.registerWorkplace.isEmpty
@@ -755,26 +810,31 @@ class NLRegisterStep2 extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: _fieldGap),
         NLTextField(
+          reserveError: true,
           label: context.tr(AppStrings.fullRegisterationNumber),
           required: true,
           initialValue: cubit.registerRegistrationNumber.isEmpty
               ? null
               : cubit.registerRegistrationNumber,
           keyboardType: TextInputType.number,
+          inputFormatters: syndicateNumberFormatters,
           ltr: true,
           onChanged: (value) {
             cubit.registerRegistrationNumber = value;
+            cubit.registerFieldErrors.remove('registration_number');
             cubit.refreshScreen();
           },
           validator: (value) =>
-              AppValidators.fieldsIsEmptyValidation(value ?? ''),
+              cubit.registerFieldErrors['registration_number'] ??
+              syndicateNumberError(value),
         ),
         const SizedBox(height: 16),
         _Pairs(
           children: [
             NLTextField(
+              reserveError: true,
               label: context.tr(AppStrings.specialty),
               required: true,
               initialValue: cubit.registerSpecialty.isEmpty
@@ -891,6 +951,7 @@ class NLDynamicField extends StatelessWidget {
       showObscureToggle: obscure,
       enableSuggestions: !obscure,
       ltr: ltr,
+      reserveError: true,
       autofillHints: switch (key) {
         'email' => const [AutofillHints.email],
         'name' => const [AutofillHints.givenName],
@@ -903,7 +964,7 @@ class NLDynamicField extends StatelessWidget {
           : (value) => cubit.setRegisterValue(key, value),
       keyboardType: keyboard,
       inputFormatters: [
-        if (keyboard == TextInputType.phone) const LatinDigitsFormatter(),
+        if (isDigitsField(field)) const LatinDigitsFormatter(),
         if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
       ],
       validator: (value) {
@@ -1037,7 +1098,10 @@ class NLDynamicField extends StatelessWidget {
                 );
               }).toList(),
             ),
-            if (state.hasError) NLFieldMessage(text: state.errorText!),
+            if (state.hasError)
+              NLFieldMessage(text: state.errorText!)
+            else
+              const NLFieldMessageSpace(),
           ],
         );
       },
@@ -1105,6 +1169,7 @@ class _NLDateFieldState extends State<_NLDateField> {
       required: widget.required,
       controller: _controller,
       readOnly: true,
+      reserveError: true,
       ltr: true,
       suffixIcon: Icon(
         Icons.calendar_today_outlined,
@@ -1242,6 +1307,7 @@ class _NLSelectFieldState extends State<NLSelectField> {
         controller: _controller,
         readOnly: true,
         hint: context.tr(AppStrings.choose),
+        reserveError: true,
         onTap: _open,
         suffixIcon: Icon(Icons.expand_more_rounded, color: context.nl.muted),
         validator: widget.validator,

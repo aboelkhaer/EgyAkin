@@ -16,6 +16,19 @@ abstract final class AccountRules {
   /// it is sent.
   static bool isEmail(String text) => _email.hasMatch(text.trim());
 
+  /// A doctor's syndicate number: digits only, ten at most, no fixed length.
+  /// The server checks the same (App\Rules\SyndicateNumber): change both
+  /// together.
+  static const int syndicateNumberMaxDigits = 10;
+  static const String syndicateNumberKey = 'registration_number';
+
+  static final RegExp _syndicateNumber = RegExp(
+    '^[0-9]{1,$syndicateNumberMaxDigits}\$',
+  );
+
+  static bool isSyndicateNumber(String text) =>
+      _syndicateNumber.hasMatch(text);
+
   static bool isLongEnough(String password) =>
       password.length >= passwordMinLength;
   static bool hasCapital(String password) => _capital.hasMatch(password);

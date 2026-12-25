@@ -132,6 +132,10 @@ class LocalizationService {
     await _loadTranslations(languageCode);
   }
 
+  /// A language was picked before sign-in in this run: the account signed in
+  /// next gets it too.
+  bool pickedSignedOut = false;
+
   // Get translated string
   String translate(String key) {
     if (!_isInitialized) {

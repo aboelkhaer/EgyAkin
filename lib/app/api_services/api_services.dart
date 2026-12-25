@@ -45,6 +45,11 @@ abstract class ApiServices {
     @Body() Map<String, dynamic> doctorModel,
   );
 
+  /// Sign-up, step 1: `data.available` is false when the e-mail already has
+  /// an account (no token required).
+  @POST(ApiEndPoint.emailCheck)
+  Future<Map<String, dynamic>> checkEmail(@Field('email') String email);
+
   /// Public form schema for sign-up / profile (no token required).
   @GET(ApiEndPoint.registrationQuestions)
   Future<Map<String, dynamic>> getRegistrationQuestions();

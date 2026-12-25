@@ -311,7 +311,12 @@ class RouteGenerator {
           settings: settings,
           fadeDuration: const Duration(milliseconds: 380),
           builder: (_) => BlocProvider<AuthenticationCubit>(
-            create: (context) => di.sl<AuthenticationCubit>()..getFCMToken(),
+            create: (context) => di.sl<AuthenticationCubit>()
+              ..getFCMToken()
+              // From sign-up, when the e-mail already has an account.
+              ..signInEmail = settings.arguments is String
+                  ? settings.arguments as String
+                  : '',
             child: const SignInScreen(),
           ),
         );

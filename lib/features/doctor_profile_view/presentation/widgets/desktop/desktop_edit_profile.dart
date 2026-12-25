@@ -33,7 +33,12 @@ class DesktopEditProfile extends StatefulWidget {
     required this.onSave,
     required this.onCancel,
     this.onDeleteAccount,
+    this.saveError,
   });
+
+  /// Why Save did not go through, said beside it: the wrong field may be far
+  /// above.
+  final String? saveError;
 
   final DoctorProfileViewCubit cubit;
   final DoctorModel doctor;
@@ -133,9 +138,14 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
               context.tr(
                 widget.isSaving
                     ? AppStrings.savingProfile
-                    : AppStrings.saveChangesToYourProfile,
+                    : widget.saveError ?? AppStrings.saveChangesToYourProfile,
               ),
-              style: AppText.secondary.copyWith(color: t.muted),
+              key: const ValueKey('profile-save-line'),
+              style: AppText.secondary.copyWith(
+                color: widget.saveError != null && !widget.isSaving
+                    ? t.danger
+                    : t.muted,
+              ),
             ),
           ),
           const SizedBox(width: AppSpace.md),
@@ -287,8 +297,11 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           _cubit.registrationNumber,
           (v) => store('registration_number', v),
           keyboard: TextInputType.number,
-          maxLength: 10,
-          validator: notEmpty,
+          formatters: syndicateNumberFormatters,
+          validator: (v) => syndicateNumberError(
+            v,
+            saved: _cubit.originalRegistrationNumber,
+          ),
         ),
         _text(
           AppStrings.specialty,
@@ -319,6 +332,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
     TextInputType keyboard = TextInputType.text,
     String? Function(String?)? validator,
     int? maxLength,
+    List<TextInputFormatter> formatters = const [],
   }) {
     return AppFieldLabel(
       key: ValueKey(label),
@@ -334,6 +348,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           if (keyboard == TextInputType.phone ||
               keyboard == TextInputType.number)
             const LatinDigitsFormatter(),
+          ...formatters,
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
         validator: validator ?? (_) => null,
@@ -547,6 +562,7 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
       validator: (value) => validateRegistrationField(
         field,
         (value == null || value.isEmpty) ? _cubit.profileValues[key] : value,
+        saved: _cubit.originalProfileValues[key]?.toString(),
       ),
     );
   }

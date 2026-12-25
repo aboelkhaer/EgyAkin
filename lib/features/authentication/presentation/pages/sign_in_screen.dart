@@ -28,6 +28,13 @@ class _SignInScreenState extends State<SignInScreen> {
   /// Last sign-in error, shown under the password field.
   String? _error;
 
+  /// The Google or Apple sign-in that did not work, and why.
+  NLSocialProvider? _failed;
+  String? _socialError;
+
+  /// The offline line says it all, so no second error beside it.
+  bool _offline = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +52,19 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void _clearError() {
-    if (_error != null) setState(() => _error = null);
+    if (_error == null && _socialError == null) return;
+    setState(() => _error = _socialError = null);
   }
+
+  void _onConnection(bool online) => setState(() {
+    _offline = !online;
+    if (online) _error = _socialError = null;
+  });
 
   @override
   Widget build(BuildContext context) {
+    // The language button is on this page.
+    context.watch<LocalizationBloc>();
     return NewLookTheme(
       child: BlocConsumer<AuthenticationCubit, AuthenticationState>(
         listener: (context, state) {
@@ -70,8 +85,13 @@ class _SignInScreenState extends State<SignInScreen> {
               ).pushReplacementNamed(AppRoutes.home, arguments: 0);
             },
             error: (message) => setState(() {
+              _failed = _pending;
               _pending = null;
-              _error = message;
+              if (_failed == null) {
+                _error = message;
+              } else {
+                _socialError = message;
+              }
             }),
             initial: () {
               _pending = null;
@@ -88,7 +108,10 @@ class _SignInScreenState extends State<SignInScreen> {
             kind: NLAuthKind.signIn,
             form: _SignInForm(
               loading: loading,
-              error: _error,
+              error: _offline ? null : _error,
+              failed: _failed,
+              socialError: _offline ? null : _socialError,
+              onConnection: _onConnection,
               invitation: _invitation,
               lastUsed: _lastUsed,
               onEdited: _clearError,
@@ -108,6 +131,9 @@ class _SignInForm extends StatefulWidget {
   const _SignInForm({
     required this.loading,
     required this.error,
+    required this.failed,
+    required this.socialError,
+    required this.onConnection,
     required this.lastUsed,
     required this.invitation,
     required this.onEdited,
@@ -116,6 +142,9 @@ class _SignInForm extends StatefulWidget {
 
   final bool loading;
   final String? error;
+  final NLSocialProvider? failed;
+  final String? socialError;
+  final ValueChanged<bool> onConnection;
   final NLSocialProvider? lastUsed;
   final String? invitation;
   final VoidCallback onEdited;
@@ -213,7 +242,10 @@ class _SignInFormState extends State<_SignInForm> {
               token: token,
               onEnded: () => DeepLinkHandler().clearPendingInviteToken(),
             ),
-          const NLOfflineLine(),
+          NLOfflineLine(
+            text: AppStrings.nlOfflineSignIn,
+            onChanged: widget.onConnection,
+          ),
           Form(
             key: cubit.signInFormKey,
             autovalidateMode: cubit.signInErrorValidCounter == 0
@@ -229,6 +261,7 @@ class _SignInFormState extends State<_SignInForm> {
                   controller: _email,
                   focusNode: _emailFocus,
                   keyboardType: TextInputType.emailAddress,
+                  reserveError: true,
                   ltr: true,
                   autofillHints: const [AutofillHints.email],
                   onChanged: (value) {
@@ -239,9 +272,17 @@ class _SignInFormState extends State<_SignInForm> {
                   textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 2),
                 NLTextField(
                   key: const ValueKey('nl-signin-password'),
+                  reserveError: true,
+                  below: error == null || error.isEmpty
+                      ? null
+                      : NLFieldMessage(
+                          key: const ValueKey('nl-signin-error'),
+                          text: context.tr(error),
+                          icon: Icons.warning_amber_rounded,
+                        ),
                   label: context.tr(AppStrings.password),
                   required: true,
                   // Keep "Forgot it?" out of Tab order (email → password).
@@ -272,14 +313,10 @@ class _SignInFormState extends State<_SignInForm> {
               ],
             ),
           ),
-          if (error != null && error!.isNotEmpty)
-            NLFieldMessage(
-              key: const ValueKey('nl-signin-error'),
-              text: context.tr(error!),
-              icon: Icons.warning_amber_rounded,
-            ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 4),
           NLPrimaryButton(
+            icon: Icons.login_rounded,
+            keepLine: true,
             key: const ValueKey('nl-signin-button'),
             label: context.tr(AppStrings.nlSignInTab),
             loadingLabel: context.tr(AppStrings.nlSigningIn),
@@ -300,6 +337,8 @@ class _SignInFormState extends State<_SignInForm> {
             enabled: !loading,
             lastUsed: lastUsed,
             onStart: onSocialStart,
+            failed: widget.failed,
+            error: widget.socialError,
           ),
           if (split) ...[
             const SizedBox(height: 18),

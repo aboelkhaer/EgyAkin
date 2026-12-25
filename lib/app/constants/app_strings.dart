@@ -623,7 +623,7 @@ class AppStrings {
   static const String consultations = 'Consultations';
   static const String writeConsultation = 'Write consultation';
   static const String youMustVerifyYourEmailAddressToEnjoyAllFeatures =
-      'You must verify your email address to enjoy all features';
+      'Verify it to add patients, comment and join consultations.';
   static const String toAddPatientsYouMustVerifyYourSyndicateCard =
       'To add patients, you must verify your syndicate card';
   static const String theSyndicateCardIsBeingProcessedForVerification =
@@ -1717,7 +1717,15 @@ class AppStrings {
   static const String nlCreatingAccount =
       'Creating your account…';
   static const String nlOffline =
-      'No internet. We will try again when it is back.';
+      'No internet. Press the button again when it is back.';
+  static const String nlOfflineSignIn =
+      'No internet. Press Sign in when it is back.';
+  static const String emailHasAccount =
+      'This e-mail already has an account.';
+  static const String nlCodeHint =
+      'The code works for 10 minutes. Not there? Look in spam.';
+  static const String syndicateNumberRule =
+      'Write the syndicate number in digits only, {max} at most.';
   static const String nlLastUsed =
       'Last used';
   static const String nlSameAccountAsWebsite =
@@ -1725,7 +1733,7 @@ class AppStrings {
   static const String nlAppForDoctors =
       'EGYAKIN APP · FOR DOCTORS';
   static const String nlHeroPrefix =
-      'Every AKI case, from admission to';
+      'Every kidney case, from admission to';
   static const String nlHeroEmphasis =
       'recovery';
   static const String nlJoinNetwork =
@@ -1753,9 +1761,9 @@ class AppStrings {
   static const String nlHaveAccountSignIn =
       'I have an account · Sign in';
   static const String nlOnboardingTitle1 =
-      'Every AKI case in one registry';
+      'Every kidney case in one place';
   static const String nlOnboardingBody1 =
-      'Causes, daily follow-up, Dialysis and the outcome at discharge, all in one place.';
+      'AKI, CKD, dialysis, transplant and more: causes, daily follow-up and the outcome of each case.';
   static const String nlOnboardingTitle2 =
       'Record by voice or with a lab photo';
   static const String nlOnboardingBody2 =
@@ -1769,9 +1777,9 @@ class AppStrings {
   static const String nlChatDoctorMona =
       'Dr. Mona';
   static const String nlChatMessage1 =
-      'AKI after a catheterisation and Creatinine is rising. Should I start Dialysis?';
+      'AKI after a catheterisation and creatinine is rising. Should I start dialysis?';
   static const String nlChatMessage2 =
-      'If potassium is above 6.5 or there is no urine, yes. Send the labs.';
+      'Not from one number. Do an ECG, start potassium treatment, and send me the urine output and the labs.';
   static const String nlChatMessage3 =
       'OK, sending them now.';
   static const String nlPasswordsDoNotMatch =

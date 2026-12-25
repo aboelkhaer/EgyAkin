@@ -21,6 +21,7 @@ class NLPrimaryButton extends StatelessWidget {
     this.destructive = false,
     this.missing = const [],
     this.onMissing,
+    this.keepLine = false,
   });
 
   final String label;
@@ -34,6 +35,10 @@ class NLPrimaryButton extends StatelessWidget {
   /// Takes the doctor to the first missing field when it may be off the
   /// screen: from the line that names it, and from the button while it is off.
   final VoidCallback? onMissing;
+
+  /// Keeps the place of the "Still needed" line once nothing is missing, so
+  /// the button does not move under the finger.
+  final bool keepLine;
 
   bool get enabled => onPressed != null && !loading && missing.isEmpty;
 
@@ -127,14 +132,19 @@ class NLPrimaryButton extends StatelessWidget {
         ),
       ),
     );
-    if (loading || missing.isEmpty) return button;
+    if (!keepLine && (loading || missing.isEmpty)) return button;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: expand
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.start,
       children: [
-        if (help == null)
+        if (loading || missing.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ExcludeSemantics(child: Text(' ', style: type.small)),
+          )
+        else if (help == null)
           NLMissingLine(missing, padding: const EdgeInsets.only(bottom: 8))
         else
           InkWell(

@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/deep_link_handler.dart';
+import 'package:egy_akin/app/shared/functions/first_form_error.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
@@ -30,6 +31,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   int _step = 1;
   bool _step1Tried = false;
 
+  /// The Google or Apple sign-in started from here, and the one that did not
+  /// work with its reason.
+  NLSocialProvider? _lastUsed;
+  NLSocialProvider? _pending;
+  NLSocialProvider? _failed;
+  String? _socialError;
+
+  /// What stopped the sign-up, when it is about no field on the page.
+  String? _error;
+
   /// Center invite token from `/tools/invite/{token}` (P2-F8).
   String? _centerToken;
 
@@ -46,6 +57,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!cubit.hasDynamicRegistrationForm && !cubit.registrationFormLoading) {
       cubit.loadRegistrationForm();
     }
+    NLLastUsedStore.read().then((value) {
+      if (mounted && value != null) setState(() => _lastUsed = value);
+    });
     _consumePendingInviteToken();
     _consumePendingCenterToken();
     _consumePendingDoctorToken();
@@ -87,18 +101,64 @@ class _RegisterScreenState extends State<RegisterScreen> {
     unawaited(DeepLinkHandler().clearPendingInviteToken());
   }
 
-  void _next() {
-    setState(() => _step1Tried = true);
-    if (_step1Key.currentState?.validate() ?? false) {
-      FocusScope.of(context).unfocus();
-      setState(() => _step = 2);
+  Future<void> _next() async {
+    setState(() {
+      _step1Tried = true;
+      _socialError = null;
+    });
+    if (!(_step1Key.currentState?.validate() ?? false)) {
+      _showStep1Error();
+      return;
     }
+    FocusScope.of(context).unfocus();
+    final free = await context.read<AuthenticationCubit>().isRegisterEmailFree();
+    if (!mounted) return;
+    if (free) {
+      setState(() => _step = 2);
+    } else {
+      _step1Key.currentState?.validate();
+      _showStep1Error();
+    }
+  }
+
+  void _showStep1Error() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final form = _step1Key.currentContext;
+    if (form != null && form.mounted) showFirstFormError(form);
+  });
+
+  /// Opens the step of the first refused field, with the server's words under
+  /// each one. A refusal about no field is said above the button.
+  void _onRefused(AuthenticationCubit cubit, String message) {
+    final refused = cubit.registerFieldErrors.keys.toSet();
+    final step1 = refused.any(
+      (key) => key == 'invite_code' || nlRegisterStep1Keys.contains(key),
+    );
+    final drawn = {
+      'invite_code',
+      ...nlRegisterStep1Keys,
+      for (final field in cubit.visibleRegistrationFields()) field.key,
+    };
+    setState(() {
+      _error = refused.isNotEmpty && refused.every(drawn.contains)
+          ? null
+          : message;
+      if (step1) _step = 1;
+    });
+    final form = step1 ? _step1Key : cubit.registerFormKey;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      form.currentState?.validate();
+      final fields = form.currentContext;
+      if (fields != null && refused.isNotEmpty) showFirstFormError(fields);
+    });
   }
 
   void _back() => setState(() => _step = 1);
 
   @override
   Widget build(BuildContext context) {
+    // The language button is on this page.
+    context.watch<LocalizationBloc>();
     return NewLookTheme(
       child: PopScope(
         canPop: _step == 1,
@@ -108,7 +168,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: BlocConsumer<AuthenticationCubit, AuthenticationState>(
           listener: (context, state) {
             state.maybeWhen(
+              loading: () => setState(() => _error = null),
+              initial: () => _pending = null,
               loaded: (doctorData, isSignInSuccess, isRegisterSuccess) {
+                final provider = _pending;
+                if (provider != null) {
+                  unawaited(NLLastUsedStore.write(provider));
+                }
                 Navigator.of(
                   context,
                 ).pushReplacementNamed(AppRoutes.home, arguments: 0);
@@ -118,13 +184,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 }
               },
               error: (message) {
-                // The invitation code is on the first step.
-                final cubit = AuthenticationCubit.get(context);
-                if (cubit.registerFieldErrors['invite_code'] != null) {
-                  setState(() => _step = 1);
-                  _step1Key.currentState?.validate();
+                final provider = _pending;
+                if (provider == null) {
+                  _onRefused(AuthenticationCubit.get(context), message);
+                  return;
                 }
-                customSnackBar(message: context.tr(message), context: context);
+                setState(() {
+                  _pending = null;
+                  _failed = provider;
+                  _socialError = message;
+                });
               },
               orElse: () => null,
             );
@@ -174,6 +243,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     step1Key: _step1Key,
                     step1Tried: _step1Tried,
                     loading: loading,
+                    error: _error,
+                    lastUsed: _lastUsed,
+                    failed: _failed,
+                    socialError: _socialError,
+                    onSocialStart: (provider) => setState(() {
+                      _pending = provider;
+                      _socialError = null;
+                    }),
                     onNext: _next,
                     onBack: _back,
                   ),
@@ -193,6 +270,11 @@ class _RegisterForm extends StatelessWidget {
     required this.step1Key,
     required this.step1Tried,
     required this.loading,
+    required this.error,
+    required this.lastUsed,
+    required this.failed,
+    required this.socialError,
+    required this.onSocialStart,
     required this.onNext,
     required this.onBack,
   });
@@ -201,6 +283,11 @@ class _RegisterForm extends StatelessWidget {
   final GlobalKey<FormState> step1Key;
   final bool step1Tried;
   final bool loading;
+  final String? error;
+  final NLSocialProvider? lastUsed;
+  final NLSocialProvider? failed;
+  final String? socialError;
+  final ValueChanged<NLSocialProvider> onSocialStart;
   final VoidCallback onNext;
   final VoidCallback onBack;
 
@@ -211,25 +298,56 @@ class _RegisterForm extends StatelessWidget {
     final type = context.nlType;
     final width = MediaQuery.sizeOf(context).width;
 
+    // Also above the loading ring and the error, so the way back to sign in
+    // is always there.
+    final tabs = NLTabs(
+      labels: [
+        context.tr(AppStrings.nlSignInTab),
+        context.tr(AppStrings.nlCreateAccountTab),
+      ],
+      selected: 1,
+      height: width >= Breakpoints.medium && width < Breakpoints.expanded
+          ? 56
+          : 52,
+      onSelect: (index) {
+        if (index == 0) {
+          Navigator.of(context).pushReplacementNamed(AppRoutes.signIn);
+        }
+      },
+    );
+
     if (cubit.registrationFormLoading && !cubit.hasDynamicRegistrationForm) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Center(
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: c.text),
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tabs,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
+            child: Center(
+              child: SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: c.text,
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       );
     }
 
     if (cubit.registrationFormFailed && !cubit.hasDynamicRegistrationForm) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
+        padding: const EdgeInsets.only(bottom: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            tabs,
+            const SizedBox(height: 24),
             NLNotice(
               kind: NLNoticeKind.danger,
               text: context.tr(AppStrings.somethingWentWrong),
@@ -237,6 +355,7 @@ class _RegisterForm extends StatelessWidget {
             const SizedBox(height: 16),
             NLSecondaryButton(
               label: context.tr(AppStrings.tryAgain),
+              icon: Icons.refresh_rounded,
               onPressed: () => cubit.loadRegistrationForm(forceNetwork: true),
             ),
           ],
@@ -254,23 +373,19 @@ class _RegisterForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            NLTabs(
-              labels: [
-                context.tr(AppStrings.nlSignInTab),
-                context.tr(AppStrings.nlCreateAccountTab),
-              ],
-              selected: 1,
-              height:
-                  width >= Breakpoints.medium && width < Breakpoints.expanded
-                  ? 56
-                  : 52,
-              onSelect: (index) {
-                if (index == 0) {
-                  Navigator.of(context).pushReplacementNamed(AppRoutes.signIn);
-                }
-              },
-            ),
+            tabs,
             const SizedBox(height: 22),
+            NLSocialButtons(
+              isDark: c.isDark,
+              enabled: !loading && !cubit.isCheckingEmail,
+              lastUsed: lastUsed,
+              onStart: onSocialStart,
+              failed: failed,
+              error: socialError,
+            ),
+            const SizedBox(height: 18),
+            NLOrDivider(label: context.tr(AppStrings.or)),
+            const SizedBox(height: 18),
             NLStepIndicator(
               key: const ValueKey('nl-step-1'),
               step: 1,
@@ -280,11 +395,13 @@ class _RegisterForm extends StatelessWidget {
             const SizedBox(height: 18),
             const NLOfflineLine(),
             NLRegisterStep1(cubit: cubit),
-            const SizedBox(height: 22),
+            const SizedBox(height: 4),
             NLPrimaryButton(
               key: const ValueKey('nl-register-next'),
               label: context.tr(AppStrings.nlNext),
               arrow: true,
+              keepLine: true,
+              loading: cubit.isCheckingEmail,
               missing: nlRegisterMissing(context, cubit, step1: true),
               onPressed: onNext,
             ),
@@ -324,7 +441,7 @@ class _RegisterForm extends StatelessWidget {
           const SizedBox(height: 18),
           const NLOfflineLine(),
           NLRegisterStep2(cubit: cubit),
-          const SizedBox(height: 20),
+          const SizedBox(height: 8),
           NLCheckbox(
             key: const ValueKey('nl-register-privacy'),
             value: cubit.isConfirmationChecked,
@@ -359,10 +476,18 @@ class _RegisterForm extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          if (error case final message? when message.isNotEmpty)
+            NLFieldMessage(
+              key: const ValueKey('nl-register-error'),
+              text: context.tr(message),
+              icon: Icons.warning_amber_rounded,
+            ),
+          const SizedBox(height: 12),
           NLPrimaryButton(
             key: const ValueKey('nl-register-button'),
             label: context.tr(AppStrings.nlCreateAccountButton),
+            icon: Icons.person_add_alt_1_rounded,
+            keepLine: true,
             loading: loading,
             loadingLabel: context.tr(AppStrings.nlCreatingAccount),
             missing: [

@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/open_website.dart';
+import 'package:egy_akin/features/authentication/presentation/widgets/new_look/nl_auth_parts.dart';
 
 import '../../../../exports.dart';
 
@@ -64,6 +65,8 @@ class _NLOnboardingViewState extends State<NLOnboardingView> {
 
   @override
   Widget build(BuildContext context) {
+    // The language button is on this page.
+    context.watch<LocalizationBloc>();
     return NewLookTheme(
       child: Builder(
         builder: (context) {
@@ -195,13 +198,14 @@ class _Slide {
       key: const ValueKey('nl-onboarding-create'),
       label: context.tr(AppStrings.nlCreateAnAccount),
       onPressed: onCreateAccount,
-      arrow: false,
+      icon: Icons.person_add_alt_1_rounded,
     ),
     const SizedBox(height: 12),
     NLSecondaryButton(
       key: const ValueKey('nl-onboarding-signin'),
       label: context.tr(AppStrings.nlHaveAccountSignIn),
       onPressed: onSignIn,
+      icon: Icons.login_rounded,
     ),
   ];
 }
@@ -235,6 +239,8 @@ class _PhoneSlide extends StatelessWidget {
                     children: [
                       const NLBrandMark(logoSize: 28, fontSize: 15),
                       const Spacer(),
+                      const NLLanguageSwitch(),
+                      if (!slide.isLast) const SizedBox(width: 12),
                       if (!slide.isLast)
                         slide.skipLink(context, color: c.panelText),
                     ],
@@ -367,11 +373,14 @@ class _SplitSlide extends StatelessWidget {
                           mono: false,
                         ),
                         const Spacer(),
-                        if (kIsWeb)
+                        const NLLanguageSwitch(),
+                        if (kIsWeb) ...[
+                          const SizedBox(width: 10),
                           NLPanelPill(
                             label: 'egyakin.com',
                             onTap: () => _openWebsite(context),
                           ),
+                        ],
                       ],
                     ),
                     Expanded(
