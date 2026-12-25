@@ -8,6 +8,8 @@
         "unit_choices": [],
         "ref_min": null,
         "ref_max": null,
+        "warn_min": null,
+        "warn_max": null,
         "points": [],
         "empty": true,
         "chart_url": "https://api.egyakin.com/api/v4/charts/45/ckd_cystatin_c.svg?expires=1767225600&signature=9b1c…",

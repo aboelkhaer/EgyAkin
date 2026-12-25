@@ -5,6 +5,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart' hide Center;
 import 'package:egy_akin/features/all_doctors_patients/domain/patient_filter_text.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
+import 'package:egy_akin/features/v4_form/domain/reading_moment.dart';
 import 'package:egy_akin/features/v4_labs/domain/lab_table.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_view.dart';
@@ -219,8 +220,9 @@ void main() {
       expect(scr.unitChoices, ['mg/dL', 'µmol/L']);
       expect(t.rows.last.extra, isTrue);
       expect(t.dates, hasLength(3));
-      expect(t.dates.first!.isAfter(t.dates.last!), isTrue);
-      expect(t.cell(scr, t.dates.first).single.originalUnit, 'µmol/L');
+      // The oldest first, as the chart reads.
+      expect(t.dates.first!.isBefore(t.dates.last!), isTrue);
+      expect(t.cell(scr, t.dates.last).single.originalUnit, 'µmol/L');
       expect(t.hasNoDate, isFalse);
       expect(t.extraQuestionId, isNull);
       expect(
@@ -355,7 +357,7 @@ void main() {
         row: scr,
         value: ' 176.8 ',
         unit: 'µmol/L',
-        date: DateTime(2026, 12, 2),
+        at: ReadingMoment.today().onDay(DateTime(2026, 12, 2)),
       );
       expect(api.posted.last, {
         'question_id': '71',
@@ -370,10 +372,12 @@ void main() {
         name: 'Cyclosporin',
         unit: 'ng/mL',
         value: '120',
-        date: DateTime(2026, 12, 3),
+        at: ReadingMoment.today().onDay(DateTime(2026, 12, 3)),
       );
       expect(api.posted.last['question_id'], '999');
       expect(api.posted.last['typed_name'], 'Cyclosporin');
+      // The table is read again after the sheet has closed.
+      await Future<void>.delayed(Duration.zero);
       expect(
         cubit.state.table.rows.where((r) => r.extra).map((r) => r.name),
         contains('Cyclosporin'),
@@ -390,7 +394,7 @@ void main() {
         name: 'Zinc',
         unit: 'umol/L',
         value: '3.1',
-        date: DateTime(2026, 12, 3),
+        at: ReadingMoment.today().onDay(DateTime(2026, 12, 3)),
       );
       expect(api.posted.last, {
         'value': '3.1',
@@ -415,9 +419,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('µmol/L'));
+      await tester.tap(find.byKey(const ValueKey('unit-add')));
       await tester.pumpAndSettle();
-      await _type(tester, 'add-value', '200');
+      await tester.tap(find.byKey(const ValueKey('unit-option-add-µmol/L')));
+      await tester.pumpAndSettle();
+      await _type(tester, 'smart-number-add', '200');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-save')));
       await tester.pumpAndSettle();
@@ -437,17 +443,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
       await tester.pumpAndSettle();
       final save = find.byKey(const ValueKey('add-save'));
-      final error = find.byKey(const ValueKey('add-value-error'));
+      final error = find.byKey(const ValueKey('smart-number-message-add'));
       expect(error, findsNothing);
-      await _type(tester, 'add-value', '2.1 mg');
+      await _type(tester, 'smart-number-add', '2.1 mg');
       await tester.pumpAndSettle();
       expect(error, findsOneWidget);
       expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
-      await _type(tester, 'add-value', '<0.1');
+      await _type(tester, 'smart-number-add', '<0.1');
       await tester.pumpAndSettle();
       expect(error, findsNothing);
       expect(tester.widget<NLPrimaryButton>(save).onPressed, isNotNull);
-      await _type(tester, 'add-value', '٢٫١');
+      await _type(tester, 'smart-number-add', '٢٫١');
       await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -486,7 +492,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('extra-use-q71')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('extra-name')), findsNothing);
-      await _type(tester, 'add-value', '2');
+      await _type(tester, 'smart-number-add', '2');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-save')));
       await tester.pumpAndSettle();
@@ -511,7 +517,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
       await tester.pumpAndSettle();
-      await _type(tester, 'add-value', '2');
+      await _type(tester, 'smart-number-add', '2');
       await tester.pumpAndSettle();
       final save = find.byKey(const ValueKey('add-save'));
       expect(tester.widget<NLPrimaryButton>(save).onPressed, isNull);
@@ -546,7 +552,7 @@ void main() {
       await tester.pumpAndSettle();
       // Only CKD asks for it: nothing to choose.
       expect(find.byKey(const ValueKey('add-episode-7')), findsNothing);
-      await _type(tester, 'add-value', '60');
+      await _type(tester, 'smart-number-add', '60');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-save')));
       await tester.pumpAndSettle();
@@ -573,7 +579,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('add-lab-q71')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('add-episode-7')), findsNothing);
-      await _type(tester, 'add-value', '2');
+      await _type(tester, 'smart-number-add', '2');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-save')));
       await tester.pumpAndSettle();

@@ -41,6 +41,11 @@ class _Api implements AddPatientApi {
       v4.MyCenters.fromResponse(_c('me-centers.json'));
 
   @override
+  Future<List<v4.PatientListItem>> ownPatients(String name) async => own;
+
+  List<v4.PatientListItem> own = const [];
+
+  @override
   Future<Map<String, List<String>>> registrationOptions() async => const {};
 
   @override
@@ -106,7 +111,6 @@ Future<AddPatientV4Cubit> _pump(
     ..setName('Ahmed Ali')
     ..setAge('54')
     ..setGender('male')
-    ..setHospital('MUH')
     ..toggleClassification('aki')
     ..setConsent(ConsentMethod.written);
   await tester.pumpAndSettle();
@@ -130,15 +134,18 @@ void main() {
   });
   tearDown(() => sl.reset());
 
-  testWidgets('the new file opens and the hospital is remembered', (
+  testWidgets('the new file opens and its center is remembered', (
     tester,
   ) async {
     final opened = <String>[];
-    await _pump(tester, _Api(), opened);
+    final cubit = await _pump(tester, _Api(), opened);
     await _create(tester);
     expect(tester.takeException(), isNull);
     expect(opened, ['45']);
-    expect(prefs.getKeys().map(prefs.get).join(), contains('MUH'));
+    expect(
+      prefs.getKeys().map(prefs.get).join(),
+      contains('"center":"${cubit.state.centerId}"'),
+    );
   });
 
   testWidgets('a file an earlier try had made opens, and the doctor is told', (

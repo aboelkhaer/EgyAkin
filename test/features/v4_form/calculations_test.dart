@@ -6,6 +6,8 @@ import 'package:egy_akin/features/v4_form/presentation/widgets/computed_field.da
 import 'package:egy_akin/features/v4_patient_file/presentation/widgets/calculations_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../own_order.dart';
+
 /// P4-L4 computed blocks as the server builds them (track A, 19 Dec).
 Map<String, dynamic> _block({
   String status = 'ok',
@@ -320,7 +322,10 @@ void main() {
         find.byKey(const ValueKey('computed-details-605')),
         findsOneWidget,
       );
-      expect(find.text('Peak creatinine: 2.3 · 3 Dec 2026'), findsOneWidget);
+      expect(
+        findDated('Peak creatinine: 2.3 · 3 Dec 2026'),
+        findsOneWidget,
+      );
       expect(find.text('Baseline from: Lowest in episode'), findsOneWidget);
       expect(find.textContaining('Dialysis (KRT)'), findsNothing);
 
@@ -374,7 +379,7 @@ void main() {
       );
       expect(find.text('KFRE'), findsOneWidget);
       expect(find.text('12.4 %'), findsOneWidget);
-      expect(find.text('2-year risk: 3.1%'), findsOneWidget);
+      expect(findDated('2-year risk: 3.1%'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('computed-go-crcl_cg-12')));
       expect(went?.code, 'weight');
       await tester.tap(find.text('Calculators'));

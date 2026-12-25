@@ -638,7 +638,7 @@ void main() {
     expect(report.reads, 3);
   }, variant: desktopWidths);
 
-  testWidgets('Labs & trends tab only with features.lab_trends', (
+  testWidgets('Labs & trends is there with and without a chart yet', (
     tester,
   ) async {
     Future<void> pump(bool on) async {
@@ -656,8 +656,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // Without readings it is where the first one is added.
     await pump(false);
-    expect(find.text('Labs & trends'), findsNothing);
+    expect(find.text('Labs & trends'), findsWidgets);
 
     await pump(true);
     await tester.tap(find.text('Labs & trends').first);

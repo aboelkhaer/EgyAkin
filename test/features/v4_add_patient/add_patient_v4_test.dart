@@ -134,9 +134,13 @@ class _Api implements AddPatientApi {
 
   /// Section 1's select options (`GET questions/1`); null fails the call.
   Map<String, List<String>>? options = const {
-    '2': ['MUH', 'Specialized Medical Hospital', 'Others'],
     '168': ['Nephrology Unit-SMH', 'Critical Unit', 'Others'],
   };
+
+  @override
+  Future<List<v4.PatientListItem>> ownPatients(String name) async => own;
+
+  List<v4.PatientListItem> own = const [];
 
   @override
   Future<Map<String, List<String>>> registrationOptions() async =>
@@ -191,7 +195,7 @@ class _Api implements AddPatientApi {
 AddPatientV4Cubit _cubit(_Api api, {List<String>? events}) => AddPatientV4Cubit(
   api,
   debounce: Duration.zero,
-  remembered: const {'hospital': 'Mansoura University Hospital'},
+  remembered: const {'department': 'Renal ICU'},
   track: (e, p) => events?.add('$e $p'),
 );
 
@@ -476,7 +480,7 @@ void main() {
         'name': 'Ahmed Ali',
         'age': 12,
         'gender': 'male',
-        'hospital': 'Mansoura University Hospital',
+        'department': 'Renal ICU',
         'center_id': '18',
         'classifications': [
           {'classification_key': 'aki'},
@@ -733,43 +737,91 @@ void main() {
       await c.close();
     });
 
-    test('hospital and department are picked from their options', () async {
+    test('the department is picked from its options', () async {
       final api = _Api();
       final c = _cubit(api);
       await c.load();
-      expect(c.state.hospitalOptions, [
-        'MUH',
-        'Specialized Medical Hospital',
-        'Others',
-      ]);
       expect(c.state.departmentOptions.first, 'Nephrology Unit-SMH');
-      // The remembered hospital is not in the list: shown under Others.
-      expect(c.state.hospitalOther, isTrue);
-      expect(c.state.hospital, 'Mansoura University Hospital');
+      // The remembered one is not in the list: shown under Others.
+      expect(c.state.departmentOther, isTrue);
+      expect(c.state.department, 'Renal ICU');
 
-      c
-        ..pickHospital('MUH')
-        ..pickDepartment('Critical Unit');
-      expect(c.state.hospitalOther, isFalse);
-      expect(c.requestBody['hospital'], 'MUH');
+      c.pickDepartment('Critical Unit');
+      expect(c.state.departmentOther, isFalse);
       expect(c.requestBody['department'], 'Critical Unit');
+      // The hospital is the case's center: the server writes it.
+      expect(c.requestBody.containsKey('hospital'), isFalse);
 
       c
         ..pickDepartment('Others')
-        ..setDepartment('Renal ICU');
+        ..setDepartment('PICU');
       expect(c.state.departmentOther, isTrue);
-      expect(c.requestBody['department'], 'Renal ICU');
+      expect(c.requestBody['department'], 'PICU');
       await c.close();
     });
 
-    test('options fail to load: hospital stays a text field', () async {
-      final api = _Api()..options = null;
+    test('options fail to load: the department stays a text field', () async {
+      final c = _cubit(_Api()..options = null);
+      await c.load();
+      expect(c.state.departmentOptions, isEmpty);
+      expect(c.state.departmentOther, isFalse);
+      c.setDepartment('Any unit');
+      expect(c.requestBody['department'], 'Any unit');
+      await c.close();
+    });
+
+    test('a date of birth gives the age, and is sent with it', () async {
+      final now = DateTime.now();
+      final c = _cubit(_Api())..setBorn(DateTime(now.year - 40, 1, 1));
+      expect(c.state.age, '40');
+      expect(c.state.ageInMonths, isFalse);
+      expect(c.requestBody['date_of_birth'], '${now.year - 40}-01-01');
+      // A typed age stands for itself.
+      c.setAge('41');
+      expect(c.requestBody.containsKey('date_of_birth'), isFalse);
+      await c.close();
+    });
+
+    test('under two years the age is in months', () async {
+      final c = _cubit(_Api())
+        ..setAgeInMonths(true)
+        ..setAge('٧');
+      expect(c.state.ageYears, 0);
+      expect(c.state.isUnderOne, isTrue);
+      expect(c.state.isMinor, isTrue);
+      c.setAge('18');
+      expect(c.state.ageYears, 1);
+      expect(c.state.isUnderOne, isFalse);
+      c.setAge('24');
+      expect(c.state.ageWrong, isTrue);
+      c
+        ..setAgeInMonths(false)
+        ..setAge('121');
+      expect(c.state.ageWrong, isTrue);
+      await c.close();
+    });
+
+    test('without an ID the doctor is asked about their own patient of the '
+        'same name and age', () async {
+      final api = _Api()
+        ..own = const [
+          v4.PatientListItem(id: '9', isOwner: true, name: 'احمد علي', age: 55),
+        ];
       final c = _cubit(api);
       await c.load();
-      expect(c.state.hospitalOptions, isEmpty);
-      expect(c.state.hospitalOther, isFalse);
-      c.setHospital('Any hospital');
-      expect(c.requestBody['hospital'], 'Any hospital');
+      c.setNoId(true);
+      _fillIdentity(c);
+      c
+        ..setName('أحمد  على')
+        ..toggleClassification('aki')
+        ..setConsent(ConsentMethod.verbal);
+      await c.create();
+      expect(c.state.sameName?.id, '9');
+      expect(api.created, isNull);
+
+      await c.create(another: true);
+      expect(api.created, isNotNull);
+      expect(c.state.createdId, isNotNull);
       await c.close();
     });
 
@@ -1031,19 +1083,22 @@ void main() {
       expect(tester.takeException(), isNull);
     }, variant: looks);
 
-    testWidgets('hospital and department are pick lists', (tester) async {
+    testWidgets('the department is a pick list; the hospital is not asked', (tester) async {
       final api = _Api();
       final (cubit, _, _) = await pump(tester, api);
       expect(
         find.byKey(const ValueKey('option-picker-add-hospital')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.byKey(const ValueKey('option-picker-add-department')),
         findsOneWidget,
       );
       // Remembered name outside the list: Others with the name typed.
-      expect(find.byKey(const ValueKey('add-hospital-other')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('add-department-other')),
+        findsOneWidget,
+      );
       await tap(tester, 'option-picker-add-department');
       await tap(tester, 'picker-option-add-department-Critical Unit');
       expect(cubit.state.department, 'Critical Unit');
@@ -1202,7 +1257,7 @@ void main() {
       expect(find.byKey(const ValueKey('id-number-message')), findsNothing);
       await tester.enterText(id, '9' * 14);
       await tester.pumpAndSettle();
-      expect(find.text('This national ID is not valid.'), findsOneWidget);
+      expect(find.text("This ID isn't right. Check the birth date digits."), findsOneWidget);
       await type(tester, 'find-id-eg_national_id', _id);
       await tap(tester, 'find-new');
       expect(fresh, ['eg_national_id:$_id']);
@@ -1230,11 +1285,11 @@ void main() {
       final create = tester.getRect(find.byKey(const ValueKey('add-create')));
       final back = tester.getRect(find.byKey(const ValueKey('nl-page-back')));
       expect((create.center.dy - back.center.dy).abs(), lessThan(8));
-      // Name and phone side by side.
+      // Name and sex side by side.
       final name = tester.getRect(find.byKey(const ValueKey('add-name')));
-      final phone = tester.getRect(find.byKey(const ValueKey('add-phone')));
-      expect((name.top - phone.top).abs(), lessThan(1));
-      expect(name.width, closeTo(phone.width, 1));
+      final sex = tester.getRect(find.byKey(const ValueKey('add-gender')));
+      expect(sex.top, inInclusiveRange(name.top, name.bottom));
+      expect(name.width, closeTo(sex.width, 1));
       // A step turns into a tick once it is complete.
       expect(
         find.descendant(

@@ -7,19 +7,21 @@ void main() {
     test('per doctor, only empty questions, only remembered ids', () async {
       SharedPreferences.setMockInitialValues({});
       final store = RememberedAnswers(await SharedPreferences.getInstance());
-      await store.remember('5', {'2': 'Kasr Al Ainy', '168': 'ICU', '9': 'x'});
+      await store.remember('5', {'center': '18', '168': 'ICU', '9': 'x'});
 
-      expect(store.read('5'), {'2': 'Kasr Al Ainy', '168': 'ICU'});
+      expect(store.read('5'), {'center': '18', '168': 'ICU'});
       expect(store.read('6'), isEmpty);
-      expect(store.prefillsFor('5', {'2': 'Ain Shams'}), {'168': 'ICU'});
+      // The center is no question of the form.
+      expect(store.prefillsFor('5', {}), {'168': 'ICU'});
+      expect(store.prefillsFor('5', {'168': 'PICU'}), isEmpty);
     });
 
     test('an empty answer does not erase the remembered one', () async {
       SharedPreferences.setMockInitialValues({});
       final store = RememberedAnswers(await SharedPreferences.getInstance());
-      await store.remember('5', {'2': 'Kasr Al Ainy'});
-      await store.remember('5', {'2': ''});
-      expect(store.read('5'), {'2': 'Kasr Al Ainy'});
+      await store.remember('5', {'168': 'ICU'});
+      await store.remember('5', {'168': ''});
+      expect(store.read('5'), {'168': 'ICU'});
     });
   });
 }

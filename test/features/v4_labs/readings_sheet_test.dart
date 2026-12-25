@@ -240,7 +240,7 @@ void main() {
       '1': {'value': '180.5', 'unit': 'µmol/L'},
     });
     expect(changes(), 1);
-    expect(find.text('This value is unusual.'), findsOneWidget);
+    expect(find.text('Saved. This value is unusual.'), findsOneWidget);
     expect(_key('reading-save'), findsNothing);
   }, variant: desktopWidths);
 
@@ -256,28 +256,19 @@ void main() {
 
     server.patched.clear();
     await _tap(tester, 'reading-edit-1');
-    await tester.tap(
-      find.descendant(
-        of: find.byWidgetPredicate(
-          (w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('reading-new-date'),
-        ),
-        matching: find.byType(EditableText),
-      ),
-      warnIfMissed: false,
-    );
-    await tester.pumpAndSettle();
+    await _tap(tester, 'reading-date');
     await tester.tap(find.text('15'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await _tap(tester, 'reading-save');
     final sent = server.patched['1']!;
     expect(sent.keys, ['observed_at']);
+    // The time of day stays.
     final local = DateTime.utc(2026, 11, 28, 6).toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
     expect(
-      DateTime.parse('${sent['observed_at']}'),
-      DateTime(2026, 11, 15, local.hour, local.minute),
+      sent['observed_at'],
+      '2026-11-15T${two(local.hour)}:${two(local.minute)}:00',
     );
   }, variant: desktopWidths);
 

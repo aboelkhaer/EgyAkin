@@ -94,7 +94,9 @@
         ],
         "consent": {
             "status": "given",
-            "method": "verbal"
+            "method": "verbal",
+            "file_url": null,
+            "file_date": null
         },
         "studies": [],
         "follow_up": {

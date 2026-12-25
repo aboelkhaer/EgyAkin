@@ -57,7 +57,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '15');
     await tester.pump();
     expect(
-      find.text('Unlikely value. Check it before saving.'),
+      find.text('Unusual value. Please check it.'),
       findsOneWidget,
     );
     await tester.enterText(find.byType(TextField), '900');

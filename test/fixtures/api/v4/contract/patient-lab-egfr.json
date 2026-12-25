@@ -8,6 +8,8 @@
         "unit_choices": [],
         "ref_min": null,
         "ref_max": null,
+        "warn_min": null,
+        "warn_max": null,
         "points": [
             {
                 "value": 52.3,

@@ -9,6 +9,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/form_models.dart';
 import 'package:egy_akin/features/v4_form/domain/form_status.dart';
+import 'package:egy_akin/features/v4_form/domain/reading_moment.dart';
 import 'package:egy_akin/features/v4_form/presentation/data_tab_cubit.dart';
 import 'package:egy_akin/features/v4_form/presentation/section_form.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/v4_question_field.dart';
@@ -573,7 +574,9 @@ void main() {
         '71',
         value: '1256',
         unit: 'µmol/L',
-        at: DateTime(2026, 12, 2, 9, 5),
+        at: ReadingMoment.today()
+            .onDay(DateTime(2026, 12, 2))
+            .atTime('09:05'),
       );
       expect(server.readings.single, {
         'question_id': '71',

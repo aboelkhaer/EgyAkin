@@ -11,6 +11,8 @@
         ],
         "ref_min": 135.0,
         "ref_max": 145.0,
+        "warn_min": null,
+        "warn_max": null,
         "points": [
             {
                 "value": 131.0,

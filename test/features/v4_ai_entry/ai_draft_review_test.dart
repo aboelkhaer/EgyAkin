@@ -12,6 +12,8 @@ import 'package:egy_akin/features/v4_ai_entry/presentation/ai_draft_review_page.
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../own_order.dart';
+
 Map<String, dynamic> _fixture() =>
     jsonDecode(File('test/fixtures/api/v4/ai-draft.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -683,7 +685,7 @@ void main() {
         body: BlocProvider.value(value: cubit, child: const AiDraftReviewView()),
       ),
     );
-    expect(find.text('Stopped on 2 Nov 2026'), findsOneWidget);
+    expect(findDated('Stopped on 2 Nov 2026'), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-med-stopped-b')), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-med-stopped-c')), findsNothing);
     await cubit.close();
@@ -874,7 +876,7 @@ void main() {
     expect(find.byKey(const ValueKey('ai-flag-71.1-undated')), findsNothing);
 
     final offer = find.byKey(const ValueKey('ai-suggest-71.1'));
-    expect(find.text('Use 2 Dec 2026'), findsOneWidget);
+    expect(findDated('Use 2 Dec 2026'), findsOneWidget);
     await tester.ensureVisible(offer);
     await tester.tap(offer);
     await tester.pump();

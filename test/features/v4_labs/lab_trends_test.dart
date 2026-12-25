@@ -11,6 +11,8 @@ import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../own_order.dart';
+
 Map<String, dynamic> _creatinine({bool empty = false}) => {
   'value': true,
   'data': {
@@ -445,7 +447,7 @@ void main() {
         find.byKey(const ValueKey('lab-chart-creatinine')),
         findsOneWidget,
       );
-      expect(find.text('Normal 0.6–1.2'), findsOneWidget);
+      expect(findDated('Normal 0.6–1.2'), findsOneWidget);
       expect(find.text('AKI stage 2'), findsOneWidget);
       // Newest first, out of range with an arrow and the range.
       expect(
@@ -479,7 +481,7 @@ void main() {
       expect(find.byKey(const ValueKey('lab-chart-egfr')), findsOneWidget);
       expect(find.byKey(const ValueKey('lab-slope')), findsOneWidget);
       expect(find.textContaining('-6 mL/min'), findsOneWidget);
-      expect(find.text('Normal ≥ 90'), findsOneWidget);
+      expect(findDated('Normal ≥ 90'), findsOneWidget);
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       expect(api.calls.last, 'series egfr all');

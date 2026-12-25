@@ -67,6 +67,9 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), '12345678901234');
     await tester.pump();
-    expect(find.text('This national ID is not valid.'), findsOneWidget);
+    expect(
+      find.text("This ID isn't right. Check the birth date digits."),
+      findsOneWidget,
+    );
   }, variant: desktopWidths);
 }
