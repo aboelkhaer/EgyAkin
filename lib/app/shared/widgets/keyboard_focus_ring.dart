@@ -11,6 +11,11 @@ class KeyboardFocusRing extends StatefulWidget {
 
   final Widget child;
 
+  static _KeyboardFocusRingState? _shown;
+
+  /// For a key other than Tab or the arrows that moved to a control.
+  static void show() => _shown?._show();
+
   @override
   State<KeyboardFocusRing> createState() => _KeyboardFocusRingState();
 }
@@ -31,12 +36,14 @@ class _KeyboardFocusRingState extends State<KeyboardFocusRing> {
   @override
   void initState() {
     super.initState();
+    KeyboardFocusRing._shown = this;
     HardwareKeyboard.instance.addHandler(_onKey);
     FocusManager.instance.addListener(_measureSoon);
   }
 
   @override
   void dispose() {
+    if (KeyboardFocusRing._shown == this) KeyboardFocusRing._shown = null;
     HardwareKeyboard.instance.removeHandler(_onKey);
     FocusManager.instance.removeListener(_measureSoon);
     _ring.dispose();
@@ -45,10 +52,14 @@ class _KeyboardFocusRingState extends State<KeyboardFocusRing> {
 
   bool _onKey(KeyEvent event) {
     if (event is! KeyUpEvent && _keys.contains(event.logicalKey)) {
-      _byKeyboard = true;
-      _measureSoon();
+      _show();
     }
     return false;
+  }
+
+  void _show() {
+    _byKeyboard = true;
+    _measureSoon();
   }
 
   void _hide() {

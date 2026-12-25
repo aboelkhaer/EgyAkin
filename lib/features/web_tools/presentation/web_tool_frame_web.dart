@@ -11,7 +11,8 @@ import 'web_tool_frame.dart' show WebToolHistory;
 ///
 /// The page and the app share an origin, so the iframe follows `egyakin://`
 /// links by posting `{"egyakin_link": "egyakin://..."}` to the parent; an
-/// expired code is reported the same way (`{"egyakin_tool": "expired"}`).
+/// expired code is reported the same way (`{"egyakin_tool": "expired"}`), and
+/// so is Escape pressed on a page with nothing open (`"back"`).
 Widget buildWebToolFrame({
   required String url,
   required bool isDark,
@@ -129,6 +130,12 @@ class _WebToolIframeState extends State<_WebToolIframe> {
       if (uri != null && uri.scheme == 'egyakin') widget.onAppLink(uri);
     }
     if (data['egyakin_tool'] == 'expired') widget.onCodeExpired();
+    // Escape inside the page, which the app itself does not hear.
+    if (data['egyakin_tool'] == 'back' &&
+        mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      Navigator.of(context).maybePop();
+    }
   }
 
   @override

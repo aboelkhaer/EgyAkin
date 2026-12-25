@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/app_keys.dart';
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
@@ -97,34 +98,38 @@ class NLPrimaryButton extends StatelessWidget {
       ],
     );
 
-    final button = Semantics(
-      button: true,
-      enabled: enabled || help != null,
-      label: text,
-      excludeSemantics: true,
-      child: SizedBox(
-        height: height,
-        width: expand ? double.infinity : null,
-        child: AnimatedOpacity(
-          duration: NewLookMetrics.tap,
-          opacity: loading ? .85 : 1,
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-            clipBehavior: Clip.antiAlias,
-            child: Ink(
-              // Wine black shaded towards the brand red.
-              decoration: off
-                  ? BoxDecoration(color: c.segmentTrack)
-                  : destructive
-                  ? BoxDecoration(color: c.destructive)
-                  : BoxDecoration(gradient: c.primaryGradient),
-              child: InkWell(
-                onTap: enabled ? onPressed : help,
-                child: Padding(
-                  // A full-width button has its space already.
-                  padding: EdgeInsets.symmetric(horizontal: expand ? 12 : 28),
-                  child: Center(child: content),
+    final button = MainAction(
+      onPressed: enabled ? onPressed : null,
+      destructive: destructive,
+      child: Semantics(
+        button: true,
+        enabled: enabled || help != null,
+        label: text,
+        excludeSemantics: true,
+        child: SizedBox(
+          height: height,
+          width: expand ? double.infinity : null,
+          child: AnimatedOpacity(
+            duration: NewLookMetrics.tap,
+            opacity: loading ? .85 : 1,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+              clipBehavior: Clip.antiAlias,
+              child: Ink(
+                // Wine black shaded towards the brand red.
+                decoration: off
+                    ? BoxDecoration(color: c.segmentTrack)
+                    : destructive
+                    ? BoxDecoration(color: c.destructive)
+                    : BoxDecoration(gradient: c.primaryGradient),
+                child: InkWell(
+                  onTap: enabled ? onPressed : help,
+                  child: Padding(
+                    // A full-width button has its space already.
+                    padding: EdgeInsets.symmetric(horizontal: expand ? 12 : 28),
+                    child: Center(child: content),
+                  ),
                 ),
               ),
             ),
@@ -265,7 +270,11 @@ class NLSecondaryButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                Flexible(child: shrink ? FittedBox(fit: BoxFit.scaleDown, child: words) : words),
+                Flexible(
+                  child: shrink
+                      ? FittedBox(fit: BoxFit.scaleDown, child: words)
+                      : words,
+                ),
               ],
             ),
           ),
@@ -376,8 +385,10 @@ class NLLink extends StatelessWidget {
 /// `ButtonStyle.backgroundBuilder` that paints [gradient] behind an enabled
 /// button, so Material buttons get the wine gradient of [NLPrimaryButton].
 /// Disabled buttons keep their flat disabled colour.
-ButtonLayerBuilder nlGradientBackground(Gradient gradient,
-    {double radius = 10}) {
+ButtonLayerBuilder nlGradientBackground(
+  Gradient gradient, {
+  double radius = 10,
+}) {
   return (context, states, child) {
     if (states.contains(WidgetState.disabled)) {
       return child ?? const SizedBox.shrink();

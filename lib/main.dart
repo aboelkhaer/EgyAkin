@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/app_keys.dart';
 import 'package:egy_akin/app/routes/web_page_title.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/app/responsive/desktop_app_shell.dart';
@@ -403,7 +404,10 @@ class _MyAppState extends State<MyApp> {
                         child: KeyboardDismisser(
                           child: KeyboardFocusRing(
                             child: WebShellTheme(
-                              child: DesktopAppShell(child: child!),
+                              child: AppKeys(
+                                navigatorKey: navigatorKey,
+                                child: DesktopAppShell(child: child!),
+                              ),
                             ),
                           ),
                         ),

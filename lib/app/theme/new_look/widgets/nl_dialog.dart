@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/app_keys.dart';
 import 'package:flutter/material.dart';
 
 import '../new_look_theme.dart';
@@ -96,8 +97,9 @@ class NLDialog extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
                 decoration: BoxDecoration(
                   color: c.surface,
-                  borderRadius:
-                      BorderRadius.circular(NewLookMetrics.cardRadius),
+                  borderRadius: BorderRadius.circular(
+                    NewLookMetrics.cardRadius,
+                  ),
                   border: Border.all(color: c.hairline),
                   boxShadow: const [
                     BoxShadow(
@@ -135,15 +137,9 @@ class NLDialog extends StatelessWidget {
                     ),
                     if (message != null && message!.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text(
-                        message!,
-                        style: type.body.copyWith(color: c.muted),
-                      ),
+                      Text(message!, style: type.body.copyWith(color: c.muted)),
                     ],
-                    if (child != null) ...[
-                      const SizedBox(height: 16),
-                      child!,
-                    ],
+                    if (child != null) ...[const SizedBox(height: 16), child!],
                     if (primaryLabel != null) ...[
                       const SizedBox(height: 24),
                       if (primaryLeading != null && !primaryLoading)
@@ -227,56 +223,60 @@ class _LeadingPrimary extends StatelessWidget {
     final type = context.nlType;
     final off = onPressed == null && !loading;
     final ink = off ? c.muted : c.onPrimary;
-    return Semantics(
-      button: true,
-      enabled: onPressed != null && !loading,
-      label: label,
-      excludeSemantics: true,
-      child: SizedBox(
-        height: 50,
-        width: double.infinity,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(NewLookMetrics.radius),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: off
-                  ? c.segmentTrack
-                  : destructive
-                  ? c.destructive
-                  : null,
-              gradient: off || destructive ? null : c.primaryGradient,
-            ),
-            child: InkWell(
-            onTap: loading ? null : onPressed,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (loading)
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.6,
-                      color: c.onPrimary,
-                      backgroundColor: c.onPrimary.withValues(alpha: .25),
+    return MainAction(
+      onPressed: loading ? null : onPressed,
+      destructive: destructive,
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null && !loading,
+        label: label,
+        excludeSemantics: true,
+        child: SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: BoxDecoration(
+                color: off
+                    ? c.segmentTrack
+                    : destructive
+                    ? c.destructive
+                    : null,
+                gradient: off || destructive ? null : c.primaryGradient,
+              ),
+              child: InkWell(
+                onTap: loading ? null : onPressed,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (loading)
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.6,
+                          color: c.onPrimary,
+                          backgroundColor: c.onPrimary.withValues(alpha: .25),
+                        ),
+                      )
+                    else
+                      Icon(icon, size: 20, color: ink),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.button.copyWith(color: ink),
+                      ),
                     ),
-                  )
-                else
-                  Icon(icon, size: 20, color: ink),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.button.copyWith(color: ink),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
           ),
         ),
       ),

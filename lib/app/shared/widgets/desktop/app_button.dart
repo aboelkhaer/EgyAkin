@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/app_keys.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:flutter/material.dart';
@@ -148,7 +149,16 @@ class AppButton extends StatelessWidget {
         ],
       ),
     );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    final sized = expand
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
+    final danger = variant == AppButtonVariant.danger;
+    if (!danger && variant != AppButtonVariant.primary) return sized;
+    return MainAction(
+      onPressed: _enabled ? onPressed : null,
+      destructive: danger,
+      child: sized,
+    );
   }
 }
 

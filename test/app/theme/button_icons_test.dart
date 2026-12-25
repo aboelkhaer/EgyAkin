@@ -40,6 +40,10 @@ void main() {
       'register_screen.dart',
       'nl_auth_parts.dart',
       'nl_auth_shell.dart',
+      // The names of the pages in "Profile › Consultations".
+      'page_trail.dart',
+      // Looks for buttons, shows none.
+      'app_keys.dart',
       // The dialog itself, for a caller that gives no icon.
       'widgets/nl_dialog.dart',
       'view_poll_widget.dart',

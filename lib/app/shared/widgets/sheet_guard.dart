@@ -144,23 +144,12 @@ class SheetGuardState extends State<SheetGuard> {
     final controller = field.widget.controller;
     if (_before.containsKey(controller) ||
         field.widget.readOnly ||
-        _isSearch(field) ||
+        isSearchField(field) ||
         field.context.findAncestorStateOfType<SheetGuardState>() != this) {
       return;
     }
     _before[controller] = controller.text;
     controller.addListener(_compare);
-  }
-
-  /// Words typed to find something are no loss.
-  static bool _isSearch(EditableTextState field) {
-    if (field.widget.textInputAction == TextInputAction.search) return true;
-    final icon = field.context
-        .findAncestorWidgetOfExactType<InputDecorator>()
-        ?.decoration
-        .prefixIcon;
-    return icon is Icon &&
-        (icon.icon == Icons.search || icon.icon == Icons.search_rounded);
   }
 
   void _compare() {
@@ -280,4 +269,16 @@ class _GuardedSheetRoute<T> extends ModalBottomSheetRoute<T> {
     }
     return super.didPop(result);
   }
+}
+
+/// Whether [field] is for finding something: its words are no loss, and Enter
+/// in it doesn't send a form.
+bool isSearchField(EditableTextState field) {
+  if (field.widget.textInputAction == TextInputAction.search) return true;
+  final icon = field.context
+      .findAncestorWidgetOfExactType<InputDecorator>()
+      ?.decoration
+      .prefixIcon;
+  return icon is Icon &&
+      (icon.icon == Icons.search || icon.icon == Icons.search_rounded);
 }
