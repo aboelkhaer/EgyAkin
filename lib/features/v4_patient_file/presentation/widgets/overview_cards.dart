@@ -101,13 +101,16 @@ class _Row extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (badge == null)
-                      Text(label, style: type.small.copyWith(color: c.text))
+                      NLOwnText(
+                        label,
+                        style: type.small.copyWith(color: c.text),
+                      )
                     else
                       Wrap(
                         spacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(
+                          NLOwnText(
                             label,
                             style: type.small.copyWith(color: c.text),
                           ),
@@ -115,7 +118,7 @@ class _Row extends StatelessWidget {
                         ],
                       ),
                     if (detail != null)
-                      Text(
+                      NLOwnText(
                         detail!,
                         style: type.small.copyWith(
                           fontSize: 12,
@@ -127,9 +130,7 @@ class _Row extends StatelessWidget {
               ),
               if (onTap != null)
                 Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
+                  Icons.chevron_right_rounded,
                   color: c.muted,
                 ),
             ],
@@ -453,6 +454,7 @@ class CareTeamCard extends StatelessWidget {
     required this.overview,
     this.onAddStudy,
     this.onAddConsentPhoto,
+    this.onOpenConsentPhoto,
     this.team,
     this.showStudies = true,
   });
@@ -471,11 +473,16 @@ class CareTeamCard extends StatelessWidget {
   /// Uploads the signed consent photo; null hides it.
   final VoidCallback? onAddConsentPhoto;
 
+  /// Opens the signed form that is saved.
+  final ValueChanged<String>? onOpenConsentPhoto;
+
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final type = context.nlType;
     final o = overview;
+    final consentFile = o.consentFileUrl;
+    final consentDate = o.consentFileDate;
     return OverviewCard(
       key: const ValueKey('overview-care-team'),
       icon: Icons.groups_outlined,
@@ -517,13 +524,31 @@ class CareTeamCard extends StatelessWidget {
                   ? context.tr('Consent given')
                   : context.tr('Consent refused'),
             ),
+          if (consentFile != null && onOpenConsentPhoto != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: NLLink(
+                key: const ValueKey('overview-open-consent'),
+                icon: Icons.description_outlined,
+                label: [
+                  context.tr('Consent photo'),
+                  if (consentDate != null)
+                    context.nlDates().format(consentDate),
+                ].join(' · '),
+                onTap: () => onOpenConsentPhoto!(consentFile),
+              ),
+            ),
           if (onAddConsentPhoto != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: NLLink(
                 key: const ValueKey('overview-add-consent'),
                 icon: Icons.add_a_photo_outlined,
-                label: context.tr('Add signed consent photo'),
+                label: context.tr(
+                  consentFile == null
+                      ? 'Add signed consent photo'
+                      : 'Change the consent photo',
+                ),
                 onTap: onAddConsentPhoto!,
               ),
             ),

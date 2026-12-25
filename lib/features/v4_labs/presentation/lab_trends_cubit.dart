@@ -62,7 +62,7 @@ class LabTrendsState {
 }
 
 /// Labs & trends tab (spec 4.10): chips, out-of-range strip, one series
-/// at a time in 1 year or All, and the calculated values.
+/// at a time in 7 days, 30 days, 1 year or All, and the calculated values.
 class LabTrendsCubit extends Cubit<LabTrendsState> {
   LabTrendsCubit(
     this._api,
@@ -131,8 +131,13 @@ class LabTrendsCubit extends Cubit<LabTrendsState> {
     final call = ++_seriesCall;
     emit(state.copyWith(seriesLoading: true, seriesFailed: false));
     try {
-      final series = await _api.series(patientId, code, state.range);
+      final days = state.range.days;
+      final all = await _api.series(patientId, code, state.range);
       if (isClosed || call != _seriesCall) return;
+      final now = DateTime.now();
+      final series = days == null
+          ? all
+          : all.since(DateTime(now.year, now.month, now.day - days));
       emit(state.copyWith(series: series, seriesLoading: false));
     } catch (_) {
       if (isClosed || call != _seriesCall) return;

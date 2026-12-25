@@ -6,7 +6,8 @@ import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart'
     show centersErrorText, showCentersSheet;
 import '../../v4_form/domain/number_normalizer.dart';
-import '../../v4_form/presentation/widgets/smart_number_field.dart';
+import '../../v4_form/domain/reading_moment.dart';
+import '../../v4_form/presentation/widgets/reading_fields.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../domain/lab_table.dart';
@@ -70,7 +71,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
 
   String _value = '';
   String? _unit;
-  DateTime? _date;
+  ReadingMoment? _moment;
 
   LabRow get _lab => widget.lab;
 
@@ -94,7 +95,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         same == null ? out.add(_Reading(o)) : same.rows.add(o);
       }
       out.sort((a, b) {
-        final x = a.shown.observedAt, y = b.shown.observedAt;
+        final x = a.shown.moment, y = b.shown.moment;
         if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
         return y.compareTo(x);
       });
@@ -127,37 +128,12 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     _error = null;
     _value = _typedValue(r.shown);
     _unit = _typedUnit(r.shown);
-    final at = r.shown.observedAt?.toLocal();
-    _date = at == null ? null : _seconds(at);
+    _moment = r.shown.moment;
   });
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final at = _date ?? now;
-    final d = await showDatePicker(
-      context: context,
-      initialDate: at.isAfter(now) ? now : at,
-      firstDate: DateTime(1900),
-      lastDate: now,
-    );
-    if (d == null || !mounted) return;
-    // The time of day stays.
-    setState(
-      () => _date = DateTime(
-        d.year,
-        d.month,
-        d.day,
-        at.hour,
-        at.minute,
-        at.second,
-      ),
-    );
-  }
 
   Map<String, dynamic> _changes(Observation o) {
     final value = _value.trim();
-    final date = _date;
-    final before = o.observedAt?.toLocal();
+    final moment = _moment;
     final hasUnit = !_lab.extra && _lab.unitChoices.isNotEmpty;
     return {
       if (value != _typedValue(o) || (hasUnit && _unit != _typedUnit(o))) ...{
@@ -165,19 +141,8 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         // A new number always says its unit; null keeps it unknown.
         if (hasUnit) 'unit': _unit,
       },
-      if (date != null &&
-          (before == null || !date.isAtSameMomentAs(_seconds(before))))
-        'observed_at': _stamp(date),
+      if (moment != null && moment != o.moment) 'observed_at': moment.stamp,
     };
-  }
-
-  static DateTime _seconds(DateTime d) =>
-      DateTime(d.year, d.month, d.day, d.hour, d.minute, d.second);
-
-  static String _stamp(DateTime d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${LabTable.dayKey(d)}T${two(d.hour)}:${two(d.minute)}:'
-        '${two(d.second)}';
   }
 
   bool get _valueIsValid {
@@ -204,7 +169,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
 
   Future<void> _askDelete(BuildContext context, _Reading r) async {
     final o = r.shown;
-    final at = o.observedAt?.toLocal();
+    final at = o.moment;
     final sure = await askToDelete(
       context,
       title: context.tr('Delete this reading?'),
@@ -215,7 +180,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
             [
               _lab.nameWithoutUnit,
               _shownValue(context, o),
-              if (at != null) context.nlDates().format(at),
+              if (at != null) at.label(context),
             ].join(' · '),
           ),
     );
@@ -237,6 +202,9 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
   Future<void> _run(String event, Future<String?> Function() change) async {
     if (_busy) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final done = context.tr(
+      event == 'observation_deleted' ? 'Deleted' : 'Saved',
+    );
     setState(() {
       _busy = true;
       _error = null;
@@ -247,9 +215,9 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         AppAnalytics.track(event, {'code': _lab.code ?? _lab.questionId ?? ''}),
       );
       widget.onChanged();
-      if (warning != null) {
-        messenger?.showSnackBar(SnackBar(content: Text(warning)));
-      }
+      messenger?.showSnackBar(
+        SnackBar(content: Text([done, ?warning].join('. '))),
+      );
       if (!mounted) return;
       await _load();
       if (mounted) {
@@ -277,7 +245,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
 
   String _shownValue(BuildContext context, Observation o) {
     final value = o.value != null
-        ? LabTable.number(o.value!)
+        ? LabTable.shown(o.value!)
         : o.valueText ?? '—';
     if (o.isUnitUnknown) return '$value · ${context.tr('unit unknown')}';
     final unit = o.typedName != null
@@ -375,7 +343,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     final c = context.nl;
     final type = context.nlType;
     final o = r.shown;
-    final at = o.observedAt?.toLocal();
+    final at = o.moment;
     // Findings picked from a list are deleted and added again.
     final canCorrect = r.canEdit && !(_lab.isChoice && !_lab.extra);
     return Padding(
@@ -398,7 +366,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
                       [
                         at == null
                             ? context.tr('No date')
-                            : context.nlDates().format(at),
+                            : at.label(context),
                         ?o.enteredBy,
                       ].join(' · '),
                       style: type.small.copyWith(color: c.muted),
@@ -441,38 +409,25 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (number)
-          SmartNumberField(
-            questionId: 'reading-${o.id}',
-            label: context.tr('Value'),
-            required: true,
-            range: _lab.range,
-            units: _lab.units,
-            initialValue: _typedValue(o),
-            unit: _typedUnit(o),
-            unitUnknown: o.isUnitUnknown,
-            onChanged: (t) => setState(() => _value = t),
-            onEntry: (t, unit) => setState(() {
-              _value = t;
-              _unit = unit;
-            }),
-          )
-        else
-          NLTextField(
-            key: const ValueKey('reading-text'),
-            label: context.tr('Value'),
-            required: true,
-            initialValue: _typedValue(o),
-            onChanged: (t) => setState(() => _value = t),
-          ),
-        const SizedBox(height: 10),
-        NLTextField(
-          key: ValueKey('reading-new-date-${_date?.toIso8601String()}'),
-          label: context.tr('Date'),
-          initialValue: _date == null ? '' : LabTable.dayKey(_date),
-          readOnly: true,
-          ltr: true,
-          onTap: _pickDate,
+        ReadingFields(
+          id: 'reading-${o.id}',
+          isNumber: number,
+          range: _lab.range,
+          units: _lab.units,
+          initialValue: _typedValue(o),
+          unit: _typedUnit(o),
+          unitUnknown: o.isUnitUnknown,
+          moment: _moment,
+          enabled: !_busy,
+          onValue: (text, unit) => setState(() {
+            _value = text;
+            if (number) _unit = unit;
+            _error = null;
+          }),
+          onMoment: (at) => setState(() => _moment = at),
+          onSubmit: () {
+            if (_valueIsValid) unawaited(_save(r));
+          },
         ),
         const SizedBox(height: 12),
         _buttons(

@@ -12,6 +12,8 @@
 // `GET v4/patients/{id}/labs/out-of-range` → `data: [{code, label, value,
 // unit, date, out_of_range, ref_min, ref_max}]`.
 
+import '../../v4_form/domain/reading_moment.dart';
+
 num? _num(dynamic v) => v is num ? v : num.tryParse('${v ?? ''}');
 
 String? _str(dynamic v) {
@@ -39,12 +41,18 @@ enum OutOfRange {
 }
 
 enum LabRange {
-  year('1y'),
-  all('all');
+  week('1y', 7),
+  month('1y', 30),
+  year('1y', null),
+  all('all', null);
 
-  const LabRange(this.query);
+  const LabRange(this.query, this.days);
 
+  /// The range the server is asked for.
   final String query;
+
+  /// Keeps the points of the last so many days; null keeps what came.
+  final int? days;
 }
 
 class LabPoint {
@@ -62,6 +70,21 @@ class LabPoint {
   final DateTime date;
   final DateTime? observedAt;
   final OutOfRange? outOfRange;
+
+  /// The day, with the time when one was written. The server sends the clock
+  /// of the hospital, so nothing is moved to this device's time.
+  ReadingMoment get moment {
+    final at = observedAt;
+    return ReadingMoment(
+      date,
+      time: at == null || at.isUtc || isDischarge
+          ? null
+          : ReadingMoment.at(at).time,
+    );
+  }
+
+  /// Its place on the time line.
+  DateTime get at => moment.time == null ? date : observedAt!;
 
   static LabPoint? fromJson(dynamic raw) {
     if (raw is! Map) return null;
@@ -141,6 +164,8 @@ class LabSeries {
     this.unitChoices = const [],
     this.refMin,
     this.refMax,
+    this.warnMin,
+    this.warnMax,
     this.points = const [],
     this.bands = const [],
     this.shaded = const [],
@@ -154,6 +179,10 @@ class LabSeries {
   final List<String> unitChoices;
   final num? refMin;
   final num? refMax;
+
+  /// Past these a value is unusual, not only outside the normal range.
+  final num? warnMin;
+  final num? warnMax;
 
   /// Oldest first.
   final List<LabPoint> points;
@@ -173,11 +202,39 @@ class LabSeries {
     return null;
   }
 
+  /// Far enough outside the normal range to be marked stronger.
+  bool isUnusual(LabPoint p) =>
+      (warnMin != null && p.value < warnMin!) ||
+      (warnMax != null && p.value > warnMax!);
+
+  /// The same lab with the readings of [day] and after.
+  LabSeries since(DateTime day) => LabSeries(
+    code: code,
+    label: label,
+    questionId: questionId,
+    unit: unit,
+    unitChoices: unitChoices,
+    refMin: refMin,
+    refMax: refMax,
+    warnMin: warnMin,
+    warnMax: warnMax,
+    points: [
+      for (final p in points)
+        if (!p.date.isBefore(day)) p,
+    ],
+    bands: bands,
+    shaded: [
+      for (final s in shaded)
+        if (s.to == null || !s.to!.isBefore(day)) s,
+    ],
+    slope: slope,
+  );
+
   factory LabSeries.fromResponse(dynamic body, {required String code}) {
     final d = _data(body);
     if (d is! Map) throw const FormatException('lab series without data');
     final points = _list(d['points'], LabPoint.fromJson)
-      ..sort((a, b) => a.date.compareTo(b.date));
+      ..sort((a, b) => a.at.compareTo(b.at));
     return LabSeries(
       code: _str(d['code']) ?? code,
       label: _str(d['label']) ?? code,
@@ -186,6 +243,8 @@ class LabSeries {
       unitChoices: _list(d['unit_choices'], _str),
       refMin: _num(d['ref_min']),
       refMax: _num(d['ref_max']),
+      warnMin: _num(d['warn_min']),
+      warnMax: _num(d['warn_max']),
       // `empty: true` wins over stray points.
       points: d['empty'] == true ? const [] : points,
       bands: _list(d['bands'], LabBand.fromJson),

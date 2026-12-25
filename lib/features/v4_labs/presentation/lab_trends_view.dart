@@ -16,6 +16,7 @@ class LabTrendsView extends StatelessWidget {
     super.key,
     this.wide = false,
     this.onAddReading,
+    this.onAddDay,
     this.onTableView,
     this.onGoToField,
     this.onCalculators,
@@ -25,6 +26,9 @@ class LabTrendsView extends StatelessWidget {
 
   /// Opens the add reading sheet (2.8); null hides the button.
   final VoidCallback? onAddReading;
+
+  /// Opens a day's labs on one page; null hides the button.
+  final VoidCallback? onAddDay;
 
   /// Opens the lab × date table; null hides the button.
   final VoidCallback? onTableView;
@@ -47,6 +51,7 @@ class LabTrendsView extends StatelessWidget {
         }
         final buttons = _Buttons(
           onAddReading: onAddReading,
+          onAddDay: onAddDay,
           onTableView: onTableView,
         );
         final calcs = CalculationsCard(
@@ -65,7 +70,9 @@ class LabTrendsView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      context.tr('No lab readings yet.'),
+                      context.tr(
+                        'A chart shows here once a lab has two readings. The table shows every reading.',
+                      ),
                       style: context.nlType.body.copyWith(
                         color: context.nl.muted,
                       ),
@@ -99,6 +106,7 @@ class LabTrendsView extends StatelessWidget {
                   const SizedBox(width: 16),
                   _Buttons(
                     onAddReading: onAddReading,
+                    onAddDay: onAddDay,
                     onTableView: onTableView,
                     compact: true,
                   ),
@@ -111,14 +119,18 @@ class LabTrendsView extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: wide ? 320 : double.infinity,
+                  maxWidth: wide ? 400 : double.infinity,
                 ),
                 child: NLSegmented(
                   key: const ValueKey('lab-range'),
-                  options: [context.tr('1 year'), context.tr('All')],
-                  selected: s.range == LabRange.year ? 0 : 1,
-                  onSelect: (i) =>
-                      cubit.setRange(i == 0 ? LabRange.year : LabRange.all),
+                  options: [
+                    context.tr('7 days'),
+                    context.tr('30 days'),
+                    context.tr('1 year'),
+                    context.tr('All'),
+                  ],
+                  selected: s.range.index,
+                  onSelect: (i) => cubit.setRange(LabRange.values[i]),
                 ),
               ),
             ),
@@ -249,9 +261,10 @@ class _OutOfRangeStrip extends StatelessWidget {
 }
 
 class _SideArrow extends StatelessWidget {
-  const _SideArrow({required this.side});
+  const _SideArrow({required this.side, this.color});
 
   final OutOfRange side;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -261,7 +274,7 @@ class _SideArrow extends StatelessWidget {
           ? Icons.arrow_upward_rounded
           : Icons.arrow_downward_rounded,
       size: 16,
-      color: context.nl.danger,
+      color: color ?? context.nl.danger,
     ),
   );
 }
@@ -460,7 +473,9 @@ class _ChartCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                context.tr('Normal {range}').replaceAll('{range}', normal),
+                context
+                    .tr('Normal {range}')
+                    .replaceAll('{range}', context.ltr(normal)),
                 key: const ValueKey('lab-normal-range'),
                 style: type.small.copyWith(color: c.muted),
               ),
@@ -475,10 +490,12 @@ class _ChartCard extends StatelessWidget {
                     .tr('Slope {value}')
                     .replaceAll(
                       '{value}',
-                      [
-                        formatComputedNumber(s!.slope!.value, digits: 1),
-                        ?s.slope!.unit,
-                      ].join(' '),
+                      context.ltr(
+                        [
+                          formatComputedNumber(s!.slope!.value, digits: 1),
+                          ?s.slope!.unit,
+                        ].join(' '),
+                      ),
                     ),
                 key: const ValueKey('lab-slope'),
                 style: type.small.copyWith(color: c.text),
@@ -555,7 +572,7 @@ class _ValuesCard extends StatelessWidget {
                     child: Text(
                       p.isDischarge
                           ? '${fmt.format(p.date)} · ${context.tr('On discharge')}'
-                          : fmt.format(p.date),
+                          : p.moment.label(context),
                       style: type.small.copyWith(color: c.muted),
                     ),
                   ),
@@ -576,12 +593,19 @@ class _ValuesCard extends StatelessWidget {
                                 textDirection: TextDirection.ltr,
                                 style: type.body.copyWith(
                                   fontWeight: FontWeight.w600,
-                                  color: s.outOf(p) == null ? c.text : c.danger,
+                                  color: s.isUnusual(p)
+                                      ? c.danger
+                                      : s.outOf(p) == null
+                                      ? c.text
+                                      : c.warning,
                                 ),
                               ),
                             ),
                             if (s.outOf(p) case final side?)
-                              _SideArrow(side: side),
+                              _SideArrow(
+                                side: side,
+                                color: s.isUnusual(p) ? c.danger : c.warning,
+                              ),
                           ],
                         ),
                         if (s.outOf(p) != null && normal != null)
@@ -606,6 +630,7 @@ class _ValuesCard extends StatelessWidget {
 class _Buttons extends StatelessWidget {
   const _Buttons({
     this.onAddReading,
+    this.onAddDay,
     this.onTableView,
     this.compact = false,
   });
@@ -614,6 +639,7 @@ class _Buttons extends StatelessWidget {
   final bool compact;
 
   final VoidCallback? onAddReading;
+  final VoidCallback? onAddDay;
   final VoidCallback? onTableView;
 
   @override
@@ -630,31 +656,56 @@ class _Buttons extends StatelessWidget {
             height: compact ? 40 : NewLookMetrics.buttonHeight,
             fontSize: compact ? 14 : 15,
           );
+    Widget second(String key, IconData icon, String label, VoidCallback open) =>
+        NLSecondaryButton(
+          key: ValueKey(key),
+          icon: icon,
+          label: context.tr(label),
+          onPressed: open,
+          height: compact ? 40 : 52,
+          fontSize: compact ? 14 : 15,
+        );
+    final day = onAddDay == null
+        ? null
+        : second(
+            'lab-add-day',
+            Icons.playlist_add_rounded,
+            "Add a day's labs",
+            onAddDay!,
+          );
     final table = onTableView == null
         ? null
-        : NLSecondaryButton(
-            key: const ValueKey('lab-table-view'),
-            icon: Icons.table_chart_outlined,
-            label: context.tr('Table view'),
-            onPressed: onTableView,
-            height: compact ? 40 : 52,
-            fontSize: compact ? 14 : 15,
+        : second(
+            'lab-table-view',
+            Icons.table_chart_outlined,
+            'Table view',
+            onTableView!,
           );
     if (compact) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (table != null) IntrinsicWidth(child: table),
-          if (add != null && table != null) const SizedBox(width: 8),
-          ?add,
+          if (day != null) ...[
+            const SizedBox(width: 8),
+            IntrinsicWidth(child: day),
+          ],
+          if (add != null) ...[const SizedBox(width: 8), add],
         ],
       );
     }
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (add != null) Expanded(child: add),
-        if (add != null && table != null) const SizedBox(width: 12),
-        if (table != null) Expanded(child: table),
+        ?day,
+        if (day != null) const SizedBox(height: 10),
+        Row(
+          children: [
+            if (add != null) Expanded(child: add),
+            if (add != null && table != null) const SizedBox(width: 12),
+            if (table != null) Expanded(child: table),
+          ],
+        ),
       ],
     );
   }

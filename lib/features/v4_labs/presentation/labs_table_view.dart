@@ -2,14 +2,17 @@ import 'dart:math' as math;
 
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../../../exports.dart';
-import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/domain/number_range.dart' show RangeCheck;
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
+import '../data/lab_trends_api.dart';
 import '../domain/lab_table.dart';
+import '../domain/lab_trends.dart' show LabRange;
 import 'add_reading_sheet.dart';
+import 'lab_day_sheet.dart';
 import 'labs_table_cubit.dart';
 import 'readings_sheet.dart';
 
@@ -22,7 +25,15 @@ class LabsTablePage extends StatelessWidget {
     this.canEdit = true,
     this.episodes = const [],
     this.onChanged,
+    this.patientName,
+    this.trendsApi,
   });
+
+  /// Whose labs these are, under the title.
+  final String? patientName;
+
+  /// Where the eGFR row comes from; the app's own when null.
+  final LabTrendsApi? trendsApi;
 
   /// After a reading was added, corrected or deleted here.
   final VoidCallback? onChanged;
@@ -34,20 +45,38 @@ class LabsTablePage extends StatelessWidget {
   /// Open episodes a new reading can belong to.
   final List<({String id, String name})> episodes;
 
+  LabTrendsApi? get _trends =>
+      trendsApi ??
+      (sl.isRegistered<LabTrendsApi>() ? sl<LabTrendsApi>() : null);
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => LabsTableCubit(
       api ?? sl<PatientApiV4>(),
       patientId,
+      egfr: switch (_trends) {
+        final trends? => () => trends.series(
+          patientId,
+          LabTable.egfrKey,
+          LabRange.all,
+        ),
+        null => null,
+      },
       episodeIds: [for (final e in episodes) e.id],
       onChanged: onChanged,
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     )..load(),
     child: NLPageScaffold(
       title: context.tr('Labs'),
+      subtitle: patientName,
+      subtitleOnPhone: true,
       maxWidth: 1100,
       desktopMaxWidth: ContentWidth.dashboard,
-      child: LabsTableView(canEdit: canEdit, episodes: episodes),
+      child: LabsTableView(
+        canEdit: canEdit,
+        episodes: episodes,
+        patientName: patientName,
+      ),
     ),
   );
 }
@@ -57,10 +86,12 @@ class LabsTableView extends StatelessWidget {
     super.key,
     this.canEdit = true,
     this.episodes = const [],
+    this.patientName,
   });
 
   final bool canEdit;
   final List<({String id, String name})> episodes;
+  final String? patientName;
 
   static const _labWidth = 150.0;
   static const _dateWidth = 92.0;
@@ -68,21 +99,19 @@ class LabsTableView extends StatelessWidget {
   static const _rowHeight = 66.0;
   static const _headHeight = 40.0;
 
-  Future<void> _add(BuildContext context) async {
-    final cubit = context.read<LabsTableCubit>();
-    final warning = await showCentersSheet<String>(
-      context,
-      builder: (_) => BlocProvider.value(
-        value: cubit,
-        child: AddReadingSheet(episodes: episodes),
-      ),
-    );
-    if (warning != null && warning.isNotEmpty && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(warning)));
-    }
-  }
+  Future<void> _add(BuildContext context) => AddReadingSheet.show(
+    context,
+    cubit: context.read<LabsTableCubit>(),
+    episodes: episodes,
+    patientName: patientName,
+  );
+
+  Future<void> _addDay(BuildContext context) => showLabDaySheet(
+    context,
+    cubit: context.read<LabsTableCubit>(),
+    episodes: episodes,
+    patientName: patientName,
+  );
 
   /// The readings behind one cell: who entered them, and Edit and Delete
   /// where this doctor may.
@@ -99,8 +128,7 @@ class LabsTableView extends StatelessWidget {
           if (row.extra && 'x${o.typedName!.toLowerCase()}' != row.key) {
             return false;
           }
-          return LabTable.dayKey(o.observedAt?.toLocal()) ==
-              LabTable.dayKey(day);
+          return LabTable.dayKey(o.moment?.day) == LabTable.dayKey(day);
         },
       ),
     );
@@ -151,12 +179,35 @@ class LabsTableView extends StatelessWidget {
           );
         }
         final t = s.table;
-        final addButton = canEdit
-            ? NLPrimaryButton(
-                key: const ValueKey('labs-add'),
-                icon: Icons.add_rounded,
-                label: context.tr('Add reading'),
-                onPressed: () => _add(context),
+        final addButtons = canEdit
+            ? Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    IntrinsicWidth(
+                      child: NLSecondaryButton(
+                        key: const ValueKey('labs-add-day'),
+                        icon: Icons.playlist_add_rounded,
+                        label: context.tr("Add a day's labs"),
+                        onPressed: () => _addDay(context),
+                        height: 40,
+                        fontSize: 14,
+                      ),
+                    ),
+                    NLPrimaryButton(
+                      key: const ValueKey('labs-add'),
+                      icon: Icons.add_rounded,
+                      label: context.tr('Add reading'),
+                      onPressed: () => _add(context),
+                      expand: false,
+                      arrow: false,
+                      height: 40,
+                      fontSize: 14,
+                    ),
+                  ],
+                ),
               )
             : null;
         if (t.isEmpty) {
@@ -173,7 +224,7 @@ class LabsTableView extends StatelessWidget {
                 style: type.label.copyWith(color: c.text),
               ),
               const SizedBox(height: 16),
-              ?addButton,
+              ?addButtons,
             ],
           );
         }
@@ -307,7 +358,8 @@ class LabsTableView extends StatelessWidget {
             ),
             child: body,
           );
-          if (list.isEmpty) return box;
+          // A worked out value has no readings to open.
+          if (list.isEmpty || r.computed) return box;
           return Semantics(
             button: true,
             child: GestureDetector(
@@ -321,6 +373,10 @@ class LabsTableView extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (addButtons != null) ...[
+              addButtons,
+              const SizedBox(height: 12),
+            ],
             NLCard(
               padding: EdgeInsets.zero,
               child: Row(
@@ -335,35 +391,30 @@ class LabsTableView extends StatelessWidget {
                           _dateWidth,
                           math.min(_wideDate, box.maxWidth / t.dates.length),
                         );
-                        // Only the dates on screen are built: a long stay
-                        // has thousands of cells.
-                        return SizedBox(
+                        return _DateColumns(
+                          key: ValueKey('labs-strip-${t.dates.length}'),
+                          count: t.dates.length,
+                          width: width,
+                          viewport: box.maxWidth,
                           height: _headHeight + rows.length * _rowHeight,
-                          child: ListView.builder(
-                            key: const ValueKey('labs-dates'),
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.zero,
-                            itemExtent: width,
-                            itemCount: t.dates.length,
-                            itemBuilder: (context, i) {
-                              final d = t.dates[i];
-                              return Column(
-                                children: [
-                                  head(
-                                    d == null
-                                        ? context.tr('No date')
-                                        : dates.format(d),
-                                    key: d == null
-                                        ? const ValueKey('labs-no-date')
-                                        : null,
-                                    fill: d == null ? c.warningFill : null,
-                                    width: width,
-                                  ),
-                                  for (final r in rows) cell(r, d, width),
-                                ],
-                              );
-                            },
-                          ),
+                          itemBuilder: (context, i) {
+                            final d = t.dates[i];
+                            return Column(
+                              children: [
+                                head(
+                                  d == null
+                                      ? context.tr('No date')
+                                      : dates.format(d),
+                                  key: d == null
+                                      ? const ValueKey('labs-no-date')
+                                      : null,
+                                  fill: d == null ? c.warningFill : null,
+                                  width: width,
+                                ),
+                                for (final r in rows) cell(r, d, width),
+                              ],
+                            );
+                          },
                         );
                       },
                     ),
@@ -371,7 +422,6 @@ class LabsTableView extends StatelessWidget {
                 ],
               ),
             ),
-            if (addButton != null) ...[const SizedBox(height: 12), addButton],
           ],
         );
       },
@@ -385,7 +435,7 @@ class LabsTableView extends StatelessWidget {
   /// The number; with its unit when that is not the row's.
   static String _value(BuildContext context, LabRow r, Observation o) {
     final value = o.value != null
-        ? LabTable.number(o.value!)
+        ? LabTable.shown(o.value!)
         : (o.valueText ?? '—');
     if (o.isUnitUnknown) return '$value · ${context.tr('unit unknown')}';
     return _inOtherUnit(r, o) ? '$value ${o.unit}' : value;
@@ -401,5 +451,127 @@ class LabsTableView extends StatelessWidget {
       if (c.index > worst.index) worst = c;
     }
     return worst;
+  }
+}
+
+/// The date columns, oldest first from left to right in both languages, like
+/// the chart. Many dates scroll sideways and open on the newest: a computer
+/// gets a scroll bar that always shows and can drag, a phone sees the edge
+/// fade while there is more.
+class _DateColumns extends StatefulWidget {
+  const _DateColumns({
+    super.key,
+    required this.count,
+    required this.width,
+    required this.viewport,
+    required this.height,
+    required this.itemBuilder,
+  });
+
+  final int count;
+  final double width;
+
+  /// The room there is for the columns.
+  final double viewport;
+  final double height;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_DateColumns> createState() => _DateColumnsState();
+}
+
+class _DateColumnsState extends State<_DateColumns> {
+  static const _barHeight = 14.0;
+
+  double get _overflow =>
+      math.max(0, widget.count * widget.width - widget.viewport);
+
+  late final ScrollController _scroll = ScrollController(
+    initialScrollOffset: _overflow,
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A soft edge on the side where more dates wait.
+  Widget _fade(BuildContext context, {required bool left}) {
+    final surface = context.nl.surface;
+    return Positioned(
+      left: left ? 0 : null,
+      right: left ? null : 0,
+      top: 0,
+      bottom: 0,
+      width: 28,
+      child: IgnorePointer(
+        child: ListenableBuilder(
+          listenable: _scroll,
+          builder: (context, child) {
+            final at = _scroll.hasClients ? _scroll.offset : _overflow;
+            final more = left ? at > 4 : at < _overflow - 4;
+            return AnimatedOpacity(
+              opacity: more ? 1 : 0,
+              duration: const Duration(milliseconds: 120),
+              child: child,
+            );
+          },
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: left ? Alignment.centerLeft : Alignment.centerRight,
+                end: left ? Alignment.centerRight : Alignment.centerLeft,
+                colors: [surface, surface.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scrolls = _overflow > 1;
+    // Only the dates on screen are built: a long stay has thousands of cells.
+    final list = ListView.builder(
+      key: const ValueKey('labs-dates'),
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.zero,
+      itemExtent: widget.width,
+      itemCount: widget.count,
+      itemBuilder: (context, i) => Align(
+        alignment: Alignment.topLeft,
+        child: widget.itemBuilder(context, i),
+      ),
+    );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        height: widget.height + (scrolls ? _barHeight : 0),
+        child: Stack(
+          children: [
+            ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                scrollbars: false,
+                dragDevices: PointerDeviceKind.values.toSet(),
+              ),
+              child: Scrollbar(
+                key: const ValueKey('labs-scrollbar'),
+                controller: _scroll,
+                thumbVisibility: scrolls,
+                child: list,
+              ),
+            ),
+            if (scrolls) ...[
+              _fade(context, left: true),
+              _fade(context, left: false),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

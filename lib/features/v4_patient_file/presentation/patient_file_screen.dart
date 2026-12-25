@@ -51,6 +51,7 @@ class PatientFileScreen extends StatefulWidget {
     this.onAskReopen,
     this.onAddStudy,
     this.onAddConsentPhoto,
+    this.onOpenConsentPhoto,
     this.team,
     this.initialTab,
     this.onTab,
@@ -134,6 +135,9 @@ class PatientFileScreen extends StatefulWidget {
 
   /// Uploads the signed consent photo. Null hides the action.
   final ValueChanged<PatientOverview>? onAddConsentPhoto;
+
+  /// Opens the saved consent photo from its address.
+  final ValueChanged<String>? onOpenConsentPhoto;
 
   /// The doctors of the Care team card, with what may be done about them.
   final Widget? Function(PatientOverview o)? team;
@@ -641,6 +645,7 @@ class _Overview extends StatelessWidget {
           onAddConsentPhoto: screen.onAddConsentPhoto == null || !o.canEdit
               ? null
               : () => screen.onAddConsentPhoto!(o),
+          onOpenConsentPhoto: screen.onOpenConsentPhoto,
           team: screen.team?.call(o),
           showStudies: screen.studies == null,
         ),

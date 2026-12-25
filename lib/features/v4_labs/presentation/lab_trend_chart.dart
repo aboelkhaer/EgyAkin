@@ -1,27 +1,107 @@
 import 'dart:math' as math;
 
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../exports.dart';
+import '../../v4_form/domain/computed_details.dart';
 import '../domain/lab_trends.dart';
 
 /// A lab's trend drawn from its points (spec 4.10): the normal range as a
 /// band, G-stage bands (eGFR) and shaded periods (AKI on creatinine) when
-/// the server sends them, and out-of-range points in the danger colour.
-/// Time runs left to right in Arabic too, like the values table's dates.
-class LabTrendChart extends StatelessWidget {
+/// the server sends them. A normal point is calm, one outside the normal
+/// range is marked and an unusual one is marked stronger. A press on a point,
+/// or the mouse over it, shows its value and date. Time runs left to right in
+/// Arabic too, like the values table's dates.
+class LabTrendChart extends StatefulWidget {
   const LabTrendChart({super.key, required this.series, this.height = 220});
 
   final LabSeries series;
   final double height;
 
   @override
+  State<LabTrendChart> createState() => _LabTrendChartState();
+}
+
+class _LabTrendChartState extends State<LabTrendChart> {
+  /// How far from a point a press still means it.
+  static const _reach = 32.0;
+
+  /// The place of the point whose value shows.
+  int? _picked;
+
+  LabSeries get _series => widget.series;
+
+  @override
+  void didUpdateWidget(LabTrendChart old) {
+    super.didUpdateWidget(old);
+    if (old.series != widget.series) _picked = null;
+  }
+
+  void _pick(Offset at, Size size) {
+    final geometry = LabChartGeometry(_series, size);
+    int? nearest;
+    var best = _reach;
+    for (final (i, p) in _series.points.indexed) {
+      final distance = (geometry.of(p) - at).distance;
+      if (distance <= best) {
+        best = distance;
+        nearest = i;
+      }
+    }
+    if (nearest != _picked) setState(() => _picked = nearest);
+  }
+
+  Widget _label(BuildContext context, LabPoint p, Size size) {
+    final c = context.nl;
+    final type = context.nlType;
+    final at = LabChartGeometry(_series, size).of(p);
+    const width = 168.0;
+    final value = formatComputedNumber(p.value);
+    final unit = _series.unit;
+    return Positioned(
+      left: (at.dx - width / 2).clamp(0.0, math.max(0.0, size.width - width)),
+      top: at.dy > 64 ? null : at.dy + 12,
+      bottom: at.dy > 64 ? size.height - at.dy + 12 : null,
+      width: width,
+      child: IgnorePointer(
+        child: Center(
+          child: Container(
+            key: const ValueKey('lab-point-label'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: c.text,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  unit == null ? value : '$value $unit',
+                  textAlign: TextAlign.center,
+                  style: type.small.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.surface,
+                  ),
+                ),
+                Text(
+                  p.moment.label(context),
+                  style: type.small.copyWith(fontSize: 12, color: c.surface),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.nl;
     final palette = LabChartPalette(
-      line: c.accent,
-      point: c.accent,
+      line: c.muted,
+      point: c.info,
+      outside: c.warning,
       danger: c.danger,
       normalBand: c.successFill,
       stageBand: c.segmentTrack,
@@ -30,24 +110,56 @@ class LabTrendChart extends StatelessWidget {
       label: c.muted,
       surface: c.surface,
     );
+    final points = _series.points;
+    final long =
+        points.isNotEmpty &&
+        points.last.date.difference(points.first.date).inDays > 300;
+    // Read in the direction of the page, before the chart turns it.
+    final dates = context.nlDates(long ? 'MMM yy' : 'd MMM');
+    final picked = _picked;
     return Semantics(
       label: context
           .tr('{lab} chart, {count} readings')
-          .replaceAll('{lab}', series.label)
-          .replaceAll('{count}', '${series.points.length}'),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox(
-          key: ValueKey('lab-chart-${series.code}'),
-          height: height,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: LabTrendPainter(
-              series: series,
-              palette: palette,
-              textStyle: context.nlType.small.copyWith(fontSize: 11),
-            ),
-          ),
+          .replaceAll('{lab}', _series.label)
+          .replaceAll('{count}', '${points.length}'),
+      child: SizedBox(
+        key: ValueKey('lab-chart-${_series.code}'),
+        height: widget.height,
+        width: double.infinity,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = Size(box.maxWidth, widget.height);
+            return MouseRegion(
+              onHover: (e) => _pick(e.localPosition, size),
+              onExit: (_) => setState(() => _picked = null),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (e) => _pick(e.localPosition, size),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: LabTrendPainter(
+                          series: _series,
+                          palette: palette,
+                          textStyle: context.nlType.small.copyWith(
+                            fontSize: 11,
+                          ),
+                          dateLabels: [
+                            for (final p in points) dates.format(p.date),
+                          ],
+                          picked: picked,
+                        ),
+                      ),
+                    ),
+                    if (picked != null && picked < points.length)
+                      _label(context, points[picked], size),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -58,6 +170,7 @@ class LabChartPalette {
   const LabChartPalette({
     required this.line,
     required this.point,
+    required this.outside,
     required this.danger,
     required this.normalBand,
     required this.stageBand,
@@ -69,6 +182,9 @@ class LabChartPalette {
 
   final Color line;
   final Color point;
+
+  /// A point outside the normal range; [danger] when it is unusual.
+  final Color outside;
   final Color danger;
   final Color normalBand;
   final Color stageBand;
@@ -81,6 +197,8 @@ class LabChartPalette {
   bool operator ==(Object other) =>
       other is LabChartPalette &&
       other.line == line &&
+      other.point == point &&
+      other.outside == outside &&
       other.danger == danger &&
       other.normalBand == normalBand &&
       other.stageBand == stageBand &&
@@ -92,6 +210,8 @@ class LabChartPalette {
   @override
   int get hashCode => Object.hash(
     line,
+    point,
+    outside,
     danger,
     normalBand,
     stageBand,
@@ -105,7 +225,7 @@ class LabChartPalette {
 /// The value and time windows a chart shows. Never zero-wide: one point,
 /// equal values or one date still get a usable scale.
 class LabChartScale {
-  LabChartScale._(this.yMin, this.yMax, this.t0, this.t1);
+  LabChartScale._(this.yMin, this.yMax, this.step, this.t0, this.t1);
 
   factory LabChartScale.of(LabSeries s) {
     final values = [
@@ -115,19 +235,48 @@ class LabChartScale {
     ];
     var lo = values.isEmpty ? 0.0 : values.reduce(math.min);
     var hi = values.isEmpty ? 1.0 : values.reduce(math.max);
-    final pad = hi == lo ? math.max(lo.abs() * 0.1, 1.0) : (hi - lo) * 0.1;
+    final pad = hi == lo ? math.max(lo.abs() * 0.1, 1.0) : (hi - lo) * 0.08;
     final allPositive = lo >= 0;
     lo -= pad;
     hi += pad;
     if (allPositive && lo < 0) lo = 0;
-    final dates = [for (final p in s.points) p.date.millisecondsSinceEpoch];
+    final step = _roundStep((hi - lo) / 4);
+    // Off by a hair of a step (0.30000000000000004) is on the step.
+    lo = (lo / step + 1e-9).floorToDouble() * step;
+    hi = (hi / step - 1e-9).ceilToDouble() * step;
+    final dates = [for (final p in s.points) p.at.millisecondsSinceEpoch];
     final t0 = dates.isEmpty ? 0 : dates.reduce(math.min);
     final t1 = dates.isEmpty ? 0 : dates.reduce(math.max);
-    return LabChartScale._(lo, hi, t0, t1);
+    return LabChartScale._(lo, hi, step, t0, t1);
+  }
+
+  /// 1, 2 or 5 of a power of ten, at or above [raw]: 0.63 is 1, 0.13 is 0.2.
+  static double _roundStep(double raw) {
+    final power = math
+        .pow(10, (math.log(raw) / math.ln10).floor())
+        .toDouble();
+    for (final f in const [1, 2, 5]) {
+      if (raw <= f * power * (1 + 1e-9)) return f * power;
+    }
+    return 10 * power;
   }
 
   final double yMin;
   final double yMax;
+
+  /// Between two lines of the side.
+  final double step;
+
+  /// The round numbers on the side, from the bottom.
+  List<double> get ticks => [
+    for (var i = 0; i <= ((yMax - yMin) / step).round(); i++) yMin + i * step,
+  ];
+
+  /// A tick as it is written: only the decimals its step needs.
+  String tickLabel(double v) => v.toStringAsFixed(
+    step >= 1 ? 0 : (-(math.log(step) / math.ln10) - 1e-9).ceil(),
+  );
+
   final int t0;
   final int t1;
 
@@ -144,28 +293,47 @@ class LabChartScale {
   double yOf(num v) => ((v - yMin) / (yMax - yMin)).clamp(0.0, 1.0);
 }
 
+/// Where each point of a chart of one size stands.
+class LabChartGeometry {
+  LabChartGeometry(LabSeries series, Size size)
+    : scale = LabChartScale.of(series),
+      plot = Rect.fromLTRB(
+        left,
+        top,
+        size.width - right,
+        size.height - bottom,
+      );
+
+  static const left = 44.0;
+  static const right = 16.0;
+  static const top = 8.0;
+  static const bottom = 24.0;
+
+  final LabChartScale scale;
+  final Rect plot;
+
+  double x(DateTime d) => plot.left + scale.xOf(d) * plot.width;
+  double y(num v) => plot.bottom - scale.yOf(v) * plot.height;
+  Offset of(LabPoint p) => Offset(x(p.at), y(p.value));
+}
+
 class LabTrendPainter extends CustomPainter {
   LabTrendPainter({
     required this.series,
     required this.palette,
     required this.textStyle,
+    this.dateLabels = const [],
+    this.picked,
   });
 
+  /// The date under each point, as the page writes it.
+  final List<String> dateLabels;
+
+  /// The place of the point that is pressed.
+  final int? picked;
   final LabSeries series;
   final LabChartPalette palette;
   final TextStyle textStyle;
-
-  static const _left = 44.0;
-  static const _right = 12.0;
-  static const _top = 8.0;
-  static const _bottom = 24.0;
-
-  static String _num(double v) {
-    final a = v.abs();
-    if (a >= 100) return v.round().toString();
-    if (a >= 10) return v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1);
-    return v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
-  }
 
   TextPainter _text(String s, Color color, {double? maxWidth}) => TextPainter(
     text: TextSpan(
@@ -179,16 +347,12 @@ class LabTrendPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (series.points.isEmpty || size.width < _left + _right + 10) return;
-    final scale = LabChartScale.of(series);
-    final plot = Rect.fromLTRB(
-      _left,
-      _top,
-      size.width - _right,
-      size.height - _bottom,
-    );
-    double x(DateTime d) => plot.left + scale.xOf(d) * plot.width;
-    double y(num v) => plot.bottom - scale.yOf(v) * plot.height;
+    if (series.points.isEmpty || size.width < LabChartGeometry.left + LabChartGeometry.right + 10) return;
+    final geometry = LabChartGeometry(series, size);
+    final scale = geometry.scale;
+    final plot = geometry.plot;
+    final x = geometry.x;
+    final y = geometry.y;
 
     canvas.save();
     canvas.clipRect(plot);
@@ -246,17 +410,17 @@ class LabTrendPainter extends CustomPainter {
     final grid = Paint()
       ..color = palette.grid
       ..strokeWidth = 1;
-    for (final f in const [0.0, 0.5, 1.0]) {
-      final v = scale.yMin + (scale.yMax - scale.yMin) * f;
-      final gy = plot.bottom - f * plot.height;
+    const side = LabChartGeometry.left - 6;
+    for (final v in scale.ticks) {
+      final gy = y(v);
       canvas.drawLine(Offset(plot.left, gy), Offset(plot.right, gy), grid);
-      final t = _text(_num(v), palette.label, maxWidth: _left - 6);
-      t.paint(canvas, Offset(_left - 6 - t.width, gy - t.height / 2));
+      final t = _text(scale.tickLabel(v), palette.label, maxWidth: side);
+      t.paint(canvas, Offset(side - t.width, gy - t.height / 2));
     }
 
     // Line and points.
     final pts = [
-      for (final p in series.points) (Offset(x(p.date), y(p.value)), p),
+      for (final p in series.points) (geometry.of(p), p),
     ];
     if (pts.length > 1) {
       final path = Path()..moveTo(pts.first.$1.dx, pts.first.$1.dy);
@@ -272,30 +436,61 @@ class LabTrendPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
     }
-    for (final (o, p) in pts) {
-      final out = series.outOf(p) != null;
-      canvas.drawCircle(o, out ? 5 : 4, Paint()..color = palette.surface);
-      canvas.drawCircle(
-        o,
-        out ? 4 : 3,
-        Paint()..color = out ? palette.danger : palette.point,
+    if (picked case final i? when i < pts.length) {
+      final o = pts[i].$1;
+      canvas.drawLine(
+        Offset(o.dx, plot.top),
+        Offset(o.dx, plot.bottom),
+        Paint()
+          ..color = palette.line
+          ..strokeWidth = 1,
       );
     }
-
-    // Dates: oldest and newest (one label when all on one day).
-    final fmt = intl.DateFormat('d MMM yy', 'en_US');
-    final first = series.points.first.date, last = series.points.last.date;
-    final dy = plot.bottom + 6;
-    if (scale.oneDate) {
-      final t = _text(fmt.format(first), palette.label);
-      t.paint(canvas, Offset(plot.center.dx - t.width / 2, dy));
-    } else {
-      final a = _text(fmt.format(first), palette.label);
-      final b = _text(fmt.format(last), palette.label);
-      a.paint(canvas, Offset(plot.left, dy));
-      if (plot.right - b.width > plot.left + a.width + 8) {
-        b.paint(canvas, Offset(plot.right - b.width, dy));
+    for (final (o, p) in pts) {
+      final unusual = series.isUnusual(p);
+      final color = unusual
+          ? palette.danger
+          : series.outOf(p) != null
+          ? palette.outside
+          : palette.point;
+      canvas.drawCircle(o, unusual ? 6 : 5, Paint()..color = palette.surface);
+      if (unusual) {
+        // A ring too: the mark must not hang on its colour alone.
+        canvas.drawCircle(
+          o,
+          7,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
       }
+      canvas.drawCircle(o, 4, Paint()..color = color);
+    }
+
+    _paintDates(canvas, size, plot, pts);
+  }
+
+  /// The date under each point: the newest and the oldest first, then the
+  /// ones between them that have room.
+  void _paintDates(
+    Canvas canvas,
+    Size size,
+    Rect plot,
+    List<(Offset, LabPoint)> pts,
+  ) {
+    if (dateLabels.length != pts.length) return;
+    final taken = <Rect>[];
+    final order = {pts.length - 1, 0, for (var i = 1; i < pts.length; i++) i};
+    for (final i in order) {
+      final t = _text(dateLabels[i], palette.label);
+      final left = (pts[i].$1.dx - t.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - t.width))
+          .toDouble();
+      final place = Rect.fromLTWH(left, plot.bottom + 6, t.width, t.height);
+      if (taken.any((r) => r.inflate(6).overlaps(place))) continue;
+      taken.add(place);
+      t.paint(canvas, place.topLeft);
     }
   }
 
@@ -303,5 +498,7 @@ class LabTrendPainter extends CustomPainter {
   bool shouldRepaint(LabTrendPainter old) =>
       old.series != series ||
       old.palette != palette ||
+      old.picked != picked ||
+      old.dateLabels.join() != dateLabels.join() ||
       old.textStyle != textStyle;
 }

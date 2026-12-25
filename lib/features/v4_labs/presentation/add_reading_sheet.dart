@@ -3,18 +3,50 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import '../../../exports.dart';
 import '../../v4_centers/presentation/widgets/choice_row.dart';
 import '../../v4_form/domain/number_normalizer.dart';
+import '../../v4_form/domain/number_range.dart';
 import '../../v4_form/domain/question_search.dart';
-import '../../v4_form/presentation/widgets/smart_number_field.dart'
-    show NormalizingNumberFormatter;
+import '../../v4_form/domain/reading_moment.dart';
+import '../../v4_form/presentation/widgets/reading_fields.dart';
 import '../../v4_patient_api/patient_api_exception.dart';
 import '../domain/lab_table.dart';
 import 'labs_table_cubit.dart';
 
 /// Add a reading (spec 2.8): pick a lab, unit (G23), value and date; or
 /// "Not in the list? Add it" for a lab the admin hasn't listed (G22).
-/// Pops with the save warning (or '').
+/// Pops with the save warning (or ''). "Save and add another" stays open on
+/// the same day.
 class AddReadingSheet extends StatefulWidget {
-  const AddReadingSheet({super.key, this.episodes = const []});
+  const AddReadingSheet({
+    super.key,
+    this.episodes = const [],
+    this.patientName,
+  });
+
+  /// Opens the sheet and says "Saved", with the warning if there is one.
+  /// Needs the [cubit] of the table with its labs.
+  static Future<void> show(
+    BuildContext context, {
+    required LabsTableCubit cubit,
+    List<({String id, String name})> episodes = const [],
+    String? patientName,
+  }) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final saved = context.tr('Saved');
+    final warning = await showCentersSheet<String>(
+      context,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: AddReadingSheet(episodes: episodes, patientName: patientName),
+      ),
+    );
+    if (warning == null) return;
+    messenger?.showSnackBar(
+      SnackBar(content: Text(warning.isEmpty ? saved : '$saved. $warning')),
+    );
+  }
+
+  /// Whose reading it is, under the title.
+  final String? patientName;
 
   /// The patient's open episodes. With more than one the doctor says which
   /// one the reading belongs to.
@@ -33,32 +65,28 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
   String? _unit;
   String? _episodeId;
   String _value = '';
-  DateTime _date = DateTime.now();
+  ReadingMoment _moment = ReadingMoment.today();
   bool _saving = false;
   String? _error;
 
+  /// Said about the reading just saved, before the next one.
+  String? _savedLine;
+
   /// The labs of the form a number is typed for.
   List<LabRow> _matching(LabTable table, QuestionSearch search) => search.pick(
-    table.rows.where((r) => !r.extra && r.isNumber),
+    table.rows.where((r) => !r.extra && !r.computed && r.isNumber),
     (r) => r.matchFor(search),
   );
 
   void _pick(LabRow lab) => setState(() {
+    // A value typed before the listed lab was found stays.
+    if (!_extra) _value = '';
     _extra = false;
+    _savedLine = null;
+    _error = null;
     _lab = lab;
     _unit = lab.unitChoices.firstOrNull;
   });
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(now.year - 30),
-      lastDate: now,
-    );
-    if (d != null && mounted) setState(() => _date = d);
-  }
 
   /// The open episodes whose form asks for the picked lab: a reading saved
   /// on another one would not show in any form.
@@ -89,8 +117,8 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
   /// A listed lab takes a number; a typed one also words ("Positive").
   bool get _isValueValid => _extra || NumberNormalizer.isReading(_value);
 
-  Future<void> _save() async {
-    if (_saving) return;
+  Future<void> _save({bool another = false}) async {
+    if (!_canSave) return;
     final cubit = context.read<LabsTableCubit>();
     setState(() {
       _saving = true;
@@ -102,17 +130,33 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               name: _name,
               unit: _extraUnit,
               value: _value,
-              date: _date,
+              at: _moment,
               episodeId: _targetEpisode,
             )
           : await cubit.addReading(
               row: _lab!,
               value: _value,
-              date: _date,
+              at: _moment,
               unit: _unit,
               episodeId: _targetEpisode,
             );
-      if (mounted) Navigator.of(context).pop(warning ?? '');
+      if (!mounted) return;
+      if (!another) {
+        Navigator.of(context).pop(warning ?? '');
+        return;
+      }
+      final name = _lab?.nameWithoutUnit ?? _name.trim();
+      final unit = _lab == null ? _extraUnit.trim() : _unit ?? '';
+      setState(() {
+        _saving = false;
+        _savedLine = [
+          '${context.tr('Saved')}: $name ${context.ltr('${_value.trim()} $unit'.trim())}',
+          if (warning != null && warning.isNotEmpty) warning,
+        ].join('. ');
+        _lab = null;
+        _extra = false;
+        _name = _extraUnit = _value = _search = '';
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -161,13 +205,24 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
 
     Widget heading(String t) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        t,
-        style: type.label.copyWith(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          color: c.text,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t,
+            style: type.label.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: c.text,
+            ),
+          ),
+          if (widget.patientName case final name?)
+            NLOwnText(
+              name,
+              key: const ValueKey('add-patient'),
+              style: type.small.copyWith(color: c.muted),
+            ),
+        ],
       ),
     );
 
@@ -189,6 +244,15 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             heading(context.tr('Add reading')),
+            if (_savedLine case final line?) ...[
+              NLNotice(
+                key: const ValueKey('add-saved'),
+                text: line,
+                kind: NLNoticeKind.success,
+                icon: Icons.check_circle_outline_rounded,
+              ),
+              const SizedBox(height: 12),
+            ],
             NLTextField(
               key: const ValueKey('add-lab-search'),
               label: context.tr('Search'),
@@ -246,6 +310,9 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
                   label: context.tr('Not in the list? Add it'),
                   onTap: () => setState(() {
                     _extra = true;
+                    _savedLine = null;
+                    _error = null;
+                    _value = '';
                     _name = _search.trim();
                   }),
                 ),
@@ -256,7 +323,6 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
       );
     }
 
-    final units = lab?.unitChoices ?? const <String>[];
     return SingleChildScrollView(
       key: const ValueKey('add-reading-sheet'),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -290,60 +356,24 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
             ),
             const SizedBox(height: 10),
           ],
-          if (units.length > 1) ...[
-            Text(
-              context.tr('Unit'),
-              style: type.small.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: 6),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: NLSegmented(
-                key: const ValueKey('add-unit'),
-                options: units,
-                selected: units.indexOf(_unit ?? units.first).clamp(0, 99),
-                onSelect: (i) => setState(() => _unit = units[i]),
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-          NLTextField(
-            key: const ValueKey('add-value'),
-            label: units.length == 1
-                ? '${context.tr('Value')} (${units.first})'
-                : context.tr('Value'),
-            required: true,
-            ltr: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            // ١٫٥ and 1,5 become 1.5 while typing.
-            inputFormatters: [if (!_extra) const NormalizingNumberFormatter()],
-            onChanged: (v) => setState(() => _value = v),
-          ),
-          if (!_isValueValid && !NumberNormalizer.isUnfinished(_value)) ...[
-            const SizedBox(height: 6),
-            Text(
-              context.tr('Enter a number, for example 1.5'),
-              key: const ValueKey('add-value-error'),
-              style: type.small.copyWith(color: c.danger),
-            ),
-          ],
-          const SizedBox(height: 10),
-          InkWell(
-            key: const ValueKey('add-date'),
-            onTap: _pickDate,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Icon(Icons.event_outlined, size: 18, color: c.muted),
-                  const SizedBox(width: 8),
-                  Text(
-                    context.nlDates().format(_date),
-                    style: type.small.copyWith(color: c.text),
-                  ),
-                ],
-              ),
-            ),
+          ReadingFields(
+            key: ValueKey('add-fields-${lab?.key ?? 'extra'}'),
+            id: 'add',
+            isNumber: !_extra,
+            range: lab?.range ?? const NumberRange(),
+            units: lab?.units ?? const [],
+            unit: _unit,
+            moment: _moment,
+            autofocus: !_extra,
+            enabled: !_saving,
+            initialValue: _value,
+            onValue: (text, unit) => setState(() {
+              _value = text;
+              if (!_extra) _unit = unit;
+              _error = null;
+            }),
+            onMoment: (at) => setState(() => _moment = at),
+            onSubmit: _save,
           ),
           if (_asksEpisode) ...[
             const SizedBox(height: 10),
@@ -380,6 +410,13 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
               if (_asksEpisode && _episodeId == null) context.tr('Episode'),
             ],
             onPressed: _canSave ? _save : null,
+          ),
+          const SizedBox(height: 10),
+          NLSecondaryButton(
+            key: const ValueKey('add-save-another'),
+            icon: Icons.playlist_add_rounded,
+            label: context.tr('Save and add another'),
+            onPressed: _canSave ? () => _save(another: true) : null,
           ),
         ],
       ),

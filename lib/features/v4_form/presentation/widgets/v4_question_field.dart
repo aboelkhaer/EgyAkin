@@ -1,16 +1,18 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/v4_lookup/dictionary_lookup.dart';
-import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
 import '../../domain/computed_details.dart' show displayNumber;
 import '../../domain/form_models.dart';
 import '../../domain/form_status.dart';
 import '../../domain/number_normalizer.dart';
+import '../../domain/reading_moment.dart';
 import '../../../v4_patient_api/patient_api_exception.dart';
-import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem;
+import '../../../v4_patient_api/patient_api_models.dart' show DictionaryItem, IdentifierType;
 import 'computed_field.dart';
+import 'id_number_field.dart';
+import 'reading_fields.dart';
 import 'smart_number_field.dart';
 import 'weeks_days_field.dart';
 
@@ -18,7 +20,7 @@ import 'weeks_days_field.dart';
 typedef ReadingAdder =
     Future<void> Function({
       required String value,
-      required DateTime at,
+      required ReadingMoment at,
       String? unit,
     });
 
@@ -244,6 +246,10 @@ class V4QuestionField extends StatelessWidget {
               ],
             ),
             style: type.label.copyWith(color: c.text),
+            textDirection: NLOwnText.directionOf(q.question),
+            textAlign: Directionality.of(context) == TextDirection.rtl
+                ? TextAlign.right
+                : TextAlign.left,
           ),
         ),
         for (final p in pills) ...[const SizedBox(width: 6), p],
@@ -385,13 +391,21 @@ class V4QuestionField extends StatelessWidget {
           enabled: canEdit,
           onSet: (next) => _setOptions(options, next),
           onTap: (option) {
-            final next = {...selected};
-            if (!next.remove(option)) next.add(option);
-            _setOptions(options, next);
+            _setOptions(options, withOption(selected, option));
           },
           other: selected.any(isOther)
               ? _otherField(canEdit, selected.toList())
               : null,
+        );
+      case FormQuestionType.string when q.code == 'phone':
+        return IdNumberField.of(
+          IdentifierType.fallback.last,
+          key: ValueKey('phone-${q.id}'),
+          label: label,
+          initialValue: FormValues.texts(value).firstOrNull,
+          enabled: canEdit,
+          error: serverMessage,
+          onChanged: (text) => _setValue(text.isEmpty ? null : text),
         );
       case FormQuestionType.string when !q.isNumber:
         return NLTextField(
@@ -435,6 +449,8 @@ class V4QuestionField extends StatelessWidget {
           questionId: q.id,
           value: FormValues.texts(value).firstOrNull,
           enabled: canEdit,
+          futureDates: q.futureDates,
+          birthDate: q.code == 'shared_date_of_birth',
           onChanged: (date) => _setValue(date),
         );
       case FormQuestionType.repeatable:
@@ -566,6 +582,34 @@ class V4QuestionField extends StatelessWidget {
   static bool isOther(String? v) {
     final s = v?.trim().toLowerCase();
     return s == 'others' || s == 'other';
+  }
+
+  /// Options that say there is nothing to pick: "Normal", "None".
+  static const _alone = {
+    'normal',
+    'none',
+    'no',
+    'nil',
+    'nothing',
+    'not done',
+    'not available',
+    'not established',
+    'unavailable',
+  };
+
+  static bool standsAlone(String option) =>
+      _alone.contains(option.trim().toLowerCase());
+
+  /// [selected] with [option] added or taken off. "Normal" takes the others
+  /// off, and any other one takes "Normal" off.
+  static Set<String> withOption(Set<String> selected, String option) {
+    if (selected.contains(option)) return {...selected}..remove(option);
+    if (standsAlone(option)) return {option};
+    return {
+      for (final o in selected)
+        if (!standsAlone(o)) o,
+      option,
+    };
   }
 }
 
@@ -1028,6 +1072,12 @@ class _OtherTextState extends State<_OtherText> {
             enabled: widget.enabled,
             onChanged: _setText,
           ),
+        // "Others" alone says nothing to whoever reads the case.
+        if (widget.enabled && widget.codes.isEmpty && typed.isEmpty)
+          NLFieldMessage(
+            key: ValueKey('other-text-needed-${q.id}'),
+            text: context.tr('Write what it is.'),
+          ),
         if (widget.enabled &&
             widget.codes.isEmpty &&
             suggestions.isNotEmpty) ...[
@@ -1089,6 +1139,7 @@ class _OptionPills extends StatelessWidget {
       children: [
         if (options.length > pickerThreshold)
           _OptionPicker(
+            normalAlone: true,
             questionId: questionId,
             options: options,
             labels: labels,
@@ -1128,7 +1179,7 @@ class _OptionPills extends StatelessWidget {
                             : c.fieldBorder,
                       ),
                     ),
-                    child: Text(
+                    child: NLOwnText(
                       _optionText(context, labels, o),
                       style: type.small.copyWith(
                         fontWeight: FontWeight.w600,
@@ -1160,7 +1211,11 @@ class LongOptionPicker extends StatelessWidget {
     this.multiple = false,
     this.onSetMany,
     this.hint,
+    this.names = const {},
   });
+
+  /// The words shown for a label, where they differ from it.
+  final Map<String, OptionLabel> names;
 
   /// Shown while nothing is picked, in place of "Select an option".
   final String? hint;
@@ -1179,6 +1234,7 @@ class LongOptionPicker extends StatelessWidget {
   Widget build(BuildContext context) => _OptionPicker(
     questionId: pickerId,
     options: labels,
+    labels: names,
     selected: selected,
     enabled: true,
     multiple: multiple,
@@ -1192,6 +1248,7 @@ class LongOptionPicker extends StatelessWidget {
 /// Multiple choice keeps the picks as removable chips under the field.
 class _OptionPicker extends StatelessWidget {
   const _OptionPicker({
+    this.normalAlone = false,
     required this.questionId,
     required this.options,
     required this.selected,
@@ -1202,6 +1259,10 @@ class _OptionPicker extends StatelessWidget {
     this.labels = const {},
     this.hint,
   });
+
+  /// "Normal" and the like can't stand beside another option: answers, not
+  /// the options of a filter.
+  final bool normalAlone;
 
   final String? hint;
 
@@ -1224,6 +1285,7 @@ class _OptionPicker extends StatelessWidget {
         labels: labels,
         initial: selected,
         multiple: multiple,
+        normalAlone: normalAlone,
         onTap: onTap,
         onSet: onSet,
       ),
@@ -1256,7 +1318,7 @@ class _OptionPicker extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: NLOwnText(
                     text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1296,7 +1358,7 @@ class _OptionPicker extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(
-                          child: Text(
+                          child: NLOwnText(
                             _optionText(context, labels, o),
                             style: type.small.copyWith(
                               fontWeight: FontWeight.w600,
@@ -1327,10 +1389,12 @@ class _OptionPickerSheet extends StatefulWidget {
     required this.initial,
     required this.multiple,
     required this.onTap,
+    this.normalAlone = false,
     this.onSet,
     this.labels = const {},
   });
 
+  final bool normalAlone;
   final Map<String, OptionLabel> labels;
   final String questionId;
   final List<String> options;
@@ -1344,7 +1408,7 @@ class _OptionPickerSheet extends StatefulWidget {
 }
 
 class _OptionPickerSheetState extends State<_OptionPickerSheet> {
-  late final Set<String> _selected = {...widget.initial};
+  late Set<String> _selected = {...widget.initial};
   String _query = '';
   static const _rowHeight = 52.0;
 
@@ -1369,7 +1433,11 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
       return;
     }
     setState(() {
-      if (!_selected.remove(o)) _selected.add(o);
+      if (widget.normalAlone) {
+        _selected = V4QuestionField.withOption(_selected, o);
+      } else if (!_selected.remove(o)) {
+        _selected.add(o);
+      }
     });
     final onSet = widget.onSet;
     if (onSet != null) {
@@ -1436,7 +1504,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                             key: ValueKey(
                               'picker-option-${widget.questionId}-$o',
                             ),
-                            title: Text(
+                            title: NLOwnText(
                               _optionText(context, widget.labels, o),
                               style: type.body.copyWith(color: c.text),
                             ),
@@ -1477,37 +1545,29 @@ class _DateField extends StatelessWidget {
     required this.value,
     required this.enabled,
     required this.onChanged,
+    required this.futureDates,
+    required this.birthDate,
   });
 
   final String label;
   final String questionId;
   final String? value;
   final bool enabled;
+  final bool futureDates;
+  final bool birthDate;
   final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return NLTextField(
+    final now = DateTime.now();
+    return NLDateField(
       key: ValueKey('date-$questionId-${value ?? ''}'),
       label: label,
-      hint: 'YYYY-MM-DD',
-      initialValue: value,
-      readOnly: true,
+      value: DateTime.tryParse(value ?? ''),
       enabled: enabled,
-      ltr: true,
-      suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
-      onTap: () async {
-        final now = DateTime.now();
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: DateTime.tryParse(value ?? '') ?? now,
-          firstDate: DateTime(1900),
-          lastDate: DateTime(now.year + 1),
-        );
-        if (picked != null) {
-          onChanged(intl.DateFormat('yyyy-MM-dd').format(picked));
-        }
-      },
+      lastDate: futureDates ? DateTime(now.year + 5) : null,
+      birthDate: birthDate,
+      onPicked: (day) => onChanged(DayFirstDate.stored(day)),
     );
   }
 }
@@ -1583,6 +1643,8 @@ class _Readings extends StatelessWidget {
   ];
 
   Future<void> _add(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final saved = context.tr('Saved');
     final entry = await showNLSheet<_NewReading>(
       context,
       builder: (_) => _ReadingSheet(
@@ -1593,15 +1655,19 @@ class _Readings extends StatelessWidget {
         save: _isChoice || _isText ? null : onAddReading,
       ),
     );
-    if (entry == null || entry.saved) return;
+    if (entry == null) return;
+    if (entry.saved) {
+      messenger?.showSnackBar(SnackBar(content: Text(saved)));
+      return;
+    }
     final rows = _rows;
     onChanged(
       [
         for (final r in rows) r.row,
         {
-          'timestamp': intl.DateFormat(
-            "yyyy-MM-dd'T'HH:mm:ss.SSS",
-          ).format(entry.at),
+          'timestamp':
+              '${DayFirstDate.stored(entry.at.day)}'
+              'T${entry.at.time ?? '00:00'}:00.000',
           'value': entry.value,
         },
       ],
@@ -1629,28 +1695,30 @@ class _Readings extends StatelessWidget {
         for (final r in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    r.row['timestamp']!.length >= 10
-                        ? r.row['timestamp']!.substring(0, 10)
-                        : r.row['timestamp']!,
-                    style: type.small.copyWith(color: c.muted),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      readingText(context, question, r.row['value']!, r.unit),
-                      style: type.label.copyWith(
-                        color: r.unit?.isUnknown ?? false ? c.warning : c.text,
-                      ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ReadingMoment.stored(
+                        r.row['timestamp']!,
+                      )?.label(context) ??
+                      r.row['timestamp']!,
+                  style: type.small.copyWith(color: c.muted),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    readingText(context, question, r.row['value']!, r.unit),
+                    textDirection: TextDirection.ltr,
+                    textAlign: Directionality.of(context) == TextDirection.rtl
+                        ? TextAlign.right
+                        : TextAlign.left,
+                    style: type.label.copyWith(
+                      color: r.unit?.isUnknown ?? false ? c.warning : c.text,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         if (rows.isEmpty)
@@ -1695,7 +1763,7 @@ class _Readings extends StatelessWidget {
 }
 
 /// What the reading sheet returns; [saved] once the server has it.
-typedef _NewReading = ({String value, DateTime at, bool saved});
+typedef _NewReading = ({String value, ReadingMoment at, bool saved});
 
 /// One new reading: its value (number with unit, text or options) and date.
 class _ReadingSheet extends StatefulWidget {
@@ -1720,7 +1788,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
   String _other = '';
   Set<String> _picked = {};
   late String? _unit = widget.question.unit;
-  DateTime _at = DateTime.now();
+  ReadingMoment _at = ReadingMoment.today();
   bool _saving = false;
   String? _error;
 
@@ -1742,9 +1810,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
     if (_q.readingType == FormQuestionType.select) {
       _picked = _picked.contains(option) ? {} : {option};
     } else {
-      _picked = _picked.contains(option)
-          ? ({..._picked}..remove(option))
-          : {..._picked, option};
+      _picked = V4QuestionField.withOption(_picked, option);
     }
   });
 
@@ -1783,16 +1849,6 @@ class _ReadingSheetState extends State<_ReadingSheet> {
                   context.tr("Couldn't save. Try again.");
       });
     }
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _at,
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
-    );
-    if (picked != null && mounted) setState(() => _at = picked);
   }
 
   @override
@@ -1834,34 +1890,30 @@ class _ReadingSheetState extends State<_ReadingSheet> {
                 onChanged: (t) => setState(() => _other = t),
               ),
             ],
-          ] else if (widget.isText)
-            NLTextField(
-              key: ValueKey('text-${_q.id}-new'),
-              label: context.tr('Value'),
-              required: true,
-              onChanged: (t) => setState(() => _text = t),
-            )
-          else
-            SmartNumberField(
-              questionId: '${_q.id}-new',
-              label: context.tr('Value'),
-              required: true,
+            const SizedBox(height: 12),
+            ReadingMomentFields(
+              moment: _at,
+              enabled: !_saving,
+              onChanged: (at) => setState(() => _at = at),
+            ),
+          ] else
+            ReadingFields(
+              id: '${_q.id}-new',
+              isNumber: !widget.isText,
               range: _q.range,
               units: _q.units,
-              onChanged: (t) => setState(() => _text = t),
-              onEntry: widget.save == null
-                  ? null
-                  : (_, unit) => _unit = unit,
+              unit: _unit,
+              picksUnit: widget.save != null,
+              moment: _at,
+              autofocus: true,
+              onValue: (text, unit) => setState(() {
+                _text = text;
+                _unit = unit;
+                _error = null;
+              }),
+              onMoment: (at) => setState(() => _at = at),
+              onSubmit: _submit,
             ),
-          const SizedBox(height: 12),
-          NLTextField(
-            key: ValueKey('reading-date-${_at.toIso8601String()}'),
-            label: context.tr('Date'),
-            initialValue: intl.DateFormat('yyyy-MM-dd').format(_at),
-            readOnly: true,
-            ltr: true,
-            onTap: _pickDate,
-          ),
           if (_error != null) ...[
             const SizedBox(height: 10),
             NLNotice(

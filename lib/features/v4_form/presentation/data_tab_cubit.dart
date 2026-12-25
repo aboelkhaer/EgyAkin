@@ -13,6 +13,7 @@ import '../../v4_research/data/my_research_api.dart' show AnswerRevision;
 import '../../v4_labs/domain/readings_api.dart';
 import '../domain/form_models.dart';
 import '../domain/form_status.dart';
+import '../domain/reading_moment.dart';
 
 /// One episode card on the Data tab.
 class DataEpisode {
@@ -174,6 +175,11 @@ typedef AnswersSaver =
 typedef ReadingSaver =
     Future<Observation?> Function(Map<String, dynamic> reading);
 
+/// `POST v4/patients/{id}/observations/day`: the readings of one day, saved
+/// together or not at all.
+typedef DayReadingsSaver =
+    Future<List<Observation>> Function(Map<String, dynamic> day);
+
 /// The kidney diagnoses list, which the server adds codes to.
 const kidneyDiagnosesCode = 'shared_kidney_diagnoses';
 
@@ -200,6 +206,7 @@ class DataTabCubit extends Cubit<DataTabState> {
     this.recordsApi,
     this.answerHistory,
     this.saveReading,
+    this.saveDay,
     this.readingsApi,
     this.askReopen,
     this.reportFiles,
@@ -226,6 +233,9 @@ class DataTabCubit extends Cubit<DataTabState> {
   /// Saves one dated number with its unit; null keeps readings in the
   /// section's own save.
   final ReadingSaver? saveReading;
+
+  /// Null hides "Add session" and the readings of one day.
+  final DayReadingsSaver? saveDay;
 
   /// Corrects and deletes saved readings; null hides it.
   final ReadingsApi? readingsApi;
@@ -910,18 +920,15 @@ class DataTabCubit extends Cubit<DataTabState> {
     String episodeId,
     String questionId, {
     required String value,
-    required DateTime at,
+    required ReadingMoment at,
     String? unit,
   }) async {
-    String two(int n) => n.toString().padLeft(2, '0');
     final saved = await saveReading!({
       'question_id': questionId,
       'episode_id': episodeId,
       'value': value,
       'unit': ?unit,
-      'observed_at':
-          '${at.year.toString().padLeft(4, '0')}-${two(at.month)}-'
-          '${two(at.day)}T${two(at.hour)}:${two(at.minute)}:${two(at.second)}',
+      'observed_at': at.stamp,
     });
     await _refreshForms();
     if (isClosed) return;
@@ -930,6 +937,26 @@ class DataTabCubit extends Cubit<DataTabState> {
     if (warning != null) messages[questionId] = FieldMessage(warning);
     emit(state.copyWith(messages: {...state.messages, episodeId: messages}));
     onSaved?.call(const AnswersSaveResult());
+  }
+
+  /// Saves the readings of one day together, then reads the forms again.
+  /// Throws [PatientApiException] when none was saved.
+  Future<List<Observation>> addDay(
+    String episodeId,
+    Map<String, dynamic> body,
+  ) async {
+    final saved = await saveDay!({...body, 'episode_id': episodeId});
+    await _refreshForms();
+    if (isClosed) return saved;
+    final messages = {...?state.messages[episodeId]};
+    for (final o in saved) {
+      messages.remove(o.questionId);
+      final warning = o.warning;
+      if (warning != null) messages[o.questionId] = FieldMessage(warning);
+    }
+    emit(state.copyWith(messages: {...state.messages, episodeId: messages}));
+    onSaved?.call(const AnswersSaveResult());
+    return saved;
   }
 
   /// An item the server left out with nothing lost: a cleared answer that

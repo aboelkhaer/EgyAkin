@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../v4_form/domain/form_models.dart' show PatientForm;
+import '../../v4_form/domain/reading_moment.dart';
+import '../../v4_patient_api/patient_api_exception.dart';
 import '../../v4_patient_api/patient_api_models.dart' show Observation;
 import '../../v4_patient_api/patient_api_v4.dart';
 import '../domain/lab_table.dart';
+import '../domain/lab_trends.dart' show LabSeries;
 import '../domain/readings_api.dart';
 
 class LabsTableState {
@@ -13,7 +16,11 @@ class LabsTableState {
     this.table = const LabTable(),
     this.loading = true,
     this.failed = false,
+    this.offline = false,
   });
+
+  /// It failed because there is no connection.
+  final bool offline;
 
   final LabTable table;
   final bool loading;
@@ -27,11 +34,16 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     this.patientId, {
     this.episodeIds = const [],
     this.onChanged,
+    Future<LabSeries> Function()? egfr,
     void Function(String event, Map<String, Object> props)? track,
-  }) : _track = track ?? ((_, _) {}),
+  }) : _egfr = egfr,
+       _track = track ?? ((_, _) {}),
        super(const LabsTableState());
 
   final PatientApiV4 _api;
+
+  /// The eGFR of every creatinine, for its row under it; null leaves it out.
+  final Future<LabSeries> Function()? _egfr;
   final String patientId;
 
   /// The open episodes: the labs of every one's form are listed. With one or
@@ -52,7 +64,11 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
   Future<void> load() async {
     emit(LabsTableState(table: state.table));
     try {
-      final (forms, obs) = await (_forms(), _api.observations(patientId)).wait;
+      final (forms, obs, egfr) = await (
+        _forms(),
+        _api.observations(patientId),
+        _egfrOrNone(),
+      ).wait;
       if (isClosed) return;
       final episodesOf = <String, Set<String>>{};
       if (episodeIds.length > 1) {
@@ -68,14 +84,42 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
             forms.expand((f) => f.allQuestions),
             obs,
             episodesOf: episodesOf,
+            egfr: egfr,
           ),
           loading: false,
         ),
       );
-    } catch (_) {
+    } catch (e) {
+      final causes = e is ParallelWaitError
+          ? switch (e.errors) {
+              (final a, final b, _) => [a, b],
+              _ => const <Object?>[],
+            }
+          : [e];
+      final offline = causes.any((x) {
+        final cause = x is AsyncError ? x.error : x;
+        return cause is PatientApiException &&
+            cause.failure == PatientApiFailure.offline;
+      });
       if (!isClosed) {
-        emit(LabsTableState(table: state.table, loading: false, failed: true));
+        emit(
+          LabsTableState(
+            table: state.table,
+            loading: false,
+            failed: true,
+            offline: offline,
+          ),
+        );
       }
+    }
+  }
+
+  /// The table stands without the eGFR when it can't be read.
+  Future<LabSeries?> _egfrOrNone() async {
+    try {
+      return await _egfr?.call();
+    } catch (_) {
+      return null;
     }
   }
 
@@ -86,7 +130,7 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
   Future<String?> addReading({
     required LabRow row,
     required String value,
-    required DateTime date,
+    required ReadingMoment at,
     String? unit,
     String? episodeId,
   }) => _add({
@@ -94,7 +138,7 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     'question_id': row.questionId,
     'value': value.trim(),
     'unit': ?unit,
-    'observed_at': _day(date),
+    'observed_at': at.stamp,
     if (row.extra) ...{'typed_name': row.name, 'typed_unit': ?row.unit},
   }, row.code ?? (row.extra ? 'additional_lab' : row.questionId ?? ''));
 
@@ -105,7 +149,7 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     required String name,
     required String unit,
     required String value,
-    required DateTime date,
+    required ReadingMoment at,
     String? episodeId,
   }) {
     return _add({
@@ -114,7 +158,7 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
       'value': value.trim(),
       'typed_name': name.trim(),
       if (unit.trim().isNotEmpty) 'typed_unit': unit.trim(),
-      'observed_at': _day(date),
+      'observed_at': at.stamp,
     }, 'additional_lab');
   }
 
@@ -136,16 +180,20 @@ class LabsTableCubit extends Cubit<LabsTableState> implements ReadingsApi {
     if (!isClosed) unawaited(load());
   }
 
+  /// The readings of one day, saved together or not at all.
+  Future<List<Observation>> addDay(Map<String, dynamic> body) async {
+    final saved = await _api.addDayObservations(patientId, body);
+    _track('observation_day_added', {'count': saved.length});
+    onChanged?.call();
+    if (!isClosed) unawaited(load());
+    return saved;
+  }
+
   Future<String?> _add(Map<String, dynamic> body, String code) async {
     final saved = await _api.addObservation(patientId, body);
     _track('observation_added', {'code': code});
     onChanged?.call();
-    await load();
+    if (!isClosed) unawaited(load());
     return saved?.warning;
   }
-
-  static String _day(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 }

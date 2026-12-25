@@ -413,6 +413,7 @@ class FormQuestion {
     this.acceptsUnit = false,
     this.searchTerms = const [],
     this.labRank,
+    this.futureDates = false,
   });
 
   final String id;
@@ -424,6 +425,9 @@ class FormQuestion {
 
   /// Its place among the usual kidney labs, 0 first; null = after them.
   final int? labRank;
+
+  /// A date that may be after today (a planned visit).
+  final bool futureDates;
   final String type;
   final String? keyboardType;
   final String? inputFormat;
@@ -547,6 +551,7 @@ class FormQuestion {
     acceptsUnit: takesUnit ?? acceptsUnit,
     searchTerms: searchTerms,
     labRank: labRank,
+    futureDates: futureDates,
   );
 
   NormalValueQuestion get normalValueQuestion =>
@@ -576,6 +581,7 @@ class FormQuestion {
         warnMax: _num(raw['warn_max']),
         hardMin: _num(raw['hard_min']),
         hardMax: _num(raw['hard_max']),
+        wholeOnly: raw['whole_number'] == true,
       ),
       mandatory: raw['mandatory'] == true,
       isCore: raw['is_core'] == true,
@@ -600,6 +606,7 @@ class FormQuestion {
       acceptsUnit: raw.containsKey('option_labels'),
       searchTerms: _list(raw['search_terms'], _str),
       labRank: _num(raw['lab_rank'])?.toInt(),
+      futureDates: raw['future_dates'] == true,
     );
   }
 }

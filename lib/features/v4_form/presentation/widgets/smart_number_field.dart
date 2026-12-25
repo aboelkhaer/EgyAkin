@@ -47,7 +47,19 @@ class SmartNumberField extends StatefulWidget {
     this.unit,
     this.unitUnknown = false,
     this.onEntry,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.showsNormal = true,
+    this.textInputAction = TextInputAction.next,
   });
+
+  /// Enter was pressed in the box.
+  final VoidCallback? onSubmitted;
+  final bool autofocus;
+
+  /// The "Normal …" line under the box.
+  final bool showsNormal;
+  final TextInputAction textInputAction;
 
   /// The units the number can be typed in; the doctor picks when there is
   /// more than one and [onEntry] takes the choice.
@@ -154,6 +166,26 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
     return widget.units.where((u) => u.unit == _unit).firstOrNull?.factor;
   }
 
+  /// The unit the number fits, when it is impossible in the chosen one: 88
+  /// typed as mg/dL is a creatinine in µmol/L.
+  String? get _likelyUnit {
+    final value = NumberNormalizer.parse(_controller.text);
+    if (value == null || _check != RangeCheck.hard) return null;
+    final units = [
+      if (widget.range.unit case final main?) UnitOption(unit: main),
+      ...widget.units,
+    ];
+    for (final u in units) {
+      final factor = u.unit == widget.range.unit ? 1 : u.factor;
+      if (u.unit == _unit || factor == null) continue;
+      final check = widget.range.check(value * factor.toDouble());
+      if (check == RangeCheck.ok || check == RangeCheck.outsideNormal) {
+        return u.unit;
+      }
+    }
+    return null;
+  }
+
   void _setUnit(String unit) {
     setState(() {
       _unit = unit;
@@ -229,6 +261,7 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
     // Server feedback wins until the doctor edits the value again.
     final serverText = _editedSinceSave ? null : widget.serverMessage;
     final typed = _controller.text;
+    final likely = canPick ? _likelyUnit : null;
     final (String? message, bool danger) = switch (true) {
       _ when serverText != null => (serverText, widget.serverRefused),
       // Old answers in words stay as they are; only new typing is checked.
@@ -237,12 +270,27 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
               !NumberNormalizer.isUnfinished(typed) &&
               !NumberNormalizer.isReading(typed) =>
         (context.tr('Enter a number, for example 1.5'), true),
+      _
+          when _check == RangeCheck.hard &&
+              widget.range.wholeOnly &&
+              (NumberNormalizer.parse(typed) ?? 0) % 1 != 0 =>
+        (context.tr('Write a whole number.'), true),
+      _
+          when _check == RangeCheck.hard &&
+              widget.range.looksFahrenheit(
+                NumberNormalizer.parse(typed) ?? 0,
+              ) =>
+        (context.tr('Is it in °F? Write it in °C.'), true),
+      _ when likely != null => (
+        context.tr('Did you mean {unit}?').replaceAll('{unit}', likely),
+        true,
+      ),
       _ when _check == RangeCheck.hard => (
           context.tr('This value is not possible. Check it.'),
           true,
         ),
       _ when _check == RangeCheck.soft => (
-          context.tr('Unlikely value. Check it before saving.'),
+          context.tr('Unusual value. Please check it.'),
           false,
         ),
       _ => (null, false),
@@ -264,6 +312,11 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
           ),
           inputFormatters: const [NormalizingNumberFormatter()],
           onChanged: _onChanged,
+          autofocus: widget.autofocus,
+          textInputAction: widget.textInputAction,
+          onFieldSubmitted: widget.onSubmitted == null
+              ? null
+              : (_) => widget.onSubmitted!(),
           suffixIcon: mainUnit == null
               ? null
               : Builder(
@@ -289,19 +342,14 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
               ),
             ),
           ),
-        if (hint != null)
+        if (hint != null && widget.showsNormal)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  '${context.tr('Normal')} $hint${mainUnit == null ? '' : ' $mainUnit'}',
-                  key: ValueKey('smart-number-hint-${widget.questionId}'),
-                  style: type.small.copyWith(color: c.muted),
-                ),
-              ),
+            child: Text(
+              '${context.tr('Normal')} '
+              '${context.ltr('$hint${mainUnit == null ? '' : ' $mainUnit'}')}',
+              key: ValueKey('smart-number-hint-${widget.questionId}'),
+              style: type.small.copyWith(color: c.muted),
             ),
           ),
         if (message != null)
@@ -329,6 +377,26 @@ class _SmartNumberFieldState extends State<SmartNumberField> {
                   ),
                 ),
               ],
+            ),
+          ),
+        if (likely != null && canPick)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: ValueKey('use-unit-${widget.questionId}'),
+              onPressed: () => _setUnit(likely),
+              icon: Icon(
+                Icons.swap_horiz_rounded,
+                size: 18,
+                color: c.primary,
+              ),
+              label: Text(
+                context.tr('Use {name}').replaceAll('{name}', likely),
+                style: type.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.primary,
+                ),
+              ),
             ),
           ),
       ],

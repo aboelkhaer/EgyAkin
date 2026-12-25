@@ -31,6 +31,7 @@ import 'package:egy_akin/features/v4_report/domain/report_document.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_cubit.dart';
 import 'package:egy_akin/features/v4_report/presentation/report_tab.dart';
 import 'package:egy_akin/features/v4_labs/presentation/add_reading_sheet.dart';
+import 'package:egy_akin/features/v4_labs/presentation/lab_day_sheet.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_cubit.dart';
 import 'package:egy_akin/features/v4_labs/presentation/lab_trends_view.dart';
 import 'package:egy_akin/features/v4_labs/presentation/labs_table_cubit.dart';
@@ -755,6 +756,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
       loadForm: (episodeId) => client.form(patientId, episodeId: episodeId),
       saveAnswers: (items) => client.saveAnswers(patientId, items),
       saveReading: (reading) => client.addObservation(patientId, reading),
+      saveDay: (day) => client.addDayObservations(patientId, day),
       readingsApi: _ReadingsApi(client, patientId),
       onSaved: (_) {
         unawaited(file.refresh());
@@ -936,7 +938,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             _insightsOn(a) != _insightsOn(b) ||
             _reportOn(a) != _reportOn(b),
         builder: (context, fileState) => PatientFileScreen(
-          initialTab: widget.initialTab,
+          // Back from the table goes to the tab it belongs to.
+          initialTab:
+              widget.initialTab ?? (widget.openLabsTable ? 'labs' : null),
           onTab: (key) => WebAddress.update(
             context,
             WebAddress.patient(patientId, tab: key),
@@ -976,6 +980,7 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
               ? null
               : (o) => _addStudy(context, o),
           onAddConsentPhoto: (o) => _addConsentPhoto(context, o),
+          onOpenConsentPhoto: _openUrl,
           team: (o) => _team(context, o),
           studies: _studiesApi == null
               ? null
@@ -1048,6 +1053,9 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
                         wide: constraints.maxWidth >= 900,
                         onAddReading: canEdit
                             ? () => _addReading(context)
+                            : null,
+                        onAddDay: canEdit
+                            ? () => _addReading(context, day: true)
                             : null,
                         onTableView: () => _openLabs(context),
                         onCalculators: () => _calculators(context),
@@ -1146,6 +1154,10 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
             episodes: state is PatientFileReady
                 ? state.overview.readingEpisodes
                 : const [],
+            patientName: state is PatientFileReady
+                ? patientNameOf(context, state.overview)
+                : null,
+            trendsApi: _trendsApi,
             onChanged: () => changed = true,
           ),
         ),
@@ -1186,37 +1198,57 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
     );
   }
 
-  /// Add reading from Labs & trends: the lab × date table's sheet, then
-  /// the trends and the file reload.
-  Future<void> _addReading(BuildContext context) async {
+  /// Add reading from Labs & trends: the lab × date table's sheet, or with
+  /// [day] a whole day's labs, then the trends and the file reload.
+  Future<void> _addReading(BuildContext context, {bool day = false}) async {
     final file = context.read<PatientFileCubit>();
+    final messenger = ScaffoldMessenger.of(context);
     final fileState = file.state;
-    final episodes = fileState is PatientFileReady
-        ? fileState.overview.readingEpisodes
-        : const <({String id, String name})>[];
+    final overview = fileState is PatientFileReady ? fileState.overview : null;
+    final episodes =
+        overview?.readingEpisodes ?? const <({String id, String name})>[];
+    final name = overview == null ? null : patientNameOf(context, overview);
+    var changed = false;
     final table = LabsTableCubit(
       _client,
       patientId,
       episodeIds: [for (final e in episodes) e.id],
+      onChanged: () => changed = true,
       track: (e, p) => unawaited(AppAnalytics.track(e, p)),
     );
     try {
       await table.load();
-      if (!context.mounted || table.state.failed) return;
-      final warning = await showCentersSheet<String>(
-        context,
-        builder: (_) => BlocProvider.value(
-          value: table,
-          child: AddReadingSheet(episodes: episodes),
-        ),
-      );
-      if (warning == null) return;
-      if (warning.isNotEmpty && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(warning)));
+      if (!context.mounted) return;
+      if (table.state.failed) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr(
+                table.state.offline
+                    ? 'No connection. Try again.'
+                    : "Couldn't load. Try again.",
+              ),
+            ),
+          ),
+        );
+        return;
       }
-      _readingsChanged(file);
+      if (day) {
+        await showLabDaySheet(
+          context,
+          cubit: table,
+          episodes: episodes,
+          patientName: name,
+        );
+      } else {
+        await AddReadingSheet.show(
+          context,
+          cubit: table,
+          episodes: episodes,
+          patientName: name,
+        );
+      }
+      if (changed) _readingsChanged(file);
     } finally {
       await table.close();
     }
@@ -1234,8 +1266,8 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   static bool _reportOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.report;
 
-  static bool _trendsOn(PatientFileState s) =>
-      s is PatientFileReady && s.overview.labTrends;
+  /// Always there: a file without a chart yet offers "Add reading".
+  static bool _trendsOn(PatientFileState s) => s is PatientFileReady;
 
   static bool _medsOn(PatientFileState s) =>
       s is PatientFileReady && s.overview.medications;
@@ -1243,7 +1275,11 @@ class _V4PatientFilePageState extends State<V4PatientFilePage> {
   void _openFile(PatientFileItem f) {
     final open = widget.openFileUrl;
     if (open != null) return open(f);
-    final uri = Uri.tryParse(f.url);
+    _openUrl(f.url);
+  }
+
+  void _openUrl(String url) {
+    final uri = Uri.tryParse(url);
     if (uri == null) return;
     unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
   }

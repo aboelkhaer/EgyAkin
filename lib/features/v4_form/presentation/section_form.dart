@@ -3,11 +3,13 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../../exports.dart';
+import '../../v4_add_patient/domain/national_id_person.dart';
 import '../../v4_completeness/presentation/widgets/all_normal_button.dart';
 import '../../v4_events/presentation/event_records_card.dart';
 import '../../v4_events/presentation/event_records_cubit.dart';
 import '../../v4_files/presentation/report_files_field.dart';
 import '../../v4_labs/domain/lab_table.dart' show LabRow;
+import '../../v4_labs/presentation/day_readings_sheet.dart';
 import '../../v4_labs/presentation/readings_sheet.dart';
 import '../../v4_patient_file/presentation/registry_names.dart'
     show patientLine;
@@ -87,6 +89,39 @@ class _SectionFormViewState extends State<SectionFormView> {
       _revisions[id] = (_revisions[id] ?? 0) + 1;
     }
   });
+
+  static const _birthDateCode = 'shared_date_of_birth';
+
+  static int? _ageOn(String? birthDate) {
+    final born = DateTime.tryParse(birthDate ?? '');
+    return born == null
+        ? null
+        : NationalIdPerson.fullYears(born, DateTime.now());
+  }
+
+  /// A new date of birth writes the age again, so that the two never say
+  /// different things. The questions it changed.
+  List<String> _ageFromBirthDate(
+    FormReader reader,
+    FormQuestion q,
+    FormAnswer? answer,
+  ) {
+    if (q.code != _birthDateCode) return const [];
+    final age = _ageOn(FormValues.texts(answer?.value).firstOrNull);
+    const ageId = '7';
+    final ageQuestion = reader.form.allQuestions
+        .where((x) => x.id == ageId)
+        .firstOrNull;
+    if (age == null || age < 0 || ageQuestion == null) return const [];
+    final now = FormValues.texts(reader.answerOf(ageQuestion)?.value);
+    if (now.firstOrNull == '$age') return const [];
+    context.read<DataTabCubit>().setAnswer(
+      widget.episodeId,
+      ageId,
+      FormAnswer(value: '$age'),
+    );
+    return const [ageId];
+  }
 
   void _scrollToFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -263,6 +298,29 @@ class _SectionFormViewState extends State<SectionFormView> {
       );
       return out;
     }
+    final dayReadings = _dayReadings(reader, section, editable);
+    if (dayReadings.length >= 3) {
+      final session = section.key == _dialysisSessionKey;
+      final title = context.tr(session ? 'Add session' : "Add a day's readings");
+      out.add(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: IntrinsicWidth(
+              child: NLSecondaryButton(
+                key: ValueKey('add-day-${section.id}'),
+                icon: Icons.playlist_add_rounded,
+                label: title,
+                height: 40,
+                fontSize: 14,
+                onPressed: () => _addDay(context, title, dayReadings),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     // The questions of one row, in two columns: up to two narrow fields.
     final row = <Widget>[];
     void endRow() {
@@ -385,6 +443,7 @@ class _SectionFormViewState extends State<SectionFormView> {
                 if (x.dependsOnQuestionId == q.id) x.id,
           ];
           cubit.setAnswer(widget.episodeId, q.id, a);
+          renewed.addAll(_ageFromBirthDate(reader, q, a));
           if (renewed.isNotEmpty) _renew(renewed);
         },
       );
@@ -421,6 +480,9 @@ class _SectionFormViewState extends State<SectionFormView> {
       // The same widgets around the field with and without an answer: a new
       // one is built from nothing, and the field loses its cursor after the
       // first character. So what comes and goes is a parameter or a sibling.
+      final bornAge = q.code == _birthDateCode
+          ? _ageOn(FormValues.texts(answer?.value).firstOrNull)
+          : null;
       field = GestureDetector(
         key: _places[q.id] ??= GlobalKey(debugLabel: 'answer-${q.id}'),
         behavior: HitTestBehavior.translucent,
@@ -429,6 +491,17 @@ class _SectionFormViewState extends State<SectionFormView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             field,
+            if (bornAge != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  context
+                      .tr('Age is worked out from this date: {age} years.')
+                      .replaceAll('{age}', '$bornAge'),
+                  key: const ValueKey('age-from-birth-date'),
+                  style: context.nlType.small.copyWith(color: c.muted),
+                ),
+              ),
             if (answer?.source == allNormalSource)
               const Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -534,6 +607,52 @@ class _SectionFormViewState extends State<SectionFormView> {
           focusQuestionId: place.questionId,
         ),
       ),
+    );
+  }
+
+  static const _dialysisSessionKey = 'hd_session';
+
+  /// The dated numbers of this section, which one page can take together.
+  List<LabRow> _dayReadings(
+    FormReader reader,
+    FormSection section,
+    bool editable,
+  ) {
+    final cubit = context.read<DataTabCubit>();
+    if (!editable || cubit.saveDay == null) return const [];
+    return [
+      for (final q in section.questions)
+        if (q.type == FormQuestionType.repeatable &&
+            q.scope != QuestionScope.studyVisit &&
+            reader.statusOf(q) != QuestionStatus.notApplicable &&
+            cubit.isEditable(q))
+          if (LabRow.of(q) case final row when row.isNumber) row,
+    ];
+  }
+
+  /// A long list opens on its usual labs, with the rest one press away.
+  Future<void> _addDay(
+    BuildContext context,
+    String title,
+    List<LabRow> rows,
+  ) async {
+    const boxes = 12;
+    final cubit = context.read<DataTabCubit>();
+    final usual = [
+      for (final r in rows)
+        if (rows.length <= boxes || r.labRank != null) r,
+    ];
+    final first = usual.isEmpty ? rows.take(boxes).toList() : usual;
+    await showDayReadingsSheet(
+      context,
+      title: title,
+      patientName: cubit.patient?.name,
+      labs: first,
+      more: [
+        for (final r in rows)
+          if (!first.contains(r)) r,
+      ],
+      save: (body) => cubit.addDay(widget.episodeId, body),
     );
   }
 

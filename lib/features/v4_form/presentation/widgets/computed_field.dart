@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../../exports.dart';
 import '../../domain/computed_details.dart';
@@ -69,11 +70,12 @@ class ComputedField extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Directionality(
-                          textDirection: TextDirection.ltr,
+                          textDirection: computedDirection(context, v!.unit),
                           child: Text(
                             [
-                              v!.isBool ? context.tr(v.value!) : v.value!,
-                              ?v.unit,
+                              v.isBool ? context.tr(v.value!) : v.value!,
+                              if (v.unit case final unit?)
+                                computedUnit(context, unit),
                             ].join(' '),
                             textAlign:
                                 Directionality.of(context) == TextDirection.rtl
@@ -159,7 +161,7 @@ class ComputedField extends StatelessWidget {
                   for (final d in v.detailLines)
                     Text(
                       '${context.tr(d.label)}: '
-                      '${d.translate ? context.tr(d.value) : d.value}',
+                      '${computedDetailValue(context, d)}',
                       style: type.small.copyWith(color: c.text),
                     ),
                 ],
@@ -187,6 +189,33 @@ String? computedReason(BuildContext context, ComputedValue? v) {
   if (v.message != null) return v.message;
   if (v.pendingReview) return context.tr('Waiting for medical review.');
   return null;
+}
+
+/// The unit of a calculated value, for the page: "mL/min" as it is, "days" in
+/// the language of the page.
+String computedUnit(BuildContext context, String unit) => context.tr(unit);
+
+/// "12 mL/min" keeps its own order; "12 يوم" is read from the right.
+TextDirection computedDirection(BuildContext context, String? unit) =>
+    unit == null
+    ? TextDirection.ltr
+    : NLOwnText.directionOf(computedUnit(context, unit)) ?? TextDirection.ltr;
+
+/// One line of the details, for the page: numbers in their own order, the
+/// date in the language of the page ("0.9 · 24 Dec 2026").
+String computedDetailValue(BuildContext context, ComputedDetail detail) {
+  if (detail.translate) return context.tr(detail.value);
+  final parts = detail.value.split(' · ');
+  final date = intl.DateFormat(
+    'd MMM yyyy',
+    'en_US',
+  ).tryParseStrict(parts.last);
+  if (date == null) return context.ltr(detail.value);
+  return [
+    if (parts.length > 1)
+      context.ltr(parts.take(parts.length - 1).join(' · ')),
+    context.nlDates().format(date),
+  ].join(' · ');
 }
 
 /// How a value was calculated: the method, its inputs and the reference.
@@ -267,8 +296,7 @@ void showComputedInfo(BuildContext context, FormQuestion question) {
                           ),
                         ),
                         Text(
-                          d.translate ? sheet.tr(d.value) : d.value,
-                          textDirection: d.translate ? null : TextDirection.ltr,
+                          computedDetailValue(sheet, d),
                           style: type.body.copyWith(color: c.muted),
                         ),
                       ],
