@@ -93,11 +93,15 @@ void main() {
     await tester.enterText(_input('new-password'), 'New@pass34');
     await tester.pump();
     expect(find.textContaining('Still needed'), findsNothing);
-    expect(find.byIcon(Icons.check_rounded), findsNWidgets(4));
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('change-password-save')),
+    // Four ticked rules; the fifth tick is the icon of the Save button.
+    final save = find.byKey(const ValueKey('change-password-save'));
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(5));
+    expect(
+      find.descendant(of: save, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('change-password-save')));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
     await tester.pump();
     expect(usecase.sent, [('Old@pass12', 'New@pass34')]);
   });
