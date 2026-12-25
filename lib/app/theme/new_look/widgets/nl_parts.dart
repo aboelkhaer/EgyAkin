@@ -609,7 +609,15 @@ class NLCheckbox extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 2),
-        Expanded(child: label),
+        // The words answer too; a link inside them keeps its own tap.
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: () => onChanged(!value),
+            child: label,
+          ),
+        ),
       ],
     );
   }

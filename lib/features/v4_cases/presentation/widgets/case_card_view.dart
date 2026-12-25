@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -416,6 +417,8 @@ class CaseCardLocked extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.nl;
+    // A card alone does not open patients for a community account.
+    final communityOnly = signedInIsCommunityOnly();
     return Container(
       key: const ValueKey('case-card-locked'),
       padding: const EdgeInsets.all(16),
@@ -436,7 +439,9 @@ class CaseCardLocked extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.tr(
-                    pending
+                    communityOnly
+                        ? 'Only doctors with an approved card see the case.'
+                        : pending
                         ? 'Your syndicate card is being reviewed. The case opens for you once it is verified.'
                         : 'Verify your syndicate card to see the case.',
                   ),
@@ -445,7 +450,7 @@ class CaseCardLocked extends StatelessWidget {
               ),
             ],
           ),
-          if (!pending && onUpload != null) ...[
+          if (!communityOnly && !pending && onUpload != null) ...[
             const SizedBox(height: 12),
             NLSecondaryButton(
               key: const ValueKey('case-card-upload'),

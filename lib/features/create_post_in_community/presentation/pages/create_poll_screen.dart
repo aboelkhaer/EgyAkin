@@ -321,8 +321,9 @@ class _CreatePollScreenState extends State<CreatePollScreen>
                                         PollRules.maxOptions)
                                       _AddOptionButton(
                                         palette: palette,
-                                        label:
-                                            '+ ${context.tr(AppStrings.addAnotherOption)}',
+                                        label: context.tr(
+                                          AppStrings.addAnotherOption,
+                                        ),
                                         onTap: _addOption,
                                       ),
                                     SizedBox(height: 14.h),

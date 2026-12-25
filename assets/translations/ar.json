@@ -3587,6 +3587,7 @@
   "{n} doctors chosen (two)": "اخترت طبيبين",
   "{n} doctors chosen (few)": "اخترت {n} أطباء",
   "Notice: post": "منشور",
+  "Only doctors with an approved card see the case.": "تفاصيل الحالة يراها فقط الأطباء أصحاب كارنيه النقابة الموثّق.",
   "Back to": "رجوع إلى",
   "Pages in between": "الصفحات التي بينهما",
   "The way to this page": "الطريق إلى هذه الصفحة",
