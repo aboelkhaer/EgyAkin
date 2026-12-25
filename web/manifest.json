@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#16131A",
     "theme_color": "#16131A",
-    "description": "Analysis of kidney disease data in Egypt. Patients, consultations, community and chat for doctors.",
+    "description": "Kidney patient files, consultations, community and chat for doctors.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
