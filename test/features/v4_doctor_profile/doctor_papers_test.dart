@@ -161,10 +161,10 @@ void main() {
     testWidgets('a paper is removed only after a yes', (tester) async {
       await pumpProfile(tester, page());
       await tapKey(tester, 'paper-remove-12');
-      await tapKey(tester, 'profile-question-no');
+      await tapKey(tester, 'nl-question-no');
       expect(api.calls, ['mine']);
       await tapKey(tester, 'paper-remove-12');
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(api.calls.last, 'delete 12');
       expect(byKey('paper-12'), findsNothing);
       expect(byKey('paper-14'), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
       await pumpProfile(tester, page());
       api.error = const PatientApiException(PatientApiFailure.offline);
       await tapKey(tester, 'paper-remove-12');
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(byKey('paper-12'), findsOneWidget);
       expect(find.text('No internet connection'), findsOneWidget);
     });

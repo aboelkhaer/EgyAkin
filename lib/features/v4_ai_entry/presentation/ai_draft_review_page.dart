@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -452,8 +453,14 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
               icon: d.keptFiles.isEmpty
                   ? Icons.close_rounded
                   : Icons.delete_outline_rounded,
-              label: context.tr(d.keptFiles.isEmpty ? 'Close' : 'Discard'),
-              onPressed: s.applying ? null : cubit.discard,
+              label: context.tr(
+                d.keptFiles.isEmpty ? 'Close' : 'Delete draft',
+              ),
+              onPressed: s.applying
+                  ? null
+                  : d.keptFiles.isEmpty
+                  ? cubit.discard
+                  : () => _askDiscard(context, cubit, d),
             )
           else
             Row(
@@ -462,8 +469,10 @@ class _AiDraftReviewViewState extends State<AiDraftReviewView> {
                   child: NLSecondaryButton(
                     key: const ValueKey('ai-discard'),
                     icon: Icons.delete_outline_rounded,
-                    label: context.tr('Discard'),
-                    onPressed: s.applying ? null : cubit.discard,
+                    label: context.tr('Delete draft'),
+                    onPressed: s.applying
+                        ? null
+                        : () => _askDiscard(context, cubit, d),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1069,4 +1078,29 @@ class _EditSheetState extends State<_EditSheet> {
       ),
     );
   }
+}
+
+/// Reading the pages again takes time and an AI use, so one press is not
+/// enough to lose the draft.
+Future<void> _askDiscard(
+  BuildContext context,
+  AiDraftReviewCubit cubit,
+  AiDraft draft,
+) async {
+  final files = draft.keptFiles.length;
+  final sure = await askToDelete(
+    context,
+    title: context.tr('Delete this draft?'),
+    message: [
+      context.tr(
+        'Everything the AI read here goes, and nothing is saved in the file.',
+      ),
+      if (files > 0)
+        context
+            .tr('The photos and files you added ({count}) go with it.')
+            .replaceAll('{count}', '$files'),
+    ].join(' '),
+    yes: context.tr('Delete draft'),
+  );
+  if (sure && !cubit.isClosed && !cubit.state.applying) await cubit.discard();
 }

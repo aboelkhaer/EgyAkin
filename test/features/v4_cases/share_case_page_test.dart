@@ -319,10 +319,10 @@ void main() {
     await tapKey(tester, 'nl-page-back');
     expect(byKey('share-text'), findsOneWidget);
     await tapKey(tester, 'nl-page-back');
-    await tapKey(tester, 'case-dialog-no');
+    await tapKey(tester, 'nl-question-no');
     expect(byKey('share-text'), findsOneWidget);
     await tapKey(tester, 'nl-page-back');
-    await tapKey(tester, 'case-dialog-yes');
+    await tapKey(tester, 'nl-question-yes');
     expect(byKey('share-text'), findsNothing);
     expect(posted, isNull);
   });

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/patient_recommendation_model.dart';
 import 'package:egy_akin/features/patient_section_details/data/models/get_recommendations_model_response.dart';
 
@@ -455,70 +456,23 @@ class _BuildDoseSectionState extends State<BuildDoseSection> {
     );
   }
 
-  void _showDeleteConfirmationDialog(
+  Future<void> _showDeleteConfirmationDialog(
       BuildContext context,
       GetRecommendationsDataModelResponse medication,
-      PatientSectionDetailsCubit cubit) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(
-            '${context.tr(AppStrings.delete)} ${medication.type == MedicineTypeEnum.note.name ? context.tr(AppStrings.recommendation) : context.tr(AppStrings.medicine)}',
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.brand(context),
-            ),
-          ),
-          content: Text(
-            '${context.tr(AppStrings.areYouSureYouWantToDeleteThis)} ${medication.type == MedicineTypeEnum.note.name ? context.tr(AppStrings.recommendation) : context.tr(AppStrings.medicine)}? ${context.tr(AppStrings.thisActionCannotBeUndone)}.',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey[700],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: Text(
-                context.tr(AppStrings.cancel),
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                // Set the delete ID and call delete
-                cubit.deletePatientRecommendationId = medication.id.toString();
-                cubit.deletePatientRecommendation(widget.patientId);
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD23A4E),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                context.tr(AppStrings.delete),
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: isDarkMode ? AppColors.darkCardBG : Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      PatientSectionDetailsCubit cubit) async {
+    final note = medication.type == MedicineTypeEnum.note.name;
+    final sure = await askToDelete(
+      context,
+      title: note
+          ? context.tr('Delete this recommendation?')
+          : context
+              .tr('Remove {name}?')
+              .replaceAll('{name}', medication.doseName ?? ''),
+      message: context.tr('It leaves the file. This cannot be undone.'),
     );
+    if (!sure || cubit.isClosed) return;
+    cubit.deletePatientRecommendationId = medication.id.toString();
+    cubit.deletePatientRecommendation(widget.patientId);
   }
 
   void _showEditMedicationDialog(

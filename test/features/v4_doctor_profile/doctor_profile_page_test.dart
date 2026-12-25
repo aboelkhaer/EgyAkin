@@ -372,12 +372,12 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Text');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(byKey('profile-question'), findsOneWidget);
-      await tapKey(tester, 'profile-question-no');
+      expect(byKey('nl-question'), findsOneWidget);
+      await tapKey(tester, 'nl-question-no');
       expect(find.text('Text'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(byKey('profile-save'), findsNothing);
       expect(api.calls, ['mine']);
     });
@@ -428,10 +428,10 @@ void main() {
       await pumpProfile(tester, _page(api, links, mine: true));
       await tapKey(tester, 'education-8');
       await tapKey(tester, 'profile-delete');
-      await tapKey(tester, 'profile-question-no');
+      await tapKey(tester, 'nl-question-no');
       expect(api.calls, ['mine']);
       await tapKey(tester, 'profile-delete');
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(api.calls.last, 'delete education 8');
       expect(byKey('profile-save'), findsNothing);
     });

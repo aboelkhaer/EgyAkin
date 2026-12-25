@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'dart:io';
@@ -258,35 +259,16 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
     final chatType = widget.chatType;
     if (addressId == null || chatType == null || _leaving) return;
 
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          context.tr(AppStrings.leaveGroup),
-          style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
-        ),
-        content: Text(
-          context.tr(AppStrings.leaveGroupQuestion),
-          style: TextStyle(fontSize: 12.sp),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.tr(AppStrings.cancel)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).brightness == Brightness.dark
-                  ? AppColors.darkPrimaryText
-                  : AppColors.destructive,
-            ),
-            child: Text(context.tr(AppStrings.leaveGroup)),
-          ),
-        ],
-      ),
+    final ok = await askToDelete(
+      context,
+      title: context
+          .tr('Leave the group {name}?')
+          .replaceAll('{name}', _displayName ?? widget.displayName),
+      message: context.tr('You will not get its messages any more.'),
+      yes: context.tr(AppStrings.leaveGroup),
+      yesIcon: Icons.logout_rounded,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
 
     setState(() => _leaving = true);
     final result = await _repo.leaveConversation(
@@ -404,10 +386,20 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
       return;
     }
 
-    final ok = await _showRemoveMemberSheet(user);
-    if (ok != true || !mounted) return;
-
     final removedName = ChatMappers.userDisplayName(user);
+    final ok = await askToDelete(
+      context,
+      title: context
+          .tr('Remove {name} from the group?')
+          .replaceAll('{name}', removedName),
+      message: context.tr(
+        'They will not see the group or its new messages. What they wrote stays.',
+      ),
+      yes: context.tr(AppStrings.remove),
+      yesIcon: Icons.person_remove_outlined,
+    );
+    if (!ok || !mounted) return;
+
     setState(() => _removingUserId = userId);
     final result = await _repo.removeParticipant(
       contextId: addressId,
@@ -433,218 +425,6 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
             _removedMemberNames.add(removedName.trim());
           }
         });
-      },
-    );
-  }
-
-  Future<bool?> _showRemoveMemberSheet(ChatUserModel user) {
-    final name = ChatMappers.userDisplayName(user);
-    final initials = ChatMappers.userInitials(user);
-    final specialty = user.specialty?.trim();
-    final image = user.image;
-
-    return showAppSheet<bool>(
-      context: context,
-      desktopWidth: 420,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.55),
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final surface = isDark ? const Color(0xFF342E31) : Colors.white;
-        final title = isDark ? Colors.white : const Color(0xFF16131A);
-        final sub = isDark ? Colors.white60 : const Color(0xFF6A6470);
-        final primary = HomeDashboardColors.primary(isDark);
-
-        return Padding(
-          padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 18.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 18.h),
-                decoration: BoxDecoration(
-                  color: surface,
-                  borderRadius: BorderRadius.circular(22.r),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withOpacity(0.06)
-                        : Colors.black.withOpacity(0.05),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(isDark ? 0.35 : 0.12),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    if (!ctx.isDesktopLayout) ...[
-                      Container(
-                        width: 36.w,
-                        height: 4.h,
-                        decoration: BoxDecoration(
-                          color: sub.withOpacity(0.35),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                    ],
-                    Container(
-                      width: 54.w,
-                      height: 54.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFFD23A4E).withOpacity(0.12),
-                      ),
-                      child: Icon(
-                        Icons.person_remove_rounded,
-                        color: const Color(0xFFD23A4E),
-                        size: 26.sp,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    Text(
-                      context.tr(AppStrings.removeMember),
-                      style: TextStyle(
-                        color: title,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      context.tr(AppStrings.removeMemberConfirm),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: sub,
-                        fontSize: 12.5.sp,
-                        height: 1.35,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 10.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withOpacity(0.05)
-                            : const Color(0xFFEFE9DE),
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 18.r,
-                            backgroundColor: primary.withOpacity(0.14),
-                            child: image != null && image.isNotEmpty
-                                ? ClipOval(
-                                    child: CustomCachedNetworkImage(
-                                      imageUrl: image,
-                                      width: 36.r,
-                                      height: 36.r,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
-                                : Text(
-                                    initials,
-                                    style: TextStyle(
-                                      color: primary,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11.sp,
-                                    ),
-                                  ),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name.isEmpty ? '?' : name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: title,
-                                    fontSize: 13.5.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (specialty != null &&
-                                    specialty.isNotEmpty) ...[
-                                  SizedBox(height: 2.h),
-                                  Text(
-                                    specialty,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: sub,
-                                      fontSize: 11.sp,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44.h,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD23A4E),
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          context.tr(AppStrings.remove),
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44.h,
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        style: TextButton.styleFrom(
-                          foregroundColor: sub,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          context.tr(AppStrings.cancel),
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
       },
     );
   }

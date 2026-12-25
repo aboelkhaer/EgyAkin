@@ -256,17 +256,17 @@ void main() {
       expect(byKey('agree-4'), findsNothing);
       await tapKey(tester, 'refuse-4');
       expect(find.text('Take your case back?'), findsOneWidget);
-      await tapKey(tester, 'case-dialog-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(api.calls.last, 'answer 4 false');
     });
 
     testWidgets('refusing asks first', (tester) async {
       await open(tester);
       await tapKey(tester, 'refuse-4');
-      await tapKey(tester, 'case-dialog-no');
+      await tapKey(tester, 'nl-question-no');
       expect(api.calls, ['requests']);
       await tapKey(tester, 'refuse-4');
-      await tapKey(tester, 'case-dialog-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(api.calls.last, 'answer 4 false');
     });
 

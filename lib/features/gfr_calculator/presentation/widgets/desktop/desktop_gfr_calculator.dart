@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
@@ -76,17 +77,12 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     _result.value = null;
   }
 
-  Future<void> _clearHistory() async {
-    if (_cubit.gfrHistory.isEmpty) return;
-    final ok = await showAppConfirmDialog(
-      context: context,
-      title: context.tr(AppStrings.gfrClearAllHistory),
-      message: context.tr(AppStrings.gfrClearAllHistoryConfirm),
-      confirmLabel: context.tr(AppStrings.delete),
-      cancelLabel: context.tr(AppStrings.cancel),
-      destructive: true,
-    );
-    if (ok) await _cubit.clearAllHistory();
+  Future<void> _clearHistory() => _cubit.confirmClearAllHistory(context);
+
+  Future<void> _removeEntry(int index) async {
+    if (await askToDeleteResult(context)) {
+      await _cubit.removeHistoryEntry(index);
+    }
   }
 
   @override
@@ -156,7 +152,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                       const SizedBox(height: AppSpace.xl),
                       _HistoryCard(
                         history: _cubit.gfrHistory,
-                        onRemove: _cubit.removeHistoryEntry,
+                        onRemove: _removeEntry,
                         onClearAll: _clearHistory,
                       ),
                     ],

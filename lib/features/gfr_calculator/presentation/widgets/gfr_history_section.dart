@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/constants/app_tokens.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/cubit/gfr_calculator_cubit.dart';
@@ -64,6 +65,7 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
 
   Future<void> _removeEntryAnimated(int dataIndex) async {
     if (dataIndex < 0 || dataIndex >= _entries.length) return;
+    if (!await askToDeleteResult(context) || !mounted) return;
 
     _isAnimatingRemoval = true;
     final listIndex = _listIndexForDataIndex(dataIndex);

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -233,8 +234,33 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
   }
 
   Future<void> _removeItem(TreatmentTemplate t, int index) async {
+    final name = _asMedication(t.items[index], index)?.title ?? '';
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Remove {name}?').replaceAll('{name}', name),
+      message: context
+          .tr('It leaves the template {name}.')
+          .replaceAll('{name}', t.name),
+      yes: context.tr('Remove'),
+    );
+    if (!sure || !mounted) return;
     final items = [...t.items]..removeAt(index);
     await _save(t, items: items);
+  }
+
+  Future<void> _askDelete(TreatmentTemplate t) async {
+    final sure = await askToDelete(
+      context,
+      title: context
+          .tr('Delete the template {name}?')
+          .replaceAll('{name}', t.name),
+      message: context
+          .tr(
+            'Its medicines ({count}) go with it. Files where you used it stay as they are.',
+          )
+          .replaceAll('{count}', '${t.items.length}'),
+    );
+    if (sure && mounted) _delete(t);
   }
 
   void _delete(TreatmentTemplate t) {
@@ -283,7 +309,7 @@ class _MyTemplatesPageState extends State<MyTemplatesPage> {
     template: t,
     busy: _busyId == t.id,
     onRename: () => _rename(t),
-    onDelete: () => _delete(t),
+    onDelete: () => _askDelete(t),
     onEditItem: (i) => _editItem(t, i),
     onRemoveItem: (i) => _removeItem(t, i),
   );

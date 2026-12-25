@@ -402,6 +402,8 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('my-template-remove-m1-0')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(api.lastUpdate!['name'], 'Renamed');
     expect(
       (api.lastUpdate!['items'] as List).single['name_text'],
@@ -433,6 +435,8 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('my-template-remove-m1-0')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(find.text('This medicine is not in the directory.'), findsOneWidget);
   });
 
@@ -449,6 +453,8 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('my-template-delete-m1')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('my-template-m1')), findsNothing);
     expect(find.byKey(const ValueKey('template-deleted')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('template-undo')));
@@ -457,6 +463,8 @@ void main() {
     expect(api.calls, isNot(contains('delete m1')));
 
     await tester.tap(find.byKey(const ValueKey('my-template-delete-m2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();

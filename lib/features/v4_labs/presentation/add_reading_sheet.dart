@@ -90,6 +90,7 @@ class _AddReadingSheetState extends State<AddReadingSheet> {
   bool get _isValueValid => _extra || NumberNormalizer.isReading(_value);
 
   Future<void> _save() async {
+    if (_saving) return;
     final cubit = context.read<LabsTableCubit>();
     setState(() {
       _saving = true;

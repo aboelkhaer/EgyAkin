@@ -475,6 +475,7 @@ class PostCard extends StatelessWidget {
                                                         isCommunitySearch) {
                                                       showDeleteFeedPostDialog(
                                                         context: context,
+                                                        post: feed,
                                                         onConfirm: () {
                                                           onDeleteAdditional!();
                                                         },
@@ -482,6 +483,7 @@ class PostCard extends StatelessWidget {
                                                     } else {
                                                       showDeleteFeedPostDialog(
                                                         context: context,
+                                                        post: feed,
                                                         onConfirm: () {
                                                           cubit.deletePost(
                                                             feed.id.toString(),

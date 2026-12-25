@@ -288,10 +288,10 @@ void main() {
     final changes = await _open(tester, server);
     expect(_key('reading-2'), findsNothing);
     await _tap(tester, 'reading-delete-1');
-    await _tap(tester, 'reading-cancel');
+    await _tap(tester, 'nl-question-no');
     expect(server.deleted, isEmpty);
     await _tap(tester, 'reading-delete-1');
-    await _tap(tester, 'reading-delete-confirm');
+    await _tap(tester, 'nl-question-yes');
     expect(server.deleted, ['1', '2']);
     expect(changes(), 1);
     expect(find.text('No readings yet'), findsOneWidget);
@@ -307,7 +307,7 @@ void main() {
       );
     await _open(tester, server);
     await _tap(tester, 'reading-delete-1');
-    await _tap(tester, 'reading-delete-confirm');
+    await _tap(tester, 'nl-question-yes');
     expect(find.text('The case was submitted.'), findsOneWidget);
     expect(_key('reading-1'), findsOneWidget);
 
@@ -316,7 +316,8 @@ void main() {
       message: 'This reading is gone.',
     );
     server.rows.clear();
-    await _tap(tester, 'reading-delete-confirm');
+    await _tap(tester, 'reading-delete-1');
+    await _tap(tester, 'nl-question-yes');
     expect(find.text('This reading is gone.'), findsOneWidget);
     expect(_key('reading-1'), findsNothing);
   }, variant: desktopWidths);
@@ -377,7 +378,7 @@ void main() {
     expect(_key('reading-2'), findsOneWidget);
     expect(_key('reading-1'), findsNothing);
     await _tap(tester, 'reading-delete-2');
-    await _tap(tester, 'reading-delete-confirm');
+    await _tap(tester, 'nl-question-yes');
     expect(server.deleted, ['2']);
     expect(changed, 1);
     expect(_key('lab-cell-q71-2026-11-30'), findsNothing);
@@ -433,7 +434,7 @@ void main() {
     loads = 0;
     await _tap(tester, 'manage-readings-71');
     await _tap(tester, 'reading-delete-1');
-    await _tap(tester, 'reading-delete-confirm');
+    await _tap(tester, 'nl-question-yes');
     expect(server.deleted, ['1']);
     expect(loads, 1);
   }, variant: desktopWidths);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -16,43 +17,6 @@ Future<DoctorProfile?> showProfileSheet(BuildContext context, Widget sheet) =>
       context,
       builder: (_) => NewLookTheme(child: sheet),
     );
-
-/// Asks before something that cannot be taken back, or before losing text.
-Future<bool> askProfileQuestion(
-  BuildContext context, {
-  required String title,
-  required String yes,
-  required String no,
-  String? message,
-  bool destructive = false,
-}) async {
-  final answer = await showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black54,
-    transitionBuilder: nlDialogTransition,
-    pageBuilder: (dialogContext, _, _) => NewLookTheme(
-      child: NLDialog(
-        key: const ValueKey('profile-question'),
-        title: title,
-        message: message,
-        icon: destructive
-            ? Icons.delete_outline_rounded
-            : Icons.warning_amber_rounded,
-        tone: destructive ? NLDialogTone.danger : NLDialogTone.warning,
-        primaryKey: const ValueKey('profile-question-yes'),
-        primaryLabel: yes,
-        primaryDestructive: destructive,
-        onPrimary: () => Navigator.of(dialogContext).pop(true),
-        secondaryKey: const ValueKey('profile-question-no'),
-        secondaryLabel: no,
-        onSecondary: () => Navigator.of(dialogContext).pop(false),
-      ),
-    ),
-  );
-  return answer ?? false;
-}
 
 /// The frame of every edit sheet: title, scrolling body, the error of a
 /// failed save and the Save button. Closes with what was saved, the whole
@@ -117,12 +81,11 @@ class _ProfileSheetFrameState<T extends Object>
   }
 
   Future<void> _delete() async {
-    final sure = await askProfileQuestion(
+    if (_saving) return;
+    final sure = await askToDelete(
       context,
       title: widget.deleteQuestion ?? context.tr('Delete this?'),
-      yes: context.tr('Delete'),
-      no: context.tr('Cancel'),
-      destructive: true,
+      message: context.tr('It leaves your profile. This cannot be undone.'),
     );
     if (sure && mounted) await _run(widget.onDelete!);
   }
@@ -132,11 +95,9 @@ class _ProfileSheetFrameState<T extends Object>
     final navigator = Navigator.of(context);
     final leave =
         !widget.isDirty() ||
-        await askProfileQuestion(
+        await askToLeave(
           context,
-          title: context.tr('Leave without saving?'),
-          yes: context.tr('Leave'),
-          no: context.tr('Keep editing'),
+          message: context.tr('What you wrote here is lost.'),
         );
     if (leave && mounted) navigator.pop();
   }
@@ -205,7 +166,7 @@ class _ProfileSheetFrameState<T extends Object>
                     label: context.tr('Delete'),
                     color: c.danger,
                     onTap: () {
-                      if (!_saving) unawaited(_delete());
+                      unawaited(_delete());
                     },
                   ),
                 ),

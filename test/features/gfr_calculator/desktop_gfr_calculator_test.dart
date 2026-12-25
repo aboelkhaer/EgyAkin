@@ -80,6 +80,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(AppStrings.delete));
     await tester.pumpAndSettle();
+    expect(cubit.gfrHistory, hasLength(1));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(cubit.gfrHistory, isEmpty);
     expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
   }, variant: _widths);

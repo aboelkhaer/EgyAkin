@@ -185,6 +185,7 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
   void _showDeleteDialog(PostCommunityModel feed) {
     showDeleteFeedPostDialog(
       context: context,
+      post: feed,
       onConfirm: () {
         sl<CommunityCubit>().deletePost(
           feed.id.toString(),

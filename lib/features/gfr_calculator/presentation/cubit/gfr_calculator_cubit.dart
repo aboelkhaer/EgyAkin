@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/gfr_calculator/data/datasources/gfr_calculator_history_storage.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
@@ -143,29 +144,19 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     await _persistHistory();
   }
 
-  void confirmClearAllHistory(
+  Future<void> confirmClearAllHistory(
     BuildContext context, {
     Future<void> Function()? onConfirmed,
-  }) {
+  }) async {
     if (gfrHistory.isEmpty) return;
-
-    showCustomDialog(
-      context: context,
-      title: context.tr(AppStrings.gfrClearAllHistory),
-      description: context.tr(AppStrings.gfrClearAllHistoryConfirm),
-      noColoredButtonText: context.tr(AppStrings.cancel),
-      coloredButtonText: context.tr(AppStrings.delete),
-      isDestructive: true,
-      noColoredButtonOnTap: () => Navigator.of(context).pop(),
-      coloredButtonOnTap: () async {
-        Navigator.of(context).pop();
-        if (onConfirmed != null) {
-          await onConfirmed();
-        } else {
-          await clearAllHistory();
-        }
-      },
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Delete all your results?'),
+      message: context
+          .tr('Results on this device: {count}. This cannot be undone.')
+          .replaceAll('{count}', '${gfrHistory.length}'),
     );
+    if (sure && !isClosed) await (onConfirmed ?? clearAllHistory)();
   }
 
   Future<void> clearAllHistory() async {

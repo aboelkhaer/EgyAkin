@@ -732,6 +732,7 @@ class _EmailSheetState extends State<_EmailSheet> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     final to = _to.text.trim();
     if (!AccountRules.isEmail(to)) {
       setState(() => _error = context.tr('Enter a valid email address.'));

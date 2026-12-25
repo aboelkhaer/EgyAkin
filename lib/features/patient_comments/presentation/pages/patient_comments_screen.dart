@@ -1,5 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
-import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/features/patient_comments/presentation/widgets/delete_comment_dialog.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/desktop/desktop_patient_comments.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comment_card.dart';
 import 'package:egy_akin/features/patient_comments/presentation/widgets/patient_comments_header.dart';
@@ -76,17 +76,11 @@ class _PatientCommentsScreenState extends State<PatientCommentsScreen> {
   Future<void> _confirmDelete(CommentModel comment) =>
       PatientCommentCard.checkDelete(
         context,
-        onAllowed: () async {
-          final confirmed = await showAppConfirmDialog(
-            context: context,
-            title: context.tr(AppStrings.delete),
-            message: context.tr(AppStrings.areYouSureToDeleteComment),
-            confirmLabel: context.tr(AppStrings.delete),
-            cancelLabel: context.tr(AppStrings.cancel),
-            destructive: true,
-          );
-          if (confirmed) _cubit?.deletePatientComment(comment.id.toString());
-        },
+        onAllowed: () => showDeleteCommentDialog(
+          context: context,
+          onConfirm: () =>
+              _cubit?.deletePatientComment(comment.id.toString()),
+        ),
       );
 
   Widget _buildDesktop(PatientCommentsCubit cubit) {

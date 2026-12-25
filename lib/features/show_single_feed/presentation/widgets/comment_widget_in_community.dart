@@ -140,6 +140,7 @@ class CommentWidgetInCommunity extends StatelessWidget {
     if (!context.mounted) return;
     await showDeleteFeedCommentDialog(
       context: context,
+      replies: commentModel.repliesCount ?? commentModel.replies?.length ?? 0,
       onConfirm: () {
         if (isMainComment) {
           cubit.deleteCommentOnPostInCommunity(

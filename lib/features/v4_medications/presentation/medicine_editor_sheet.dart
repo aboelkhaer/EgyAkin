@@ -214,7 +214,7 @@ class _MedicineEditorState extends State<MedicineEditor> {
 
   Future<void> _save({bool noDose = false, bool addAnyway = false}) async {
     final name = _name;
-    if (name == null || name.isEmpty) return;
+    if (_saving || name == null || name.isEmpty) return;
     final dose = _dose.trim();
     // An old text on the row stays; the server keeps it too.
     if (dose.isNotEmpty && dose != widget.initial?.dose && !isDoseText(dose)) {

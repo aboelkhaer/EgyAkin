@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
@@ -198,14 +199,10 @@ class _ShareCasePageState extends State<ShareCasePage> {
       return;
     }
     if (_content.isNotEmpty) {
-      final leave = await askAboutCase(
+      final leave = await askToLeave(
         context,
         title: context.tr('Leave without posting?'),
         message: context.tr('What you wrote here is lost.'),
-        yes: context.tr('Leave'),
-        no: context.tr('Keep editing'),
-        icon: Icons.warning_amber_rounded,
-        destructive: true,
       );
       if (!leave) return;
     }

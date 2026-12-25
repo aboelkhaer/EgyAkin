@@ -15,6 +15,7 @@ import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import '../../../exports.dart';
 import '../domain/patient_overview.dart';
 import 'widgets/patient_panel_parts.dart';
+import 'registry_names.dart';
 
 /// What the patient file offers besides its data: ask a doctor, ask AI,
 /// case chat, mark, delete. A null callback hides its button.
@@ -269,6 +270,11 @@ Future<void> deletePatientFile(
   var confirmed = false;
   await showDeletePatientDialog(
     context: context,
+    name: overview.name,
+    registries: [
+      for (final e in overview.episodes)
+        registryName(context, overview.episodes, e, stage: false),
+    ],
     onConfirmDelete: () => confirmed = true,
   );
   if (!confirmed || !context.mounted) return;

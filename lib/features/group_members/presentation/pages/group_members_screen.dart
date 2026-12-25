@@ -1,5 +1,5 @@
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
-import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../exports.dart';
@@ -151,142 +151,19 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> _confirmAndRemove(DoctorModel doctor) async {
     final name = doctorDisplayName(doctor, fallback: context.tr('this member'));
-    final confirmed = context.isDesktopLayout
-        ? await showAppConfirmDialog(
-            context: context,
-            title: context.tr(AppStrings.removeMember),
-            message: '${context.tr(AppStrings.removeMemberConfirm)}\n$name',
-            confirmLabel: context.tr(AppStrings.remove),
-            cancelLabel: context.tr(AppStrings.cancel),
-            destructive: true,
-          )
-        : await _confirmRemoveSheet(doctor);
-    if (confirmed != true || !mounted) return;
-    _remove(doctor);
-  }
-
-  Future<bool?> _confirmRemoveSheet(DoctorModel doctor) {
-    return showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.55),
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final primary = HomeDashboardColors.primary(isDark);
-        final surface = HomeDashboardColors.cardBg(isDark);
-        final title = HomeDashboardColors.title(isDark);
-        final sub = HomeDashboardColors.subtitle(isDark);
-        final name = doctorDisplayName(doctor, fallback: context.tr('this member'));
-
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 12.h),
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 16.h),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(
-                  color: HomeDashboardColors.border(isDark).withOpacity(0.85),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 36.w,
-                    height: 4.h,
-                    decoration: BoxDecoration(
-                      color: HomeDashboardColors.border(isDark),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                  SizedBox(height: 14.h),
-                  DoctorCircleAvatar(
-                    doctor: doctor,
-                    primary: primary,
-                    size: 52.r,
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    context.tr(AppStrings.removeMember),
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w800,
-                      color: title,
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    context.tr(AppStrings.removeMemberConfirm),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12.5.sp,
-                      fontWeight: FontWeight.w500,
-                      height: 1.35,
-                      color: sub,
-                    ),
-                  ),
-                  if (name.isNotEmpty) ...[
-                    SizedBox(height: 4.h),
-                    Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: title,
-                      ),
-                    ),
-                  ],
-                  SizedBox(height: 16.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: title,
-                            side: BorderSide(
-                              color: HomeDashboardColors.border(isDark),
-                            ),
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                          ),
-                          child: Text(context.tr(AppStrings.cancel)),
-                        ),
-                      ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark
-                                ? AppColors.darkDestructive
-                                : AppColors.destructive,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                          ),
-                          child: Text(context.tr(AppStrings.remove)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    final confirmed = await askToDelete(
+      context,
+      title: context
+          .tr('Remove {name} from the group?')
+          .replaceAll('{name}', name),
+      message: context.tr(
+        'They will not see the group or its new messages. What they wrote stays.',
+      ),
+      yes: context.tr(AppStrings.remove),
+      yesIcon: Icons.person_remove_outlined,
     );
+    if (!confirmed || !mounted) return;
+    _remove(doctor);
   }
 
   void _remove(DoctorModel doctor) {

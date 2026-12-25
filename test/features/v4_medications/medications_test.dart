@@ -549,14 +549,14 @@ void main() {
         final api = _Api(canRemove: true);
         final cubit = await pumpTab(tester, api, wide: wide);
         await pick(tester, '1', 'med-remove');
-        expect(find.byKey(const ValueKey('remove-sheet')), findsOneWidget);
+        expect(find.byKey(const ValueKey('nl-question')), findsOneWidget);
         expect(find.text('Remove Amlodipine 5 mg?'), findsOneWidget);
-        await tester.tap(find.byKey(const ValueKey('med-ask-cancel')));
+        await tester.tap(find.byKey(const ValueKey('nl-question-no')));
         await tester.pumpAndSettle();
         expect(api.calls, isNot(contains('delete 1')));
 
         await pick(tester, '1', 'med-remove');
-        await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
+        await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
         await tester.pumpAndSettle();
         expect(api.calls, contains('delete 1'));
         expect(find.byKey(const ValueKey('med-row-1')), findsNothing);
@@ -666,7 +666,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('med-remove')));
       await tester.tap(find.byKey(const ValueKey('med-remove')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('med-ask-confirm')));
+      await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
       await tester.pumpAndSettle();
       expect(api.calls, contains('delete 1'));
       expect(find.byKey(const ValueKey('medicine-editor')), findsNothing);

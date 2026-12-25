@@ -480,7 +480,7 @@ class _QueryReplySheetState extends State<QueryReplySheet> {
 
   Future<void> _send() async {
     final text = _text.text.trim();
-    if (text.isEmpty) return;
+    if (_sending || text.isEmpty) return;
     setState(() {
       _sending = true;
       _error = null;

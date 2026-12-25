@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -89,12 +90,22 @@ class _CreatePostInCommunityScreenState
     return context.isRTL ? TextDirection.rtl : TextDirection.ltr;
   }
 
+  /// True from the press on Post to its answer: a second press is the same
+  /// post.
+  bool _submitting = false;
+
   Future<void> _submit(CreatePostInCommunityCubit cubit) async {
-    if (!await Agreements.ensure(context, Agreement.communityRules) ||
-        !mounted) {
-      return;
+    if (_submitting) return;
+    _submitting = true;
+    try {
+      if (!await Agreements.ensure(context, Agreement.communityRules) ||
+          !mounted) {
+        return;
+      }
+      await cubit.submitPost(context, widget.groupId, _poll);
+    } finally {
+      _submitting = false;
     }
-    await cubit.submitPost(context, widget.groupId, _poll);
   }
 
   Future<void> _createPoll() async {
@@ -126,69 +137,13 @@ class _CreatePostInCommunityScreenState
     );
   }
 
-  Future<void> _deletePollOnDesktop() async {
-    final confirmed = await showAppConfirmDialog(
-      context: context,
-      title: context.tr(AppStrings.deletePoll),
-      message: context.tr(AppStrings.areYouSureYouWantToDeleteThisPoll),
-      confirmLabel: context.tr(AppStrings.delete),
-      cancelLabel: context.tr(AppStrings.cancel),
-      destructive: true,
+  Future<void> _deletePoll() async {
+    final confirmed = await askToDelete(
+      context,
+      title: context.tr('Delete the poll from your post?'),
+      message: context.tr('Its question and choices are lost. Your text stays.'),
     );
     if (confirmed && mounted) setState(() => _poll = null);
-  }
-
-  void _deletePoll() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor: isDark ? AppColors.darkCardBG : AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-          ),
-          title: Text(
-            context.tr(AppStrings.deletePoll),
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w700,
-              color: isDark ? AppColors.darkTitle : AppColors.title,
-            ),
-          ),
-          content: Text(
-            context.tr(AppStrings.areYouSureYouWantToDeleteThisPoll),
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: isDark ? AppColors.darkDescription : AppColors.description,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                context.tr(AppStrings.cancel),
-                style: TextStyle(
-                  color: isDark
-                      ? AppColors.darkDescription
-                      : AppColors.description,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() => _poll = null);
-                Navigator.pop(context);
-              },
-              child: Text(
-                context.tr(AppStrings.delete),
-                style: TextStyle(color: context.tokens.danger),
-              ),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   void _onTextChanged(CreatePostInCommunityCubit cubit, String value) {
@@ -284,7 +239,7 @@ class _CreatePostInCommunityScreenState
             textDirection: _textDirectionNotifier,
             onTextChanged: (value) => _onTextChanged(cubit, value),
             onCreatePoll: _createPoll,
-            onDeletePoll: _deletePollOnDesktop,
+            onDeletePoll: _deletePoll,
             onSubmit: () => _submit(cubit),
             onCancel: () => Navigator.of(context).maybePop(),
           ),

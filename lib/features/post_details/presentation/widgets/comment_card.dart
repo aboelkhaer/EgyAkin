@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/patient_comments/presentation/widgets/delete_comment_dialog.dart';
 import '../../../../exports.dart';
 import '../../../../app/shared/functions/permissions_helper.dart';
 
@@ -53,20 +54,10 @@ class CommentCard extends StatelessWidget {
                 if (!context.mounted) return;
 
                 if (hasPermission) {
-                  // User has permission - show delete confirmation dialog
-                  showCustomDialog(
-                      context: context,
-                      title: context.tr(AppStrings.delete),
-                      description:
-                          context.tr(AppStrings.areYouSureToDeleteComment),
-                      noColoredButtonOnTap: () {
-                        Navigator.of(context).pop();
-                        onDelete();
-                      },
-                      coloredButtonText: context.tr(AppStrings.cancel),
-                      noColoredButtonText: context.tr(AppStrings.delete),
-                      isNoColorShow: true,
-                      coloredButtonOnTap: () => Navigator.of(context).pop());
+                  showDeleteCommentDialog(
+                    context: context,
+                    onConfirm: onDelete,
+                  );
                 } else {
                   // User doesn't have permission - show permission denied dialog
                   showCustomDialog(

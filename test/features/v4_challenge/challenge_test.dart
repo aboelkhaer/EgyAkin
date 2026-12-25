@@ -136,7 +136,7 @@ void main() {
           await tapKey(tester, 'challenge-next');
           await tapKey(tester, 'challenge-send');
           expect(tester.takeException(), isNull);
-          await tapKey(tester, 'profile-question-yes');
+          await tapKey(tester, 'nl-question-yes');
           expect(byKey('challenge-result'), findsOneWidget);
           expect(byKey('challenge-review-13'), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -221,11 +221,11 @@ void main() {
       await tapKey(tester, 'challenge-option-0');
       await tapKey(tester, 'challenge-send');
       // One was skipped: going back opens it.
-      await tapKey(tester, 'profile-question-no');
+      await tapKey(tester, 'nl-question-no');
       expect(byKey('challenge-question-12'), findsOneWidget);
       await tapKey(tester, 'challenge-next');
       await tapKey(tester, 'challenge-send');
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(api.calls.last, 'answer 5 {11: 2, 13: 0}');
     });
 
@@ -325,7 +325,7 @@ void main() {
         ..error = httpError(409, contract('challenge-already-answered.json'))
         ..now = _challenge('challenge-finished.json', id: 11);
       await tapKey(tester, 'challenge-send');
-      await tapKey(tester, 'profile-question-yes');
+      await tapKey(tester, 'nl-question-yes');
       expect(byKey('challenge-result'), findsOneWidget);
     });
 

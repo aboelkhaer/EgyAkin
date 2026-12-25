@@ -1,5 +1,5 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
 
 import '../../../exports.dart';
@@ -61,33 +61,7 @@ class _LeaveGuardState extends State<LeaveGuard> {
     }
   }
 
-  Future<bool> _confirm() async {
-    final leave = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black54,
-      transitionBuilder: nlDialogTransition,
-      pageBuilder: (dialogContext, _, _) => NewLookTheme(
-        child: Builder(
-          builder: (dialogContext) => NLDialog(
-            key: const ValueKey('leave-dialog'),
-            title: dialogContext.tr('Leave without saving?'),
-            message: widget.message,
-            icon: Icons.warning_amber_rounded,
-            tone: NLDialogTone.warning,
-            primaryKey: const ValueKey('leave-stay'),
-            primaryLabel: dialogContext.tr('Keep editing'),
-            onPrimary: () => Navigator.of(dialogContext).pop(false),
-            secondaryKey: const ValueKey('leave-go'),
-            secondaryLabel: dialogContext.tr('Leave'),
-            onSecondary: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ),
-      ),
-    );
-    return leave == true;
-  }
+  Future<bool> _confirm() => askToLeave(context, message: widget.message);
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(

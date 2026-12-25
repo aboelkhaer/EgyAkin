@@ -332,7 +332,7 @@ void main() {
       ),
     );
     final back = find.byKey(const ValueKey('nl-page-back'));
-    final dialog = find.byKey(const ValueKey('unsaved-dialog'));
+    final dialog = find.byKey(const ValueKey('nl-question'));
 
     // No edits: closes at once.
     await tester.tap(find.text('open'));
@@ -349,13 +349,13 @@ void main() {
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(dialog, findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('unsaved-stay')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-no')));
     await tester.pumpAndSettle();
     expect(back, findsOneWidget);
 
     await tester.tap(back);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(back, findsNothing);
     // The edit waits in the file.
@@ -379,7 +379,7 @@ void main() {
       UnsavedChangesGuard(cubit: cubit, child: const Text('file')),
     );
     final shell = DesktopShellController.instance;
-    final dialog = find.byKey(const ValueKey('unsaved-dialog'));
+    final dialog = find.byKey(const ValueKey('nl-question'));
     var left = 0;
     Future<void> leave() async {
       shell.leavePages(() => left++);
@@ -397,12 +397,12 @@ void main() {
     await leave();
     expect(dialog, findsOneWidget);
     expect(left, 1);
-    await tester.tap(find.byKey(const ValueKey('unsaved-stay')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-no')));
     await tester.pumpAndSettle();
     expect(left, 1);
 
     await leave();
-    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(left, 2);
     expect(dialog, findsNothing);
@@ -470,7 +470,7 @@ void main() {
     // Left without saving: gone for good.
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(find.byType(PatientFileScreen), findsNothing);
     expect(store.values, isEmpty);
@@ -520,9 +520,9 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('unsaved-dialog')), findsOneWidget);
+    expect(find.byKey(const ValueKey('nl-question')), findsOneWidget);
     expect(find.byType(PatientFileScreen), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('unsaved-leave')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(find.byType(PatientFileScreen), findsNothing);
     expect(tester.takeException(), isNull);

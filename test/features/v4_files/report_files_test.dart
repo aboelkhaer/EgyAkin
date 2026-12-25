@@ -391,12 +391,9 @@ void main() {
     await tester.tap(remove);
     await tester.pumpAndSettle();
     expect(api.removed, isEmpty);
-    await tester.tap(find.byKey(const ValueKey('report-file-remove-cancel')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-no')));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('report-file-remove-confirm')),
-      findsNothing,
-    );
+    expect(find.byKey(const ValueKey('nl-question-yes')), findsNothing);
 
     api.refuse = const PatientApiException(
       PatientApiFailure.forbidden,
@@ -404,7 +401,7 @@ void main() {
     );
     await tester.tap(remove);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('report-file-remove-confirm')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(
       find.text('Only the doctor of the case can remove it.'),
@@ -413,7 +410,9 @@ void main() {
     expect(find.text('Ultrasound report.pdf'), findsOneWidget);
 
     api.refuse = null;
-    await tester.tap(find.byKey(const ValueKey('report-file-remove-confirm')));
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(api.removed, ['7/146 $_old']);
     expect(find.text('Ultrasound report.pdf'), findsNothing);

@@ -79,6 +79,7 @@ class _StudyTagSheetState extends State<StudyTagSheet> {
       (_creating ? _name.trim().length >= 3 : _selectedId != null);
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() {
       _saving = true;
       _error = null;

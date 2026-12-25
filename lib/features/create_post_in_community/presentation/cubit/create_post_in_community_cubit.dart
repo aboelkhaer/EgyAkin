@@ -338,8 +338,8 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
     return File(optimizedImagePath)..writeAsBytesSync(bytes);
   }
 
-  submitPost(
-    context,
+  Future<void> submitPost(
+    BuildContext context,
     String? groupId,
     PollModel? pollModel,
   ) async {
@@ -354,11 +354,12 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
         return;
       }
       if (imagesPicked.isNotEmpty) {
-        createPostWithImageInCommunity(groupId); // Handle multiple images
+        await createPostWithImageInCommunity(groupId); // Handle multiple images
         return;
       }
       if (imagesPicked.isEmpty && postContent != '') {
-        createPostWithTextInCommunity(groupId, pollModel ?? const PollModel());
+        await createPostWithTextInCommunity(
+            groupId, pollModel ?? const PollModel());
         return;
       }
     } else {
@@ -375,7 +376,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
       }
       if (imagesPicked.isNotEmpty ||
           editableFeed!.existingMediaPath!.isNotEmpty) {
-        editPostWithImageInCommunity(
+        await editPostWithImageInCommunity(
             groupId, context); // Handle multiple images
         return;
       }
@@ -386,7 +387,7 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
           editableFeed!.content != null &&
           editableFeed!.content != '' &&
           editableFeed!.mediaPath!.isNotEmpty) {
-        editPostWithTextInCommunity(
+        await editPostWithTextInCommunity(
             groupId, null, pollModel ?? const PollModel());
         return;
       }
@@ -394,8 +395,8 @@ class CreatePostInCommunityCubit extends SafeCubit<CreatePostInCommunityState> {
           editableFeed!.content != null &&
           editableFeed!.content != '' &&
           editableFeed!.mediaPath!.isEmpty) {
-        editPostWithTextInCommunity(groupId, pollModel == null ? 'text' : null,
-            pollModel ?? const PollModel());
+        await editPostWithTextInCommunity(groupId,
+            pollModel == null ? 'text' : null, pollModel ?? const PollModel());
         return;
       }
     }

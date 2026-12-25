@@ -2,7 +2,6 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
 
-import '../../../v4_doctor_profile/presentation/sheets/profile_sheet_frame.dart';
 import '../../../v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import '../../data/challenge_models.dart';
 import 'challenge_parts.dart';
@@ -49,7 +48,7 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
         .where((q) => !widget.answers.containsKey(q.id))
         .length;
     if (open > 0) {
-      final send = await askProfileQuestion(
+      final send = await askNLQuestion(
         context,
         title: context
             .tr('Questions without an answer: {count}')
@@ -58,7 +57,10 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
           'They count as wrong, and you can send your answers only once.',
         ),
         yes: context.tr('Send anyway'),
+        yesIcon: Icons.send_rounded,
+        icon: Icons.warning_amber_rounded,
         no: context.tr('Go back'),
+        noIcon: Icons.arrow_back_rounded,
       );
       if (!mounted) return;
       if (!send) {

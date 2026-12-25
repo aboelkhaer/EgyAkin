@@ -127,8 +127,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.delete));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.areYouSureToDeleteComment), findsOneWidget);
-    await tester.tap(find.text(AppStrings.delete).last);
+    expect(find.text('Delete this comment?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(delete.deleted, ['2']);
     expect(find.text('Hold the diuretic.'), findsNothing);

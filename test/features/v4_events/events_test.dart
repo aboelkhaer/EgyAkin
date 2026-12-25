@@ -442,6 +442,7 @@ void main() {
       final cubit = await pumpCard(tester, api);
       await tap(tester, 'record-4');
       await tap(tester, 'record-delete');
+      await tap(tester, 'nl-question-yes');
       expect(find.byKey(const ValueKey('record-4')), findsNothing);
       expect(find.byKey(const ValueKey('record-deleted')), findsOneWidget);
       await tester.tap(find.text('Undo'));
@@ -464,6 +465,7 @@ void main() {
         api.failDelete = PatientApiException(failure);
         await tap(tester, 'record-4');
         await tap(tester, 'record-delete');
+        await tap(tester, 'nl-question-yes');
         expect(failed, findsNothing);
         await tester.pump(const Duration(seconds: 6));
         await tester.pumpAndSettle();

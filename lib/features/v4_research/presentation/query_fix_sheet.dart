@@ -159,7 +159,7 @@ class _QueryFixSheetState extends State<QueryFixSheet> {
 
   Future<void> _send() async {
     final value = _value;
-    if (value == null) return;
+    if (_sending || value == null) return;
     setState(() {
       _sending = true;
       _error = null;

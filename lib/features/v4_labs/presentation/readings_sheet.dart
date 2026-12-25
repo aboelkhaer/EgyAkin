@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -64,9 +65,8 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
   bool _busy = false;
   String? _error;
 
-  /// The reading (id) being corrected, or asked about before its delete.
+  /// The reading (id) being corrected.
   String? _editing;
-  String? _deleting;
 
   String _value = '';
   String? _unit;
@@ -124,7 +124,6 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
 
   void _edit(_Reading r) => setState(() {
     _editing = r.shown.id;
-    _deleting = null;
     _error = null;
     _value = _typedValue(r.shown);
     _unit = _typedUnit(r.shown);
@@ -203,6 +202,31 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
     });
   }
 
+  Future<void> _askDelete(BuildContext context, _Reading r) async {
+    final o = r.shown;
+    final at = o.observedAt?.toLocal();
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Delete this reading?'),
+      message: context
+          .tr('{reading}. It leaves the table, the chart and the report.')
+          .replaceAll(
+            '{reading}',
+            [
+              _lab.nameWithoutUnit,
+              _shownValue(context, o),
+              if (at != null) context.nlDates().format(at),
+            ].join(' · '),
+          ),
+    );
+    if (!sure || !mounted) return;
+    setState(() {
+      _editing = null;
+      _error = null;
+    });
+    await _delete(r);
+  }
+
   Future<void> _delete(_Reading r) => _run('observation_deleted', () async {
     for (final o in r.rows) {
       await widget.api.delete(o.id);
@@ -232,7 +256,6 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         setState(() {
           _busy = false;
           _editing = null;
-          _deleting = null;
         });
       }
     } catch (e) {
@@ -244,7 +267,6 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
         _error = api?.message ?? centersErrorText(context, e);
         if (gone) {
           _editing = null;
-          _deleting = null;
         }
       });
       // Gone, or saved in one of its episodes only: show what is stored.
@@ -320,7 +342,11 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                context.tr('No readings yet'),
+                context.tr(
+                  widget.where == null
+                      ? 'No readings yet'
+                      : 'No reading on this day',
+                ),
                 style: type.small.copyWith(color: c.muted),
               ),
             )
@@ -391,13 +417,7 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
                 IconButton(
                   key: ValueKey('reading-delete-${o.id}'),
                   tooltip: context.tr('Delete'),
-                  onPressed: _busy
-                      ? null
-                      : () => setState(() {
-                          _deleting = o.id;
-                          _editing = null;
-                          _error = null;
-                        }),
+                  onPressed: _busy ? null : () => _askDelete(context, r),
                   icon: Icon(
                     Icons.delete_outline_rounded,
                     size: 20,
@@ -406,21 +426,6 @@ class _ReadingsSheetState extends State<ReadingsSheet> {
                 ),
             ],
           ),
-          if (_deleting == o.id) ...[
-            const SizedBox(height: 8),
-            Text(
-              context.tr('Delete this reading?'),
-              style: type.small.copyWith(color: c.text),
-            ),
-            const SizedBox(height: 8),
-            _buttons(
-              context,
-              confirmKey: 'reading-delete-confirm',
-              label: context.tr('Delete'),
-              onConfirm: () => _delete(r),
-              onCancel: () => setState(() => _deleting = null),
-            ),
-          ],
           if (_editing == o.id) ...[
             const SizedBox(height: 8),
             _editor(context, r),

@@ -114,7 +114,6 @@ class PatientCommentCard extends StatelessWidget {
       context,
       onAllowed: () => showDeleteCommentDialog(
         context: context,
-        isDark: isDark,
         onConfirm: onDelete,
       ),
     );

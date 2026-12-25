@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/models/repeatable_reading_entry.dart';
 import 'package:egy_akin/features/patient_section_details/presentation/widgets/add_repeatable_reading_sheet.dart';
@@ -127,8 +128,14 @@ class RepeatableQuestionWidget extends StatelessWidget {
     );
   }
 
-  void _deleteEntry(
-      BuildContext context, List<RepeatableReadingEntry> entries, int index) {
+  Future<void> _deleteEntry(BuildContext context,
+      List<RepeatableReadingEntry> entries, int index) async {
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Delete this reading?'),
+      message: entries[index].value,
+    );
+    if (!sure || !context.mounted) return;
     final updated = [...entries]..removeAt(index);
     _persistEntries(context, updated);
   }

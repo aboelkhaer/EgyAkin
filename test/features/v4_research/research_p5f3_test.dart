@@ -599,8 +599,8 @@ void main() {
       );
       await navigator.maybePop();
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('unsaved-dialog')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('unsaved-stay')));
+      expect(find.byKey(const ValueKey('nl-question')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('nl-question-no')));
       await tester.pumpAndSettle();
 
       await pick(tester, '31');

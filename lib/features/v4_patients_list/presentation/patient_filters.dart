@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart' hide Center;
@@ -350,33 +351,13 @@ class PatientFiltersBarState extends State<PatientFiltersBar> {
     }
   }
 
-  Future<bool> _confirmDelete(SavedFilter f) async {
-    final delete = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black54,
-      transitionBuilder: nlDialogTransition,
-      pageBuilder: (dialogContext, _, _) => NewLookTheme(
-        child: Builder(
-          builder: (dialogContext) => NLDialog(
-            key: const ValueKey('filter-delete-dialog'),
-            title: dialogContext.tr('Delete this filter?'),
-            message: f.name,
-            icon: Icons.delete_outline_rounded,
-            tone: NLDialogTone.warning,
-            primaryKey: const ValueKey('filter-delete-yes'),
-            primaryLabel: dialogContext.tr('Delete'),
-            primaryDestructive: true,
-            onPrimary: () => Navigator.of(dialogContext).pop(true),
-            secondaryLabel: dialogContext.tr('Cancel'),
-            onSecondary: () => Navigator.of(dialogContext).pop(false),
-          ),
-        ),
-      ),
-    );
-    return delete == true;
-  }
+  Future<bool> _confirmDelete(SavedFilter f) => askToDelete(
+    context,
+    title: context.tr('Delete this filter?'),
+    message: context
+        .tr('“{name}” is deleted. The patients in it stay as they are.')
+        .replaceAll('{name}', f.name),
+  );
 
   Future<void> _savedAction(SavedFilter f, SavedFilterAction action) async {
     final api = widget.savedFilters!;

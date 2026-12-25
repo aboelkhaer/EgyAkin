@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../app/shared/functions/permission_refused.dart';
@@ -37,7 +38,8 @@ class ReportFilesField extends StatefulWidget {
 
 class _ReportFilesFieldState extends State<ReportFilesField> {
   /// The file the doctor is asked about before it is removed.
-  String? _asking;
+  /// The file whose removal failed, and why.
+  String? _failed;
   String? _removeError;
 
   ReportFilesController get _files => widget.controller;
@@ -70,17 +72,32 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
     );
   }
 
-  Future<void> _remove(String reference) async {
-    setState(() => _removeError = null);
+  Future<void> _remove(
+    BuildContext context,
+    String reference,
+    String name,
+  ) async {
+    final sure = await askToDelete(
+      context,
+      title: context.tr('Remove this file from the case?'),
+      message: context
+          .tr("“{name}” is deleted and can't be brought back.")
+          .replaceAll('{name}', name),
+    );
+    if (!sure || !mounted) return;
+    setState(() => _failed = _removeError = null);
     try {
       await _files.remove(
         reference,
         questionId: widget.questionId,
         episodeId: widget.episodeId,
       );
-      if (mounted) setState(() => _asking = null);
     } catch (e) {
-      if (mounted) setState(() => _removeError = fileErrorText(context, e));
+      if (!mounted) return;
+      setState(() {
+        _failed = reference;
+        _removeError = fileErrorText(this.context, e);
+      });
     }
   }
 
@@ -157,7 +174,6 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
     final name = item?.name ?? PatientFileItem.nameOf(reference);
     final canOpen = _files.onOpen != null && (item?.url.isNotEmpty ?? false);
     final removing = _files.isRemoving(reference);
-    final asking = _asking == reference && widget.canEdit;
     return Column(
       key: ValueKey('report-file-$reference'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,80 +219,30 @@ class _ReportFilesFieldState extends State<ReportFilesField> {
                 tooltip: context.tr('Remove'),
                 onPressed: removing
                     ? null
-                    : () => setState(() {
-                        _asking = asking ? null : reference;
-                        _removeError = null;
-                      }),
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  size: 20,
-                  color: c.danger,
-                ),
+                    : () => _remove(context, reference, name),
+                icon: removing
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: c.danger,
+                        ),
+                      )
+                    : Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: c.danger,
+                      ),
               ),
           ],
         ),
-        if (asking)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.tr(
-                    "Remove this file from the case? It is deleted and can't be brought back.",
-                  ),
-                  style: type.small.copyWith(color: c.text),
-                ),
-                if (_removeError case final error?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      error,
-                      style: type.small.copyWith(color: c.danger),
-                    ),
-                  ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton.icon(
-                      key: const ValueKey('report-file-remove-confirm'),
-                      onPressed: removing ? null : () => _remove(reference),
-                      icon: removing
-                          ? SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: c.danger,
-                              ),
-                            )
-                          : Icon(
-                              Icons.delete_outline_rounded,
-                              size: 18,
-                              color: c.danger,
-                            ),
-                      label: Text(
-                        context.tr('Remove the file'),
-                        style: type.body.copyWith(color: c.danger),
-                      ),
-                    ),
-                    TextButton.icon(
-                      key: const ValueKey('report-file-remove-cancel'),
-                      onPressed: removing
-                          ? null
-                          : () => setState(() => _asking = null),
-                      icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
-                      label: Text(
-                        context.tr('Keep it'),
-                        style: type.body.copyWith(color: c.muted),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+        if (_failed == reference)
+          if (_removeError case final error?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(error, style: type.small.copyWith(color: c.danger)),
             ),
-          ),
       ],
     );
   }

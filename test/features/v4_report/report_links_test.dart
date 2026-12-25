@@ -135,14 +135,14 @@ void main() {
       await tester.tap(key('report-link-stop-142'));
       await tester.pumpAndSettle();
       expect(find.textContaining('PDF'), findsOneWidget);
-      await tester.tap(key('report-link-stop-no'));
+      await tester.tap(key('nl-question-no'));
       await tester.pumpAndSettle();
       expect(api.calls, ['links 7']);
 
       api.hold = Completer();
       await tester.tap(key('report-link-stop-142'));
       await tester.pumpAndSettle();
-      await tester.tap(key('report-link-stop-yes'));
+      await tester.tap(key('nl-question-yes'));
       await tester.pump(const Duration(milliseconds: 400));
       // On its way: it can't be asked twice.
       expect(key('report-link-stop-142'), findsNothing);
@@ -160,7 +160,7 @@ void main() {
       await pump(tester);
       await tester.tap(key('report-link-stop-142'));
       await tester.pumpAndSettle();
-      await tester.tap(key('report-link-stop-yes'));
+      await tester.tap(key('nl-question-yes'));
       await tester.pumpAndSettle();
       expect(find.text("Couldn't stop the link. Try again."), findsOneWidget);
       expect(key('report-link-stop-142'), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
         ..answer = _shares().sublist(1);
       await tester.tap(key('report-link-stop-142'));
       await tester.pumpAndSettle();
-      await tester.tap(key('report-link-stop-yes'));
+      await tester.tap(key('nl-question-yes'));
       await tester.pumpAndSettle();
       expect(find.text('This report link was not found.'), findsOneWidget);
       expect(key('report-link-142'), findsNothing);

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/profile/data/models/profile_screens.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
@@ -405,8 +406,8 @@ class _ProfileFeaturesState extends State<ProfileFeatures> {
           title: LocalizationService.instance.translate(AppStrings.signOut),
           description: '',
           isHaveDescription: false,
-          onTap: () {
-            widget.cubit.signOut();
+          onTap: () async {
+            if (await askToSignOut(context)) widget.cubit.signOut();
           }),
     ];
 

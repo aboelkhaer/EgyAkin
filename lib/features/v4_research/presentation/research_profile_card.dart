@@ -60,6 +60,7 @@ class _ResearchProfileCardState extends State<ResearchProfileCard> {
     ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _save() async {
+    if (_saving) return;
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
     final saved = context.tr('Saved');

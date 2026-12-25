@@ -1,5 +1,5 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 
 import '../../../exports.dart';
 import '../data/browser_leave_warning.dart';
@@ -97,36 +97,16 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
   }
 
   Future<bool> _confirm() async {
-    final leave = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black54,
-      transitionBuilder: nlDialogTransition,
-      pageBuilder: (dialogContext, _, _) => NewLookTheme(
-        child: Builder(
-          builder: (dialogContext) => NLDialog(
-            key: const ValueKey('unsaved-dialog'),
-            title: dialogContext.tr('Leave without saving?'),
-            message: dialogContext.tr(
-              widget.section == null
-                  ? 'Some answers in this file are not saved. If you leave now, they are lost.'
-                  : 'Some answers in this section are not saved. They stay here until you close the file.',
-            ),
-            icon: Icons.warning_amber_rounded,
-            tone: NLDialogTone.warning,
-            primaryKey: const ValueKey('unsaved-stay'),
-            primaryLabel: dialogContext.tr('Keep editing'),
-            onPrimary: () => Navigator.of(dialogContext).pop(false),
-            secondaryKey: const ValueKey('unsaved-leave'),
-            secondaryLabel: dialogContext.tr('Leave'),
-            onSecondary: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ),
+    final leave = await askToLeave(
+      context,
+      message: context.tr(
+        widget.section == null
+            ? 'Some answers in this file are not saved. If you leave now, they are lost.'
+            : 'Some answers in this section are not saved. They stay here until you close the file.',
       ),
     );
-    if (leave == true && widget.section == null) widget.onLeave?.call();
-    return leave == true;
+    if (leave && widget.section == null) widget.onLeave?.call();
+    return leave;
   }
 
   @override

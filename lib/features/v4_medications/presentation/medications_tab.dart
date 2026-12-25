@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -62,12 +63,26 @@ class MedicationsTab extends StatelessWidget {
   /// Asks first; true once it is off the list.
   Future<bool> _remove(BuildContext context, Medication m) async {
     final cubit = context.read<MedicationsCubit>();
-    final removed = await showCentersSheet<bool>(
+    final sure = await askToDelete(
       context,
-      builder: (_) =>
-          RemoveMedicineSheet(medication: m, remove: () => cubit.delete(m.id)),
+      title: context.tr('Remove {name}?').replaceAll('{name}', m.title),
+      message: context.tr(
+        'Only for a medicine added by mistake: it leaves the list and the report. If the patient took it and it was stopped, press Stop instead.',
+      ),
+      yes: context.tr('Remove'),
     );
-    return removed == true;
+    if (!sure) return false;
+    try {
+      await cubit.delete(m.id);
+      return true;
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(_errorText(context, e))));
+      }
+      return false;
+    }
   }
 
   Future<void> _copy(
@@ -861,89 +876,6 @@ class _RemovedCard extends StatelessWidget {
   }
 }
 
-/// Asks, then takes off a medicine added by mistake. Pops true once it is.
-class RemoveMedicineSheet extends StatefulWidget {
-  const RemoveMedicineSheet({
-    super.key,
-    required this.medication,
-    required this.remove,
-  });
-
-  final Medication medication;
-  final Future<void> Function() remove;
-
-  @override
-  State<RemoveMedicineSheet> createState() => _RemoveMedicineSheetState();
-}
-
-class _RemoveMedicineSheetState extends State<RemoveMedicineSheet> {
-  bool _busy = false;
-  String? _error;
-
-  Future<void> _remove() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.remove();
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = _errorText(context, e);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.nl;
-    final type = context.nlType;
-    return SingleChildScrollView(
-      key: const ValueKey('remove-sheet'),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context
-                .tr('Remove {name}?')
-                .replaceAll('{name}', widget.medication.title),
-            style: type.label.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: c.text,
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (_error case final error?) ...[
-            NLNotice(
-              text: error,
-              kind: NLNoticeKind.danger,
-              icon: Icons.error_outline_rounded,
-            ),
-            const SizedBox(height: 12),
-          ],
-          MedicineQuestion(
-            text: context.tr(
-              'Only for a medicine added by mistake: it leaves the list and the report. If the patient took it and it was stopped, press Stop instead.',
-            ),
-            confirmLabel: context.tr('Remove'),
-            cancelLabel: context.tr('Cancel'),
-            confirmIcon: Icons.delete_outline_rounded,
-            cancelIcon: Icons.close_rounded,
-            busy: _busy,
-            onConfirm: _remove,
-            onCancel: () => Navigator.of(context).pop(false),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 String _errorText(BuildContext context, Object e) =>
     e is PatientApiException && e.message != null
     ? e.message!
@@ -973,6 +905,7 @@ class _StopMedicineSheetState extends State<StopMedicineSheet> {
   String? _error;
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() {
       _saving = true;
       _error = null;

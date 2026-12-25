@@ -769,6 +769,10 @@ void main() {
     expect(api.calls, ['get 12']);
     await tester.tap(find.byKey(const ValueKey('ai-discard')));
     await tester.pumpAndSettle();
+    // One press is not enough to lose it.
+    expect(api.calls, isNot(contains('discard 12')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
+    await tester.pumpAndSettle();
     expect(api.calls, contains('discard 12'));
     expect(find.byKey(const ValueKey('ai-pending-banner')), findsNothing);
   });

@@ -698,6 +698,7 @@ class _WithdrawSheetState extends State<WithdrawSheet> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     setState(() {
       _sending = true;
       _error = null;

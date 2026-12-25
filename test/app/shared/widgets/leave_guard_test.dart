@@ -54,12 +54,12 @@ void main() {
     await open(tester, unsaved: true);
     await back(tester);
     expect(find.text('It is lost.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('leave-stay')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-no')));
     await tester.pumpAndSettle();
     expect(find.text('page'), findsOneWidget);
 
     await back(tester);
-    await tester.tap(find.byKey(const ValueKey('leave-go')));
+    await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
     await tester.pumpAndSettle();
     expect(find.text('page'), findsNothing);
   });
@@ -68,9 +68,9 @@ void main() {
     var steps = 1;
     await open(tester, unsaved: true, onBack: () => steps-- > 0);
     await back(tester);
-    expect(find.byKey(const ValueKey('leave-dialog')), findsNothing);
+    expect(find.byKey(const ValueKey('nl-question')), findsNothing);
     expect(find.text('page'), findsOneWidget);
     await back(tester);
-    expect(find.byKey(const ValueKey('leave-dialog')), findsOneWidget);
+    expect(find.byKey(const ValueKey('nl-question')), findsOneWidget);
   });
 }

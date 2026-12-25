@@ -5,6 +5,7 @@ import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
 
 import '../../../../exports.dart';
 
@@ -378,8 +379,13 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                                                         );
                                                         break;
                                                       case 'Delete':
-                                                        cubit.deletePost(
-                                                          feed.id.toString(),
+                                                        showDeleteFeedPostDialog(
+                                                          context: context,
+                                                          post: feed,
+                                                          onConfirm: () =>
+                                                              cubit.deletePost(
+                                                            feed.id.toString(),
+                                                          ),
                                                         );
                                                         break;
                                                     }

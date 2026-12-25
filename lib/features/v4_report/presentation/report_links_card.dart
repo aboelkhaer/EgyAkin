@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -40,36 +41,15 @@ class _ReportLinksCardState extends State<ReportLinksCard> {
     if (mounted) messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  static Future<bool> _confirm(BuildContext context) async {
-    final answer = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black54,
-      transitionBuilder: nlDialogTransition,
-      pageBuilder: (dialog, _, _) => NewLookTheme(
-        child: Builder(
-          builder: (dialog) => NLDialog(
-            key: const ValueKey('report-link-dialog'),
-            title: dialog.tr('Stop this link?'),
-            message: dialog.tr(
-              'It will not open the report any more. A PDF that was already downloaded stays with whoever has it.',
-            ),
-            icon: Icons.link_off_rounded,
-            tone: NLDialogTone.warning,
-            primaryKey: const ValueKey('report-link-stop-yes'),
-            primaryLabel: dialog.tr('Stop the link'),
-            primaryDestructive: true,
-            onPrimary: () => Navigator.of(dialog).pop(true),
-            secondaryKey: const ValueKey('report-link-stop-no'),
-            secondaryLabel: dialog.tr('Cancel'),
-            onSecondary: () => Navigator.of(dialog).pop(false),
-          ),
-        ),
-      ),
-    );
-    return answer ?? false;
-  }
+  static Future<bool> _confirm(BuildContext context) => askToDelete(
+    context,
+    title: context.tr('Stop this link?'),
+    message: context.tr(
+      'It will not open the report any more. A PDF that was already downloaded stays with whoever has it.',
+    ),
+    yes: context.tr('Stop the link'),
+    yesIcon: Icons.link_off_rounded,
+  );
 
   @override
   Widget build(BuildContext context) =>

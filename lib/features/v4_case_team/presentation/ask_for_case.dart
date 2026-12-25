@@ -161,6 +161,7 @@ class _AskSheetState extends State<_AskSheet> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     setState(() {
       _sending = true;
       _error = null;

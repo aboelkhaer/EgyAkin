@@ -97,7 +97,7 @@ void main() {
     // Remove asks first.
     await tester.tap(find.byKey(const ValueKey('remove-8')));
     await tester.pumpAndSettle();
-    expect(find.textContaining(AppStrings.removeMemberConfirm), findsOneWidget);
+    expect(find.textContaining('from the group?'), findsOneWidget);
   }, variant: desktopWidths);
 
   testWidgets('a member sees no Remove button', (tester) async {

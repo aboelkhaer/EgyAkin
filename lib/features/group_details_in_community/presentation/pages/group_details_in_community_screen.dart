@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/shared/widgets/load_error_view.dart';
 import 'dart:ui';
 
@@ -119,6 +120,44 @@ class _GroupDetailsInCommunityScreenState
     if (_scrollController.position.extentAfter > 280) return;
     _cubit.isLoadingMoreForScroll = true;
     _cubit.loadMoreFeeds(widget.groupId);
+  }
+
+  Future<void> _askLeave(
+    GroupDetailsInCommunityCubit cubit,
+    GroupModel group,
+  ) async {
+    final sure = await askToDelete(
+      context,
+      title: context
+          .tr('Leave the group {name}?')
+          .replaceAll('{name}', group.name ?? ''),
+      message: context.tr(
+        'You leave its chat too. What you posted stays in the group.',
+      ),
+      yes: context.tr(AppStrings.leaveGroup),
+      yesIcon: Icons.logout_rounded,
+    );
+    if (sure && !cubit.isClosed) cubit.leaveGroup(group.id.toString());
+  }
+
+  Future<void> _askDelete(
+    GroupDetailsInCommunityCubit cubit,
+    GroupModel group, {
+    required int posts,
+  }) async {
+    final sure = await askToDelete(
+      context,
+      title: context
+          .tr('Delete the group {name}?')
+          .replaceAll('{name}', group.name ?? ''),
+      message: context
+          .tr(
+            'Members: {members}. Posts: {posts}. The group, its posts and their comments go for all of them. This cannot be undone.',
+          )
+          .replaceAll('{members}', '${group.memberCount ?? 0}')
+          .replaceAll('{posts}', '$posts'),
+    );
+    if (sure && !cubit.isClosed) cubit.deleteGroup(group.id.toString());
   }
 
   bool _isMember(GroupModel g) =>
@@ -446,7 +485,9 @@ class _GroupDetailsInCommunityScreenState
                                         AppPermissions.updateGroupForAdmin,
                                       ),
                                   isDeleteGroupLoading: isDeleteGroupLoading,
-                                  canLeave: _canPost(group),
+                                  // The owner deletes the group instead.
+                                  canLeave:
+                                      _canPost(group) && !_isOwner(group),
                                   canDelete: _isOwner(group) ||
                                       PermissionHelper.canPermission(
                                         AppPermissions.deleteGroupForAdmin,
@@ -482,20 +523,13 @@ class _GroupDetailsInCommunityScreenState
                                   onOpenAvatar: () =>
                                       _openImage(group.groupImage.toString()),
                                   onEdit: () => _openEdit(group),
-                                  onLeave: () {
-                                    if (_isOwner(group)) {
-                                      customSnackBar(
-                                        context: context,
-                                        message: context.tr(
-                                          AppStrings.sorryCanTDoThatYouAreAdmin,
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    cubit.leaveGroup(group.id.toString());
-                                  },
-                                  onDelete: () =>
-                                      cubit.deleteGroup(group.id.toString()),
+                                  onLeave: () => _askLeave(cubit, group),
+                                  onDelete: () => _askDelete(
+                                    cubit,
+                                    group,
+                                    posts: groupDetails.data?.posts?.total ??
+                                        posts.length,
+                                  ),
                                   onMembers: () => _openMembers(group),
                                   onInvite: () => _openInvite(group),
                                   onChat: () => _openGroupChat(group),
@@ -1041,8 +1075,11 @@ class _ProfileHeader extends StatelessWidget {
                                   if (canLeave)
                                     PopupMenuItem(
                                       value: 'leave',
-                                      child: Text(
-                                          context.tr(AppStrings.leaveGroup)),
+                                      child: _MenuLine(
+                                        icon: Icons.logout_rounded,
+                                        label:
+                                            context.tr(AppStrings.leaveGroup),
+                                      ),
                                     ),
                                   if (canDelete)
                                     PopupMenuItem(
@@ -1063,13 +1100,21 @@ class _ProfileHeader extends StatelessWidget {
                                               badgeText: 'A',
                                               top: -5,
                                               right: -5,
-                                              child: Text(
-                                                context
+                                              child: _MenuLine(
+                                                icon: Icons
+                                                    .delete_outline_rounded,
+                                                label: context
                                                     .tr(AppStrings.deleteGroup),
+                                                danger: true,
                                               ),
                                             )
-                                          : Text(context
-                                              .tr(AppStrings.deleteGroup)),
+                                          : _MenuLine(
+                                              icon:
+                                                  Icons.delete_outline_rounded,
+                                              label: context
+                                                  .tr(AppStrings.deleteGroup),
+                                              danger: true,
+                                            ),
                                     ),
                                 ],
                                 child: IgnorePointer(
@@ -2185,6 +2230,32 @@ class _LoadBar extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(radius.r),
       ),
+    );
+  }
+}
+
+/// A line of the group's menu: icon, then label.
+class _MenuLine extends StatelessWidget {
+  const _MenuLine({
+    required this.icon,
+    required this.label,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger ? context.tokens.danger : null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18.sp, color: color),
+        SizedBox(width: 8.w),
+        Flexible(child: Text(label, style: TextStyle(color: color))),
+      ],
     );
   }
 }

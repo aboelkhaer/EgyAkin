@@ -159,7 +159,7 @@ class _SupervisorPickerState extends State<SupervisorPicker> {
 
   Future<void> _save() async {
     final doctor = _selected;
-    if (doctor == null) return;
+    if (_saving || doctor == null) return;
     setState(() {
       _saving = true;
       _error = null;

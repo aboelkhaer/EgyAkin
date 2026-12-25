@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/chat/data/services/chat_archive_prefs.dart';
 import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/chat/data/services/chat_realtime_service.dart';
@@ -354,42 +355,16 @@ class _InboxScreenState extends State<InboxScreen> {
   }
 
   Future<void> _deleteThread(InboxThread thread) async {
-    final confirmed = context.isDesktopLayout
-        ? await showAppConfirmDialog(
-            context: context,
-            title: context.tr(AppStrings.deleteChatFull),
-            message: context.tr(AppStrings.deleteChatQuestion),
-            confirmLabel: context.tr(AppStrings.delete),
-            cancelLabel: context.tr(AppStrings.cancel),
-            destructive: true,
-          )
-        : await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          context.tr(AppStrings.deleteChatFull),
-          style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
-        ),
-        content: Text(
-          context.tr(AppStrings.deleteChatQuestion),
-          style: TextStyle(fontSize: 12.sp),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.tr(AppStrings.cancel)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              context.tr(AppStrings.delete),
-              style: TextStyle(color: context.tokens.danger),
-            ),
-          ),
-        ],
+    final confirmed = await askToDelete(
+      context,
+      title: context
+          .tr('Delete the chat with {name}?')
+          .replaceAll('{name}', thread.title),
+      message: context.tr(
+        'It leaves your list only. The others in the chat still have it.',
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     final ok = await context.read<InboxCubit>().hideThread(thread);
     if (!mounted) return;

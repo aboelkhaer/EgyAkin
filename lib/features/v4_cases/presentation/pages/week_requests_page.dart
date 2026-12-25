@@ -58,7 +58,7 @@ class _WeekRequestsPageState extends State<WeekRequestsPage> {
     if (_sending != null) return;
     if (!agree) {
       final takeBack = !request.canAgree;
-      final sure = await askAboutCase(
+      final sure = await askNLQuestion(
         context,
         title: context.tr(
           takeBack ? 'Take your case back?' : 'Refuse to show your case?',
@@ -69,6 +69,7 @@ class _WeekRequestsPageState extends State<WeekRequestsPage> {
               : 'It will not be a case of the week. Your post stays in the community.',
         ),
         yes: context.tr(takeBack ? 'Take it back' : 'Refuse'),
+        yesIcon: takeBack ? Icons.undo_rounded : Icons.block_rounded,
         no: context.tr('Cancel'),
         icon: Icons.warning_amber_rounded,
         destructive: true,

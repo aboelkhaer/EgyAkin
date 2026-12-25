@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import '../../data/doctor_papers_api.dart';
 import '../../data/doctor_papers_models.dart';
 import '../../data/doctor_profile_models.dart';
 import '../sheets/paper_sheet.dart';
-import '../sheets/profile_sheet_frame.dart';
 import '../widgets/paper_parts.dart';
 import '../widgets/profile_parts.dart';
 import '../widgets/profile_sections.dart';
@@ -108,13 +108,11 @@ class _MyPapersPageState extends State<MyPapersPage> {
   Future<void> _remove(ProfilePaper paper) async {
     final id = paper.id;
     if (id == null || _removing != null) return;
-    final sure = await askProfileQuestion(
+    final sure = await askToDelete(
       context,
       title: context.tr('Remove this paper?'),
       message: paper.title,
       yes: context.tr('Remove'),
-      no: context.tr('Cancel'),
-      destructive: true,
     );
     if (!sure || !mounted) return;
     setState(() => _removing = id);

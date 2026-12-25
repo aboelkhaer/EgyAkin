@@ -225,6 +225,7 @@ class _TrainingPageState extends State<TrainingPage> {
       );
 
   Future<void> _send() async {
+    if (_sending) return;
     setState(() {
       _sending = true;
       _sendFailed = false;

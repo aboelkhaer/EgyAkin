@@ -373,6 +373,7 @@ class _SaveTemplateSheetState extends State<SaveTemplateSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final name = _name.text.trim();
     if (name.isEmpty) {
       setState(() => _error = context.tr('Enter a name.'));

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -309,6 +310,7 @@ class _RecordSheetState extends State<RecordSheet> {
 
   Future<void> _save() async {
     final cubit = context.read<EventRecordsCubit>();
+    if (cubit.state.saving) return;
     final navigator = Navigator.of(context);
     final ok = await cubit.save(
       record: _record,
@@ -321,10 +323,22 @@ class _RecordSheetState extends State<RecordSheet> {
     if (created != null) setState(() => _record = created);
   }
 
-  void _delete() {
+  Future<void> _delete() async {
     final record = _record;
     if (record == null) return;
-    context.read<EventRecordsCubit>().delete(record);
+    final cubit = context.read<EventRecordsCubit>();
+    final section = cubit.section;
+    final sure = await askToDelete(
+      context,
+      title: context
+          .tr('Delete this record of {section}?')
+          .replaceAll('{section}', section.instanceLabel ?? section.name),
+      message: context.tr(
+        'Every answer in the record goes with it.',
+      ),
+    );
+    if (!sure || !mounted) return;
+    cubit.delete(record);
     Navigator.of(context).pop();
   }
 

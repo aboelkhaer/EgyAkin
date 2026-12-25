@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 
@@ -260,7 +261,9 @@ class ProfileTabContent extends StatelessWidget {
                           child: _SignOutCard(
                             isDark: isDark,
                             loading: signingOut,
-                            onTap: signingOut ? null : () => cubit.signOut(),
+                            onTap: signingOut
+                                ? null
+                                : () => _signOut(context, cubit),
                           ),
                         ),
                       ),
@@ -273,6 +276,10 @@ class ProfileTabContent extends StatelessWidget {
         },
       ),
     );
+  }
+
+  static Future<void> _signOut(BuildContext context, ProfileCubit cubit) async {
+    if (await askToSignOut(context) && !cubit.isClosed) await cubit.signOut();
   }
 
   /// Desktop layout (≥ 900px): same data and flows as the phone page.
@@ -437,7 +444,7 @@ class ProfileTabContent extends StatelessWidget {
           navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile),
       stats: stats,
       menu: menu,
-      onSignOut: () => cubit.signOut(),
+      onSignOut: () => _signOut(context, cubit),
       signingOut: signingOut,
       tabs: tabs,
       notices: [

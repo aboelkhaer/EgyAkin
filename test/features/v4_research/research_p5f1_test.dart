@@ -503,7 +503,7 @@ void main() {
       await tester.pumpAndSettle();
       // Asks first.
       expect(api.deleted, isEmpty);
-      await tester.tap(find.byKey(const ValueKey('filter-delete-yes')));
+      await tester.tap(find.byKey(const ValueKey('nl-question-yes')));
       await tester.pumpAndSettle();
       expect(api.deleted, ['9']);
       expect(find.byKey(const ValueKey('saved-filter-9')), findsNothing);
