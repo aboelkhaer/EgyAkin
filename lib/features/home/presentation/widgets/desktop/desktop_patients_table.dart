@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -216,11 +217,7 @@ class _DesktopPatientsTableState extends State<DesktopPatientsTable> {
       Text(bmi == null ? '—' : bmi.toStringAsFixed(1)),
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: submitted
-            ? AppStatusPill.submitted(
-                label: context.tr(AppStrings.submittedLabel),
-              )
-            : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
+        child: CaseStatusPill(sections: patient.sections),
       ),
       if (!compact)
         Text(

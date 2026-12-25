@@ -274,6 +274,13 @@ class SectionHomeDataModel with _$SectionHomeDataModel {
     bool? submitStatus,
     @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
     bool? outcomeStatus,
+
+    /// v4: `draft`, `submitted` or `follow_up_due`; null from an older server.
+    @JsonKey(name: 'case_status') String? caseStatus,
+
+    /// v4: submitted without its outcome.
+    @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+    bool? outcomeMissing,
   }) = _SectionHomeDataModel;
   factory SectionHomeDataModel.fromJson(Map<String, dynamic> json) =>
       _$SectionHomeDataModelFromJson(json);

@@ -330,6 +330,8 @@ _$SectionHomeDataModelImpl _$$SectionHomeDataModelImplFromJson(
       patientId: (json['patient_id'] as num?)?.toInt(),
       submitStatus: _flexibleBoolFromJson(json['submit_status']),
       outcomeStatus: _flexibleBoolFromJson(json['outcome_status']),
+      caseStatus: json['case_status'] as String?,
+      outcomeMissing: _flexibleBoolFromJson(json['outcome_missing']),
     );
 
 Map<String, dynamic> _$$SectionHomeDataModelImplToJson(
@@ -338,6 +340,8 @@ Map<String, dynamic> _$$SectionHomeDataModelImplToJson(
       'patient_id': instance.patientId,
       'submit_status': instance.submitStatus,
       'outcome_status': instance.outcomeStatus,
+      'case_status': instance.caseStatus,
+      'outcome_missing': instance.outcomeMissing,
     };
 
 _$HomeActivityModelImpl _$$HomeActivityModelImplFromJson(

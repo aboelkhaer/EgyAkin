@@ -3684,6 +3684,14 @@ mixin _$SectionHomeDataModel {
   @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
   bool? get outcomeStatus => throw _privateConstructorUsedError;
 
+  /// v4: `draft`, `submitted` or `follow_up_due`; null from an older server.
+  @JsonKey(name: 'case_status')
+  String? get caseStatus => throw _privateConstructorUsedError;
+
+  /// v4: submitted without its outcome.
+  @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+  bool? get outcomeMissing => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $SectionHomeDataModelCopyWith<SectionHomeDataModel> get copyWith =>
@@ -3701,7 +3709,10 @@ abstract class $SectionHomeDataModelCopyWith<$Res> {
       @JsonKey(name: 'submit_status', fromJson: _flexibleBoolFromJson)
       bool? submitStatus,
       @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
-      bool? outcomeStatus});
+      bool? outcomeStatus,
+      @JsonKey(name: 'case_status') String? caseStatus,
+      @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+      bool? outcomeMissing});
 }
 
 /// @nodoc
@@ -3721,6 +3732,8 @@ class _$SectionHomeDataModelCopyWithImpl<$Res,
     Object? patientId = freezed,
     Object? submitStatus = freezed,
     Object? outcomeStatus = freezed,
+    Object? caseStatus = freezed,
+    Object? outcomeMissing = freezed,
   }) {
     return _then(_value.copyWith(
       patientId: freezed == patientId
@@ -3734,6 +3747,14 @@ class _$SectionHomeDataModelCopyWithImpl<$Res,
       outcomeStatus: freezed == outcomeStatus
           ? _value.outcomeStatus
           : outcomeStatus // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      caseStatus: freezed == caseStatus
+          ? _value.caseStatus
+          : caseStatus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      outcomeMissing: freezed == outcomeMissing
+          ? _value.outcomeMissing
+          : outcomeMissing // ignore: cast_nullable_to_non_nullable
               as bool?,
     ) as $Val);
   }
@@ -3752,7 +3773,10 @@ abstract class _$$SectionHomeDataModelImplCopyWith<$Res>
       @JsonKey(name: 'submit_status', fromJson: _flexibleBoolFromJson)
       bool? submitStatus,
       @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
-      bool? outcomeStatus});
+      bool? outcomeStatus,
+      @JsonKey(name: 'case_status') String? caseStatus,
+      @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+      bool? outcomeMissing});
 }
 
 /// @nodoc
@@ -3769,6 +3793,8 @@ class __$$SectionHomeDataModelImplCopyWithImpl<$Res>
     Object? patientId = freezed,
     Object? submitStatus = freezed,
     Object? outcomeStatus = freezed,
+    Object? caseStatus = freezed,
+    Object? outcomeMissing = freezed,
   }) {
     return _then(_$SectionHomeDataModelImpl(
       patientId: freezed == patientId
@@ -3783,6 +3809,14 @@ class __$$SectionHomeDataModelImplCopyWithImpl<$Res>
           ? _value.outcomeStatus
           : outcomeStatus // ignore: cast_nullable_to_non_nullable
               as bool?,
+      caseStatus: freezed == caseStatus
+          ? _value.caseStatus
+          : caseStatus // ignore: cast_nullable_to_non_nullable
+              as String?,
+      outcomeMissing: freezed == outcomeMissing
+          ? _value.outcomeMissing
+          : outcomeMissing // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -3795,7 +3829,10 @@ class _$SectionHomeDataModelImpl implements _SectionHomeDataModel {
       @JsonKey(name: 'submit_status', fromJson: _flexibleBoolFromJson)
       this.submitStatus,
       @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
-      this.outcomeStatus});
+      this.outcomeStatus,
+      @JsonKey(name: 'case_status') this.caseStatus,
+      @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+      this.outcomeMissing});
 
   factory _$SectionHomeDataModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$SectionHomeDataModelImplFromJson(json);
@@ -3810,9 +3847,19 @@ class _$SectionHomeDataModelImpl implements _SectionHomeDataModel {
   @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
   final bool? outcomeStatus;
 
+  /// v4: `draft`, `submitted` or `follow_up_due`; null from an older server.
+  @override
+  @JsonKey(name: 'case_status')
+  final String? caseStatus;
+
+  /// v4: submitted without its outcome.
+  @override
+  @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+  final bool? outcomeMissing;
+
   @override
   String toString() {
-    return 'SectionHomeDataModel(patientId: $patientId, submitStatus: $submitStatus, outcomeStatus: $outcomeStatus)';
+    return 'SectionHomeDataModel(patientId: $patientId, submitStatus: $submitStatus, outcomeStatus: $outcomeStatus, caseStatus: $caseStatus, outcomeMissing: $outcomeMissing)';
   }
 
   @override
@@ -3825,13 +3872,17 @@ class _$SectionHomeDataModelImpl implements _SectionHomeDataModel {
             (identical(other.submitStatus, submitStatus) ||
                 other.submitStatus == submitStatus) &&
             (identical(other.outcomeStatus, outcomeStatus) ||
-                other.outcomeStatus == outcomeStatus));
+                other.outcomeStatus == outcomeStatus) &&
+            (identical(other.caseStatus, caseStatus) ||
+                other.caseStatus == caseStatus) &&
+            (identical(other.outcomeMissing, outcomeMissing) ||
+                other.outcomeMissing == outcomeMissing));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, patientId, submitStatus, outcomeStatus);
+  int get hashCode => Object.hash(runtimeType, patientId, submitStatus,
+      outcomeStatus, caseStatus, outcomeMissing);
 
   @JsonKey(ignore: true)
   @override
@@ -3855,7 +3906,10 @@ abstract class _SectionHomeDataModel implements SectionHomeDataModel {
       @JsonKey(name: 'submit_status', fromJson: _flexibleBoolFromJson)
       final bool? submitStatus,
       @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
-      final bool? outcomeStatus}) = _$SectionHomeDataModelImpl;
+      final bool? outcomeStatus,
+      @JsonKey(name: 'case_status') final String? caseStatus,
+      @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+      final bool? outcomeMissing}) = _$SectionHomeDataModelImpl;
 
   factory _SectionHomeDataModel.fromJson(Map<String, dynamic> json) =
       _$SectionHomeDataModelImpl.fromJson;
@@ -3869,6 +3923,16 @@ abstract class _SectionHomeDataModel implements SectionHomeDataModel {
   @override
   @JsonKey(name: 'outcome_status', fromJson: _flexibleBoolFromJson)
   bool? get outcomeStatus;
+  @override
+
+  /// v4: `draft`, `submitted` or `follow_up_due`; null from an older server.
+  @JsonKey(name: 'case_status')
+  String? get caseStatus;
+  @override
+
+  /// v4: submitted without its outcome.
+  @JsonKey(name: 'outcome_missing', fromJson: _flexibleBoolFromJson)
+  bool? get outcomeMissing;
   @override
   @JsonKey(ignore: true)
   _$$SectionHomeDataModelImplCopyWith<_$SectionHomeDataModelImpl>

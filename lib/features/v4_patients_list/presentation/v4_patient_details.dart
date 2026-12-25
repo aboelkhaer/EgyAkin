@@ -240,6 +240,8 @@ class _V4PatientDetailsState extends State<V4PatientDetails> {
       patientId: int.tryParse(item.id),
       submitStatus: item.submitted,
       outcomeStatus: item.hasOutcome,
+      caseStatus: item.caseStatus,
+      outcomeMissing: item.outcomeMissing,
     ),
     completenessPercent: item.completeness?.percent,
     missingCount: item.completeness?.missingCount,

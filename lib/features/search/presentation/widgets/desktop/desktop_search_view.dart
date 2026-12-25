@@ -1,4 +1,5 @@
 import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_patients_table.dart';
@@ -470,7 +471,6 @@ class _PatientRow extends StatelessWidget {
       patient.hospital?.trim() ?? '',
       if (doctor.isNotEmpty) '${context.tr(AppStrings.doctorPrefix)} $doctor',
     ].where((part) => part.isNotEmpty).join(' · ');
-    final submitted = patient.sections?.submitStatus == true;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -522,13 +522,7 @@ class _PatientRow extends StatelessWidget {
                 width: 104,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: submitted
-                      ? AppStatusPill.submitted(
-                          label: context.tr(AppStrings.submittedLabel),
-                        )
-                      : AppStatusPill.draft(
-                          label: context.tr(AppStrings.draftLabel),
-                        ),
+                  child: CaseStatusPill(sections: patient.sections),
                 ),
               ),
               AppLink(

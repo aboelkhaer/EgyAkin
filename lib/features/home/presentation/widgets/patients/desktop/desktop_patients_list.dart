@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/v4_home/find_by_id_button.dart';
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -525,11 +526,7 @@ class DesktopPatientsList extends StatelessWidget {
         ),
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: submitted
-            ? AppStatusPill.submitted(
-                label: context.tr(AppStrings.submittedLabel),
-              )
-            : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
+        child: CaseStatusPill(sections: patient.sections),
       ),
       if (showUpdated)
         Text(

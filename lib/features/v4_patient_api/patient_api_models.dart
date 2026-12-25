@@ -97,6 +97,8 @@ class PatientListItem {
     this.isMarked = false,
     this.submitted = false,
     this.hasOutcome = false,
+    this.caseStatus,
+    this.outcomeMissing = false,
     this.ownerId,
     this.ownerName,
     this.lastEgfr,
@@ -106,6 +108,10 @@ class PatientListItem {
   final bool isMarked;
   final bool submitted;
   final bool hasOutcome;
+
+  /// `draft`, `submitted` or `follow_up_due`.
+  final String? caseStatus;
+  final bool outcomeMissing;
   final String? ownerId;
   final String? ownerName;
 
@@ -139,6 +145,8 @@ class PatientListItem {
       isMarked: raw['is_marked'] == true,
       submitted: raw['submitted'] == true,
       hasOutcome: raw['has_outcome'] == true,
+      caseStatus: _str(raw['case_status']),
+      outcomeMissing: raw['outcome_missing'] == true,
       ownerId: owner is Map ? _str(owner['id']) : null,
       ownerName: owner is Map ? _str(owner['name']) : null,
       lastEgfr: egfr is Map ? _num(egfr['value']) : null,

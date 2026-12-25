@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/functions/follow_up_words.dart';
 import 'package:egy_akin/app/shared/widgets/no_access_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_data_table.dart';
@@ -210,6 +211,7 @@ class PatientsTable extends StatelessWidget {
           AppTableColumn(context.tr('Age · Sex'), width: 110),
           AppTableColumn(context.tr('Hospital'), flex: 16, minWidth: 150),
           AppTableColumn(context.tr('Registries'), flex: 22, minWidth: 180),
+          AppTableColumn(context.tr('Status'), width: 120),
           AppTableColumn(context.tr('Follow-up'), width: 120),
           AppTableColumn(context.tr('Studies'), flex: 10, minWidth: 110),
           AppTableColumn(context.tr('Complete'), width: 90, alignEnd: true),
@@ -249,6 +251,21 @@ class PatientsTable extends StatelessWidget {
               ),
               text(p.hospital),
               text(p.episodes.map(PatientListRow._episode).join(', ')),
+              p.caseStatus == null
+                  ? text(null)
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _Chip(
+                        key: ValueKey('patient-status-${p.id}'),
+                        label: context.tr(
+                          p.outcomeMissing
+                              ? 'Outcome missing'
+                              : CaseStatus.parse(p.caseStatus).label,
+                        ),
+                        color: p.outcomeMissing ? c.warning : null,
+                        fill: p.outcomeMissing ? c.warningFill : null,
+                      ),
+                    ),
               p.followUpDate == null
                   ? text(null)
                   : Align(
@@ -353,7 +370,8 @@ class PatientListRow extends StatelessWidget {
                           color: c.muted,
                         ),
                       ),
-                    if (p.episodes.isNotEmpty ||
+                    if (p.caseStatus != null ||
+                        p.episodes.isNotEmpty ||
                         p.followUpDate != null ||
                         p.studyBadges.isNotEmpty) ...[
                       const SizedBox(height: 6),
@@ -361,6 +379,19 @@ class PatientListRow extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 6,
                         children: [
+                          // The follow-up chip says it, and since when.
+                          if (p.caseStatus case final status?
+                              when p.followUpDate == null || !p.followUpDue)
+                            _Chip(
+                              key: ValueKey('patient-status-${p.id}'),
+                              label: context.tr(CaseStatus.parse(status).label),
+                            ),
+                          if (p.outcomeMissing)
+                            _Chip(
+                              label: context.tr('Outcome missing'),
+                              color: c.warning,
+                              fill: c.warningFill,
+                            ),
                           for (final e in p.episodes) _Chip(label: _episode(e)),
                           if (p.followUpDate != null)
                             _FollowUpChip(
@@ -441,7 +472,7 @@ class _FollowUpChip extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, this.color, this.fill});
+  const _Chip({super.key, required this.label, this.color, this.fill});
 
   final String label;
   final Color? color;

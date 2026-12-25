@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/profile_patients/presentation/cubit/profile_patients_state.dart';
@@ -91,7 +92,6 @@ class DesktopProfilePatientRow extends StatelessWidget {
       if ((patient.hospital?.trim() ?? '').isNotEmpty) patient.hospital!.trim(),
       if (patient.age != null) '${patient.age!.round()}y',
     ].join(' · ');
-    final submitted = patient.sections?.submitStatus == true;
     final updated = desktopTimeAgo(
       context,
       (patient.updatedAt?.trim().isNotEmpty ?? false)
@@ -106,11 +106,7 @@ class DesktopProfilePatientRow extends StatelessWidget {
       action: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          submitted
-              ? AppStatusPill.submitted(
-                  label: context.tr(AppStrings.submittedLabel),
-                )
-              : AppStatusPill.draft(label: context.tr(AppStrings.draftLabel)),
+          CaseStatusPill(sections: patient.sections, alignEnd: true),
           if (updated.isNotEmpty) ...[
             const SizedBox(width: AppSpace.md),
             SizedBox(

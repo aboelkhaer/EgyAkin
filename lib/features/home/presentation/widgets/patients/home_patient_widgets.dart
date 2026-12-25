@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
+import 'package:egy_akin/app/shared/widgets/case_status_view.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -296,13 +297,15 @@ class HomePatientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = HomeLook.of(context).primary;
-    final isDone = patient.sections?.submitStatus == true;
-    final needsOutcome = patient.sections?.outcomeStatus == true;
-    final accent = needsOutcome && !isDone
+    final status = CaseStatus.of(patient.sections);
+    final outcomeMissing = patient.sections?.outcomeMissing == true;
+    final accent = outcomeMissing
         ? HomeLook.of(context).danger
-        : (isDone
-            ? HomeLook.of(context).success
-            : HomeLook.of(context).warning);
+        : switch (status) {
+            CaseStatus.draft => HomeLook.of(context).warning,
+            CaseStatus.submitted => HomeLook.of(context).success,
+            CaseStatus.followUpDue => primary,
+          };
     final name = _patientName(patient);
     final doctorName = _doctorName(patient);
     final isShared = myDoctorId != null &&
@@ -400,35 +403,30 @@ class HomePatientCard extends StatelessWidget {
                                 vertical: 4.h,
                               ),
                               decoration: BoxDecoration(
-                                color: (isDone
-                                        ? HomeLook.of(context).success
-                                        : HomeLook.of(context).warning)
-                                    .withOpacity(0.15),
+                                color: accent.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(20.r),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    isDone
-                                        ? Icons.check_circle_rounded
-                                        : Icons.schedule_rounded,
+                                    outcomeMissing
+                                        ? Icons.flag_outlined
+                                        : status.icon,
                                     size: 12.sp,
-                                    color: isDone
-                                        ? HomeLook.of(context).success
-                                        : HomeLook.of(context).warning,
+                                    color: accent,
                                   ),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    isDone
-                                        ? context.tr(AppStrings.done)
-                                        : context.tr(AppStrings.pending),
+                                    context.tr(
+                                      outcomeMissing
+                                          ? 'Outcome missing'
+                                          : status.label,
+                                    ),
                                     style: TextStyle(
                                       fontSize: 10.sp,
                                       fontWeight: FontWeight.w700,
-                                      color: isDone
-                                          ? HomeLook.of(context).success
-                                          : HomeLook.of(context).warning,
+                                      color: accent,
                                     ),
                                   ),
                                 ],
@@ -517,7 +515,8 @@ class HomePatientCard extends StatelessWidget {
                                   isDark: isDark,
                                   isOutcomeCompleted:
                                       patient.sections?.outcomeStatus == true,
-                                  isSectionsSubmitted: isDone,
+                                  isSectionsSubmitted:
+                                      patient.sections?.submitStatus == true,
                                   onPressed: onOutcomeTap ?? onTap,
                                 ),
                               ),
