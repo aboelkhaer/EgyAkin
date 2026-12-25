@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +17,7 @@ class ChallengeQuiz extends StatefulWidget {
     required this.answers,
     required this.onAnswer,
     required this.onSend,
+    this.startedAt,
     this.sending = false,
     this.error,
   });
@@ -25,6 +28,9 @@ class ChallengeQuiz extends StatefulWidget {
   final Map<int, int> answers;
   final void Function(int questionId, int option) onAnswer;
   final VoidCallback onSend;
+
+  /// The time is counted from here; null shows no time.
+  final DateTime? startedAt;
   final bool sending;
   final String? error;
 
@@ -79,6 +85,9 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
     final question = widget.questions[_index];
     final chosen = widget.answers[question.id];
     final last = _index == total - 1;
+    final answered = widget.questions
+        .where((q) => widget.answers.containsKey(q.id))
+        .length;
     return Column(
       key: ValueKey('challenge-question-${question.id}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,11 +95,21 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
         NLStepIndicator(
           step: _index + 1,
           total: total,
+          // A skipped question is not done.
+          done: {
+            for (final (i, q) in widget.questions.indexed)
+              if (widget.answers.containsKey(q.id)) i + 1,
+          },
           label: context
-              .tr('Question {n} of {total}')
+              .tr('Question {n} of {total}, {answered} answered')
               .replaceAll('{n}', '${_index + 1}')
-              .replaceAll('{total}', '$total'),
+              .replaceAll('{total}', '$total')
+              .replaceAll('{answered}', '$answered'),
         ),
+        if (widget.startedAt case final startedAt?) ...[
+          const SizedBox(height: 4),
+          _Clock(startedAt: startedAt),
+        ],
         const SizedBox(height: 16),
         if (question.isEnglishIn(lang)) ...[
           const QuestionsInEnglish(),
@@ -143,7 +162,7 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
               const SizedBox(width: 12),
             ],
             Expanded(
-              flex: 2,
+              flex: last || chosen != null ? 2 : 1,
               child: last
                   ? NLPrimaryButton(
                       key: const ValueKey('challenge-send'),
@@ -152,13 +171,70 @@ class _ChallengeQuizState extends State<ChallengeQuiz> {
                       loading: widget.sending,
                       onPressed: _send,
                     )
+                  : chosen == null
+                  ? NLSecondaryButton(
+                      key: const ValueKey('challenge-next'),
+                      icon: Icons.skip_next_rounded,
+                      label: context.tr('Skip'),
+                      height: NewLookMetrics.buttonHeight,
+                      onPressed: () => setState(() => _index++),
+                    )
                   : NLPrimaryButton(
                       key: const ValueKey('challenge-next'),
-                      label: context.tr(chosen == null ? 'Skip' : 'Next'),
+                      label: context.tr('Next'),
                       onPressed: () => setState(() => _index++),
                     ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// How long the questions have been open. It goes on while the page is
+/// closed, as the server counts it.
+class _Clock extends StatefulWidget {
+  const _Clock({required this.startedAt});
+
+  final DateTime startedAt;
+
+  @override
+  State<_Clock> createState() => _ClockState();
+}
+
+class _ClockState extends State<_Clock> {
+  late final Timer _tick = Timer.periodic(
+    const Duration(seconds: 1),
+    (_) => setState(() {}),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _tick;
+  }
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.nl;
+    final seconds = DateTime.now().difference(widget.startedAt).inSeconds;
+    return Row(
+      key: const ValueKey('challenge-clock'),
+      children: [
+        Icon(Icons.timer_outlined, size: 16, color: c.muted),
+        const SizedBox(width: 6),
+        Text(
+          context
+              .tr('Time: {time}')
+              .replaceAll('{time}', challengeTime(seconds < 0 ? 0 : seconds)),
+          style: context.nlType.small.copyWith(color: c.muted),
         ),
       ],
     );

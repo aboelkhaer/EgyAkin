@@ -131,6 +131,7 @@ class Challenge {
     this.sourceNote,
     this.sourceUrl,
     this.endsAt,
+    this.startedAt,
     this.questionsCount = 0,
     this.players = 0,
     this.result,
@@ -148,6 +149,9 @@ class Challenge {
 
   /// The first moment after the last day.
   final DateTime? endsAt;
+
+  /// When I opened the questions: the server's clock runs from here.
+  final DateTime? startedAt;
   final int questionsCount;
 
   /// Doctors who have finished it.
@@ -180,6 +184,7 @@ class Challenge {
       sourceNote: _text(data['source_note']),
       sourceUrl: _text(data['source_url']),
       endsAt: _date(data['ends_at']),
+      startedAt: _date(data['started_at']),
       questionsCount: _int(data['questions_count']) ?? questions.length,
       players: _int(data['players']) ?? 0,
       result: ChallengeResult.fromJson(data['result']),

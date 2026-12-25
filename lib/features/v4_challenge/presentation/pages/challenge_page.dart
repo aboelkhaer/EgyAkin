@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/services/kept_form.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,10 @@ class _ChallengePageState extends State<ChallengePage> {
   /// when the page is closed, so coming back must not start from zero.
   static final _unsent = <String, Map<int, int>>{};
 
+  /// The same answers on this device, for when the app or the browser page
+  /// is opened again.
+  KeptForm? _kept;
+
   Challenge? _challenge;
   bool _loaded = false;
   Object? _loadError;
@@ -69,6 +74,7 @@ class _ChallengePageState extends State<ChallengePage> {
     });
     try {
       final challenge = await widget.api.current();
+      await _bringBack(challenge);
       if (!mounted) return;
       setState(() {
         _challenge = challenge;
@@ -77,6 +83,35 @@ class _ChallengePageState extends State<ChallengePage> {
     } catch (e) {
       if (mounted) setState(() => _loadError = e);
     }
+  }
+
+  Future<void> _bringBack(Challenge? challenge) async {
+    if (challenge == null) return;
+    final kept = _kept = KeptForm('challenge:${challenge.id}');
+    final key = '${widget.links.doctor.id}-${challenge.id}';
+    if (challenge.stage != ChallengeStage.started) {
+      _unsent.remove(key);
+      return kept.remove();
+    }
+    if (_unsent.containsKey(key)) return;
+    final answers = <int, int>{};
+    for (final e in (await kept.read() ?? const {}).entries) {
+      final options = challenge.questions
+          .where((q) => '${q.id}' == e.key)
+          .firstOrNull
+          ?.options;
+      if (e.value case final int option
+          when options != null && option >= 0 && option < options.length) {
+        answers[int.parse(e.key)] = option;
+      }
+    }
+    if (answers.isNotEmpty) _unsent[key] = answers;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_kept?.flush());
+    super.dispose();
   }
 
   Future<Challenge?> _run(Future<Challenge> Function() action) async {
@@ -117,6 +152,7 @@ class _ChallengePageState extends State<ChallengePage> {
     final result = marked?.result;
     if (result == null) return;
     _unsent.remove(key);
+    unawaited(_kept?.remove());
     unawaited(
       AppAnalytics.track('challenge_finished', {
         if (result.total > 0)
@@ -125,9 +161,12 @@ class _ChallengePageState extends State<ChallengePage> {
     );
   }
 
-  void _answer(int question, int option) => setState(
-    () => _unsent.putIfAbsent(_unsentKey, () => {})[question] = option,
-  );
+  void _answer(int question, int option) {
+    setState(
+      () => _unsent.putIfAbsent(_unsentKey, () => {})[question] = option,
+    );
+    _kept?.write({for (final e in _answers.entries) '${e.key}': e.value});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +195,7 @@ class _ChallengePageState extends State<ChallengePage> {
           ? ChallengeQuiz(
               questions: challenge.questions,
               answers: _answers,
+              startedAt: challenge.startedAt,
               onAnswer: _answer,
               onSend: () => _send(challenge),
               sending: _busy,

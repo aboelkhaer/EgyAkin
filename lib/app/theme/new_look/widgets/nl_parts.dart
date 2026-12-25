@@ -246,12 +246,17 @@ class NLStepIndicator extends StatelessWidget {
     required this.step,
     required this.total,
     required this.label,
+    this.done,
   });
 
   /// 1-based.
   final int step;
   final int total;
   final String label;
+
+  /// The steps that are really done, where one can be passed over. Null
+  /// colors every step up to [step].
+  final Set<int>? done;
 
   @override
   Widget build(BuildContext context) {
@@ -275,8 +280,13 @@ class NLStepIndicator extends StatelessWidget {
                         : NewLookMetrics.tap,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: i <= step ? c.accent : c.border,
+                      color: (done?.contains(i) ?? i <= step)
+                          ? c.accent
+                          : c.border,
                       borderRadius: BorderRadius.circular(2),
+                      border: done != null && i == step
+                          ? Border.all(color: c.accent)
+                          : null,
                     ),
                   ),
                 ),
