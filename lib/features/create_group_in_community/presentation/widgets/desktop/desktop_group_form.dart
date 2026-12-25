@@ -62,6 +62,9 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
 
   bool get _isNew => widget.group == null;
 
+  /// Its members wrote for the group only.
+  bool get _staysPrivate => widget.group?.privacy == GroupPrivacy.private.name;
+
   @override
   void dispose() {
     _title.dispose();
@@ -105,6 +108,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                   if (!widget.isSubmitting) NLMissingLine(widget.missing),
                   AppButton.secondary(
                     label: context.tr(AppStrings.cancel),
+                    icon: Icons.close_rounded,
                     onPressed: widget.onCancel,
                   ),
                   AppButton(
@@ -116,6 +120,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                                 : AppStrings.updatingEllipsis)
                           : (_isNew ? AppStrings.create : AppStrings.update),
                     ),
+                    icon: Icons.check_rounded,
                     isLoading: widget.isSubmitting,
                     onPressed: widget.missing.isEmpty ? widget.onSubmit : null,
                   ),
@@ -180,13 +185,15 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _privacy(
+                    if (!_staysPrivate) ...[
+                      _privacy(
                       context,
                       GroupPrivacy.public,
                       AppStrings.public,
                       AppStrings.anyoneCanFindAndJoin,
-                    ),
-                    const SizedBox(width: AppSpace.md),
+                      ),
+                      const SizedBox(width: AppSpace.md),
+                    ],
                     _privacy(
                       context,
                       GroupPrivacy.private,
@@ -197,6 +204,14 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                 ),
               ),
             ),
+            if (_staysPrivate) ...[
+              const SizedBox(height: AppSpace.sm),
+              Text(
+                context.tr(AppStrings.groupStaysPrivate),
+                key: const ValueKey('group-stays-private'),
+                style: AppText.secondary.copyWith(color: t.muted),
+              ),
+            ],
           ],
         ),
       ),
@@ -268,7 +283,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
       title: context.tr(AppStrings.imagesTitle),
       trailing: _isNew
           ? Text(
-              context.tr(AppStrings.bothImagesRequired),
+              context.tr(AppStrings.bothImagesOptional),
               style: AppText.secondary.copyWith(color: t.muted),
             )
           : null,
@@ -279,7 +294,6 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
           children: [
             AppFieldLabel(
               label: context.tr(AppStrings.coverImage),
-              isRequired: _isNew,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
@@ -302,6 +316,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                                 ? AppStrings.chooseImage
                                 : AppStrings.changeCover,
                           ),
+                          icon: Icons.photo_library_outlined,
                           isLoading: widget.isPickingCover,
                           onPressed: widget.onPickCover,
                         ),
@@ -314,7 +329,6 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
             const SizedBox(height: AppSpace.lg),
             AppFieldLabel(
               label: context.tr(AppStrings.groupImage),
-              isRequired: _isNew,
               child: Row(
                 children: [
                   ClipRRect(
@@ -332,6 +346,7 @@ class _DesktopGroupFormState extends State<DesktopGroupForm> {
                   AppButton.secondary(
                     key: const ValueKey('pick-image'),
                     label: context.tr(AppStrings.chooseImage),
+                    icon: Icons.photo_library_outlined,
                     isLoading: widget.isPickingImage,
                     onPressed: widget.onPickImage,
                   ),

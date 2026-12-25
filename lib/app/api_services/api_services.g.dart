@@ -3088,8 +3088,8 @@ class _ApiServices implements ApiServices {
   @override
   Future<CreateGroupInCommunityModelResponse> createGroupInCommunity(
     String name,
-    MultipartFile headerImage,
-    MultipartFile groupImage,
+    MultipartFile? headerImage,
+    MultipartFile? groupImage,
     String description,
     String privacy,
   ) async {
@@ -3101,8 +3101,12 @@ class _ApiServices implements ApiServices {
       'name',
       name,
     ));
-    _data.files.add(MapEntry('header_picture', headerImage));
-    _data.files.add(MapEntry('group_image', groupImage));
+    if (headerImage != null) {
+      _data.files.add(MapEntry('header_picture', headerImage));
+    }
+    if (groupImage != null) {
+      _data.files.add(MapEntry('group_image', groupImage));
+    }
     _data.fields.add(MapEntry(
       'description',
       description,

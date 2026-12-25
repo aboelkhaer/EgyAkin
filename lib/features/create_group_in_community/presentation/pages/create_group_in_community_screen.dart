@@ -32,6 +32,11 @@ class _CreateGroupInCommunityScreenState
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
 
+  /// Its members wrote for the group only.
+  bool get _staysPrivate =>
+      !widget.isCreateNewGroup &&
+      widget.groupModel?.privacy == GroupPrivacy.private.name;
+
   @override
   void initState() {
     super.initState();
@@ -69,15 +74,9 @@ class _CreateGroupInCommunityScreenState
     super.dispose();
   }
 
-  /// What the group still needs: a title, and both images for a new one.
+  /// What the group still needs. The pictures are optional.
   List<String> _missing(CreateGroupInCommunityCubit cubit) => [
         if (cubit.groupHeaderText.trim().isEmpty) context.tr(AppStrings.title),
-        if (widget.isCreateNewGroup) ...[
-          if (cubit.imagePickedForGroupHeader == null)
-            context.tr(AppStrings.coverImage),
-          if (cubit.imagePickedForGroupImage == null)
-            context.tr(AppStrings.groupImage),
-        ],
       ];
 
   Future<void> _submit(CreateGroupInCommunityCubit cubit) async {
@@ -570,27 +569,14 @@ class _CreateGroupInCommunityScreenState
                                         Padding(
                                           padding:
                                               EdgeInsets.only(bottom: 12.h),
-                                          child: Wrap(
-                                            spacing: 14.w,
-                                            runSpacing: 4.h,
-                                            children: [
-                                              for (final label in const [
-                                                AppStrings.coverImage,
-                                                AppStrings.groupImage,
-                                              ])
-                                                Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Flexible(
-                                                      child: NLFieldLabel(
-                                                        context.tr(label),
-                                                        required: true,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                            ],
+                                          child: Text(
+                                            context.tr(
+                                              AppStrings.bothImagesOptional,
+                                            ),
+                                            style: context.nlType.small
+                                                .copyWith(
+                                              color: context.nl.muted,
+                                            ),
                                           ),
                                         ),
                                       FadeInUp(
@@ -691,6 +677,7 @@ class _CreateGroupInCommunityScreenState
                                             milliseconds: 140),
                                         child: Row(
                                           children: [
+                                            if (!_staysPrivate) ...[
                                             Expanded(
                                               child: _PrivacyCard(
                                                 isDark: isDark,
@@ -708,6 +695,7 @@ class _CreateGroupInCommunityScreenState
                                               ),
                                             ),
                                             SizedBox(width: 10.w),
+                                            ],
                                             Expanded(
                                               child: _PrivacyCard(
                                                 isDark: isDark,
@@ -727,6 +715,22 @@ class _CreateGroupInCommunityScreenState
                                           ],
                                         ),
                                       ),
+                                      if (_staysPrivate)
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 8.h),
+                                          child: Text(
+                                            context.tr(
+                                              AppStrings.groupStaysPrivate,
+                                            ),
+                                            key: const ValueKey(
+                                              'group-stays-private',
+                                            ),
+                                            style: context.nlType.small
+                                                .copyWith(
+                                              color: context.nl.muted,
+                                            ),
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),

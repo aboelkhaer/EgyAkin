@@ -56,8 +56,8 @@ class CreateGroupInCommunityDatasourceImpl
       String privacy) async {
     return await _apiServices.createGroupInCommunity(
       name,
-      await LocalFiles.toMultipart(headerImage!),
-      await LocalFiles.toMultipart(groupImage!),
+      headerImage == null ? null : await LocalFiles.toMultipart(headerImage),
+      groupImage == null ? null : await LocalFiles.toMultipart(groupImage),
       description!,
       privacy,
     );

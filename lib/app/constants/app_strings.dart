@@ -1366,8 +1366,12 @@ class AppStrings {
   static const String clinicalCommunity = 'CLINICAL COMMUNITY';
   static const String noDescriptionYet = 'No description yet.';
 
-  static const String anyoneCanFindAndJoin = 'Anyone can find and join';
-  static const String membersJoinByInvite = 'Members join by invite';
+  static const String anyoneCanFindAndJoin =
+      'Everyone in the community reads the posts and can join.';
+  static const String membersJoinByInvite =
+      'Only members read the posts. You invite doctors, or accept those who ask.';
+  static const String groupStaysPrivate =
+      'A private group stays private, because its members wrote for the group only.';
   static const String creatingEllipsis = 'Creating…';
   static const String updatingEllipsis = 'Updating…';
   static const String creatingYourGroup = 'Creating your group';
@@ -1671,7 +1675,8 @@ class AppStrings {
   static const String groupImage = 'Group image';
   static const String changeCover = 'Change cover';
   static const String chooseImage = 'Choose image';
-  static const String bothImagesRequired = 'Both are required';
+  static const String bothImagesOptional =
+      'The pictures are optional. You can add them later.';
   static const String roleLabel = 'Role';
   static const String acceptLabel = 'Accept';
   static const String activityLabel = 'Activity';

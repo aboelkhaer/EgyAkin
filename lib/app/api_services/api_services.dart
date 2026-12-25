@@ -515,8 +515,8 @@ abstract class ApiServices {
   @MultiPart()
   Future<CreateGroupInCommunityModelResponse> createGroupInCommunity(
     @Part(name: 'name') String name,
-    @Part(name: 'header_picture') MultipartFile headerImage,
-    @Part(name: 'group_image') MultipartFile groupImage,
+    @Part(name: 'header_picture') MultipartFile? headerImage,
+    @Part(name: 'group_image') MultipartFile? groupImage,
     @Part(name: 'description') String description,
     @Part(name: 'privacy') String privacy,
   );

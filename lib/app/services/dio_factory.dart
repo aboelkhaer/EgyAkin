@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import '../../exports.dart';
+import '../network/identity_question.dart';
 
 const String applicationJson = 'application/json';
 const String contentType = 'content-type';
@@ -121,6 +122,19 @@ class DioFactory {
           unawaited(_forceSignInFromUserMe());
         } else if (e.response?.statusCode == 401) {
           unawaited(_askWhetherSignedIn(dio, e.requestOptions));
+        }
+        final asks = IdentityQuestion.of(e);
+        if (asks != null) {
+          unawaited(
+            IdentityQuestion.handle(
+              dio,
+              e,
+              asks,
+              handler,
+              navigatorKey.currentContext,
+            ),
+          );
+          return;
         }
         return handler.next(e);
       },

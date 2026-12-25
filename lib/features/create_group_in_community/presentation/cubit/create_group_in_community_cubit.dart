@@ -201,41 +201,6 @@ class CreateGroupInCommunityCubit extends SafeCubit<CreateGroupInCommunityState>
   }
 
   createGroup() async {
-    if (imagePickedForGroupHeader == null) {
-      emit(
-        state.maybeMap(
-          orElse: () => state,
-          loaded: (value) => CreateGroupInCommunityState.loaded(
-            'Cover image is required.',
-            '',
-            false,
-            false,
-            counterChanges,
-            false,
-            false,
-          ),
-        ),
-      );
-      return;
-    }
-    if (imagePickedForGroupImage == null) {
-      emit(
-        state.maybeMap(
-          orElse: () => state,
-          loaded: (value) => CreateGroupInCommunityState.loaded(
-            'Group image is required.',
-            '',
-            false,
-            false,
-            counterChanges,
-            false,
-            false,
-          ),
-        ),
-      );
-      return;
-    }
-
     emit(
       state.maybeMap(
         orElse: () => state,
