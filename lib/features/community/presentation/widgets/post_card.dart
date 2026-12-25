@@ -379,230 +379,220 @@ class PostCard extends StatelessWidget {
                                           );
                                         },
                                         builder: (context, state) {
-                                          return state.maybeWhen(
-                                            // The feed may not be loaded here (a
-                                            // group opened from a link): Report
-                                            // and Block still work.
-                                            orElse: () => moderation == null
+                                          // From the post itself: the feed may not be
+                                          // loaded here (a group opened from a
+                                          // notice).
+                                          final deleting = state.maybeWhen(
+                                            orElse: () => false,
+                                            loaded: (_, isDeleting, __, ___,
+                                                    ____, _____) =>
+                                                isDeleting &&
+                                                feed.id.toString() ==
+                                                    cubit.postIdDeleted,
+                                          );
+                                          if (deleting) {
+                                            return Row(
+                                              children: [
+                                                IconButton(
+                                                    tooltip:
+                                                        MaterialLocalizations
+                                                                .of(context)
+                                                            .showMenuTooltip,
+                                                    onPressed: () {},
+                                                    hoverColor:
+                                                        Colors.transparent,
+                                                    highlightColor:
+                                                        Colors.transparent,
+                                                    splashColor:
+                                                        Colors.transparent,
+                                                    icon: const Icon(
+                                                      Icons.more_vert,
+                                                      color: Colors
+                                                          .transparent,
+                                                    )),
+                                                const SizedBox(
+                                                  height: 15,
+                                                  width: 15,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 3,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                              ],
+                                            );
+                                          }
+
+                                          // Owner: edit/delete own post.
+                                          // Admin: edit/delete any post.
+                                          final canManage =
+                                              canManageFeedPost(
+                                            feed: feed,
+                                            currentDoctor:
+                                                currentDoctorModel,
+                                            homeData: homeDataModel,
+                                          );
+                                          if (!canManage) {
+                                            return moderation == null
                                                 ? const SizedBox.shrink()
                                                 : PostModerationMenuButton(
                                                     target: moderation,
+                                                  );
+                                          }
+
+                                          final showAdminBadge =
+                                              showAdminOnlyBadgeOnFeedPost(
+                                            feed: feed,
+                                            currentDoctor:
+                                                currentDoctorModel,
+                                            homeData: homeDataModel,
+                                          );
+
+                                          void onSelected(String value) {
+                                            switch (value) {
+                                              case kRemoveFromGroupMenuValue:
+                                              case kReportMenuValue:
+                                              case kBlockMenuValue:
+                                                onModerationSelected(
+                                                  context,
+                                                  value,
+                                                  moderation,
+                                                );
+                                                break;
+                                              case 'Edit':
+                                                navigatorKey.currentState
+                                                    ?.pushNamed(
+                                                  AppRoutes
+                                                      .createPostInCommunity,
+                                                  arguments: AppRoutesArgs
+                                                      .createPostInCommunityRouteArgs(
+                                                    currentDoctorModel:
+                                                        currentDoctorModel,
+                                                    homeDataModel:
+                                                        homeDataModel,
+                                                    feed: feed,
                                                   ),
-                                            loaded: (
-                                              feedsResponse,
-                                              isDeletePostLoading,
-                                              isDeletePostLoaded,
-                                              message,
-                                              isSeeMore,
-                                              changeCounter,
-                                            ) {
-                                              if (isDeletePostLoading &&
-                                                  (feed.id.toString() ==
-                                                      cubit.postIdDeleted)) {
-                                                return Row(
-                                                  children: [
-                                                    IconButton(
-                                                        tooltip:
-                                                            MaterialLocalizations
-                                                                    .of(context)
-                                                                .showMenuTooltip,
-                                                        onPressed: () {},
-                                                        hoverColor:
-                                                            Colors.transparent,
-                                                        highlightColor:
-                                                            Colors.transparent,
-                                                        splashColor:
-                                                            Colors.transparent,
-                                                        icon: const Icon(
-                                                          Icons.more_vert,
-                                                          color: Colors
-                                                              .transparent,
-                                                        )),
-                                                    const SizedBox(
-                                                      height: 15,
-                                                      width: 15,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 3,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 10),
-                                                  ],
                                                 );
-                                              }
-
-                                              // Owner: edit/delete own post.
-                                              // Admin: edit/delete any post.
-                                              final canManage =
-                                                  canManageFeedPost(
-                                                feed: feed,
-                                                currentDoctor:
-                                                    currentDoctorModel,
-                                                homeData: homeDataModel,
-                                              );
-                                              if (!canManage) {
-                                                return moderation == null
-                                                    ? const SizedBox.shrink()
-                                                    : PostModerationMenuButton(
-                                                        target: moderation,
+                                                break;
+                                              case 'Delete':
+                                                if (isGroupPosts ||
+                                                    isCommunitySearch) {
+                                                  showDeleteFeedPostDialog(
+                                                    context: context,
+                                                    post: feed,
+                                                    onConfirm: () {
+                                                      onDeleteAdditional!();
+                                                    },
+                                                  );
+                                                } else {
+                                                  showDeleteFeedPostDialog(
+                                                    context: context,
+                                                    post: feed,
+                                                    onConfirm: () {
+                                                      cubit.deletePost(
+                                                        feed.id.toString(),
                                                       );
-                                              }
-
-                                              final showAdminBadge =
-                                                  showAdminOnlyBadgeOnFeedPost(
-                                                feed: feed,
-                                                currentDoctor:
-                                                    currentDoctorModel,
-                                                homeData: homeDataModel,
-                                              );
-
-                                              void onSelected(String value) {
-                                                switch (value) {
-                                                  case kRemoveFromGroupMenuValue:
-                                                  case kReportMenuValue:
-                                                  case kBlockMenuValue:
-                                                    onModerationSelected(
-                                                      context,
-                                                      value,
-                                                      moderation,
-                                                    );
-                                                    break;
-                                                  case 'Edit':
-                                                    navigatorKey.currentState
-                                                        ?.pushNamed(
-                                                      AppRoutes
-                                                          .createPostInCommunity,
-                                                      arguments: AppRoutesArgs
-                                                          .createPostInCommunityRouteArgs(
-                                                        currentDoctorModel:
-                                                            currentDoctorModel,
-                                                        homeDataModel:
-                                                            homeDataModel,
-                                                        feed: feed,
-                                                      ),
-                                                    );
-                                                    break;
-                                                  case 'Delete':
-                                                    if (isGroupPosts ||
-                                                        isCommunitySearch) {
-                                                      showDeleteFeedPostDialog(
-                                                        context: context,
-                                                        post: feed,
-                                                        onConfirm: () {
-                                                          onDeleteAdditional!();
-                                                        },
-                                                      );
-                                                    } else {
-                                                      showDeleteFeedPostDialog(
-                                                        context: context,
-                                                        post: feed,
-                                                        onConfirm: () {
-                                                          cubit.deletePost(
-                                                            feed.id.toString(),
-                                                          );
-                                                        },
-                                                      );
-                                                    }
-
-                                                    break;
+                                                    },
+                                                  );
                                                 }
-                                              }
 
-                                              if (context.isDesktopLayout) {
-                                                return DesktopPostMenuButton(
-                                                  onSelected: onSelected,
-                                                  moderation: moderation,
-                                                );
-                                              }
+                                                break;
+                                            }
+                                          }
 
-                                              return PopupMenuButton<String>(
-                                                // Over the home's bottom bar.
-                                                useRootNavigator: true,
-                                                icon:
-                                                    const Icon(Icons.more_vert),
-                                                onSelected: onSelected,
-                                                itemBuilder:
-                                                    (BuildContext context) {
-                                                  return [
-                                                    PopupMenuItem(
-                                                      value: 'Edit',
-                                                      child: AdminOnlyBadge(
-                                                        showBadge:
-                                                            showAdminBadge,
-                                                        style:
-                                                            BadgeStyle.premium,
-                                                        fontSize: 8.sp,
-                                                        badgePadding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 3.w,
-                                                                vertical:
-                                                                    0.5.h),
-                                                        showIcon: false,
-                                                        glowEffect: true,
-                                                        pulseAnimation: true,
-                                                        badgeText: 'A',
-                                                        top: -5,
-                                                        right: -5,
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.edit,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(
-                                                              context.tr(
-                                                                  AppStrings
-                                                                      .edit),
-                                                            ),
-                                                          ],
+                                          if (context.isDesktopLayout) {
+                                            return DesktopPostMenuButton(
+                                              onSelected: onSelected,
+                                              moderation: moderation,
+                                            );
+                                          }
+
+                                          return PopupMenuButton<String>(
+                                            // Over the home's bottom bar.
+                                            useRootNavigator: true,
+                                            icon:
+                                                const Icon(Icons.more_vert),
+                                            onSelected: onSelected,
+                                            itemBuilder:
+                                                (BuildContext context) {
+                                              return [
+                                                PopupMenuItem(
+                                                  value: 'Edit',
+                                                  child: AdminOnlyBadge(
+                                                    showBadge:
+                                                        showAdminBadge,
+                                                    style:
+                                                        BadgeStyle.premium,
+                                                    fontSize: 8.sp,
+                                                    badgePadding: EdgeInsets
+                                                        .symmetric(
+                                                            horizontal: 3.w,
+                                                            vertical:
+                                                                0.5.h),
+                                                    showIcon: false,
+                                                    glowEffect: true,
+                                                    pulseAnimation: true,
+                                                    badgeText: 'A',
+                                                    top: -5,
+                                                    right: -5,
+                                                    child: Row(
+                                                      children: [
+                                                        const Icon(
+                                                            Icons.edit,
+                                                            color: AppColors
+                                                                .description),
+                                                        SizedBox(
+                                                            width: 8.w),
+                                                        Text(
+                                                          context.tr(
+                                                              AppStrings
+                                                                  .edit),
                                                         ),
-                                                      ),
+                                                      ],
                                                     ),
-                                                    PopupMenuItem(
-                                                      value: 'Delete',
-                                                      child: AdminOnlyBadge(
-                                                        showBadge:
-                                                            showAdminBadge,
-                                                        style:
-                                                            BadgeStyle.premium,
-                                                        fontSize: 8.sp,
-                                                        badgePadding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 3.w,
-                                                                vertical:
-                                                                    0.5.h),
-                                                        showIcon: false,
-                                                        glowEffect: true,
-                                                        pulseAnimation: true,
-                                                        badgeText: 'A',
-                                                        top: -5,
-                                                        right: -5,
-                                                        child: Row(
-                                                          children: [
-                                                            const Icon(
-                                                                Icons.delete,
-                                                                color: AppColors
-                                                                    .description),
-                                                            SizedBox(
-                                                                width: 8.w),
-                                                            Text(
-                                                              context.tr(
-                                                                  AppStrings
-                                                                      .delete),
-                                                            ),
-                                                          ],
+                                                  ),
+                                                ),
+                                                PopupMenuItem(
+                                                  value: 'Delete',
+                                                  child: AdminOnlyBadge(
+                                                    showBadge:
+                                                        showAdminBadge,
+                                                    style:
+                                                        BadgeStyle.premium,
+                                                    fontSize: 8.sp,
+                                                    badgePadding: EdgeInsets
+                                                        .symmetric(
+                                                            horizontal: 3.w,
+                                                            vertical:
+                                                                0.5.h),
+                                                    showIcon: false,
+                                                    glowEffect: true,
+                                                    pulseAnimation: true,
+                                                    badgeText: 'A',
+                                                    top: -5,
+                                                    right: -5,
+                                                    child: Row(
+                                                      children: [
+                                                        const Icon(
+                                                            Icons.delete,
+                                                            color: AppColors
+                                                                .description),
+                                                        SizedBox(
+                                                            width: 8.w),
+                                                        Text(
+                                                          context.tr(
+                                                              AppStrings
+                                                                  .delete),
                                                         ),
-                                                      ),
+                                                      ],
                                                     ),
-                                                    ...moderationMenuItems(
-                                                      context,
-                                                      moderation,
-                                                    ),
-                                                  ];
-                                                },
-                                              );
+                                                  ),
+                                                ),
+                                                ...moderationMenuItems(
+                                                  context,
+                                                  moderation,
+                                                ),
+                                              ];
                                             },
                                           );
                                         },

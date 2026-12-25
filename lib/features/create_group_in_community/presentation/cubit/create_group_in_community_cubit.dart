@@ -50,6 +50,9 @@ class CreateGroupInCommunityCubit extends SafeCubit<CreateGroupInCommunityState>
   GroupPrivacy get privacy => _privacy;
   GroupModel? editableGroupModel;
 
+  /// The group that was just created, as the server saved it.
+  GroupModel? createdGroup;
+
   set privacySetValue(GroupPrivacy value) {
     _privacy = value;
   }
@@ -243,6 +246,7 @@ class CreateGroupInCommunityCubit extends SafeCubit<CreateGroupInCommunityState>
         );
       },
       (response) async {
+        createdGroup = response.data;
         emit(
           state.maybeMap(
             orElse: () => state,

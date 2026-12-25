@@ -23,6 +23,9 @@ CreateGroupInCommunityModelResponse
 mixin _$CreateGroupInCommunityModelResponse {
   String? get message => throw _privateConstructorUsedError;
 
+  /// The new group.
+  GroupModel? get data => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $CreateGroupInCommunityModelResponseCopyWith<
@@ -38,7 +41,9 @@ abstract class $CreateGroupInCommunityModelResponseCopyWith<$Res> {
       _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
           CreateGroupInCommunityModelResponse>;
   @useResult
-  $Res call({String? message});
+  $Res call({String? message, GroupModel? data});
+
+  $GroupModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -56,13 +61,30 @@ class _$CreateGroupInCommunityModelResponseCopyWithImpl<$Res,
   @override
   $Res call({
     Object? message = freezed,
+    Object? data = freezed,
   }) {
     return _then(_value.copyWith(
       message: freezed == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String?,
+      data: freezed == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as GroupModel?,
     ) as $Val);
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $GroupModelCopyWith<$Res>? get data {
+    if (_value.data == null) {
+      return null;
+    }
+
+    return $GroupModelCopyWith<$Res>(_value.data!, (value) {
+      return _then(_value.copyWith(data: value) as $Val);
+    });
   }
 }
 
@@ -75,7 +97,10 @@ abstract class _$$CreateGroupInCommunityModelResponseImplCopyWith<$Res>
       __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String? message});
+  $Res call({String? message, GroupModel? data});
+
+  @override
+  $GroupModelCopyWith<$Res>? get data;
 }
 
 /// @nodoc
@@ -92,12 +117,17 @@ class __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? message = freezed,
+    Object? data = freezed,
   }) {
     return _then(_$CreateGroupInCommunityModelResponseImpl(
       message: freezed == message
           ? _value.message
           : message // ignore: cast_nullable_to_non_nullable
               as String?,
+      data: freezed == data
+          ? _value.data
+          : data // ignore: cast_nullable_to_non_nullable
+              as GroupModel?,
     ));
   }
 }
@@ -106,7 +136,7 @@ class __$$CreateGroupInCommunityModelResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$CreateGroupInCommunityModelResponseImpl
     implements _CreateGroupInCommunityModelResponse {
-  const _$CreateGroupInCommunityModelResponseImpl({this.message});
+  const _$CreateGroupInCommunityModelResponseImpl({this.message, this.data});
 
   factory _$CreateGroupInCommunityModelResponseImpl.fromJson(
           Map<String, dynamic> json) =>
@@ -115,9 +145,13 @@ class _$CreateGroupInCommunityModelResponseImpl
   @override
   final String? message;
 
+  /// The new group.
+  @override
+  final GroupModel? data;
+
   @override
   String toString() {
-    return 'CreateGroupInCommunityModelResponse(message: $message)';
+    return 'CreateGroupInCommunityModelResponse(message: $message, data: $data)';
   }
 
   @override
@@ -125,12 +159,13 @@ class _$CreateGroupInCommunityModelResponseImpl
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$CreateGroupInCommunityModelResponseImpl &&
-            (identical(other.message, message) || other.message == message));
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.data, data) || other.data == data));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, message);
+  int get hashCode => Object.hash(runtimeType, message, data);
 
   @JsonKey(ignore: true)
   @override
@@ -150,8 +185,9 @@ class _$CreateGroupInCommunityModelResponseImpl
 
 abstract class _CreateGroupInCommunityModelResponse
     implements CreateGroupInCommunityModelResponse {
-  const factory _CreateGroupInCommunityModelResponse({final String? message}) =
-      _$CreateGroupInCommunityModelResponseImpl;
+  const factory _CreateGroupInCommunityModelResponse(
+      {final String? message,
+      final GroupModel? data}) = _$CreateGroupInCommunityModelResponseImpl;
 
   factory _CreateGroupInCommunityModelResponse.fromJson(
           Map<String, dynamic> json) =
@@ -159,6 +195,10 @@ abstract class _CreateGroupInCommunityModelResponse
 
   @override
   String? get message;
+  @override
+
+  /// The new group.
+  GroupModel? get data;
   @override
   @JsonKey(ignore: true)
   _$$CreateGroupInCommunityModelResponseImplCopyWith<

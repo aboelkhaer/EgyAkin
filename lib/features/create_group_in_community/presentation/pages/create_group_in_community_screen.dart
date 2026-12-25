@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/all_groups_in_community/presentation/cubit/all_groups_in_community_state.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
@@ -108,6 +109,20 @@ class _CreateGroupInCommunityScreenState
     cubit.updateGroupHeaderImageAndGroupImage(groupId);
   }
 
+  /// The lists of groups that were already read show it too.
+  void _refreshLists() {
+    final mine = resolveMyGroupsInCommunityCubit();
+    if (mine.callMyGroups > 0) unawaited(mine.getMyGroups(showLoading: false));
+    final tab = sl<GroupsCubit>();
+    if (tab.state != const GroupsState.initial()) {
+      unawaited(tab.getGroupsTab(showLoading: false));
+    }
+    final all = resolveAllGroupsInCommunityCubit();
+    if (all.state != const AllGroupsInCommunityState.initial()) {
+      all.getAllGroups();
+    }
+  }
+
   void _onState(BuildContext context, CreateGroupInCommunityState state) {
     state.maybeWhen(
       orElse: () {},
@@ -127,30 +142,23 @@ class _CreateGroupInCommunityScreenState
           );
         }
         if (isCreateGroupLoaded) {
-          navigatorKey.currentState?.pushReplacementNamed(
-            AppRoutes.home,
-            arguments: 0,
+          _refreshLists();
+          final created =
+              context.read<CreateGroupInCommunityCubit>().createdGroup?.id;
+          if (created == null) {
+            // A changed group: back to its page, which reads it again.
+            Navigator.of(context).pop(true);
+            return;
+          }
+          // The new group, where the next step is: Invite.
+          Navigator.of(context).pushReplacementNamed(
+            AppRoutes.groupDetailsInCommunity,
+            arguments: AppRoutesArgs.groupDetailsInCommunityRouteArgs(
+              currentDoctorModel: widget.currentDoctorModel,
+              homeDataModel: widget.homeDataModel,
+              groupId: '$created',
+            ),
           );
-          Future.delayed(Duration.zero, () {
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.community,
-              arguments: AppRoutesArgs.communityRouteArgs(
-                homeDataModel: widget.homeDataModel,
-                currentDoctorModel: widget.currentDoctorModel,
-                initialTab: 2,
-              ),
-            );
-          });
-          Future.delayed(Duration.zero, () {
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.allGroupsInCommunity,
-              arguments:
-                  AppRoutesArgs.allGroupsInCommunityRouteArgs(
-                currentDoctorModel: widget.currentDoctorModel,
-                homeDataModel: widget.homeDataModel,
-              ),
-            );
-          });
         }
       },
     );

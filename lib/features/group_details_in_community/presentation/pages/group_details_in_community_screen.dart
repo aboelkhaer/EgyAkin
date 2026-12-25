@@ -308,8 +308,8 @@ class _GroupDetailsInCommunityScreenState
     );
   }
 
-  void _openEdit(GroupModel group) {
-    navigatorKey.currentState?.pushNamed(
+  Future<void> _openEdit(GroupModel group) async {
+    final changed = await navigatorKey.currentState?.pushNamed(
       AppRoutes.createGroupInCommunity,
       arguments: AppRoutesArgs.createGroupInCommunityRouteArgs(
         currentDoctorModel: widget.currentDoctorModel,
@@ -318,6 +318,9 @@ class _GroupDetailsInCommunityScreenState
         groupModel: group,
       ),
     );
+    if (changed != true || !mounted) return;
+    await _cubit.getGroupDetails(widget.groupId);
+    if (mounted) _syncNewPostFabAfterLayout();
   }
 
   Future<void> _openCreatePost() async {
