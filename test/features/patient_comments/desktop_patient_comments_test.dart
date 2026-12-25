@@ -1,4 +1,6 @@
 import 'package:dartz/dartz.dart' show Either, Left, Right;
+import 'package:egy_akin/app/services/kept_drafts.dart';
+import 'package:egy_akin/app/services/session_vault.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +56,20 @@ class _Delete extends Fake implements DeletePatientCommentsUsecase {
     deleted.add(input);
     return const Right(DeletePatientCommentsModelResponse());
   }
+}
+
+class _MemoryStore implements SecretStore {
+  final values = <String, String>{};
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<Map<String, String>> readAll() async => {...values};
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+  @override
+  Future<void> reset() async => values.clear();
 }
 
 void main() {
@@ -134,4 +150,51 @@ void main() {
     expect(find.text('Hold the diuretic.'), findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: desktopWidths);
+
+  testWidgets('an unsent comment waits when the page is left, and goes once '
+      'it is sent', (tester) async {
+    final store = _MemoryStore();
+    sl.registerSingleton(KeptDrafts(store: store, doctorId: () async => 7));
+    final server = _Server();
+    Future<void> open(String key) async {
+      final cubit = PatientCommentsCubit(_Get(server), _Add(server), _Delete());
+      addTearDown(cubit.close);
+      await pumpDesktop(
+        tester,
+        PatientCommentsScreen(
+          key: ValueKey(key),
+          patientId: '5',
+          currentDoctorModel: _me,
+          patientName: 'Ahmed Samir',
+          accountVerification: true,
+          isSyndicateCardRequired: 'Verified',
+          currentDoctorPoints: 0,
+          currentDoctorRole: 'doctor',
+          homeDataModel: const HomeModelResponse(
+            verified: true,
+            scoreValue: '0',
+          ),
+        ),
+        providers: [BlocProvider<PatientCommentsCubit>.value(value: cubit)],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    String typed() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+    await open('first');
+    await tester.enterText(find.byType(TextField), 'Repeat potassium');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+
+    await open('second');
+    expect(typed(), 'Repeat potassium');
+
+    await tester.tap(find.text(AppStrings.send));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(server.comments.last.content, 'Repeat potassium');
+    expect(typed(), isEmpty);
+    expect(store.values, isEmpty);
+  });
 }

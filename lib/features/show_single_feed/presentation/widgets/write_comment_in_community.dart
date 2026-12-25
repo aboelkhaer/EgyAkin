@@ -1,6 +1,7 @@
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'dart:ui';
 
+import 'package:egy_akin/app/services/kept_form.dart';
 import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/v4_mentions/data/mention.dart';
@@ -36,6 +37,9 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   late TextDirection _textDirection;
   late bool _hasText;
 
+  /// An unsent comment waits here, so leaving the post does not lose it.
+  late final _kept = KeptForm('post-comment:${widget.feed.id}');
+
   TextDirection _appTextDirection() =>
       context.isRTL ? TextDirection.rtl : TextDirection.ltr;
 
@@ -67,6 +71,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         _hasText ? _directionFor(_controller.text) : _appTextDirection();
     _controller.addListener(() {
       cubit.commentContent.text = _controller.text;
+      _keep();
       final nextHasText = _controller.text.trim().isNotEmpty;
       final nextDirection = _directionFor(_controller.text);
       if (!mounted) return;
@@ -78,6 +83,24 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
         });
       }
     });
+    unawaited(_bringBack());
+  }
+
+  void _keep() => _kept.write({
+    if (_controller.text.trim().isNotEmpty) ...{
+      'text': _controller.text,
+      'mentions': Mention.listToJson(_controller.mentions),
+    },
+  });
+
+  Future<void> _bringBack() async {
+    final kept = await _kept.read();
+    final text = kept?['text'];
+    if (!mounted || text is! String || _controller.text.isNotEmpty) return;
+    _controller.writeAgain(
+      text,
+      Mention.listFromJson(kept?['mentions']) ?? const [],
+    );
   }
 
   /// Names the doctor whose reply is answered, before what is written.
@@ -93,6 +116,7 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   void dispose() {
     if (_cubit.writeName == _writeName) _cubit.writeName = null;
     _picker?.dispose();
+    unawaited(_kept.flush());
     _controller.dispose();
     super.dispose();
   }

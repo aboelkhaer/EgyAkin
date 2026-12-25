@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/services/kept_form.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -27,6 +28,9 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
   late final TextEditingController _controller;
   late TextDirection _textDirection;
 
+  /// An unsent comment waits here, so leaving the page does not lose it.
+  late final _kept = KeptForm('patient-comment:${widget.patientId}');
+
   static final _arabicChar = RegExp(r'[\u0600-\u06FF]');
   static final _latinChar = RegExp(r'[A-Za-z]');
 
@@ -51,10 +55,24 @@ class _WriteCommentFieldState extends State<WriteCommentField> {
     _textDirection = _controller.text.trim().isNotEmpty
         ? _directionFor(_controller.text)
         : _appTextDirection();
+    _controller.addListener(_keep);
+    unawaited(_bringBack());
+  }
+
+  void _keep() => _kept.write({
+    if (_controller.text.trim().isNotEmpty) 'text': _controller.text,
+  });
+
+  Future<void> _bringBack() async {
+    final text = (await _kept.read())?['text'];
+    if (!mounted || text is! String || _controller.text.isNotEmpty) return;
+    _controller.text = text;
+    _onChanged(text);
   }
 
   @override
   void dispose() {
+    unawaited(_kept.flush());
     _controller.dispose();
     super.dispose();
   }
