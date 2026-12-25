@@ -1,4 +1,4 @@
-import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
 import 'package:egy_akin/app/shared/functions/profile_post_counts.dart';
@@ -192,22 +192,14 @@ class _ShareCasePageState extends State<ShareCasePage> {
     await _cubit.post(_text.written.sent);
   }
 
-  Future<void> _leave() async {
-    if (_cubit.state.posting) return;
-    if (_reviewing && !_wide) {
-      _step(reviewing: false);
-      return;
-    }
-    if (_content.isNotEmpty) {
-      final leave = await askToLeave(
-        context,
-        title: context.tr('Leave without posting?'),
-        message: context.tr('What you wrote here is lost.'),
-      );
-      if (!leave) return;
-    }
-    if (mounted) Navigator.of(context).pop();
+  /// The way back on this page: one step, or none while it is being posted.
+  bool _stepBack() {
+    if (_cubit.state.posting) return true;
+    if (!_reviewing || _wide) return false;
+    _step(reviewing: false);
+    return true;
   }
+
 
   @override
   Widget build(BuildContext context) =>
@@ -216,17 +208,19 @@ class _ShareCasePageState extends State<ShareCasePage> {
         listener: _onState,
         builder: (context, state) {
           final wide = _wide;
-          return PopScope<int>(
-            canPop: state.postId != null,
-            onPopInvokedWithResult: (popped, _) {
-              if (!popped) unawaited(_leave());
-            },
+          return LeaveGuard(
+            unsaved:
+                state.postId == null &&
+                (state.posting || _reviewing || _content.isNotEmpty),
+            title: context.tr('Leave without posting?'),
+            message: context.tr('What you wrote here is lost.'),
+            onBack: _stepBack,
             child: NLPageScaffold(
               title: context.tr(
                 _reviewing && !wide ? 'Read your post' : 'Discuss in community',
               ),
               maxWidth: wide ? 1200 : 680,
-              onBack: _leave,
+              onBack: () => Navigator.of(context).maybePop(),
               dragClosesKeyboard: true,
               child: KeyedSubtree(
                 key: _topKey,

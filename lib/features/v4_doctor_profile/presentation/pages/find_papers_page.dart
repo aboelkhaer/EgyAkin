@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:egy_akin/app/responsive/breakpoints.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
+import 'package:egy_akin/app/shared/widgets/ask_first.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
 import 'package:flutter/material.dart';
@@ -156,6 +158,10 @@ class _FindPapersPageState extends State<FindPapersPage> {
   }
 
   Future<void> _addByHand() async {
+    if (_ticked.isNotEmpty) {
+      final leave = await askToLeave(context, message: context.tr(_notAdded));
+      if (!leave || !mounted) return;
+    }
     final navigator = Navigator.of(context);
     final mine = await showPaperSheet(
       context,
@@ -166,7 +172,16 @@ class _FindPapersPageState extends State<FindPapersPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LeaveGuard(
+    unsaved: _ticked.isNotEmpty,
+    message: context.tr(_notAdded),
+    child: _page(context),
+  );
+
+  static const _notAdded =
+      'The papers you ticked are not in your list yet.';
+
+  Widget _page(BuildContext context) {
     final page = NLPageScaffold(
       title: context.tr('Find my papers'),
       maxWidth: 760,

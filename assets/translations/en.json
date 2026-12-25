@@ -3413,5 +3413,10 @@
   "The recording was not sent. It will be lost.": "The recording was not sent. It will be lost.",
   "Leave out the patient's name and ID.": "Leave out the patient's name and ID.",
   "Listen": "Listen",
-  "The recording can't be played here. You can still send it.": "The recording can't be played here. You can still send it."
+  "The recording can't be played here. You can still send it.": "The recording can't be played here. You can still send it.",
+  "The papers you ticked are not in your list yet.": "The papers you ticked are not in your list yet.",
+  "What you wrote here is not sent.": "What you wrote here is not sent.",
+  "The group is not made yet.": "The group is not made yet.",
+  "Nothing was sent to the doctors you chose.": "Nothing was sent to the doctors you chose.",
+  "The changes you made are lost.": "The changes you made are lost."
 }

@@ -16,10 +16,14 @@ class LeaveGuard extends StatefulWidget {
     required this.unsaved,
     required this.message,
     required this.child,
+    this.title,
     this.onBack,
   });
 
   final bool unsaved;
+
+  /// The question, already translated. Null is "Leave without saving?".
+  final String? title;
 
   /// What is lost, already translated.
   final String message;
@@ -70,7 +74,8 @@ class _LeaveGuardState extends State<LeaveGuard> {
     }
   }
 
-  Future<bool> _confirm() => askToLeave(context, message: widget.message);
+  Future<bool> _confirm() => 
+      askToLeave(context, title: widget.title, message: widget.message);
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(

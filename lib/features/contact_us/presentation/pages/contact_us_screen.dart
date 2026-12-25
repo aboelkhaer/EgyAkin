@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/contact_us/presentation/cubit/contact_us_state.dart';
 import 'package:egy_akin/features/contact_us/presentation/widgets/contact_us_ui.dart';
@@ -16,7 +17,12 @@ class ContactUsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SheetGuard.page(
+    message: context.tr('What you wrote here is not sent.'),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     if (context.isDesktopLayout) {
       return DesktopContactUs(onOpenUrl: (url) => _openUrl(context, url));
     }

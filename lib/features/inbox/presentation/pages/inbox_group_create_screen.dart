@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
@@ -252,6 +253,14 @@ class _InboxGroupCreateScreenState extends State<InboxGroupCreateScreen>
 
   @override
   Widget build(BuildContext context) {
+    return SheetGuard.page(
+      alsoUnsaved: _selected.isNotEmpty,
+      message: context.tr('The group is not made yet.'),
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     return BlocProvider(
       create: (_) => di.sl<InboxMemberSearchCubit>(),
       child: BlocBuilder<ThemeBloc, ThemeState>(
@@ -501,7 +510,7 @@ class _HeaderBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(tooltip: MaterialLocalizations.of(context).backButtonTooltip, 
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 18.sp,

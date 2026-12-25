@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/responsive/desktop_shell_controller.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/v4_form/data/browser_leave_warning.dart';
 
@@ -12,9 +13,29 @@ import '../../../exports.dart';
 /// `LeaveGuard` (or another question), which then takes the place of this
 /// one, so nobody is asked twice.
 class SheetGuard extends StatefulWidget {
-  const SheetGuard({super.key, required this.child});
+  const SheetGuard({super.key, required this.child})
+    : isPage = false,
+      alsoUnsaved = false,
+      title = null,
+      message = null;
+
+  /// The same for a whole page of text fields, which the desktop sidebar can
+  /// leave too. [alsoUnsaved] adds what is not typed, such as a picture.
+  const SheetGuard.page({
+    super.key,
+    required this.child,
+    this.alsoUnsaved = false,
+    this.title,
+    this.message,
+  }) : isPage = true;
 
   final Widget child;
+  final bool isPage;
+  final bool alsoUnsaved;
+
+  /// The question and what is lost, already translated.
+  final String? title;
+  final String? message;
 
   /// Leaves the question of this sheet to the caller, until the returned
   /// hold is disposed. Null outside a sheet.
@@ -67,11 +88,17 @@ class SheetGuardState extends State<SheetGuard> {
     super.initState();
     FocusManager.instance.addListener(_onFocus);
     _browser = BrowserLeaveWarning(() => mounted && _asks);
+    if (widget.isPage) {
+      DesktopShellController.instance.addLeaveGuard(_sidebarGuard);
+    }
   }
 
   @override
   void dispose() {
     _browser.dispose();
+    if (widget.isPage) {
+      DesktopShellController.instance.removeLeaveGuard(_sidebarGuard);
+    }
     FocusManager.instance.removeListener(_onFocus);
     for (final controller in _before.keys) {
       controller.removeListener(_compare);
@@ -80,7 +107,7 @@ class SheetGuardState extends State<SheetGuard> {
   }
 
   /// This guard's own question, not one that took its place.
-  bool get _asks => _typed && _holds.isEmpty;
+  bool get _asks => (_typed || widget.alsoUnsaved) && _holds.isEmpty;
 
   bool get unsaved => _asks || _holds.any((hold) => hold._unsaved());
 
@@ -89,14 +116,17 @@ class SheetGuardState extends State<SheetGuard> {
       if (hold._unsaved()) return hold._ask();
     }
     final navigator = Navigator.of(context);
-    final leave =
-        !_asks ||
-        await askToLeave(
-          context,
-          message: context.tr('What you wrote here is not saved.'),
-        );
+    final leave = !_asks || await _confirm();
     if (leave && mounted && navigator.mounted) navigator.pop();
   }
+
+  Future<bool> _confirm() => askToLeave(
+    context,
+    title: widget.title,
+    message: widget.message ?? context.tr('What you wrote here is not saved.'),
+  );
+
+  Future<bool>? _sidebarGuard() => mounted && _asks ? _confirm() : null;
 
   /// A hold comes and goes while the sheet is being built.
   void _holdsChanged() {

@@ -3413,5 +3413,10 @@
   "The recording was not sent. It will be lost.": "لم يُرسل التسجيل بعد، وسيضيع.",
   "Leave out the patient's name and ID.": "لا تذكر اسم المريض ولا رقمه القومي.",
   "Listen": "استماع",
-  "The recording can't be played here. You can still send it.": "لا يمكن تشغيل التسجيل هنا، ولا يزال بإمكانك إرساله."
+  "The recording can't be played here. You can still send it.": "لا يمكن تشغيل التسجيل هنا، ولا يزال بإمكانك إرساله.",
+  "The papers you ticked are not in your list yet.": "الأبحاث التي حدّدتها لم تُضف إلى قائمتك بعد.",
+  "What you wrote here is not sent.": "ما كتبته هنا لم يُرسل.",
+  "The group is not made yet.": "لم تُنشأ المجموعة بعد.",
+  "Nothing was sent to the doctors you chose.": "لم يُرسل شيء إلى الأطباء الذين اخترتهم.",
+  "The changes you made are lost.": "ستضيع التغييرات التي أجريتها."
 }

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/widgets/account_type_change_dialog.dart';
 import 'package:egy_akin/app/shared/functions/first_form_error.dart';
@@ -79,7 +80,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
   void _leave() {
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
-      navigator.pop();
+      unawaited(navigator.maybePop());
     } else {
       navigator.pushReplacementNamed(AppRoutes.home, arguments: 4);
     }
@@ -89,7 +90,19 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
       navigatorKey.currentState?.pushNamed(AppRoutes.deleteAccount);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<DoctorProfileViewCubit, DoctorProfileViewState>(
+        builder: (context, state) => LeaveGuard(
+          unsaved: state.maybeWhen(
+            loaded: (_, hasChanged, __, ___, ____, _____) => hasChanged,
+            orElse: () => false,
+          ),
+          message: context.tr('The changes you made are lost.'),
+          child: _page(context),
+        ),
+      );
+
+  Widget _page(BuildContext context) {
     final cubit = DoctorProfileViewCubit.get(context);
 
     return BlocBuilder<ThemeBloc, ThemeState>(
@@ -121,11 +134,9 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         context: context,
                         message: context.tr(message),
                       );
-                      // The desktop form keeps what was typed after a failed
-                      // save, so let Save work again.
-                      if (!isSubmit && context.isDesktopLayout) {
-                        cubit.checkForChanges();
-                      }
+                      // The form keeps what was typed after a failed save, so
+                      // let Save work again.
+                      if (!isSubmit) cubit.checkForChanges();
                     }
                     if (isSubmit) {
                       // Sync role + land on Profile before nav shrinks to 3 tabs
@@ -177,15 +188,7 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                         saveError: _saveError,
                       );
                     }
-                    if (isUpdating) {
-                      return _ProfileLoadingView(
-                        isDark: isDark,
-                        primary: primary,
-                        message: context.tr(AppStrings.savingProfile),
-                      );
-                    }
-
-                    return Column(
+                    final form = Column(
                       children: [
                         _ProfileHeader(
                           isDark: isDark,
@@ -516,6 +519,25 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                           error: _saveError,
                           onSave: () => _save(cubit),
                         ),
+                      ],
+                    );
+                    // The form stays while it is saved: a save that fails
+                    // must not lose what was typed.
+                    return Stack(
+                      children: [
+                        AbsorbPointer(
+                          absorbing: isUpdating,
+                          child: Opacity(
+                            opacity: isUpdating ? .35 : 1,
+                            child: form,
+                          ),
+                        ),
+                        if (isUpdating)
+                          _ProfileLoadingView(
+                            isDark: isDark,
+                            primary: primary,
+                            message: context.tr(AppStrings.savingProfile),
+                          ),
                       ],
                     );
                   },

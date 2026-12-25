@@ -2,6 +2,7 @@ import 'package:egy_akin/app/shared/functions/icon_semantic_label.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
@@ -263,8 +264,31 @@ class _CreatePostInCommunityScreenState
     );
   }
 
+  /// Words, a picture or a poll that no post holds yet.
+  bool _isUnsaved(CreatePostInCommunityCubit cubit) {
+    if (cubit.imagesPicked.isNotEmpty || _poll != null) return true;
+    final feed = widget.feed;
+    if (feed == null) return cubit.postContent.trim().isNotEmpty;
+    final edited = cubit.editableFeed;
+    return edited != null &&
+        ((edited.content ?? '').trim() != (feed.content ?? '').trim() ||
+            (edited.mediaPath?.length ?? 0) != (feed.mediaPath?.length ?? 0));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<CreatePostInCommunityCubit, CreatePostInCommunityState>(
+        builder: (context, _) => LeaveGuard(
+          unsaved: _isUnsaved(CreatePostInCommunityCubit.get(context)),
+          title: widget.feed == null
+              ? context.tr('Leave without posting?')
+              : null,
+          message: context.tr('What you wrote here is lost.'),
+          child: _buildPage(context),
+        ),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final cubit = CreatePostInCommunityCubit.get(context);
     if (context.isDesktopLayout) return _buildDesktop(cubit);
     final isEdit = widget.feed != null;

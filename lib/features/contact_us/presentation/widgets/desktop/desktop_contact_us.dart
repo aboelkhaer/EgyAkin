@@ -116,7 +116,9 @@ class _FeedbackCard extends StatelessWidget {
                 state.maybeWhen(
                   orElse: () {},
                   loaded: (message) {
-                    Navigator.of(context).maybePop();
+                    // Sent: nothing to ask about.
+                    final navigator = Navigator.of(context);
+                    if (navigator.canPop()) navigator.pop();
                     customSnackBar(
                       context: context,
                       message: context.tr(message),

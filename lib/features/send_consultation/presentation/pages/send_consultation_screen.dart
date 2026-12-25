@@ -1,5 +1,6 @@
 import 'package:egy_akin/app/shared/functions/animate_to_right_end_of_screen.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/leave_guard.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/send_consultation/data/models/get_members_for_consultation_model_response.dart';
@@ -549,7 +550,21 @@ class _SendConsultationScreenState extends State<SendConsultationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<SendConsultationCubit, SendConsultationState>(
+        builder: (context, _) {
+          final cubit = SendConsultationCubit.get(context);
+          return LeaveGuard(
+            unsaved:
+                cubit.totalInviteCount > 0 ||
+                cubit.consultMessage.trim().isNotEmpty,
+            message: context.tr('Nothing was sent to the doctors you chose.'),
+            child: _page(context),
+          );
+        },
+      );
+
+  Widget _page(BuildContext context) {
     final cubit = SendConsultationCubit.get(context);
     if (context.isDesktopLayout) return _buildDesktop(cubit);
 

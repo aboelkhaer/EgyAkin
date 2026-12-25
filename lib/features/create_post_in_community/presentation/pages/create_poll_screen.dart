@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'dart:math' as math;
 
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
@@ -141,6 +142,10 @@ class _CreatePollScreenState extends State<CreatePollScreen>
         onSubmit: _submitPoll,
       );
     }
+    return SheetGuard.page(child: _phone(context));
+  }
+
+  Widget _phone(BuildContext context) {
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, themeState) {
         final isDark = themeState is ThemeLoaded && themeState.isDarkMode;

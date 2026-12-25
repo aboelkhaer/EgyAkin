@@ -1,6 +1,7 @@
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
+import 'package:egy_akin/app/shared/widgets/sheet_guard.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/cubit/create_group_in_community_state.dart';
 import 'package:egy_akin/features/create_group_in_community/presentation/widgets/desktop/desktop_group_form.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -205,7 +206,20 @@ class _CreateGroupInCommunityScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<CreateGroupInCommunityCubit, CreateGroupInCommunityState>(
+        builder: (context, _) {
+          final cubit = CreateGroupInCommunityCubit.get(context);
+          return SheetGuard.page(
+            alsoUnsaved:
+                cubit.imagePickedForGroupHeader != null ||
+                cubit.imagePickedForGroupImage != null,
+            child: _page(context),
+          );
+        },
+      );
+
+  Widget _page(BuildContext context) {
     final cubit = CreateGroupInCommunityCubit.get(context);
     if (context.isDesktopLayout) return _buildDesktop(cubit);
 
