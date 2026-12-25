@@ -34,14 +34,14 @@ List<NkfEgfrResultLine>? parseNkfHistoryResult(String? result) {
     try {
       final decoded =
           jsonDecode(result.substring(_nkfHistoryPrefix.length)) as List;
-      return decoded
+      return leadingFirst(decoded
           .map(
             (item) => NkfEgfrResultLine(
               labelKey: (item as Map)['labelKey'] as String,
               egfr: ((item)['egfr'] as num).toDouble(),
             ),
           )
-          .toList();
+          .toList());
     } catch (_) {
       return null;
     }
@@ -75,5 +75,5 @@ List<NkfEgfrResultLine> _legacySlashSeparatedNkfLines(String result) {
     );
   }
 
-  return lines;
+  return leadingFirst(lines);
 }

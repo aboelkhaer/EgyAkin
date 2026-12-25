@@ -112,6 +112,16 @@ class NkfEgfrResultLine {
   });
 }
 
+/// The combined creatinine and cystatin C value first: it is the closest to a
+/// measured GFR (KDIGO 2024), so it leads and gives the category, as on the
+/// website. Also for results saved before that order.
+List<NkfEgfrResultLine> leadingFirst(List<NkfEgfrResultLine> lines) => [
+      for (final line in lines)
+        if (line.labelKey == AppStrings.ckdEpiCreatinineCystatin2021) line,
+      for (final line in lines)
+        if (line.labelKey != AppStrings.ckdEpiCreatinineCystatin2021) line,
+    ];
+
 /// Builds all applicable NKF calculator results from available biomarkers.
 List<NkfEgfrResultLine> computeNkfEgfrResults({
   required int age,
@@ -161,5 +171,5 @@ List<NkfEgfrResultLine> computeNkfEgfrResults({
     );
   }
 
-  return results;
+  return leadingFirst(results);
 }

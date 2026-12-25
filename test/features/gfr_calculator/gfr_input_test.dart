@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_model_response.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
@@ -54,14 +55,26 @@ Future<GfrCalculatorCubit> _pumpPhone(WidgetTester tester) async {
 }
 
 /// Fills the boxes on the screen from top to bottom and presses Calculate.
-Future<void> _calculate(WidgetTester tester, List<String> values) async {
+Future<void> _calculate(
+  WidgetTester tester,
+  List<String> values, {
+  bool chooseSex = true,
+}) async {
+  if (chooseSex) await _tapText(tester, AppStrings.male);
   final boxes = find.byType(TextFormField);
   expect(boxes, findsNWidgets(values.length));
   for (var i = 0; i < values.length; i++) {
     await tester.enterText(boxes.at(i), values[i]);
   }
   await tester.pump();
-  await tester.tap(find.text(AppStrings.calculate));
+  await _tapText(tester, AppStrings.calculate);
+}
+
+Future<void> _tapText(WidgetTester tester, String text) async {
+  final target = find.text(text).first;
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -219,7 +232,8 @@ void main() {
     expect(cubit.gfrHistory, hasLength(1));
     expect(cubit.gfrHistory.single.age, '30');
     expect(find.byType(Dialog), findsOneWidget);
-    expect(find.text(expected.toStringAsFixed(1)), findsWidgets);
+    // A whole number, as on the website.
+    expect(find.text(expected.toStringAsFixed(0)), findsWidgets);
     expect(find.text('${AppStrings.gfrCategory} G1'), findsWidgets);
     expect(find.textContaining('CKD G'), findsNothing);
     expect(find.textContaining('N Engl J Med 2021'), findsOneWidget);
@@ -230,7 +244,14 @@ void main() {
     final cubit = await _pumpPhone(tester);
     await tester.tap(find.text('MDRD (2006)'));
     await tester.pumpAndSettle();
+    final box = find.byKey(const ValueKey('gfr-age'));
+    double lineTop() => tester
+        .getTopLeft(find.descendant(of: box, matching: find.byType(EditableText)))
+        .dy - tester.getTopLeft(box).dy;
+    final before = lineTop();
     await _calculate(tester, ['6', '0']);
+    // The message goes under the box and does not squeeze it.
+    expect(lineTop(), before);
 
     expect(find.text(AppStrings.gfrAdultsOnly), findsOneWidget);
     expect(find.text('Enter a number from 0.1 to 40.'), findsOneWidget);
@@ -278,9 +299,10 @@ void main() {
         ['Creatinine', 'Age'],
       ),
     ];
-    CustomElevatedButton button() => tester.widget<CustomElevatedButton>(
+    NLPrimaryButton button() => tester.widget<NLPrimaryButton>(
       find.byKey(const ValueKey('gfr-calculate')),
     );
+    cubit.changeGenderValue('Male');
     for (final (name, choose, needed) in modes) {
       choose();
       await tester.pumpAndSettle();
@@ -297,14 +319,14 @@ void main() {
         expect(line, contains(label), reason: name);
       }
       expect(line.split(', '), hasLength(needed.length), reason: name);
-      expect(button().isDisable, isTrue, reason: name);
+      expect(button().enabled, isFalse, reason: name);
 
       for (var i = 0; i < needed.length; i++) {
         await tester.enterText(boxes.at(i), '60');
       }
       await tester.pump();
       expect(find.textContaining('Still needed'), findsNothing, reason: name);
-      expect(button().isDisable, isFalse, reason: name);
+      expect(button().enabled, isTrue, reason: name);
     }
   });
 

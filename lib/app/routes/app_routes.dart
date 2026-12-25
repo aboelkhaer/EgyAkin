@@ -2,6 +2,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/account_deletion/data/account_deletion_api.dart';
 import 'package:egy_akin/features/account_deletion/presentation/delete_account_page.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
 import 'package:egy_akin/features/v4_centers/data/center_invite_link.dart';
 import 'package:egy_akin/features/v4_add_patient/presentation/add_patient_v4_page.dart';
 import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
@@ -840,7 +841,8 @@ class RouteGenerator {
           if (args.containsKey('homeDataModel')) {
             return MaterialPageRoute(
               builder: (_) => BlocProvider<GfrCalculatorCubit>(
-                create: (context) => di.sl<GfrCalculatorCubit>(),
+                create: (context) => di.sl<GfrCalculatorCubit>()
+                  ..fillFrom(args['start'] as GfrStart?),
                 child: GfrCalculatorScreen(
                   homeDataModel: args['homeDataModel'] as HomeModelResponse,
                 ),

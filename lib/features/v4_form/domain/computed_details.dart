@@ -67,7 +67,7 @@ const _methods = {
   'egfr_cr_2021': 'CKD-EPI 2021',
   'egfr_crcys_2021': 'CKD-EPI 2021',
   'egfr_cys_2012': 'CKD-EPI 2012',
-  'egfr_pediatric': 'Bedside Schwartz',
+  'egfr_pediatric': 'CKiD U25',
   'height_for_age_z': 'WHO',
   'kfre_4v': 'KFRE',
   'ktv_daugirdas2': 'Daugirdas',

@@ -1,0 +1,77 @@
+{
+  "key": "egfr-ckd-epi",
+  "php": "EgfrCkdEpi",
+  "source": "Inker LA et al. NEJM 2021 (CKD-EPI 2021 creatinine and creatinine-cystatin C); Inker 2012 cystatin C. 60-year-old man, creatinine 1.0 mg/dL = 86 (NKF calculator).",
+  "tolerance": 0.01,
+  "cases": [
+    {
+      "name": "man 60, creatinine 1.0",
+      "inputs": {
+        "age": 60,
+        "female": false,
+        "creatinine": 1.0
+      },
+      "expected": {
+        "egfr_cr": 86.16,
+        "egfr_cr_cys": null,
+        "egfr_cys": null,
+        "egfr_deindexed": null,
+        "g_category": "G2"
+      }
+    },
+    {
+      "name": "woman 50, both markers, BSA 2.2",
+      "inputs": {
+        "age": 50,
+        "female": true,
+        "creatinine": 0.8,
+        "cystatin": 1.0,
+        "bsa": 2.2
+      },
+      "expected": {
+        "egfr_cr": 89.71,
+        "egfr_cr_cys": 83.59,
+        "egfr_cys": 75.43,
+        "egfr_deindexed": 106.3,
+        "g_category": "G2"
+      }
+    },
+    {
+      "name": "woman 70, cystatin only",
+      "inputs": {
+        "age": 70,
+        "female": true,
+        "cystatin": 1.5
+      },
+      "expected": {
+        "egfr_cr": null,
+        "egfr_cr_cys": null,
+        "egfr_cys": 40.63,
+        "egfr_deindexed": null,
+        "g_category": "G3b"
+      }
+    },
+    {
+      "name": "man 45, creatinine 3.2",
+      "inputs": {
+        "age": 45,
+        "female": false,
+        "creatinine": 3.2
+      },
+      "expected": {
+        "egfr_cr": 23.42,
+        "g_category": "G4"
+      }
+    },
+    {
+      "name": "no age",
+      "inputs": {
+        "creatinine": 1.0
+      },
+      "expected": {
+        "egfr_cr": null,
+        "g_category": null
+      }
+    }
+  ]
+}

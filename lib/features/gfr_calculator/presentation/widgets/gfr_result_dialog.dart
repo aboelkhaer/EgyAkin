@@ -20,6 +20,30 @@ Color gfrCkdStageColor(double egfr, {required bool dark}) {
   return Color(dark ? 0xFFF7A3AE : 0xFFA61C33);
 }
 
+/// The number of a result as the website's calculators write it: whole, with
+/// one decimal only where rounding would reach the next category (59.6 is not
+/// 60). The same rule as `formatNumber` in the site's number-box.js.
+String gfrNumberText(double egfr, {bool indexed = true}) {
+  final text = egfr.toStringAsFixed(0);
+  if (!indexed) return text;
+  final rounded = double.parse(text);
+  final reaches = const [15, 30, 45, 60, 90].any(
+    (limit) => egfr < limit && rounded >= limit,
+  );
+  return reaches
+      ? ((egfr * 10 + 1e-9).floor() / 10).toStringAsFixed(1)
+      : text;
+}
+
+/// Whether an equation's result is per 1.73 m². Sobh's is mL/min for the
+/// patient's own size (its weight and height stand for the body surface), so
+/// it has no GFR category.
+bool gfrIsIndexed(String? equationType) => equationType != 'Sobh Equation';
+
+String gfrUnitText(BuildContext context, {required bool indexed}) => context.tr(
+      indexed ? AppStrings.egfrUnitIndexed : 'mL/min',
+    );
+
 /// "GFR category G3a".
 String gfrCategoryText(BuildContext context, double egfr) =>
     '${context.tr(AppStrings.gfrCategory)} ${gfrCkdStageLabel(egfr)}';
@@ -43,11 +67,18 @@ class GfrSourceLine extends StatelessWidget {
 class GfrDesktopResult {
   const GfrDesktopResult({
     required this.equationLabel,
+    required this.inputs,
+    this.indexed = true,
     this.singleEgfr,
     this.nkfResults,
     this.source,
   });
 
+  /// What it was worked out from: "Male · 60 years · Creatinine 1.8 mg/dL".
+  final String inputs;
+
+  /// See [gfrIsIndexed].
+  final bool indexed;
   final String? source;
   final String equationLabel;
   final double? singleEgfr;
@@ -78,6 +109,8 @@ class GfrDesktopResultScope extends InheritedWidget {
 Future<void> showGfrResultDialog({
   required BuildContext context,
   required String equationLabel,
+  required String inputs,
+  bool indexed = true,
   double? singleEgfr,
   List<NkfEgfrResultLine>? nkfResults,
   String? source,
@@ -88,6 +121,8 @@ Future<void> showGfrResultDialog({
   if (desktopResult != null) {
     desktopResult.value = GfrDesktopResult(
       equationLabel: equationLabel,
+      inputs: inputs,
+      indexed: indexed,
       singleEgfr: singleEgfr,
       nkfResults: nkfResults,
       source: source,
@@ -155,11 +190,17 @@ Future<void> showGfrResultDialog({
                       ),
                     ],
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 12.h),
+                  Text(
+                    inputs,
+                    style: TextStyle(fontSize: 12.sp, color: theme.title),
+                  ),
+                  SizedBox(height: 12.h),
                   if (singleEgfr != null)
                     _SingleEgfrResultBody(
                       egfr: singleEgfr,
                       equationLabel: equationLabel,
+                      indexed: indexed,
                       theme: theme,
                     )
                   else if (nkfResults != null)
@@ -195,9 +236,11 @@ Future<void> showGfrResultDialog({
 class _SingleEgfrResultBody extends StatelessWidget {
   final double egfr;
   final String equationLabel;
+  final bool indexed;
   final GfrCalculatorTheme theme;
 
   const _SingleEgfrResultBody({
+    required this.indexed,
     required this.egfr,
     required this.equationLabel,
     required this.theme,
@@ -206,7 +249,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stageColor = gfrCkdStageColor(egfr, dark: theme.isDarkMode);
-    final unit = context.tr(AppStrings.egfrUnitIndexed);
+    final unit = gfrUnitText(context, indexed: indexed);
 
     return Column(
       children: [
@@ -233,7 +276,7 @@ class _SingleEgfrResultBody extends StatelessWidget {
               ),
               SizedBox(height: 8.h),
               Text(
-                egfr.toStringAsFixed(1),
+                gfrNumberText(egfr, indexed: indexed),
                 style: TextStyle(
                   fontSize: 36.sp,
                   fontWeight: FontWeight.w800,
@@ -249,8 +292,8 @@ class _SingleEgfrResultBody extends StatelessWidget {
                   color: theme.subtitle,
                 ),
               ),
-              SizedBox(height: 12.h),
-              Container(
+              if (indexed) SizedBox(height: 12.h),
+              if (indexed) Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: stageColor.withOpacity(0.12),
@@ -304,6 +347,7 @@ class _NkfEgfrResultsBody extends StatelessWidget {
             label: context.tr(results[i].labelKey),
             egfr: results[i].egfr,
             unit: unit,
+            leads: i == 0,
             theme: theme,
           ),
         ],
@@ -316,9 +360,13 @@ class _NkfResultRow extends StatelessWidget {
   final String label;
   final double egfr;
   final String unit;
+
+  /// Only the leading value gives the category.
+  final bool leads;
   final GfrCalculatorTheme theme;
 
   const _NkfResultRow({
+    required this.leads,
     required this.label,
     required this.egfr,
     required this.unit,
@@ -355,7 +403,7 @@ class _NkfResultRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                egfr.toStringAsFixed(1),
+                gfrNumberText(egfr),
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w800,
@@ -369,8 +417,8 @@ class _NkfResultRow extends StatelessWidget {
                   color: theme.subtitle,
                 ),
               ),
-              SizedBox(height: 4.h),
-              Text(
+              if (leads) SizedBox(height: 4.h),
+              if (leads) Text(
                 gfrCategoryText(context, egfr),
                 style: TextStyle(
                   fontSize: 10.sp,

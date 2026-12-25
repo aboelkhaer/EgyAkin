@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
 
@@ -54,6 +55,103 @@ class _GfrDecimalInputFormatter extends TextInputFormatter {
   }
 }
 
+/// What each equation is for, under its name.
+String gfrEquationUse(BuildContext context, String equation) =>
+    switch (equation) {
+      'MDRD' => context.tr('Older formula, for comparison'),
+      'Sobh Equation' => context.tr('For comparison and research'),
+      _ => context.tr(AppStrings.primaryRaceFreeEquation),
+    };
+
+/// Deletes a saved line and offers to put it back.
+Future<void> removeGfrHistoryEntry(
+  BuildContext context,
+  GfrCalculatorCubit cubit,
+  int index,
+) async {
+  if (index < 0 || index >= cubit.gfrHistory.length) return;
+  final entry = cubit.gfrHistory[index];
+  await cubit.removeHistoryEntry(index);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        key: const ValueKey('gfr-history-removed'),
+        persist: false,
+        duration: const Duration(seconds: 8),
+        content: Text(context.tr('The calculation is deleted.')),
+        action: SnackBarAction(
+          label: context.tr(AppStrings.undo),
+          onPressed: () {
+            if (!cubit.isClosed) {
+              unawaited(cubit.restoreHistoryEntry(index, entry));
+            }
+          },
+        ),
+      ),
+    );
+}
+
+/// Where the values came from when a patient's file opened the calculator.
+class GfrFilledNotice extends StatelessWidget {
+  const GfrFilledNotice({super.key, required this.cubit});
+
+  final GfrCalculatorCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final from = cubit.filledFrom;
+    if (from == null) return const SizedBox.shrink();
+    final date = from.creatinineDate;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: NewLookTheme(
+        child: NLNotice(
+          key: const ValueKey('gfr-filled-from-file'),
+          text: from.creatinine == null
+              ? context.tr(
+                  "Filled from the patient's file, which has no creatinine yet.",
+                )
+              : date == null
+              ? context.tr("Filled from the patient's file.")
+              : context
+                    .tr(
+                      "Filled from the patient's file. The creatinine is of {date}.",
+                    )
+                    .replaceAll(
+                      '{date}',
+                      context.nlDates().format(date),
+                    ),
+          kind: NLNoticeKind.info,
+          icon: Icons.folder_shared_outlined,
+        ),
+      ),
+    );
+  }
+}
+
+/// The form of the calculator. After a refused Calculate each box checks
+/// itself as it changes, so a corrected one loses its message.
+class GfrForm extends StatelessWidget {
+  const GfrForm({super.key, required this.cubit, required this.child});
+
+  final GfrCalculatorCubit cubit;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
+        builder: (context, _) => Form(
+          key: cubit.formKey,
+          autovalidateMode: cubit.showProblems
+              ? AutovalidateMode.always
+              : AutovalidateMode.disabled,
+          child: child,
+        ),
+      );
+}
+
 /// Card shell for GFR calculator sections.
 class GfrSectionCard extends StatelessWidget {
   final Widget child;
@@ -105,10 +203,10 @@ class GfrSectionHeader extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(10.w),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(theme.isDarkMode ? 0.2 : 0.12),
+            color: AppColors.brand(context).withOpacity(0.12),
             borderRadius: BorderRadius.circular(12.r),
           ),
-          child: Icon(icon, color: AppColors.primary, size: 20.sp),
+          child: Icon(icon, color: AppColors.brand(context), size: 20.sp),
         ),
         SizedBox(width: 12.w),
         Expanded(
@@ -302,6 +400,7 @@ class GfrChoiceChip extends StatelessWidget {
   }
 }
 
+/// Which equation leads and why, under the calculator.
 class GfrCalculatorHeroBanner extends StatelessWidget {
   const GfrCalculatorHeroBanner({super.key});
 

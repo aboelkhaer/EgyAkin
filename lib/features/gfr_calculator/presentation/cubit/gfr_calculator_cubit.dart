@@ -5,7 +5,9 @@ import 'package:egy_akin/features/gfr_calculator/data/models/gfr_calculator_mode
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_input.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result_dialog.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'dart:math';
 import 'package:egy_akin/features/v4_form/domain/number_normalizer.dart';
 import '../../../../exports.dart';
@@ -14,6 +16,9 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
   GfrCalculatorCubit(this._preferences)
       : _historyStorage = GfrCalculatorHistoryStorage(),
         super(const GfrCalculatorState.initial(0)) {
+    for (final input in GfrInput.values) {
+      _boxes[input]!.addListener(() => _onText(input));
+    }
     loadHistory();
   }
 
@@ -34,14 +39,56 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Goes up with every typed value; Calculate listens to it.
+  /// Goes up with every change of a value, the unit, the sex or the equation;
+  /// Calculate listens to it, and a result on the screen goes with it.
   final ValueNotifier<int> typed = ValueNotifier(0);
-  final Map<GfrInput, String> _values = {};
 
-  String _value(GfrInput input) => _values[input] ?? '';
-  void _setValue(GfrInput input, String value) {
-    _values[input] = value;
+  final Map<GfrInput, TextEditingController> _boxes = {
+    for (final input in GfrInput.values) input: TextEditingController(),
+  };
+  final Map<GfrInput, String> _lastText = {};
+
+  /// The box of one number, shared by the phone and the desktop page.
+  TextEditingController box(GfrInput input) => _boxes[input]!;
+
+  /// A controller also calls when only the caret moves.
+  void _onText(GfrInput input) {
+    final text = _value(input);
+    if (text == (_lastText[input] ?? '')) return;
+    _lastText[input] = text;
     typed.value++;
+  }
+
+  String _value(GfrInput input) => _boxes[input]!.text;
+  void _setValue(GfrInput input, String value) {
+    if (value != _value(input)) _boxes[input]!.text = value;
+  }
+
+  /// The patient's file the values came from, until the form is cleared or
+  /// filled from the history.
+  GfrStart? filledFrom;
+
+  /// Fills the form from a patient's file. CKD-EPI and mg/dL, as it starts.
+  void fillFrom(GfrStart? start) {
+    if (start == null || start.isEmpty) return;
+    filledFrom = start;
+    genderForm = switch (start.gender?.toLowerCase()) {
+      'male' => 'Male',
+      'female' => 'Female',
+      _ => '',
+    };
+    ageForm = '${start.age ?? ''}';
+    creatinineForm = start.creatinine == null ? '' : _plain(start.creatinine!);
+    _changed();
+  }
+
+  /// "1.8", "2": no trailing zeros.
+  static String _plain(num value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
+
+  void _changed() {
+    typed.value++;
+    emit(GfrCalculatorState.initial(changesCounter += 1));
   }
 
   String get ageForm => _value(GfrInput.age);
@@ -54,6 +101,10 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
   set heightForm(String value) => _setValue(GfrInput.height, value);
   String get weightForm => _value(GfrInput.weight);
   set weightForm(String value) => _setValue(GfrInput.weight, value);
+
+  /// True after Calculate refused a value: each box then follows its text, so
+  /// a corrected one loses its message.
+  bool showProblems = false;
 
   /// The boxes on the screen that are still empty, in their order.
   List<String> missingInputs(BuildContext context) {
@@ -76,35 +127,52 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
         (GfrInput.age, true, context.tr(AppStrings.age)),
       ])
         if (shown && _value(input).trim().isEmpty) label,
+      if (asksSex && genderForm.isEmpty) context.tr(AppStrings.gender),
     ];
   }
 
   @override
   Future<void> close() {
     typed.dispose();
+    for (final box in _boxes.values) {
+      box.dispose();
+    }
     return super.close();
   }
 
-  String genderForm = 'Male';
+  /// `Male`, `Female` or empty until the doctor chooses: nothing is chosen
+  /// for them, a wrong sex changes the result by about a third.
+  String genderForm = '';
   String equationType = equationNkfEgfr;
   int changesCounter = 0;
-  String isBlackForm = 'No';
   String nkfBiomarkerMode = nkfBiomarkerCreatinine;
   /// Stored as [unitMgDl] or [unitUmolL].
   String creatinineUnit = unitMgDl;
   List<GFRCalculatorHistoryModelResponse> gfrHistory = [];
 
+  /// Sobh's formula has no sex in it.
+  bool get asksSex => equationType != 'Sobh Equation';
+
   bool get isCreatinineUmol => creatinineUnit == unitUmolL;
 
   /// Why the typed value of a box cannot be used, or null when it can.
-  String? inputProblem(BuildContext context, GfrInput input, String? text) =>
-      input.problem(
+  String? inputProblem(BuildContext context, GfrInput input, String? text) {
+    if (input == GfrInput.age && PatientApiSwitch.useV4) {
+      final age = NumberNormalizer.parse(text ?? '');
+      if (age != null && age < input.min) {
+        return context.tr(
+          'This calculator is for adults. For a child, open the patient file: it uses a children\'s formula.',
+        );
+      }
+    }
+    return input.problem(
         text,
         (key) => context.tr(key),
         perUnit: input == GfrInput.creatinine && isCreatinineUmol
             ? creatinineUmolPerMgDl
             : 1,
       );
+  }
 
   String creatinineFieldTitle(BuildContext context) => context.tr(
         isCreatinineUmol
@@ -112,9 +180,34 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
             : AppStrings.creatinineMgDl,
       );
 
+  /// What was typed before the unit was changed, so that going back gives the
+  /// same number and not one rounded twice.
+  ({String text, String unit, String shown})? _beforeUnitChange;
+
+  /// Turns the number already typed into the new unit.
   void changeCreatinineUnit(String unit) {
-    creatinineUnit = unit == unitUmolL ? unitUmolL : unitMgDl;
-    emit(GfrCalculatorState.initial(changesCounter += 1));
+    final next = unit == unitUmolL ? unitUmolL : unitMgDl;
+    if (next == creatinineUnit) return;
+    final text = creatinineForm;
+    final before = _beforeUnitChange;
+    final value = NumberNormalizer.parse(text);
+    if (before != null && before.unit == next && before.shown == text) {
+      creatinineForm = before.text;
+      _beforeUnitChange = null;
+    } else if (value != null) {
+      creatinineForm = next == unitUmolL
+          ? (value * creatinineUmolPerMgDl).toStringAsFixed(0)
+          : _plain(
+              double.parse((value / creatinineUmolPerMgDl).toStringAsFixed(2)),
+            );
+      _beforeUnitChange = (
+        text: text,
+        unit: creatinineUnit,
+        shown: creatinineForm,
+      );
+    }
+    creatinineUnit = next;
+    _changed();
   }
 
   Future<void> loadHistory() async {
@@ -144,6 +237,46 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     await _persistHistory();
   }
 
+  /// Puts back a line removed a moment ago.
+  Future<void> restoreHistoryEntry(
+    int index,
+    GFRCalculatorHistoryModelResponse entry,
+  ) async {
+    gfrHistory = [...gfrHistory]
+      ..insert(index.clamp(0, gfrHistory.length), entry);
+    await _persistHistory();
+  }
+
+  /// Fills the form with a saved line. An older line may lack a value (the
+  /// height and weight of Sobh); its box then stays empty and is asked for.
+  void useHistoryEntry(GFRCalculatorHistoryModelResponse entry) {
+    String text(String? saved) => saved == null || saved == '—' ? '' : saved;
+    final creatinine = text(entry.creatinine);
+    final cystatin = text(entry.cystatin);
+    filledFrom = null;
+    _beforeUnitChange = null;
+    showProblems = false;
+    formKey.currentState?.reset();
+    equationType = switch (entry.equationType) {
+      final type? when type == 'MDRD' || type == 'Sobh Equation' => type,
+      _ => equationNkfEgfr,
+    };
+    nkfBiomarkerMode = switch ((creatinine.isEmpty, cystatin.isEmpty)) {
+      (false, false) => nkfBiomarkerBoth,
+      (true, false) => nkfBiomarkerCystatin,
+      _ => nkfBiomarkerCreatinine,
+    };
+    creatinineUnit =
+        entry.creatinineUnit == unitUmolL ? unitUmolL : unitMgDl;
+    creatinineForm = creatinine;
+    cystatinForm = cystatin;
+    heightForm = text(entry.height);
+    weightForm = text(entry.weight);
+    ageForm = text(entry.age);
+    genderForm = text(entry.gender);
+    _changed();
+  }
+
   Future<void> confirmClearAllHistory(
     BuildContext context, {
     Future<void> Function()? onConfirmed,
@@ -155,6 +288,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
       message: context
           .tr('Results on this device: {count}. This cannot be undone.')
           .replaceAll('{count}', '${gfrHistory.length}'),
+      yes: context.tr(AppStrings.gfrClearAllHistory),
     );
     if (sure && !isClosed) await (onConfirmed ?? clearAllHistory)();
   }
@@ -167,12 +301,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
 
   changeGenderValue(String value) {
     genderForm = value;
-    emit(GfrCalculatorState.initial(changesCounter += 1));
-  }
-
-  changeBlackRaceValue(String value) {
-    isBlackForm = value;
-    emit(GfrCalculatorState.initial(changesCounter += 1));
+    _changed();
   }
 
   changeEquationTypeValue(String value) {
@@ -180,7 +309,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     if (value == equationNkfEgfr) {
       nkfBiomarkerMode = nkfBiomarkerCreatinine;
     }
-    emit(GfrCalculatorState.initial(changesCounter += 1));
+    _changed();
   }
 
   void changeNkfBiomarkerMode(String value) {
@@ -190,7 +319,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     } else if (value == nkfBiomarkerCystatin) {
       creatinineForm = '';
     }
-    emit(GfrCalculatorState.initial(changesCounter += 1));
+    _changed();
   }
 
   bool get showNkfCreatinineField =>
@@ -201,24 +330,18 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
       nkfBiomarkerMode == nkfBiomarkerCystatin ||
       nkfBiomarkerMode == nkfBiomarkerBoth;
 
-  void changeCystatinValue(String value) {
-    cystatinForm = value;
-    emit(GfrCalculatorState.initial(changesCounter += 1));
-  }
-
-  /// MDRD 4-variable eGFR (Levey 2006, IDMS-standardized creatinine).
+  /// MDRD eGFR (Levey 2006, IDMS-standardized creatinine), without its old
+  /// race factor.
   /// https://www.mdcalc.com/calc/76/mdrd-gfr-equation
   double calculateGFRForMDRD2006({
     required double scr,
     required int age,
     required bool isFemale,
-    required bool isBlack,
   }) {
     return (175.0 *
             pow(scr, -1.154) *
             pow(age, -0.203) *
-            (isFemale ? 0.742 : 1.0) *
-            (isBlack ? 1.212 : 1.0))
+            (isFemale ? 0.742 : 1.0))
         .toDouble();
   }
 
@@ -257,8 +380,33 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
     }
   }
 
+  /// "Male · 60 years · Creatinine 1.8 mg/dL": what a result was worked out
+  /// from, shown with it.
+  String _inputsText(BuildContext context) {
+    final nkf = equationType == equationNkfEgfr;
+    final sobh = equationType == 'Sobh Equation';
+    return [
+      if (!sobh) context.tr(genderForm),
+      context.tr('{n} years').replaceAll('{n}', ageForm.trim()),
+      if (!nkf || showNkfCreatinineField)
+        '${context.tr(AppStrings.nkfUseCreatinine)} ${creatinineForm.trim()} '
+            '${context.tr(isCreatinineUmol ? AppStrings.creatinineUnitUmolL : AppStrings.creatinineUnitMgDl)}',
+      if (nkf && showNkfCystatinField)
+        '${context.tr(AppStrings.nkfUseCystatin)} ${cystatinForm.trim()} mg/L',
+      if (sobh) '${heightForm.trim()} cm',
+      if (sobh) '${weightForm.trim()} kg',
+    ].map((part) => '\u2068$part\u2069').join(' · ');
+  }
+
   Future<void> calculateGFR(BuildContext context) async {
-    if (formKey.currentState?.validate() ?? false) {
+    if (asksSex && genderForm.isEmpty) return;
+    final valid = formKey.currentState?.validate() ?? false;
+    if (showProblems == valid) {
+      showProblems = !valid;
+      emit(GfrCalculatorState.initial(changesCounter += 1));
+    }
+    if (valid) {
+      final inputs = _inputsText(context);
       final data = GFRCalculatorModelResponse(
         age: ageForm,
         creatinine: creatinineForm,
@@ -304,9 +452,9 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
           await _appendHistoryEntry(
             GFRCalculatorHistoryModelResponse(
               age: age.toString(),
-              creatinine: rawCreatinine?.toString() ?? '—',
+              creatinine: rawCreatinine == null ? '—' : _plain(rawCreatinine),
               creatinineUnit: creatinineUnit,
-              cystatin: cystatin?.toString(),
+              cystatin: cystatin == null ? null : _plain(cystatin),
               gender: genderForm,
               result: encodeNkfHistoryResult(results),
               date: DateTime.now().toString(),
@@ -321,6 +469,7 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
           showGfrResultDialog(
             context: context,
             equationLabel: _equationLabel(context),
+            inputs: inputs,
             nkfResults: results,
             source: gfrEquationSource(equationType, nkfResults: results),
           );
@@ -352,7 +501,6 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
             scr: creatinine,
             age: age,
             isFemale: isFemale,
-            isBlack: isBlackForm == 'Yes',
           );
         } else {
           gfr = calculateSobhCcr(age, weight, height, creatinine);
@@ -361,12 +509,14 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
         await _appendHistoryEntry(
           GFRCalculatorHistoryModelResponse(
             age: age.toString(),
-            creatinine: rawCreatinine?.toString() ?? creatinine.toString(),
+            creatinine: _plain(rawCreatinine ?? creatinine),
             creatinineUnit: creatinineUnit,
-            gender: genderForm,
-            result: gfr.toStringAsFixed(1),
+            gender: asksSex ? genderForm : null,
+            result: gfr.toStringAsFixed(3),
             date: DateTime.now().toString(),
             equationType: equationType,
+            height: equationType == 'MDRD' ? null : heightForm.trim(),
+            weight: equationType == 'MDRD' ? null : weightForm.trim(),
           ),
         );
 
@@ -379,7 +529,9 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
         showGfrResultDialog(
           context: context,
           equationLabel: _equationLabel(context),
+          inputs: inputs,
           singleEgfr: gfr,
+          indexed: equationType != 'Sobh Equation',
           source: gfrEquationSource(equationType),
         );
       } catch (e) {
@@ -401,14 +553,18 @@ class GfrCalculatorCubit extends SafeCubit<GfrCalculatorState> {
   }
 
   void resetForm() {
-    ageForm = '';
-    creatinineForm = '';
-    cystatinForm = '';
-    genderForm = 'Male';
+    showProblems = false;
+    // First: it puts each box back to what it opened with.
+    formKey.currentState?.reset();
+    for (final input in GfrInput.values) {
+      _setValue(input, '');
+    }
+    genderForm = '';
     equationType = equationNkfEgfr;
     nkfBiomarkerMode = nkfBiomarkerCreatinine;
     creatinineUnit = unitMgDl;
-    formKey.currentState?.reset();
-    emit(GfrCalculatorState.initial(changesCounter += 1));
+    filledFrom = null;
+    _beforeUnitChange = null;
+    _changed();
   }
 }

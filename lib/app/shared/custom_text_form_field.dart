@@ -15,6 +15,9 @@ class CustomTextFormField extends StatefulWidget {
   final bool enableSuggestions;
   final BoxConstraints? prefixIconConstraints;
   final String? initialValue;
+
+  /// Lets a long error take this many lines; null keeps one, tightly set.
+  final int? errorMaxLines;
   final int? maxLines;
   final int? minLines;
   final Widget? prefixIcon;
@@ -62,6 +65,7 @@ class CustomTextFormField extends StatefulWidget {
     this.enabled = true,
     this.isOTP = false,
     this.initialValue,
+    this.errorMaxLines,
     this.autoFocus = false,
     this.prefixIconConstraints,
     this.onFieldSubmitted,
@@ -246,7 +250,10 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 ? const TextStyle(height: 0, fontSize: 0)
                 : desktop
                     ? AppText.caption.copyWith(color: t.danger)
-                    : const TextStyle(fontSize: 10, height: 0.3),
+                    : widget.errorMaxLines != null
+                        ? const TextStyle(fontSize: 12, height: 1.3)
+                        : const TextStyle(fontSize: 10, height: 0.3),
+            errorMaxLines: widget.errorMaxLines,
             filled: true,
             fillColor: widget.fillColor ??
                 (desktop
@@ -429,8 +436,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         }
 
         // Desktop: the 44px comes from the padding, so an error line can
-        // show under the field instead of being squeezed into it.
-        if (desktop) {
+        // show under the field instead of being squeezed into it. The same
+        // on a phone for a field whose error may be long.
+        if (desktop || widget.errorMaxLines != null) {
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: widget.height ?? 0),
             child: field,

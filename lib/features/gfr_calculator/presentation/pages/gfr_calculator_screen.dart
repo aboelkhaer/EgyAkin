@@ -43,13 +43,14 @@ class GfrCalculatorScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
               padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
-              child: Form(
-                key: cubit.formKey,
+              child: GfrForm(
+                cubit: cubit,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const GfrCalculatorHeroBanner(),
-                    SizedBox(height: 16.h),
+                    BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
+                      builder: (context, _) => GfrFilledNotice(cubit: cubit),
+                    ),
                     _EquationSection(cubit: cubit),
                     BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
                       builder: (context, state) {
@@ -74,17 +75,6 @@ class GfrCalculatorScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
-                      builder: (context, state) {
-                        if (cubit.equationType != 'MDRD') {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: EdgeInsets.only(top: 12.h),
-                          child: _MdrdRaceSection(cubit: cubit),
-                        );
-                      },
-                    ),
                     SizedBox(height: 12.h),
                     _PatientInputsSection(cubit: cubit),
                     SizedBox(height: 20.h),
@@ -96,15 +86,37 @@ class GfrCalculatorScreen extends StatelessWidget {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              NLMissingLine(
-                                missing,
-                                padding: EdgeInsets.only(bottom: 8.h),
+                              // Its line stays when nothing is missing, or
+                              // Calculate would move under the finger.
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: 28,
+                                ),
+                                child: NLMissingLine(missing),
                               ),
-                              CustomElevatedButton(
-                                key: const ValueKey('gfr-calculate'),
-                                isDisable: missing.isNotEmpty,
-                                onPressed: () => cubit.calculateGFR(context),
-                                title: context.tr(AppStrings.calculate),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: NLSecondaryButton(
+                                      key: const ValueKey('gfr-clear'),
+                                      label: context.tr(AppStrings.clear),
+                                      icon: Icons.backspace_outlined,
+                                      onPressed: cubit.resetForm,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    flex: 2,
+                                    child: NLPrimaryButton(
+                                      key: const ValueKey('gfr-calculate'),
+                                      label: context.tr(AppStrings.calculate),
+                                      icon: Icons.calculate_outlined,
+                                      onPressed: missing.isEmpty
+                                          ? () => cubit.calculateGFR(context)
+                                          : null,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           );
@@ -117,6 +129,8 @@ class GfrCalculatorScreen extends StatelessWidget {
                         return GfrHistorySection(history: cubit.gfrHistory);
                       },
                     ),
+                    SizedBox(height: 24.h),
+                    const GfrCalculatorHeroBanner(),
                   ],
                 ),
               ),
@@ -159,6 +173,7 @@ class _EquationSection extends StatelessWidget {
               SizedBox(height: 8.h),
               GfrSelectOption(
                 label: context.tr(AppStrings.sobhEquationLabel),
+                subtitle: gfrEquationUse(context, 'Sobh Equation'),
                 icon: Icons.straighten_outlined,
                 selected: cubit.equationType == 'Sobh Equation',
                 onTap: () => cubit.changeEquationTypeValue('Sobh Equation'),
@@ -166,7 +181,7 @@ class _EquationSection extends StatelessWidget {
               SizedBox(height: 8.h),
               GfrSelectOption(
                 label: 'MDRD (2006)',
-                subtitle: context.tr(AppStrings.mdrdEquationSubtitle),
+                subtitle: gfrEquationUse(context, 'MDRD'),
                 icon: Icons.calculate_outlined,
                 selected: cubit.equationType == 'MDRD',
                 onTap: () => cubit.changeEquationTypeValue('MDRD'),
@@ -248,60 +263,64 @@ class _NkfBiomarkerSection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: CustomTextFormField(
+                          key: const ValueKey('gfr-creatinine'),
                           fillColor: GfrCalculatorTheme.of(context).inputFill,
                           title: '${cubit.creatinineFieldTitle(context)} *',
-                          initialValue: cubit.creatinineForm,
+                          textFormFieldController: cubit.box(GfrInput.creatinine),
+                          errorMaxLines: 4,
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                           inputFormatters: gfrCreatinineInputFormatters,
                           validator: (value) =>
                               cubit.inputProblem(context, GfrInput.creatinine, value),
-                          onChanged: (value) => cubit.creatinineForm = value,
                         ),
                       ),
                       SizedBox(width: 12.w),
                       Expanded(
                         child: CustomTextFormField(
+                          key: const ValueKey('gfr-cystatin'),
                           fillColor: GfrCalculatorTheme.of(context).inputFill,
                           title: '${context.tr(AppStrings.cystatinCMgL)} *',
-                          initialValue: cubit.cystatinForm,
+                          textFormFieldController: cubit.box(GfrInput.cystatin),
+                          errorMaxLines: 4,
                           textInputType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                           inputFormatters: gfrDecimalInputFormatters,
                           validator: (value) =>
                               cubit.inputProblem(context, GfrInput.cystatin, value),
-                          onChanged: cubit.changeCystatinValue,
                         ),
                       ),
                     ],
                   )
                 else if (cubit.showNkfCreatinineField)
                   CustomTextFormField(
+                    key: const ValueKey('gfr-creatinine'),
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
                     title: '${cubit.creatinineFieldTitle(context)} *',
-                    initialValue: cubit.creatinineForm,
+                    textFormFieldController: cubit.box(GfrInput.creatinine),
+                    errorMaxLines: 4,
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     inputFormatters: gfrCreatinineInputFormatters,
                     validator: (value) =>
                         cubit.inputProblem(context, GfrInput.creatinine, value),
-                    onChanged: (value) => cubit.creatinineForm = value,
                   )
                 else
                   CustomTextFormField(
+                    key: const ValueKey('gfr-cystatin'),
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
                     title: '${context.tr(AppStrings.cystatinCMgL)} *',
-                    initialValue: cubit.cystatinForm,
+                    textFormFieldController: cubit.box(GfrInput.cystatin),
+                    errorMaxLines: 4,
                     textInputType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     inputFormatters: gfrDecimalInputFormatters,
                     validator: (value) =>
                         cubit.inputProblem(context, GfrInput.cystatin, value),
-                    onChanged: cubit.changeCystatinValue,
                   ),
               ],
             ],
@@ -334,78 +353,35 @@ class _SobhFieldsSection extends StatelessWidget {
             children: [
               Expanded(
                 child: CustomTextFormField(
+                  key: const ValueKey('gfr-height'),
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
                   title: '${context.tr(AppStrings.heightCm)} *',
-                  initialValue: cubit.heightForm,
+                  textFormFieldController: cubit.box(GfrInput.height),
+                  errorMaxLines: 4,
                   textInputType: TextInputType.number,
                   inputFormatters: gfrDecimalInputFormatters,
                   validator: (value) =>
                       cubit.inputProblem(context, GfrInput.height, value),
-                  onChanged: (value) => cubit.heightForm = value,
                 ),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: CustomTextFormField(
+                  key: const ValueKey('gfr-weight'),
                   fillColor: GfrCalculatorTheme.of(context).inputFill,
                   title: '${context.tr(AppStrings.weightKg)} *',
-                  initialValue: cubit.weightForm,
+                  textFormFieldController: cubit.box(GfrInput.weight),
+                  errorMaxLines: 4,
                   textInputType: TextInputType.number,
                   inputFormatters: gfrDecimalInputFormatters,
                   validator: (value) =>
                       cubit.inputProblem(context, GfrInput.weight, value),
-                  onChanged: (value) => cubit.weightForm = value,
                 ),
               ),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MdrdRaceSection extends StatelessWidget {
-  final GfrCalculatorCubit cubit;
-
-  const _MdrdRaceSection({required this.cubit});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<GfrCalculatorCubit, GfrCalculatorState>(
-      builder: (context, state) {
-        return GfrSectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              GfrSectionHeader(
-                icon: Icons.groups_outlined,
-                title: context.tr(AppStrings.blackRace),
-              ),
-              SizedBox(height: 12.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: GfrChoiceChip(
-                      label: context.tr(AppStrings.yes),
-                      selected: cubit.isBlackForm == 'Yes',
-                      onTap: () => cubit.changeBlackRaceValue('Yes'),
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: GfrChoiceChip(
-                      label: context.tr(AppStrings.no),
-                      selected: cubit.isBlackForm == 'No',
-                      onTap: () => cubit.changeBlackRaceValue('No'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
@@ -431,39 +407,43 @@ class _PatientInputsSection extends StatelessWidget {
                 children: [
                   GfrSectionHeader(
                     icon: Icons.person_outline,
-                    title:
-                        context.tr(AppStrings.genderAndAge),
+                    title: context.tr(
+                      cubit.asksSex ? AppStrings.genderAndAge : AppStrings.age,
+                    ),
                   ),
                   SizedBox(height: 12.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GfrChoiceChip(
-                          label: context.tr(AppStrings.male),
-                          selected: cubit.genderForm == 'Male',
-                          onTap: () => cubit.changeGenderValue('Male'),
+                  if (cubit.asksSex) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GfrChoiceChip(
+                            label: context.tr(AppStrings.male),
+                            selected: cubit.genderForm == 'Male',
+                            onTap: () => cubit.changeGenderValue('Male'),
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: GfrChoiceChip(
-                          label: context.tr(AppStrings.female),
-                          selected: cubit.genderForm == 'Female',
-                          onTap: () => cubit.changeGenderValue('Female'),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: GfrChoiceChip(
+                            label: context.tr(AppStrings.female),
+                            selected: cubit.genderForm == 'Female',
+                            onTap: () => cubit.changeGenderValue('Female'),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 14.h),
+                      ],
+                    ),
+                    SizedBox(height: 14.h),
+                  ],
                   CustomTextFormField(
+                    key: const ValueKey('gfr-age'),
                     fillColor: GfrCalculatorTheme.of(context).inputFill,
                     title: '${context.tr(AppStrings.age)} *',
-                    initialValue: cubit.ageForm,
+                    textFormFieldController: cubit.box(GfrInput.age),
+                    errorMaxLines: 4,
                     textInputType: TextInputType.number,
                     inputFormatters: gfrAgeInputFormatters,
                     validator: (value) =>
                         cubit.inputProblem(context, GfrInput.age, value),
-                    onChanged: (value) => cubit.ageForm = value,
                   ),
                 ],
               ),
@@ -482,16 +462,17 @@ class _PatientInputsSection extends StatelessWidget {
                     _CreatinineUnitSelector(cubit: cubit),
                     SizedBox(height: 10.h),
                     CustomTextFormField(
+                      key: const ValueKey('gfr-creatinine'),
                       fillColor: GfrCalculatorTheme.of(context).inputFill,
                       title: '${cubit.creatinineFieldTitle(context)} *',
-                      initialValue: cubit.creatinineForm,
+                      textFormFieldController: cubit.box(GfrInput.creatinine),
+                      errorMaxLines: 4,
                       textInputType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       inputFormatters: gfrCreatinineInputFormatters,
                       validator: (value) =>
                           cubit.inputProblem(context, GfrInput.creatinine, value),
-                      onChanged: (value) => cubit.creatinineForm = value,
                     ),
                   ],
                 ),

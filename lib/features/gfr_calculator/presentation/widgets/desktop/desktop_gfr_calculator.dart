@@ -52,60 +52,39 @@ class DesktopGfrCalculator extends StatefulWidget {
 class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
   final ValueNotifier<GfrDesktopResult?> _result = ValueNotifier(null);
   late final GfrCalculatorCubit _cubit = GfrCalculatorCubit.get(context);
-  late final _creatinine = TextEditingController(text: _cubit.creatinineForm);
-  late final _cystatin = TextEditingController(text: _cubit.cystatinForm);
-  late final _age = TextEditingController(text: _cubit.ageForm);
-  late final _height = TextEditingController(text: _cubit.heightForm);
-  late final _weight = TextEditingController(text: _cubit.weightForm);
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit.typed.addListener(_dropResult);
+  }
 
   @override
   void dispose() {
+    _cubit.typed.removeListener(_dropResult);
     _result.dispose();
-    for (final c in [_creatinine, _cystatin, _age, _height, _weight]) {
-      c.dispose();
-    }
     super.dispose();
   }
 
-  void _clear() {
-    _cubit.resetForm();
-    _cubit.heightForm = '';
-    _cubit.weightForm = '';
-    for (final c in [_creatinine, _cystatin, _age, _height, _weight]) {
-      c.clear();
-    }
-    _result.value = null;
+  /// A result belongs to the values it was worked out from.
+  void _dropResult() => _result.value = null;
+
+  Future<void> _remove(int index) async {
+    if (!await askToDeleteResult(context) || !mounted) return;
+    await removeGfrHistoryEntry(context, _cubit, index);
   }
 
   Future<void> _clearHistory() => _cubit.confirmClearAllHistory(context);
 
-  Future<void> _removeEntry(int index) async {
-    if (await askToDeleteResult(context)) {
-      await _cubit.removeHistoryEntry(index);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return GfrDesktopResultScope(
       result: _result,
-      child: Material(
-        color: t.page,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                t.primary.withValues(alpha: dark ? 0.10 : 0.05),
-                t.page,
-                t.page,
-              ],
-              stops: const [0, 0.22, 1],
-            ),
-          ),
+      // A Scaffold, so that "Undo" has a place to show.
+      child: Scaffold(
+        backgroundColor: t.page,
+        body: SizedBox.expand(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(28, 16, 28, 36),
             child: Align(
@@ -116,15 +95,29 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                   builder: (context, _) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppPageHeader(
-                        title: context.tr(AppStrings.gfrCalculator),
+                      Row(
+                        children: [
+                          // Back to the list, or to the patient's file.
+                          if (Navigator.canPop(context)) ...[
+                            AppIconButton(
+                              key: const ValueKey('gfr-back'),
+                              icon: Icons.arrow_back_rounded,
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              onPressed: () => Navigator.maybePop(context),
+                            ),
+                            const SizedBox(width: AppSpace.md),
+                          ],
+                          Expanded(
+                            child: AppPageHeader(
+                              title: context.tr(AppStrings.gfrCalculator),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        context.tr(AppStrings.clinicalTools),
-                        style: AppText.secondary.copyWith(color: t.muted),
-                      ),
-                      const SizedBox(height: AppSpace.xl),
+                      const SizedBox(height: AppSpace.lg),
+                      GfrFilledNotice(cubit: _cubit),
                       LayoutBuilder(
                         builder: (context, box) {
                           final form = _formCard(context);
@@ -152,7 +145,8 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                       const SizedBox(height: AppSpace.xl),
                       _HistoryCard(
                         history: _cubit.gfrHistory,
-                        onRemove: _removeEntry,
+                        onRemove: _remove,
+                        onUse: _cubit.useHistoryEntry,
                         onClearAll: _clearHistory,
                       ),
                     ],
@@ -179,14 +173,6 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
             padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: t.divider)),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
-                colors: [
-                  t.primarySoft.withValues(alpha: 0.55),
-                  t.surface,
-                ],
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,22 +195,12 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                     ),
                     const SizedBox(width: AppSpace.md),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr(AppStrings.patientValues),
-                            style: AppText.cardTitle.copyWith(
-                              fontSize: 17,
-                              color: t.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.tr(AppStrings.clinicalTools),
-                            style: AppText.caption.copyWith(color: t.muted),
-                          ),
-                        ],
+                      child: Text(
+                        context.tr(AppStrings.patientValues),
+                        style: AppText.cardTitle.copyWith(
+                          fontSize: 17,
+                          color: t.ink,
+                        ),
                       ),
                     ),
                   ],
@@ -237,20 +213,28 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                   onChanged: (i) =>
                       cubit.changeEquationTypeValue(_equations[i].$1),
                 ),
+                const SizedBox(height: AppSpace.sm),
+                Text(
+                  gfrEquationUse(context, cubit.equationType),
+                  key: const ValueKey('gfr-equation-use'),
+                  style: AppText.caption.copyWith(color: t.muted),
+                ),
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
-            child: Form(key: cubit.formKey, child: _fields(context)),
+            child: GfrForm(cubit: cubit, child: _fields(context)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
             child: ListenableBuilder(
               listenable: cubit.typed,
-              builder: (context, _) => NLMissingLine(
-                cubit.missingInputs(context),
-                padding: const EdgeInsets.only(bottom: 4),
+              // Its line stays when nothing is missing, or Calculate would
+              // move under the pointer.
+              builder: (context, _) => ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 24),
+                child: NLMissingLine(cubit.missingInputs(context)),
               ),
             ),
           ),
@@ -261,8 +245,9 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
                 Expanded(
                   child: AppButton.secondary(
                     label: context.tr(AppStrings.clear),
+                    icon: Icons.backspace_outlined,
                     expand: true,
-                    onPressed: _clear,
+                    onPressed: cubit.resetForm,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -293,7 +278,6 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     final cubit = _cubit;
     final isNkf = cubit.equationType == GfrCalculatorCubit.equationNkfEgfr;
     final isSobh = cubit.equationType == 'Sobh Equation';
-    final isMdrd = cubit.equationType == 'MDRD';
     final showCreatinine = !isNkf || cubit.showNkfCreatinineField;
     final showCystatin = isNkf && cubit.showNkfCystatinField;
 
@@ -316,14 +300,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
             (GfrCalculatorCubit.nkfBiomarkerBoth, AppStrings.nkfUseBoth),
           ],
           selected: cubit.nkfBiomarkerMode,
-          onChanged: (v) {
-            if (v == GfrCalculatorCubit.nkfBiomarkerCreatinine) {
-              _cystatin.clear();
-            } else if (v == GfrCalculatorCubit.nkfBiomarkerCystatin) {
-              _creatinine.clear();
-            }
-            cubit.changeNkfBiomarkerMode(v);
-          },
+          onChanged: cubit.changeNkfBiomarkerMode,
         ),
     ];
 
@@ -334,54 +311,39 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
           context,
           key: 'cystatin',
           label: context.tr(AppStrings.cystatinCMgL),
-          controller: _cystatin,
           input: GfrInput.cystatin,
-          onChanged: cubit.changeCystatinValue,
         ),
       _number(
         context,
         key: 'age',
         label: context.tr(AppStrings.age),
-        controller: _age,
         input: GfrInput.age,
         decimal: false,
         inputFormatters: gfrAgeInputFormatters,
-        onChanged: (v) => cubit.ageForm = v,
       ),
-      _choice(
-        context,
-        label: context.tr(AppStrings.gender),
-        options: const [
-          ('Male', AppStrings.male),
-          ('Female', AppStrings.female),
-        ],
-        selected: cubit.genderForm,
-        onChanged: cubit.changeGenderValue,
-      ),
-      if (isMdrd)
+      if (cubit.asksSex)
         _choice(
           context,
-          label: context.tr(AppStrings.blackRace),
-          options: const [('Yes', AppStrings.yes), ('No', AppStrings.no)],
-          selected: cubit.isBlackForm,
-          onChanged: cubit.changeBlackRaceValue,
+          label: context.tr(AppStrings.gender),
+          options: const [
+            ('Male', AppStrings.male),
+            ('Female', AppStrings.female),
+          ],
+          selected: cubit.genderForm,
+          onChanged: cubit.changeGenderValue,
         ),
       if (isSobh) ...[
         _number(
           context,
           key: 'height',
           label: context.tr(AppStrings.heightCm),
-          controller: _height,
           input: GfrInput.height,
-          onChanged: (v) => cubit.heightForm = v,
         ),
         _number(
           context,
           key: 'weight',
           label: context.tr(AppStrings.weightKg),
-          controller: _weight,
           input: GfrInput.weight,
-          onChanged: (v) => cubit.weightForm = v,
         ),
       ],
     ];
@@ -428,11 +390,9 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
             child: _input(
               context,
               key: 'creatinine',
-              controller: _creatinine,
               input: GfrInput.creatinine,
               decimal: true,
               inputFormatters: gfrCreatinineInputFormatters,
-              onChanged: (v) => cubit.creatinineForm = v,
             ),
           ),
           const SizedBox(width: AppSpace.sm),
@@ -461,9 +421,7 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
     BuildContext context, {
     required String key,
     required String label,
-    required TextEditingController controller,
     required GfrInput input,
-    required ValueChanged<String> onChanged,
     bool decimal = true,
     List<TextInputFormatter>? inputFormatters,
   }) {
@@ -473,11 +431,9 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
       child: _input(
         context,
         key: key,
-        controller: controller,
         input: input,
         decimal: decimal,
         inputFormatters: inputFormatters,
-        onChanged: onChanged,
       ),
     );
   }
@@ -485,20 +441,18 @@ class _DesktopGfrCalculatorState extends State<DesktopGfrCalculator> {
   Widget _input(
     BuildContext context, {
     required String key,
-    required TextEditingController controller,
     required GfrInput input,
     required bool decimal,
-    required ValueChanged<String> onChanged,
     List<TextInputFormatter>? inputFormatters,
   }) {
     return CustomTextFormField(
       key: ValueKey('gfr-$key'),
       title: '',
-      textFormFieldController: controller,
+      textFormFieldController: _cubit.box(input),
+      errorMaxLines: 4,
       textInputType: TextInputType.numberWithOptions(decimal: decimal),
       inputFormatters: inputFormatters ?? gfrDecimalInputFormatters,
       validator: (value) => _cubit.inputProblem(context, input, value),
-      onChanged: onChanged,
     );
   }
 
@@ -542,31 +496,26 @@ class _ResultPanel extends StatelessWidget {
       child: ValueListenableBuilder<GfrDesktopResult?>(
         valueListenable: result,
         builder: (context, value, _) {
-          final unit = context.tr(AppStrings.egfrUnitIndexed);
+          final indexed = value?.indexed ?? true;
+          final unit = gfrUnitText(context, indexed: indexed);
           final lines = <(String?, double)>[
             if (value?.singleEgfr != null) (null, value!.singleEgfr!),
             for (final l in value?.nkfResults ?? const <NkfEgfrResultLine>[])
               (context.tr(l.labelKey), l.egfr),
           ];
           final hasResult = lines.isNotEmpty;
-          final stageColor =
-              hasResult ? _stageColors[_stageIndex(lines.first.$2)] : t.primary;
+          final stageColor = hasResult && indexed
+              ? _stageColors[_stageIndex(lines.first.$2)]
+              : t.primary;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
                 padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      stageColor.withValues(alpha: dark ? 0.22 : 0.12),
-                      t.surface,
-                    ],
-                  ),
-                ),
+                color: hasResult && indexed
+                    ? stageColor.withValues(alpha: dark ? 0.14 : 0.06)
+                    : null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -582,6 +531,12 @@ class _ResultPanel extends StatelessWidget {
                     if (!hasResult)
                       _EmptyResult(muted: t.muted, inkSoft: t.inkSoft)
                     else ...[
+                      Text(
+                        value!.inputs,
+                        key: const ValueKey('gfr-result-inputs'),
+                        style: AppText.secondary.copyWith(color: t.ink),
+                      ),
+                      const SizedBox(height: AppSpace.md),
                       for (var i = 0; i < lines.length; i++) ...[
                         if (i > 0) const SizedBox(height: AppSpace.md),
                         if (lines[i].$1 != null)
@@ -595,7 +550,12 @@ class _ResultPanel extends StatelessWidget {
                               ),
                             ),
                           ),
-                        _Value(egfr: lines[i].$2, unit: unit, large: i == 0),
+                        _Value(
+                          egfr: lines[i].$2,
+                          unit: unit,
+                          large: i == 0,
+                          indexed: indexed,
+                        ),
                       ],
                     ],
                   ],
@@ -608,8 +568,10 @@ class _ResultPanel extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _StageBar(egfr: lines.first.$2),
-                      const SizedBox(height: AppSpace.md),
+                      if (indexed) ...[
+                        _StageBar(egfr: lines.first.$2),
+                        const SizedBox(height: AppSpace.md),
+                      ],
                       Text(
                         value!.equationLabel,
                         style: AppText.caption.copyWith(color: t.muted),
@@ -668,10 +630,20 @@ class _EmptyResult extends StatelessWidget {
 }
 
 class _Value extends StatelessWidget {
-  const _Value({required this.egfr, required this.unit, required this.large});
+  const _Value({
+    required this.egfr,
+    required this.unit,
+    required this.large,
+    required this.indexed,
+  });
+
+  /// Per 1.73 m²; only such a value has a GFR category.
+  final bool indexed;
 
   final double egfr;
   final String unit;
+
+  /// The leading value: large, and the only one with a category.
   final bool large;
 
   @override
@@ -679,10 +651,12 @@ class _Value extends StatelessWidget {
     final t = context.tokens;
     final stage = _stageIndex(egfr);
     final color = _stageColors[stage];
-    final textColor = gfrCkdStageColor(
-      egfr,
-      dark: Theme.of(context).brightness == Brightness.dark,
-    );
+    final textColor = !indexed || !large
+        ? t.ink
+        : gfrCkdStageColor(
+            egfr,
+            dark: Theme.of(context).brightness == Brightness.dark,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -690,7 +664,7 @@ class _Value extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(
-                text: egfr.toStringAsFixed(1),
+                text: gfrNumberText(egfr, indexed: indexed),
                 style: TextStyle(
                   fontSize: large ? 48 : 28,
                   fontWeight: FontWeight.w800,
@@ -709,8 +683,8 @@ class _Value extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        Wrap(
+        if (indexed && large) const SizedBox(height: 10),
+        if (indexed && large) Wrap(
           spacing: AppSpace.sm,
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -806,16 +780,19 @@ class _StageBar extends StatelessWidget {
   }
 }
 
-/// Saved calculations, newest first, with delete and Clear all.
+/// Saved calculations, newest first, with delete and Clear all. A line fills
+/// the form again.
 class _HistoryCard extends StatelessWidget {
   const _HistoryCard({
     required this.history,
     required this.onRemove,
+    required this.onUse,
     required this.onClearAll,
   });
 
   final List<GFRCalculatorHistoryModelResponse> history;
   final Future<void> Function(int index) onRemove;
+  final void Function(GFRCalculatorHistoryModelResponse entry) onUse;
   final VoidCallback onClearAll;
 
   String _time(BuildContext context, String? raw) {
@@ -850,7 +827,7 @@ class _HistoryCard extends StatelessWidget {
       if ((e.height ?? '').isNotEmpty) '${e.height} cm',
       if ((e.weight ?? '').isNotEmpty) '${e.weight} kg',
       '${context.tr(AppStrings.age)} ${e.age ?? '—'}',
-      context.tr(e.gender ?? '—'),
+      if ((e.gender ?? '').isNotEmpty) context.tr(e.gender!),
     ].join(' · ');
   }
 
@@ -910,6 +887,7 @@ class _HistoryCard extends StatelessWidget {
                   AppButton.secondary(
                     key: const ValueKey('gfr-clear-history'),
                     label: context.tr(AppStrings.gfrClearAllHistory),
+                    icon: Icons.delete_sweep_outlined,
                     size: AppButtonSize.small,
                     onPressed: onClearAll,
                   ),
@@ -935,8 +913,9 @@ class _HistoryCard extends StatelessWidget {
                 AppTableColumn(context.tr(AppStrings.inputsLabel), flex: 3),
                 AppTableColumn(context.tr(AppStrings.egfrLabel), width: 110),
                 AppTableColumn(context.tr(AppStrings.stageLabel), width: 70),
-                const AppTableColumn('', width: 40),
+                const AppTableColumn('', width: 96),
               ],
+              onRowTap: (row) => onUse(history[history.length - 1 - row]),
               rows: [
                 for (var i = history.length - 1; i >= 0; i--)
                   _row(context, history[i], i),
@@ -954,6 +933,7 @@ class _HistoryCard extends StatelessWidget {
   ) {
     final t = context.tokens;
     final values = _values(e);
+    final indexed = gfrIsIndexed(e.equationType);
     final first = values.isEmpty ? null : values.first;
     return [
       Text(_time(context, e.date)),
@@ -965,10 +945,14 @@ class _HistoryCard extends StatelessWidget {
       Text(
         values.isEmpty
             ? '—'
-            : values.map((v) => v.toStringAsFixed(1)).join(' / '),
+            : values
+                  .map((v) => gfrNumberText(v, indexed: indexed))
+                  .join(' / '),
         style: AppText.secondary.copyWith(
           color: first == null
               ? t.muted
+              : !indexed
+              ? t.ink
               : gfrCkdStageColor(
                   first,
                   dark: Theme.of(context).brightness == Brightness.dark,
@@ -976,11 +960,24 @@ class _HistoryCard extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-      Text(first == null ? '—' : gfrCkdStageLabel(first)),
-      AppIconButton(
-        icon: Icons.close_rounded,
-        tooltip: context.tr(AppStrings.delete),
-        onPressed: () => onRemove(index),
+      Text(
+        first == null || !indexed ? '—' : gfrCkdStageLabel(first),
+      ),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIconButton(
+            icon: Icons.replay_rounded,
+            tooltip: context.tr('Use these values again'),
+            onPressed: () => onUse(e),
+          ),
+          const SizedBox(width: AppSpace.sm),
+          AppIconButton(
+            icon: Icons.delete_outline_rounded,
+            tooltip: context.tr(AppStrings.delete),
+            onPressed: () => onRemove(index),
+          ),
+        ],
       ),
     ];
   }

@@ -1,5 +1,6 @@
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
 
 class AppRoutesArgs {
   static Map<String, dynamic> patientSectionsRouteArguments({
@@ -257,9 +258,11 @@ class AppRoutesArgs {
 
   static Map<String, dynamic> gfrCalculatorRouteArgs({
     required HomeModelResponse homeDataModel,
+    GfrStart? start,
   }) {
     return {
       'homeDataModel': homeDataModel,
+      'start': start,
     };
   }
 

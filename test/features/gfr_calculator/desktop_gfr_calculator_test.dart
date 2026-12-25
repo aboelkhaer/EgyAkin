@@ -44,20 +44,25 @@ void main() {
     expect(find.text(AppStrings.gfrResultPlaceholder), findsOneWidget);
     expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
 
-    // MDRD shows the black race choice; Sobh shows height and weight.
+    // Sobh asks for height and weight and not for the sex.
     await tester.tap(find.text('MDRD (2006)'));
     await tester.pump();
-    expect(find.textContaining(AppStrings.blackRace, findRichText: true), findsOneWidget);
+    expect(find.byKey(const ValueKey('gfr-equation-use')), findsOneWidget);
+    expect(find.text('Older formula, for comparison'), findsOneWidget);
+    expect(find.text(AppStrings.male), findsOneWidget);
     expect(find.byKey(const ValueKey('gfr-height')), findsNothing);
     await tester.tap(find.text('Sobh'));
     await tester.pump();
     expect(find.byKey(const ValueKey('gfr-height')), findsOneWidget);
-    expect(find.textContaining(AppStrings.blackRace, findRichText: true), findsNothing);
+    expect(find.text(AppStrings.male), findsNothing);
 
     // Back to MDRD and calculate.
     await tester.tap(find.text('MDRD (2006)'));
     await tester.pump();
     await tester.enterText(find.byKey(const ValueKey('gfr-creatinine')), '1.9');
+    await tester.pump();
+    expect(find.text('Still needed: Age, Gender'), findsOneWidget);
+    await tester.tap(find.text(AppStrings.male));
     await tester.pump();
     expect(find.text('Still needed: Age'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('gfr-age')), '54');
@@ -85,5 +90,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(cubit.gfrHistory, isEmpty);
     expect(find.text(AppStrings.gfrNoHistoryYet), findsOneWidget);
+
+    // Undo puts it back.
+    await tester.tap(find.text(AppStrings.undo));
+    await tester.pumpAndSettle();
+    expect(cubit.gfrHistory, hasLength(1));
   }, variant: _widths);
 }

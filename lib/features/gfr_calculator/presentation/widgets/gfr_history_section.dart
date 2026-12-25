@@ -6,6 +6,7 @@ import 'package:egy_akin/features/gfr_calculator/presentation/cubit/gfr_calculat
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_equation_formulas.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_history_result_codec.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_theme.dart';
+import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_calculator_ui.dart';
 import 'package:egy_akin/features/gfr_calculator/presentation/widgets/gfr_result_dialog.dart';
 import 'package:intl/intl.dart';
 
@@ -42,7 +43,11 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
     if (_isAnimatingRemoval || _isClearing) return;
     if (widget.history.length <= _entries.length) return;
 
-    if (oldHistory.isEmpty && widget.history.isNotEmpty) {
+    // The first ones, or a line put back in the middle: a new list.
+    final added = widget.history.length - _entries.length;
+    final atTheEnd = added > 0 &&
+        listEquals(widget.history.sublist(0, _entries.length), _entries);
+    if (oldHistory.isEmpty || !atTheEnd) {
       setState(() {
         _entries = List<GFRCalculatorHistoryModelResponse>.from(widget.history);
         _listKey = GlobalKey<AnimatedListState>();
@@ -89,7 +94,11 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
       return;
     }
 
-    await GfrCalculatorCubit.get(context).removeHistoryEntry(dataIndex);
+    await removeGfrHistoryEntry(
+      context,
+      GfrCalculatorCubit.get(context),
+      dataIndex,
+    );
     if (mounted) _isAnimatingRemoval = false;
     if (mounted && _entries.isEmpty) {
       setState(() {});
@@ -185,6 +194,9 @@ class _GfrHistorySectionState extends State<GfrHistorySection> {
         isToday: dateDisplay.isToday,
         equationName: _equationDisplayName(context, entry.equationType),
         onRemove: showRemove ? () => _removeEntryAnimated(dataIndex) : null,
+        onUse: showRemove
+            ? () => GfrCalculatorCubit.get(context).useHistoryEntry(entry)
+            : null,
       ),
       animation,
     );
@@ -384,6 +396,9 @@ class _HistoryEntryCard extends StatelessWidget {
   final String equationName;
   final VoidCallback? onRemove;
 
+  /// Fills the form with this line's values.
+  final VoidCallback? onUse;
+
   const _HistoryEntryCard({
     required this.entry,
     required this.theme,
@@ -391,6 +406,7 @@ class _HistoryEntryCard extends StatelessWidget {
     required this.isToday,
     required this.equationName,
     this.onRemove,
+    this.onUse,
   });
 
   @override
@@ -488,14 +504,14 @@ class _HistoryEntryCard extends StatelessWidget {
                 IconButton(
                   onPressed: onRemove,
                   icon: Icon(
-                    Icons.close,
+                    Icons.delete_outline_rounded,
                     size: 18.sp,
                     color: theme.subtitle,
                   ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
+                    minWidth: 40,
+                    minHeight: 40,
                   ),
                   tooltip: context.tr(AppStrings.delete),
                 ),
@@ -505,10 +521,20 @@ class _HistoryEntryCard extends StatelessWidget {
           _HistoryMetaChip(
             icon: Icons.person_outline,
             text:
-                '${entry.gender ?? '—'} • ${context.tr(AppStrings.age)} ${entry.age ?? '—'}',
+                '${(entry.gender ?? '').isEmpty ? '' : '${context.tr(entry.gender!)} • '}${context.tr(AppStrings.age)} ${entry.age ?? '—'}',
             theme: theme,
           ),
           SizedBox(height: 4.h),
+          if (_hasBiomarkerValue(entry.height) ||
+              _hasBiomarkerValue(entry.weight))
+            _HistoryMetaChip(
+              icon: Icons.height_rounded,
+              text: [
+                if (_hasBiomarkerValue(entry.height)) '${entry.height} cm',
+                if (_hasBiomarkerValue(entry.weight)) '${entry.weight} kg',
+              ].join(' • '),
+              theme: theme,
+            ),
           if (_hasBiomarkerValue(entry.creatinine)) ...[
             SizedBox(height: 4.h),
             _HistoryMetaChip(
@@ -540,10 +566,21 @@ class _HistoryEntryCard extends StatelessWidget {
               child: _HistoryResultColumn(
                 resultText: resultText,
                 primaryEgfr: primaryEgfr,
+                indexed: gfrIsIndexed(entry.equationType),
                 theme: theme,
               ),
             ),
           ],
+          if (onUse != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('gfr-history-use'),
+                onPressed: onUse,
+                icon: const Icon(Icons.replay_rounded, size: 18),
+                label: Text(context.tr('Use these values again')),
+              ),
+            ),
         ],
       ),
     );
@@ -571,6 +608,7 @@ class _HistoryNkfResultsBlock extends StatelessWidget {
             label: context.tr(lines[i].labelKey),
             egfr: lines[i].egfr,
             unit: unit,
+            leads: i == 0,
             theme: theme,
           ),
         ],
@@ -583,9 +621,13 @@ class _HistoryNkfResultRow extends StatelessWidget {
   final String label;
   final double egfr;
   final String unit;
+
+  /// Only the leading value gives the category.
+  final bool leads;
   final GfrCalculatorTheme theme;
 
   const _HistoryNkfResultRow({
+    required this.leads,
     required this.label,
     required this.egfr,
     required this.unit,
@@ -623,7 +665,7 @@ class _HistoryNkfResultRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                egfr.toStringAsFixed(1),
+                gfrNumberText(egfr),
                 style: TextStyle(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w800,
@@ -637,8 +679,8 @@ class _HistoryNkfResultRow extends StatelessWidget {
                   color: theme.subtitle,
                 ),
               ),
-              SizedBox(height: 2.h),
-              Text(
+              if (leads) SizedBox(height: 2.h),
+              if (leads) Text(
                 gfrCategoryText(context, egfr),
                 style: TextStyle(
                   fontSize: 10.sp,
@@ -657,9 +699,11 @@ class _HistoryNkfResultRow extends StatelessWidget {
 class _HistoryResultColumn extends StatelessWidget {
   final String resultText;
   final double? primaryEgfr;
+  final bool indexed;
   final GfrCalculatorTheme theme;
 
   const _HistoryResultColumn({
+    required this.indexed,
     required this.resultText,
     required this.primaryEgfr,
     required this.theme,
@@ -667,7 +711,7 @@ class _HistoryResultColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = context.tr(AppStrings.egfrUnitIndexed);
+    final unit = gfrUnitText(context, indexed: indexed);
     final values = resultText.contains('/')
         ? resultText.split('/').map((s) => s.trim()).toList()
         : [resultText];
@@ -703,14 +747,14 @@ class _HistoryResultColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          resultText,
+          primaryEgfr == null ? resultText : gfrNumberText(primaryEgfr!, indexed: indexed),
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w800,
             color: AppColors.brand(context),
           ),
         ),
-        if (primaryEgfr != null) ...[
+        if (primaryEgfr != null && indexed) ...[
           SizedBox(height: 2.h),
           Text(
             gfrCategoryText(context, primaryEgfr!),
