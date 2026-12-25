@@ -1,4 +1,5 @@
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class ImagesInSinglePost extends StatefulWidget {
@@ -83,7 +84,7 @@ class _ImagesInSinglePostState extends State<ImagesInSinglePost>
                           );
                         },
                         child: ColoredBox(
-                          color: Colors.black,
+                          color: context.tokens.surfaceMuted,
                           child: CustomCachedNetworkImage(
                             imageUrl: imageUrl,
                             width: width,

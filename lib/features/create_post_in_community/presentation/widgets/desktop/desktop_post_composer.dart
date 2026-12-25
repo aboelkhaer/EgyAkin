@@ -3,6 +3,7 @@ import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_fields.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_list.dart';
 import 'package:egy_akin/features/v4_mentions/presentation/mention_picker.dart';
@@ -44,8 +45,6 @@ class DesktopPostComposer extends StatefulWidget {
   final VoidCallback onDeletePoll;
   final VoidCallback onSubmit;
   final VoidCallback onCancel;
-
-  static const int maxLength = 3000;
 
   @override
   State<DesktopPostComposer> createState() => _DesktopPostComposerState();
@@ -114,7 +113,12 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
                   child: MentionKeys(
                     picker: _picker,
-                    child: _textField(context),
+                    child: SendWithKeys(
+                      onSend: publishing || !_ready(cubit)
+                          ? null
+                          : widget.onSubmit,
+                      child: _textField(context),
+                    ),
                   ),
                 ),
                 if (_picker case final picker?)
@@ -157,6 +161,10 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
     );
   }
 
+  bool _ready(CreatePostInCommunityCubit cubit) =>
+      cubit.hasSomethingToPost(widget.poll) &&
+      _text.text.length <= PostLimits.letters;
+
   Widget _textField(BuildContext context) {
     final t = context.tokens;
     return ValueListenableBuilder<TextDirection>(
@@ -167,7 +175,6 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
         autofocus: true,
         minLines: 6,
         maxLines: null,
-        maxLength: DesktopPostComposer.maxLength,
         textDirection: direction,
         keyboardType: TextInputType.multiline,
         style: AppText.body.copyWith(fontSize: 17, height: 1.6, color: t.ink),
@@ -184,7 +191,6 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
           filled: false,
           isDense: true,
           contentPadding: EdgeInsets.zero,
-          counterText: '',
         ),
         onChanged: _changed,
       ),
@@ -208,7 +214,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
       children: [
         Wrap(
           children: [
-            if (!hasPoll && !widget.textOnly) ...[
+            if (!widget.textOnly && !widget.isPublishedPoll) ...[
               AppButton(
                 key: const ValueKey('composer-gallery'),
                 label: context.tr(AppStrings.gallery),
@@ -216,26 +222,39 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.small,
                 isLoading: picking,
-                onPressed: () => cubit.pickImageAndShowIt(false, context),
+                onPressed: hasPoll
+                    ? null
+                    : () => cubit.pickImageAndShowIt(false, context),
               ),
               AppButton(
                 label: context.tr(AppStrings.camera),
                 icon: Icons.photo_camera_outlined,
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.small,
-                onPressed: picking
+                onPressed: picking || hasPoll
                     ? null
                     : () => cubit.pickImageAndShowIt(true, context),
               ),
             ],
-            if (!hasImages && !widget.textOnly && !widget.isPublishedPoll)
+            if (!widget.textOnly && !widget.isPublishedPoll)
               AppButton(
                 key: const ValueKey('composer-poll'),
                 label: context.tr(AppStrings.poll),
                 icon: Icons.how_to_vote_outlined,
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.small,
-                onPressed: picking ? null : widget.onCreatePoll,
+                onPressed: picking || hasImages ? null : widget.onCreatePoll,
+              ),
+            if (!widget.textOnly &&
+                !widget.isPublishedPoll &&
+                (hasImages || hasPoll))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Text(
+                  context.tr('A post has photos or a poll, not both.'),
+                  key: const ValueKey('photos-or-poll'),
+                  style: AppText.secondary.copyWith(color: t.muted),
+                ),
               ),
           ],
         ),
@@ -246,10 +265,18 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
           children: [
             ListenableBuilder(
               listenable: _text,
-              builder: (_, __) => Text(
-                '${_text.text.length} / ${DesktopPostComposer.maxLength}',
-                style: AppText.secondary.copyWith(color: t.muted),
-              ),
+              builder: (_, __) {
+                final length = _text.text.length;
+                final tooLong = PostLimits.tooLong(length);
+                return Text(
+                  '${tooLong == null ? '' : '$tooLong · '}'
+                  '$length / ${PostLimits.letters}',
+                  key: const ValueKey('composer-length'),
+                  style: AppText.secondary.copyWith(
+                    color: tooLong == null ? t.muted : t.danger,
+                  ),
+                );
+              },
             ),
             if (!publishing && !cubit.hasSomethingToPost(widget.poll))
               NLMissingLine([
@@ -263,6 +290,7 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
               ]),
             AppButton.secondary(
               label: context.tr(AppStrings.cancel),
+              icon: Icons.close_rounded,
               onPressed: widget.onCancel,
             ),
             AppButton(
@@ -274,8 +302,9 @@ class _DesktopPostComposerState extends State<DesktopPostComposer> {
                           : AppStrings.publishingEllipsis)
                     : (widget.isEdit ? AppStrings.save : AppStrings.addPost),
               ),
+              icon: widget.isEdit ? Icons.check_rounded : Icons.send_rounded,
               isLoading: publishing,
-              onPressed: picking || !cubit.hasSomethingToPost(widget.poll)
+              onPressed: picking || !_ready(cubit)
                   ? null
                   : widget.onSubmit,
             ),
@@ -324,10 +353,7 @@ class _Author extends StatelessWidget {
                       ),
                     ),
                     if (doctorIsVerified(doctor))
-                      AppStatusPill(
-                        label: context.tr(AppStrings.verified),
-                        tone: AppStatusTone.success,
-                      ),
+                      const VerificationIcon(),
                   ],
                 ),
                 Text(
@@ -525,6 +551,7 @@ class _PollPreview extends StatelessWidget {
               else ...[
                 AppButton(
                   label: context.tr(AppStrings.edit),
+                  icon: Icons.edit_outlined,
                   variant: AppButtonVariant.text,
                   size: AppButtonSize.small,
                   onPressed: onEdit,
@@ -532,6 +559,7 @@ class _PollPreview extends StatelessWidget {
                 const SizedBox(width: AppSpace.sm),
                 AppButton(
                   label: context.tr(AppStrings.delete),
+                  icon: Icons.delete_outline,
                   variant: AppButtonVariant.danger,
                   size: AppButtonSize.small,
                   onPressed: onDelete,

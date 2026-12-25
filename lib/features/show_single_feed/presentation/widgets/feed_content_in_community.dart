@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/community/presentation/widgets/share_button.dart';
+import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/features/community/presentation/widgets/post_like_action.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/images_in_single_post.dart';
 import 'package:egy_akin/features/v4_cases/presentation/widgets/case_post_extras.dart';
@@ -151,63 +152,17 @@ class FeedContentInCommunity extends StatelessWidget {
                         postId: feedResponse.id.toString(),
                         onToggleLike: () => cubit.addOrRemoveLike(),
                       ),
-                      SizedBox(width: 14.w),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.mode_comment_outlined,
-                            color: Colors.grey.shade400,
-                            size: 20.sp,
-                          ),
-                          SizedBox(width: 5.w),
-                          Text(
-                            commentsCount?.toString() ?? '0',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              height: 1.1,
-                              color: Colors.grey.shade400,
-                            ),
-                          ),
-                        ],
+                      SizedBox(width: 4.w),
+                      PostCommentAction(
+                        count: int.tryParse('${commentsCount ?? 0}') ?? 0,
+                        onTap: cubit.commentFocusNode.requestFocus,
                       ),
-                      SizedBox(width: 14.w),
+                      SizedBox(width: 6.w),
                       ShareButton(feed: feedResponse),
                       const Spacer(),
-                      Semantics(
-                        button: true,
-                        label: context.tr('Save post'),
-                        child: InkWell(
+                      PostSaveAction(
+                        isSaved: feedResponse.isSaved == true,
                         onTap: () => cubit.addOrRemoveSave(),
-                        borderRadius: BorderRadius.circular(10.r),
-                        highlightColor: Colors.transparent,
-                        splashColor: Colors.transparent,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          width: 34.r,
-                          height: 34.r,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: feedResponse.isSaved == true
-                                ? (isDarkMode
-                                    ? const Color(0xFF3D2E0A)
-                                    : const Color(0xFFFEF3C7))
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Icon(
-                            feedResponse.isSaved == true
-                                ? Icons.bookmark
-                                : Icons.bookmark_outline,
-                            size: 20.sp,
-                            color: feedResponse.isSaved == true
-                                ? (isDarkMode
-                                    ? const Color(0xFFC96A12)
-                                    : const Color(0xFFC96A12))
-                                : Colors.grey.shade400,
-                          ),
-                        ),
-                      ),
                       ),
                     ],
                   );

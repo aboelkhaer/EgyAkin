@@ -229,6 +229,7 @@ class DesktopCommunitySideColumn extends StatefulWidget {
     required this.onOpenGroup,
     required this.onBrowseGroups,
     required this.onOpenSaved,
+    this.showTrending = true,
   });
 
   final MyGroupsInCommunityCubit myGroups;
@@ -237,6 +238,9 @@ class DesktopCommunitySideColumn extends StatefulWidget {
   final ValueChanged<GroupModel> onOpenGroup;
   final VoidCallback onBrowseGroups;
   final VoidCallback onOpenSaved;
+
+  /// Off beside the Trending page, which shows the same list whole.
+  final bool showTrending;
 
   @override
   State<DesktopCommunitySideColumn> createState() =>
@@ -283,6 +287,7 @@ class _DesktopCommunitySideColumnState
     return ListView(
       padding: EdgeInsets.zero,
       children: [
+        if (widget.showTrending) ...[
         AppSectionCard(
           title: context.tr(AppStrings.trending),
           child: BlocBuilder<TrendingCubit, TrendingState>(
@@ -326,6 +331,7 @@ class _DesktopCommunitySideColumnState
           ),
         ),
         const SizedBox(height: AppSpace.lg),
+        ],
         AppSectionCard(
           title: context.tr(AppStrings.yourGroups),
           actionLabel: context.tr(AppStrings.browse),

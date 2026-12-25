@@ -8,8 +8,17 @@ import 'package:egy_akin/app/utilities/local_files.dart';
 
 /// What the server takes with one post, checked before anything is sent.
 abstract final class PostLimits {
+  static const int letters = 3000;
   static const int pictures = 10;
   static const int pictureMegabytes = 20;
+
+  /// What to do with a text over the limit, null when it fits. The text is
+  /// never cut by itself.
+  static String? tooLong(int length) => length <= letters
+      ? null
+      : LocalizationService.instance
+            .translate('Too long: take out {count} letters')
+            .replaceAll('{count}', '${length - letters}');
 
   static String tooManyPictures() => LocalizationService.instance
       .translate(AppStrings.postTakesTenPictures)

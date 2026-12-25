@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../../../exports.dart';
@@ -74,12 +75,16 @@ class _ImagesInPostCardState extends State<ImagesInPostCard> {
                               final w = constraints.maxWidth.isFinite
                                   ? constraints.maxWidth
                                   : MediaQuery.sizeOf(context).width;
-                              return CustomCachedNetworkImage(
-                                imageUrl: imageUrl,
-                                width: w,
-                                height: 180.h,
-                                fit: BoxFit.cover,
-                                showLoaderPlaceholder: false,
+                              // The whole picture: an ECG must not be cut.
+                              return ColoredBox(
+                                color: context.tokens.surfaceMuted,
+                                child: CustomCachedNetworkImage(
+                                  imageUrl: imageUrl,
+                                  width: w,
+                                  height: 180.h,
+                                  fit: BoxFit.contain,
+                                  showLoaderPlaceholder: false,
+                                ),
                               );
                             },
                           );

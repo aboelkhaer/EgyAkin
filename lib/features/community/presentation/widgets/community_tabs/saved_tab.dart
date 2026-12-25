@@ -1,11 +1,13 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
+import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
+
 import '../../../../../exports.dart';
 import '../../../../saved_posts/presentation/cubit/saved_posts_state.dart';
 
-/// Desktop Community "Saved" tab: same shell as Feeds / Trending / Groups.
-class DesktopSavedPanel extends StatefulWidget {
-  const DesktopSavedPanel({
+/// The Community "Saved" tab, on the phone and on the desktop.
+class SavedTab extends StatefulWidget {
+  const SavedTab({
     super.key,
     required this.homeDataModel,
     required this.currentDoctorModel,
@@ -15,10 +17,10 @@ class DesktopSavedPanel extends StatefulWidget {
   final DoctorModel currentDoctorModel;
 
   @override
-  State<DesktopSavedPanel> createState() => _DesktopSavedPanelState();
+  State<SavedTab> createState() => _SavedTabState();
 }
 
-class _DesktopSavedPanelState extends State<DesktopSavedPanel> {
+class _SavedTabState extends State<SavedTab> {
   late final SavedPostsCubit _cubit = resolveSavedPostsCubit();
   late final String _doctorId = widget.currentDoctorModel.id.toString();
 
@@ -45,6 +47,8 @@ class _DesktopSavedPanelState extends State<DesktopSavedPanel> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final top = CommunityChromeScope.of(context);
+    final phone = !context.isDesktopLayout;
     return ColoredBox(
       color: t.page,
       child: BlocBuilder<SavedPostsCubit, SavedPostsState>(
@@ -66,12 +70,15 @@ class _DesktopSavedPanelState extends State<DesktopSavedPanel> {
 
           return RefreshIndicator(
             color: t.primary,
+            edgeOffset: top,
             onRefresh: () => _cubit.getSavedPosts(_doctorId),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
-              padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
+              padding: phone
+                  ? EdgeInsets.fromLTRB(14.w, top + 10, 14.w, 100)
+                  : const EdgeInsets.fromLTRB(0, 4, 0, 32),
               children: [
                 Text(
                   context.tr(AppStrings.savedPosts),

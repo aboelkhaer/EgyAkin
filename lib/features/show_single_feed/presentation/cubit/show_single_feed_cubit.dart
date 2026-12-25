@@ -40,6 +40,12 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
 
   CommentModelInCommunity? commentToReply;
+
+  /// The reply being answered; the answer goes under the same comment.
+  CommentModelInCommunity? replyToAnswer;
+
+  /// Set by the comment box: writes a doctor's name in it as a mention.
+  void Function(int doctorId, String name)? writeName;
   /// Extra top inset while replying so early comments can sit above the keyboard.
   double replyAnchorTopPadding = 0;
   /// Items playing exit animation before being removed from the list.
@@ -158,6 +164,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
 
   void clearReplyTarget({bool refresh = true}) {
     commentToReply = null;
+    replyToAnswer = null;
     replyAnchorTopPadding = 0;
     if (refresh) refreshScreen();
   }
@@ -228,9 +235,55 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     refreshScreen();
   }
 
+  /// Puts [saved] in place of the comment or reply it corrects.
+  void showEdited(CommentModelInCommunity saved) {
+    CommentModelInCommunity withNewText(CommentModelInCommunity old) =>
+        old.copyWith(
+          comment: saved.comment ?? old.comment,
+          mentions: saved.mentions,
+          editedAt: saved.editedAt ?? DateTime.now().toIso8601String(),
+        );
+    emit(
+      state.maybeMap(
+        orElse: () => state,
+        loaded: (value) => value.copyWith(
+          changeCounter: value.changeCounter + 1,
+          message: '',
+          commentsResponse: value.commentsResponse.copyWith(
+            data: value.commentsResponse.data?.copyWith(
+              data: [
+                for (final comment
+                    in value.commentsResponse.data?.data ??
+                        const <CommentModelInCommunity>[])
+                  if (comment.id == saved.id)
+                    withNewText(comment)
+                  else
+                    comment.copyWith(
+                      replies: [
+                        for (final reply
+                            in comment.replies ??
+                                const <CommentModelInCommunity>[])
+                          reply.id == saved.id ? withNewText(reply) : reply,
+                      ],
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Focus the composer and scroll the target comment just above it.
-  Future<void> beginReplyTo(CommentModelInCommunity comment) async {
+  /// [answering] is the reply under [comment] that is answered: its doctor is
+  /// named, so the answer says whom it is for.
+  Future<void> beginReplyTo(
+    CommentModelInCommunity comment, {
+    CommentModelInCommunity? answering,
+    int? myId,
+  }) async {
     commentToReply = comment;
+    replyToAnswer = answering;
     replyAnchorTopPadding = 0;
     refreshScreen();
 
@@ -238,6 +291,10 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
     if (isClosed) return;
 
     commentFocusNode.requestFocus();
+    final named = answering?.doctor;
+    if (named?.id != null && named!.id != myId) {
+      writeName?.call(named.id!, doctorDisplayName(named));
+    }
 
     // Wait until keyboard + reply chip are ready, then scroll once.
     await _waitForKeyboard(keyForComment(comment.id.toString()));
@@ -1613,6 +1670,7 @@ class ShowSingleFeedCubit extends SafeCubit<ShowSingleFeedState>
         );
 
         commentToReply = null;
+        replyToAnswer = null;
 
         emit(
           ShowSingleFeedState.loaded(

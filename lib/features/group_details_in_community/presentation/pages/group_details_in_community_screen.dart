@@ -745,6 +745,8 @@ class _GroupDetailsInCommunityScreenState
 
   Widget _emptyPosts(bool isDark, GroupModel group) {
     final open = _isPublic(group) || _canPost(group);
+    final invited = group.userStatus == GroupInviteStatus.invited.name;
+    final asked = group.userStatus == GroupInviteStatus.pending.name;
     return DashboardEmptyState(
       isDark: isDark,
       icon: Icons.auto_stories_outlined,
@@ -756,16 +758,12 @@ class _GroupDetailsInCommunityScreenState
           : context.tr(
               open
                   ? 'Join the group to write in it.'
-                  : AppStrings.joinGroupToReadMemberPosts,
+                  : invited
+                  ? 'Accept the invitation above to read the posts.'
+                  : asked
+                  ? 'You asked to join. The posts open when the owner accepts.'
+                  : 'Ask to join, and wait for the owner to accept.',
             ),
-      hint: _canPost(group)
-          ? context.tr(AppStrings.tapNewPostAbove)
-          : context.tr(open ? AppStrings.join : 'Ask to join, and wait for the owner to accept.'),
-      hintIcon: _canPost(group)
-          ? Icons.edit_outlined
-          : open
-          ? Icons.group_add_outlined
-          : Icons.lock_outline_rounded,
     );
   }
 

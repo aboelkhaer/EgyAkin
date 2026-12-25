@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/functions/chat_text_direction.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/comment_exit_animator.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_comment_dialog.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/edit_comment_sheet.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/reply_widget_in_community.dart';
 
 import '../../../../exports.dart';
@@ -115,6 +116,11 @@ class CommentWidgetInCommunity extends StatelessWidget {
 
     if (!context.mounted) return;
     await cubit.beginReplyTo(commentModel);
+  }
+
+  Future<void> _onEdit(BuildContext context, ShowSingleFeedCubit cubit) async {
+    final saved = await showEditCommentSheet(context, commentModel);
+    if (saved != null && !cubit.isClosed) cubit.showEdited(saved);
   }
 
   Future<void> _onDelete(
@@ -327,7 +333,12 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                               color: HomeDashboardColors
                                                   .subtitle(isDark),
                                             ),
+                                            tooltip: context.tr('More'),
                                             onSelected: (value) {
+                                              if (value == 'Edit') {
+                                                _onEdit(context, cubit);
+                                                return;
+                                              }
                                               if (value == 'Delete') {
                                                 _onDelete(context, cubit);
                                               } else {
@@ -339,6 +350,21 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                               }
                                             },
                                             itemBuilder: (context) => [
+                                              if (_isOwnAuthor())
+                                                PopupMenuItem(
+                                                  value: 'Edit',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons.edit_outlined,
+                                                        size: 18.sp,
+                                                        color: HomeDashboardColors.title(isDark),
+                                                      ),
+                                                      SizedBox(width: 8.w),
+                                                      Text(context.tr(AppStrings.edit)),
+                                                    ],
+                                                  ),
+                                                ),
                                               if (_canDelete())
                                                 PopupMenuItem(
                                                   value: 'Delete',
@@ -488,12 +514,16 @@ class CommentWidgetInCommunity extends StatelessWidget {
                                         ],
                                         const Spacer(),
                                         Text(
-                                          TimeAgoService.instance
-                                              .formatTimeAgoFromString(
-                                            commentModel.createdAt
-                                                .toString(),
-                                            context,
-                                          ),
+                                          [
+                                            TimeAgoService.instance
+                                                .formatTimeAgoFromString(
+                                              commentModel.createdAt
+                                                  .toString(),
+                                              context,
+                                            ),
+                                            if (commentModel.editedAt != null)
+                                              context.tr('Edited'),
+                                          ].join(' · '),
                                           style: TextStyle(
                                             fontSize: 10.sp,
                                             fontWeight: FontWeight.w500,

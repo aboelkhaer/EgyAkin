@@ -552,7 +552,7 @@ class _ResultsFeed extends StatelessWidget {
                   if (highlightWord != null && highlightWord!.isNotEmpty)
                     AppStatusPill(
                       label: '“$highlightWord”',
-                      tone: AppStatusTone.info,
+                      tone: AppStatusTone.primary,
                     ),
                 ],
               ),

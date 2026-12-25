@@ -7,6 +7,7 @@ import 'package:egy_akin/features/chat/data/services/chat_block_service.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/delete_feed_post_dialog.dart';
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/post_not_available.dart';
 import 'package:egy_akin/features/show_single_feed/presentation/widgets/desktop/desktop_single_post.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 
@@ -290,10 +291,8 @@ class _ShowSingleFeedScreenState extends State<ShowSingleFeedScreen> {
           child: state.maybeWhen(
             orElse: () => const Center(child: CircularProgressIndicator()),
             error: (_) => Center(
-              child: AppEmptyState(
-                message: context.tr(AppStrings.thisContentIsNoLongerAvailable),
-                actionLabel: context.tr(AppStrings.back),
-                onAction: () => Navigator.of(context).maybePop(),
+              child: PostNotAvailable(
+                onBack: () => backToCommunity(context),
               ),
             ),
           ),
@@ -420,37 +419,7 @@ class _UnavailableBody extends StatelessWidget {
         ),
         Expanded(
           child: Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 32.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 64.r,
-                    height: 64.r,
-                    decoration: BoxDecoration(
-                      color: HomeDashboardColors.surfaceBg(isDark),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.hide_source_rounded,
-                      size: 28.sp,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    context.tr(AppStrings.thisContentIsNoLongerAvailable),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: PostNotAvailable(onBack: () => backToCommunity(context)),
           ),
         ),
       ],

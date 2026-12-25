@@ -33,11 +33,7 @@ class AppDoctorName extends StatelessWidget {
           ),
         ),
         if (doctorIsVerified(doctor)) ...[
-          const SizedBox(width: AppSpace.sm),
-          AppStatusPill(
-            label: context.tr(AppStrings.verified),
-            tone: AppStatusTone.success,
-          ),
+          const VerificationIcon(),
         ],
       ],
     );

@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
 import 'package:egy_akin/features/community/presentation/poll_rules.dart';
+import 'package:egy_akin/features/create_post_in_community/presentation/post_limits.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/cubit/create_post_in_community_state.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/pages/create_poll_screen.dart';
 import 'package:egy_akin/features/create_post_in_community/presentation/widgets/build_setting_item.dart';
@@ -493,7 +494,7 @@ class _CreatePostInCommunityScreenState
                                       return _CharacterMeter(
                                         palette: palette,
                                         length: length,
-                                        max: 3000,
+                                        max: PostLimits.letters,
                                       );
                                     },
                                   ),
@@ -1417,12 +1418,10 @@ class _WritingSheetState extends State<_WritingSheet> {
                                           disabledBorder: InputBorder.none,
                                           filled: false,
                           contentPadding: EdgeInsets.zero,
-                          counterText: '',
                                         ),
                                         keyboardType: TextInputType.multiline,
                                         maxLines: null,
                         minLines: 7,
-                                        maxLength: 3000,
                                         textDirection: textDirection,
                         onChanged: _changed,
                         ),
@@ -1465,6 +1464,7 @@ class _CharacterMeter extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (length / max).clamp(0.0, 1.0);
     final nearLimit = length > max * 0.9;
+    final tooLong = PostLimits.tooLong(length);
 
     return Row(
       children: [
@@ -1474,7 +1474,8 @@ class _CharacterMeter extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 3.h,
-              backgroundColor: palette.line.withOpacity(0.55),
+              // Light enough not to look like a full line at 0.
+              backgroundColor: palette.line.withOpacity(0.3),
               valueColor: AlwaysStoppedAnimation(
                 nearLimit ? const Color(0xFFD23A4E) : palette.accent,
               ),
@@ -1483,7 +1484,7 @@ class _CharacterMeter extends StatelessWidget {
         ),
         SizedBox(width: 10.w),
                                                 Text(
-          '$length / $max',
+          '${tooLong == null ? '' : '$tooLong · '}$length / $max',
                                                   style: TextStyle(
             fontSize: 10.sp,
             fontWeight: FontWeight.w600,
@@ -1841,7 +1842,9 @@ class _StudioDock extends StatelessWidget {
             // A case keeps its words only: no pictures, no poll of its own.
             final isCase = feed?.casePost?.isCase ?? false;
             final isPublishedPoll = feed?.poll != null && !isCase;
-            final ready = cubit.hasSomethingToPost(poll);
+            final ready =
+                cubit.hasSomethingToPost(poll) &&
+                postLength <= PostLimits.letters;
             // Keep the writing area clear while typing (phone).
             if (!desktop && isKeyboardVisible) {
               return Column(
@@ -1960,33 +1963,47 @@ class _StudioDock extends StatelessWidget {
                               children: [
                                 if (!isCase && !isPublishedPoll) Row(
                                   children: [
-                                    if (!hasPoll) ...[
-                                      _ToolChip(
-                                        palette: palette,
-                                        icon: Icons.image_outlined,
-                                        label: context.tr(AppStrings.gallery),
-                                        onTap: onPickGallery,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      _ToolChip(
-                                        palette: palette,
-                                        icon: Icons.photo_camera_outlined,
-                                        label: context.tr(AppStrings.camera),
-                                        onTap: onPickCamera,
-                                      ),
-                                      if (!hasImages) SizedBox(width: 8.w),
-                                    ],
-                                    if (!hasImages && !isPublishedPoll)
-                                      _ToolChip(
-                                        palette: palette,
-                                        icon: Icons.how_to_vote_outlined,
-                                        label: context.tr(AppStrings.poll),
-                                        onTap: onCreatePoll,
-                                      ),
+                                    _ToolChip(
+                                      palette: palette,
+                                      icon: Icons.image_outlined,
+                                      label: context.tr(AppStrings.gallery),
+                                      onTap: hasPoll ? null : onPickGallery,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    _ToolChip(
+                                      palette: palette,
+                                      icon: Icons.photo_camera_outlined,
+                                      label: context.tr(AppStrings.camera),
+                                      onTap: hasPoll ? null : onPickCamera,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    _ToolChip(
+                                      palette: palette,
+                                      icon: Icons.how_to_vote_outlined,
+                                      label: context.tr(AppStrings.poll),
+                                      onTap: hasImages ? null : onCreatePoll,
+                                    ),
                                   ],
                                 ),
+                                if (!isCase &&
+                                    !isPublishedPoll &&
+                                    (hasImages || hasPoll))
+                                  Padding(
+                                    padding: EdgeInsets.only(top: 8.h),
+                                    child: Text(
+                                      context.tr(
+                                        'A post has photos or a poll, not both.',
+                                      ),
+                                      key: const ValueKey('photos-or-poll'),
+                                      style: TextStyle(
+                                        fontSize: 11.sp,
+                                        color: palette.muted,
+                                      ),
+                                    ),
+                                  ),
                                 if (!isPublishedPoll) SizedBox(height: 12.h),
-                                if (!ready && !isUploadPostLoading)
+                                if (!cubit.hasSomethingToPost(poll) &&
+                                    !isUploadPostLoading)
                                   Align(
                                     alignment: AlignmentDirectional.centerStart,
                                     child: NLMissingLine(
@@ -2103,7 +2120,9 @@ class _ToolChip extends StatelessWidget {
   final _StudioPalette palette;
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while the other kind (photos or a poll) is on the post.
+  final VoidCallback? onTap;
 
   const _ToolChip({
     required this.palette,
@@ -2126,7 +2145,13 @@ class _ToolChip extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 16.sp, color: palette.accent),
+                Icon(
+                  icon,
+                  size: 16.sp,
+                  color: onTap == null
+                      ? palette.muted.withOpacity(0.5)
+                      : palette.accent,
+                ),
                 SizedBox(width: 6.w),
                 Flexible(
                   child: Text(
@@ -2136,7 +2161,9 @@ class _ToolChip extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
-                      color: palette.ink,
+                      color: onTap == null
+                          ? palette.muted.withOpacity(0.6)
+                          : palette.ink,
                     ),
                   ),
                 ),

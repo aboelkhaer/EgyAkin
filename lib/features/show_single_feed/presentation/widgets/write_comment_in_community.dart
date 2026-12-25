@@ -32,6 +32,7 @@ class WriteCommentInCommunity extends StatefulWidget {
 class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
   late final HashtagTextEditingController _controller;
   MentionPicker? _picker;
+  late final ShowSingleFeedCubit _cubit;
   late TextDirection _textDirection;
   late bool _hasText;
 
@@ -59,6 +60,8 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
       hashtagStyle: _hashtagStyle(AppColors.accent),
     );
     _picker = doctorsPicker(_controller);
+    _cubit = cubit;
+    cubit.writeName = _writeName;
     _hasText = _controller.text.trim().isNotEmpty;
     _textDirection =
         _hasText ? _directionFor(_controller.text) : _appTextDirection();
@@ -77,8 +80,18 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     });
   }
 
+  /// Names the doctor whose reply is answered, before what is written.
+  void _writeName(int doctorId, String name) {
+    if (!mounted || _controller.mentions.any((m) => m.userId == doctorId)) {
+      return;
+    }
+    _controller.selection = const TextSelection.collapsed(offset: 0);
+    _controller.insertMention(userId: doctorId, name: name, start: 0);
+  }
+
   @override
   void dispose() {
+    if (_cubit.writeName == _writeName) _cubit.writeName = null;
     _picker?.dispose();
     _controller.dispose();
     super.dispose();
@@ -102,6 +115,10 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
     if (reason.isEmpty) return;
     if (_controller.text.isEmpty) _controller.writeAgain(text, mentions);
     customSnackBar(context: context, message: context.tr(reason));
+    // The box is off while it sends: it takes the cursor back after that.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !cubit.isClosed) cubit.commentFocusNode.requestFocus();
+    });
   }
 
   Future<void> _submit(
@@ -268,7 +285,8 @@ class _WriteCommentInCommunityState extends State<WriteCommentInCommunity> {
                         isDark: isDark,
                         primary: primary,
                         bottomInset: bottomInset,
-                        replyingTo: cubit.commentToReply,
+                        replyingTo:
+                            cubit.replyToAnswer ?? cubit.commentToReply,
                         hasText: _hasText,
                         canSend: canSend,
                         isSending: isSending,
@@ -420,6 +438,8 @@ class _ComposerShell extends StatelessWidget {
                             children: [
                               MentionKeys(
                                 picker: picker,
+                                child: SendWithKeys(
+                                onSend: canSend ? onSend : null,
                                 child: TextField(
                                 controller: controller,
                                 focusNode: focusNode,
@@ -466,6 +486,7 @@ class _ComposerShell extends StatelessWidget {
                                   ),
                                 ),
                                 ),
+                                ),
                               ),
                               if (!hasText)
                                 IgnorePointer(
@@ -479,7 +500,10 @@ class _ComposerShell extends StatelessWidget {
                                     child: SizedBox(
                                       width: double.infinity,
                                       child: Text(
-                                        context.tr(AppStrings.writeComment),
+                                        context.isDesktopLayout
+                                            ? '${context.tr(AppStrings.writeComment)} (${context.tr('Ctrl+Enter sends')})'
+                                            : context
+                                                .tr(AppStrings.writeComment),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.start,

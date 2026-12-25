@@ -114,14 +114,17 @@ class PostLikeAction extends StatelessWidget {
                     color: isLiked ? likedColor : muted,
                   ),
                 ),
-                if (likesCount > 0) ...[
-                  SizedBox(width: 1.w),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 14.sp,
-                    color: isLiked ? likedColor.withOpacity(0.9) : muted,
-                  ),
-                ],
+                SizedBox(width: 1.w),
+                // Keeps its place at 0, so a like moves nothing beside it.
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 14.sp,
+                  color: likesCount == 0
+                      ? Colors.transparent
+                      : isLiked
+                          ? likedColor.withOpacity(0.9)
+                          : muted,
+                ),
               ],
             ),
           ),

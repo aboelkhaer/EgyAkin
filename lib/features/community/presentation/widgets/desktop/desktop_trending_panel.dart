@@ -1,6 +1,6 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/community/data/models/trending_fake_data.dart';
+import 'package:egy_akin/features/community/data/models/trending_topic_ui.dart';
 
 import '../../../../../exports.dart';
 
@@ -45,7 +45,7 @@ class DesktopTrendingPanel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              context.tr(AppStrings.searchPostsPeopleHashtags),
+              context.tr('What doctors talk about this week'),
               style: AppText.secondary.copyWith(color: t.muted),
             ),
             const SizedBox(height: AppSpace.lg),
@@ -57,8 +57,7 @@ class DesktopTrendingPanel extends StatelessWidget {
                     if (i > 0) Divider(height: 1, color: t.divider),
                     _TrendRow(
                       topic: topics[i],
-                      featured: i == 0,
-                      onTap: () => onOpen(topics[i].searchQuery),
+                      onTap: () => onOpen(topics[i].tag),
                     ),
                   ],
                 ],
@@ -87,12 +86,10 @@ class DesktopTrendingPanel extends StatelessWidget {
 class _TrendRow extends StatefulWidget {
   const _TrendRow({
     required this.topic,
-    required this.featured,
     required this.onTap,
   });
 
   final TrendingTopicUi topic;
-  final bool featured;
   final VoidCallback onTap;
 
   @override
@@ -123,48 +120,24 @@ class _TrendRowState extends State<_TrendRow> {
                     '${topic.rank}',
                     textAlign: TextAlign.center,
                     style: AppText.table.copyWith(
-                      color: widget.featured ? t.primaryText : t.muted,
+                      color: t.primaryText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: topic.accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(topic.icon, size: 18, color: topic.accent),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: NLOwnText(
-                              topic.tag,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.table.copyWith(
-                                color: t.ink,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (widget.featured) ...[
-                            const SizedBox(width: 8),
-                            AppStatusPill(
-                              label: context.tr(AppStrings.trending).toUpperCase(),
-                              tone: AppStatusTone.primary,
-                            ),
-                          ],
-                        ],
+                      NLOwnText(
+                        topic.tag,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.table.copyWith(
+                          color: t.ink,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(

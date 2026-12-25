@@ -1,5 +1,8 @@
+import 'package:egy_akin/app/constants/website_links.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_account/data/account_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/widgets/choice_row.dart';
+import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../exports.dart';
@@ -48,6 +51,7 @@ class Agreements {
   /// True when the doctor agreed before or agrees now.
   static Future<bool> ensure(BuildContext context, Agreement agreement) async {
     if (await has(agreement)) return true;
+    if (await _agreedElsewhere(agreement)) return true;
     if (!context.mounted) return false;
     final agreed = await showCentersSheet<bool>(
       context,
@@ -55,7 +59,40 @@ class Agreements {
     );
     if (agreed != true) return false;
     await save(agreement);
+    if (agreement == Agreement.communityRules) unawaited(_tellServer(agreement));
     return true;
+  }
+
+  static const _serverName = 'community_rules';
+
+  static AccountApi? get _account =>
+      PatientApiSwitch.useV4 && sl.isRegistered<AccountApi>()
+      ? sl<AccountApi>()
+      : null;
+
+  /// The rules are agreed to once for the account, not once a device. The
+  /// consent for AI stays on the device it was given on.
+  static Future<bool> _agreedElsewhere(Agreement agreement) async {
+    final account = _account;
+    if (agreement != Agreement.communityRules || account == null) return false;
+    try {
+      final agreed = await account.agreements().timeout(
+        const Duration(seconds: 4),
+      );
+      if ((agreed[_serverName] ?? 0) < agreement.version) return false;
+    } catch (_) {
+      return false;
+    }
+    await save(agreement);
+    return true;
+  }
+
+  static Future<void> _tellServer(Agreement agreement) async {
+    try {
+      await _account?.agree(_serverName, agreement.version);
+    } catch (_) {
+      // Kept on this device; another one asks again.
+    }
   }
 
   /// The same text to read again, with nothing to accept.
@@ -144,10 +181,12 @@ class AgreementSheet extends StatelessWidget {
               label: context.tr(
                 agreement == Agreement.ai
                     ? AppStrings.aiConsentWho
-                    : AppStrings.privacyPolicy,
+                    : 'All the community rules',
               ),
               onTap: () => launchURL(
-                url: 'https://egyakin.com/policy',
+                url: agreement == Agreement.ai
+                    ? 'https://egyakin.com/policy'
+                    : '${WebsiteLinks.url('/terms', languageCode: context.isRTL ? 'ar' : 'en')}#community-rules',
                 onError: (error) => showErrorDialog(context, error),
               ),
             ),
@@ -157,6 +196,7 @@ class AgreementSheet extends StatelessWidget {
             NLPrimaryButton(
               key: const ValueKey('agreement-close'),
               label: context.tr(AppStrings.done),
+              icon: Icons.check_rounded,
               arrow: false,
               height: 50,
               onPressed: () => Navigator.of(context).pop(),
@@ -165,6 +205,7 @@ class AgreementSheet extends StatelessWidget {
             NLPrimaryButton(
               key: const ValueKey('agreement-agree'),
               label: context.tr(AppStrings.agreeAndContinue),
+              icon: Icons.check_rounded,
               arrow: false,
               height: 50,
               onPressed: () => Navigator.of(context).pop(true),
@@ -173,6 +214,7 @@ class AgreementSheet extends StatelessWidget {
             NLSecondaryButton(
               key: const ValueKey('agreement-not-now'),
               label: context.tr(AppStrings.agreementNotNow),
+              leading: Icon(Icons.schedule_rounded, size: 20, color: c.text),
               height: 50,
               onPressed: () => Navigator.of(context).pop(false),
             ),

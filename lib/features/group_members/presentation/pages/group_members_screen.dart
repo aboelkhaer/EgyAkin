@@ -383,6 +383,16 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         ],
                       ),
                     ),
+                    IconButton(
+                      key: const ValueKey('close-doctors-list'),
+                      tooltip: context.tr(AppStrings.close),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 22,
+                        color: HomeDashboardColors.subtitle(isDark),
+                      ),
+                    ),
                   ],
                 ),
               ),

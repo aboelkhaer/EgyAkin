@@ -1,4 +1,5 @@
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
+import 'package:egy_akin/features/community/presentation/widgets/post_actions.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_post_menu_button.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/app/shared/widgets/admin_only_badge.dart';
@@ -99,7 +100,8 @@ class PostCard extends StatelessWidget {
                     : EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 12.h),
                 child: Column(
                   children: [
-                    isGroupPosts && feed.group != null
+                    // Inside the group itself its name says nothing new.
+                    !isGroupPosts && feed.group?.id != null
                         ? Column(
                             children: [
                               InkWell(
@@ -129,13 +131,17 @@ class PostCard extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 5),
-                                    Text(
-                                      feed.group!.name.toString(),
-                                      style: TextStyle(
-                                        color: isDarkMode
-                                            ? AppColors.darkPrimaryText
-                                            : AppColors.primary,
-                                        fontWeight: FontWeight.w600,
+                                    Flexible(
+                                      child: Text(
+                                        feed.group!.name ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: isDarkMode
+                                              ? AppColors.darkPrimaryText
+                                              : AppColors.primary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -721,7 +727,8 @@ class PostCard extends StatelessWidget {
                         },
                       ),
                       SizedBox(width: 4.w),
-                      GestureDetector(
+                      PostCommentAction(
+                        count: int.tryParse('${feed.commentsCount ?? 0}') ?? 0,
                         onTap: () {
                           navigatorKey.currentState?.pushNamed(
                             AppRoutes.showSingleFeed,
@@ -735,46 +742,12 @@ class PostCard extends StatelessWidget {
                             ),
                           );
                         },
-                        behavior: HitTestBehavior.opaque,
-                        child: Semantics(
-                          button: true,
-                          label:
-                              '${context.tr(AppStrings.comment)} ${feed.commentsCount ?? 0}',
-                          excludeSemantics: true,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                                minWidth: 44, minHeight: 44),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.mode_comment_outlined,
-                                  color: context.tokens.muted,
-                                  size: 20.sp,
-                                ),
-                                SizedBox(width: 5.w),
-                                Text(
-                                  feed.commentsCount?.toString() ?? '0',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.1,
-                                    color: context.tokens.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       ),
                       SizedBox(width: 6.w),
                       ShareButton(feed: feed),
                       const Spacer(),
-                      // Save — fixed size; badge color only when saved
-                      Semantics(
-                        button: true,
-                        label: context.tr('Save post'),
-                        child: InkWell(
+                      PostSaveAction(
+                        isSaved: feed.isSaved == true,
                         onTap: () {
                           if (isGroupPosts || isCommunitySearch) {
                             onSaveAndUnSaveAdditional?.call();
@@ -786,32 +759,6 @@ class PostCard extends StatelessWidget {
                             );
                           }
                         },
-                        borderRadius: BorderRadius.circular(10.r),
-                        highlightColor: Colors.transparent,
-                        splashColor: Colors.transparent,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: feed.isSaved == true
-                                ? context.tokens.primarySoft
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Icon(
-                            feed.isSaved == true
-                                ? Icons.bookmark
-                                : Icons.bookmark_outline,
-                            size: 20.sp,
-                            color: feed.isSaved == true
-                                ? context.tokens.primaryText
-                                : context.tokens.muted,
-                            semanticLabel: context.tr(AppStrings.save),
-                          ),
-                        ),
-                      ),
                       ),
                     ],
                   ),

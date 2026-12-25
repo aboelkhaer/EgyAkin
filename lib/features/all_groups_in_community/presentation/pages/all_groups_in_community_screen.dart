@@ -171,9 +171,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
     final t = context.tokens;
     final labels = [
       context.tr(AppStrings.myGroups),
-      context
-          .tr(AppStrings.groupInvitationsWithNewLine)
-          .replaceAll('\n', ' '),
+      context.tr('Invitations'),
       context.tr(AppStrings.allGroups),
     ];
     return Scaffold(
@@ -334,11 +332,7 @@ class _AllGroupsInCommunityScreenState extends State<AllGroupsInCommunityScreen>
                         dividerColor: Colors.transparent,
                         tabs: [
                           Tab(text: context.tr(AppStrings.myGroups)),
-                          Tab(
-                            text: context
-                                .tr(AppStrings.groupInvitationsWithNewLine)
-                                .replaceAll('\n', ' '),
-                          ),
+                          Tab(text: context.tr('Invitations')),
                           Tab(text: context.tr(AppStrings.allGroups)),
                         ],
                       ),

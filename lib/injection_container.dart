@@ -92,6 +92,7 @@ import 'features/v4_patient_file/data/patient_file_repository.dart';
 import 'features/v4_form/data/national_id_repository.dart';
 import 'features/web_tools/data/web_tools_repository.dart';
 import 'features/community/data/community_api.dart';
+import 'features/v4_account/data/account_api.dart';
 import 'features/community/data/polls_api.dart';
 
 GetIt sl = GetIt.instance;
@@ -634,6 +635,7 @@ Future<void> diInit() async {
   sl.registerLazySingleton<CasesApi>(() => DioCasesApi(sl()));
   sl.registerLazySingleton<PollsApi>(() => DioPollsApi(sl()));
   sl.registerLazySingleton<CommunityApi>(() => DioCommunityApi(sl()));
+  sl.registerLazySingleton<AccountApi>(() => DioAccountApi(sl()));
   sl.registerLazySingleton<CentersApi>(() => PatientApiCenters(sl()));
   sl.registerLazySingleton<MedicationsApi>(() => DioMedicationsApi(sl()));
   sl.registerLazySingleton<LabTrendsApi>(() => DioLabTrendsApi(sl()));

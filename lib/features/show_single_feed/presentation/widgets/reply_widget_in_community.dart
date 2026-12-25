@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/show_single_feed/presentation/widgets/edit_comment_sheet.dart';
+import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/functions/feed_post_manage.dart';
 import 'package:egy_akin/features/community_moderation/presentation/community_moderation.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
@@ -62,6 +64,27 @@ class ReplyWidgetInCommunity extends StatelessWidget {
         initialIndex: 0,
         isNavigateToTheButtonOfInformationTab: false,
       ),
+    );
+  }
+
+  /// The answer goes under the same comment and names this reply's doctor.
+  Future<void> _answer(BuildContext context, ShowSingleFeedCubit cubit) async {
+    if (!await PermissionHelper.hasPermission(
+      AppPermissions.replyFeedComment,
+    )) {
+      if (context.mounted) {
+        customSnackBar(
+          context: context,
+          message: context.tr(AppStrings.youDontHavePermissionToReplyOnFeeds),
+        );
+      }
+      return;
+    }
+    if (cubit.isClosed) return;
+    await cubit.beginReplyTo(
+      commentModel,
+      answering: replyModel,
+      myId: currentDoctorModel.id,
     );
   }
 
@@ -225,7 +248,19 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       color: HomeDashboardColors.subtitle(
                                           isDark),
                                     ),
-                                    onSelected: (value) {
+                                    tooltip: context.tr('More'),
+                                    onSelected: (value) async {
+                                      if (value == 'Edit') {
+                                        final saved =
+                                            await showEditCommentSheet(
+                                          context,
+                                          replyModel,
+                                        );
+                                        if (saved != null && !cubit.isClosed) {
+                                          cubit.showEdited(saved);
+                                        }
+                                        return;
+                                      }
                                       if (value != 'Delete') {
                                         onModerationSelected(
                                           context,
@@ -251,6 +286,21 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                       );
                                     },
                                     itemBuilder: (context) => [
+                                      if (_isOwnAuthor())
+                                        PopupMenuItem(
+                                          value: 'Edit',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.edit_outlined,
+                                                size: 18.sp,
+                                                color: HomeDashboardColors.title(isDark),
+                                              ),
+                                              SizedBox(width: 8.w),
+                                              Text(context.tr(AppStrings.edit)),
+                                            ],
+                                          ),
+                                        ),
                                       if (_canDelete())
                                         PopupMenuItem(
                                           value: 'Delete',
@@ -379,13 +429,37 @@ class ReplyWidgetInCommunity extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                SizedBox(width: 6.w),
+                                TextButton.icon(
+                                  key: ValueKey('answer-${replyModel.id}'),
+                                  onPressed: () => _answer(context, cubit),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor:
+                                        HomeDashboardColors.subtitle(isDark),
+                                    visualDensity: VisualDensity.compact,
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 8.w),
+                                  ),
+                                  icon: Icon(Icons.reply_rounded, size: 14.sp),
+                                  label: Text(
+                                    context.tr(AppStrings.reply),
+                                    style: TextStyle(
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                                 const Spacer(),
                                 Text(
-                                  TimeAgoService.instance
-                                      .formatTimeAgoFromString(
-                                    replyModel.createdAt.toString(),
-                                    context,
-                                  ),
+                                  [
+                                    TimeAgoService.instance
+                                        .formatTimeAgoFromString(
+                                      replyModel.createdAt.toString(),
+                                      context,
+                                    ),
+                                    if (replyModel.editedAt != null)
+                                      context.tr('Edited'),
+                                  ].join(' · '),
                                   style: TextStyle(
                                     fontSize: 9.5.sp,
                                     fontWeight: FontWeight.w500,

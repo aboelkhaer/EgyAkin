@@ -1,9 +1,13 @@
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
+import 'package:egy_akin/features/v4_challenge/data/challenge_api.dart';
+import 'package:egy_akin/features/v4_challenge/presentation/challenge_links.dart';
+import 'package:egy_akin/features/v4_challenge/presentation/widgets/challenge_home_card.dart';
 import 'package:egy_akin/app/constants/app_tokens.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/community/presentation/widgets/community_chrome_scope.dart';
 import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_community.dart';
-import 'package:egy_akin/features/community/presentation/widgets/desktop/desktop_saved_panel.dart';
+import 'package:egy_akin/features/community/presentation/widgets/community_tabs/saved_tab.dart';
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/doctor_profile_links.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/following_feed.dart';
@@ -83,7 +87,7 @@ class _CommunityScreenState extends State<CommunityScreen>
     );
 
     _tabController = TabController(
-      length: 3,
+      length: 4,
       vsync: this,
       initialIndex: widget.initialTab,
     )..addListener(_handleTabChange);
@@ -391,10 +395,8 @@ class _CommunityScreenState extends State<CommunityScreen>
       return;
     }
     setState(() => _desktopTabIndex = index);
-    if (index <= 2) {
-      _onFeedsTabTapped(index);
-      if (_tabController.index != index) _tabController.animateTo(index);
-    }
+    _onFeedsTabTapped(index);
+    if (_tabController.index != index) _tabController.animateTo(index);
   }
 
   void _onDesktopTab(int index) => _selectDesktopTab(index);
@@ -427,7 +429,33 @@ class _CommunityScreenState extends State<CommunityScreen>
           homeDataModel: widget.homeDataModel,
           currentDoctorModel: widget.currentDoctorModel,
         ),
+        SavedTab(
+          homeDataModel: widget.homeDataModel,
+          currentDoctorModel: widget.currentDoctorModel,
+        ),
       ],
+    );
+  }
+
+  /// This week's challenge, for an account whose Home, where the card is
+  /// otherwise, does not show.
+  Widget? _weeklyChallenge(EdgeInsets padding) {
+    if (!PatientApiSwitch.useV4 || !ChallengeLinks.isOffered) return null;
+    final home =
+        _homeCubit ?? (sl.isRegistered<HomeCubit>() ? sl<HomeCubit>() : null);
+    if (home == null || home.isClosed || !home.hideClinicalTabs) return null;
+    return NewLookTheme(
+      child: Padding(
+        padding: padding,
+        child: ChallengeHomeCard(
+          api: sl<ChallengeApi>(),
+          home: widget.homeDataModel,
+          onOpen: ChallengeLinks(
+            doctor: widget.currentDoctorModel,
+            homeData: widget.homeDataModel,
+          ).openChallenge,
+        ),
+      ),
     );
   }
 
@@ -442,6 +470,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           onOpenGroup: _openGroup,
           onBrowseGroups: _openAllGroups,
           onOpenSaved: () => _selectDesktopTab(3),
+          showTrending: _desktopTabIndex != 1,
         );
     final fallback = widget.homeDataModel.savedPosts;
     if (!sl.isRegistered<HomeCubit>()) return column(fallback);
@@ -469,6 +498,7 @@ class _CommunityScreenState extends State<CommunityScreen>
           homeDataModel: widget.homeDataModel,
           padding: const EdgeInsets.only(bottom: AppSpace.lg),
         ),
+        ?_weeklyChallenge(EdgeInsets.zero),
       ],
     );
     // Fade between Feeds / Trending / Groups / Saved underline tabs.
@@ -501,7 +531,7 @@ class _CommunityScreenState extends State<CommunityScreen>
               homeDataModel: widget.homeDataModel,
               currentDoctorModel: widget.currentDoctorModel,
             ),
-          3 => DesktopSavedPanel(
+          3 => SavedTab(
               homeDataModel: widget.homeDataModel,
               currentDoctorModel: widget.currentDoctorModel,
             ),
@@ -685,6 +715,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                                 homeDataModel: widget.homeDataModel,
                                 padding: EdgeInsets.only(top: 10.h),
                               ),
+                              ?_weeklyChallenge(EdgeInsets.only(top: 10.h)),
                             ],
                           ),
                         ),
@@ -806,17 +837,18 @@ class _CommunityTabs extends StatelessWidget {
         labelColor: isDark ? Colors.white : primary,
         unselectedLabelColor: HomeDashboardColors.subtitle(isDark),
         labelStyle: TextStyle(
-          fontSize: 12.sp,
+          fontSize: 11.sp,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: TextStyle(
-          fontSize: 12.sp,
+          fontSize: 11.sp,
           fontWeight: FontWeight.w600,
         ),
         tabs: [
           _tab(Icons.article_outlined, context.tr(AppStrings.feeds)),
           _tab(Icons.trending_up_rounded, context.tr(AppStrings.trending)),
           _tab(Icons.groups_rounded, context.tr(AppStrings.groups)),
+          _tab(Icons.bookmark_border_rounded, context.tr(AppStrings.saved)),
         ],
       ),
     );
@@ -830,11 +862,11 @@ class _CommunityTabs extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 15.sp,
+            size: 14.sp,
             // The trending arrow points up in Arabic too.
             textDirection: TextDirection.ltr,
           ),
-          SizedBox(width: 5.w),
+          SizedBox(width: 3.w),
           Flexible(
             child: Text(
               label,

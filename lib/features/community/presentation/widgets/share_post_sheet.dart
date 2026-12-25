@@ -196,10 +196,13 @@ class _SharePostSheetState extends State<_SharePostSheet> {
               ),
             ),
             Container(
-              decoration: BoxDecoration(
-                color: sheetBg,
-                borderRadius: BorderRadius.circular(20.r),
-              ),
+              // On a wide screen the dialog is the frame already.
+              decoration: context.isDesktopLayout
+                  ? null
+                  : BoxDecoration(
+                      color: sheetBg,
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -370,7 +373,7 @@ class _SharePostSheetState extends State<_SharePostSheet> {
                             isDark: isDark,
                             primary: primary,
                             icon: Icons.ios_share_rounded,
-                            label: context.tr(AppStrings.shareVia),
+                            label: context.tr(AppStrings.share),
                             loading: _sharing,
                             onTap: _shareViaSystem,
                           ),
@@ -498,9 +501,6 @@ class _ShareActionTile extends StatelessWidget {
     final fg = accentFilled
         ? Colors.white
         : HomeDashboardColors.title(isDark);
-    final sub = accentFilled
-        ? Colors.white.withOpacity(0.9)
-        : HomeDashboardColors.subtitle(isDark);
 
     return Material(
       color: bg,
@@ -552,20 +552,6 @@ class _ShareActionTile extends StatelessWidget {
                   color: fg,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                accentFilled
-                    ? context.tr(AppStrings.linkReady)
-                    : context.tr(AppStrings.tapToContinue),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: sub,
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
