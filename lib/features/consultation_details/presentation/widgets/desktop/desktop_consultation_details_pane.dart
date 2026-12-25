@@ -225,7 +225,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
     final hospital = (details.patientModel?.hospital ?? '').trim();
     final asked = [
       if (owner.isNotEmpty)
-        '${context.tr(AppStrings.askedBy)} ${context.tr('Dr.')} $owner',
+        '${context.tr(AppStrings.askedBy)} ${context.tr('Dr.')} ${context.nameInLine(owner)}',
       if (hospital.isNotEmpty) hospital,
       if (time.isNotEmpty) time,
     ].join(' · ');
@@ -273,7 +273,7 @@ class DesktopConsultationDetailsPane extends StatelessWidget {
                           child: Text(
                             name.isEmpty
                                 ? context.tr(AppStrings.consultationRequest)
-                                : name,
+                                : context.nameInLine(name),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style:

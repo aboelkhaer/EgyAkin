@@ -83,9 +83,8 @@ class HomeCriticalSection extends StatelessWidget {
                         ),
                       ),
                       Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        // Turns by itself in Arabic.
+                        Icons.chevron_right_rounded,
                         size: 18.sp,
                         color: look.subtitle,
                       ),

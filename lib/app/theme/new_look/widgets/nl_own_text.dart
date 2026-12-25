@@ -48,6 +48,19 @@ class NLOwnText extends StatelessWidget {
   }
 }
 
+/// A person's name in a line of the other language.
+extension NLNames on BuildContext {
+  /// [name] kept in its own order: "Dr. منى سامي · 25 Dec" would otherwise
+  /// show as "Dr. 25 · منى سامي Dec", and the stars of a hidden name would
+  /// jump to its other end. As it is when it is in the page's language.
+  String nameInLine(String name) {
+    final own = NLOwnText.directionOf(name);
+    return own == null || own == Directionality.of(this)
+        ? name
+        : '\u2068$name\u2069';
+  }
+}
+
 /// Numbers with their unit, doses and ranges inside an Arabic sentence.
 extension NLNumbers on BuildContext {
   /// "5 mg", "0.6–1.3" or "2.1 mg/dL" kept in its own order on an Arabic

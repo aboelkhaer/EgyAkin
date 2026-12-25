@@ -395,7 +395,7 @@ class _Name extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              PatientFileHeader.nameOf(context, overview),
+              context.nameInLine(PatientFileHeader.nameOf(context, overview)),
               key: const ValueKey('patient-file-name'),
               maxLines: maxLines,
               overflow: TextOverflow.ellipsis,

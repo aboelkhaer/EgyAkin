@@ -128,7 +128,7 @@ class NotificationTypeTag {
       case 'Post':
       case 'GroupPost':
         return const NotificationTypeTag(
-          AppStrings.post,
+          AppStrings.postTag,
           AppStatusTone.neutral,
         );
       case 'PostLike':

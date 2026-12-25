@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
@@ -101,7 +102,7 @@ class DesktopPatientComments extends StatelessWidget {
           if (count > 0)
             AppStatusPill(
               label:
-                  '$count ${context.tr(count == 1 ? AppStrings.commentUnit : AppStrings.commentsUnit)}',
+                  context.trCount('{n} comments', count),
               tone: AppStatusTone.info,
             ),
         ],

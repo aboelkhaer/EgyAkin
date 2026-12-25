@@ -439,7 +439,7 @@ class _RegisterForm extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: NLLink(
               key: const ValueKey('nl-register-back'),
-              label: '‹ ${context.tr(AppStrings.nlBackToAccount)}',
+              label: context.tr(AppStrings.nlBackToAccount),
               icon: Icons.arrow_back_rounded,
               onTap: () {
                 if (!loading) onBack();
@@ -535,6 +535,7 @@ class _RegisterForm extends StatelessWidget {
             children: [
               NLLink(
                 label: context.tr(AppStrings.nlHaveAccountSignIn),
+                icon: Icons.login_rounded,
                 color: c.muted,
                 weight: FontWeight.w500,
                 onTap: () => Navigator.of(

@@ -208,7 +208,7 @@ class RegistriesCard extends StatelessWidget {
                         label: registryName(context, episodes, e),
                         detail: [
                           switch (e.status) {
-                            EpisodeStatus.open => context.tr('Open'),
+                            EpisodeStatus.open => context.tr('registry_open'),
                             EpisodeStatus.submitted => context.tr('Submitted'),
                             EpisodeStatus.ended => context.tr('Ended'),
                           },

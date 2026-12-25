@@ -21,7 +21,6 @@ class DischargePointsCard extends StatelessWidget {
     final c = context.nl;
     final type = context.nlType;
     final done = points.where((p) => p.done).length;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget row(int i, DischargePoint p) {
       final question = p.questionId;
@@ -69,9 +68,8 @@ class DischargePointsCard extends StatelessWidget {
               ),
               if (question != null)
                 Icon(
-                  rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
+                  // Turns by itself in Arabic.
+                  Icons.chevron_right_rounded,
                   color: c.muted,
                 ),
             ],

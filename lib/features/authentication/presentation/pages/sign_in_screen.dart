@@ -327,7 +327,7 @@ class _SignInFormState extends State<_SignInForm> {
                   trailing: ExcludeFocus(
                     child: NLLink(
                       label: context.tr(AppStrings.nlForgotIt),
-                      icon: Icons.check_rounded,
+                      icon: Icons.lock_reset_rounded,
                       minHeight: 24,
                       onTap: _resetPassword,
                     ),

@@ -761,7 +761,7 @@ class _Header extends StatelessWidget {
                     child: PageFromLine(
                       color: isDark ? Colors.white70 : const Color(0xFF5E5559),
                       child: Text(
-                        patientName,
+                        context.nameInLine(patientName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

@@ -253,7 +253,7 @@ class _SendConsultationConfirmDialogState
                               if (widget.isConsultation) ...[
                               SizedBox(height: 2.h),
                               Text(
-                                '${widget.selectedCount} ${context.tr(widget.selectedCount == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
+                                context.trCount('{n} doctors chosen', widget.selectedCount),
                                 style: TextStyle(
                                   fontSize: 11.sp,
                                   fontWeight: FontWeight.w600,

@@ -12,7 +12,7 @@ String consultationStateText(BuildContext context, {required bool isOpen}) =>
 
 /// "Dr. Salma Fouad".
 String askedDoctorName(BuildContext context, AskedDoctor doctor) =>
-    '${context.tr('Dr.')} ${doctor.name}';
+    '${context.tr('Dr.')} ${context.nameInLine(doctor.name)}';
 
 /// "Asked: Dr. Salma, Dr. Omar · 1 of 2 answered", without the doctors who
 /// were taken off. Empty when nobody is asked by name (e-mail invites only).

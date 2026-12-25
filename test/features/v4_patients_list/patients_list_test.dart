@@ -97,8 +97,17 @@ void main() {
     )..load();
     await _pump(tester, cubit, onOpen: opened.add);
     expect(tester.takeException(), isNull);
-    expect(find.text('Ahmed Mostafa Ali'), findsOneWidget);
-    expect(find.text('S*** H***** I*******'), findsOneWidget);
+    expect(find.textContaining('Ahmed Mostafa Ali'), findsOneWidget);
+    // In a right to left line an English name keeps its own direction.
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            w.data?.replaceAll(RegExp('[\u2068\u2069]'), '') ==
+                'S*** H***** I*******',
+      ),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
     expect(find.text('62%'), findsOneWidget);
     expect(find.text('CKD · G3b'), findsOneWidget);

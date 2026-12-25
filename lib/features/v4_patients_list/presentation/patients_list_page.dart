@@ -228,8 +228,9 @@ class PatientsTable extends StatelessWidget {
                   ],
                   Flexible(
                     child: Text(
-                      p.name ??
-                          context.tr('Case #{id}').replaceAll('{id}', p.id),
+                      p.name == null
+                          ? context.tr('Case #{id}').replaceAll('{id}', p.id)
+                          : context.nameInLine(p.name!),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.label.copyWith(
@@ -349,10 +350,11 @@ class PatientListRow extends StatelessWidget {
                         ],
                         Flexible(
                           child: Text(
-                            p.name ??
-                                context
-                                    .tr('Case #{id}')
-                                    .replaceAll('{id}', p.id),
+                            p.name == null
+                                ? context
+                                      .tr('Case #{id}')
+                                      .replaceAll('{id}', p.id)
+                                : context.nameInLine(p.name!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: type.label.copyWith(

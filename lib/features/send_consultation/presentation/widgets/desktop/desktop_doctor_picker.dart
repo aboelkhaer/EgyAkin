@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/send_consultation/presentation/widgets/doctor_row_action.dart';
@@ -662,7 +663,7 @@ class _DesktopSendConfirmDialogState extends State<DesktopSendConfirmDialog> {
         children: [
           if (widget.isConsultation) ...[
             Text(
-              '$count ${context.tr(count == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}',
+              context.trCount('{n} doctors chosen', count),
               style: AppText.table.copyWith(
                 color: t.ink,
                 fontWeight: FontWeight.w600,

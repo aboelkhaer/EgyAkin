@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
@@ -79,7 +80,7 @@ class SendConsultationBottomCta extends StatelessWidget {
                       SizedBox(height: 2.h),
                       Text(
                         hasSelection
-                            ? '$selectedCount ${context.tr(selectedCount == 1 ? AppStrings.doctorUnit : AppStrings.doctorsUnit)} ${context.tr(AppStrings.selectedLower)}'
+                            ? context.trCount('{n} doctors chosen', selectedCount)
                             : context.tr(AppStrings.chooseAtLeastOneDoctor),
                         style: TextStyle(
                           fontSize: 10.sp,

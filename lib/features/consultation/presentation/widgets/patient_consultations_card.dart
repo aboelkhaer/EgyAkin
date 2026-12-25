@@ -119,7 +119,7 @@ class _Item extends StatelessWidget {
     final asked = askedDoctorsLine(context, item.asked);
     final by = [
       if (item.askedByName != null)
-        '${context.tr('Asked by')} ${context.tr('Dr.')} ${item.askedByName}',
+        '${context.tr('Asked by')} ${context.tr('Dr.')} ${context.nameInLine(item.askedByName!)}',
       if (item.createdAt != null)
         context.nlDates('d MMM').format(item.createdAt!),
       if (!item.isOpen) consultationStateText(context, isOpen: false),

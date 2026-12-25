@@ -1187,6 +1187,9 @@ class AppStrings {
   static const String shareUpdateWithCommunity =
       'Share an update with the community...';
   static const String post = 'Post';
+
+  /// The thing, on a notice; [post] is the button.
+  static const String postTag = 'Notice: post';
   static const String noPostsYet = 'No posts yet';
   static const String pullDownToRefreshFeed = 'Pull down to refresh the feed';
   static const String yourGroups = 'Your groups';

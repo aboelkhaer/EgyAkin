@@ -395,7 +395,7 @@ class _MyResearchPageState extends State<MyResearchPage> {
                   if (q.askedBy != null)
                     context
                         .tr('Asked by {name}')
-                        .replaceAll('{name}', q.askedBy!),
+                        .replaceAll('{name}', context.nameInLine(q.askedBy!)),
                   researchCaseTitle(context, q.caseTitle, q.place),
                 ].join(' · '),
                 style: type.small.copyWith(color: c.muted),

@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/counted_text.dart';
 import '../../../../../../exports.dart';
 
 class GroupRow extends StatelessWidget {
@@ -80,7 +81,7 @@ class GroupRow extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${groupModel.memberCount} ${context.tr(AppStrings.peopleJoinedCommunity)}',
+                          context.trCount('{count} members', groupModel.memberCount ?? 0),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,

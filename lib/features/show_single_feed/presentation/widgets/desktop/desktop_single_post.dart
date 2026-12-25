@@ -42,13 +42,13 @@ class DesktopSinglePost extends StatelessWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= _twoColumnWidth;
         return AppPageBody(
-          title: context.tr(AppStrings.post),
+          title: context.tr(AppStrings.postTag),
           breadcrumbs: [
             AppBreadcrumb(
               context.tr(AppStrings.community),
               onTap: () => Navigator.of(context).maybePop(),
             ),
-            AppBreadcrumb(context.tr(AppStrings.post)),
+            AppBreadcrumb(context.tr(AppStrings.postTag)),
           ],
           actions: [
             if (canManage || moderation != null)
