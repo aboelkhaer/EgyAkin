@@ -1093,6 +1093,12 @@ mixin _$InboxItemModel {
   @JsonKey(name: 'last_activity_at')
   String? get lastActivityAt => throw _privateConstructorUsedError;
 
+  /// For this doctor; null when the server doesn't say.
+  @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+  bool? get isPinned => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+  bool? get isMuted => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $InboxItemModelCopyWith<InboxItemModel> get copyWith =>
@@ -1123,7 +1129,11 @@ abstract class $InboxItemModelCopyWith<$Res> {
       @JsonKey(name: 'last_message') InboxLastMessageModel? lastMessage,
       @JsonKey(name: 'is_open', fromJson: _flexibleBoolFromJson) bool? isOpen,
       String? direction,
-      @JsonKey(name: 'last_activity_at') String? lastActivityAt});
+      @JsonKey(name: 'last_activity_at') String? lastActivityAt,
+      @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+      bool? isPinned,
+      @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+      bool? isMuted});
 
   $ChatUserModelCopyWith<$Res>? get counterpart;
   $InboxLastMessageModelCopyWith<$Res>? get lastMessage;
@@ -1157,6 +1167,8 @@ class _$InboxItemModelCopyWithImpl<$Res, $Val extends InboxItemModel>
     Object? isOpen = freezed,
     Object? direction = freezed,
     Object? lastActivityAt = freezed,
+    Object? isPinned = freezed,
+    Object? isMuted = freezed,
   }) {
     return _then(_value.copyWith(
       source: freezed == source
@@ -1219,6 +1231,14 @@ class _$InboxItemModelCopyWithImpl<$Res, $Val extends InboxItemModel>
           ? _value.lastActivityAt
           : lastActivityAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      isPinned: freezed == isPinned
+          ? _value.isPinned
+          : isPinned // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isMuted: freezed == isMuted
+          ? _value.isMuted
+          : isMuted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 
@@ -1273,7 +1293,11 @@ abstract class _$$InboxItemModelImplCopyWith<$Res>
       @JsonKey(name: 'last_message') InboxLastMessageModel? lastMessage,
       @JsonKey(name: 'is_open', fromJson: _flexibleBoolFromJson) bool? isOpen,
       String? direction,
-      @JsonKey(name: 'last_activity_at') String? lastActivityAt});
+      @JsonKey(name: 'last_activity_at') String? lastActivityAt,
+      @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+      bool? isPinned,
+      @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+      bool? isMuted});
 
   @override
   $ChatUserModelCopyWith<$Res>? get counterpart;
@@ -1307,6 +1331,8 @@ class __$$InboxItemModelImplCopyWithImpl<$Res>
     Object? isOpen = freezed,
     Object? direction = freezed,
     Object? lastActivityAt = freezed,
+    Object? isPinned = freezed,
+    Object? isMuted = freezed,
   }) {
     return _then(_$InboxItemModelImpl(
       source: freezed == source
@@ -1369,6 +1395,14 @@ class __$$InboxItemModelImplCopyWithImpl<$Res>
           ? _value.lastActivityAt
           : lastActivityAt // ignore: cast_nullable_to_non_nullable
               as String?,
+      isPinned: freezed == isPinned
+          ? _value.isPinned
+          : isPinned // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isMuted: freezed == isMuted
+          ? _value.isMuted
+          : isMuted // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -1394,7 +1428,11 @@ class _$InboxItemModelImpl implements _InboxItemModel {
       @JsonKey(name: 'last_message') this.lastMessage,
       @JsonKey(name: 'is_open', fromJson: _flexibleBoolFromJson) this.isOpen,
       this.direction,
-      @JsonKey(name: 'last_activity_at') this.lastActivityAt});
+      @JsonKey(name: 'last_activity_at') this.lastActivityAt,
+      @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+      this.isPinned,
+      @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+      this.isMuted});
 
   factory _$InboxItemModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$InboxItemModelImplFromJson(json);
@@ -1437,9 +1475,17 @@ class _$InboxItemModelImpl implements _InboxItemModel {
   @JsonKey(name: 'last_activity_at')
   final String? lastActivityAt;
 
+  /// For this doctor; null when the server doesn't say.
+  @override
+  @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+  final bool? isPinned;
+  @override
+  @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+  final bool? isMuted;
+
   @override
   String toString() {
-    return 'InboxItemModel(source: $source, id: $id, chatType: $chatType, contextId: $contextId, title: $title, subtitle: $subtitle, counterpart: $counterpart, image: $image, isUrgent: $isUrgent, unreadCount: $unreadCount, section: $section, lastMessage: $lastMessage, isOpen: $isOpen, direction: $direction, lastActivityAt: $lastActivityAt)';
+    return 'InboxItemModel(source: $source, id: $id, chatType: $chatType, contextId: $contextId, title: $title, subtitle: $subtitle, counterpart: $counterpart, image: $image, isUrgent: $isUrgent, unreadCount: $unreadCount, section: $section, lastMessage: $lastMessage, isOpen: $isOpen, direction: $direction, lastActivityAt: $lastActivityAt, isPinned: $isPinned, isMuted: $isMuted)';
   }
 
   @override
@@ -1470,7 +1516,10 @@ class _$InboxItemModelImpl implements _InboxItemModel {
             (identical(other.direction, direction) ||
                 other.direction == direction) &&
             (identical(other.lastActivityAt, lastActivityAt) ||
-                other.lastActivityAt == lastActivityAt));
+                other.lastActivityAt == lastActivityAt) &&
+            (identical(other.isPinned, isPinned) ||
+                other.isPinned == isPinned) &&
+            (identical(other.isMuted, isMuted) || other.isMuted == isMuted));
   }
 
   @JsonKey(ignore: true)
@@ -1491,7 +1540,9 @@ class _$InboxItemModelImpl implements _InboxItemModel {
       lastMessage,
       isOpen,
       direction,
-      lastActivityAt);
+      lastActivityAt,
+      isPinned,
+      isMuted);
 
   @JsonKey(ignore: true)
   @override
@@ -1528,8 +1579,11 @@ abstract class _InboxItemModel implements InboxItemModel {
       @JsonKey(name: 'is_open', fromJson: _flexibleBoolFromJson)
       final bool? isOpen,
       final String? direction,
-      @JsonKey(name: 'last_activity_at')
-      final String? lastActivityAt}) = _$InboxItemModelImpl;
+      @JsonKey(name: 'last_activity_at') final String? lastActivityAt,
+      @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+      final bool? isPinned,
+      @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+      final bool? isMuted}) = _$InboxItemModelImpl;
 
   factory _InboxItemModel.fromJson(Map<String, dynamic> json) =
       _$InboxItemModelImpl.fromJson;
@@ -1571,6 +1625,14 @@ abstract class _InboxItemModel implements InboxItemModel {
   @override
   @JsonKey(name: 'last_activity_at')
   String? get lastActivityAt;
+  @override
+
+  /// For this doctor; null when the server doesn't say.
+  @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson)
+  bool? get isPinned;
+  @override
+  @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson)
+  bool? get isMuted;
   @override
   @JsonKey(ignore: true)
   _$$InboxItemModelImplCopyWith<_$InboxItemModelImpl> get copyWith =>

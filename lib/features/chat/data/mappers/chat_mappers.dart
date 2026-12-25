@@ -1195,6 +1195,9 @@ class ChatMappers {
           (!isGroupChat ? contextId : null),
       isConsultationOpen: item.isOpen,
       consultationDirection: item.direction,
+      isPinned: item.isPinned ?? false,
+      isMuted: item.isMuted ?? false,
+      saysPinAndMute: item.isPinned != null && item.isMuted != null,
       lastMessageId: last?.id,
     );
   }

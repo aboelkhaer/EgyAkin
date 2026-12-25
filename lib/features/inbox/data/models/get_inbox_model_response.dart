@@ -144,6 +144,10 @@ class InboxItemModel with _$InboxItemModel {
     @JsonKey(name: 'is_open', fromJson: _flexibleBoolFromJson) bool? isOpen,
     String? direction,
     @JsonKey(name: 'last_activity_at') String? lastActivityAt,
+
+    /// For this doctor; null when the server doesn't say.
+    @JsonKey(name: 'is_pinned', fromJson: _flexibleBoolFromJson) bool? isPinned,
+    @JsonKey(name: 'is_muted', fromJson: _flexibleBoolFromJson) bool? isMuted,
   }) = _InboxItemModel;
 
   factory InboxItemModel.fromJson(Map<String, dynamic> json) =>

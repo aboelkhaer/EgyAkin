@@ -1344,6 +1344,7 @@ class InboxCubit extends SafeCubit<InboxState> {
       for (final t in _archivedThreads)
         if (t.isPinned) t.id: true,
     };
+    _keepServerMutes(mapped);
     return [
       for (final thread in mapped)
         thread.copyWith(
@@ -1352,10 +1353,36 @@ class InboxCubit extends SafeCubit<InboxState> {
               ? (activityById[thread.conversationId!] ??
                   ChatComposerActivity.none)
               : ChatComposerActivity.none,
-          isPinned: pinnedById[thread.id] ?? thread.isPinned,
+          isPinned: thread.saysPinAndMute && !_justChanged(thread)
+              ? thread.isPinned
+              : pinnedById[thread.id] ?? thread.isPinned,
           isMuted: _isThreadMuted(thread),
         ),
     ];
+  }
+
+  /// When this doctor last pinned or muted a chat here: a list that was asked
+  /// for before that still says the old thing.
+  final Map<String, DateTime> _pinOrMuteAt = {};
+
+  bool _justChanged(InboxThread thread) {
+    final at = _pinOrMuteAt[thread.id];
+    return at != null &&
+        DateTime.now().difference(at) < const Duration(seconds: 10);
+  }
+
+  /// A chat muted or unmuted on another device is so here too.
+  void _keepServerMutes(List<InboxThread> threads) {
+    for (final thread in threads) {
+      if (!thread.saysPinAndMute || _justChanged(thread)) continue;
+      final key = ChatMutePrefs.keyFor(
+        conversationId: thread.conversationId,
+        chatType: thread.chatType,
+        contextId: thread.contextId,
+      );
+      if (key.isEmpty || ChatMutePrefs.isMuted(key) == thread.isMuted) continue;
+      unawaited(ChatMutePrefs.setMuted(key, thread.isMuted));
+    }
   }
 
   /// Refresh presence:app members then recompute thread Online dots.
@@ -1380,6 +1407,7 @@ class InboxCubit extends SafeCubit<InboxState> {
   }
 
   bool _isThreadMuted(InboxThread thread) {
+    if (thread.saysPinAndMute && !_justChanged(thread)) return thread.isMuted;
     final key = ChatMutePrefs.keyFor(
       conversationId: thread.conversationId,
       chatType: thread.chatType,
@@ -1416,6 +1444,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     if (!_hasChatAddress(thread)) return false;
     final chatType = thread.resolvedChatType!;
     final contextId = thread.resolvedContextId!;
+    _pinOrMuteAt[thread.id] = DateTime.now();
     final idx = _threads.indexWhere((t) => t.id == thread.id);
     final inMain = idx >= 0;
     InboxThread? previous;
@@ -1785,6 +1814,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     if (idx < 0) return false;
 
     final previous = _threads[idx];
+    _pinOrMuteAt[thread.id] = DateTime.now();
     final muteKey = ChatMutePrefs.keyFor(
       conversationId: thread.conversationId,
       chatType: thread.chatType,
@@ -2418,7 +2448,11 @@ class InboxCubit extends SafeCubit<InboxState> {
     if (forceReadConversationId != null) {
       markConversationRead(forceReadConversationId);
     }
-    if (_isRefreshing || _inboxPageRequestInFlight) return;
+    if (_isRefreshing || _inboxPageRequestInFlight) {
+      // The running one may have been asked for before this change.
+      if (bypassThrottle) _refreshAgain = true;
+      return;
+    }
     final now = DateTime.now();
     if (!bypassThrottle &&
         _lastRefreshTime != null &&
@@ -2519,9 +2553,15 @@ class InboxCubit extends SafeCubit<InboxState> {
       if (requestId == _inboxRequestEpoch) {
         _isRefreshing = false;
         _inboxPageRequestInFlight = false;
+        if (_refreshAgain && !isClosed) {
+          _refreshAgain = false;
+          unawaited(silentRefresh(bypassThrottle: true));
+        }
       }
     }
   }
+
+  bool _refreshAgain = false;
 
   Future<void> changeFilter(InboxFilter filter) {
     if (_filter == filter) return Future.value();

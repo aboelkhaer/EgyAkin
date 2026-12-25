@@ -58,6 +58,10 @@ class InboxThread {
   final bool isPinned;
   final bool isMuted;
 
+  /// [isPinned] and [isMuted] are the server's answer; false when it said
+  /// nothing about them.
+  final bool saysPinAndMute;
+
   /// Server id of the message shown in [preview]; null when unknown (e.g.
   /// after an `inbox.updated` that carried no id).
   final int? lastMessageId;
@@ -93,6 +97,7 @@ class InboxThread {
     this.consultationDirection,
     this.isPinned = false,
     this.isMuted = false,
+    this.saysPinAndMute = false,
     this.lastMessageId,
   });
 
@@ -190,6 +195,7 @@ class InboxThread {
       consultationDirection: consultationDirection,
       isPinned: isPinned ?? this.isPinned,
       isMuted: isMuted ?? this.isMuted,
+      saysPinAndMute: saysPinAndMute,
       lastMessageId:
           clearLastMessageId ? null : (lastMessageId ?? this.lastMessageId),
     );

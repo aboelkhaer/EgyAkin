@@ -97,6 +97,8 @@ _$InboxItemModelImpl _$$InboxItemModelImplFromJson(Map<String, dynamic> json) =>
       isOpen: _flexibleBoolFromJson(json['is_open']),
       direction: json['direction'] as String?,
       lastActivityAt: json['last_activity_at'] as String?,
+      isPinned: _flexibleBoolFromJson(json['is_pinned']),
+      isMuted: _flexibleBoolFromJson(json['is_muted']),
     );
 
 Map<String, dynamic> _$$InboxItemModelImplToJson(
@@ -117,6 +119,8 @@ Map<String, dynamic> _$$InboxItemModelImplToJson(
       'is_open': instance.isOpen,
       'direction': instance.direction,
       'last_activity_at': instance.lastActivityAt,
+      'is_pinned': instance.isPinned,
+      'is_muted': instance.isMuted,
     };
 
 _$InboxLastMessageModelImpl _$$InboxLastMessageModelImplFromJson(

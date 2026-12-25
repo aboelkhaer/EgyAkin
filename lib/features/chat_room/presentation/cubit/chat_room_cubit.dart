@@ -2171,7 +2171,9 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
             ? '[Image]'
             : voices.isNotEmpty
                 ? '[Voice]'
-                : '[File]');
+                : files.length > 1
+                    ? '[Files:${files.length}]'
+                    : '[File: ${LocalFiles.name(files.first)}]');
 
     final replyItem = _replyToMessage;
     final replyToId = replyItem != null ? int.tryParse(replyItem.id) : null;
@@ -3470,6 +3472,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
     if (_messages[idx].isDeleted || _messages[idx].isDeleting) return true;
 
     final previousUi = _messages[idx];
+    final wasLast = _isLastMessage(messageId);
     final forEveryone = previousUi.isOutgoing;
     final rawIdx = _rawMessages.indexWhere((m) => m.id == messageId);
     final previousRaw = rawIdx >= 0 ? _rawMessages[rawIdx] : null;
@@ -3532,9 +3535,22 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
         } else {
           _removeMessageLocally(messageId);
         }
+        if (wasLast) _refreshChatsRow();
         return true;
       },
     );
+  }
+
+  bool _isLastMessage(int messageId) =>
+      _rawMessages.every((m) => (m.id ?? 0) <= messageId);
+
+  /// The chat's row shows its last message, and that one is gone.
+  void _refreshChatsRow() {
+    if (!GetIt.I.isRegistered<InboxCubit>()) return;
+    final inbox = GetIt.I<InboxCubit>();
+    if (!inbox.isClosed) {
+      unawaited(inbox.silentRefresh(bypassThrottle: true));
+    }
   }
 
   /// Deletes many messages; each uses for-everyone or for-me based on ownership.
@@ -3555,6 +3571,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       unique.add(id);
     }
     if (unique.isEmpty) return true;
+    final hadLast = unique.any(_isLastMessage);
 
     final snapshots = <int, ChatMessageItem>{
       for (final id in unique) id: _messages.firstWhere((m) => m.id == '$id'),
@@ -3660,6 +3677,7 @@ class ChatRoomCubit extends SafeCubit<ChatRoomState> {
       if (_isDisposing || isClosed) return false;
       entry.key.forEach(hidden ? _removeMessageLocally : restore);
     }
+    if (hadLast) _refreshChatsRow();
     return !anyFailed;
   }
 

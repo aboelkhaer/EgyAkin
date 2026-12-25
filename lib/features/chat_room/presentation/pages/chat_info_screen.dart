@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/app_overlays.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:egy_akin/features/chat/data/api/chat_v4_api.dart';
@@ -815,6 +816,10 @@ class _ChatInfoScreenState extends State<ChatInfoScreen>
       (failure) => failure.message.isNotEmpty ? failure.message : failedLabel,
       (response) {
         final data = response.data;
+        // The chats list shows the name and the photo too.
+        if (GetIt.I.isRegistered<InboxCubit>()) {
+          unawaited(GetIt.I<InboxCubit>().silentRefresh(bypassThrottle: true));
+        }
         setState(() {
           _profileChanged = true;
           if (name != null) {
