@@ -1,12 +1,22 @@
-import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
+import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/exports.dart';
+import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
+import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
 import 'package:egy_akin/features/chat_room/domain/repositories/chat_room_repo.dart';
 import 'package:egy_akin/features/chat_room/presentation/models/chat_message_item.dart';
+import 'package:egy_akin/features/community/data/community_api.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_state.dart';
+import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
+import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_models.dart';
+import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/profile_parts.dart';
 import 'package:get_it/get_it.dart';
 
+/// Choose one or more chats or doctors, see their names, then press Send:
+/// nothing leaves this chat by a single press.
+///
+/// A message of a patient's case goes to doctors only, after a warning.
 class ChatForwardPickerScreen extends StatefulWidget {
   final DoctorModel currentDoctorModel;
   final HomeModelResponse homeDataModel;
@@ -30,321 +40,528 @@ class ChatForwardPickerScreen extends StatefulWidget {
       _ChatForwardPickerScreenState();
 }
 
+/// One place a message can go to: a chat of the list, or a doctor found by
+/// name with whom there may be no chat yet.
+class _ForwardTarget {
+  const _ForwardTarget({
+    required this.chatType,
+    required this.contextId,
+    required this.title,
+    this.subtitle,
+    this.image,
+    this.verified = false,
+    this.thread,
+  });
+
+  factory _ForwardTarget.ofThread(InboxThread thread) => _ForwardTarget(
+        chatType: thread.resolvedChatType!,
+        contextId: thread.resolvedContextId!,
+        title: thread.title,
+        subtitle: thread.subtitle,
+        image: thread.imageUrl,
+        verified: thread.isVerified,
+        thread: thread,
+      );
+
+  factory _ForwardTarget.ofDoctor(DoctorCard doctor, String language) =>
+      _ForwardTarget(
+        chatType: ChatApiType.private,
+        contextId: doctor.id,
+        title: doctor.fullName,
+        subtitle: doctor.subtitleFor(language),
+        image: doctor.image,
+        verified: doctor.verified,
+      );
+
+  final String chatType;
+  final int contextId;
+  final String title;
+  final String? subtitle;
+  final String? image;
+  final bool verified;
+  final InboxThread? thread;
+
+  String get key => '$chatType:$contextId';
+  bool get isPrivate => chatType == ChatApiType.private;
+}
+
 class _ChatForwardPickerScreenState extends State<ChatForwardPickerScreen> {
+  /// As many as the server takes in one go.
+  static const int _most = 10;
+
+  final Map<String, _ForwardTarget> _chosen = {};
+  List<DoctorCard> _people = const [];
+  Timer? _wait;
   String _query = '';
+  bool _searching = false;
+  bool _searchFailed = false;
   bool _sending = false;
 
-  List<InboxThread> _threadsOf(InboxCubit cubit) {
-    return cubit.state.maybeWhen(
+  bool get _fromCase => widget.excludeChatType == ChatApiType.caseGroup;
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  void _onQuery(String value) {
+    final query = value.trim();
+    _wait?.cancel();
+    setState(() {
+      _query = query;
+      _searchFailed = false;
+      _searching = query.length >= 2;
+      if (query.length < 2) _people = const [];
+    });
+    if (query.length < 2) return;
+    _wait = Timer(const Duration(milliseconds: 350), () => _findPeople(query));
+  }
+
+  Future<void> _findPeople(String query) async {
+    try {
+      final people = await GetIt.I<CommunityApi>().people(query);
+      if (!mounted || query != _query) return;
+      setState(() {
+        _people = people;
+        _searching = false;
+      });
+    } catch (_) {
+      if (!mounted || query != _query) return;
+      setState(() {
+        _people = const [];
+        _searching = false;
+        _searchFailed = true;
+      });
+    }
+  }
+
+  List<_ForwardTarget> _chats(InboxState state) {
+    final threads = state.maybeWhen(
       loaded: (threads, _, __, ___, ____, _____, ______, _______) => threads,
       orElse: () => const <InboxThread>[],
     );
+    final q = _query.toLowerCase();
+    return [
+      for (final thread in threads)
+        if (thread.opensAsChatRoom && !_isThisChat(thread))
+          if (q.isEmpty || thread.title.toLowerCase().contains(q))
+            _ForwardTarget.ofThread(thread),
+    ].where(_allowed).toList();
+  }
+
+  bool _isThisChat(InboxThread thread) =>
+      thread.resolvedChatType == widget.excludeChatType &&
+      thread.resolvedContextId == widget.excludeContextId;
+
+  /// Words about a patient go to a doctor, never to a group or a member.
+  bool _allowed(_ForwardTarget target) =>
+      !_fromCase || (target.isPrivate && target.verified);
+
+  List<_ForwardTarget> _doctors(List<_ForwardTarget> chats) {
+    final shown = {for (final chat in chats) chat.key};
+    final language = profileLanguage(context);
+    return [
+      for (final person in _people)
+        if (!person.isMe) _ForwardTarget.ofDoctor(person, language),
+    ].where((t) {
+      final here = t.chatType == widget.excludeChatType &&
+          t.contextId == widget.excludeContextId;
+      return !here && !shown.contains(t.key) && _allowed(t);
+    }).toList();
+  }
+
+  void _toggle(_ForwardTarget target) {
+    if (_sending) return;
+    if (!_chosen.containsKey(target.key) && _chosen.length >= _most) {
+      customSnackBar(
+        context: context,
+        message: context
+            .tr('You can choose up to {count} at a time.')
+            .replaceAll('{count}', '$_most'),
+      );
+      return;
+    }
+    setState(() {
+      if (_chosen.remove(target.key) == null) _chosen[target.key] = target;
+    });
   }
 
   String _previewFor(ChatMessageItem msg) {
-    final text = msg.text.trim();
-    if (text.isNotEmpty &&
-        text != '[Image]' &&
-        text != '[Voice]' &&
-        text != '[File]' &&
-        text != '[Voice message]' &&
-        text != '[Photo]' &&
-        text != '[Attachment]' &&
-        !text.startsWith('[File:')) {
-      return text;
-    }
+    final text = msg.typedWords?.trim() ?? '';
+    if (text.isNotEmpty) return text;
     if (msg.attachments.any((a) => a.isImage)) return '[Image]';
     if (msg.attachments.any((a) => a.isVoice)) return '[Voice]';
     if (msg.attachments.any((a) => a.isFile)) return '[File]';
-    return text.isEmpty ? '[Message]' : text;
+    return msg.text.trim().isEmpty ? '[Message]' : msg.text.trim();
   }
 
-  Future<int?> _resolveConversationId({
-    required ChatRoomRepository repo,
-    required String chatType,
-    required int contextId,
-    int? conversationId,
-  }) async {
-    if (conversationId != null && conversationId > 0) return conversationId;
-    final result = await repo.getConversation(
+  Future<int?> _conversationId(String chatType, int contextId) async {
+    final result = await GetIt.I<ChatRoomRepository>().getConversation(
       contextId: contextId,
       chatType: chatType,
     );
     return result.fold((_) => null, (r) => r.data?.id);
   }
 
-  Future<void> _forwardTo(InboxThread thread) async {
-    if (_sending) return;
-    final chatType = thread.resolvedChatType;
-    final contextId = thread.resolvedContextId;
-    if (chatType == null || contextId == null) {
-      customSnackBar(
-        context: context,
-        message: context.tr(AppStrings.comingSoon),
-      );
-      return;
+  Future<int?> _sourceConversation() async {
+    final known = widget.sourceConversationId;
+    if (known != null && known > 0) return known;
+    if (widget.excludeChatType == null || widget.excludeContextId == null) {
+      return null;
     }
+    return _conversationId(widget.excludeChatType!, widget.excludeContextId!);
+  }
 
-    final toSend = widget.messages;
-    if (toSend.isEmpty) return;
-
-    final cannotForwardLabel = context.tr(AppStrings.cannotForwardMedia);
-    setState(() => _sending = true);
-
+  /// Sends every message to [target]. Returns why it stopped, or null when
+  /// all of them went.
+  Future<String?> _sendTo(
+    _ForwardTarget target,
+    int source,
+    String cannotForward,
+  ) async {
     final repo = GetIt.I<ChatRoomRepository>();
-
-    // Source conversation that owns the message(s).
-    var sourceConversationId = widget.sourceConversationId;
-    if (sourceConversationId == null || sourceConversationId <= 0) {
-      if (widget.excludeChatType != null && widget.excludeContextId != null) {
-        sourceConversationId = await _resolveConversationId(
-          repo: repo,
-          chatType: widget.excludeChatType!,
-          contextId: widget.excludeContextId!,
-        );
-      }
-    }
-    if (!mounted) return;
-    if (sourceConversationId == null || sourceConversationId <= 0) {
-      setState(() => _sending = false);
-      customSnackBar(
-        context: context,
-        message: cannotForwardLabel,
-      );
-      return;
-    }
-
-    final targetConversationId = await _resolveConversationId(
-      repo: repo,
-      chatType: chatType,
-      contextId: contextId,
-      conversationId: thread.conversationId,
-    );
-    if (!mounted) return;
-    if (targetConversationId == null) {
-      setState(() => _sending = false);
-      customSnackBar(
-        context: context,
-        message: cannotForwardLabel,
-      );
-      return;
-    }
-
-    var forwarded = 0;
-    String? lastFailure;
-    String? lastPreview;
-    var lastPreviewCount = 1;
-
-    for (final msg in toSend) {
-      final messageId = int.tryParse(msg.id);
-      if (messageId == null || msg.isDeleted || msg.isSystem) {
-        lastFailure = cannotForwardLabel;
+    var sent = 0;
+    String? failure;
+    for (final message in widget.messages) {
+      final id = int.tryParse(message.id);
+      if (id == null || message.isDeleted || message.isSystem) {
+        failure = cannotForward;
         continue;
       }
-
       final result = await repo.forwardMessage(
-        conversationId: sourceConversationId,
-        messageId: messageId,
-        chatType: chatType,
-        contextId: contextId,
+        conversationId: source,
+        messageId: id,
+        chatType: target.chatType,
+        contextId: target.contextId,
       );
-
       final failed = result.fold(
         (f) => f.message,
-        (response) {
-          if (response.value == false) {
-            return response.message ?? cannotForwardLabel;
-          }
-          return null;
-        },
+        (r) => r.value == false ? (r.message ?? cannotForward) : null,
       );
-      if (failed != null) {
-        lastFailure = failed;
-        continue;
-      }
+      failed == null ? sent++ : failure = failed;
+    }
+    // Some went: sending the whole lot again would repeat them.
+    return sent > 0 ? null : failure ?? cannotForward;
+  }
 
-      forwarded++;
-      lastPreview = _previewFor(msg);
-      lastPreviewCount = msg.attachments.where((a) => a.isImage).length;
-      if (lastPreviewCount < 1) lastPreviewCount = 1;
+  Future<void> _send() async {
+    if (_sending || _chosen.isEmpty) return;
+    final cannotForward = context.tr(AppStrings.cannotForwardMedia);
+    final targets = _chosen.values.toList();
+    setState(() => _sending = true);
+
+    final source = await _sourceConversation();
+    if (!mounted) return;
+    if (source == null || source <= 0) {
+      setState(() => _sending = false);
+      customSnackBar(context: context, message: cannotForward);
+      return;
     }
 
-    if (!mounted) return;
-    setState(() => _sending = false);
+    final sent = <_ForwardTarget>[];
+    String? failure;
+    for (final target in targets) {
+      final failed = await _sendTo(target, source, cannotForward);
+      if (failed == null) {
+        sent.add(target);
+        _showInList(target);
+      } else {
+        failure = failed;
+      }
+    }
 
-    if (forwarded == 0) {
+    // One chat: its room opens. More: we stay in this one.
+    final only = targets.length == 1 && sent.length == 1 ? sent.single : null;
+    final openId = only == null
+        ? null
+        : only.thread?.conversationId ??
+            await _conversationId(only.chatType, only.contextId);
+    if (sent.any((t) => t.thread == null)) {
+      unawaited(GetIt.I<InboxCubit>().refresh());
+    }
+    if (!mounted) return;
+
+    if (failure != null) {
+      setState(() {
+        _sending = false;
+        for (final target in sent) {
+          _chosen.remove(target.key);
+        }
+      });
+      final left = [for (final t in _chosen.values) t.title].join(', ');
       customSnackBar(
         context: context,
-        message: lastFailure ?? cannotForwardLabel,
+        message: targets.length == 1
+            ? failure
+            : '${context.tr('Not sent to {names}.').replaceAll('{names}', left)}'
+                ' $failure',
       );
       return;
     }
 
-    try {
-      final inbox = GetIt.I<InboxCubit>();
-      inbox.applyOutgoingPreview(
-        chatType: chatType,
-        contextId: contextId,
-        conversationId: targetConversationId,
-        preview: lastPreview ?? '[Message]',
-        previewCount: lastPreviewCount,
+    final arguments = only == null ? null : _roomArguments(only, openId);
+    if (arguments == null) {
+      customSnackBar(
+        context: context,
+        message: context
+            .tr('Sent to {count} chats.')
+            .replaceAll('{count}', '${sent.length}'),
       );
-      inbox.markConversationRead(targetConversationId);
-    } catch (_) {}
-
-    final chatArgs = AppRoutesArgs.chatRoomRouteArgs(
-      currentDoctorModel: widget.currentDoctorModel,
-      homeDataModel: widget.homeDataModel,
-      peerDisplayName: thread.title,
-      peerInitials: thread.initials,
-      peerVerified: thread.isVerified,
-      peerIsOnline: thread.isOnline,
-      chatType: chatType,
-      contextId: contextId,
-      conversationId: targetConversationId,
-      peerImageUrl: thread.imageUrl,
-    );
-
-    // Close picker, then open the destination chat (WhatsApp-style).
-    final nav = navigatorKey.currentState;
-    if (nav != null) {
-      nav.pop(true);
-      // Desktop: open it beside the Chats list when that is where we are.
-      if (DesktopChatPane.open(chatArgs)) return;
-      nav.pushNamed(AppRoutes.chatRoom, arguments: chatArgs);
-    } else if (mounted) {
-      Navigator.of(context).pop(true);
     }
+    final navigator = navigatorKey.currentState ?? Navigator.of(context);
+    navigator.pop(true);
+    if (arguments == null || DesktopChatPane.open(arguments)) return;
+    unawaited(navigator.pushNamed(AppRoutes.chatRoom, arguments: arguments));
   }
+
+  void _showInList(_ForwardTarget target) {
+    final conversationId = target.thread?.conversationId;
+    if (conversationId == null || !GetIt.I.isRegistered<InboxCubit>()) return;
+    final last = widget.messages.last;
+    final images = last.attachments.where((a) => a.isImage).length;
+    GetIt.I<InboxCubit>()
+      ..applyOutgoingPreview(
+        chatType: target.chatType,
+        contextId: target.contextId,
+        conversationId: conversationId,
+        preview: _previewFor(last),
+        previewCount: images < 1 ? 1 : images,
+      )
+      ..markConversationRead(conversationId);
+  }
+
+  Map<String, dynamic> _roomArguments(
+    _ForwardTarget target,
+    int? conversationId,
+  ) =>
+      AppRoutesArgs.chatRoomRouteArgs(
+        currentDoctorModel: widget.currentDoctorModel,
+        homeDataModel: widget.homeDataModel,
+        peerDisplayName: target.title,
+        peerInitials: ChatMappers.inboxAvatarInitials(
+          chatType: target.chatType,
+          displayTitle: target.title,
+        ),
+        peerVerified: target.verified,
+        peerIsOnline: target.thread?.isOnline ?? false,
+        chatType: target.chatType,
+        contextId: target.contextId,
+        conversationId: conversationId,
+        peerImageUrl: target.image,
+      );
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeBloc, ThemeState>(
-      builder: (context, themeState) {
-        final isDark = themeState is ThemeLoaded && themeState.isDarkMode;
-        final bg = isDark ? AppColors.darkScaffoldBG : Colors.white;
-        final titleColor = isDark ? AppColors.darkTitle : AppColors.title;
-        final subColor =
-            isDark ? AppColors.darkDescription : AppColors.description;
-
-        return Scaffold(
-          backgroundColor: bg,
-          appBar: AppBar(
-            backgroundColor: bg,
-            elevation: 0,
-            leading: IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, 
-              icon: Icon(Icons.close_rounded,
-                  color: AppColors.brand(context), size: 22.sp),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: Text(
-              context.tr(AppStrings.forwardTo),
-              style: TextStyle(
-                color: titleColor,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          body: BlocBuilder<InboxCubit, InboxState>(
-            builder: (context, state) {
-              final cubit = context.read<InboxCubit>();
-              final all = _threadsOf(cubit).where((t) {
-                if (!t.opensAsChatRoom) return false;
-                if (widget.excludeChatType != null &&
-                    widget.excludeContextId != null &&
-                    t.resolvedChatType == widget.excludeChatType &&
-                    t.resolvedContextId == widget.excludeContextId) {
-                  return false;
-                }
-                return true;
-              }).toList();
-
-              final q = _query.trim().toLowerCase();
-              final threads = q.isEmpty
-                  ? all
-                  : all
-                      .where((t) => t.title.toLowerCase().contains(q))
-                      .toList();
-
-              return Column(
-                children: [
+    final c = context.nl;
+    final type = context.nlType;
+    return Scaffold(
+      backgroundColor: c.background,
+      appBar: AppBar(
+        backgroundColor: c.background,
+        elevation: 0,
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          icon: Icon(Icons.close_rounded, color: c.text),
+          onPressed: _sending ? null : () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          context.tr(AppStrings.forwardTo),
+          style: type.heading2.copyWith(color: c.text),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<InboxCubit, InboxState>(
+          builder: (context, state) {
+            final chats = _chats(state);
+            final doctors = _doctors(chats);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_fromCase)
                   Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                    child: TextField(
-                      onChanged: (v) => setState(() => _query = v),
-                      decoration: InputDecoration(
-                        hintText: context.tr(AppStrings.search),
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        isDense: true,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: _caseWarning(),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: TextField(
+                    key: const Key('forward-search'),
+                    onChanged: _onQuery,
+                    enabled: !_sending,
+                    style: type.body.copyWith(color: c.text),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Search chats and doctors'),
+                      hintStyle: type.body.copyWith(color: c.muted),
+                      prefixIcon: Icon(Icons.search_rounded, color: c.muted),
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(NewLookMetrics.radius),
                       ),
+                      isDense: true,
                     ),
                   ),
-                  if (_sending) const LinearProgressIndicator(minHeight: 2),
-                  Expanded(
-                    child: threads.isEmpty
-                        ? Center(
-                            child: Text(
-                              context.tr(AppStrings.noResultsFound),
-                              style: TextStyle(color: subColor),
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: threads.length,
-                            separatorBuilder: (_, __) => Divider(
-                              height: 1,
-                              color: subColor.withOpacity(0.12),
-                            ),
-                            itemBuilder: (context, index) {
-                              final t = threads[index];
-                              return ListTile(
-                                leading: CircleAvatar(
-                                  radius: 22.r,
-                                  backgroundColor:
-                                      AppColors.brand(context).withOpacity(0.15),
-                                  child: t.imageUrl != null &&
-                                          t.imageUrl!.isNotEmpty
-                                      ? ClipOval(
-                                          child: CustomCachedNetworkImage(
-                                            imageUrl: t.imageUrl!,
-                                            width: 44.r,
-                                            height: 44.r,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        )
-                                      : Text(
-                                          t.title.isNotEmpty
-                                              ? t.title[0].toUpperCase()
-                                              : '?',
-                                          style: TextStyle(
-                                            color: AppColors.brand(context),
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                ),
-                                title: Text(
-                                  t.title,
-                                  style: TextStyle(
-                                    color: titleColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                onTap:
-                                    _sending ? null : () => _forwardTo(t),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              );
-            },
+                ),
+                Expanded(child: _list(chats, doctors)),
+                _sendBar(),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _caseWarning() {
+    final c = context.nl;
+    return DecoratedBox(
+      key: const Key('forward-case-warning'),
+      decoration: BoxDecoration(
+        color: c.warningFill,
+        borderRadius: BorderRadius.circular(NewLookMetrics.radius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded, size: 20, color: c.warning),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                context.tr(
+                  'This message is about a patient. Send it only to a doctor who takes part in the care.',
+                ),
+                style: context.nlType.body.copyWith(color: c.text),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _list(List<_ForwardTarget> chats, List<_ForwardTarget> doctors) {
+    final c = context.nl;
+    final type = context.nlType;
+    if (chats.isEmpty && doctors.isEmpty && !_searching) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            context.tr(
+              _searchFailed
+                  ? AppStrings.somethingWentWrong
+                  : _query.isEmpty
+                      ? 'Search for a doctor by name.'
+                      : AppStrings.noResultsFound,
+            ),
+            textAlign: TextAlign.center,
+            style: type.body.copyWith(color: c.muted),
           ),
-        );
-      },
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 12),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        if (chats.isNotEmpty) _heading('Chats'),
+        for (final chat in chats) _row(chat),
+        if (doctors.isNotEmpty) _heading('Doctors'),
+        for (final doctor in doctors) _row(doctor),
+        if (_searching)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          ),
+      ],
+    );
+  }
+
+  Widget _heading(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(
+          context.tr(text),
+          style: context.nlType.small.copyWith(
+            color: context.nl.muted,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+
+  Widget _row(_ForwardTarget target) {
+    final c = context.nl;
+    final type = context.nlType;
+    final subtitle = target.subtitle?.trim() ?? '';
+    return CheckboxListTile(
+      key: ValueKey('forward-${target.key}'),
+      value: _chosen.containsKey(target.key),
+      onChanged: _sending ? null : (_) => _toggle(target),
+      activeColor: c.primary,
+      secondary: ProfileAvatar(name: target.title, image: target.image),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              target.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.label.copyWith(color: c.text),
+            ),
+          ),
+          if (target.verified) ...[
+            const SizedBox(width: 4),
+            const VerificationIcon(duration: 0, isSmaller: true),
+          ],
+        ],
+      ),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.small.copyWith(color: c.muted),
+            ),
+    );
+  }
+
+  Widget _sendBar() {
+    if (_chosen.isEmpty) return const SizedBox.shrink();
+    final c = context.nl;
+    final names = [for (final t in _chosen.values) t.title].join(', ');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.border)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tr('Send to {names}').replaceAll('{names}', names),
+              key: const Key('forward-names'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.nlType.body.copyWith(color: c.text),
+            ),
+            const SizedBox(height: 8),
+            NLPrimaryButton(
+              key: const Key('forward-send'),
+              label: context.tr(AppStrings.send),
+              icon: Icons.send_rounded,
+              arrow: false,
+              loading: _sending,
+              onPressed: _send,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
