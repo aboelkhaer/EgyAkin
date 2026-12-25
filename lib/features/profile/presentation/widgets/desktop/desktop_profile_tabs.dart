@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/desktop/desktop_home_actions.dart';
 import 'package:egy_akin/features/profile_patients/presentation/cubit/profile_patients_state.dart';
@@ -62,7 +63,8 @@ class _DesktopProfilePatientsTabState extends State<DesktopProfilePatientsTab> {
               ],
             );
           },
-          error: (message) => _Empty(message),
+          error: (message) =>
+              _Empty(patientsWaitFor(context) ?? message),
           orElse: () => const _Loading(),
         );
       },

@@ -56,6 +56,9 @@ class NotificationsModel with _$NotificationsModel {
 
     /// The page a notice opens when its type does not tell it.
     String? opens,
+
+    /// The filter a notice falls under, a name of `NotificationCategory`.
+    String? category,
   }) = _NotificationsModel;
   factory NotificationsModel.fromJson(Map<String, dynamic> json) =>
       _$NotificationsModelFromJson(json);

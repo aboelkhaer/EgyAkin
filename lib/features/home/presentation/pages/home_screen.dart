@@ -1,5 +1,6 @@
 import 'package:egy_akin/features/chat/data/services/chat_drafts.dart';
 import 'package:egy_akin/features/chat/data/services/chat_outbox.dart';
+import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
 import 'package:egy_akin/features/v4_centers/presentation/center_invite_question.dart';
 import 'package:egy_akin/app/services/app_analytics.dart';
@@ -417,6 +418,10 @@ class _HomeScreenState extends State<HomeScreen>
     final homeCubit = cubit;
     if (homeCubit == null) return;
     homeCubit.hideHomeHeader(value);
+    // The answer on the syndicate card may have come meanwhile.
+    if (!homeCubit.hideClinicalTabs && value == homeCubit.homeTabIndex) {
+      unawaited(homeCubit.refreshAccountState());
+    }
     if (value == homeCubit.inboxTabIndex) {
       final userId = homeCubit.currentDoctorModel.id ?? 0;
       final inbox = context.read<InboxCubit>();
@@ -452,6 +457,22 @@ class _HomeScreenState extends State<HomeScreen>
     }
     homeCubit.tabsController.jumpToTab(index);
     _onTabSelected(index);
+  }
+
+  void _openNews(HomeCubit homeCubit, WhatsNewPlace place) {
+    final pages = HomeV4Navigation(
+      homeCubit: homeCubit,
+      doctor: homeCubit.currentDoctorModel,
+      homeData: homeCubit.homeDataModel,
+    );
+    switch (place) {
+      case WhatsNewPlace.patients:
+        homeCubit.jumpToPatientsTab();
+      case WhatsNewPlace.registries:
+        pages.openMyRegistries();
+      case WhatsNewPlace.research:
+        pages.openMyResearch();
+    }
   }
 
   @override
@@ -529,14 +550,14 @@ class _HomeScreenState extends State<HomeScreen>
 
                                     // It presents the patient file, which a
                                     // community account doesn't have.
-                                    if (homeCubit.shouldShowUpdateMessage &&
-                                        !homeCubit.hideClinicalTabs) {
+                                    if (homeData.isUserBlocked != true &&
+                                        homeCubit.takeUpdateMessage()) {
                                       showUpdateDialog(
                                         context: context,
-                                        onDismissed: () {
-                                          homeCubit
-                                              .setUpdateMessageStatusToLocal();
-                                        },
+                                        onOpen: (place) => _openNews(
+                                          homeCubit,
+                                          place,
+                                        ),
                                       );
                                     }
 

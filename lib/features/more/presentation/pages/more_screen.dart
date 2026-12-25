@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/features/agreements/agreements.dart';
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
@@ -393,7 +395,6 @@ class _MoreScreenState extends State<MoreScreen> {
                             _SyndicateTile(
                               isDark: isDark,
                               primary: primary,
-                              homeDataModel: widget.homeDataModel,
                             ),
                           ],
                           _MoreTile(
@@ -829,18 +830,18 @@ class _MoreTile extends StatelessWidget {
 class _SyndicateTile extends StatelessWidget {
   final bool isDark;
   final Color primary;
-  final HomeModelResponse homeDataModel;
 
   const _SyndicateTile({
     required this.isDark,
     required this.primary,
-    required this.homeDataModel,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isPending = homeDataModel.isSyndicateCardRequired ==
-        VerificationBySyndicateCard.Pending.name;
+    // Changes as soon as the card is sent.
+    final isPending = isSyndicateCardPending(
+      context.watch<HomeCubit>().homeDataModel,
+    );
 
     return _MoreTile(
       isDark: isDark,
@@ -852,50 +853,7 @@ class _SyndicateTile extends StatelessWidget {
       subtitle: isPending
           ? context.tr(AppStrings.pendingReview)
           : context.tr(AppStrings.uploadSyndicateCard),
-      trailing: isPending
-          ? null
-          : BlocBuilder<HomeCubit, HomeState>(
-              builder: (context, state) {
-                return state.maybeWhen(
-                  orElse: () => Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16.sp,
-                    color: HomeDashboardColors.subtitle(isDark),
-                  ),
-                  loaded: (
-                    homeData,
-                    currentDoctorModel,
-                    dotsPosition,
-                    homeIndex,
-                    isUploadingSyndicateCard,
-                    isUploadedSyndicateCard,
-                    message,
-                    checkUpdateMessageCounter,
-                    isUserBlocked,
-                    changesCounter,
-                  ) {
-                    if (isUploadingSyndicateCard) {
-                      return SizedBox(
-                        height: 14.r,
-                        width: 14.r,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: primary,
-                        ),
-                      );
-                    }
-                    return Icon(
-                      Icons.chevron_right_rounded,
-                      size: 16.sp,
-                      color: HomeDashboardColors.subtitle(isDark),
-                    );
-                  },
-                );
-              },
-            ),
-      onTap: isPending
-          ? null
-          : () => context.read<HomeCubit>().uploadSyndicateCard(),
+      onTap: () => showSyndicateCardSheet(from: context),
     );
   }
 }

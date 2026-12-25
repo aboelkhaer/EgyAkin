@@ -24,6 +24,9 @@ _$UserMeResponseImpl _$$UserMeResponseImplFromJson(Map<String, dynamic> json) =>
       role: json['role'] as String?,
       userType: json['user_type'] as String?,
       permissionsChanged: json['permissions_changed'] as bool?,
+      syndicateCardRejectionReason:
+          json['syndicate_card_rejection_reason'] as String?,
+      memberSince: json['member_since'] as String?,
       permissions: (json['permissions'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
@@ -51,6 +54,8 @@ Map<String, dynamic> _$$UserMeResponseImplToJson(
       'role': instance.role,
       'user_type': instance.userType,
       'permissions_changed': instance.permissionsChanged,
+      'syndicate_card_rejection_reason': instance.syndicateCardRejectionReason,
+      'member_since': instance.memberSince,
       'permissions': instance.permissions,
       'profile': instance.profile,
       'profile_fields': instance.profileFields,

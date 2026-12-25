@@ -123,7 +123,6 @@ export 'package:egy_akin/features/home/presentation/widgets/notification_tab_ico
 export 'package:egy_akin/features/notification/presentation/pages/notification_screen.dart';
 export 'package:egy_akin/features/notification/presentation/cubit/notification_cubit.dart';
 export 'package:egy_akin/features/notification/presentation/cubit/notification_state.dart';
-export 'package:egy_akin/features/home/presentation/widgets/check_if_verified.dart';
 export 'package:egy_akin/features/home/presentation/widgets/home_search_botton.dart';
 export 'package:egy_akin/features/home/presentation/widgets/posts_slider_and_dots.dart';
 export 'package:egy_akin/features/notification/data/models/get_all_notifications_model_response.dart';

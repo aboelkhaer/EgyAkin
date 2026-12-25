@@ -737,6 +737,9 @@ mixin _$NotificationsModel {
   /// The page a notice opens when its type does not tell it.
   String? get opens => throw _privateConstructorUsedError;
 
+  /// The filter a notice falls under, a name of `NotificationCategory`.
+  String? get category => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $NotificationsModelCopyWith<NotificationsModel> get copyWith =>
@@ -759,7 +762,8 @@ abstract class $NotificationsModelCopyWith<$Res> {
       @JsonKey(name: 'created_at') String? createdAt,
       PatientNotificationModel? patient,
       @JsonKey(name: 'type_doctor') TypeDoctorForNotificationModel? typeDoctor,
-      String? opens});
+      String? opens,
+      String? category});
 
   $PatientNotificationModelCopyWith<$Res>? get patient;
   $TypeDoctorForNotificationModelCopyWith<$Res>? get typeDoctor;
@@ -788,6 +792,7 @@ class _$NotificationsModelCopyWithImpl<$Res, $Val extends NotificationsModel>
     Object? patient = freezed,
     Object? typeDoctor = freezed,
     Object? opens = freezed,
+    Object? category = freezed,
   }) {
     return _then(_value.copyWith(
       id: freezed == id
@@ -829,6 +834,10 @@ class _$NotificationsModelCopyWithImpl<$Res, $Val extends NotificationsModel>
       opens: freezed == opens
           ? _value.opens
           : opens // ignore: cast_nullable_to_non_nullable
+              as String?,
+      category: freezed == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
               as String?,
     ) as $Val);
   }
@@ -877,7 +886,8 @@ abstract class _$$NotificationsModelImplCopyWith<$Res>
       @JsonKey(name: 'created_at') String? createdAt,
       PatientNotificationModel? patient,
       @JsonKey(name: 'type_doctor') TypeDoctorForNotificationModel? typeDoctor,
-      String? opens});
+      String? opens,
+      String? category});
 
   @override
   $PatientNotificationModelCopyWith<$Res>? get patient;
@@ -906,6 +916,7 @@ class __$$NotificationsModelImplCopyWithImpl<$Res>
     Object? patient = freezed,
     Object? typeDoctor = freezed,
     Object? opens = freezed,
+    Object? category = freezed,
   }) {
     return _then(_$NotificationsModelImpl(
       id: freezed == id
@@ -948,6 +959,10 @@ class __$$NotificationsModelImplCopyWithImpl<$Res>
           ? _value.opens
           : opens // ignore: cast_nullable_to_non_nullable
               as String?,
+      category: freezed == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -965,7 +980,8 @@ class _$NotificationsModelImpl implements _NotificationsModel {
       @JsonKey(name: 'created_at') this.createdAt,
       this.patient,
       @JsonKey(name: 'type_doctor') this.typeDoctor,
-      this.opens});
+      this.opens,
+      this.category});
 
   factory _$NotificationsModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$NotificationsModelImplFromJson(json);
@@ -997,9 +1013,13 @@ class _$NotificationsModelImpl implements _NotificationsModel {
   @override
   final String? opens;
 
+  /// The filter a notice falls under, a name of `NotificationCategory`.
+  @override
+  final String? category;
+
   @override
   String toString() {
-    return 'NotificationsModel(id: $id, read: $read, type: $type, content: $content, isOpen: $isOpen, typeId: $typeId, createdAt: $createdAt, patient: $patient, typeDoctor: $typeDoctor, opens: $opens)';
+    return 'NotificationsModel(id: $id, read: $read, type: $type, content: $content, isOpen: $isOpen, typeId: $typeId, createdAt: $createdAt, patient: $patient, typeDoctor: $typeDoctor, opens: $opens, category: $category)';
   }
 
   @override
@@ -1018,13 +1038,15 @@ class _$NotificationsModelImpl implements _NotificationsModel {
             (identical(other.patient, patient) || other.patient == patient) &&
             (identical(other.typeDoctor, typeDoctor) ||
                 other.typeDoctor == typeDoctor) &&
-            (identical(other.opens, opens) || other.opens == opens));
+            (identical(other.opens, opens) || other.opens == opens) &&
+            (identical(other.category, category) ||
+                other.category == category));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode => Object.hash(runtimeType, id, read, type, content, isOpen,
-      typeId, createdAt, patient, typeDoctor, opens);
+      typeId, createdAt, patient, typeDoctor, opens, category);
 
   @JsonKey(ignore: true)
   @override
@@ -1053,7 +1075,8 @@ abstract class _NotificationsModel implements NotificationsModel {
       final PatientNotificationModel? patient,
       @JsonKey(name: 'type_doctor')
       final TypeDoctorForNotificationModel? typeDoctor,
-      final String? opens}) = _$NotificationsModelImpl;
+      final String? opens,
+      final String? category}) = _$NotificationsModelImpl;
 
   factory _NotificationsModel.fromJson(Map<String, dynamic> json) =
       _$NotificationsModelImpl.fromJson;
@@ -1084,6 +1107,10 @@ abstract class _NotificationsModel implements NotificationsModel {
 
   /// The page a notice opens when its type does not tell it.
   String? get opens;
+  @override
+
+  /// The filter a notice falls under, a name of `NotificationCategory`.
+  String? get category;
   @override
   @JsonKey(ignore: true)
   _$$NotificationsModelImplCopyWith<_$NotificationsModelImpl> get copyWith =>

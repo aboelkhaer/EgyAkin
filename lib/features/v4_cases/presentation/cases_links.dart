@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 
 import '../../../exports.dart';
@@ -19,7 +20,7 @@ class CasesLinks {
   bool get isCardPending =>
       home.isSyndicateCardRequired == VerificationBySyndicateCard.Pending.name;
 
-  Future<void> uploadCard() => resolveHomeCubit().uploadSyndicateCard();
+  Future<void> uploadCard() => showSyndicateCardSheet();
 
   void openPost(int postId) => navigatorKey.currentState?.pushNamed(
     AppRoutes.showSingleFeed,

@@ -63,6 +63,26 @@ mixin _$HomeModelResponse {
   /// v4: enters cases for a supervising doctor.
   @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
   bool? get dataAssistant => throw _privateConstructorUsedError;
+
+  /// v4: why the team did not accept the last syndicate card.
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  String? get syndicateCardRejectionReason =>
+      throw _privateConstructorUsedError;
+
+  /// v4: the day the account was made (yyyy-mm-dd).
+  @JsonKey(name: 'member_since')
+  String? get memberSince => throw _privateConstructorUsedError;
+
+  /// v4: my cases with a critical alert, one row for each case.
+  @JsonKey(name: 'critical_cases')
+  List<CriticalCaseModel>? get criticalCases =>
+      throw _privateConstructorUsedError;
+
+  /// v4: every case behind the short lists of [data].
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  int? get followUpDueCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+  int? get pendingConsultationCount => throw _privateConstructorUsedError;
   HomeDataModelResponse? get data => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -109,6 +129,15 @@ abstract class $HomeModelResponseCopyWith<$Res> {
       @JsonKey(fromJson: _flexibleBoolFromJson) bool? limited,
       @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
       bool? dataAssistant,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') String? memberSince,
+      @JsonKey(name: 'critical_cases') List<CriticalCaseModel>? criticalCases,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      int? followUpDueCount,
+      @JsonKey(
+          name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+      int? pendingConsultationCount,
       HomeDataModelResponse? data});
 
   $ResearchInsightsModelCopyWith<$Res>? get researchInsights;
@@ -148,6 +177,11 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
     Object? researchInsights = freezed,
     Object? limited = freezed,
     Object? dataAssistant = freezed,
+    Object? syndicateCardRejectionReason = freezed,
+    Object? memberSince = freezed,
+    Object? criticalCases = freezed,
+    Object? followUpDueCount = freezed,
+    Object? pendingConsultationCount = freezed,
     Object? data = freezed,
   }) {
     return _then(_value.copyWith(
@@ -231,6 +265,26 @@ class _$HomeModelResponseCopyWithImpl<$Res, $Val extends HomeModelResponse>
           ? _value.dataAssistant
           : dataAssistant // ignore: cast_nullable_to_non_nullable
               as bool?,
+      syndicateCardRejectionReason: freezed == syndicateCardRejectionReason
+          ? _value.syndicateCardRejectionReason
+          : syndicateCardRejectionReason // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberSince: freezed == memberSince
+          ? _value.memberSince
+          : memberSince // ignore: cast_nullable_to_non_nullable
+              as String?,
+      criticalCases: freezed == criticalCases
+          ? _value.criticalCases
+          : criticalCases // ignore: cast_nullable_to_non_nullable
+              as List<CriticalCaseModel>?,
+      followUpDueCount: freezed == followUpDueCount
+          ? _value.followUpDueCount
+          : followUpDueCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pendingConsultationCount: freezed == pendingConsultationCount
+          ? _value.pendingConsultationCount
+          : pendingConsultationCount // ignore: cast_nullable_to_non_nullable
+              as int?,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
@@ -304,6 +358,15 @@ abstract class _$$HomeModelResponseImplCopyWith<$Res>
       @JsonKey(fromJson: _flexibleBoolFromJson) bool? limited,
       @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
       bool? dataAssistant,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') String? memberSince,
+      @JsonKey(name: 'critical_cases') List<CriticalCaseModel>? criticalCases,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      int? followUpDueCount,
+      @JsonKey(
+          name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+      int? pendingConsultationCount,
       HomeDataModelResponse? data});
 
   @override
@@ -343,6 +406,11 @@ class __$$HomeModelResponseImplCopyWithImpl<$Res>
     Object? researchInsights = freezed,
     Object? limited = freezed,
     Object? dataAssistant = freezed,
+    Object? syndicateCardRejectionReason = freezed,
+    Object? memberSince = freezed,
+    Object? criticalCases = freezed,
+    Object? followUpDueCount = freezed,
+    Object? pendingConsultationCount = freezed,
     Object? data = freezed,
   }) {
     return _then(_$HomeModelResponseImpl(
@@ -426,6 +494,26 @@ class __$$HomeModelResponseImplCopyWithImpl<$Res>
           ? _value.dataAssistant
           : dataAssistant // ignore: cast_nullable_to_non_nullable
               as bool?,
+      syndicateCardRejectionReason: freezed == syndicateCardRejectionReason
+          ? _value.syndicateCardRejectionReason
+          : syndicateCardRejectionReason // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberSince: freezed == memberSince
+          ? _value.memberSince
+          : memberSince // ignore: cast_nullable_to_non_nullable
+              as String?,
+      criticalCases: freezed == criticalCases
+          ? _value._criticalCases
+          : criticalCases // ignore: cast_nullable_to_non_nullable
+              as List<CriticalCaseModel>?,
+      followUpDueCount: freezed == followUpDueCount
+          ? _value.followUpDueCount
+          : followUpDueCount // ignore: cast_nullable_to_non_nullable
+              as int?,
+      pendingConsultationCount: freezed == pendingConsultationCount
+          ? _value.pendingConsultationCount
+          : pendingConsultationCount // ignore: cast_nullable_to_non_nullable
+              as int?,
       data: freezed == data
           ? _value.data
           : data // ignore: cast_nullable_to_non_nullable
@@ -467,7 +555,18 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
       @JsonKey(fromJson: _flexibleBoolFromJson) this.limited,
       @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
       this.dataAssistant,
-      this.data});
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      this.syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') this.memberSince,
+      @JsonKey(name: 'critical_cases')
+      final List<CriticalCaseModel>? criticalCases,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      this.followUpDueCount,
+      @JsonKey(
+          name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+      this.pendingConsultationCount,
+      this.data})
+      : _criticalCases = criticalCases;
 
   factory _$HomeModelResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$HomeModelResponseImplFromJson(json);
@@ -534,12 +633,44 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
   @override
   @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
   final bool? dataAssistant;
+
+  /// v4: why the team did not accept the last syndicate card.
+  @override
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  final String? syndicateCardRejectionReason;
+
+  /// v4: the day the account was made (yyyy-mm-dd).
+  @override
+  @JsonKey(name: 'member_since')
+  final String? memberSince;
+
+  /// v4: my cases with a critical alert, one row for each case.
+  final List<CriticalCaseModel>? _criticalCases;
+
+  /// v4: my cases with a critical alert, one row for each case.
+  @override
+  @JsonKey(name: 'critical_cases')
+  List<CriticalCaseModel>? get criticalCases {
+    final value = _criticalCases;
+    if (value == null) return null;
+    if (_criticalCases is EqualUnmodifiableListView) return _criticalCases;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  /// v4: every case behind the short lists of [data].
+  @override
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  final int? followUpDueCount;
+  @override
+  @JsonKey(name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+  final int? pendingConsultationCount;
   @override
   final HomeDataModelResponse? data;
 
   @override
   String toString() {
-    return 'HomeModelResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, appUpdateMessage: $appUpdateMessage, doctorPatientCount: $doctorPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, isUserBlocked: $isUserBlocked, postsCount: $postsCount, savedPosts: $savedPosts, markedPatientsCount: $markedPatientsCount, pendingOutcomeCount: $pendingOutcomeCount, draftCount: $draftCount, researchInsights: $researchInsights, limited: $limited, dataAssistant: $dataAssistant, data: $data)';
+    return 'HomeModelResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, appUpdateMessage: $appUpdateMessage, doctorPatientCount: $doctorPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, isUserBlocked: $isUserBlocked, postsCount: $postsCount, savedPosts: $savedPosts, markedPatientsCount: $markedPatientsCount, pendingOutcomeCount: $pendingOutcomeCount, draftCount: $draftCount, researchInsights: $researchInsights, limited: $limited, dataAssistant: $dataAssistant, syndicateCardRejectionReason: $syndicateCardRejectionReason, memberSince: $memberSince, criticalCases: $criticalCases, followUpDueCount: $followUpDueCount, pendingConsultationCount: $pendingConsultationCount, data: $data)';
   }
 
   @override
@@ -585,6 +716,19 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
             (identical(other.limited, limited) || other.limited == limited) &&
             (identical(other.dataAssistant, dataAssistant) ||
                 other.dataAssistant == dataAssistant) &&
+            (identical(other.syndicateCardRejectionReason,
+                    syndicateCardRejectionReason) ||
+                other.syndicateCardRejectionReason ==
+                    syndicateCardRejectionReason) &&
+            (identical(other.memberSince, memberSince) ||
+                other.memberSince == memberSince) &&
+            const DeepCollectionEquality()
+                .equals(other._criticalCases, _criticalCases) &&
+            (identical(other.followUpDueCount, followUpDueCount) ||
+                other.followUpDueCount == followUpDueCount) &&
+            (identical(
+                    other.pendingConsultationCount, pendingConsultationCount) ||
+                other.pendingConsultationCount == pendingConsultationCount) &&
             (identical(other.data, data) || other.data == data));
   }
 
@@ -612,6 +756,11 @@ class _$HomeModelResponseImpl implements _HomeModelResponse {
         researchInsights,
         limited,
         dataAssistant,
+        syndicateCardRejectionReason,
+        memberSince,
+        const DeepCollectionEquality().hash(_criticalCases),
+        followUpDueCount,
+        pendingConsultationCount,
         data
       ]);
 
@@ -663,6 +812,16 @@ abstract class _HomeModelResponse implements HomeModelResponse {
       @JsonKey(fromJson: _flexibleBoolFromJson) final bool? limited,
       @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
       final bool? dataAssistant,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      final String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') final String? memberSince,
+      @JsonKey(name: 'critical_cases')
+      final List<CriticalCaseModel>? criticalCases,
+      @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+      final int? followUpDueCount,
+      @JsonKey(
+          name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+      final int? pendingConsultationCount,
       final HomeDataModelResponse? data}) = _$HomeModelResponseImpl;
 
   factory _HomeModelResponse.fromJson(Map<String, dynamic> json) =
@@ -731,10 +890,273 @@ abstract class _HomeModelResponse implements HomeModelResponse {
   @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
   bool? get dataAssistant;
   @override
+
+  /// v4: why the team did not accept the last syndicate card.
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  String? get syndicateCardRejectionReason;
+  @override
+
+  /// v4: the day the account was made (yyyy-mm-dd).
+  @JsonKey(name: 'member_since')
+  String? get memberSince;
+  @override
+
+  /// v4: my cases with a critical alert, one row for each case.
+  @JsonKey(name: 'critical_cases')
+  List<CriticalCaseModel>? get criticalCases;
+  @override
+
+  /// v4: every case behind the short lists of [data].
+  @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+  int? get followUpDueCount;
+  @override
+  @JsonKey(name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+  int? get pendingConsultationCount;
+  @override
   HomeDataModelResponse? get data;
   @override
   @JsonKey(ignore: true)
   _$$HomeModelResponseImplCopyWith<_$HomeModelResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+CriticalCaseModel _$CriticalCaseModelFromJson(Map<String, dynamic> json) {
+  return _CriticalCaseModel.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CriticalCaseModel {
+  @JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+  int? get patientId => throw _privateConstructorUsedError;
+  String? get name => throw _privateConstructorUsedError;
+  String? get title => throw _privateConstructorUsedError;
+  String? get message => throw _privateConstructorUsedError;
+
+  /// How many more critical alerts the case has.
+  @JsonKey(fromJson: _flexibleIntFromJson)
+  int? get more => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $CriticalCaseModelCopyWith<CriticalCaseModel> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CriticalCaseModelCopyWith<$Res> {
+  factory $CriticalCaseModelCopyWith(
+          CriticalCaseModel value, $Res Function(CriticalCaseModel) then) =
+      _$CriticalCaseModelCopyWithImpl<$Res, CriticalCaseModel>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+      int? patientId,
+      String? name,
+      String? title,
+      String? message,
+      @JsonKey(fromJson: _flexibleIntFromJson) int? more});
+}
+
+/// @nodoc
+class _$CriticalCaseModelCopyWithImpl<$Res, $Val extends CriticalCaseModel>
+    implements $CriticalCaseModelCopyWith<$Res> {
+  _$CriticalCaseModelCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? patientId = freezed,
+    Object? name = freezed,
+    Object? title = freezed,
+    Object? message = freezed,
+    Object? more = freezed,
+  }) {
+    return _then(_value.copyWith(
+      patientId: freezed == patientId
+          ? _value.patientId
+          : patientId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      name: freezed == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      title: freezed == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String?,
+      message: freezed == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String?,
+      more: freezed == more
+          ? _value.more
+          : more // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CriticalCaseModelImplCopyWith<$Res>
+    implements $CriticalCaseModelCopyWith<$Res> {
+  factory _$$CriticalCaseModelImplCopyWith(_$CriticalCaseModelImpl value,
+          $Res Function(_$CriticalCaseModelImpl) then) =
+      __$$CriticalCaseModelImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+      int? patientId,
+      String? name,
+      String? title,
+      String? message,
+      @JsonKey(fromJson: _flexibleIntFromJson) int? more});
+}
+
+/// @nodoc
+class __$$CriticalCaseModelImplCopyWithImpl<$Res>
+    extends _$CriticalCaseModelCopyWithImpl<$Res, _$CriticalCaseModelImpl>
+    implements _$$CriticalCaseModelImplCopyWith<$Res> {
+  __$$CriticalCaseModelImplCopyWithImpl(_$CriticalCaseModelImpl _value,
+      $Res Function(_$CriticalCaseModelImpl) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? patientId = freezed,
+    Object? name = freezed,
+    Object? title = freezed,
+    Object? message = freezed,
+    Object? more = freezed,
+  }) {
+    return _then(_$CriticalCaseModelImpl(
+      patientId: freezed == patientId
+          ? _value.patientId
+          : patientId // ignore: cast_nullable_to_non_nullable
+              as int?,
+      name: freezed == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String?,
+      title: freezed == title
+          ? _value.title
+          : title // ignore: cast_nullable_to_non_nullable
+              as String?,
+      message: freezed == message
+          ? _value.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String?,
+      more: freezed == more
+          ? _value.more
+          : more // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CriticalCaseModelImpl implements _CriticalCaseModel {
+  const _$CriticalCaseModelImpl(
+      {@JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+      this.patientId,
+      this.name,
+      this.title,
+      this.message,
+      @JsonKey(fromJson: _flexibleIntFromJson) this.more});
+
+  factory _$CriticalCaseModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CriticalCaseModelImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+  final int? patientId;
+  @override
+  final String? name;
+  @override
+  final String? title;
+  @override
+  final String? message;
+
+  /// How many more critical alerts the case has.
+  @override
+  @JsonKey(fromJson: _flexibleIntFromJson)
+  final int? more;
+
+  @override
+  String toString() {
+    return 'CriticalCaseModel(patientId: $patientId, name: $name, title: $title, message: $message, more: $more)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CriticalCaseModelImpl &&
+            (identical(other.patientId, patientId) ||
+                other.patientId == patientId) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.title, title) || other.title == title) &&
+            (identical(other.message, message) || other.message == message) &&
+            (identical(other.more, more) || other.more == more));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, patientId, name, title, message, more);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CriticalCaseModelImplCopyWith<_$CriticalCaseModelImpl> get copyWith =>
+      __$$CriticalCaseModelImplCopyWithImpl<_$CriticalCaseModelImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CriticalCaseModelImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CriticalCaseModel implements CriticalCaseModel {
+  const factory _CriticalCaseModel(
+          {@JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+          final int? patientId,
+          final String? name,
+          final String? title,
+          final String? message,
+          @JsonKey(fromJson: _flexibleIntFromJson) final int? more}) =
+      _$CriticalCaseModelImpl;
+
+  factory _CriticalCaseModel.fromJson(Map<String, dynamic> json) =
+      _$CriticalCaseModelImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson)
+  int? get patientId;
+  @override
+  String? get name;
+  @override
+  String? get title;
+  @override
+  String? get message;
+  @override
+
+  /// How many more critical alerts the case has.
+  @JsonKey(fromJson: _flexibleIntFromJson)
+  int? get more;
+  @override
+  @JsonKey(ignore: true)
+  _$$CriticalCaseModelImplCopyWith<_$CriticalCaseModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 

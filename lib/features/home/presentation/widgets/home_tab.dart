@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_v4.dart';
 import 'package:egy_akin/features/v4_centers/presentation/assistant_home_section.dart';
 import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
@@ -7,8 +9,6 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_network_insights_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_outcomes_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_patients_section.dart';
@@ -211,66 +211,33 @@ class _HomeTabState extends State<HomeTab> {
               // Wide content areas put tools and summaries in a side column.
               final twoColumn = contentWidth >= 900;
 
-              final banners = Builder(
-                builder: (context) {
-                  final emailVerified = isDoctorEmailVerified(
-                    doctor: currentDoctor,
-                    homeData: homeData,
-                  );
-                  final bannerDismissed =
-                      homeCubit.isExistVerificationBanner == true;
-
-                  if (!emailVerified && !bannerDismissed) {
-                    return Padding(
+              // The first steps of a new account, in place of its zeros and
+              // empty lists while it has nothing else.
+              final start = GetStarted.of(homeData, currentDoctor);
+              final startsEmpty = start?.standsAlone(homeData) ?? false;
+              final Widget banners = start == null
+                  ? const SizedBox.shrink()
+                  : Padding(
                       padding: EdgeInsets.only(bottom: 12.h),
-                      child: HomeEmailVerificationBanner(
-                        isDark: isDarkMode,
-                        currentDoctorModel: currentDoctor,
-                        onDismiss: () {
-                          homeCubit.setVerifyBanner();
-                        },
-                        onVerify: () {
-                          navigatorKey.currentState?.pushNamed(
-                            AppRoutes.emailVerification,
-                            arguments:
-                                AppRoutesArgs.emailVerificationRouteArgs(
-                              currentDoctorModel: currentDoctor,
-                            ),
-                          );
-                        },
+                      child: GetStartedCard(
+                        start: start,
+                        email: currentDoctor.email,
+                        onVerifyEmail: () =>
+                            navigatorKey.currentState?.pushNamed(
+                          AppRoutes.emailVerification,
+                          arguments:
+                              AppRoutesArgs.emailVerificationRouteArgs(
+                            currentDoctorModel: currentDoctor,
+                          ),
+                        ),
+                        onCard: () => showSyndicateCardSheet(from: context),
+                        onAddPatient: () => _openAddPatient(
+                          context: context,
+                          currentDoctorModel: currentDoctor,
+                          homeData: homeData,
+                        ),
                       ),
                     );
-                  }
-
-                  final showSyndicate = needsSyndicateCardVerification(
-                    doctor: currentDoctor,
-                    homeData: homeData,
-                  );
-                  if (!showSyndicate) {
-                    return const SizedBox.shrink();
-                  }
-
-                  final isUploadingSyndicate = state.maybeWhen(
-                    loaded: (_, __, ___, ____, uploading, _____, ______,
-                            _______, ________, _________) =>
-                        uploading,
-                    orElse: () => false,
-                  );
-
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 12.h),
-                    child: HomeSyndicateCardBanner(
-                      isDark: isDarkMode,
-                      isPending: isSyndicateCardPending(homeData),
-                      isUploading: isUploadingSyndicate,
-                      onDismiss: null,
-                      onUpload: () {
-                        homeCubit.uploadSyndicateCard();
-                      },
-                    ),
-                  );
-                },
-              );
 
               void resumeDraft(PatientHomeDataModel patient) {
                 navigatorKey.currentState?.pushNamed(
@@ -482,7 +449,9 @@ class _HomeTabState extends State<HomeTab> {
               ];
 
               final mainSections = <Widget>[
-                if (assistantHome != null) assistantHome else ...[
+                if (assistantHome != null)
+                  assistantHome
+                else if (!startsEmpty) ...[
                 HomeStatsSection(
                   isDark: isDarkMode,
                   // Main counts from root home payload.
@@ -594,18 +563,11 @@ class _HomeTabState extends State<HomeTab> {
                   onSeeAll: () {
                     widget.cubit.jumpToPatientsTab();
                   },
-                  onAddPatient: isVerifiedUser(
-                            homeData.isSyndicateCardRequired,
-                          ) &&
-                          PermissionHelper.canPermission(
-                            AppPermissions.addPatientInHome,
-                          )
-                      ? () => _openAddPatient(
+                  onAddPatient: () => _openAddPatient(
                             context: context,
                             currentDoctorModel: currentDoctor,
                             homeData: homeData,
-                          )
-                      : null,
+                          ),
                   onPatientTap: openPatient,
                   onOutcomeTap: openOutcome,
                   onAddCommentTap: openComments,
@@ -622,6 +584,7 @@ class _HomeTabState extends State<HomeTab> {
                   extraEntries: v4Entries,
                 ),
                 if (assistantHome == null &&
+                    !startsEmpty &&
                     homeData.data?.weekRecap != null) ...[
                   SizedBox(height: 14.h),
                   HomeWeekSummarySection(
@@ -650,7 +613,8 @@ class _HomeTabState extends State<HomeTab> {
                       drafts: _draftsFor(homeData),
                       hasUnreadNotifications: homeCubit.isUnreadNotification ||
                           _parseHomeInt(homeData.unreadCount) > 0,
-                      ownHome: assistantHome,
+                      ownHome: assistantHome ??
+                          (startsEmpty ? const SizedBox.shrink() : null),
                       banners: snapshotStudies == null &&
                               weeklyChallenge == null &&
                               limitedNotice == null

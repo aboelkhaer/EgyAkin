@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/more/presentation/cubit/more_state.dart';
@@ -132,7 +134,7 @@ class DesktopSettingsView extends StatelessWidget {
             subtitle: context.tr(AppStrings.verifyYourEmail),
             onTap: onEmailVerification,
           ),
-        if (showSyndicate) _SyndicateRow(homeDataModel: homeDataModel),
+        if (showSyndicate) const _SyndicateRow(),
         SettingsRow(
           color: const Color(0xFFD23A4E),
           icon: Icons.block_rounded,
@@ -428,15 +430,14 @@ class SettingsRow extends StatelessWidget {
 }
 
 class _SyndicateRow extends StatelessWidget {
-  const _SyndicateRow({required this.homeDataModel});
-
-  final HomeModelResponse homeDataModel;
+  const _SyndicateRow();
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final isPending = homeDataModel.isSyndicateCardRequired ==
-        VerificationBySyndicateCard.Pending.name;
+    // Changes as soon as the card is sent.
+    final isPending = isSyndicateCardPending(
+      context.watch<HomeCubit>().homeDataModel,
+    );
     return SettingsRow(
       color: isPending ? const Color(0xFFC96A12) : const Color(0xFFD2566A),
       icon: Icons.badge_outlined,
@@ -446,33 +447,7 @@ class _SyndicateRow extends StatelessWidget {
       subtitle: isPending
           ? context.tr(AppStrings.pendingReview)
           : context.tr(AppStrings.uploadSyndicateCard),
-      trailing: isPending
-          ? const SizedBox.shrink()
-          : BlocBuilder<HomeCubit, HomeState>(
-              builder: (context, state) {
-                final uploading = state.maybeWhen(
-                  loaded: (_, __, ___, ____, uploading, _____, ______,
-                          _______, ________, _________) =>
-                      uploading,
-                  orElse: () => false,
-                );
-                if (uploading) {
-                  return SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: t.primary,
-                    ),
-                  );
-                }
-                return Icon(Icons.chevron_right_rounded,
-                    size: 20, color: t.muted);
-              },
-            ),
-      onTap: isPending
-          ? null
-          : () => context.read<HomeCubit>().uploadSyndicateCard(),
+      onTap: () => showSyndicateCardSheet(from: context),
     );
   }
 }

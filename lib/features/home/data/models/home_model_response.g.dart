@@ -35,6 +35,15 @@ _$HomeModelResponseImpl _$$HomeModelResponseImplFromJson(
               json['research_insights'] as Map<String, dynamic>),
       limited: _flexibleBoolFromJson(json['limited']),
       dataAssistant: _flexibleBoolFromJson(json['data_assistant']),
+      syndicateCardRejectionReason:
+          json['syndicate_card_rejection_reason'] as String?,
+      memberSince: json['member_since'] as String?,
+      criticalCases: (json['critical_cases'] as List<dynamic>?)
+          ?.map((e) => CriticalCaseModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      followUpDueCount: _flexibleIntFromJson(json['follow_up_due_count']),
+      pendingConsultationCount:
+          _flexibleIntFromJson(json['pending_consultation_count']),
       data: json['data'] == null
           ? null
           : HomeDataModelResponse.fromJson(
@@ -64,7 +73,32 @@ Map<String, dynamic> _$$HomeModelResponseImplToJson(
       'research_insights': instance.researchInsights,
       'limited': instance.limited,
       'data_assistant': instance.dataAssistant,
+      'syndicate_card_rejection_reason': instance.syndicateCardRejectionReason,
+      'member_since': instance.memberSince,
+      'critical_cases': instance.criticalCases,
+      'follow_up_due_count': instance.followUpDueCount,
+      'pending_consultation_count': instance.pendingConsultationCount,
       'data': instance.data,
+    };
+
+_$CriticalCaseModelImpl _$$CriticalCaseModelImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CriticalCaseModelImpl(
+      patientId: _flexibleIntFromJson(json['patient_id']),
+      name: json['name'] as String?,
+      title: json['title'] as String?,
+      message: json['message'] as String?,
+      more: _flexibleIntFromJson(json['more']),
+    );
+
+Map<String, dynamic> _$$CriticalCaseModelImplToJson(
+        _$CriticalCaseModelImpl instance) =>
+    <String, dynamic>{
+      'patient_id': instance.patientId,
+      'name': instance.name,
+      'title': instance.title,
+      'message': instance.message,
+      'more': instance.more,
     };
 
 _$HomeDataModelResponseImpl _$$HomeDataModelResponseImplFromJson(

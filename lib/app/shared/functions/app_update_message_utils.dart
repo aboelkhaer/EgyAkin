@@ -12,6 +12,16 @@ class AppUpdateMessageUtils {
   /// already closed the message before.
   static int get currentVersion => PatientApiSwitch.useV4 ? 13 : 12;
 
+  /// Accounts made from this day on never knew the app before the release.
+  static final DateTime releaseDay = DateTime(2027);
+
+  /// "What's new" says nothing to a doctor who has just joined.
+  static bool isNewsFor({String? memberSince, int? patientCount}) {
+    if (patientCount == 0) return false;
+    final joined = DateTime.tryParse(memberSince ?? '');
+    return joined == null || joined.isBefore(releaseDay);
+  }
+
   static Future<bool> shouldShow(AppPreferences prefs) async {
     final dismissedVersion =
         (await prefs.getInt(AppLocalStrings.dismissedUpdateMessageVersion)) ??

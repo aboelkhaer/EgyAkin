@@ -7,6 +7,7 @@ import 'package:egy_akin/features/email_verification/presentation/widgets/verify
 import 'package:egy_akin/features/gfr_calculator/presentation/utils/gfr_start.dart';
 import 'package:egy_akin/features/v4_home/home_v4_navigation.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/features/web_tools/presentation/web_tool_screen.dart';
 
 import '../../../../exports.dart';
@@ -43,8 +44,37 @@ abstract final class HomeActions {
     return false;
   }
 
-  /// Opens Add patient after the syndicate card, permission, blocked and
-  /// email-verification checks. [context] must be under the app navigator.
+  /// The "+" of the phone's Home and Patients pages: a new patient for an
+  /// account that sees patients, a post for a community account.
+  static void openAdd({
+    required BuildContext context,
+    required HomeCubit homeCubit,
+    required DoctorModel currentDoctorModel,
+    required HomeModelResponse homeData,
+  }) {
+    if (!homeCubit.hideClinicalTabs) {
+      openAddPatient(
+        context: context,
+        homeCubit: homeCubit,
+        currentDoctorModel: currentDoctorModel,
+        homeData: homeData,
+      );
+      return;
+    }
+    if (PermissionHelper.canPermission(AppPermissions.addPostInHome)) {
+      navigatorKey.currentState?.pushNamed(
+        AppRoutes.createPostInCommunity,
+        arguments: AppRoutesArgs.createPostInCommunityRouteArgs(
+          currentDoctorModel: currentDoctorModel,
+          homeDataModel: homeData,
+        ),
+      );
+    }
+  }
+
+  /// Opens Add patient, or what stands before it: the syndicate card, the
+  /// permission, a blocked account, the e-mail. [context] must be under the
+  /// app navigator.
   static void openAddPatient({
     required BuildContext context,
     required HomeCubit homeCubit,
@@ -54,10 +84,10 @@ abstract final class HomeActions {
     String? initialId,
   }) {
     if (!isVerifiedUser(homeData.isSyndicateCardRequired)) {
-      customSnackBar(
-        context: context,
-        message: context.tr(
-          'You can add patients after your syndicate card is approved.',
+      unawaited(
+        showSyndicateCardSheet(
+          from: context,
+          why: 'You can add patients after your syndicate card is approved.',
         ),
       );
       return;

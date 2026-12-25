@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/theme/new_look/widgets/nl_own_text.dart';
 import 'package:egy_akin/features/all_doctors_patients/data/models/get_filters_options_model_response.dart';
@@ -926,6 +927,11 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                   final selectedCountLabel =
                       selectedCount == null ? '' : ' ($selectedCount)';
 
+                  // Nothing to search, sort or filter in an empty list.
+                  final nothingYet = patients.isEmpty &&
+                      !_usingFilteredResults &&
+                      (selectedCount ?? 0) == 0;
+
                   final showLoadMoreFooter = _usingFilteredResults
                       ? filterSeeMore
                       : (_showMyOnly ? mySeeMore : filterSeeMore);
@@ -982,8 +988,10 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                   key: ValueKey('requests-$_refreshes'),
                                   padding: EdgeInsets.only(bottom: 12.h),
                                 ),
-                                _PatientsSearchField(isDark: isDark),
-                                SizedBox(height: 12.h),
+                                if (!nothingYet) ...[
+                                  _PatientsSearchField(isDark: isDark),
+                                  SizedBox(height: 12.h),
+                                ],
                                 HomePatientsToggle(
                                   isDark: isDark,
                                   showMyPatients: _showMyOnly,
@@ -1022,7 +1030,9 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                             ? null
                                             : _downloadPatients,
                                       ),
-                                    if (_showMyOnly && _spssExport != null)
+                                    if (_showMyOnly &&
+                                        !nothingYet &&
+                                        _spssExport != null)
                                       PatientsListAction(
                                         key: const ValueKey(
                                           'patients-export-spss',
@@ -1032,6 +1042,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                         color: primary,
                                         onTap: _spssExport,
                                       ),
+                                    if (!nothingYet) ...[
                                     PatientsListAction(
                                       label: switch (_currentSortLabel()) {
                                         final by? when by.isNotEmpty =>
@@ -1056,6 +1067,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                           ? null
                                           : _openFilter,
                                     ),
+                                    ],
                                   ],
                                 ),
                                 PatientsFilterChips(chips: _filterChips()),
@@ -1095,6 +1107,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                         showLoadMoreFooter:
                                             _showMyOnly && showLoadMoreFooter,
                                         showClearFilters: showClearFilters,
+                                        onAddPatient: _openAddPatient,
                                         onOpenPatient: _openPatientSections,
                                         onOpenOutcome: _openOutcome,
                                         onOpenComments: _openComments,
@@ -1138,6 +1151,7 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
                                     patients: patients,
                                     showLoadMoreFooter: showLoadMoreFooter,
                                     showClearFilters: showClearFilters,
+                                        onAddPatient: _openAddPatient,
                                     onOpenPatient: _openPatientSections,
                                     onOpenOutcome: _openOutcome,
                                     onOpenComments: _openComments,
@@ -1316,8 +1330,8 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       onComment: _openComments,
       onDoctor: _openDoctorProfile,
     );
-    final canAdd = isVerifiedUser(homeData.isSyndicateCardRequired) &&
-        PermissionHelper.canPermission(AppPermissions.addPatientInHome);
+    // Always there for a doctor: it says what is still missing, if anything.
+    final canAdd = !widget.cubit.hideClinicalTabs;
 
     DesktopPatientsList list({
       required DesktopPatientScope scope,
@@ -1330,6 +1344,10 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
       bool listTools = true,
     }) {
       final chips = listTools ? _filterChips() : const <DesktopFilterChipData>[];
+      final nothingYet = rows.isEmpty &&
+          !loading &&
+          (total ?? 0) == 0 &&
+          !(listTools && _usingFilteredResults);
       return DesktopPatientsList(
         scope: scope,
         scopes: scopes,
@@ -1339,17 +1357,17 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
           if (markedCount != null) DesktopPatientScope.marked: markedCount,
         },
         onScope: _onDesktopScope,
-        onSearch: _openSearchPage,
+        onSearch: nothingYet ? null : _openSearchPage,
         onNewPatient: canAdd ? _openAddPatient : null,
         onExport: listTools && showExport && !isFilterBusy && !isLoading
             ? _downloadPatients
             : null,
         isExporting: isExportLoading,
-        onFilter: listTools ? _openFilter : null,
+        onFilter: listTools && !nothingYet ? _openFilter : null,
         isFilterLoading: listTools && isFilterBusy,
         activeFilterCount: chips.length,
         sortLabel: listTools ? _currentSortLabel() : null,
-        onSort: listTools ? _openSortMenu : null,
+        onSort: listTools && !nothingYet ? _openSortMenu : null,
         filterChips: chips,
         searchWithin: listTools ? _searchWithin : const {},
         onResetFilters: chips.isEmpty ? null : _clearFilters,
@@ -1361,7 +1379,9 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
         isLoadingMore: loadingMore,
         onLoadMore: _loadNextPage,
         extraActions: [
-          if (scope == DesktopPatientScope.my && _spssExport != null)
+          if (scope == DesktopPatientScope.my &&
+              !nothingYet &&
+              _spssExport != null)
             AppButton.secondary(
               key: const ValueKey('patients-export-spss'),
               label: context.tr('Export for SPSS'),
@@ -1369,6 +1389,15 @@ class _HomePatientsTabState extends State<HomePatientsTab> {
               onPressed: _spssExport,
             ),
         ],
+        nothingYet: !nothingYet
+            ? null
+            : scope == DesktopPatientScope.marked
+            ? const NothingYet.marked()
+            : NothingYet.patients(
+                onAddPatient: scope == DesktopPatientScope.my && canAdd
+                    ? _openAddPatient
+                    : null,
+              ),
         emptyMessage: _usingFilteredResults && listTools
             ? context.tr(AppStrings.noPatientsMatchThisFilter)
             : context.tr(AppStrings.noPatientsYet),
@@ -1509,6 +1538,9 @@ class _PatientsRefreshList extends StatelessWidget {
   final List<PatientHomeDataModel> patients;
   final bool showLoadMoreFooter;
   final bool showClearFilters;
+
+  /// The list is the doctor's own: they can add its first patient.
+  final VoidCallback? onAddPatient;
   final ValueChanged<PatientHomeDataModel> onOpenPatient;
   final ValueChanged<PatientHomeDataModel> onOpenOutcome;
   final ValueChanged<PatientHomeDataModel> onOpenComments;
@@ -1527,6 +1559,7 @@ class _PatientsRefreshList extends StatelessWidget {
     required this.patients,
     required this.showLoadMoreFooter,
     required this.showClearFilters,
+    this.onAddPatient,
     required this.onOpenPatient,
     required this.onOpenOutcome,
     required this.onOpenComments,
@@ -1578,13 +1611,14 @@ class _PatientsRefreshList extends StatelessWidget {
                 if (isInitialLoading) {
                   return HomePatientsLoadingList(isDark: isDark);
                 }
+                if (!showClearFilters) {
+                  return NothingYet.patients(onAddPatient: onAddPatient);
+                }
                 return SizedBox(
                   height: MediaQuery.sizeOf(context).height * 0.5,
                   child: Center(
                     child: Text(
-                      showClearFilters
-                          ? context.tr(AppStrings.noPatientsMatchThisFilter)
-                          : context.tr(AppStrings.noPatientsYet),
+                      context.tr(AppStrings.noPatientsMatchThisFilter),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.sp,

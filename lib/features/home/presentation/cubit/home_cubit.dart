@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/utilities/enums.dart';
 import 'package:egy_akin/app/shared/safe_cubit.dart';
 import 'dart:async';
 import 'dart:io';
@@ -19,11 +20,9 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/shared/permissions/app_permissions.dart';
 import 'package:egy_akin/app/shared/functions/app_update_message_utils.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
-import 'package:egy_akin/app/shared/functions/reduce_image_resolution.dart';
 import 'package:egy_akin/app/utilities/base_usecase.dart';
 import 'package:egy_akin/app/utilities/custom_snack_bar.dart';
 import 'package:egy_akin/app/utilities/translation_extension.dart';
-import 'package:egy_akin/app/utilities/local_files.dart';
 import 'dart:convert';
 import 'package:egy_akin/features/authentication/data/models/authentication_model_response.dart';
 import 'package:egy_akin/features/home/data/models/home_model_response.dart';
@@ -38,9 +37,7 @@ import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import 'package:egy_akin/injection_container.dart';
 import 'package:egy_akin/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:persistent_bottom_nav_bar/persistent_tab_view.dart';
 
 class HomeCubit extends SafeCubit<HomeState> {
@@ -205,7 +202,6 @@ class HomeCubit extends SafeCubit<HomeState> {
     }
     if (emailChanged) {
       accountVerification = false;
-      isExistVerificationBanner = false;
       homeDataModel = homeDataModel.copyWith(verified: false);
       currentDoctorModel = currentDoctorModel.copyWith(emailVerifiedAt: null);
     }
@@ -423,9 +419,17 @@ class HomeCubit extends SafeCubit<HomeState> {
     }
   }
 
-  setUpdateMessageStatusToLocal() async {
+  /// Asked once Home has loaded: true one time, for a doctor who knew the
+  /// app before this release. It counts as seen from then on, however it is
+  /// closed.
+  bool takeUpdateMessage() {
+    if (!shouldShowUpdateMessage || hideClinicalTabs) return false;
     shouldShowUpdateMessage = false;
-    await AppUpdateMessageUtils.markDismissed(sl<AppPreferences>());
+    unawaited(AppUpdateMessageUtils.markDismissed(sl<AppPreferences>()));
+    return AppUpdateMessageUtils.isNewsFor(
+      memberSince: homeDataModel.memberSince,
+      patientCount: int.tryParse(homeDataModel.doctorPatientCount ?? ''),
+    );
   }
 
   getDoctorDataFromLocal({bool emitState = true}) async {
@@ -475,35 +479,7 @@ class HomeCubit extends SafeCubit<HomeState> {
     ));
   }
 
-  bool? isExistVerificationBanner;
-
-  checkVerifyBanner() async {
-    isExistVerificationBanner = (await sl<AppPreferences>()
-            .getBool(AppLocalStrings.isExistVerificationBanner)) ??
-        false;
-  }
-
   int changesCounter = 0;
-  setVerifyBanner() async {
-    isExistVerificationBanner = (await sl<AppPreferences>()
-        .setBool(AppLocalStrings.isExistVerificationBanner, true));
-
-    emit(state.maybeMap(
-      orElse: () => state,
-      loaded: (value) => HomeState.loaded(
-        value.homeData,
-        value.currentDoctorModel,
-        value.dotsPosition,
-        value.homeIndex,
-        value.isUploadingSyndicateCard,
-        value.isUploadedSyndicateCard,
-        '',
-        value.checkUpdateMessageCounter,
-        value.isUserBlocked,
-        changesCounter + 1,
-      ),
-    ));
-  }
 
   /// Floating bottom nav slides away while Community feed is scrolling down.
   final ValueNotifier<bool> hideFloatingNavBar = ValueNotifier(false);
@@ -731,7 +707,6 @@ class HomeCubit extends SafeCubit<HomeState> {
             }
           }
 
-          await checkVerifyBanner();
 
           final permissionsJson =
               await sl<AppPreferences>().getString(AppLocalStrings.permissions);
@@ -865,6 +840,9 @@ class HomeCubit extends SafeCubit<HomeState> {
       scoreValue: me.scoreValue ?? homeDataModel.scoreValue,
       role: me.role ?? homeDataModel.role,
       userType: me.userType ?? homeDataModel.userType,
+      // Null once a new card is sent, so not kept from before.
+      syndicateCardRejectionReason: me.syndicateCardRejectionReason,
+      memberSince: me.memberSince ?? homeDataModel.memberSince,
       permissionsChanged:
           me.permissionsChanged ?? homeDataModel.permissionsChanged,
       isUserBlocked: me.isUserBlocked ?? homeDataModel.isUserBlocked,
@@ -912,7 +890,6 @@ class HomeCubit extends SafeCubit<HomeState> {
       currentDoctorModel = updatedDoctor;
     }
 
-    await checkVerifyBanner();
 
     // Seed permissions from /user/me when local cache is empty.
     final permissionsJson =
@@ -959,186 +936,49 @@ class HomeCubit extends SafeCubit<HomeState> {
     );
   }
 
-  File? imagePicked;
-
-  Future<void> uploadSyndicateCard() async {
-    emit(
-      state.maybeMap(
-        orElse: () => state,
-        loaded: (value) => HomeState.loaded(
-          value.homeData,
-          value.currentDoctorModel,
-          value.dotsPosition,
-          tabsController.index,
-          true,
-          false,
-          '',
-          checkUpdateMessageCounter,
-          false,
-          value.changesCounter,
-        ),
-      ),
+  /// Sends the picture of the syndicate card; answers what went wrong, or
+  /// null when it arrived. The pages show it as waiting from then on.
+  Future<String?> sendSyndicateCard(File picture) async {
+    _emitCardState(uploading: true);
+    final result = await _uploadSyndicateCardUsecase.execute(picture);
+    if (isClosed) return null;
+    return result.fold(
+      (failure) {
+        _emitCardState(uploading: false);
+        return failure.message;
+      },
+      (_) async {
+        // Kept here too: Profile and the pages opened later read it from it.
+        homeDataModel = homeDataModel.copyWith(
+          isSyndicateCardRequired: VerificationBySyndicateCard.Pending.name,
+          syndicateCardRejectionReason: null,
+        );
+        isSyndicateCardRequired = homeDataModel.isSyndicateCardRequired!;
+        _emitCardState(uploading: false);
+        // Brings the address of the picture that was sent.
+        unawaited(refreshAccountState());
+        return null;
+      },
     );
-
-    final picker = ImagePicker();
-
-    try {
-      final pickedImage = await picker.pickImage(source: ImageSource.gallery);
-      if (pickedImage != null) {
-        final pickedImageFile = LocalFiles.fromXFile(pickedImage);
-        imagePicked = pickedImageFile;
-
-        // Optimize the image before uploading
-        try {
-          File optimizedImage = await optimizeImage(imagePicked!);
-          imagePicked = optimizedImage; // Update with the optimized image
-        } catch (e) {
-          debugPrint('optimizeImage failed: $e');
-          emit(
-            state.maybeMap(
-              orElse: () => state,
-              loaded: (value) => HomeState.loaded(
-                value.homeData,
-                value.currentDoctorModel,
-                value.dotsPosition,
-                tabsController.index,
-                false,
-                false,
-                'Failed to pick images',
-                checkUpdateMessageCounter,
-                false,
-                value.changesCounter,
-              ),
-            ),
-          );
-          return;
-        }
-
-        // Proceed with uploading the optimized image
-        final result = await _uploadSyndicateCardUsecase.execute(imagePicked!);
-
-        result.fold(
-          (l) {
-            emit(
-              state.maybeMap(
-                orElse: () => state,
-                loaded: (value) => HomeState.loaded(
-                  value.homeData,
-                  value.currentDoctorModel,
-                  value.dotsPosition,
-                  tabsController.index,
-                  false,
-                  false,
-                  l.message,
-                  checkUpdateMessageCounter,
-                  false,
-                  value.changesCounter,
-                ),
-              ),
-            );
-          },
-          (r) async {
-            final updatedHomeDataModel =
-                homeDataModel.copyWith(isSyndicateCardRequired: 'Pending');
-            emit(
-              state.maybeMap(
-                orElse: () => state,
-                loaded: (value) => HomeState.loaded(
-                  updatedHomeDataModel,
-                  value.currentDoctorModel,
-                  value.dotsPosition,
-                  tabsController.index,
-                  false,
-                  true,
-                  r.message!,
-                  checkUpdateMessageCounter,
-                  false,
-                  value.changesCounter,
-                ),
-              ),
-            );
-          },
-        );
-      } else {
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) => HomeState.loaded(
-              value.homeData,
-              value.currentDoctorModel,
-              value.dotsPosition,
-              tabsController.index,
-              false,
-              false,
-              '',
-              checkUpdateMessageCounter,
-              false,
-              value.changesCounter,
-            ),
-          ),
-        );
-      }
-    } on PlatformException catch (e) {
-      debugPrint('image pick failed: $e');
-      if (e.code == 'photo_access_denied') {
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) => HomeState.loaded(
-              value.homeData,
-              value.currentDoctorModel,
-              value.dotsPosition,
-              tabsController.index,
-              false,
-              false,
-              'Photo access denied. Please allow photo access from settings.',
-              checkUpdateMessageCounter,
-              false,
-              value.changesCounter,
-            ),
-          ),
-        );
-
-        // openAppSettings();
-      } else {
-        emit(
-          state.maybeMap(
-            orElse: () => state,
-            loaded: (value) => HomeState.loaded(
-              value.homeData,
-              value.currentDoctorModel,
-              value.dotsPosition,
-              tabsController.index,
-              false,
-              false,
-              'Something went wrong. Try again.',
-              checkUpdateMessageCounter,
-              false,
-              value.changesCounter,
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      emit(
-        state.maybeMap(
-          orElse: () => state,
-          loaded: (value) => HomeState.loaded(
-            value.homeData,
-            value.currentDoctorModel,
-            value.dotsPosition,
-            tabsController.index,
-            false,
-            false,
-            'Something went wrong. Try again.',
-            checkUpdateMessageCounter,
-            false,
-            value.changesCounter,
-          ),
-        ),
-      );
-    }
   }
+
+  void _emitCardState({required bool uploading}) => emit(
+    state.maybeMap(
+      orElse: () => state,
+      loaded: (value) => HomeState.loaded(
+        homeDataModel,
+        value.currentDoctorModel,
+        value.dotsPosition,
+        value.homeIndex,
+        uploading,
+        false,
+        '',
+        value.checkUpdateMessageCounter,
+        value.isUserBlocked,
+        value.changesCounter + 1,
+      ),
+    ),
+  );
 
   /// [onPurpose] false: the session ended by itself, so answers the doctor had
   /// not saved stay on the device for them.

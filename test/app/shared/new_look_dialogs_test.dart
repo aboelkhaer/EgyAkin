@@ -155,25 +155,64 @@ void main() {
       addTearDown(() => PatientApiSwitch.apply(3));
       await _pump(
         tester,
-        (context) => showUpdateDialog(context: context, onDismissed: () {}),
+        (context) => showUpdateDialog(context: context, onOpen: (_) {}),
       );
       expect(find.text('A new patient file'), findsOneWidget);
       expect(find.text('update_feature_chat_title'), findsNothing);
       expect(AppUpdateMessageUtils.currentVersion, greaterThan(before));
-      await tester.tap(find.byKey(const ValueKey('whats-new-done')));
+      await tester.tap(find.byKey(const ValueKey('whats-new-close')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('whats-new-dialog')), findsNothing);
+    });
+
+    testWidgets('a line opens its page, and Escape closes it', (tester) async {
+      PatientApiSwitch.apply(4);
+      addTearDown(() => PatientApiSwitch.apply(3));
+      final opened = <WhatsNewPlace>[];
+      late BuildContext page;
+      await _pump(tester, (context) {
+        page = context;
+        showUpdateDialog(context: context, onOpen: opened.add);
+      });
+      await tester.tap(find.text('My registries'));
+      await tester.pumpAndSettle();
+      expect(opened, [WhatsNewPlace.registries]);
+
+      showUpdateDialog(context: page, onOpen: opened.add);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('whats-new-dialog')), findsNothing);
+      expect(opened, hasLength(1));
+    });
+
+    test('nothing is new to a doctor who has just joined', () {
+      expect(AppUpdateMessageUtils.isNewsFor(patientCount: 0), isFalse);
+      expect(
+        AppUpdateMessageUtils.isNewsFor(
+          memberSince: '2027-01-02',
+          patientCount: 1,
+        ),
+        isFalse,
+      );
+      expect(
+        AppUpdateMessageUtils.isNewsFor(
+          memberSince: '2025-06-01',
+          patientCount: 4,
+        ),
+        isTrue,
+      );
     });
 
     for (final dark in [false, true]) {
       testWidgets('list and Got it, ${dark ? 'dark' : 'light'}', (
         tester,
       ) async {
-        var dismissed = 0;
         await _pump(
           tester,
           (context) => showUpdateDialog(
             context: context,
-            onDismissed: () => dismissed++,
+            onOpen: (_) {},
           ),
           dark: dark,
         );
@@ -183,7 +222,6 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('whats-new-done')));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('whats-new-dialog')), findsNothing);
-        expect(dismissed, 1);
       });
     }
   });

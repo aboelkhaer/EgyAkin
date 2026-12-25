@@ -30,8 +30,12 @@ File _processImage(Map<String, dynamic> params) {
   final optimizedImagePath = params['optimizedImagePath'] as String;
 
   final image = img.decodeImage(imageFile.readAsBytesSync())!;
-  // Resize the image to a maximum dimension of 1024x1024
-  final resizedImage = img.copyResize(image, width: 1024, height: 1024);
+  // At most 1024 on the longer side, in the picture's own shape.
+  final resizedImage = image.width <= 1024 && image.height <= 1024
+      ? image
+      : image.width >= image.height
+      ? img.copyResize(image, width: 1024)
+      : img.copyResize(image, height: 1024);
 
   // Save the compressed image to the specified path
   final optimizedImageFile = File(optimizedImagePath)

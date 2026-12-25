@@ -43,6 +43,12 @@ class UserMeResponse with _$UserMeResponse {
     String? role,
     @JsonKey(name: 'user_type') String? userType,
     @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
+
+    /// v4: why the last syndicate card was not accepted, and the day the
+    /// account was made.
+    @JsonKey(name: 'syndicate_card_rejection_reason')
+    String? syndicateCardRejectionReason,
+    @JsonKey(name: 'member_since') String? memberSince,
     List<String>? permissions,
     UserMeProfile? profile,
     @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)

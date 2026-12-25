@@ -1,8 +1,5 @@
 import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/email_verification/presentation/widgets/verify_email_dialog.dart';
-import 'package:egy_akin/app/shared/functions/blocked_dialog.dart';
-import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 
 import '../../../../../exports.dart';
@@ -70,10 +67,11 @@ class _PatientsAddButton extends StatelessWidget {
           ) {
             return _circleButton(
               context: context,
-              onTap: () => _handleAdd(
+              onTap: () => HomeActions.openAdd(
                 context: context,
-                homeData: homeData,
+                homeCubit: cubit,
                 currentDoctorModel: currentDoctorModel,
+                homeData: homeData,
               ),
             );
           },
@@ -110,64 +108,5 @@ class _PatientsAddButton extends StatelessWidget {
       ),
     ),
     );
-  }
-
-  void _handleAdd({
-    required BuildContext context,
-    required HomeModelResponse homeData,
-    required DoctorModel currentDoctorModel,
-  }) {
-    final syndicateVerified = isVerifiedUser(homeData.isSyndicateCardRequired);
-
-    if (syndicateVerified) {
-      if (!HomeActions.canAddPatientOrExplain(context)) return;
-
-      if (homeData.isUserBlocked == true) {
-        showBlockedDialog(
-          context: context,
-          onDismissed: () {
-            cubit.signOut();
-            navigatorKey.currentState?.pushReplacementNamed(AppRoutes.signIn);
-          },
-        );
-        return;
-      }
-
-      if (homeData.verified != true) {
-        showVerifyEmailDialog(
-          context: context,
-          onVerify: () {
-            navigatorKey.currentState?.pushNamed(
-              AppRoutes.emailVerification,
-              arguments: AppRoutesArgs.emailVerificationRouteArgs(
-                currentDoctorModel: currentDoctorModel,
-              ),
-            );
-          },
-        );
-        return;
-      }
-
-      navigatorKey.currentState?.pushNamed(
-        AppRoutes.addPatient,
-        arguments: AppRoutesArgs.addPatientRouteArgs(
-          currentDoctorModel: cubit.currentDoctorModel,
-          currentDoctorRole: homeData.role.toString(),
-          currentDoctorPoints: wholeNumber(homeData.scoreValue),
-          homeDataModel: homeData,
-        ),
-      );
-      return;
-    }
-
-    if (PermissionHelper.canPermission(AppPermissions.addPostInHome)) {
-      navigatorKey.currentState?.pushNamed(
-        AppRoutes.createPostInCommunity,
-        arguments: AppRoutesArgs.createPostInCommunityRouteArgs(
-          currentDoctorModel: currentDoctorModel,
-          homeDataModel: homeData,
-        ),
-      );
-    }
   }
 }

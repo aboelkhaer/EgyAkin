@@ -81,10 +81,42 @@ class HomeModelResponse with _$HomeModelResponse {
     /// v4: enters cases for a supervising doctor.
     @JsonKey(name: 'data_assistant', fromJson: _flexibleBoolFromJson)
     bool? dataAssistant,
+
+    /// v4: why the team did not accept the last syndicate card.
+    @JsonKey(name: 'syndicate_card_rejection_reason')
+    String? syndicateCardRejectionReason,
+
+    /// v4: the day the account was made (yyyy-mm-dd).
+    @JsonKey(name: 'member_since') String? memberSince,
+
+    /// v4: my cases with a critical alert, one row for each case.
+    @JsonKey(name: 'critical_cases') List<CriticalCaseModel>? criticalCases,
+
+    /// v4: every case behind the short lists of [data].
+    @JsonKey(name: 'follow_up_due_count', fromJson: _flexibleIntFromJson)
+    int? followUpDueCount,
+    @JsonKey(name: 'pending_consultation_count', fromJson: _flexibleIntFromJson)
+    int? pendingConsultationCount,
     HomeDataModelResponse? data,
   }) = _HomeModelResponse;
   factory HomeModelResponse.fromJson(Map<String, dynamic> json) =>
       _$HomeModelResponseFromJson(json);
+}
+
+/// A case with a critical alert; [title] is ready to show.
+@freezed
+class CriticalCaseModel with _$CriticalCaseModel {
+  const factory CriticalCaseModel({
+    @JsonKey(name: 'patient_id', fromJson: _flexibleIntFromJson) int? patientId,
+    String? name,
+    String? title,
+    String? message,
+
+    /// How many more critical alerts the case has.
+    @JsonKey(fromJson: _flexibleIntFromJson) int? more,
+  }) = _CriticalCaseModel;
+  factory CriticalCaseModel.fromJson(Map<String, dynamic> json) =>
+      _$CriticalCaseModelFromJson(json);
 }
 
 @freezed

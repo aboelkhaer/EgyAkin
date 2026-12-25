@@ -65,6 +65,7 @@ class DesktopPatientsList extends StatelessWidget {
     this.isLoadingMore = false,
     this.onLoadMore,
     this.emptyMessage,
+    this.nothingYet,
     this.title,
     this.breadcrumbs = const [],
     this.extraActions = const [],
@@ -79,6 +80,10 @@ class DesktopPatientsList extends StatelessWidget {
   /// Reads `GET v4/patients`; null takes the app's own when the v4 patient
   /// file is on, else the table stays the v3 one.
   final LoadPatientsPage? loadV4;
+
+  /// In place of [emptyMessage] when the list has nothing yet. The page has
+  /// no search, filter or sort then: there is nothing to look through.
+  final Widget? nothingYet;
 
   /// Page title; null shows "Patients".
   final String? title;
@@ -318,6 +323,8 @@ class DesktopPatientsList extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: isLoading
             ? const _LoadingRows()
+            : nothingYet != null && !searching
+            ? nothingYet!
             : AppEmptyState(
                 message: searching
                     ? context.tr('No patients match this search')

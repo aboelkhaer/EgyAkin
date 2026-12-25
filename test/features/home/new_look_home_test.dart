@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
@@ -5,7 +6,6 @@ import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/home/data/models/home_dashboard_fake_data.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_consultations_section.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_email_verification_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_look.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_network_insights_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_outcomes_section.dart';
@@ -13,7 +13,6 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_patie
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_resume_drafts_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_search_field.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_stats_section.dart';
-import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_syndicate_card_banner.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tab_loading.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_tools_section.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_week_summary_section.dart';
@@ -113,18 +112,16 @@ Widget _mobileHome(bool isDark) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HomeSearchField(isDark: isDark),
-        HomeEmailVerificationBanner(
-          isDark: isDark,
-          currentDoctorModel: const DoctorModel(email: 'mona@example.com'),
-          onDismiss: () {},
-          onVerify: () {},
-        ),
-        HomeSyndicateCardBanner(
-          isDark: isDark,
-          isPending: false,
-          isUploading: false,
-          onDismiss: null,
-          onUpload: () {},
+        GetStartedCard(
+          start: const GetStarted(
+            emailVerified: false,
+            cardStatus: 'Required',
+            hasPatient: false,
+          ),
+          email: 'mona@example.com',
+          onVerifyEmail: () {},
+          onCard: () {},
+          onAddPatient: () {},
         ),
         HomeStatsSection(
           isDark: isDark,

@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/routes/web_address.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
@@ -185,7 +186,7 @@ class DoctorProfileLinks {
       homeData.isSyndicateCardRequired ==
       VerificationBySyndicateCard.Pending.name;
 
-  Future<void> uploadCard() => resolveHomeCubit().uploadSyndicateCard();
+  Future<void> uploadCard() => showSyndicateCardSheet();
 
   /// A paper, a certificate's check page or an ORCID page.
   void openUrl(String url) {

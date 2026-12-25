@@ -47,6 +47,14 @@ mixin _$UserMeResponse {
   String? get userType => throw _privateConstructorUsedError;
   @JsonKey(name: 'permissions_changed')
   bool? get permissionsChanged => throw _privateConstructorUsedError;
+
+  /// v4: why the last syndicate card was not accepted, and the day the
+  /// account was made.
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  String? get syndicateCardRejectionReason =>
+      throw _privateConstructorUsedError;
+  @JsonKey(name: 'member_since')
+  String? get memberSince => throw _privateConstructorUsedError;
   List<String>? get permissions => throw _privateConstructorUsedError;
   UserMeProfile? get profile => throw _privateConstructorUsedError;
   @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
@@ -88,6 +96,9 @@ abstract class $UserMeResponseCopyWith<$Res> {
       String? role,
       @JsonKey(name: 'user_type') String? userType,
       @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') String? memberSince,
       List<String>? permissions,
       UserMeProfile? profile,
       @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
@@ -124,6 +135,8 @@ class _$UserMeResponseCopyWithImpl<$Res, $Val extends UserMeResponse>
     Object? role = freezed,
     Object? userType = freezed,
     Object? permissionsChanged = freezed,
+    Object? syndicateCardRejectionReason = freezed,
+    Object? memberSince = freezed,
     Object? permissions = freezed,
     Object? profile = freezed,
     Object? profileFields = freezed,
@@ -189,6 +202,14 @@ class _$UserMeResponseCopyWithImpl<$Res, $Val extends UserMeResponse>
           ? _value.permissionsChanged
           : permissionsChanged // ignore: cast_nullable_to_non_nullable
               as bool?,
+      syndicateCardRejectionReason: freezed == syndicateCardRejectionReason
+          ? _value.syndicateCardRejectionReason
+          : syndicateCardRejectionReason // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberSince: freezed == memberSince
+          ? _value.memberSince
+          : memberSince // ignore: cast_nullable_to_non_nullable
+              as String?,
       permissions: freezed == permissions
           ? _value.permissions
           : permissions // ignore: cast_nullable_to_non_nullable
@@ -248,6 +269,9 @@ abstract class _$$UserMeResponseImplCopyWith<$Res>
       String? role,
       @JsonKey(name: 'user_type') String? userType,
       @JsonKey(name: 'permissions_changed') bool? permissionsChanged,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') String? memberSince,
       List<String>? permissions,
       UserMeProfile? profile,
       @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
@@ -283,6 +307,8 @@ class __$$UserMeResponseImplCopyWithImpl<$Res>
     Object? role = freezed,
     Object? userType = freezed,
     Object? permissionsChanged = freezed,
+    Object? syndicateCardRejectionReason = freezed,
+    Object? memberSince = freezed,
     Object? permissions = freezed,
     Object? profile = freezed,
     Object? profileFields = freezed,
@@ -348,6 +374,14 @@ class __$$UserMeResponseImplCopyWithImpl<$Res>
           ? _value.permissionsChanged
           : permissionsChanged // ignore: cast_nullable_to_non_nullable
               as bool?,
+      syndicateCardRejectionReason: freezed == syndicateCardRejectionReason
+          ? _value.syndicateCardRejectionReason
+          : syndicateCardRejectionReason // ignore: cast_nullable_to_non_nullable
+              as String?,
+      memberSince: freezed == memberSince
+          ? _value.memberSince
+          : memberSince // ignore: cast_nullable_to_non_nullable
+              as String?,
       permissions: freezed == permissions
           ? _value._permissions
           : permissions // ignore: cast_nullable_to_non_nullable
@@ -389,6 +423,9 @@ class _$UserMeResponseImpl implements _UserMeResponse {
       this.role,
       @JsonKey(name: 'user_type') this.userType,
       @JsonKey(name: 'permissions_changed') this.permissionsChanged,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      this.syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') this.memberSince,
       final List<String>? permissions,
       this.profile,
       @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
@@ -441,6 +478,15 @@ class _$UserMeResponseImpl implements _UserMeResponse {
   @override
   @JsonKey(name: 'permissions_changed')
   final bool? permissionsChanged;
+
+  /// v4: why the last syndicate card was not accepted, and the day the
+  /// account was made.
+  @override
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  final String? syndicateCardRejectionReason;
+  @override
+  @JsonKey(name: 'member_since')
+  final String? memberSince;
   final List<String>? _permissions;
   @override
   List<String>? get permissions {
@@ -466,7 +512,7 @@ class _$UserMeResponseImpl implements _UserMeResponse {
 
   @override
   String toString() {
-    return 'UserMeResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, isUserBlocked: $isUserBlocked, doctorPatientCount: $doctorPatientCount, markedPatientCount: $markedPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, appUpdateMessage: $appUpdateMessage, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, permissions: $permissions, profile: $profile, profileFields: $profileFields)';
+    return 'UserMeResponse(value: $value, verified: $verified, unreadCount: $unreadCount, isSyndicateCardRequired: $isSyndicateCardRequired, isUserBlocked: $isUserBlocked, doctorPatientCount: $doctorPatientCount, markedPatientCount: $markedPatientCount, allPatientCount: $allPatientCount, scoreValue: $scoreValue, postsCount: $postsCount, savedPostsCount: $savedPostsCount, appUpdateMessage: $appUpdateMessage, role: $role, userType: $userType, permissionsChanged: $permissionsChanged, syndicateCardRejectionReason: $syndicateCardRejectionReason, memberSince: $memberSince, permissions: $permissions, profile: $profile, profileFields: $profileFields)';
   }
 
   @override
@@ -503,6 +549,12 @@ class _$UserMeResponseImpl implements _UserMeResponse {
                 other.userType == userType) &&
             (identical(other.permissionsChanged, permissionsChanged) ||
                 other.permissionsChanged == permissionsChanged) &&
+            (identical(other.syndicateCardRejectionReason,
+                    syndicateCardRejectionReason) ||
+                other.syndicateCardRejectionReason ==
+                    syndicateCardRejectionReason) &&
+            (identical(other.memberSince, memberSince) ||
+                other.memberSince == memberSince) &&
             const DeepCollectionEquality()
                 .equals(other._permissions, _permissions) &&
             (identical(other.profile, profile) || other.profile == profile) &&
@@ -512,26 +564,29 @@ class _$UserMeResponseImpl implements _UserMeResponse {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      value,
-      verified,
-      unreadCount,
-      isSyndicateCardRequired,
-      isUserBlocked,
-      doctorPatientCount,
-      markedPatientCount,
-      allPatientCount,
-      scoreValue,
-      postsCount,
-      savedPostsCount,
-      const DeepCollectionEquality().hash(appUpdateMessage),
-      role,
-      userType,
-      permissionsChanged,
-      const DeepCollectionEquality().hash(_permissions),
-      profile,
-      const DeepCollectionEquality().hash(_profileFields));
+  int get hashCode => Object.hashAll([
+        runtimeType,
+        value,
+        verified,
+        unreadCount,
+        isSyndicateCardRequired,
+        isUserBlocked,
+        doctorPatientCount,
+        markedPatientCount,
+        allPatientCount,
+        scoreValue,
+        postsCount,
+        savedPostsCount,
+        const DeepCollectionEquality().hash(appUpdateMessage),
+        role,
+        userType,
+        permissionsChanged,
+        syndicateCardRejectionReason,
+        memberSince,
+        const DeepCollectionEquality().hash(_permissions),
+        profile,
+        const DeepCollectionEquality().hash(_profileFields)
+      ]);
 
   @JsonKey(ignore: true)
   @override
@@ -572,6 +627,9 @@ abstract class _UserMeResponse implements UserMeResponse {
       final String? role,
       @JsonKey(name: 'user_type') final String? userType,
       @JsonKey(name: 'permissions_changed') final bool? permissionsChanged,
+      @JsonKey(name: 'syndicate_card_rejection_reason')
+      final String? syndicateCardRejectionReason,
+      @JsonKey(name: 'member_since') final String? memberSince,
       final List<String>? permissions,
       final UserMeProfile? profile,
       @JsonKey(name: 'profile_fields', fromJson: profileFieldsFromJson)
@@ -623,6 +681,15 @@ abstract class _UserMeResponse implements UserMeResponse {
   @override
   @JsonKey(name: 'permissions_changed')
   bool? get permissionsChanged;
+  @override
+
+  /// v4: why the last syndicate card was not accepted, and the day the
+  /// account was made.
+  @JsonKey(name: 'syndicate_card_rejection_reason')
+  String? get syndicateCardRejectionReason;
+  @override
+  @JsonKey(name: 'member_since')
+  String? get memberSince;
   @override
   List<String>? get permissions;
   @override

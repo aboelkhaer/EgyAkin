@@ -1,3 +1,4 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/syndicate_card_sheet.dart';
 import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/widgets/ask_first.dart';
 import 'package:egy_akin/features/doctor_info_view/presentation/widgets/desktop/desktop_achievements.dart';
@@ -537,9 +538,16 @@ class ProfileTabContent extends StatelessWidget {
         );
         return ProfileSyndicateCardStatus(
           isDark: isDark,
-          isPending: isSyndicateCardPending(effectiveHome),
+          // From the cubit: the page keeps the copy it was opened with.
+          isPending: isSyndicateCardPending(
+            context.read<HomeCubit>().homeDataModel,
+          ),
+          refusal: context
+              .read<HomeCubit>()
+              .homeDataModel
+              .syndicateCardRejectionReason,
           isUploading: isUploading,
-          onTap: () => context.read<HomeCubit>().uploadSyndicateCard(),
+          onTap: () => showSyndicateCardSheet(from: context),
         );
       },
     );

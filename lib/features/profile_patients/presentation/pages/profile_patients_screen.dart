@@ -1,3 +1,5 @@
+import 'package:egy_akin/features/home/presentation/widgets/start/get_started_card.dart';
+import 'package:egy_akin/features/home/presentation/widgets/start/nothing_yet.dart';
 import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
@@ -250,6 +252,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
           required String emptyMessage,
           required VoidCallback onRetry,
           required bool failed,
+          Widget? nothingYet,
         }) {
           return DesktopPatientsList(
             title: title,
@@ -289,6 +292,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
             isLoadingMore: isLoadingMore,
             onLoadMore: onLoadMore,
             emptyMessage: emptyMessage,
+            nothingYet: failed || rows.isNotEmpty ? null : nothingYet,
           );
         }
 
@@ -315,7 +319,8 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
             ),
             onLoadMore: () => cubit.loadMorePatients(widget.doctorId),
             emptyMessage: myState.maybeWhen(
-              error: (message) => message,
+              error: (message) =>
+                  (_isOwnProfile ? patientsWaitFor(context) : null) ?? message,
               orElse: () => context.tr(
                 _isOwnProfile
                     ? AppStrings.patientsYouAddWillShowUpHere
@@ -359,6 +364,7 @@ class _ProfilePatientsScreenState extends State<ProfilePatientsScreen> {
               ),
               failed: state.maybeWhen(error: (_) => true, orElse: () => false),
               onRetry: cubit.getMarkedPatients,
+              nothingYet: const NothingYet.marked(),
             );
           },
         );
@@ -752,16 +758,7 @@ class _MarkedPatientsTab extends StatelessWidget {
                         children: [
                           SizedBox(
                             height: MediaQuery.sizeOf(context).height * 0.55,
-                            child: PatientsListEmptyState(
-                              isDark: isDark,
-                              title: context.tr(AppStrings.noMarkedPatients),
-                              subtitle: context.tr(
-                                AppStrings.patientsYouAddWillShowUpHere,
-                              ),
-                              hint: context.tr(
-                                AppStrings.openPatientAndUseMark,
-                              ),
-                            ),
+                            child: const Center(child: NothingYet.marked()),
                           ),
                         ],
                       ),
