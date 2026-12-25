@@ -1,3 +1,6 @@
+import 'package:egy_akin/app/network/no_photo.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/app_list_row.dart';
+
 import '../../../exports.dart';
 
 class CustomCachedNetworkImage extends StatelessWidget {
@@ -10,6 +13,9 @@ class CustomCachedNetworkImage extends StatelessWidget {
   /// feed → detail transitions).
   final bool showLoaderPlaceholder;
 
+  /// Whose photo this is: their letters stand here when there is none.
+  final String? personName;
+
   const CustomCachedNetworkImage({
     super.key,
     required this.imageUrl,
@@ -17,6 +23,7 @@ class CustomCachedNetworkImage extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.showLoaderPlaceholder = true,
+    this.personName,
   });
 
   /// Decode width shared across feed cards and detail so Flutter's image
@@ -34,6 +41,10 @@ class CustomCachedNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final person = personName;
+    if (person != null && !NoPhoto.hasPhoto(imageUrl)) {
+      return AppInitialsAvatar(name: person, size: width);
+    }
     final memW = sharedMemCacheWidth(
       context,
       layoutWidth: width.isFinite ? width : null,

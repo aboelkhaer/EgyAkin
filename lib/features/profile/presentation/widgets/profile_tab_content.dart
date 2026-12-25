@@ -14,9 +14,10 @@ import 'package:egy_akin/features/home/presentation/widgets/home_actions.dart';
 import 'package:egy_akin/features/more/presentation/pages/more_screen.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_tabs.dart';
 import 'package:egy_akin/features/profile/presentation/widgets/desktop/desktop_profile_view.dart';
-import 'package:egy_akin/features/profile/presentation/widgets/profile_banner_art.dart';
 import 'package:egy_akin/features/saved_posts/presentation/cubit/saved_posts_state.dart';
 import 'package:egy_akin/app/theme/new_look/new_look_theme.dart';
+import 'package:egy_akin/features/v4_account/presentation/doctor_tools_page.dart';
+import 'package:egy_akin/features/v4_account/presentation/profile_photo_sheet.dart';
 import 'package:egy_akin/features/v4_doctor_profile/data/doctor_profile_api.dart';
 import 'package:egy_akin/features/v4_doctor_profile/presentation/widgets/my_profile_card.dart';
 import 'package:egy_akin/features/v4_invites/data/my_invite_store.dart';
@@ -185,7 +186,7 @@ class ProfileTabContent extends StatelessWidget {
                           onAvatarTap: () => _openDoctorInfo(),
                           onCameraTap: isCameraBusy
                               ? null
-                              : () => changeProfilePhoto(context, cubit),
+                              : () => changeMyPhoto(context, cubit),
                         ),
                       ),
                       if (bothVerified)
@@ -440,7 +441,7 @@ class ProfileTabContent extends StatelessWidget {
       onAvatarTap: _openDoctorInfo,
       onChangePhoto: cubit.isCameraBusy
           ? null
-          : () => changeProfilePhoto(context, cubit),
+          : () => changeMyPhoto(context, cubit),
       onEditProfile: () =>
           navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile),
       stats: stats,
@@ -569,6 +570,14 @@ class ProfileTabContent extends StatelessWidget {
           navigatorKey.currentState?.pushNamed(AppRoutes.doctorProfile);
         },
       ),
+      if (PatientApiSwitch.useV4 && !signedInIsCommunityOnly())
+        _MenuItemData(
+          icon: Icons.apartment_rounded,
+          iconBg: const Color(0xFFD2566A),
+          title: context.tr('Center, templates and research'),
+          subtitle: context.tr('Also your certificate and AI credits'),
+          onTap: DoctorToolsPage.open,
+        ),
     ];
 
     if (showResearchFeatures &&
@@ -765,187 +774,6 @@ class ProfileTabContent extends StatelessWidget {
       ),
     );
   }
-
-  /// Picks a photo, asks to use it, and uploads it through [cubit].
-  static Future<void> changeProfilePhoto(
-    BuildContext context,
-    ProfileCubit cubit,
-  ) async {
-    final picked = await cubit.pickProfileImage();
-    if (picked == null || !context.mounted) return;
-
-    // Let the pick loading state settle before presenting the dialog.
-    await Future<void>.delayed(const Duration(milliseconds: 16));
-    if (!context.mounted) return;
-
-    final confirmed = await showGeneralDialog<bool>(
-      context: context,
-      useRootNavigator: true,
-      barrierDismissible: false,
-      barrierLabel: 'profile-photo-confirm',
-      barrierColor: const Color(0x99000000),
-      transitionDuration: const Duration(milliseconds: 240),
-      pageBuilder: (dialogContext, animation, secondaryAnimation) {
-        final dialogIsDark =
-            Theme.of(dialogContext).brightness == Brightness.dark;
-        final cardBg =
-            dialogIsDark ? HomeDashboardColors.cardBg(true) : Colors.white;
-        final titleColor = dialogIsDark
-            ? HomeDashboardColors.title(true)
-            : const Color(0xFF16131A);
-        final descColor = dialogIsDark
-            ? HomeDashboardColors.subtitle(true)
-            : const Color(0xFF6A6470);
-        final primary = HomeDashboardColors.primary(dialogIsDark);
-        final maxWidth = MediaQuery.sizeOf(dialogContext).width;
-        final dialogWidth = maxWidth > 420 ? 340.0 : maxWidth - 48.0;
-
-        return SafeArea(
-          child: Center(
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: dialogWidth,
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.14),
-                      blurRadius: 28,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.tr(AppStrings.updateProfilePhoto),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w700,
-                        color: titleColor,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      width: 112,
-                      height: 112,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: primary.withOpacity(0.35),
-                          width: 3,
-                        ),
-                      ),
-                      child: ClipOval(
-                        child: LocalFiles.image(
-                          picked,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          filterQuality: FilterQuality.medium,
-                          cacheWidth: 280,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      context.tr(AppStrings.useThisPhotoAsYourProfilePicture),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.5.sp,
-                        height: 1.35,
-                        color: descColor,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: descColor,
-                              side: BorderSide(
-                                color: dialogIsDark
-                                    ? HomeDashboardColors.border(true)
-                                    : const Color(0xFFE4DCCD),
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            child: Text(
-                              context.tr(AppStrings.cancel),
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primary,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            child: Text(
-                              context.tr(AppStrings.confirm),
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        // Fade only — scale feels jittery on many devices.
-        final opacity = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOut,
-          reverseCurve: Curves.easeIn,
-        );
-        return FadeTransition(
-          opacity: opacity,
-          child: child,
-        );
-      },
-    );
-
-    if (!context.mounted) return;
-    // Let the dialog fade-out finish before starting upload UI work.
-    await Future<void>.delayed(const Duration(milliseconds: 240));
-    if (!context.mounted) return;
-
-    if (confirmed == true) {
-      await cubit.uploadPickedProfileImage();
-    } else {
-      cubit.discardPickedProfileImage();
-    }
-  }
 }
 
 class _ProfileHeader extends StatelessWidget {
@@ -980,7 +808,6 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardBg = isDark ? HomeDashboardColors.cardBg(true) : Colors.white;
-    final bannerHeight = 110.h;
     final avatarRadius = 38.r;
 
     return SafeArea(
@@ -1010,83 +837,69 @@ class _ProfileHeader extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              SizedBox(
-                height: bannerHeight + avatarRadius,
-                width: double.infinity,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: bannerHeight,
-                      child: ProfileBannerArt(isDark: isDark),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          GestureDetector(
-                            onTap: onAvatarTap,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              curve: Curves.easeOutCubic,
-                              padding: EdgeInsets.all(4.w),
+              Padding(
+                padding: EdgeInsets.only(top: 16.h),
+                child: Center(
+                  child: Stack(
+                    children: [
+                      // Room for the camera, so that all of it answers.
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(6.w, 0, 6.w, 4.h),
+                        child: GestureDetector(
+                          onTap: onAvatarTap,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            padding: EdgeInsets.all(4.w),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: cardBg,
+                              border: Border.all(
+                                color: isDark
+                                    ? HomeDashboardColors.border(true)
+                                          .withOpacity(0.8)
+                                    : Colors.white,
+                                width: isDark ? 1.5 : 3.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(
+                                    isDark ? 0.35 : 0.08,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Container(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: cardBg,
-                                border: Border.all(
-                                  color: isDark
-                                      ? HomeDashboardColors.border(true)
-                                          .withOpacity(0.8)
-                                      : Colors.white,
-                                  width: isDark ? 1.5 : 3.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black
-                                        .withOpacity(isDark ? 0.35 : 0.08),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
+                                border: Border.all(color: cardBg, width: 2.5),
                               ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: cardBg,
-                                    width: 2.5,
-                                  ),
-                                ),
-                                child: CircleAvatar(
-                                  radius: avatarRadius,
-                                  backgroundColor: isDark
-                                      ? const Color(0xFF3A3337)
-                                      : const Color(0xFFF6F2EA),
-                                  child: ClipOval(
-                                    child: SizedBox(
+                              child: CircleAvatar(
+                                radius: avatarRadius,
+                                backgroundColor: isDark
+                                    ? const Color(0xFF3A3337)
+                                    : const Color(0xFFF6F2EA),
+                                child: ClipOval(
+                                  child: SizedBox(
+                                    height: avatarRadius * 2,
+                                    width: avatarRadius * 2,
+                                    child: LocalProfileAvatarImage(
+                                      imageUrl: imageUrl,
+                                      userId: userId,
+                                      revision: imageRevision,
                                       height: avatarRadius * 2,
                                       width: avatarRadius * 2,
-                                      child: LocalProfileAvatarImage(
-                                        imageUrl: imageUrl,
-                                        userId: userId,
-                                        revision: imageRevision,
-                                        height: avatarRadius * 2,
-                                        width: avatarRadius * 2,
-                                        fallback: Center(
-                                          child: Text(
-                                            initials,
-                                            style: TextStyle(
-                                              fontSize: 20.sp,
-                                              fontWeight: FontWeight.w700,
-                                              color: isDark
-                                                  ? const Color(0xFFCFC6B6)
-                                                  : primary,
-                                            ),
+                                      fallback: Center(
+                                        child: Text(
+                                          initials,
+                                          style: TextStyle(
+                                            fontSize: 20.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: isDark
+                                                ? const Color(0xFFCFC6B6)
+                                                : primary,
                                           ),
                                         ),
                                       ),
@@ -1096,114 +909,113 @@ class _ProfileHeader extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Positioned(
-                            right: -4,
-                            bottom: -2,
-                            child: Material(
-                              color: Colors.transparent,
-                              child: Semantics(
-                                button: true,
-                                label: context.tr('Change photo'),
-                                child: InkWell(
-                                borderRadius: BorderRadius.circular(12.r),
-                                onTap: onCameraTap,
-                                child: AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 160),
-                                  opacity: onCameraTap == null ? 0.85 : 1,
-                                  child: Container(
-                                    width: 36.w,
-                                    height: 36.w,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12.r),
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          const Color(0xFFFFB3BD),
-                                          AppColors.brand(context),
-                                          AppColors.brand(context),
-                                        ],
-                                        stops: const [0.0, 0.55, 1.0],
-                                      ),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(
-                                          isDark ? 0.28 : 0.7,
-                                        ),
-                                        width: 1.6,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFFFFB3BD)
-                                              .withOpacity(
-                                                  isDark ? 0.35 : 0.28),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(
-                                            isDark ? 0.35 : 0.08,
-                                          ),
-                                          blurRadius: 8,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        if (isCameraBusy)
-                                          SizedBox(
-                                            width: 15.w,
-                                            height: 15.w,
-                                            child:
-                                                const CircularProgressIndicator(
-                                              strokeWidth: 1.8,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        else ...[
-                                          Icon(
-                                            Icons.photo_camera_rounded,
-                                            size: 15.sp,
-                                            color: Colors.white,
-                                          ),
-                                          Positioned(
-                                            right: 5.w,
-                                            bottom: 5.w,
-                                            child: Container(
-                                              width: 11.w,
-                                              height: 11.w,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                shape: BoxShape.circle,
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.black
-                                                        .withOpacity(0.18),
-                                                    blurRadius: 3,
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Icon(
-                                                Icons.add_rounded,
-                                                size: 9.sp,
-                                                color: AppColors.brand(context),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Semantics(
+                            button: true,
+                            label: context.tr('Change photo'),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12.r),
+                              onTap: onCameraTap,
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 160),
+                                opacity: onCameraTap == null ? 0.85 : 1,
+                                child: Container(
+                                  width: 36.w,
+                                  height: 36.w,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        const Color(0xFFFFB3BD),
+                                        AppColors.brand(context),
+                                        AppColors.brand(context),
+                                      ],
+                                      stops: const [0.0, 0.55, 1.0],
+                                    ),
+                                    border: Border.all(
+                                      color: Colors.white.withOpacity(
+                                        isDark ? 0.28 : 0.7,
+                                      ),
+                                      width: 1.6,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFFFFB3BD)
+                                            .withOpacity(isDark ? 0.35 : 0.28),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(
+                                          isDark ? 0.35 : 0.08,
+                                        ),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      if (isCameraBusy)
+                                        SizedBox(
+                                          width: 15.w,
+                                          height: 15.w,
+                                          child:
+                                              const CircularProgressIndicator(
+                                                strokeWidth: 1.8,
+                                                color: Colors.white,
+                                              ),
+                                        )
+                                      else ...[
+                                        Icon(
+                                          Icons.photo_camera_rounded,
+                                          size: 15.sp,
+                                          color: Colors.white,
+                                        ),
+                                        Positioned(
+                                          right: 5.w,
+                                          bottom: 5.w,
+                                          child: Container(
+                                            width: 11.w,
+                                            height: 11.w,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withOpacity(0.18),
+                                                  blurRadius: 3,
+                                                ),
+                                              ],
+                                            ),
+                                            child: Icon(
+                                              Icons.add_rounded,
+                                              size: 9.sp,
+                                              color: AppColors.brand(context),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Padding(
@@ -1291,7 +1103,6 @@ class _ProfileHeader extends StatelessWidget {
     );
   }
 }
-
 
 class _VerificationCard extends StatelessWidget {
   final bool isDark;

@@ -301,7 +301,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   List<Widget> _myButtons(BuildContext context, DoctorProfile p) => [
     NLPrimaryButton(
       key: const ValueKey('profile-visibility'),
-      label: context.tr('Privacy'),
+      label: context.tr('Who sees it'),
       icon: Icons.visibility_outlined,
       arrow: false,
       height: NewLookMetrics.denseButtonHeight,
@@ -310,8 +310,8 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     ),
     NLSecondaryButton(
       key: const ValueKey('profile-account'),
-      label: context.tr('Account'),
-      leading: _buttonIcon(context, Icons.manage_accounts_outlined),
+      label: context.tr('Edit Profile'),
+      leading: _buttonIcon(context, Icons.edit_outlined),
       height: NewLookMetrics.denseButtonHeight,
       fontSize: 15,
       onPressed: _editAccount,

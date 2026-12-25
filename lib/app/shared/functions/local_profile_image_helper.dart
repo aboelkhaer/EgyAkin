@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:egy_akin/app/constants/local_storage_key.dart';
+import 'package:egy_akin/app/network/no_photo.dart';
 
 /// Persists the current doctor's profile photo on disk so avatars open
 /// instantly without a network placeholder on every refresh.
@@ -98,6 +99,9 @@ class LocalProfileImageHelper {
       return null;
     }
 
+    // Older versions kept the picture of accounts without a photo.
+    if (NoPhoto.isPlaceholder(await _savedRemoteUrl())) return null;
+
     final savedPath = await _savedPath();
     if (savedPath != null) {
       final file = File(savedPath);
@@ -148,7 +152,7 @@ class LocalProfileImageHelper {
   static Future<File?> resolve(String? remoteUrl, {int? userId}) async {
     // Browsers have no documents folder; avatars load from the network.
     if (kIsWeb) return null;
-    final trimmedRemote = remoteUrl?.trim() ?? '';
+    final trimmedRemote = NoPhoto.hasPhoto(remoteUrl) ? remoteUrl!.trim() : '';
     final local = await getLocalFile(userId: userId);
     final savedUrl = await _savedRemoteUrl();
     final savedUserId = await _savedUserId();

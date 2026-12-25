@@ -1,6 +1,5 @@
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
-import 'package:egy_akin/features/profile/presentation/widgets/profile_banner_art.dart';
 
 import '../../../../../exports.dart';
 
@@ -40,7 +39,7 @@ class DesktopProfileTab {
   final WidgetBuilder builder;
 }
 
-/// Desktop profile (≥ 900px): cover hero, identity, KPI strip, account menu
+/// Desktop account page (≥ 900px): identity, KPI strip, account menu
 /// and activity tabs. Phone layout is unchanged.
 class DesktopProfileView extends StatefulWidget {
   const DesktopProfileView({
@@ -227,8 +226,10 @@ class _DesktopProfileViewState extends State<DesktopProfileView> {
   }
 }
 
-// ─── Hero ───────────────────────────────────────────────────────────────────
+// ─── Header ─────────────────────────────────────────────────────────────────
 
+/// Whose account this is. The page that colleagues see is the professional
+/// profile, so this card has no cover of its own.
 class _HeroCard extends StatelessWidget {
   const _HeroCard({required this.widget});
 
@@ -237,51 +238,24 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    const avatar = 124.0;
-    const cover = 220.0;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.all(24),
+      child: Row(
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadius.card),
-                ),
-                child: SizedBox(
-                  height: cover,
-                  width: double.infinity,
-                  child: ProfileBannerArt(isDark: isDark, wide: true),
-                ),
-              ),
-              PositionedDirectional(
-                start: 28,
-                top: cover - avatar / 2 - 2,
-                child: _Avatar(
-                  size: avatar,
-                  initials: widget.initials,
-                  imageUrl: widget.imageUrl,
-                  userId: widget.userId,
-                  revision: widget.imageRevision,
-                  onTap: widget.onAvatarTap,
-                  onCameraTap: widget.onChangePhoto,
-                  isCameraBusy: widget.isCameraBusy,
-                ),
-              ),
-            ],
+          _Avatar(
+            size: 104,
+            initials: widget.initials,
+            imageUrl: widget.imageUrl,
+            userId: widget.userId,
+            revision: widget.imageRevision,
+            onTap: widget.onAvatarTap,
+            onCameraTap: widget.onChangePhoto,
+            isCameraBusy: widget.isCameraBusy,
           ),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              28 + avatar + 22,
-              20,
-              24,
-              24,
-            ),
+          const SizedBox(width: 22),
+          Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final stackActions = constraints.maxWidth < 520;
@@ -651,19 +625,7 @@ class _Avatar extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: t.primarySoft,
-                border: Border.all(color: t.surface, width: 5),
-                boxShadow: [
-                  BoxShadow(
-                    color: t.primary.withValues(alpha: 0.35),
-                    blurRadius: 22,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: t.divider),
               ),
               child: ClipOval(
                 child: LocalProfileAvatarImage(

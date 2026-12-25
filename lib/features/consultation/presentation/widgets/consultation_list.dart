@@ -157,6 +157,8 @@ class ConsultationList extends StatelessWidget {
                             clipBehavior: Clip.antiAlias,
                             child: CustomCachedNetworkImage(
                               imageUrl: consult.image.toString(),
+                              personName:
+                                  '${consult.doctorFirstName ?? ''} ${consult.doctorLastName ?? ''}',
                               height: 40.w,
                               width: 40.w,
                             ),

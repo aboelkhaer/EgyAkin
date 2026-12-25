@@ -14,11 +14,11 @@ import 'package:egy_akin/features/profile/domain/usecases/sign_out_usecase.dart'
 import 'package:egy_akin/features/profile/domain/usecases/upload_profile_image_usecase.dart';
 import 'package:egy_akin/features/profile/presentation/cubit/profile_state.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
+import 'package:egy_akin/features/v4_account/data/account_api.dart';
 import 'package:egy_akin/injection_container.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:egy_akin/app/shared/functions/reduce_image_resolution.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
 
 //! don't remove imports
@@ -27,6 +27,7 @@ const photosNotAllowedMessage =
     'EGYAKIN cannot see your photos. Allow it in the settings, then try again.';
 const photoNotOpenedMessage = 'This photo could not be opened. Try another one.';
 const photoNotSavedMessage = 'Your photo was not saved. Try again.';
+const photoNotRemovedMessage = 'Your photo was not removed. Try again.';
 
 class ProfileCubit extends SafeCubit<ProfileState> {
   ProfileCubit(this._uploadProfileImageUsecase, this._signOutUsecase)
@@ -65,9 +66,8 @@ class ProfileCubit extends SafeCubit<ProfileState> {
       final pickedImage = await picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
-        // Made smaller here, in the browser too: a big photo is no problem.
-        maxWidth: 1024,
-        maxHeight: 1024,
+        maxWidth: 2400,
+        maxHeight: 2400,
       );
       if (pickedImage == null) {
         isPickingImage = false;
@@ -89,16 +89,7 @@ class ProfileCubit extends SafeCubit<ProfileState> {
         return null;
       }
 
-      try {
-        imagePicked = await optimizeImage(LocalFiles.fromXFile(pickedImage));
-      } catch (e) {
-        isPickingImage = false;
-        imagePicked = null;
-        emit(const ProfileState.error(photoNotOpenedMessage));
-        emit(ProfileState.loaded(currentDoctor, false));
-        return null;
-      }
-
+      imagePicked = LocalFiles.fromXFile(pickedImage);
       isPickingImage = false;
       emit(ProfileState.loaded(currentDoctor, false));
       return imagePicked;
@@ -129,11 +120,35 @@ class ProfileCubit extends SafeCubit<ProfileState> {
     emit(ProfileState.loaded(currentDoctor, false));
   }
 
-  /// Uploads the currently picked image after user confirmation.
-  Future<void> uploadPickedProfileImage() async {
-    if (imagePicked == null || isUploadingImage) return;
+  /// Takes my photo off; the letters of my name stand there again.
+  Future<void> removeProfileImage() async {
+    if (isCameraBusy) return;
     isUploadingImage = true;
-    final fileToUpload = imagePicked!;
+    emit(const ProfileState.loading());
+    try {
+      await sl<AccountApi>().removePhoto();
+      final previousUrl = currentDoctor.image;
+      await sl<AppPreferences>().updateDoctorImageData('');
+      await LocalProfileImageHelper.clear();
+      if (previousUrl != null && previousUrl.isNotEmpty) {
+        await CachedNetworkImage.evictFromCache(previousUrl);
+      }
+      currentDoctor = currentDoctor.copyWith(image: '');
+      isUploadingImage = false;
+      imageRevision++;
+      emit(ProfileState.loaded(currentDoctor, true));
+    } catch (e) {
+      isUploadingImage = false;
+      emit(const ProfileState.error(photoNotRemovedMessage));
+      emit(ProfileState.loaded(currentDoctor, false));
+    }
+  }
+
+  /// Uploads [cut], the part of the picked photo that was chosen.
+  Future<void> uploadPickedProfileImage([File? cut]) async {
+    final fileToUpload = cut ?? imagePicked;
+    if (fileToUpload == null || isUploadingImage) return;
+    isUploadingImage = true;
     // Keep showing the previous avatar until upload finishes.
     emit(const ProfileState.loading());
 

@@ -11,19 +11,8 @@ import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashb
 import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 
 import '../../../../exports.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import '../../../v4_centers/data/centers_api.dart';
-import '../../../v4_ai/data/ai_api.dart';
-import '../../../v4_ai/presentation/ai_credits_widgets.dart';
-import '../../../v4_centers/presentation/profile_center_card.dart';
-import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
-import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
-import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
-import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
-import 'package:egy_akin/features/v4_research/data/research_api.dart';
-import 'package:egy_akin/features/v4_research/presentation/research_profile_card.dart';
-import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
-import '../../../v4_patient_api/patient_api_switch.dart';
+import 'package:egy_akin/features/v4_account/data/account_api.dart';
+import 'package:egy_akin/features/v4_account/presentation/profile_edit_parts.dart';
 
 class DoctorProfileViewScreen extends StatefulWidget {
   const DoctorProfileViewScreen({super.key});
@@ -295,20 +284,9 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                   step: 3,
                                   title: context.tr(AppStrings.email),
                                   required: true,
-                                  child: CustomTextFormField(
-                                    title: context.tr(AppStrings.email),
-                                    initialValue:
-                                        currentDoctorModel.email ?? '',
-                                    enableSuggestions: true,
-                                    textInputType: TextInputType.text,
-                                    validator: (value) =>
-                                        AppValidators.emailValidator(
-                                            value ?? ''),
-                                    onChanged: (value) {
-                                      cubit.email = value;
-                                      cubit.checkForChanges();
-                                    },
-                                    textInputAction: TextInputAction.next,
+                                  child: SignInEmailField(
+                                    email: cubit.email,
+                                    onChanged: cubit.emailWasChanged,
                                   ),
                                 ),
                                 if (isMedicalStatistics) ...[
@@ -391,12 +369,12 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                           step: 6,
                                           title: context.tr(AppStrings.job),
                                           required: true,
-                                          child: CustomTextFormField(
+                                          child: ProfileWordField(
+                                            words: ProfileWords.job,
                                             title:
                                                 '${context.tr(AppStrings.job)} *',
                                             initialValue:
                                                 currentDoctorModel.job ?? '',
-                                            textInputType: TextInputType.text,
                                             onChanged: (value) {
                                               cubit.job = value;
                                               cubit.checkForChanges();
@@ -404,8 +382,6 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                             validator: (value) => AppValidators
                                                 .fieldsIsEmptyValidation(
                                                     value ?? ''),
-                                            textInputAction:
-                                                TextInputAction.next,
                                           ),
                                         ),
                                       ),
@@ -418,13 +394,13 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                           title:
                                               context.tr(AppStrings.workplace),
                                           required: true,
-                                          child: CustomTextFormField(
+                                          child: ProfileWordField(
+                                            words: ProfileWords.workingplace,
                                             title:
                                                 '${context.tr(AppStrings.workplace)} *',
                                             initialValue: currentDoctorModel
                                                     .workingplace ??
                                                 '',
-                                            textInputType: TextInputType.text,
                                             validator: (value) => AppValidators
                                                 .fieldsIsEmptyValidation(
                                                     value ?? ''),
@@ -432,8 +408,6 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                               cubit.workplace = value;
                                               cubit.checkForChanges();
                                             },
-                                            textInputAction:
-                                                TextInputAction.next,
                                           ),
                                         ),
                                       ),
@@ -481,13 +455,13 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                           title:
                                               context.tr(AppStrings.specialty),
                                           required: true,
-                                          child: CustomTextFormField(
+                                          child: ProfileWordField(
+                                            words: ProfileWords.specialty,
                                             title:
                                                 '${context.tr(AppStrings.specialty)} *',
                                             initialValue: currentDoctorModel
                                                     .specialty ??
                                                 '',
-                                            textInputType: TextInputType.text,
                                             validator: (value) => AppValidators
                                                 .fieldsIsEmptyValidation(
                                                     value ?? ''),
@@ -495,8 +469,6 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                               cubit.specialty = value;
                                               cubit.checkForChanges();
                                             },
-                                            textInputAction:
-                                                TextInputAction.next,
                                           ),
                                         ),
                                       ),
@@ -525,39 +497,6 @@ class _DoctorProfileViewScreenState extends State<DoctorProfileViewScreen> {
                                     ],
                                   ),
                                 ],
-                                ],
-                                // Centers, AI, templates and research are a
-                                // doctor's.
-                                if (PatientApiSwitch.useV4 &&
-                                    !signedInIsCommunityOnly()) ...[
-                                  SizedBox(height: 10.h),
-                                  NewLookTheme(
-                                    child: ProfileCenterCard(
-                                      api: sl<CentersApi>(),
-                                    ),
-                                  ),
-                                  // Spec AI.1: "AI credits: 7" and its sheet.
-                                  if (sl.isRegistered<AiApi>())
-                                    NewLookTheme(
-                                      child: AiCreditsRow(api: sl<AiApi>()),
-                                    ),
-                                  SizedBox(height: 10.h),
-                                  NewLookTheme(
-                                    child: ProfileTemplatesCard(
-                                      api: sl<TemplatesApi>(),
-                                      medicationsApi: sl<MedicationsApi>(),
-                                    ),
-                                  ),
-                                  SizedBox(height: 10.h),
-                                  NewLookTheme(
-                                    child: CertificateCard(api: sl<ResearchMeApi>()),
-                                  ),
-                                  SizedBox(height: 10.h),
-                                  NewLookTheme(
-                                    child: ResearchProfileCard(
-                                      api: sl<ResearchApi>(),
-                                    ),
-                                  ),
                                 ],
                                 SizedBox(height: 20.h),
                                 _DangerButton(
@@ -1014,11 +953,7 @@ class _HighestDegreeDropdown extends StatelessWidget {
     final muted = HomeDashboardColors.subtitle(isDark);
 
     return DropdownButtonFormField<String>(
-      value: currentValue != null &&
-              currentValue!.isNotEmpty &&
-              highestDegreeList.contains(currentValue)
-          ? currentValue
-          : null,
+      value: (currentValue ?? '').isEmpty ? null : currentValue,
       hint: Text(
         isRequired
             ? '${context.tr(AppStrings.choose)} *'
@@ -1028,7 +963,7 @@ class _HighestDegreeDropdown extends StatelessWidget {
           color: muted,
         ),
       ),
-      items: highestDegreeList.map((value) {
+      items: withSavedOption(highestDegreeList, currentValue).map((value) {
         return DropdownMenuItem<String>(
           value: value,
           child: Text(

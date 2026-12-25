@@ -470,6 +470,33 @@ class DoctorProfileViewCubit extends SafeCubit<DoctorProfileViewState> {
     return body;
   }
 
+  /// The sign-in address was changed with a code: nothing is left to save.
+  Future<void> emailWasChanged(String changed) async {
+    email = changed;
+    originalEmail = changed;
+    profileValues['email'] = changed;
+    originalProfileValues['email'] = changed;
+    final preferences = sl<AppPreferences>();
+    final doctor = await preferences.getDoctorData();
+    if (doctor == null) return;
+    final updated = doctor.copyWith(
+      email: changed,
+      emailVerifiedAt: DateTime.now().toIso8601String(),
+    );
+    await preferences.setDoctorData(updated);
+    await resolveHomeCubit().getDoctorDataFromLocal();
+    emit(
+      DoctorProfileViewState.loaded(
+        updated,
+        _hasChanges(),
+        '',
+        false,
+        false,
+        isMedicalStatistics,
+      ),
+    );
+  }
+
   updateDoctorProfile() async {
     if (formKey.currentState?.validate() ?? false) {
       emit(state.maybeMap(

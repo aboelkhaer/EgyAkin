@@ -5,6 +5,7 @@ import 'package:egy_akin/app/shared/functions/permissions_helper.dart';
 import 'package:egy_akin/features/chat/data/services/chat_session_cleanup.dart';
 import '../../exports.dart';
 import '../network/identity_question.dart';
+import '../network/no_photo.dart';
 
 const String applicationJson = 'application/json';
 const String contentType = 'content-type';
@@ -139,6 +140,7 @@ class DioFactory {
         return handler.next(e);
       },
       onResponse: (e, handler) {
+        NoPhoto.clear(e.data);
         if (e.statusCode == 401 && _isUserMePath(e.requestOptions)) {
           unawaited(_forceSignInFromUserMe());
         } else if (e.statusCode == 401) {

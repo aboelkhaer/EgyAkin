@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/no_photo.dart';
 import 'package:egy_akin/app/shared/functions/local_profile_image_helper.dart';
 import 'package:egy_akin/app/shared/widgets/custom_cached_network_image.dart';
 import 'package:flutter/foundation.dart';
@@ -84,7 +85,17 @@ class _LocalProfileAvatarImageState extends State<LocalProfileAvatarImage>
     if (!mounted || generation != _loadGeneration) return;
 
     if (file == null) {
-      if (!_ready) setState(() => _ready = true);
+      if (!NoPhoto.hasPhoto(widget.imageUrl) && _fromBytes != null) {
+        // The photo was removed.
+        setState(() {
+          _fromBytes = null;
+          _toBytes = null;
+          _shownPath = null;
+          _ready = true;
+        });
+      } else if (!_ready) {
+        setState(() => _ready = true);
+      }
       return;
     }
 
@@ -216,7 +227,7 @@ class _LocalProfileAvatarImageState extends State<LocalProfileAvatarImage>
 
   Widget _networkOrFallback() {
     final url = widget.imageUrl;
-    if (url != null && url.isNotEmpty) {
+    if (url != null && NoPhoto.hasPhoto(url)) {
       return CustomCachedNetworkImage(
         imageUrl: url,
         width: widget.width,

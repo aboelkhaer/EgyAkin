@@ -4,7 +4,7 @@ import 'package:egy_akin/app/services/share_text.dart';
 import 'package:egy_akin/app/theme/new_look/new_look.dart';
 import 'package:egy_akin/features/chat/data/mappers/chat_mappers.dart';
 import 'package:egy_akin/features/chat/data/models/chat_api_models.dart';
-import 'package:egy_akin/features/profile/presentation/widgets/profile_tab_content.dart';
+import 'package:egy_akin/features/v4_account/presentation/profile_photo_sheet.dart';
 import 'package:egy_akin/features/score_history/presentation/widgets/desktop/desktop_score_history.dart';
 
 import '../../../exports.dart';
@@ -171,7 +171,7 @@ class DoctorProfileLinks {
     try {
       await cubit.getDoctorDataFromLocal();
       if (!context.mounted) return false;
-      await ProfileTabContent.changeProfilePhoto(context, cubit);
+      await changeMyPhoto(context, cubit);
       if (cubit.imageRevision == 0) return false;
       await resolveHomeCubit().getDoctorDataFromLocal();
       return true;

@@ -5,6 +5,8 @@ import 'package:egy_akin/app/shared/functions/registration_field_validation.dart
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
 import 'package:egy_akin/features/doctor_profile_view/presentation/cubit/doctor_profile_view_cubit.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
+import 'package:egy_akin/features/v4_account/data/account_api.dart';
+import 'package:egy_akin/features/v4_account/presentation/profile_edit_parts.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
 
 import '../../../../exports.dart';
@@ -125,21 +127,22 @@ class DynamicProfileEditFields extends StatelessWidget {
           savedAnswer: cubit.profileValues[key],
         );
         final current = cubit.profileValues[key]?.toString() ?? '';
+        final choices = withSavedOption(
+          options.map((o) => o.toString()).toSet(),
+          current,
+        );
         return DropdownButtonFormField<String>(
-          value: current.isEmpty ||
-                  !options.map((e) => e.toString()).contains(current)
-              ? null
-              : current,
+          value: current.isEmpty ? null : current,
           decoration: InputDecoration(
             isDense: true,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10.r),
             ),
           ),
-          items: options
+          items: choices
               .map(
                 (o) => DropdownMenuItem(
-                  value: o.toString(),
+                  value: o,
                   child: Text(
                     optionLabelFor(
                       value: o,
@@ -185,7 +188,30 @@ class DynamicProfileEditFields extends StatelessWidget {
           textInputAction: TextInputAction.next,
         );
       default:
+        if (key == 'email') {
+          return SignInEmailField(
+            email: cubit.email,
+            onChanged: cubit.emailWasChanged,
+          );
+        }
         final maxLen = maxLengthForField(field);
+        final words = profileWordsOf(key);
+        if (words != null) {
+          return ProfileWordField(
+            words: words,
+            title: field.labelFor(lang),
+            style: titleStyle,
+            initialValue: cubit.profileValues[key]?.toString() ?? '',
+            inputFormatters: [
+              if (maxLen != null) LengthLimitingTextInputFormatter(maxLen),
+            ],
+            onChanged: (v) => cubit.setProfileValue(key, v),
+            validator: (v) => validateRegistrationField(
+              field,
+              (v == null || v.isEmpty) ? cubit.profileValues[key] : v,
+            ),
+          );
+        }
         final obscure =
             (field.keyboardType ?? '').toLowerCase() == 'password';
         return CustomTextFormField(
@@ -484,27 +510,25 @@ class _LegacyResearchFallback extends StatelessWidget {
         card(
           title: context.tr(AppStrings.job),
           required: true,
-          child: CustomTextFormField(
+          child: ProfileWordField(
+            words: ProfileWords.job,
             title: context.tr(AppStrings.job),
             style: titleStyle,
             initialValue: cubit.job,
-            textInputType: TextInputType.text,
             onChanged: (v) => cubit.setProfileValue('job', v),
             validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
-            textInputAction: TextInputAction.next,
           ),
         ),
         card(
           title: context.tr(AppStrings.workplace),
           required: true,
-          child: CustomTextFormField(
+          child: ProfileWordField(
+            words: ProfileWords.workingplace,
             title: context.tr(AppStrings.workplace),
             style: titleStyle,
             initialValue: cubit.workplace,
-            textInputType: TextInputType.text,
             onChanged: (v) => cubit.setProfileValue('workingplace', v),
             validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
-            textInputAction: TextInputAction.next,
           ),
         ),
         card(
@@ -526,31 +550,27 @@ class _LegacyResearchFallback extends StatelessWidget {
         card(
           title: context.tr(AppStrings.specialty),
           required: true,
-          child: CustomTextFormField(
+          child: ProfileWordField(
+            words: ProfileWords.specialty,
             title: context.tr(AppStrings.specialty),
             style: titleStyle,
             initialValue: cubit.specialty,
-            textInputType: TextInputType.text,
             onChanged: (v) => cubit.setProfileValue('specialty', v),
             validator: (v) => AppValidators.fieldsIsEmptyValidation(v ?? ''),
-            textInputAction: TextInputAction.next,
           ),
         ),
         card(
           title: context.tr(AppStrings.highestDegree),
           required: true,
           child: DropdownButtonFormField<String>(
-            value: cubit.highestDegree.isNotEmpty &&
-                    highestDegreeList.contains(cubit.highestDegree)
-                ? cubit.highestDegree
-                : null,
+            value: cubit.highestDegree.isEmpty ? null : cubit.highestDegree,
             decoration: InputDecoration(
               isDense: true,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10.r),
               ),
             ),
-            items: highestDegreeList
+            items: withSavedOption(highestDegreeList, cubit.highestDegree)
                 .map(
                   (v) => DropdownMenuItem(
                     value: v,

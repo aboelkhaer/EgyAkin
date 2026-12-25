@@ -1,3 +1,4 @@
+import 'package:egy_akin/app/network/no_photo.dart';
 import 'package:egy_akin/app/shared/functions/doctor_name.dart';
 import 'package:egy_akin/app/shared/widgets/custom_cached_network_image.dart';
 import 'package:egy_akin/app/shared/widgets/local_profile_avatar_image.dart';
@@ -9,8 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// Safe remote image URL for a [DoctorModel] (never the literal `"null"`).
 String? doctorImageUrl(DoctorModel? doctor) {
   final raw = doctor?.image?.trim();
-  if (raw == null || raw.isEmpty || raw.toLowerCase() == 'null') return null;
-  return raw;
+  return NoPhoto.hasPhoto(raw) ? raw : null;
 }
 
 /// Display name for a doctor; empty when nothing usable is available.

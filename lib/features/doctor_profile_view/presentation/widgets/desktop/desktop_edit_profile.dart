@@ -1,24 +1,12 @@
-import 'package:egy_akin/app/shared/functions/signed_in_account.dart';
 import 'package:egy_akin/app/shared/functions/hightest_degree_list.dart';
 import 'package:egy_akin/app/shared/functions/parent_dependent_options.dart';
 import 'package:egy_akin/app/shared/functions/registration_field_validation.dart';
 import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:egy_akin/exports.dart';
 import 'package:egy_akin/features/authentication/data/models/registration_questions_model.dart';
-import 'package:egy_akin/app/theme/new_look/new_look.dart';
-import 'package:egy_akin/features/v4_centers/data/centers_api.dart';
-import 'package:egy_akin/features/v4_ai/data/ai_api.dart';
-import 'package:egy_akin/features/v4_ai/presentation/ai_credits_widgets.dart';
-import 'package:egy_akin/features/v4_centers/presentation/profile_center_card.dart';
+import 'package:egy_akin/features/v4_account/data/account_api.dart';
+import 'package:egy_akin/features/v4_account/presentation/profile_edit_parts.dart';
 import 'package:egy_akin/features/v4_form/presentation/widgets/latin_digits_formatter.dart';
-import 'package:egy_akin/features/v4_medications/data/medications_api.dart';
-import 'package:egy_akin/features/v4_medications/data/templates_api.dart';
-import 'package:egy_akin/features/v4_research/data/research_me_api.dart';
-import 'package:egy_akin/features/v4_research/presentation/certificate_card.dart';
-import 'package:egy_akin/features/v4_research/data/research_api.dart';
-import 'package:egy_akin/features/v4_research/presentation/research_profile_card.dart';
-import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
-import 'package:egy_akin/features/v4_patient_api/patient_api_switch.dart';
 
 /// Desktop edit-profile page: the fields in two columns inside Basic info
 /// and Research details cards, with Cancel and Save under them.
@@ -64,64 +52,48 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageBody(
-      title: context.tr(AppStrings.editProfile),
-      maxWidth: DesktopEditProfile.maxWidth,
-      breadcrumbs: [
-        AppBreadcrumb(context.tr(AppStrings.profile), onTap: widget.onCancel),
-        AppBreadcrumb(context.tr(AppStrings.editProfile)),
-      ],
-      child: Form(
-        key: _cubit.formKey,
-        child: AbsorbPointer(
-          absorbing: widget.isSaving,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ..._cubit.hasDynamicProfileFields
-                  ? _serverSections(context)
-                  : _fixedSections(context),
-              // Centers, AI, templates and research are a doctor's.
-              if (PatientApiSwitch.useV4 && !signedInIsCommunityOnly()) ...[
-                const SizedBox(height: AppSpace.lg),
-                NewLookTheme(
-                  child: ProfileCenterCard(api: sl<CentersApi>()),
-                ),
-                // Spec AI.1: "AI credits: 7" and its sheet.
-                if (sl.isRegistered<AiApi>())
-                  NewLookTheme(child: AiCreditsRow(api: sl<AiApi>())),
-                const SizedBox(height: AppSpace.lg),
-                NewLookTheme(
-                  child: ProfileTemplatesCard(
-                    api: sl<TemplatesApi>(),
-                    medicationsApi: sl<MedicationsApi>(),
+    // Save stays in view under the page; Delete Account is far from it.
+    return Form(
+      key: _cubit.formKey,
+      child: AbsorbPointer(
+        absorbing: widget.isSaving,
+        child: Column(
+          children: [
+            Expanded(
+              child: AppPageBody(
+                title: context.tr(AppStrings.editProfile),
+                maxWidth: DesktopEditProfile.maxWidth,
+                breadcrumbs: [
+                  AppBreadcrumb(
+                    context.tr(AppStrings.profile),
+                    onTap: widget.onCancel,
                   ),
+                  AppBreadcrumb(context.tr(AppStrings.editProfile)),
+                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ..._cubit.hasDynamicProfileFields
+                        ? _serverSections(context)
+                        : _fixedSections(context),
+                    if (widget.onDeleteAccount != null) ...[
+                      const SizedBox(height: AppSpace.xl),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AppButton(
+                          label: context.tr(AppStrings.deleteAccount),
+                          icon: Icons.delete_outline_rounded,
+                          variant: AppButtonVariant.danger,
+                          onPressed: widget.onDeleteAccount,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: AppSpace.lg),
-                NewLookTheme(
-                  child: CertificateCard(api: sl<ResearchMeApi>()),
-                ),
-                const SizedBox(height: AppSpace.lg),
-                NewLookTheme(
-                  child: ResearchProfileCard(api: sl<ResearchApi>()),
-                ),
-              ],
-              const SizedBox(height: AppSpace.lg),
-              _footer(context),
-              if (widget.onDeleteAccount != null) ...[
-                const SizedBox(height: AppSpace.xl),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(
-                    label: context.tr(AppStrings.deleteAccount),
-                    icon: Icons.delete_outline_rounded,
-                    variant: AppButtonVariant.danger,
-                    onPressed: widget.onDeleteAccount,
-                  ),
-                ),
-              ],
-            ],
-          ),
+              ),
+            ),
+            _footer(context),
+          ],
         ),
       ),
     );
@@ -129,8 +101,15 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
 
   Widget _footer(BuildContext context) {
     final t = context.tokens;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.xxl,
+        vertical: 14,
+      ),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(top: BorderSide(color: t.divider)),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -151,12 +130,14 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           const SizedBox(width: AppSpace.md),
           AppButton.secondary(
             label: context.tr(AppStrings.cancel),
+            icon: Icons.close_rounded,
             onPressed: widget.onCancel,
           ),
           const SizedBox(width: 10),
           AppButton(
             key: const ValueKey('profile-save'),
             label: context.tr(AppStrings.save),
+            icon: Icons.check_rounded,
             isLoading: widget.isSaving,
             onPressed: widget.hasChanges ? widget.onSave : null,
           ),
@@ -216,12 +197,9 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
             validator: (v) =>
                 AppValidators.firstAndLastNameValidation(v ?? '', context),
           ),
-          _text(
-            AppStrings.email,
-            doctor.email,
-            (v) => _cubit.email = v,
-            keyboard: TextInputType.emailAddress,
-            validator: (v) => AppValidators.emailValidator(v ?? ''),
+          AppFieldLabel(
+            label: context.tr(AppStrings.email),
+            child: _emailField(),
           ),
         ],
       ),
@@ -238,6 +216,11 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
       ],
     ];
   }
+
+  Widget _emailField() => SignInEmailField(
+    email: _cubit.email,
+    onChanged: _cubit.emailWasChanged,
+  );
 
   /// Stores a fixed research answer in the cubit's matching value.
   void _assignResearchValue(String key, String value) {
@@ -285,12 +268,14 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           _cubit.job,
           (v) => store('job', v),
           validator: notEmpty,
+          words: ProfileWords.job,
         ),
         _text(
           AppStrings.workplace,
           _cubit.workplace,
           (v) => store('workingplace', v),
           validator: notEmpty,
+          words: ProfileWords.workingplace,
         ),
         _text(
           AppStrings.registrationNumber,
@@ -308,12 +293,13 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
           _cubit.specialty,
           (v) => store('specialty', v),
           validator: notEmpty,
+          words: ProfileWords.specialty,
         ),
         AppFieldLabel(
           label: context.tr(AppStrings.highestDegree),
           isRequired: true,
           child: AppSelectField<String>(
-            items: highestDegreeList,
+            items: withSavedOption(highestDegreeList, _cubit.highestDegree),
             value: _cubit.highestDegree,
             labelOf: (degree) => degree,
             hint: context.tr(AppStrings.choose),
@@ -333,7 +319,25 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
     String? Function(String?)? validator,
     int? maxLength,
     List<TextInputFormatter> formatters = const [],
+    ProfileWords? words,
   }) {
+    if (words != null) {
+      return AppFieldLabel(
+        key: ValueKey(label),
+        label: context.tr(label),
+        isRequired: validator != null,
+        child: ProfileWordField(
+          words: words,
+          title: context.tr(label),
+          initialValue: initial ?? '',
+          validator: validator,
+          onChanged: (value) {
+            store(value);
+            _cubit.checkForChanges();
+          },
+        ),
+      );
+    }
     return AppFieldLabel(
       key: ValueKey(label),
       label: context.tr(label),
@@ -451,14 +455,16 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
     final parent = parentKey == null
         ? null
         : _cubit.profileValues[parentKey]?.toString();
-    final options = optionsForParent(
+    final offered = optionsForParent(
       byParent: field.valuesByParent,
       dependsOnQuestionId: field.dependsOnQuestionId,
       parentValue: parent,
       fallbackValues: field.values,
       savedAnswer: _cubit.profileValues[key],
-    ).map((option) => option.toString()).toSet().toList();
+    ).map((option) => option.toString()).toSet();
     final current = _cubit.profileValues[key]?.toString();
+    // What is saved now can stay, also when the list does not have it.
+    final options = withSavedOption(offered, current);
     String labelOf(String option) => optionLabelFor(
       value: option,
       optionLabels: field.optionLabels,
@@ -541,7 +547,24 @@ class _DesktopEditProfileState extends State<DesktopEditProfile> {
   }
 
   Widget _input(RegistrationFieldModel field, String key, String lang) {
+    if (key == 'email') return _emailField();
     final maxLength = maxLengthForField(field);
+    final words = profileWordsOf(key);
+    if (words != null) {
+      return ProfileWordField(
+        words: words,
+        title: field.labelFor(lang),
+        initialValue: _cubit.profileValues[key]?.toString() ?? '',
+        inputFormatters: [
+          if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+        ],
+        onChanged: (value) => _cubit.setProfileValue(key, value),
+        validator: (value) => validateRegistrationField(
+          field,
+          (value == null || value.isEmpty) ? _cubit.profileValues[key] : value,
+        ),
+      );
+    }
     final kind = (field.keyboardType ?? field.type ?? 'text').toLowerCase();
     return CustomTextFormField(
       title: field.labelFor(lang),

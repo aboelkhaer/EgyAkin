@@ -30,12 +30,14 @@ File _processImage(Map<String, dynamic> params) {
   final optimizedImagePath = params['optimizedImagePath'] as String;
 
   final image = img.decodeImage(imageFile.readAsBytesSync())!;
-  // At most 1024 on the longer side, in the picture's own shape.
-  final resizedImage = image.width <= 1024 && image.height <= 1024
-      ? image
-      : image.width >= image.height
-      ? img.copyResize(image, width: 1024)
-      : img.copyResize(image, height: 1024);
+  // Upright first: the turn a camera notes beside the photo is lost below.
+  final upright = img.bakeOrientation(image);
+  // At most 1024 on the long side, in its own proportions.
+  final resizedImage = upright.width <= 1024 && upright.height <= 1024
+      ? upright
+      : upright.width >= upright.height
+      ? img.copyResize(upright, width: 1024)
+      : img.copyResize(upright, height: 1024);
 
   // Save the compressed image to the specified path
   final optimizedImageFile = File(optimizedImagePath)
