@@ -1,6 +1,6 @@
 // Discharge templates (Phase 4 task 25, spec 4.8). Assumed shape:
 // `GET v4/treatment-templates` → `data: [{id, name, shared, registry:
-// {name}|null, note_text, items: [medication rows as the P4-L3 POST body],
+// {name}|null, note_text, source_note, items: [medication rows as the P4-L3 POST body],
 // uses_count}]`. `POST {name, items, include_note}`, `PUT /{id} {name,
 // items}`, `DELETE /{id}`, `POST v4/patients/{id}/treatment-templates/
 // {t}/apply` → `data: [medications added]`.
@@ -21,6 +21,7 @@ class TreatmentTemplate {
     this.shared = false,
     this.registryName,
     this.noteText,
+    this.sourceNote,
     this.items = const [],
     this.usesCount = 0,
   });
@@ -32,6 +33,10 @@ class TreatmentTemplate {
   final bool shared;
   final String? registryName;
   final String? noteText;
+
+  /// A shared template's own words, in the app's language, to read before
+  /// adding: who reviewed it on the first line, then its limits and source.
+  final String? sourceNote;
 
   /// Rows shaped like the medication POST body.
   final List<Map<String, dynamic>> items;
@@ -61,6 +66,7 @@ class TreatmentTemplate {
     shared: shared,
     registryName: registryName,
     noteText: noteText,
+    sourceNote: sourceNote,
     items: items ?? this.items,
     usesCount: usesCount,
   );
@@ -78,6 +84,7 @@ class TreatmentTemplate {
       shared: raw['shared'] == true,
       registryName: registry is Map ? _str(registry['name']) : _str(registry),
       noteText: _str(raw['note_text']),
+      sourceNote: _str(raw['source_note']),
       items: items is List
           ? [
               for (final i in items)

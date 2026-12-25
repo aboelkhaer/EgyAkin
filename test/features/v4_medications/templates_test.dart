@@ -7,6 +7,7 @@ import 'package:egy_akin/features/v4_medications/domain/treatment_template.dart'
 import 'package:egy_akin/features/v4_medications/presentation/medications_cubit.dart';
 import 'package:egy_akin/features/v4_medications/presentation/medications_tab.dart';
 import 'package:egy_akin/features/v4_medications/presentation/my_templates_page.dart';
+import 'package:egy_akin/features/v4_medications/presentation/templates_sheets.dart';
 import 'package:egy_akin/features/v4_patient_api/patient_api_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -271,6 +272,36 @@ void main() {
     expect(tester.takeException(), isNull);
     await cubit.close();
   }, variant: _looks);
+
+  testWidgets(
+    'a shared template says who reviewed it and its limits above Add',
+    (tester) async {
+      const review = 'لم يراجع أي طبيب هذا القالب بعد.';
+      const limit = 'تصفية كرياتينين من 15 إلى 30: نصف الجرعة.';
+      final api = _Templates(
+        list: [
+          {..._tpl('s1', shared: true), 'source_note': '$review\n$limit'},
+          _tpl('m1'),
+        ],
+      );
+      await _pump(tester, ApplyTemplateSheet(api: api, patientId: '5'));
+      await tester.tap(find.byKey(const ValueKey('template-s1')));
+      await tester.pumpAndSettle();
+      final notice = find.widgetWithText(NLNotice, review);
+      expect(notice, findsOneWidget);
+      expect(find.text(limit), findsOneWidget);
+      final add = tester.getTopLeft(find.byKey(const ValueKey('template-add')));
+      expect(tester.getBottomLeft(notice).dy, lessThan(add.dy));
+      expect(tester.getBottomLeft(find.text(limit)).dy, lessThan(add.dy));
+      await tester.tap(find.byKey(const ValueKey('template-back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('template-m1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('template-source-note')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+    variant: _looks,
+  );
 
   for (final (key, answer) in [
     ('med-ask-confirm', 'skip'),

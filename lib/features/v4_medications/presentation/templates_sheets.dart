@@ -177,6 +177,10 @@ class _ApplyTemplateSheetState extends State<ApplyTemplateSheet> {
                 style: type.small.copyWith(color: c.muted),
               ),
             ],
+            if (picked.sourceNote case final note?) ...[
+              const SizedBox(height: 12),
+              TemplateSourceNote(text: note),
+            ],
             const SizedBox(height: 16),
             if (_alreadyListed case final text?)
               MedicineQuestion(
@@ -303,6 +307,34 @@ class _GroupLabel extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What a shared template says of itself, just above Add: the first line
+/// (nobody reviewed it yet) stands out, the limits and the source follow.
+class TemplateSourceNote extends StatelessWidget {
+  const TemplateSourceNote({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = text.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    return Column(
+      key: const ValueKey('template-source-note'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NLNotice(text: lines.first, icon: Icons.warning_amber_rounded),
+        for (final line in lines.skip(1))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: NLOwnText(
+              line,
+              style: context.nlType.small.copyWith(color: context.nl.text),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// One medicine of a template: its name, and how it is taken under it.
