@@ -384,10 +384,11 @@ Future<T?> showAppMenu<T>({
           ).overlay!.context.findRenderObject()!
           as RenderBox;
   RelativeRect rect;
-  // Prefer explicit [anchor]; otherwise the calling [context] (often the
-  // button). Without a box, [position] — never Offset.zero unless given.
-  final anchorBox =
-      (anchor ?? context).findRenderObject() as RenderBox?;
+  // The button that was named, else the place of the press, else the box of
+  // [context] (often the button itself).
+  final anchorBox = anchor == null && position != null
+      ? null
+      : (anchor ?? context).findRenderObject() as RenderBox?;
   if (anchorBox != null && anchorBox.hasSize) {
     final topLeft = anchorBox.localToGlobal(
       Offset(0, anchorBox.size.height + 4),

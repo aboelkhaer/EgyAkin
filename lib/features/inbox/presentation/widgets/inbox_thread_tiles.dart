@@ -1311,7 +1311,7 @@ class InboxSwipeableRow extends StatelessWidget {
                   ? Icons.mark_chat_read_outlined
                   : Icons.mark_chat_unread_outlined,
               label: context.tr(
-                isUnread ? AppStrings.markAsRead : AppStrings.markAsUnread,
+                isUnread ? AppStrings.markAsRead : 'Mark as unread',
               ),
               onPressed: () => onToggleRead?.call(thread),
             ),

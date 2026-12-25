@@ -61,7 +61,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
   /// Desktop "Unread" pill: only threads with unread messages, filtered on
   /// the loaded list.
-  bool _desktopUnreadOnly = false;
+  bool _unreadOnly = false;
 
   @override
   void initState() {
@@ -361,7 +361,7 @@ class _InboxScreenState extends State<InboxScreen> {
           .tr('Delete the chat with {name}?')
           .replaceAll('{name}', thread.title),
       message: context.tr(
-        'It leaves your list only. The others in the chat still have it.',
+        'It leaves your list and its messages are cleared for you. The others in the chat still have them.',
       ),
     );
     if (!confirmed || !mounted) return;
@@ -622,17 +622,16 @@ class _InboxScreenState extends State<InboxScreen> {
               ..addAll(all.where((t) => !t.isPinned && !t.isPriority));
           },
         );
-        final shown = _desktopUnreadOnly
+        final shown = _unreadOnly
             ? threads.where((t) => t.unreadCount > 0).toList()
             : threads;
 
         DesktopInboxFilter pill(InboxFilter f, String label) {
-          final count = inboxCubit.countFor(f);
           return DesktopInboxFilter(
-            label: count > 0 ? '$label · $count' : label,
-            selected: !_desktopUnreadOnly && filter == f,
+            label: label,
+            selected: !_unreadOnly && filter == f,
             onTap: () {
-              setState(() => _desktopUnreadOnly = false);
+              setState(() => _unreadOnly = false);
               if (filter != f) inboxCubit.changeFilter(f);
             },
           );
@@ -649,44 +648,30 @@ class _InboxScreenState extends State<InboxScreen> {
               filters: [
                 pill(
                   InboxFilter.all,
-                  inboxCubit.filterTitleFor(
-                    InboxFilter.all,
-                    context.tr(AppStrings.all),
-                  ),
+                  context.tr(AppStrings.all),
                 ),
                 DesktopInboxFilter(
-                  label: context.tr(AppStrings.markAsUnread),
-                  selected: _desktopUnreadOnly,
+                  label: context.tr('Unread'),
+                  selected: _unreadOnly,
                   onTap: () {
-                    setState(() => _desktopUnreadOnly = true);
+                    setState(() => _unreadOnly = true);
                     if (filter != InboxFilter.all) {
                       inboxCubit.changeFilter(InboxFilter.all);
                     }
                   },
                 ),
-                pill(InboxFilter.doctors, context.tr(AppStrings.individual)),
+                pill(InboxFilter.doctors, context.tr(AppStrings.doctors)),
                 if (!signedInIsCommunityOnly())
-                  pill(
-                  InboxFilter.patients,
-                  inboxCubit.filterTitleFor(
-                    InboxFilter.patients,
-                    context.tr(AppStrings.patients),
-                  ),
-                ),
-                pill(
-                  InboxFilter.groups,
-                  inboxCubit.filterTitleFor(
-                    InboxFilter.groups,
-                    context.tr(AppStrings.groups),
-                  ),
-                ),
+                  pill(InboxFilter.patients, context.tr('Cases')),
+                pill(InboxFilter.groups, context.tr('My groups')),
                 pill(
                   InboxFilter.socialGroups,
-                  context.tr(AppStrings.socialGroup),
+                  context.tr('Community groups'),
                 ),
               ],
               onSearch: _openGlobalSearch,
               onCompose: _openDesktopComposeMenu,
+              unreadOnly: _unreadOnly,
               onThreadTap: _openThread,
               onThreadMenu: _openDesktopThreadMenu,
               isLoading: inboxState.maybeWhen(
@@ -754,7 +739,7 @@ class _InboxScreenState extends State<InboxScreen> {
           label: context.tr(
             thread.unreadCount > 0
                 ? AppStrings.markAsRead
-                : AppStrings.markAsUnread,
+                : 'Mark as unread',
           ),
           icon: thread.unreadCount > 0
               ? Icons.mark_chat_read_outlined
@@ -782,7 +767,9 @@ class _InboxScreenState extends State<InboxScreen> {
         if (canBlock)
           AppMenuItem(
             value: 'block',
-            label: context.tr(blocked ? AppStrings.unblock : AppStrings.block),
+            label:
+                '${context.tr(blocked ? AppStrings.unblock : AppStrings.block)} '
+                '${thread.title}',
             icon: Icons.block_rounded,
             destructive: !blocked,
             dividerBefore: true,
@@ -873,8 +860,11 @@ class _InboxScreenState extends State<InboxScreen> {
                   onRetry: () => inboxCubit.refresh(),
                 ),
               ),
-              loaded: (threads, counts, filter, isLastPage, currentPage,
+              loaded: (all, counts, filter, isLastPage, currentPage,
                   totalCount, isLoadingMore, isRefreshing) {
+                final threads = _unreadOnly
+                    ? all.where((t) => t.unreadCount > 0).toList()
+                    : all;
                 // Pinned always first (above priority), then priority, then rest.
                 final pinned = threads.where((t) => t.isPinned).toList();
                 final priority = threads
@@ -883,7 +873,9 @@ class _InboxScreenState extends State<InboxScreen> {
                 final earlier = threads
                     .where((t) => !t.isPinned && !t.isPriority)
                     .toList();
-                final earlierCount = totalCount ?? earlier.length;
+                final earlierCount = _unreadOnly
+                    ? earlier.length
+                    : totalCount ?? earlier.length;
 
                 return AnnotatedRegion<SystemUiOverlayStyle>(
                   value: SystemUiOverlayStyle(
@@ -999,81 +991,43 @@ class _InboxScreenState extends State<InboxScreen> {
                                       child: _ScrollHintChipRow(
                                         isDark: isDark,
                                         children: [
-                                          _FilterChip(
-                                            label: inboxCubit.filterTitleFor(
-                                              InboxFilter.all,
-                                              context.tr(AppStrings.all),
+                                          for (final (f, label) in [
+                                            (InboxFilter.all, AppStrings.all),
+                                            (null, 'Unread'),
+                                            (
+                                              InboxFilter.doctors,
+                                              AppStrings.doctors,
                                             ),
-                                            count: inboxCubit
-                                                .countFor(InboxFilter.all),
-                                            selected: filter == InboxFilter.all,
-                                            isDark: isDark,
-                                            primary: primary,
-                                            onTap: () => inboxCubit
-                                                .changeFilter(InboxFilter.all),
-                                          ),
-                                          SizedBox(width: 8.w),
-                                          _FilterChip(
-                                            label: context
-                                                .tr(AppStrings.individual),
-                                            count: inboxCubit
-                                                .countFor(InboxFilter.doctors),
-                                            selected:
-                                                filter == InboxFilter.doctors,
-                                            isDark: isDark,
-                                            primary: primary,
-                                            onTap: () =>
-                                                inboxCubit.changeFilter(
-                                                    InboxFilter.doctors),
-                                          ),
-                                          if (!signedInIsCommunityOnly()) ...[
-                                            SizedBox(width: 8.w),
-                                            _FilterChip(
-                                              label: inboxCubit.filterTitleFor(
-                                                InboxFilter.patients,
-                                                context.tr(AppStrings.patients),
+                                            if (!signedInIsCommunityOnly())
+                                              (InboxFilter.patients, 'Cases'),
+                                            (InboxFilter.groups, 'My groups'),
+                                            (
+                                              InboxFilter.socialGroups,
+                                              'Community groups',
+                                            ),
+                                          ])
+                                            Padding(
+                                              padding:
+                                                  EdgeInsetsDirectional.only(
+                                                end: 8.w,
                                               ),
-                                              count: inboxCubit.countFor(
-                                                  InboxFilter.patients),
-                                              selected: filter ==
-                                                  InboxFilter.patients,
-                                              isDark: isDark,
-                                              primary: primary,
-                                              onTap: () =>
+                                              child: _FilterChip(
+                                                label: context.tr(label),
+                                                selected: f == null
+                                                    ? _unreadOnly
+                                                    : !_unreadOnly &&
+                                                        filter == f,
+                                                isDark: isDark,
+                                                primary: primary,
+                                                onTap: () {
+                                                  setState(() =>
+                                                      _unreadOnly = f == null);
                                                   inboxCubit.changeFilter(
-                                                      InboxFilter.patients),
+                                                    f ?? InboxFilter.all,
+                                                  );
+                                                },
+                                              ),
                                             ),
-                                          ],
-                                          SizedBox(width: 8.w),
-                                          _FilterChip(
-                                            label: inboxCubit.filterTitleFor(
-                                              InboxFilter.groups,
-                                              context.tr(AppStrings.groups),
-                                            ),
-                                            count: inboxCubit
-                                                .countFor(InboxFilter.groups),
-                                            selected:
-                                                filter == InboxFilter.groups,
-                                            isDark: isDark,
-                                            primary: primary,
-                                            onTap: () =>
-                                                inboxCubit.changeFilter(
-                                                    InboxFilter.groups),
-                                          ),
-                                          SizedBox(width: 8.w),
-                                          _FilterChip(
-                                            label: context
-                                                .tr(AppStrings.socialGroup),
-                                            count: inboxCubit.countFor(
-                                                InboxFilter.socialGroups),
-                                            selected: filter ==
-                                                InboxFilter.socialGroups,
-                                            isDark: isDark,
-                                            primary: primary,
-                                            onTap: () =>
-                                                inboxCubit.changeFilter(
-                                                    InboxFilter.socialGroups),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -1159,8 +1113,10 @@ class _InboxScreenState extends State<InboxScreen> {
                                                     ),
                                                     SizedBox(height: 12.h),
                                                     Text(
-                                                      context.tr(
-                                                          AppStrings.noMessages),
+                                                      context.tr(_unreadOnly
+                                                          ? 'No unread messages'
+                                                          : AppStrings
+                                                              .noMessages),
                                                       textAlign:
                                                           TextAlign.center,
                                                       style: TextStyle(
@@ -1854,7 +1810,6 @@ class _ScrollHintChipRowState extends State<_ScrollHintChipRow> {
 
 class _FilterChip extends StatelessWidget {
   final String label;
-  final int count;
   final bool selected;
   final bool isDark;
   final Color primary;
@@ -1862,7 +1817,6 @@ class _FilterChip extends StatelessWidget {
 
   const _FilterChip({
     required this.label,
-    required this.count,
     required this.selected,
     required this.isDark,
     required this.primary,
@@ -1894,26 +1848,6 @@ class _FilterChip extends StatelessWidget {
                       : HomeDashboardColors.title(isDark),
                 ),
               ),
-              if (count > 0) ...[
-                SizedBox(width: 6.w),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? Colors.white.withOpacity(0.22)
-                        : primary.withOpacity(isDark ? 0.28 : 0.14),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : primary,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),

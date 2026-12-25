@@ -35,6 +35,7 @@ class DesktopInboxList extends StatelessWidget {
     required this.onThreadTap,
     required this.onThreadMenu,
     this.selectedThreadId,
+    this.unreadOnly = false,
     this.isLoading = false,
     this.isLoadingMore = false,
     this.isRefreshing = false,
@@ -58,6 +59,9 @@ class DesktopInboxList extends StatelessWidget {
   /// Row actions menu, at a global position (right click or the ⋯ button).
   final void Function(InboxThread thread, Offset position) onThreadMenu;
   final String? selectedThreadId;
+
+  /// Only chats with unread messages are listed: an empty list says so.
+  final bool unreadOnly;
   final bool isLoading;
   final bool isLoadingMore;
   final bool isRefreshing;
@@ -191,7 +195,21 @@ class DesktopInboxList extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.lg),
         child: Align(
           alignment: Alignment.topCenter,
-          child: AppEmptyState(message: context.tr(AppStrings.noData)),
+          child: AppEmptyState(
+            message: context.tr(
+              unreadOnly ? 'No unread messages' : AppStrings.noMessages,
+            ),
+            action: unreadOnly
+                ? null
+                : Builder(
+                    builder: (buttonContext) => AppButton(
+                      key: const ValueKey('inbox-empty-compose'),
+                      label: context.tr('Chat with a doctor'),
+                      icon: Icons.edit_outlined,
+                      onPressed: () => onCompose(buttonContext),
+                    ),
+                  ),
+          ),
         ),
       );
     }
@@ -246,7 +264,11 @@ class DesktopInboxRow extends StatefulWidget {
     required this.selected,
     required this.onTap,
     required this.onMenu,
+    this.menuAlwaysShown = false,
   });
+
+  /// The ⋯ button shows without the mouse over the row.
+  final bool menuAlwaysShown;
 
   final InboxThread thread;
   final bool selected;
@@ -373,7 +395,7 @@ class _DesktopInboxRowState extends State<DesktopInboxRow> {
                   ),
                   SizedBox(
                     width: 28,
-                    child: _hover || widget.selected
+                    child: _hover || widget.selected || widget.menuAlwaysShown
                         ? Builder(
                             builder: (buttonContext) => IconButton(
                               padding: EdgeInsets.zero,
@@ -448,7 +470,10 @@ class _DesktopInboxRowState extends State<DesktopInboxRow> {
         ],
         Expanded(
           child: Text(
-            ChatTextDirection.isolate(text),
+            thread.lastMessageStatus == null ||
+                    ChatMappers.isReactionPreview(raw)
+                ? ChatTextDirection.isolate(text)
+                : '${context.tr('You:')} ${ChatTextDirection.isolate(text)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,
@@ -491,7 +516,7 @@ class _Avatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,
-      child: url.isNotEmpty && !group
+      child: url.isNotEmpty
           ? ChatAuthCachedImage(
               imageUrl: url,
               width: size,

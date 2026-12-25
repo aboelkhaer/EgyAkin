@@ -3,7 +3,9 @@ import 'package:egy_akin/features/inbox/presentation/desktop_chat_pane.dart';
 import 'package:egy_akin/features/home/presentation/widgets/dashboard/home_dashboard_shared.dart';
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:egy_akin/features/inbox/presentation/cubit/inbox_cubit.dart';
+import 'package:egy_akin/features/inbox/presentation/widgets/desktop/desktop_inbox_list.dart';
 import 'package:egy_akin/features/inbox/presentation/widgets/inbox_thread_tiles.dart';
+import 'package:egy_akin/app/shared/widgets/desktop/desktop.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../../exports.dart';
@@ -133,6 +135,33 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
     );
   }
 
+  /// What a swipe does on the phone, as a menu for the mouse.
+  Future<void> _openMenu(InboxThread thread, Offset position) async {
+    final unread = thread.unreadCount > 0;
+    final action = await showAppMenu<String>(
+      context: context,
+      position: position,
+      items: [
+        AppMenuItem(
+          value: 'unarchive',
+          label: context.tr(AppStrings.unarchive),
+          icon: Icons.unarchive_outlined,
+        ),
+        AppMenuItem(
+          value: 'read',
+          label: context.tr(
+            unread ? AppStrings.markAsRead : 'Mark as unread',
+          ),
+          icon: unread
+              ? Icons.mark_chat_read_outlined
+              : Icons.mark_chat_unread_outlined,
+        ),
+      ],
+    );
+    if (!mounted || action == null) return;
+    await (action == 'read' ? _toggleRead(thread) : _unarchive(thread));
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = _cubit ?? context.read<InboxCubit>();
@@ -183,7 +212,18 @@ class _InboxArchivedScreenState extends State<InboxArchivedScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
                       children: [
-                        InboxGroupedThreadsCard(
+                        if (context.isDesktopLayout && threads.isNotEmpty)
+                          for (final thread in threads)
+                            DesktopInboxRow(
+                              key: ValueKey('archived-row-${thread.id}'),
+                              thread: thread,
+                              selected: false,
+                              menuAlwaysShown: true,
+                              onTap: () => _openThread(thread),
+                              onMenu: (at) => unawaited(_openMenu(thread, at)),
+                            )
+                        else
+                          InboxGroupedThreadsCard(
                           threads: threads,
                           isDark: isDark,
                           primary: primary,

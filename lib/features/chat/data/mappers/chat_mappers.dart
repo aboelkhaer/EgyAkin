@@ -8,6 +8,9 @@ import 'package:egy_akin/features/inbox/data/models/get_inbox_model_response.dar
 import 'package:egy_akin/features/inbox/data/models/inbox_thread.dart';
 import 'package:intl/intl.dart';
 
+/// The longest name of a chat group.
+const int chatGroupNameMost = 50;
+
 class ChatMappers {
   ChatMappers._();
 
@@ -84,6 +87,21 @@ class ChatMappers {
         t == ChatApiType.socialGroup ||
         t == ChatApiType.caseGroup;
   }
+
+  /// The words of a found message; empty when it only carries files, whose
+  /// names are shown on their own line.
+  static String searchHitWords(ChatMessageSearchHit hit) {
+    final words = (hit.content ?? '').trim();
+    final hasFiles = hit.fileNames?.isNotEmpty ?? false;
+    return hasFiles && (words == '[File]' || words.startsWith('[File:'))
+        ? ''
+        : words;
+  }
+
+  static String searchHitFiles(ChatMessageSearchHit hit) => [
+        for (final name in hit.fileNames ?? const <String>[])
+          if (name.trim().isNotEmpty) name.trim(),
+      ].join(', ');
 
   static String inboxAvatarInitials({
     required String? chatType,
@@ -594,6 +612,7 @@ class ChatMappers {
       readsCount: readCount,
       deliveryPeople: deliveryPeople,
       mentions: message.mentions,
+      senderBlocked: message.senderBlocked == true && !isSystem,
     );
   }
 
@@ -1089,6 +1108,13 @@ class ChatMappers {
     return false;
   }
 
+  /// Whether the last line of a chat is a message that I sent: a line of the
+  /// app itself ("You added …") or a reaction has no "sent" or "seen".
+  static bool _isMyMessage(InboxLastMessageModel? last) =>
+      last?.isMine == true &&
+      last?.type != 'system' &&
+      !isReactionLastMessage(last);
+
   static InboxThread toInboxThread(InboxItemModel item) {
     final counterpart = item.counterpart;
     final last = item.lastMessage;
@@ -1152,7 +1178,7 @@ class ChatMappers {
       isVerified: isGroupChat ? false : userIsVerified(counterpart),
       isUrgent: item.isUrgent ?? false,
       isPriority: item.section == 'priority',
-      lastMessageStatus: last?.isMine == true && !isReactionLastMessage(last)
+      lastMessageStatus: _isMyMessage(last)
           ? messageStatusFromApi(last?.status, isOutgoing: true)
           : null,
       filter: filter,
@@ -1244,7 +1270,7 @@ class ChatMappers {
       unreadCount: item.unreadCount ?? 0,
       isVerified: isGroupChat ? false : userIsVerified(counterpart),
       isPriority: (item.unreadCount ?? 0) > 0,
-      lastMessageStatus: last?.isMine == true && !isReactionLastMessage(last)
+      lastMessageStatus: _isMyMessage(last)
           ? messageStatusFromApi(last?.status, isOutgoing: true)
           : null,
       filter: filter,

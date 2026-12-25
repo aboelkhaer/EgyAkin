@@ -121,34 +121,6 @@ class InboxCubit extends SafeCubit<InboxState> {
 
   bool get hasMoreArchived => !_isLastArchivedPage;
 
-  int countFor(InboxFilter filter) =>
-      ChatMappers.countForFilter(_counts, filter);
-
-  /// Localized filter chip title from API (`filter_titles`), else fallback.
-  String filterTitleFor(InboxFilter filter, String fallback) {
-    final key = ChatMappers.inboxFilterParam(filter);
-    final fromApi = _filterTitles[key]?.trim();
-    if (fromApi != null && fromApi.isNotEmpty) return fromApi;
-    // Legacy API keys for the same buckets.
-    if (filter == InboxFilter.doctors) {
-      for (final alt in ['doctors', 'people']) {
-        final t = _filterTitles[alt]?.trim();
-        if (t != null && t.isNotEmpty) return t;
-      }
-    } else if (filter == InboxFilter.groups) {
-      for (final alt in ['groups', 'group']) {
-        final t = _filterTitles[alt]?.trim();
-        if (t != null && t.isNotEmpty) return t;
-      }
-    } else if (filter == InboxFilter.socialGroups) {
-      for (final alt in ['social_groups', 'social_group']) {
-        final t = _filterTitles[alt]?.trim();
-        if (t != null && t.isNotEmpty) return t;
-      }
-    }
-    return fallback;
-  }
-
   /// Section header from API (`section_titles`), else fallback.
   String sectionTitleFor(String key, String fallback) {
     final fromApi = _sectionTitles[key]?.trim();
@@ -627,7 +599,7 @@ class InboxCubit extends SafeCubit<InboxState> {
           isPriority: becomesUnread
               ? true
               : (isViewing || isMine ? false : _threads[idx].isPriority),
-          lastMessageStatus: isMine
+          lastMessageStatus: isMine && message.type != 'system'
               ? _mergedOutgoingStatus(
                   previous: _threads[idx].lastMessageStatus,
                   fromApi: ChatMappers.messageStatusFromApi(
@@ -636,7 +608,7 @@ class InboxCubit extends SafeCubit<InboxState> {
                   ),
                 )
               : null,
-          clearLastMessageStatus: !isMine,
+          clearLastMessageStatus: !isMine || message.type == 'system',
           lastMessageId: message.id,
           clearLastMessageId: message.id == null,
           // Message arrived — drop "sending image/file" preview immediately.
@@ -1237,7 +1209,7 @@ class InboxCubit extends SafeCubit<InboxState> {
       isPriority: becomesUnread
           ? true
           : (isViewing || isMine ? false : previous.isPriority),
-      lastMessageStatus: isMine
+      lastMessageStatus: isMine && message.type != 'system'
           ? _mergedOutgoingStatus(
               previous: previous.lastMessageStatus,
               fromApi: ChatMappers.messageStatusFromApi(
@@ -1246,7 +1218,7 @@ class InboxCubit extends SafeCubit<InboxState> {
               ),
             )
           : null,
-      clearLastMessageStatus: !isMine,
+      clearLastMessageStatus: !isMine || message.type == 'system',
       lastMessageId: message.id,
       clearLastMessageId: message.id == null,
       peerActivity: isMine ? previous.peerActivity : ChatComposerActivity.none,
@@ -2069,6 +2041,38 @@ class InboxCubit extends SafeCubit<InboxState> {
     );
   }
 
+  /// The chat that was marked as read last, with how many new messages it had.
+  ({int conversationId, int count, DateTime at})? _justRead;
+
+  /// How many new messages a chat has as it opens. The list marks it as read
+  /// just before, so the number is kept for a moment.
+  int newMessagesOnOpening({required String chatType, required int contextId}) {
+    for (final thread in [..._threads, ..._archivedThreads]) {
+      if (thread.resolvedChatType != chatType ||
+          thread.resolvedContextId != contextId) {
+        continue;
+      }
+      if (thread.unreadCount > 0) return thread.unreadCount;
+      final read = _justRead;
+      _justRead = null;
+      return read != null &&
+              read.conversationId == thread.conversationId &&
+              DateTime.now().difference(read.at) < const Duration(seconds: 5)
+          ? read.count
+          : 0;
+    }
+    return 0;
+  }
+
+  void _keepJustRead(InboxThread thread) {
+    if (thread.unreadCount == 0) return;
+    _justRead = (
+      conversationId: thread.conversationId!,
+      count: thread.unreadCount,
+      at: DateTime.now(),
+    );
+  }
+
   /// Clear unread + priority when user opens / leaves a conversation.
   void markConversationRead(int conversationId) {
     unawaited(ChatArchivePrefs.clearUnreadForConversation(conversationId));
@@ -2076,6 +2080,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     if (idx >= 0) {
       final thread = _threads[idx];
       _clearDeliveredAckForThread(thread);
+      _keepJustRead(thread);
       if (thread.unreadCount != 0 || thread.isPriority) {
         _threads = [
           for (var i = 0; i < _threads.length; i++)
@@ -2092,6 +2097,7 @@ class InboxCubit extends SafeCubit<InboxState> {
     if (archIdx < 0) return;
     final archived = _archivedThreads[archIdx];
     _clearDeliveredAckForThread(archived);
+    _keepJustRead(archived);
     if (archived.unreadCount == 0 && !archived.isPriority) return;
     _archivedThreads = [
       for (var i = 0; i < _archivedThreads.length; i++)

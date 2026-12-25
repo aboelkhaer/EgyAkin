@@ -988,10 +988,15 @@ class AppStrings {
       'This message will be deleted for you only. Other people in the chat will still see it.';
   static const String deleteMessagesForMeOnly =
       'These messages will be deleted for you only. Other people in the chat will still see them.';
-  static const String deleteMessageForEveryone =
-      'This message will be deleted for everyone in the chat.';
-  static const String deleteMessagesForEveryone =
-      'These messages will be deleted for everyone in the chat.';
+  static const String deleteChoice =
+      'Delete it for everyone in the chat, or only for you?';
+  static const String deleteForEveryoneMixed =
+      '{everyone} will be deleted for everyone, {me} only for you.';
+  static const String deleteForEveryoneTime =
+      'A message can be deleted for everyone in its first hour only.';
+  static const String deleteForEveryone = 'Delete for everyone';
+  static const String deleteForMe = 'Delete for me';
+  static const String deleteAllForMe = 'Delete all only for me';
   static const String deleteMessageFailed =
       'Could not delete message. Please try again.';
   static const String chatFileTooLarge =
@@ -1013,7 +1018,7 @@ class AppStrings {
   static const String groupChat = 'Group chat';
   static const String muteNotifications = 'Mute notifications';
   static const String muteNotificationsSubtitle =
-      'Silence message sounds for this chat on this device';
+      'Stop notifications of this chat on all your devices.';
   static const String archive = 'Archive';
   static const String more = 'More';
   static const String chatArchived = 'Chat archived';
@@ -1126,7 +1131,7 @@ class AppStrings {
   static const String slideToCancel = 'Slide to cancel';
   static const String releaseToCancel = 'Release to cancel';
   static const String microphonePermissionRequired =
-      'Microphone permission is required';
+      'The app may not use the microphone. Allow it in the settings of your phone or browser, then press again.';
   static const String holdToRecord = 'Hold to record';
   static const String recordingTooShort = 'Recording is too short';
   static const String tapToSend = 'Tap to send';
@@ -1864,7 +1869,7 @@ class AppStrings {
   static const String doctorBlocked =
       'Doctor blocked. Their posts and comments are hidden, and private chat is off.';
   static const String blockDoctorDescription =
-      'Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat.';
+      'Their posts and comments will be hidden from you, and you won’t be able to message each other in private chat. In groups you are both in, their messages are folded and you can open them one by one.';
   static const String notificationFileUnavailable =
       'This file is no longer available.';
   static const String serverUpdating =
